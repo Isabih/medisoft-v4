@@ -1,0 +1,3840 @@
+[
+<<<<<<< HEAD
+ "Abscesses , abcès"
+][
+ "Abdominal pain",
+ "Unspecified abdominal hernia , hernie abdominale non spécifiée",
+ "Abdominal distension , distension abdominale"
+][
+ "Insect bites (bees, etc), piqûres d'insectes (abeilles, etc.)"
+][
+ "Abnormal weight loss , perte de poids involontaire",
+ "Abnormal vaginal bleeding, hémorragie vaginale anormale",
+ "Abnormal fontanel, fontanelle anormale"
+][
+ "Abortion , avortement",
+ "Incomplete abortion / incomplete miscarriage , avortement incomplet",
+ "Threatened abortion/ threatened miscarriage , menace d'avortement"
+][
+ "Placental abruption, décollement placentaire"
+][
+ "Anal abscess",
+ "Abscesses , abcès",
+ "Abscess furuncle and carbuncle , abscès furoncle et carbuncle",
+ "Abscess of prostate , abscès de la prostate",
+ "Abscess of prostate , abscès de la prostate"
+][
+ "Maternity, accouchement",
+ "Perineal laceration during delivery , lacération périnéale pendant l'accouchement",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Stroke,tia,accident vasculo cerebrale",
+ "Labor and delivery complicated , travail et accouchement compliqués",
+ "Preterm delivery , accouchement prématuré",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence",
+ "Delivery by elective caesarean section , accouchement par césarienne élective",
+ "Normal labor and delivery, travail et accouchement normaux",
+ "Road traffic accident, accident de circulation routière"
+][
+ "Achalasia"
+][
+ "Acne , acné"
+][
+ "Tinnitus , acouphène"
+][
+ "Dislocation of acromioclavicular joint",
+ "Shoulder impingement / swimmer's shoulder , conflit sous-acromial (épaule)",
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Acute malnutrition,malnutrition aigue",
+ "Acute mastoiditis, mastoïdite aigue",
+ "Acute gingivitis,autre gencivite",
+ "Acute malnutrition,malnutrition aigue"
+][
+ "Drug addiction, la toxicomanie"
+][
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse"
+][
+ "Refractive errors , affection oculaire erreurs de réfraction",
+ "Eye problem other,affection oculaire, autres",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Unspecified skin conditions , affections cutanées non precisées",
+ "Oral diseases, affection bucco-dentaires",
+ "Nail diseases & disorders, affection d'ongles/maladies des ongles"
+][
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)"
+][
+ "Agalactia , agalactie",
+ "Agalactia , agalactie"
+][
+ "Restlessness and agitation"
+][
+ "Hiv,aids related opportunistic infection,infection opportuniste du vih"
+][
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Acute malnutrition,malnutrition aigue",
+ "Acute mastoiditis, mastoïdite aigue",
+ "Acute malnutrition,malnutrition aigue",
+ "Rheumatic fever , rhumatisme articulaire aigu"
+][
+ "Albinism , albinisme"
+][
+ "Alcohol intoxication"
+][
+ "Food-borne intoxication , intoxications alimentaires"
+][
+ "Allergic conjunctivitis, conjonctivite allergique",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "All fever cases received, tous les cas de fièvre reçus ",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la"
+][
+ "Alzheimer's disease , senile dementia, maladie d'alzheimer"
+][
+ "Tungiasis, jigger disease (amavunja)"
+][
+ "Amenorrhea",
+ "Amenorrhea"
+][
+ "Amibiasis,amibiase"
+][
+ "Amnesic syndrome , syndrome amnésique",
+ "Amniotic fluid embolism , embolie de liquide amniotique"
+][
+ "Diabetic neuropathy/ diabetic amyotrophy /diabetic nerve pain , neuropathie diabétique"
+=======
+ "Abscesses"
+][
+ "Abdominal pain",
+ "Unspecified abdominal hernia"
+][
+ "Abnormal vaginal bleeding"
+][
+ "Abortion"
+][
+ "Placental abruption"
+][
+ "Anal abscess",
+ "Abscesses",
+ "Abscess furuncle and carbuncle",
+ "Abscess of prostate"
+][
+ "Maternity",
+ "Perineal laceration during delivery",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Stroke",
+ "Labor and delivery complicated",
+ "Preterm delivery",
+ "Other complications of labor and delivery",
+ "Delivery by emergency caesarean section",
+ "Delivery by elective caesarean section",
+ "Normal labor and delivery",
+ "Road traffic accident"
+][
+ "Achalasia"
+][
+ "Acne"
+][
+ "Tinnitus"
+][
+ "Dislocation of acromioclavicular joint"
+][
+ "Acute gingivitis",
+ "Acute respiratory diseases other",
+ "Acute malnutrition",
+ "Acute mastoiditis",
+ "Acute malnutrition"
+][
+ "Drug addiction"
+][
+ "Reactions and intoxications due to drugs administered"
+][
+ "Refractive errors",
+ "Eye problem other",
+ "Newborn affected by maternal injury",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Unspecified skin conditions",
+ "Oral diseases",
+ "Nail diseases & disorders"
+][
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Agalactia"
+][
+ "Hiv"
+][
+ "Acute respiratory diseases other",
+ "Acute malnutrition",
+ "Acute mastoiditis",
+ "Acute malnutrition"
+][
+ "Albinism"
+][
+ "Alcohol intoxication"
+][
+ "Food-borne intoxication"
+][
+ "Allergic conjunctivitis",
+ "Skin infections (all forms)",
+ "All fever cases received",
+ "Allergy status to unspecified drugs_ medicaments and biological substances"
+][
+ "Other disorders of gingiva and edentulous alveolar ridge"
+][
+ "Alzheimer's disease"
+][
+ "Tungiasis"
+][
+ "Amenorrhea"
+][
+ "Amibiasis"
+][
+ "Amnesic syndrome",
+ "Amniotic fluid embolism"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Anal prolapse",
+ "Anal warts",
+ "Anal fissure",
+ "Anal abscess",
+<<<<<<< HEAD
+ "Anal polyp",
+ "Anaphylactic shock, choc anaphylactique , anaphylaxie"
+][
+ "Ancylostomiasis , ankylostomiase"
+][
+ "Fracture of shoulder and upper arm",
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse",
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Flatulence and related conditions",
+ "Fracture of skull and facial bones",
+ "Gastritis and duodenitis, gastrite et duodénite",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Bone and joint fractures, fracture osseuse et articulaire",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Embedded and impacted teeth, dents encarnées et impactées",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques",
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique",
+ "Labor and delivery complicated , travail et accouchement compliqués",
+ "Abscess furuncle and carbuncle , abscès furoncle et carbuncle",
+ "Nausea and vomiting , nausée et vomissements",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Cramp and spasm , crampes et spames",
+ "Malaise and fatigue",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Pelvic and perineal pain , douleurs pelviennes et périnéales",
+ "Restlessness and agitation",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage",
+ "Irritability and anger , irritabilité et colère",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Orchitis and epididymitis , orchite et épididymite",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Dizziness and giddiness , vertigo, vertige",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Orchitis and epididymitis , orchite et épididymite",
+ "Normal labor and delivery, travail et accouchement normaux"
+][
+ "Anemia,anémie (confirmée)",
+ "Severe anemia , anémie sévère"
+][
+ "Tonsillitis,angine",
+ "Angina pectoris , angine de poitrine",
+ "Irritability and anger , irritabilité et colère"
+][
+ "Animal attacks, morsures/attaques d'animaux"
+][
+ "Dislocation of ankle joint",
+ "Ancylostomiasis , ankylostomiase",
+ "Tongue-tie , ankyloglossia , frein lingual",
+ "Ankle sprain , entorse de la cheville",
+ "Ankylosing spondylitis / bechterew's disease , spondylarthrite ankylosante"
+][
+ "Anorexia",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Anosmia , anosmie",
+ "Abnormal vaginal bleeding, hémorragie vaginale anormale",
+ "Abnormal fontanel, fontanelle anormale"
+][
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum"
+][
+ "Anxiety disorders,les troubles anxieux "
+][
+ "Appendicitis , appendicite"
+][
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)"
+][
+ "Fracture of shoulder and upper arm"
+][
+ "Genu varum / bowleggedness , genu varum / jambes arquées"
+][
+ "Respiratory arrest , arrêt respiratoire",
+ "Arrested labor, un arrêt de travail"
+][
+ "Osteoarthritis , arthrose",
+ "Arthritis , arthrite",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Bone and joint fractures, fracture osseuse et articulaire",
+ "Coronary artery disease, maladie de l'artère coronaire",
+ "Temporomandibular joint disorders , troubles de l'articulation temporo-mandibulaire (atm)",
+ "Rheumatic fever , rhumatisme articulaire aigu",
+ "Cervical spondylosis , arthrose cervicale / cervicarthrose",
+ "Lumbar spondylosis , arthrose lombaire",
+ "Joint stiffness , raideur articulaire",
+ "Rheumatoid arthritis , polyarthrite rhumatoïde"
+=======
+ "Anal polyp"
+][
+ "Ancylostomiasis"
+][
+ "Fracture of shoulder and upper arm",
+ "Reactions and intoxications due to drugs administered",
+ "Foreign body in anus and rectum",
+ "Flatulence and related conditions",
+ "Fracture of skull and facial bones",
+ "Gastritis and duodenitis",
+ "Bone and joint diseases, other than fractures",
+ "Bone and joint fractures",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Embedded and impacted teeth",
+ "Diseases of pulp and periapical tissues",
+ "Other disorders of gingiva and edentulous alveolar ridge",
+ "Other teeth and oro-buccal cavity diseases",
+ "Schizophrenia and other psychotic disorders",
+ "Other endocrine and metabolic diseases",
+ "Labor and delivery complicated",
+ "Abscess furuncle and carbuncle",
+ "Nausea and vomiting",
+ "Other complications of labor and delivery",
+ "Cramp and spasm",
+ "Malaise and fatigue",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Dizziness and giddiness",
+ "Menopausal and other perimenopausal disorders",
+ "Redundant prepuce-phimosis and paraphimosis",
+ "Allergy status to unspecified drugs_ medicaments and biological substances",
+ "Orchitis and epididymitis",
+ "Normal labor and delivery"
+][
+ "Anemia",
+ "Severe anemia"
+][
+ "Tonsillitis"
+][
+ "Animal attacks"
+][
+ "Dislocation of ankle joint",
+ "Ancylostomiasis"
+][
+ "Anorexia",
+ "Dentofacial anomalies [including malocclusion]",
+ "Abnormal vaginal bleeding"
+][
+ "Foreign body in anus and rectum"
+][
+ "Anxiety disorders"
+][
+ "Appendicitis"
+][
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Fracture of shoulder and upper arm"
+][
+ "Arrested labor"
+][
+ "Osteoarthritis",
+ "Arthritis",
+ "Bone and joint diseases, other than fractures",
+ "Bone and joint fractures",
+ "Coronary artery disease",
+ "Temporomandibular joint disorders"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Ascariasis",
+ "Ascites"
+][
+<<<<<<< HEAD
+ "Birth asphyxia , asphyxie périnatale",
+ "Asphyxia , asphyxie"
+][
+ "Asthma,asthme",
+ "Asthenia, asthénie"
+][
+ "Temporomandibular joint disorders , troubles de l'articulation temporo-mandibulaire (atm)"
+][
+ "Suicide attempted ,tentative de suicide",
+ "Animal attacks, morsures/attaques d'animaux"
+][
+ "Hearing impairment, deafness, déficience auditive,surdité"
+][
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Other skin diseases,autres maladies de la peau",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures",
+ "Eye problem other,affection oculaire, autres",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Acute gingivitis,autre gencivite",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Other respiratory diseases , autres maladies respiratoires",
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques",
+ "Others psychological,mental problems,autres troubles psychologiques, mentaux",
+ "Other neurological disorders , autres troubles neurologiques",
+ "Other chronic respiratory diseases,autre maladies respiratoires chroniques",
+ "Other cardiovascular diseases,autre maladie cardio vasculaire",
+ "Other chronic kidney diseases,autre maladies rénaale chronique",
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques"
+][
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Malaria with cerebral complications , paludisme avec complications cerebrales"
+][
+ "Abortion , avortement",
+ "Incomplete abortion / incomplete miscarriage , avortement incomplet",
+ "Threatened abortion/ threatened miscarriage , menace d'avortement"
+][
+ "Preterm birth / premature baby / bebe premature"
+][
+ "Bacterial infection or severe disease , infection bactérienne grave ou maladies grave ",
+ "Low back pain"
+][
+ "Guillain-barré syndrome , syndrome de guillain-barré"
+][
+ "Gender-based violence, violence sexuelle et sexiste"
+][
+ "Preterm birth / premature baby / bebe premature"
+][
+ "Ankylosing spondylitis / bechterew's disease , spondylarthrite ankylosante"
+][
+ "Insect bites (bees, etc), piqûres d'insectes (abeilles, etc.)"
+][
+ "Benign neoplasm , tumeur bénigne",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus"
+][
+ "Spina bifida"
+][
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Bipolar disorders,troubles bipolaires"
+][
+ "Birth asphyxia , asphyxie périnatale",
+ "Birth injury , traumatismes obstétricaux du nouveau-né",
+ "Low birthweight , faible poids à la naissance",
+ "Preterm birth / premature baby / bebe premature",
+ "Erb's palsy / brachial plexus birth palsy , paralysie d'erb / paralysie du plexus brachial"
+][
+ "Snake bite,  morsure de serpent",
+ "Insect bites (bees, etc), piqûres d'insectes (abeilles, etc.)"
+][
+ "Bladder disorder , trouble de la vessie",
+ "Bladder disorder , trouble de la vessie"
+][
+ "Blepharitis , blepharite",
+ "Superficial injury , blessure superficielle , plaies superficielle",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle",
+ "Abnormal vaginal bleeding, hémorragie vaginale anormale",
+ "Early pregnancy bleeding, saignements en début de grossesse"
+][
+ "Dysentery (bloody flux, infectious diarrhea) , dysenterie"
+][
+ "Blurred vision, vision floue"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Foreign body in cornea , corps etranger dans la cornee",
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Foreign body or object entering through skin",
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Foreign body in ear , corps etranger dans l'oreille",
+ "Foreign body in larynx , corps etranger dans le larynx",
+ "Corrosion of unspecified body region , corrosion",
+ "Foreign body in nostril , corps etranger dans la narine",
+ "Foreign body in oesophagus , corps etranger dans l'oesophage",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes"
+][
+ "Fracture of skull and facial bones",
+ "Fracture of hand bones , fracture des os de la main",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Bone and joint fractures, fracture osseuse et articulaire",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage"
+][
+ "Food-borne intoxication , intoxications alimentaires"
+][
+ "Pied bot , club foot"
+][
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Dry mouth , bouche sèche"
+][
+ "Irritable bowel syndrome",
+ "Bowel obstruction/ intestinal obstruction, occlusion intestinale /obstruction intestinale",
+ "Genu varum / bowleggedness , genu varum / jambes arquées",
+ "Bowel infections (intestinal infections), infections intestinales"
+][
+ "Bradycardia , bradycardie",
+ "Traumatic brain injury / craniocerebral trauma , lésion cérébrale traumatique / traumatisme craniocérébral",
+ "Erb's palsy / brachial plexus birth palsy , paralysie d'erb / paralysie du plexus brachial",
+ "Brachial plexus injury , lésion du plexus brachial"
+][
+ "Breast lump or mass female",
+ "Breech presentation, présentation par le siège",
+ "Breast infection, infection mammaire"
+][
+ "Bronchitis , bronchite"
+][
+ "Heartburn ,  brulures d'estomac.",
+ "Burn of unspecified degree , brulure"
+][
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Oral diseases, affection bucco-dentaires",
+ "Oral thrush/ oral candidiasis, muguet buccal/candidose buccale"
+][
+ "Burn of unspecified degree , brulure",
+ "Scapulothoracic bursitis / snapping scapula syndrome , bursite scapulothoracique"
+][
+ "Cachexia"
+][
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence",
+ "Delivery by elective caesarean section , accouchement par césarienne élective"
+][
+ "Genu valgum / knock knees , genu valgum / genoux cagneux"
+][
+ "Candidiasis",
+ "Suspected cancer , cancer soupçonné",
+ "Confirmed cancer , cancer confirmé",
+ "Intestinal candidiasis, candidose intestinale",
+ "Vaginal candidiasis, candidose vaginale",
+ "Oral thrush/ oral candidiasis, muguet buccal/candidose buccale"
+][
+ "Frozen shoulder , capsulite rétractile ou épaule gelée"
+][
+ "Dental caries , caries dentaires ",
+ "Cardiomyopathies ,cardiomyopathies",
+ "Post cardiac surgical patients",
+ "Heart failure , insuffisance cardiaque",
+ "Rheumatic heart disease,maladie cardiaque rhumatismale",
+ "Congenital heart disease,maladie cardiaque congénitale",
+ "Other cardiovascular diseases,autre maladie cardio vasculaire",
+ "Abscess furuncle and carbuncle , abscès furoncle et carbuncle"
+][
+ "All fever cases received, tous les cas de fièvre reçus "
+][
+ "Cataract, cataracte"
+][
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale"
+][
+ "Headache disorders , cephalée"
+][
+ "Dislocation of cervical vertebra",
+ "Stroke,tia,accident vasculo cerebrale",
+ "Malaria with cerebral complications , paludisme avec complications cerebrales",
+ "Cervical spondylosis , arthrose cervicale / cervicarthrose",
+ "Cerebral palsy , paralysie cérébrale"
+][
+ "Chalazion"
+][
+ "Retinopathy of prematurity,retinopathie chez les prématurés",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Chemical intoxication , intoxication chimique",
+ "Chest pain , douleur thoracique",
+ "Chest pain , douleur thoracique",
+ "Ankle sprain , entorse de la cheville"
+][
+ "Chemical intoxication , intoxication chimique"
+][
+ "Chlamydial infection , chlamydia"
+][
+ "Cholera , choléra",
+ "Anaphylactic shock, choc anaphylactique , anaphylaxie",
+ "Shock , choc"
+][
+ "Viral hepatitis b, c chronic, hépatite b,c chronique",
+ "Chronic mastoiditis, mastoïdite chronique",
+ "Other chronic respiratory diseases,autre maladies respiratoires chroniques",
+ "Other chronic kidney diseases,autre maladies rénaale chronique",
+ "Chronic suppurative otitis media/ purulent otitis media, otite moyenne purulente"
+][
+ "Wrist drop , chute sur le poignet"
+][
+ "Uterine scar, cicatrice utérine"
+][
+ "Road traffic accident, accident de circulation routière",
+ "Circumcision need"
+][
+ "Scabies (crusted or classic scabies) , gale"
+][
+ "Cleft palate"
+][
+ "Pied bot , club foot"
+][
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Common cold disorders , rhume",
+ "Irritability and anger , irritabilité et colère",
+ "Cold injury syndrome"
+][
+ "Common warts , verrues vulgaires",
+ "Common cold disorders , rhume",
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Labor and delivery complicated , travail et accouchement compliqués",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Malaria with cerebral complications , paludisme avec complications cerebrales",
+ "Severe malaria , paludisme grave , paludisme compliqué",
+ "Coma",
+ "Coma",
+ "Pregnancy-related conditions/ complications of pregnancy/ pregnancy-related disorders, complications / troubles liés à la grossesse"
+=======
+ "Asthma"
+][
+ "Temporomandibular joint disorders"
+][
+ "Suicide attempted",
+ "Animal attacks"
+][
+ "Hearing impairment"
+][
+ "Acute gingivitis",
+ "Acute respiratory diseases other",
+ "Other skin diseases",
+ "Bone and joint diseases, other than fractures",
+ "Physical traumas, other than fractures",
+ "Eye problem other",
+ "Other ear diseases",
+ "Other diseases of hard tissues of teeth",
+ "Other disorders of gingiva and edentulous alveolar ridge",
+ "Other teeth and oro-buccal cavity diseases",
+ "Other respiratory diseases",
+ "Schizophrenia and other psychotic disorders",
+ "Others psychological",
+ "Other neurological disorders",
+ "Other chronic respiratory diseases",
+ "Other cardiovascular diseases",
+ "Other chronic kidney diseases",
+ "Other endocrine and metabolic diseases",
+ "Other complications of labor and delivery",
+ "Other benign neoplasms of uterus",
+ "Menopausal and other perimenopausal disorders"
+][
+ "Allergy status to unspecified drugs_ medicaments and biological substances"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)"
+][
+ "Abortion"
+][
+ "Bacterial infection or severe disease",
+ "Low back pain"
+][
+ "Gender-based violence"
+][
+ "Benign neoplasm",
+ "Other benign neoplasms of uterus"
+][
+ "Spina bifida"
+][
+ "Allergy status to unspecified drugs_ medicaments and biological substances"
+][
+ "Bipolar disorders"
+][
+ "Birth asphyxia",
+ "Birth injury"
+][
+ "Snake bite"
+][
+ "Bladder disorder"
+][
+ "Blepharitis",
+ "Superficial injury",
+ "Newborn affected by maternal injury",
+ "Abnormal vaginal bleeding"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Foreign body in cornea",
+ "Foreign body in anus and rectum",
+ "Foreign body or object entering through skin",
+ "Foreign body in mouth",
+ "Foreign body in ear",
+ "Foreign body in larynx",
+ "Corrosion of unspecified body region",
+ "Foreign body in nostril",
+ "Foreign body in oesophagus",
+ "Foreign body granuloma of skin and subcutaneous tissue"
+][
+ "Fracture of skull and facial bones",
+ "Bone and joint diseases, other than fractures",
+ "Bone and joint fractures",
+ "Fracture of hand bones"
+][
+ "Food-borne intoxication"
+][
+ "Pied bot"
+][
+ "Foreign body in mouth",
+ "Dry mouth"
+][
+ "Irritable bowel syndrome",
+ "Bowel obstruction/ intestinal obstruction"
+][
+ "Breast lump or mass female",
+ "Breech presentation",
+ "Breast infection"
+][
+ "Bronchitis"
+][
+ "Heartburn",
+ "Burn of unspecified degree"
+][
+ "Other teeth and oro-buccal cavity diseases",
+ "Oral diseases"
+][
+ "Burn of unspecified degree"
+][
+ "Delivery by emergency caesarean section",
+ "Delivery by elective caesarean section"
+][
+ "Candidiasis",
+ "Suspected cancer",
+ "Confirmed cancer"
+][
+ "Dental caries",
+ "Cardiomyopathies",
+ "Post cardiac surgical patients",
+ "Heart failure",
+ "Rheumatic heart disease",
+ "Congenital heart disease",
+ "Other cardiovascular diseases",
+ "Abscess furuncle and carbuncle"
+][
+ "All fever cases received"
+][
+ "Cataract"
+][
+ "Other teeth and oro-buccal cavity diseases"
+][
+ "Headache disorders"
+][
+ "Dislocation of cervical vertebra",
+ "Stroke"
+][
+ "Chalazion"
+][
+ "Retinopathy of prematurity",
+ "Severe malaria not in pregnancy",
+ "Severe malaria in pregnancy",
+ "Chemical intoxication",
+ "Chest pain"
+][
+ "Chemical intoxication"
+][
+ "Cholera"
+][
+ "Viral hepatitis b, c chronic",
+ "Chronic mastoiditis",
+ "Other chronic respiratory diseases",
+ "Other chronic kidney diseases",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Uterine scar"
+][
+ "Road traffic accident",
+ "Circumcision need"
+][
+ "Scabies (crusted or classic scabies)"
+][
+ "Cleft palate"
+][
+ "Pied bot"
+][
+ "Common cold disorders",
+ "Cold injury syndrome"
+][
+ "Common warts",
+ "Common cold disorders",
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Dentofacial anomalies [including malocclusion]",
+ "Labor and delivery complicated",
+ "Other complications of labor and delivery",
+ "Coma"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Contusion",
+ "Constipation",
+ "Nasal congestion",
+ "Flatulence and related conditions",
+<<<<<<< HEAD
+ "Congenital hiatus hernia , hernie hiatale congénitale",
+ "Anemia,anémie (confirmée)",
+ "Allergic conjunctivitis, conjonctivite allergique",
+ "Infectious conjunctivitis, infection conjonctivale",
+ "Confirmed cancer , cancer confirmé",
+ "Congenital heart disease,maladie cardiaque congénitale",
+ "Congenital diaphragmatic hernia , hernie diaphragmatique congénitale",
+ "Convulsions",
+ "Congenital malformation of limb , malformation congénitale des membres",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Unspecified skin conditions , affections cutanées non precisées",
+ "Pregnancy confirmed , grossesse confirmee",
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee",
+ "Contraceptive management , gestion contraceptive",
+ "Pregnancy-related conditions/ complications of pregnancy/ pregnancy-related disorders, complications / troubles liés à la grossesse",
+ "Shoulder impingement / swimmer's shoulder , conflit sous-acromial (épaule)",
+ "Congenital hip dislocation , luxation congénitale de la hanche"
+][
+ "Pediculosis corporis",
+ "Foreign body in cornea , corps etranger dans la cornee",
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Coronary artery disease, maladie de l'artère coronaire",
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Foreign body in ear , corps etranger dans l'oreille",
+ "Foreign body in larynx , corps etranger dans le larynx",
+ "Corrosion of unspecified body region , corrosion",
+ "Foreign body in nostril , corps etranger dans la narine",
+ "Foreign body in oesophagus , corps etranger dans l'oesophage",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Spinal cord injury , lésions de la moelle épinière"
+][
+ "Cough , toux",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Dislocation of elbow , luxation du coude",
+ "Neck pain , douleur du cou",
+ "Whiplash (neck strain) , coup du lapin"
+][
+ "Cpn"
+][
+ "Cramp and spasm , crampes et spames",
+ "Traumatic brain injury / craniocerebral trauma , lésion cérébrale traumatique / traumatisme craniocérébral"
+][
+ "Nipple fissure, crevasse du mamelon"
+][
+ "Scabies (crusted or classic scabies) , gale"
+][
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Unspecified skin conditions , affections cutanées non precisées"
+][
+ "Cyanosis , cyanose"
+][
+ "Cystitis",
+ "Cysticercosis, cysticercose",
+ "Cystocele"
+][
+ "Foreign body in cornea , corps etranger dans la cornee",
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Foreign body in ear , corps etranger dans l'oreille",
+ "Foreign body in larynx , corps etranger dans le larynx",
+ "Foreign body in nostril , corps etranger dans la narine",
+ "Foreign body in oesophagus , corps etranger dans l'oesophage"
+][
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)"
+][
+ "Hearing impairment, deafness, déficience auditive,surdité"
+][
+ "Deep veinus thrombosis, thrombose veineuse profonde"
+][
+ "Burn of unspecified degree , brulure"
+][
+ "Dehydration of newborn , déshydratation du nouveau-né"
+][
+ "Delayed delivery",
+ "Perineal laceration during delivery , lacération périnéale pendant l'accouchement",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Labor and delivery complicated , travail et accouchement compliqués",
+ "Preterm delivery , accouchement prématuré",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence",
+ "Delivery by elective caesarean section , accouchement par césarienne élective",
+ "Normal labor and delivery, travail et accouchement normaux",
+ "Developmental delay , retard de développement"
+][
+ "Alzheimer's disease , senile dementia, maladie d'alzheimer"
+][
+ "Dental caries , caries dentaires ",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Embedded and impacted teeth, dents encarnées et impactées",
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Retained dental root , restes radiculaires",
+ "Oral diseases, affection bucco-dentaires"
+][
+ "Depression, dépression",
+ "Postterm pregnancy, depassement de terme"
+][
+ "Dermatitis",
+ "Dermatophytosis , dermatophytose"
+][
+ "Upper respiratory infections , infections des voies respiratoires superieur",
+ "Lower respiratory infections , infections des voies respiratoires inferieur",
+ "Dislocation of toe(s) , luxation des orteils",
+ "Fracture of hand bones , fracture des os de la main",
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Eye problems, problème des yeux",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Congenital malformation of limb , malformation congénitale des membres",
+ "Enlarged lymph nodes , gonflement des ganglions lymphatiques",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage",
+ "Premature rupture of membranes , rupture prématurée des membranes",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Premature rupture of membranes , rupture prématurée des membranes",
+ "Nail diseases & disorders, affection d'ongles/maladies des ongles",
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Neuro-development disorders, troubles neurodéveloppementaux",
+ "Developmental delay , retard de développement"
+][
+ "Diarrhea diseases, parasitose intestinale ",
+ "Diabetic retinopathy, rétinopathie diabétique",
+ "Diabetes - type 1 , diabète - type 1",
+ "Diabetes - type 2 , diabète - type 2",
+ "Diabetes gestational,diabetes sur grossesse",
+ "Congenital diaphragmatic hernia , hernie diaphragmatique congénitale",
+ "Diaphragmatic hernia , hernie diaphragmatique",
+ "Functional diarrhea , diarrhée fonctionnelle",
+ "Dysentery (bloody flux, infectious diarrhea) , dysenterie",
+ "Diabetic neuropathy/ diabetic amyotrophy /diabetic nerve pain , neuropathie diabétique"
+][
+ "Difficulty in walking , troubles de la marche"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)"
+][
+ "Diplegia , diplégie"
+][
+ "Nausea disorder",
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Common cold disorders , rhume",
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Vaginal discharge , pertes vaginales",
+ "Dysphagia disorder",
+ "Gastro-oesophageal reflux disease , reflux gastro-œsophagien",
+ "Metrorrhagia disorder , metrorragie",
+ "Lumbago disorder , lombalgie",
+ "Pain disorders",
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Menstruation disorder",
+ "Headache disorders , cephalée",
+ "Dislocation of jaw , luxation mandibulaire",
+ "Dislocation of cervical vertebra",
+ "Dislocation of finger , luxation du doigt",
+ "Dislocation of toe(s) , luxation des orteils",
+ "Dislocation of knee",
+ "Dislocation of radial head",
+ "Dislocation of patella",
+ "Diarrhea diseases, parasitose intestinale ",
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Tungiasis, jigger disease (amavunja)",
+ "Other skin diseases,autres maladies de la peau",
+ "Diseases of urinary tract system, maladies du système urinaire",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Periodontal disease , maladies périodontales",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Bacterial infection or severe disease , infection bactérienne grave ou maladies grave ",
+ "Other respiratory diseases , autres maladies respiratoires",
+ "Very severe febrile disease , maladie fébrile très grave",
+ "Anxiety disorders,les troubles anxieux ",
+ "Post- traumatic stress disorder,etat de stress post- traumatique",
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques",
+ "Somatoform disorders,troubles somatiques",
+ "Bipolar disorders,troubles bipolaires",
+ "Neuro-development disorders, troubles neurodéveloppementaux",
+ "Other neurological disorders , autres troubles neurologiques",
+ "Other chronic respiratory diseases,autre maladies respiratoires chroniques",
+ "Coronary artery disease, maladie de l'artère coronaire",
+ "Pericardial disease , maladie péricardique",
+ "Rheumatic heart disease,maladie cardiaque rhumatismale",
+ "Congenital heart disease,maladie cardiaque congénitale",
+ "Other cardiovascular diseases,autre maladie cardio vasculaire"
+][
+ "Dizziness and giddiness , vertigo, vertige"
+][
+ "Dislocation of finger , luxation du doigt",
+ "Fracture of finger , fracture du doigt",
+ "Supernumerary of finger or toe , doigt ou orteil surnuméraire"
+][
+ "Pelvic and perineal pain , douleurs pelviennes et périnéales",
+ "Chest pain , douleur thoracique",
+ "Chest pain , douleur thoracique",
+ "Hip pain , douleur à la hanche",
+ "Neck pain , douleur du cou",
+ "Ocular pain/ eye pain, douleur oculaire",
+ "Flank pain, douleur au flanc"
+][
+ "Down syndrome / trisomy 21 , trisomie 21 (syndrome de down)"
+][
+ "Wrist drop , chute sur le poignet"
+][
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse",
+ "Drug addiction, la toxicomanie",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Dry mouth , bouche sèche",
+ "Xeroderma / dry skin, xérodermie / peau sèche"
+][
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse"
+][
+ "Gastritis and duodenitis, gastrite et duodénite"
+][
+ "Perineal laceration during delivery , lacération périnéale pendant l'accouchement",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement"
+=======
+ "Congenital hiatus hernia",
+ "Congenital diaphragmatic hernia",
+ "Anemia",
+ "Allergic conjunctivitis",
+ "Infectious conjunctivitis",
+ "Confirmed cancer",
+ "Congenital heart disease",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Unspecified skin conditions",
+ "Pregnancy confirmed",
+ "Pregnancy_ not (yet) confirmed",
+ "Contraceptive management"
+][
+ "Pediculosis corporis",
+ "Foreign body in cornea",
+ "Foreign body in anus and rectum",
+ "Coronary artery disease",
+ "Foreign body in mouth",
+ "Foreign body in ear",
+ "Foreign body in larynx",
+ "Corrosion of unspecified body region",
+ "Foreign body in nostril",
+ "Foreign body in oesophagus",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Newborn affected by other and unspecified conditions of umbilical cord"
+][
+ "Cough",
+ "Diseases of pulp and periapical tissues",
+ "Dislocation of elbow"
+][
+ "Cpn"
+][
+ "Cramp and spasm"
+][
+ "Nipple fissure"
+][
+ "Scabies (crusted or classic scabies)"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Skin infections (all forms)",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Unspecified skin conditions"
+][
+ "Cystitis",
+ "Cysticercosis",
+ "Cystocele"
+][
+ "Foreign body in cornea",
+ "Foreign body in anus and rectum",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Foreign body in mouth",
+ "Foreign body in ear",
+ "Foreign body in larynx",
+ "Foreign body in nostril",
+ "Foreign body in oesophagus"
+][
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Hearing impairment"
+][
+ "Deep veinus thrombosis"
+][
+ "Burn of unspecified degree"
+][
+ "Dehydration of newborn"
+][
+ "Delayed delivery",
+ "Perineal laceration during delivery",
+ "Other ear diseases",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Labor and delivery complicated",
+ "Preterm delivery",
+ "Other complications of labor and delivery",
+ "Delivery by emergency caesarean section",
+ "Delivery by elective caesarean section",
+ "Normal labor and delivery"
+][
+ "Alzheimer's disease"
+][
+ "Dental caries",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Embedded and impacted teeth",
+ "Other diseases of hard tissues of teeth",
+ "Diseases of pulp and periapical tissues",
+ "Dentofacial anomalies [including malocclusion]",
+ "Other teeth and oro-buccal cavity diseases",
+ "Retained dental root",
+ "Oral diseases"
+][
+ "Depression",
+ "Postterm pregnancy"
+][
+ "Dermatitis",
+ "Dermatophytosis"
+][
+ "Upper respiratory infections",
+ "Lower respiratory infections",
+ "Dislocation of toe(s)",
+ "Acute respiratory diseases other",
+ "Bone and joint diseases, other than fractures",
+ "Fracture of hand bones",
+ "Other teeth and oro-buccal cavity diseases",
+ "Eye problems",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Premature rupture of membranes",
+ "Nail diseases & disorders"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Neuro-development disorders"
+][
+ "Congenital diaphragmatic hernia",
+ "Diarrhea diseases",
+ "Diabetic retinopathy",
+ "Diabetes - type 1",
+ "Diabetes - type 2",
+ "Diabetes gestational",
+ "Diaphragmatic hernia"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)"
+][
+ "Nausea disorder",
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Common cold disorders",
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Vaginal discharge",
+ "Dysphagia disorder",
+ "Gastro-oesophageal reflux disease",
+ "Metrorrhagia disorder",
+ "Lumbago disorder",
+ "Pain disorders",
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Menstruation disorder",
+ "Headache disorders",
+ "Dislocation of jaw",
+ "Dislocation of cervical vertebra",
+ "Dislocation of finger",
+ "Dislocation of toe(s)",
+ "Dislocation of knee",
+ "Dislocation of radial head",
+ "Dislocation of patella",
+ "Diarrhea diseases",
+ "Acute respiratory diseases other",
+ "Tungiasis",
+ "Other skin diseases",
+ "Diseases of urinary tract system",
+ "Bone and joint diseases, other than fractures",
+ "Disorders of external ear, unspecified",
+ "Other ear diseases",
+ "Periodontal disease",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Other diseases of hard tissues of teeth",
+ "Diseases of pulp and periapical tissues",
+ "Other disorders of gingiva and edentulous alveolar ridge",
+ "Other teeth and oro-buccal cavity diseases",
+ "Bacterial infection or severe disease",
+ "Other respiratory diseases",
+ "Very severe febrile disease",
+ "Anxiety disorders",
+ "Post- traumatic stress disorder",
+ "Schizophrenia and other psychotic disorders",
+ "Somatoform disorders",
+ "Bipolar disorders",
+ "Neuro-development disorders",
+ "Other neurological disorders",
+ "Other chronic respiratory diseases",
+ "Coronary artery disease",
+ "Pericardial disease",
+ "Rheumatic heart disease",
+ "Congenital heart disease",
+ "Other cardiovascular diseases"
+][
+ "Dizziness and giddiness"
+][
+ "Dislocation of finger",
+ "Fracture of finger"
+][
+ "Chest pain"
+][
+ "Reactions and intoxications due to drugs administered"
+][
+ "Gastritis and duodenitis"
+][
+ "Perineal laceration during delivery",
+ "Simple malaria in post-partum (within 42 days after delivery)"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Dysmenorrhea",
+ "Dyspepsia",
+ "Dysphagia disorder",
+<<<<<<< HEAD
+ "Dyspnea , dyspnée",
+ "Voice disturbances , dysphonies",
+ "Dysuria , dysurie",
+ "Sexual impotence , erectile dysfunction, impuissance sexuelle",
+ "Sexual dysfunction , dysfonction sexuelle",
+ "Dysentery (bloody flux, infectious diarrhea) , dysenterie"
+][
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Foreign body in ear , corps etranger dans l'oreille",
+ "Early pregnancy bleeding, saignements en début de grossesse"
+][
+ "Pre-eclampsia",
+ "Eclampsia , éclampsie"
+][
+ "Ectopic testis , ectopie testiculaire",
+ "Ectopic pregnancy, grossesse extra-utérine"
+][
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Edema , oedème",
+ "Gestational edema , oedème gestationnel",
+ "Gestational edema , oedème gestationnel",
+ "Facial edema, oedème facial"
+][
+ "Poisoning or toxic effect of exposure to substance"
+][
+ "Premature ejaculation / éjaculation précoce"
+][
+ "Dislocation of elbow , luxation du coude",
+ "Tennis elbow / lateral epicondylitis , epicondylite latérale",
+ "Golfer's elbow / medial epicondylitis , epicondylite médiale"
+][
+ "Delivery by elective caesarean section , accouchement par césarienne élective"
+][
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Embedded and impacted teeth, dents encarnées et impactées",
+ "Amniotic fluid embolism , embolie de liquide amniotique"
+][
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence"
+][
+ "Embedded and impacted teeth, dents encarnées et impactées",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Encephalocele , encéphalocèle",
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee"
+][
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique",
+ "Endometriosis , endometriose",
+ "Endometriosis , endometriose"
+][
+ "Enlarged lymph nodes , gonflement des ganglions lymphatiques"
+][
+ "Foreign body or object entering through skin",
+ "Ankle sprain , entorse de la cheville",
+ "Wrist sprain , entorse du poignet",
+ "Knee sprain , entorse du genou"
+=======
+ "Dyspnea",
+ "Voice disturbances"
+][
+ "Pre-eclampsia",
+ "Eclampsia"
+][
+ "Ectopic pregnancy"
+][
+ "Other disorders of gingiva and edentulous alveolar ridge",
+ "Gestational edema"
+][
+ "Poisoning or toxic effect of exposure to substance"
+][
+ "Dislocation of elbow"
+][
+ "Other diseases of hard tissues of teeth"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Embedded and impacted teeth",
+ "Amniotic fluid embolism"
+][
+ "Delivery by emergency caesarean section"
+][
+ "Embedded and impacted teeth",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Severe malaria not in pregnancy",
+ "Severe malaria in pregnancy",
+ "Encephalocele",
+ "Pregnancy_ not (yet) confirmed"
+][
+ "Other endocrine and metabolic diseases",
+ "Endometriosis"
+][
+ "Foreign body or object entering through skin"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Enuresis"
+][
+ "Epistaxis",
+<<<<<<< HEAD
+ "Epilepsy ,epilepsie",
+ "Epiglottitis , épiglottite",
+ "Orchitis and epididymitis , orchite et épididymite",
+ "Orchitis and epididymitis , orchite et épididymite",
+ "Tennis elbow / lateral epicondylitis , epicondylite latérale",
+ "Golfer's elbow / medial epicondylitis , epicondylite médiale"
+][
+ "Erb's palsy / brachial plexus birth palsy , paralysie d'erb / paralysie du plexus brachial"
+][
+ "Sexual impotence , erectile dysfunction, impuissance sexuelle"
+][
+ "Refractive errors , affection oculaire erreurs de réfraction"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire"
+][
+ "Esophageal varices"
+][
+ "Heartburn ,  brulures d'estomac."
+][
+ "Post- traumatic stress disorder,etat de stress post- traumatique",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Insect bites (bees, etc), piqûres d'insectes (abeilles, etc.)"
+][
+ "Sneezing , eternuement",
+ "Sneezing , eternuement"
+][
+ "Strangulated hernia , hernie etranglée",
+ "Foreign body in cornea , corps etranger dans la cornee",
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Foreign body in ear , corps etranger dans l'oreille",
+ "Foreign body in larynx , corps etranger dans le larynx",
+ "Foreign body in nostril , corps etranger dans la narine",
+ "Foreign body in oesophagus , corps etranger dans l'oesophage",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Excessive vomiting in pregnancy , vomissement gravidique",
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse"
+][
+ "Exomphalos , exomphales"
+][
+ "Poisoning or toxic effect of exposure to substance"
+][
+ "Otitis externa, unspecified, otite externe, non specifiée ",
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Ectopic pregnancy, grossesse extra-utérine"
+][
+ "Eye trauma,traumatisme occulaire",
+ "Eye problem other,affection oculaire, autres",
+ "Eye problems, problème des yeux",
+ "Ocular pain/ eye pain, douleur oculaire"
+][
+ "Fracture of skull and facial bones",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage",
+ "Facial edema, oedème facial"
+][
+ "Heart failure , insuffisance cardiaque",
+ "Renal failure,insufisance rénale",
+ "Low birthweight , faible poids à la naissance"
+][
+ "False labor"
+][
+ "Family planning , pf"
+][
+ "Plantar fasciitis / policeman's heel , fasciite plantaire"
+][
+ "Malaise and fatigue"
+][
+ "Very severe febrile disease , maladie fébrile très grave"
+][
+ "Fecal incontinence , incontinence fécale"
+][
+ "Flat feet / pes planus , pieds plats"
+][
+ "Breast lump or mass female",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Fracture of femur",
+ "Femoral hernia , hernie fémorale",
+ "Female infertility , infertilité féminine"
+][
+ "Fetal distress, souffrance fœtale",
+ "Fetal macrosomia , macrosomie foetale"
+][
+ "Typhoid fever ,fièvre typhoïde",
+ "All fever cases received, tous les cas de fièvre reçus ",
+ "Rheumatic fever , rhumatisme articulaire aigu",
+ "Paratyphoid fever , fièvre paratyphïde",
+ "Paratyphoid fever , fièvre paratyphïde"
+][
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin",
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin"
+][
+ "Filariasis , filariose"
+][
+ "Dislocation of finger , luxation du doigt",
+ "Fracture of finger , fracture du doigt",
+ "Supernumerary of finger or toe , doigt ou orteil surnuméraire"
+][
+ "Anal fissure",
+ "Nipple fissure, crevasse du mamelon"
+][
+ "Flatulence and related conditions",
+ "Flat feet / pes planus , pieds plats",
+ "Flank pain, douleur au flanc"
+][
+ "Blurred vision, vision floue"
+][
+ "Amniotic fluid embolism , embolie de liquide amniotique",
+ "Dysentery (bloody flux, infectious diarrhea) , dysenterie"
+][
+ "Fetal macrosomia , macrosomie foetale"
+][
+ "Functional diarrhea , diarrhée fonctionnelle",
+ "Abnormal fontanel, fontanelle anormale",
+ "Mycosis / fungal infection, mycose/infection fongique"
+][
+ "Food-induced gastrointestinal hypersensitivity",
+ "Pied bot , club foot",
+ "Fracture of foot",
+ "Dislocation of foot , luxation du pied",
+ "Food-borne intoxication , intoxications alimentaires"
+][
+ "Foreign body in cornea , corps etranger dans la cornee",
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Foreign body or object entering through skin",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Foreign body in ear , corps etranger dans l'oreille",
+ "Fracture of forearm",
+ "Foreign body in larynx , corps etranger dans le larynx",
+ "Foreign body in nostril , corps etranger dans la narine",
+ "Foreign body in oesophagus , corps etranger dans l'oesophage",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes"
+][
+ "Fracture of foot",
+ "Fracture of shoulder and upper arm",
+ "Fracture of rib , fracture de la côte",
+ "Fracture of skull and facial bones",
+ "Fracture of hand bones , fracture des os de la main",
+ "Fracture of finger , fracture du doigt",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Bone and joint fractures, fracture osseuse et articulaire",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures",
+ "Fracture of tibia",
+ "Fracture of forearm",
+ "Fracture of patella , fracture de la rotule",
+=======
+ "Epilepsy",
+ "Epiglottitis",
+ "Orchitis and epididymitis"
+][
+ "Refractive errors"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)"
+][
+ "Esophageal varices"
+][
+ "Heartburn"
+][
+ "Post- traumatic stress disorder",
+ "Allergy status to unspecified drugs_ medicaments and biological substances"
+][
+ "Sneezing"
+][
+ "Strangulated hernia",
+ "Foreign body in cornea",
+ "Foreign body in anus and rectum",
+ "Foreign body in mouth",
+ "Foreign body in ear",
+ "Foreign body in larynx",
+ "Foreign body in nostril",
+ "Foreign body in oesophagus",
+ "Foreign body granuloma of skin and subcutaneous tissue"
+][
+ "Otitis externa, unspecified",
+ "Disorders of external ear, unspecified",
+ "Ectopic pregnancy"
+][
+ "Eye trauma",
+ "Eye problem other",
+ "Eye problems"
+][
+ "Fracture of skull and facial bones"
+][
+ "Heart failure",
+ "Renal failure"
+][
+ "False labor"
+][
+ "Family planning"
+][
+ "Malaise and fatigue"
+][
+ "Very severe febrile disease"
+][
+ "Fecal incontinence"
+][
+ "Breast lump or mass female",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Severe malaria not in pregnancy",
+ "Severe malaria in pregnancy",
+ "Fracture of femur",
+ "Femoral hernia"
+][
+ "Fetal distress"
+][
+ "Typhoid fever",
+ "All fever cases received",
+ "Paratyphoid fever"
+][
+ "Leiomyoma of uterus"
+][
+ "Filariasis"
+][
+ "Dislocation of finger",
+ "Fracture of finger"
+][
+ "Anal fissure",
+ "Nipple fissure"
+][
+ "Flatulence and related conditions"
+][
+ "Amniotic fluid embolism"
+][
+ "Food-induced gastrointestinal hypersensitivity",
+ "Pied bot",
+ "Fracture of foot",
+ "Dislocation of foot",
+ "Food-borne intoxication"
+][
+ "Foreign body in cornea",
+ "Foreign body in anus and rectum",
+ "Foreign body or object entering through skin",
+ "Skin infections (all forms)",
+ "Foreign body in mouth",
+ "Foreign body in ear",
+ "Fracture of forearm",
+ "Foreign body in larynx",
+ "Foreign body in nostril",
+ "Foreign body in oesophagus",
+ "Foreign body granuloma of skin and subcutaneous tissue"
+][
+ "Fracture of foot",
+ "Fracture of shoulder and upper arm",
+ "Fracture of rib",
+ "Fracture of skull and facial bones",
+ "Fracture of finger",
+ "Bone and joint diseases, other than fractures",
+ "Bone and joint fractures",
+ "Physical traumas, other than fractures",
+ "Fracture of hand bones",
+ "Fracture of tibia",
+ "Fracture of forearm",
+ "Fracture of patella",
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+ "Fracture of tooth",
+ "Fracture of mandible",
+ "Fracture of femur",
+ "Fracture of neck",
+<<<<<<< HEAD
+ "Fracture of toe , fracture de l'orteil"
+][
+ "Tongue-tie , ankyloglossia , frein lingual"
+][
+ "Frozen shoulder , capsulite rétractile ou épaule gelée"
+][
+ "Functional diarrhea , diarrhée fonctionnelle",
+ "Mycosis / fungal infection, mycose/infection fongique"
+][
+ "Abscess furuncle and carbuncle , abscès furoncle et carbuncle"
+][
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse"
+][
+ "Scabies (crusted or classic scabies) , gale",
+ "Galactorrhea , galactorrhée",
+ "Galactorrhea , galactorrhée"
+][
+ "Gangrene , gangrène",
+ "Enlarged lymph nodes , gonflement des ganglions lymphatiques"
+][
+ "Food-induced gastrointestinal hypersensitivity",
+ "Gastro-oesophageal reflux disease , reflux gastro-œsophagien",
+ "Gastroenteritis , gastroentérite",
+ "Peptic ulcer , ulceres gastriques",
+ "Gastritis and duodenitis, gastrite et duodénite"
+][
+ "Frozen shoulder , capsulite rétractile ou épaule gelée"
+][
+ "Acute gingivitis,autre gencivite",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Gender-based violence, violence sexuelle et sexiste",
+ "Genu valgum / knock knees , genu valgum / genoux cagneux",
+ "Genu varum / bowleggedness , genu varum / jambes arquées",
+ "Knee sprain , entorse du genou"
+][
+ "Diabetes gestational,diabetes sur grossesse",
+ "Gestational edema , oedème gestationnel",
+ "Contraceptive management , gestion contraceptive",
+ "Gestational edema , oedème gestationnel",
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse"
+][
+ "Giardiasis, giardiase"
+][
+ "Dizziness and giddiness , vertigo, vertige"
+][
+ "Gingivitis",
+ "Acute gingivitis,autre gencivite",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la"
+][
+ "Glaucoma, glaucome "
+][
+ "Goiter, goitre"
+][
+ "Golfer's elbow / medial epicondylitis , epicondylite médiale"
+][
+ "Gonorrhoea",
+ "Enlarged lymph nodes , gonflement des ganglions lymphatiques"
+][
+ "Pain in throat , mal de gorge",
+ "Pain in throat , mal de gorge"
+][
+ "Gout"
+][
+ "Bacterial infection or severe disease , infection bactérienne grave ou maladies grave ",
+ "Very severe febrile disease , maladie fébrile très grave",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Excessive vomiting in pregnancy , vomissement gravidique",
+ "Severe malaria , paludisme grave , paludisme compliqué"
+][
+ "Syndrome grippal"
+][
+ "Simple malaria in pregnancy, paludisme simple sur la grossesse",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Diabetes gestational,diabetes sur grossesse",
+ "Pregnancy confirmed , grossesse confirmee",
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee",
+ "Ectopic pregnancy, grossesse extra-utérine",
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse",
+ "Prolonged pregnancy / postterm pregnancy, grossesse prolongée / postmaturité",
+ "Early pregnancy bleeding, saignements en début de grossesse",
+ "Pregnancy-related conditions/ complications of pregnancy/ pregnancy-related disorders, complications / troubles liés à la grossesse"
+][
+ "Guillain-barré syndrome , syndrome de guillain-barré"
+][
+ "Gynecological problems,problèmes gynécologiques"
+][
+ "Hallucinations"
+][
+ "Fracture of hand bones , fracture des os de la main",
+ "Congenital hip dislocation , luxation congénitale de la hanche",
+ "Hip pain , douleur à la hanche"
+][
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire"
+][
+ "Tension type headache",
+ "Headache disorders , cephalée",
+ "Dislocation of radial head",
+ "Hearing impairment, deafness, déficience auditive,surdité",
+ "Heart failure , insuffisance cardiaque",
+ "Rheumatic heart disease,maladie cardiaque rhumatismale",
+ "Congenital heart disease,maladie cardiaque congénitale",
+ "Heartburn ,  brulures d'estomac."
+][
+ "Plantar fasciitis / policeman's heel , fasciite plantaire"
+][
+ "Hemorrhoids",
+ "Hematemesis , hématémèse",
+ "Hemorrhage , hemorragie",
+ "Postpartum hemorrhage , hémorragie post-partum",
+ "Hemiplegia , hemiplegie",
+ "Hemoptysis , hémoptyse",
+ "Hematuria , hématurie",
+ "Umbilical hemorrhage of newborn , hémorragie ombilicale du nouveau-né",
+ "Hematuria , hématurie"
+][
+ "Hepatitis c",
+ "Hepatitis b",
+ "Viral hepatitis b, c chronic, hépatite b,c chronique",
+ "Hepatomegaly , hépatomégalie",
+ "Hepatitis a"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Strangulated hernia , hernie etranglée",
+ "Congenital hiatus hernia , hernie hiatale congénitale",
+ "Congenital diaphragmatic hernia , hernie diaphragmatique congénitale",
+ "Diaphragmatic hernia , hernie diaphragmatique",
+ "Umbilical hernia , hernie ombilicale",
+ "Inguinal hernia , hernie inguinale",
+ "Unspecified abdominal hernia , hernie abdominale non spécifiée",
+ "Femoral hernia , hernie fémorale",
+ "Hiatus hernia , hernie hiatale",
+ "Herpes-viral infection , infection virale à herpes",
+ "Herniated disc , hernie discale"
+][
+ "Congenital hiatus hernia , hernie hiatale congénitale",
+ "Hiatus hernia , hernie hiatale"
+][
+ "Congenital hip dislocation , luxation congénitale de la hanche",
+ "Hip pain , douleur à la hanche"
+][
+ "Hiv,aids related opportunistic infection,infection opportuniste du vih"
+][
+ "Trichomonas intestinalis / pentatrichomonas hominis, trichomonas intestinalis / pentatrichomonas hominis"
+][
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique"
+][
+ "Human papillomavirus infection (hvp) , papillomavirus humain (pvh)"
+][
+ "Human papillomavirus infection (hvp) , papillomavirus humain (pvh)"
+][
+ "Hydrocephalus, hydrocéphalie",
+ "Hydrocele , hydrocèle"
+][
+ "Imperforate hymen , hymen imperforé"
+=======
+ "Fracture of toe"
+][
+ "Abscess furuncle and carbuncle"
+][
+ "Scabies (crusted or classic scabies)",
+ "Galactorrhea"
+][
+ "Food-induced gastrointestinal hypersensitivity",
+ "Gastro-oesophageal reflux disease",
+ "Gastroenteritis",
+ "Peptic ulcer",
+ "Gastritis and duodenitis"
+][
+ "Acute gingivitis",
+ "Other disorders of gingiva and edentulous alveolar ridge",
+ "Gender-based violence"
+][
+ "Diabetes gestational",
+ "Contraceptive management",
+ "Gestational edema"
+][
+ "Giardiasis"
+][
+ "Dizziness and giddiness"
+][
+ "Gingivitis",
+ "Acute gingivitis",
+ "Other disorders of gingiva and edentulous alveolar ridge"
+][
+ "Glaucoma"
+][
+ "Goiter"
+][
+ "Gonorrhoea"
+][
+ "Pain in throat"
+][
+ "Gout"
+][
+ "Bacterial infection or severe disease",
+ "Very severe febrile disease",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Excessive vomiting in pregnancy"
+][
+ "Syndrome grippal"
+][
+ "Simple malaria in pregnancy",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Diabetes gestational",
+ "Pregnancy confirmed",
+ "Pregnancy_ not (yet) confirmed",
+ "Ectopic pregnancy"
+][
+ "Gynecological problems"
+][
+ "Fracture of hand bones"
+][
+ "Other diseases of hard tissues of teeth"
+][
+ "Tension type headache",
+ "Headache disorders",
+ "Dislocation of radial head",
+ "Hearing impairment",
+ "Heart failure",
+ "Rheumatic heart disease",
+ "Congenital heart disease",
+ "Heartburn"
+][
+ "Hemorrhoids",
+ "Hematemesis",
+ "Hemorrhage",
+ "Postpartum hemorrhage",
+ "Umbilical hemorrhage of newborn",
+ "Hematuria"
+][
+ "Hepatitis c",
+ "Hepatitis b",
+ "Viral hepatitis b, c chronic",
+ "Hepatomegaly"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Strangulated hernia",
+ "Congenital hiatus hernia",
+ "Congenital diaphragmatic hernia",
+ "Diaphragmatic hernia",
+ "Umbilical hernia",
+ "Inguinal hernia",
+ "Unspecified abdominal hernia",
+ "Femoral hernia",
+ "Hiatus hernia"
+][
+ "Congenital hiatus hernia",
+ "Hiatus hernia"
+][
+ "Hiv"
+][
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Other endocrine and metabolic diseases"
+][
+ "Human papillomavirus infection (hvp)"
+][
+ "Human papillomavirus infection (hvp)"
+][
+ "Hydrocephalus",
+ "Hydrocele"
+][
+ "Imperforate hymen"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Food-induced gastrointestinal hypersensitivity",
+ "Hyperglycemia",
+ "Hypospadias",
+<<<<<<< HEAD
+ "Hypertension,hypertension",
+ "Hypotension",
+ "Hypokinesia , hypokinésie",
+ "Hypoxia , hypoxie",
+ "Hyperhidrosis , hyperhidrose",
+ "Hypoglycemia, hypoglycémie",
+ "Hypothermia, hypothermie"
+][
+ "Hearing impairment, deafness, déficience auditive,surdité",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Embedded and impacted teeth, dents encarnées et impactées",
+ "Impetigo",
+ "Sexual impotence , erectile dysfunction, impuissance sexuelle",
+ "Imperforate hymen , hymen imperforé",
+ "Shoulder impingement / swimmer's shoulder , conflit sous-acromial (épaule)"
+][
+ "Urinary incontinence",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Fecal incontinence , incontinence fécale",
+ "Ingrowing nail , ongle incarne",
+ "Rhesus incompatibility, incompatibilité rhésus",
+ "Incomplete abortion / incomplete miscarriage , avortement incomplet"
+=======
+ "Hypertension",
+ "Hypotension",
+ "Hypoglycemia"
+][
+ "Hearing impairment",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Embedded and impacted teeth",
+ "Impetigo",
+ "Imperforate hymen"
+][
+ "Urinary incontinence",
+ "Dentofacial anomalies [including malocclusion]",
+ "Fecal incontinence",
+ "Ingrowing nail",
+ "Rhesus incompatibility"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Food-induced gastrointestinal hypersensitivity"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+<<<<<<< HEAD
+ "Sexually transmitted infections (sti) , infections sexuellement transmissibles (ist)",
+ "Upper respiratory infections , infections des voies respiratoires superieur",
+ "Lower respiratory infections , infections des voies respiratoires inferieur",
+ "Hiv,aids related opportunistic infection,infection opportuniste du vih",
+ "Infectious conjunctivitis, infection conjonctivale",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Bacterial infection or severe disease , infection bactérienne grave ou maladies grave ",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "Urinary tract infection , infection urinaire",
+ "Human papillomavirus infection (hvp) , papillomavirus humain (pvh)",
+ "Meningococcal infection , meningites",
+ "Chlamydial infection , chlamydia",
+ "Herpes-viral infection , infection virale à herpes",
+ "Infected wound, plaie infectée",
+ "Inflammatory disorders of scrotum , troubles inflammatoires du scrotum",
+ "Male infertility , infertilité masculine",
+ "Female infertility , infertilité féminine",
+ "Inflammatory disorders of scrotum , troubles inflammatoires du scrotum",
+ "Breast infection, infection mammaire",
+ "Dysentery (bloody flux, infectious diarrhea) , dysenterie",
+ "Bowel infections (intestinal infections), infections intestinales",
+ "Mycosis / fungal infection, mycose/infection fongique"
+][
+ "Inguinal hernia , hernie inguinale",
+ "Ingrowing nail , ongle incarne"
+][
+ "Birth injury , traumatismes obstétricaux du nouveau-né",
+ "Superficial injury , blessure superficielle , plaies superficielle",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle",
+ "Cold injury syndrome",
+ "Traumatic brain injury / craniocerebral trauma , lésion cérébrale traumatique / traumatisme craniocérébral",
+ "Brachial plexus injury , lésion du plexus brachial",
+ "Spinal cord injury , lésions de la moelle épinière",
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Insomnia",
+ "Heart failure , insuffisance cardiaque",
+ "Renal failure,insufisance rénale",
+ "Insect bites (bees, etc), piqûres d'insectes (abeilles, etc.)"
+][
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse",
+ "Diarrhea diseases, parasitose intestinale ",
+ "Intestinal parasites, parasitose intestinale",
+ "Intestinal parasites , parasites intestinaux",
+ "Alcohol intoxication",
+ "Chemical intoxication , intoxication chimique",
+ "Food-borne intoxication , intoxications alimentaires",
+ "Bowel obstruction/ intestinal obstruction, occlusion intestinale /obstruction intestinale",
+ "Intestinal candidiasis, candidose intestinale",
+ "Trichomonas intestinalis / pentatrichomonas hominis, trichomonas intestinalis / pentatrichomonas hominis",
+ "Bowel infections (intestinal infections), infections intestinales"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Abnormal weight loss , perte de poids involontaire"
+][
+ "Irritable bowel syndrome",
+ "Irritability and anger , irritabilité et colère"
+][
+ "Sexually transmitted infections (sti) , infections sexuellement transmissibles (ist)"
+][
+ "Genu varum / bowleggedness , genu varum / jambes arquées"
+][
+ "Neonatal jaundice , jaunisse néonatale"
+][
+ "Dislocation of jaw , luxation mandibulaire"
+][
+ "Tungiasis, jigger disease (amavunja)"
+][
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Bone and joint fractures, fracture osseuse et articulaire",
+=======
+ "Sexually transmitted infections (sti)",
+ "Upper respiratory infections",
+ "Lower respiratory infections",
+ "Hiv",
+ "Infectious conjunctivitis",
+ "Other teeth and oro-buccal cavity diseases",
+ "Bacterial infection or severe disease",
+ "Skin infections (all forms)",
+ "Urinary tract infection",
+ "Human papillomavirus infection (hvp)",
+ "Meningococcal infection",
+ "Inflammatory disorders of scrotum",
+ "Breast infection"
+][
+ "Inguinal hernia",
+ "Ingrowing nail"
+][
+ "Birth injury",
+ "Superficial injury",
+ "Newborn affected by maternal injury",
+ "Cold injury syndrome"
+][
+ "Insomnia",
+ "Heart failure",
+ "Renal failure"
+][
+ "Reactions and intoxications due to drugs administered",
+ "Diarrhea diseases",
+ "Intestinal parasites",
+ "Intestinal parasites",
+ "Alcohol intoxication",
+ "Chemical intoxication",
+ "Food-borne intoxication",
+ "Bowel obstruction/ intestinal obstruction"
+][
+ "Dislocations, strains or sprains involving multiple body regions"
+][
+ "Irritable bowel syndrome"
+][
+ "Sexually transmitted infections (sti)"
+][
+ "Neonatal jaundice"
+][
+ "Dislocation of jaw"
+][
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Bone and joint diseases, other than fractures",
+ "Bone and joint fractures",
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+ "Dislocation of sternoclavicular joint",
+ "Dislocation of ankle joint",
+ "Dislocation of acromioclavicular joint",
+ "Dislocation of shoulder joint",
+<<<<<<< HEAD
+ "Temporomandibular joint disorders , troubles de l'articulation temporo-mandibulaire (atm)",
+ "Joint stiffness , raideur articulaire"
+][
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)"
+][
+ "Keloid , chéloïdes"
+][
+ "Other chronic kidney diseases,autre maladies rénaale chronique"
+][
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Dislocation of knee",
+ "Genu valgum / knock knees , genu valgum / genoux cagneux",
+ "Knee sprain , entorse du genou"
+][
+ "Genu valgum / knock knees , genu valgum / genoux cagneux"
+=======
+ "Temporomandibular joint disorders"
+][
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Other chronic kidney diseases"
+][
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Dislocation of knee"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Kwashiorkor"
+][
+ "False labor",
+<<<<<<< HEAD
+ "Labor and delivery complicated , travail et accouchement compliqués",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Normal labor and delivery, travail et accouchement normaux",
+ "Arrested labor, un arrêt de travail",
+ "Preterm labor, travail prématuré"
+][
+ "Perineal laceration during delivery , lacération périnéale pendant l'accouchement"
+][
+ "Diseases of tongue , maladies de la langue"
+][
+ "Whiplash (neck strain) , coup du lapin"
+][
+ "Laryngitis , laryngite",
+ "Foreign body in larynx , corps etranger dans le larynx"
+][
+ "Prolonged latent phase, travail prolongé",
+ "Tennis elbow / lateral epicondylitis , epicondylite latérale"
+][
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin",
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin"
+][
+ "Leprosy , lepre"
+][
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures",
+ "Retinopathy of prematurity,retinopathie chez les prématurés",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "All fever cases received, tous les cas de fièvre reçus ",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Anxiety disorders,les troubles anxieux "
+][
+ "Dislocation or strain or sprain of joints or ligaments of knee"
+][
+ "Congenital malformation of limb , malformation congénitale des membres"
+][
+ "Tongue-tie , ankyloglossia , frein lingual"
+][
+ "Amniotic fluid embolism , embolie de liquide amniotique"
+][
+ "Lumbago disorder , lombalgie",
+ "Lumbar spondylosis , arthrose lombaire"
+][
+ "Abnormal weight loss , perte de poids involontaire"
+][
+ "Lower respiratory infections , infections des voies respiratoires inferieur",
+ "Low back pain",
+ "Low birthweight , faible poids à la naissance"
+][
+ "Lumbago disorder , lombalgie",
+ "Breast lump or mass female",
+ "Lumbar spondylosis , arthrose lombaire"
+][
+ "Dislocation of jaw , luxation mandibulaire",
+ "Dislocation of finger , luxation du doigt",
+ "Dislocation of toe(s) , luxation des orteils",
+ "Dislocation of wrist , luxation du poignet",
+ "Dislocation of elbow , luxation du coude",
+ "Dislocation of foot , luxation du pied",
+ "Congenital hip dislocation , luxation congénitale de la hanche"
+][
+ "Enlarged lymph nodes , gonflement des ganglions lymphatiques"
+][
+ "Macrocephaly , macrocéphalie",
+ "Macroglossia , macroglossie",
+ "Fetal macrosomia , macrosomie foetale"
+][
+ "Fracture of hand bones , fracture des os de la main"
+][
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Acute malnutrition,malnutrition aigue",
+ "Other skin diseases,autres maladies de la peau",
+ "Diseases of urinary tract system, maladies du système urinaire",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Periodontal disease , maladies périodontales",
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Bacterial infection or severe disease , infection bactérienne grave ou maladies grave ",
+ "Other respiratory diseases , autres maladies respiratoires",
+ "Very severe febrile disease , maladie fébrile très grave",
+ "Acute malnutrition,malnutrition aigue",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in pregnancy, paludisme simple sur la grossesse",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Other chronic respiratory diseases,autre maladies respiratoires chroniques",
+ "Coronary artery disease, maladie de l'artère coronaire",
+ "Pericardial disease , maladie péricardique",
+ "Rheumatic heart disease,maladie cardiaque rhumatismale",
+ "Congenital heart disease,maladie cardiaque congénitale",
+ "Other cardiovascular diseases,autre maladie cardio vasculaire",
+ "Other chronic kidney diseases,autre maladies rénaale chronique",
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique",
+ "Malaise and fatigue",
+ "Alzheimer's disease , senile dementia, maladie d'alzheimer",
+ "Malignant neoplasm , tumeur maligne",
+ "Simple malaria , paludisme simple",
+ "Malaria with cerebral complications , paludisme avec complications cerebrales",
+ "Parkinson's disease , maladie de parkinson",
+ "Severe malaria , paludisme grave , paludisme compliqué",
+ "Congenital malformation of limb , malformation congénitale des membres",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage",
+ "Diseases of tongue , maladies de la langue",
+ "Pain in throat , mal de gorge",
+ "Male infertility , infertilité masculine",
+ "Pain in throat , mal de gorge"
+][
+ "Nipple fissure, crevasse du mamelon",
+ "Breast infection, infection mammaire"
+][
+ "Dislocation of jaw , luxation mandibulaire",
+ "Fracture of mandible",
+ "Temporomandibular joint disorders , troubles de l'articulation temporo-mandibulaire (atm)",
+ "Contraceptive management , gestion contraceptive"
+][
+ "Marasmus , marasme",
+ "Difficulty in walking , troubles de la marche"
+][
+ "Breast lump or mass female",
+ "Acute mastoiditis, mastoïdite aigue",
+ "Chronic mastoiditis, mastoïdite chronique",
+ "Mastitis , mastite",
+ "Male infertility , infertilité masculine"
+][
+ "Maternity, accouchement",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle"
+][
+ "Measles  , rougeole"
+][
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse",
+ "Suppurative otitis media, unspecified, otite moyenne suppurée, non spécifié",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Chronic suppurative otitis media/ purulent otitis media, otite moyenne purulente",
+ "Golfer's elbow / medial epicondylitis , epicondylite médiale"
+][
+ "Congenital malformation of limb , malformation congénitale des membres",
+ "Premature rupture of membranes , rupture prématurée des membranes",
+ "Premature rupture of membranes , rupture prématurée des membranes"
+][
+ "Menstruation disorder",
+ "Others psychological,mental problems,autres troubles psychologiques, mentaux",
+ "Mental retardation ,retard mental",
+ "Meningococcal infection , meningites",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Menorrhagia , menorragie",
+ "Menorrhagia , menorragie",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Threatened abortion/ threatened miscarriage , menace d'avortement"
+][
+ "Metrorrhagia disorder , metrorragie",
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique"
+][
+ "Microcephaly , microcéphalie"
+][
+ "Migraine"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)"
+][
+ "Incomplete abortion / incomplete miscarriage , avortement incomplet",
+ "Threatened abortion/ threatened miscarriage , menace d'avortement"
+][
+ "Spinal cord injury , lésions de la moelle épinière"
+][
+ "Monoplegia , monoplégie"
+][
+ "Snake bite,  morsure de serpent",
+ "Animal attacks, morsures/attaques d'animaux"
+][
+ "Foreign body in mouth , corps etranger dans la bouche",
+ "Dry mouth , bouche sèche"
+][
+ "Suppurative otitis media, unspecified, otite moyenne suppurée, non spécifié",
+ "Chronic suppurative otitis media/ purulent otitis media, otite moyenne purulente"
+][
+ "Oral thrush/ oral candidiasis, muguet buccal/candidose buccale"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Multiple sclerosis , sclérose en plaques"
+][
+ "Mumps , oreillons"
+][
+ "Myalgia , myalgie"
+][
+ "Mycetoma , mycétome",
+ "Mycosis / fungal infection, mycose/infection fongique"
+][
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin",
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin"
+][
+ "Ingrowing nail , ongle incarne",
+ "Low birthweight , faible poids à la naissance",
+ "Nail diseases & disorders, affection d'ongles/maladies des ongles"
+][
+ "Foreign body in nostril , corps etranger dans la narine"
+][
+ "Nasal congestion",
+ "Nasal polyp , polype nasal"
+][
+ "Nausea disorder",
+ "Nausea and vomiting , nausée et vomissements"
+][
+ "Fracture of neck",
+ "Neck pain , douleur du cou",
+ "Whiplash (neck strain) , coup du lapin"
+][
+ "Circumcision need"
+][
+ "Neonatal jaundice , jaunisse néonatale",
+ "Benign neoplasm , tumeur bénigne",
+ "Malignant neoplasm , tumeur maligne",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus"
+][
+ "Nephrotic syndrome , syndrome néphrotique"
+][
+ "Nervousness , nervosité",
+ "Diabetic neuropathy/ diabetic amyotrophy /diabetic nerve pain , neuropathie diabétique"
+][
+ "Neuro-development disorders, troubles neurodéveloppementaux",
+ "Other neurological disorders , autres troubles neurologiques",
+ "Diabetic neuropathy/ diabetic amyotrophy /diabetic nerve pain , neuropathie diabétique",
+ "Peripheral neuropathy , neuropathie périphérique"
+][
+ "Dehydration of newborn , déshydratation du nouveau-né",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Umbilical hemorrhage of newborn , hémorragie ombilicale du nouveau-né"
+][
+ "Nipple fissure, crevasse du mamelon"
+][
+ "Enlarged lymph nodes , gonflement des ganglions lymphatiques"
+][
+ "Otitis externa, unspecified, otite externe, non specifiée ",
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Suppurative otitis media, unspecified, otite moyenne suppurée, non spécifié",
+ "Unspecified abdominal hernia , hernie abdominale non spécifiée",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Unspecified skin conditions , affections cutanées non precisées"
+][
+ "Normal labor and delivery, travail et accouchement normaux"
+][
+ "Foreign body in nostril , corps etranger dans la narine"
+][
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee"
+][
+ "Birth injury , traumatismes obstétricaux du nouveau-né",
+ "Dehydration of newborn , déshydratation du nouveau-né",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Umbilical hemorrhage of newborn , hémorragie ombilicale du nouveau-né"
+][
+ "Foreign body or object entering through skin"
+][
+ "Birth injury , traumatismes obstétricaux du nouveau-né",
+ "Bowel obstruction/ intestinal obstruction, occlusion intestinale /obstruction intestinale"
+][
+ "Eye trauma,traumatisme occulaire",
+ "Dentofacial anomalies [including malocclusion], anomalies dentofacial [y compris les anomalies d’occlusion]",
+ "Bowel obstruction/ intestinal obstruction, occlusion intestinale /obstruction intestinale"
+][
+ "Refractive errors , affection oculaire erreurs de réfraction",
+ "Eye problem other,affection oculaire, autres",
+ "Ocular pain/ eye pain, douleur oculaire"
+][
+ "Edema , oedème",
+ "Gestational edema , oedème gestationnel",
+ "Gestational edema , oedème gestationnel",
+ "Facial edema, oedème facial"
+][
+ "Gastro-oesophageal reflux disease , reflux gastro-œsophagien",
+ "Foreign body in oesophagus , corps etranger dans l'oesophage"
+][
+ "Umbilical hernia , hernie ombilicale",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Umbilical hemorrhage of newborn , hémorragie ombilicale du nouveau-né"
+][
+ "Ingrowing nail , ongle incarne",
+ "Nail diseases & disorders, affection d'ongles/maladies des ongles"
+][
+ "Open wound , plaies"
+][
+ "Hiv,aids related opportunistic infection,infection opportuniste du vih"
+][
+ "Oral diseases, affection bucco-dentaires",
+ "Oral thrush/ oral candidiasis, muguet buccal/candidose buccale"
+][
+ "Orchitis and epididymitis , orchite et épididymite",
+ "Orchitis and epididymitis , orchite et épididymite"
+][
+ "Mumps , oreillons",
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Foreign body in ear , corps etranger dans l'oreille"
+][
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale"
+][
+ "Dislocation of toe(s) , luxation des orteils",
+ "Fracture of toe , fracture de l'orteil",
+ "Supernumerary of finger or toe , doigt ou orteil surnuméraire"
+][
+ "Bone and joint fractures, fracture osseuse et articulaire"
+][
+ "Osteoarthritis , arthrose",
+ "Osteomyelitis , ostéomyélite"
+][
+ "Otalgia , otalgie"
+][
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Other skin diseases,autres maladies de la peau",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures",
+ "Eye problem other,affection oculaire, autres",
+ "Other ear diseases ,autres maladies del’oreille",
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale",
+ "Other respiratory diseases , autres maladies respiratoires",
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques",
+ "Others psychological,mental problems,autres troubles psychologiques, mentaux",
+ "Other neurological disorders , autres troubles neurologiques",
+ "Other chronic respiratory diseases,autre maladies respiratoires chroniques",
+ "Other cardiovascular diseases,autre maladie cardio vasculaire",
+ "Other chronic kidney diseases,autre maladies rénaale chronique",
+ "Other endocrine and metabolic diseases,autre maladies hormonales et métabolique",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques"
+][
+ "Otitis externa, unspecified, otite externe, non specifiée ",
+ "Suppurative otitis media, unspecified, otite moyenne suppurée, non spécifié",
+ "Chronic suppurative otitis media/ purulent otitis media, otite moyenne purulente"
+][
+ "Otorrhagia , otorragie",
+ "Otorrhea , otorrhée"
+][
+ "Abdominal pain",
+ "Stomach pain",
+ "Pain disorders",
+ "Low back pain",
+ "Pelvic and perineal pain , douleurs pelviennes et périnéales",
+ "Pain in throat , mal de gorge",
+ "Chest pain , douleur thoracique",
+ "Chest pain , douleur thoracique",
+ "Pain in throat , mal de gorge",
+ "Diabetic neuropathy/ diabetic amyotrophy /diabetic nerve pain , neuropathie diabétique",
+ "Hip pain , douleur à la hanche",
+ "Neck pain , douleur du cou",
+ "Ocular pain/ eye pain, douleur oculaire",
+ "Flank pain, douleur au flanc"
+][
+ "Palpitations",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in pregnancy, paludisme simple sur la grossesse",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Cleft palate",
+ "Simple malaria , paludisme simple",
+ "Malaria with cerebral complications , paludisme avec complications cerebrales",
+ "Severe malaria , paludisme grave , paludisme compliqué",
+ "Cerebral palsy , paralysie cérébrale",
+ "Erb's palsy / brachial plexus birth palsy , paralysie d'erb / paralysie du plexus brachial"
+][
+ "Paronychia , panaris",
+ "Paronychia , panaris"
+][
+ "Human papillomavirus infection (hvp) , papillomavirus humain (pvh)"
+][
+ "Diarrhea diseases, parasitose intestinale ",
+ "Intestinal parasites, parasitose intestinale",
+ "Intestinal parasites , parasites intestinaux",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence",
+ "Delivery by elective caesarean section , accouchement par césarienne élective",
+ "Postpartum hemorrhage , hémorragie post-partum",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle",
+ "Paralytic syndrome , syndrome paralytique",
+ "Parkinson's disease , maladie de parkinson",
+ "Paraplegia , paraplégie",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Paratyphoid fever , fièvre paratyphïde",
+ "Paronychia , panaris",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Paronychia , panaris",
+ "Paratyphoid fever , fièvre paratyphïde",
+ "Breech presentation, présentation par le siège",
+ "Cerebral palsy , paralysie cérébrale",
+ "Erb's palsy / brachial plexus birth palsy , paralysie d'erb / paralysie du plexus brachial"
+][
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee"
+][
+ "Dislocation of patella",
+ "Post cardiac surgical patients",
+ "Fracture of patella , fracture de la rotule"
+][
+ "Other skin diseases,autres maladies de la peau",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Xeroderma / dry skin, xérodermie / peau sèche"
+][
+ "Angina pectoris , angine de poitrine"
+=======
+ "Labor and delivery complicated",
+ "Other complications of labor and delivery",
+ "Normal labor and delivery",
+ "Arrested labor",
+ "Preterm labor"
+][
+ "Perineal laceration during delivery"
+][
+ "Laryngitis",
+ "Foreign body in larynx"
+][
+ "Prolonged latent phase"
+][
+ "Leiomyoma of uterus"
+][
+ "Leprosy"
+][
+ "Bone and joint diseases, other than fractures",
+ "Physical traumas, other than fractures",
+ "Retinopathy of prematurity",
+ "Dentofacial anomalies [including malocclusion]",
+ "Skin infections (all forms)",
+ "All fever cases received",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Anxiety disorders"
+][
+ "Dislocation or strain or sprain of joints or ligaments of knee"
+][
+ "Amniotic fluid embolism"
+][
+ "Lumbago disorder"
+][
+ "Lower respiratory infections",
+ "Low back pain"
+][
+ "Lumbago disorder",
+ "Breast lump or mass female"
+][
+ "Dislocation of jaw",
+ "Dislocation of finger",
+ "Dislocation of toe(s)",
+ "Dislocation of wrist",
+ "Dislocation of elbow",
+ "Dislocation of foot"
+][
+ "Macrocephaly",
+ "Macroglossia"
+][
+ "Fracture of hand bones"
+][
+ "Acute respiratory diseases other",
+ "Acute malnutrition",
+ "Other skin diseases",
+ "Diseases of urinary tract system",
+ "Bone and joint diseases, other than fractures",
+ "Other ear diseases",
+ "Periodontal disease",
+ "Other diseases of hard tissues of teeth",
+ "Diseases of pulp and periapical tissues",
+ "Dentofacial anomalies [including malocclusion]",
+ "Bacterial infection or severe disease",
+ "Other respiratory diseases",
+ "Very severe febrile disease",
+ "Acute malnutrition",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in pregnancy",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria not in pregnancy",
+ "Severe malaria in pregnancy",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Other chronic respiratory diseases",
+ "Coronary artery disease",
+ "Pericardial disease",
+ "Rheumatic heart disease",
+ "Congenital heart disease",
+ "Other cardiovascular diseases",
+ "Other chronic kidney diseases",
+ "Other endocrine and metabolic diseases",
+ "Malaise and fatigue",
+ "Alzheimer's disease",
+ "Malignant neoplasm",
+ "Pain in throat"
+][
+ "Dislocation of jaw",
+ "Fracture of mandible",
+ "Temporomandibular joint disorders",
+ "Contraceptive management"
+][
+ "Marasmus"
+][
+ "Breast lump or mass female",
+ "Acute mastoiditis",
+ "Chronic mastoiditis"
+][
+ "Maternity",
+ "Newborn affected by maternal injury"
+][
+ "Reactions and intoxications due to drugs administered",
+ "Suppurative otitis media, unspecified",
+ "Allergy status to unspecified drugs_ medicaments and biological substances",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Premature rupture of membranes"
+][
+ "Menstruation disorder",
+ "Others psychological",
+ "Mental retardation",
+ "Meningococcal infection",
+ "Menorrhagia",
+ "Menopausal and other perimenopausal disorders"
+][
+ "Metrorrhagia disorder",
+ "Other endocrine and metabolic diseases"
+][
+ "Microcephaly"
+][
+ "Migraine"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)"
+][
+ "Snake bite",
+ "Animal attacks"
+][
+ "Foreign body in mouth",
+ "Dry mouth"
+][
+ "Suppurative otitis media, unspecified",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Dislocations, strains or sprains involving multiple body regions"
+][
+ "Mumps"
+][
+ "Myalgia"
+][
+ "Mycetoma"
+][
+ "Leiomyoma of uterus"
+][
+ "Ingrowing nail",
+ "Nail diseases & disorders"
+][
+ "Foreign body in nostril"
+][
+ "Nasal congestion",
+ "Nasal polyp"
+][
+ "Nausea disorder",
+ "Nausea and vomiting"
+][
+ "Normal labor and delivery"
+][
+ "Normal labor and delivery"
+][
+ "Foreign body in nostril"
+][
+ "Birth injury",
+ "Dehydration of newborn",
+ "Newborn affected by maternal injury",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Umbilical hemorrhage of newborn"
+][
+ "Birth injury",
+ "Dehydration of newborn",
+ "Newborn affected by maternal injury",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Umbilical hemorrhage of newborn"
+][
+ "Gestational edema"
+][
+ "Gestational edema"
+][
+ "Gastro-oesophageal reflux disease",
+ "Foreign body in oesophagus"
+][
+ "Umbilical hernia",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Umbilical hemorrhage of newborn"
+][
+ "Ingrowing nail",
+ "Nail diseases & disorders"
+][
+ "Hiv"
+][
+ "Orchitis and epididymitis"
+][
+ "Mumps",
+ "Disorders of external ear, unspecified",
+ "Other ear diseases",
+ "Foreign body in ear"
+][
+ "Bone and joint fractures"
+][
+ "Osteoarthritis",
+ "Osteomyelitis"
+][
+ "Otalgia"
+][
+ "Otitis externa, unspecified",
+ "Suppurative otitis media, unspecified",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Otitis externa, unspecified",
+ "Suppurative otitis media, unspecified",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Otorrhagia",
+ "Otorrhea"
+][
+ "Otorrhagia",
+ "Otorrhea"
+][
+ "Human papillomavirus infection (hvp)"
+][
+ "Human papillomavirus infection (hvp)"
+][
+ "Diarrhea diseases",
+ "Intestinal parasites",
+ "Intestinal parasites",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Delivery by emergency caesarean section",
+ "Delivery by elective caesarean section",
+ "Postpartum hemorrhage",
+ "Newborn affected by maternal injury",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Redundant prepuce-phimosis and paraphimosis",
+ "Paronychia",
+ "Paratyphoid fever",
+ "Breech presentation"
+][
+ "Pregnancy_ not (yet) confirmed"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Tinea pedis",
+ "Pediculosis corporis"
+][
+<<<<<<< HEAD
+ "Pelvic and perineal pain , douleurs pelviennes et périnéales"
+][
+ "Perineal laceration during delivery , lacération périnéale pendant l'accouchement",
+ "Ulcer of penis , ulcère du pénis",
+ "Ulcer of penis , ulcère du pénis",
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse",
+ "Trichomonas intestinalis / pentatrichomonas hominis, trichomonas intestinalis / pentatrichomonas hominis"
+][
+ "Peptic ulcer , ulceres gastriques"
+][
+ "Vaginal discharge , pertes vaginales",
+ "Perineal laceration during delivery , lacération périnéale pendant l'accouchement",
+ "Periodontal disease , maladies périodontales",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Pericardial disease , maladie péricardique",
+ "Abnormal weight loss , perte de poids involontaire",
+ "Pelvic and perineal pain , douleurs pelviennes et périnéales",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Peripheral neuropathy , neuropathie périphérique"
+][
+ "Flat feet / pes planus , pieds plats"
+][
+ "Pharyngitis , pharyngite",
+ "Prolonged latent phase, travail prolongé"
+][
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants"
+][
+ "Phobias , phobie"
+][
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures",
+ "Physical violence , violence physique"
+][
+ "Pied bot , club foot",
+ "Dislocation of foot , luxation du pied",
+ "Flat feet / pes planus , pieds plats"
+][
+ "Pinguecula, pinguécula"
+][
+ "Insect bites (bees, etc), piqûres d'insectes (abeilles, etc.)"
+][
+ "Open wound , plaies",
+ "Family planning , pf",
+ "Placenta previa",
+ "Superficial injury , blessure superficielle , plaies superficielle",
+ "Infected wound, plaie infectée",
+ "Placental abruption, décollement placentaire",
+ "Flat feet / pes planus , pieds plats",
+ "Plantar fasciitis / policeman's heel , fasciite plantaire",
+ "Multiple sclerosis , sclérose en plaques"
+][
+ "Erb's palsy / brachial plexus birth palsy , paralysie d'erb / paralysie du plexus brachial",
+ "Brachial plexus injury , lésion du plexus brachial"
+][
+ "Pneumonia ,pneumonie",
+ "Pneumonia , pneumonie"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Dislocation of wrist , luxation du poignet",
+ "Abnormal weight loss , perte de poids involontaire",
+ "Angina pectoris , angine de poitrine",
+ "Low birthweight , faible poids à la naissance",
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse",
+ "Wrist sprain , entorse du poignet",
+ "Wrist drop , chute sur le poignet"
+][
+ "Nasal polyp , polype nasal",
+ "Rectal polyp",
+ "Polyuria , polyurie",
+ "Anal polyp",
+ "Plantar fasciitis / policeman's heel , fasciite plantaire",
+ "Rheumatoid arthritis , polyarthrite rhumatoïde",
+ "Pollakiuria, pollakiurie",
+ "Polydipsia, polydipsie"
+][
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Post- traumatic stress disorder,etat de stress post- traumatique",
+ "Post cardiac surgical patients",
+ "Postpartum hemorrhage , hémorragie post-partum",
+ "Postterm pregnancy, depassement de terme",
+ "Prolonged pregnancy / postterm pregnancy, grossesse prolongée / postmaturité"
+][
+ "Pre-eclampsia",
+ "Pregnancy",
+ "Presbyopia,presbytie",
+ "Retinopathy of prematurity,retinopathie chez les prématurés",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in pregnancy, paludisme simple sur la grossesse",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Placenta previa",
+ "Preterm delivery , accouchement prématuré",
+ "Excessive vomiting in pregnancy , vomissement gravidique",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Premature rupture of membranes , rupture prématurée des membranes",
+ "Premature ejaculation / éjaculation précoce",
+ "Preterm birth / premature baby / bebe premature",
+ "Unspecified skin conditions , affections cutanées non precisées",
+ "Pregnancy confirmed , grossesse confirmee",
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee",
+ "Premature rupture of membranes , rupture prématurée des membranes",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Breech presentation, présentation par le siège",
+ "Ectopic pregnancy, grossesse extra-utérine",
+ "Preterm labor, travail prématuré",
+ "Postterm pregnancy, depassement de terme",
+ "Prolonged pregnancy / postterm pregnancy, grossesse prolongée / postmaturité",
+ "Early pregnancy bleeding, saignements en début de grossesse",
+ "Pregnancy-related conditions/ complications of pregnancy/ pregnancy-related disorders, complications / troubles liés à la grossesse"
+][
+ "Priapism , priapisme",
+ "Priapism , priapisme"
+][
+ "Anal prolapse",
+ "Rectal prolapse",
+ "Gynecological problems,problèmes gynécologiques",
+ "Eye problem other,affection oculaire, autres",
+ "Eye problems, problème des yeux",
+ "Others psychological,mental problems,autres troubles psychologiques, mentaux",
+ "Deep veinus thrombosis, thrombose veineuse profonde",
+ "Prostatitis , prostatite",
+ "Abscess of prostate , abscès de la prostate",
+ "Disorder of prostate , trouble de la prostate",
+ "Disorder of prostate , trouble de la prostate",
+ "Prostatitis , prostatite",
+ "Abscess of prostate , abscès de la prostate",
+ "Prolonged latent phase, travail prolongé",
+ "Prolonged pregnancy / postterm pregnancy, grossesse prolongée / postmaturité",
+ "Disc protrusion , protrusion discale"
+][
+ "Pruritus , prurit"
+][
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques",
+ "Others psychological,mental problems,autres troubles psychologiques, mentaux"
+][
+ "Pterygium,ptérygion"
+][
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire"
+][
+ "Chronic suppurative otitis media/ purulent otitis media, otite moyenne purulente"
+][
+ "Human papillomavirus infection (hvp) , papillomavirus humain (pvh)"
+][
+ "Pyomyositis , pyomyosite",
+ "Pyomyositis , pyomyosite"
+][
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures"
+][
+ "Rabies , rage"
+][
+ "Dislocation of radial head",
+ "Retained dental root , restes radiculaires"
+][
+ "Rabies , rage"
+][
+ "Joint stiffness , raideur articulaire"
+][
+ "Reactions and intoxications due to drugs administered , intoxication medicamenteuse"
+][
+ "Foreign body in anus and rectum , corps etranger dans l'anus et le rectum",
+ "Rectal prolapse",
+ "All fever cases received, tous les cas de fièvre reçus ",
+ "Rectal polyp",
+ "Rectocele"
+][
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants",
+ "Redundant prepuce-phimosis and paraphimosis , phimosis et paraphimose du prépuce redondants"
+][
+ "Gastro-oesophageal reflux disease , reflux gastro-œsophagien",
+ "Refractive errors , affection oculaire erreurs de réfraction"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Corrosion of unspecified body region , corrosion"
+][
+ "Flatulence and related conditions",
+ "Hiv,aids related opportunistic infection,infection opportuniste du vih",
+ "Pregnancy-related conditions/ complications of pregnancy/ pregnancy-related disorders, complications / troubles liés à la grossesse"
+][
+ "Renal failure,insufisance rénale"
+][
+ "Upper respiratory infections , infections des voies respiratoires superieur",
+ "Lower respiratory infections , infections des voies respiratoires inferieur",
+ "Acute respiratory diseases other,maladies aigues des voies respiratoires autres",
+ "Other respiratory diseases , autres maladies respiratoires",
+ "Other chronic respiratory diseases,autre maladies respiratoires chroniques",
+ "Retained dental root , restes radiculaires",
+ "Restlessness and agitation",
+ "Respiratory arrest , arrêt respiratoire"
+][
+ "Diabetic retinopathy, rétinopathie diabétique",
+ "Retinopathy of prematurity,retinopathie chez les prématurés",
+ "Mental retardation ,retard mental",
+ "Retained dental root , restes radiculaires",
+ "Developmental delay , retard de développement"
+][
+ "Rheumatism",
+ "Rheumatic heart disease,maladie cardiaque rhumatismale",
+ "Rheumatic fever , rhumatisme articulaire aigu",
+ "Rhesus incompatibility, incompatibilité rhésus",
+ "Rheumatoid arthritis , polyarthrite rhumatoïde"
+][
+ "Rhinitis",
+ "Rhinophyma , rhinophyme"
+][
+ "Common cold disorders , rhume",
+ "Rheumatic heart disease,maladie cardiaque rhumatismale",
+ "Rheumatic fever , rhumatisme articulaire aigu",
+ "Rheumatoid arthritis , polyarthrite rhumatoïde"
+][
+ "Fracture of rib , fracture de la côte"
+][
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la"
+][
+ "Road traffic accident, accident de circulation routière"
+][
+ "Retained dental root , restes radiculaires"
+][
+ "Rosacea , rosacée"
+][
+ "Fracture of patella , fracture de la rotule",
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Measles  , rougeole",
+ "Road traffic accident, accident de circulation routière"
+][
+ "Premature rupture of membranes , rupture prématurée des membranes",
+ "Premature rupture of membranes , rupture prématurée des membranes"
+][
+ "Early pregnancy bleeding, saignements en début de grossesse"
+][
+ "Scabies (crusted or classic scabies) , gale",
+ "Uterine scar, cicatrice utérine",
+ "Scapulothoracic bursitis / snapping scapula syndrome , bursite scapulothoracique"
+][
+ "Schistosomiasis, schistosomiase",
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques"
+][
+ "Sciatica , sciatique"
+][
+ "Multiple sclerosis , sclérose en plaques"
+][
+ "Scoliosis , scoliose"
+][
+ "Inflammatory disorders of scrotum , troubles inflammatoires du scrotum",
+ "Inflammatory disorders of scrotum , troubles inflammatoires du scrotum"
+][
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence",
+ "Delivery by elective caesarean section , accouchement par césarienne élective"
+][
+ "Alzheimer's disease , senile dementia, maladie d'alzheimer",
+ "Senility , sénilité"
+][
+ "Sepsis, septicémie"
+][
+ "Snake bite,  morsure de serpent"
+][
+ "Bacterial infection or severe disease , infection bactérienne grave ou maladies grave ",
+ "Very severe febrile disease , maladie fébrile très grave",
+ "Severe anemia , anémie sévère",
+ "Severe malaria not in pregnancy,paludisme severe exclu chez la femme enceinte ",
+ "Severe malaria in pregnancy,paludisme severe chez la femme enceinte",
+ "Severe malaria in postpartum (within 42 days after delivery),paludisme severe en postpartum (dans les 42 jours après accouchement)",
+ "Severe malaria , paludisme grave , paludisme compliqué"
+][
+ "Sexually transmitted infections (sti) , infections sexuellement transmissibles (ist)",
+ "Sexual impotence , erectile dysfunction, impuissance sexuelle",
+ "Sexual dysfunction , dysfonction sexuelle",
+ "Gender-based violence, violence sexuelle et sexiste"
+][
+ "Shigellosis , shigellose"
+][
+ "Fracture of shoulder and upper arm",
+ "Dislocation of shoulder joint",
+ "Anaphylactic shock, choc anaphylactique , anaphylaxie",
+ "Shock , choc",
+ "Frozen shoulder , capsulite rétractile ou épaule gelée",
+ "Shoulder impingement / swimmer's shoulder , conflit sous-acromial (épaule)"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Simple malaria not in pregnancy (exclude post-partum) , paludisme simple hormis les femmes enceintes et apres l'accouchement",
+ "Simple malaria in pregnancy, paludisme simple sur la grossesse",
+ "Simple malaria in post-partum (within 42 days after delivery) , paludisme simple durant la periode du postpartum dans les 42 jours après accouchement",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Simple malaria , paludisme simple"
+=======
+ "Vaginal discharge",
+ "Perineal laceration during delivery",
+ "Periodontal disease",
+ "Diseases of pulp and periapical tissues",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Pericardial disease",
+ "Menopausal and other perimenopausal disorders"
+][
+ "Vaginal discharge",
+ "Perineal laceration during delivery",
+ "Periodontal disease",
+ "Diseases of pulp and periapical tissues",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Pericardial disease",
+ "Menopausal and other perimenopausal disorders"
+][
+ "Pharyngitis",
+ "Prolonged latent phase"
+][
+ "Redundant prepuce-phimosis and paraphimosis"
+][
+ "Phobias"
+][
+ "Phobias"
+][
+ "Physical traumas, other than fractures"
+][
+ "Physical traumas, other than fractures"
+][
+ "Pied bot",
+ "Dislocation of foot"
+][
+ "Pied bot",
+ "Dislocation of foot"
+][
+ "Open wound",
+ "Family planning",
+ "Placenta previa",
+ "Superficial injury",
+ "Placental abruption"
+][
+ "Pneumonia",
+ "Pneumonia"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Dislocation of wrist"
+][
+ "Nasal polyp",
+ "Rectal polyp",
+ "Polyuria",
+ "Anal polyp"
+][
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Post- traumatic stress disorder",
+ "Post cardiac surgical patients",
+ "Postpartum hemorrhage",
+ "Postterm pregnancy"
+][
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)",
+ "Post- traumatic stress disorder",
+ "Post cardiac surgical patients",
+ "Postpartum hemorrhage",
+ "Postterm pregnancy"
+][
+ "Pre-eclampsia",
+ "Pregnancy",
+ "Presbyopia",
+ "Retinopathy of prematurity",
+ "Simple malaria not in pregnancy (exclude post-partum)",
+ "Simple malaria in pregnancy",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Severe malaria not in pregnancy",
+ "Severe malaria in pregnancy",
+ "Placenta previa",
+ "Preterm delivery",
+ "Excessive vomiting in pregnancy",
+ "Unspecified skin conditions",
+ "Pregnancy confirmed",
+ "Pregnancy_ not (yet) confirmed",
+ "Premature rupture of membranes",
+ "Redundant prepuce-phimosis and paraphimosis",
+ "Breech presentation",
+ "Ectopic pregnancy",
+ "Preterm labor",
+ "Postterm pregnancy"
+][
+ "Priapism"
+][
+ "Priapism"
+][
+ "Pruritus"
+][
+ "Schizophrenia and other psychotic disorders",
+ "Others psychological"
+][
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Human papillomavirus infection (hvp)"
+][
+ "Human papillomavirus infection (hvp)"
+][
+ "Bone and joint diseases, other than fractures",
+ "Physical traumas, other than fractures"
+][
+ "Reactions and intoxications due to drugs administered"
+][
+ "Reactions and intoxications due to drugs administered"
+][
+ "Reactions and intoxications due to drugs administered"
+][
+ "Redundant prepuce-phimosis and paraphimosis"
+][
+ "Redundant prepuce-phimosis and paraphimosis"
+][
+ "Gastro-oesophageal reflux disease",
+ "Refractive errors"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Corrosion of unspecified body region"
+][
+ "Flatulence and related conditions",
+ "Hiv"
+][
+ "Renal failure"
+][
+ "Diabetic retinopathy",
+ "Retinopathy of prematurity",
+ "Mental retardation",
+ "Retained dental root"
+][
+ "Diabetic retinopathy",
+ "Retinopathy of prematurity",
+ "Mental retardation",
+ "Retained dental root"
+][
+ "Rheumatism",
+ "Rheumatic heart disease",
+ "Rhesus incompatibility"
+][
+ "Rheumatism",
+ "Rheumatic heart disease",
+ "Rhesus incompatibility"
+][
+ "Common cold disorders",
+ "Rheumatic heart disease"
+][
+ "Retained dental root"
+][
+ "Road traffic accident"
+][
+ "Road traffic accident"
+][
+ "Premature rupture of membranes"
+][
+ "Scabies (crusted or classic scabies)",
+ "Uterine scar"
+][
+ "Scabies (crusted or classic scabies)",
+ "Uterine scar"
+][
+ "Scabies (crusted or classic scabies)",
+ "Uterine scar"
+][
+ "Sciatica"
+][
+ "Inflammatory disorders of scrotum"
+][
+ "Alzheimer's disease"
+][
+ "Snake bite"
+][
+ "Bacterial infection or severe disease",
+ "Very severe febrile disease",
+ "Severe anemia",
+ "Severe malaria not in pregnancy",
+ "Severe malaria in pregnancy",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Shigellosis"
+][
+ "Shigellosis"
+][
+ "Sinusitis"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Sinusitis"
+][
+ "Cutaneous herpes simplex infection complicating skin disease",
+ "Foreign body or object entering through skin",
+<<<<<<< HEAD
+ "Other skin diseases,autres maladies de la peau",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Unspecified skin conditions , affections cutanées non precisées",
+ "Xeroderma / dry skin, xérodermie / peau sèche"
+][
+ "Fracture of skull and facial bones",
+ "Congenital malformations of skull and face bones , malformations congénitales des os du crâne et du visage"
+][
+ "Snake bite,  morsure de serpent",
+ "Scapulothoracic bursitis / snapping scapula syndrome , bursite scapulothoracique"
+][
+ "Sneezing , eternuement",
+ "Sneezing , eternuement"
+][
+ "Somatoform disorders,troubles somatiques",
+ "Somnolence",
+ "Somnolence"
+][
+ "Suspected cancer , cancer soupçonné",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Fetal distress, souffrance fœtale",
+ "Shoulder impingement / swimmer's shoulder , conflit sous-acromial (épaule)",
+ "Rotator cuff injury / rotator cuff injuries , lésion de la coiffe des rotateurs/bursite sous-acromiale"
+][
+ "Cramp and spasm , crampes et spames"
+][
+ "Otitis externa, unspecified, otite externe, non specifiée "
+][
+ "Spina bifida",
+ "Spinal cord injury , lésions de la moelle épinière"
+][
+ "Splenomegaly , splénomégalie"
+][
+ "Spotting",
+ "Spotting",
+ "Cervical spondylosis , arthrose cervicale / cervicarthrose",
+ "Lumbar spondylosis , arthrose lombaire",
+ "Spondylolisthesis , spondylolisthésis",
+ "Ankylosing spondylitis / bechterew's disease , spondylarthrite ankylosante"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Ankle sprain , entorse de la cheville",
+ "Wrist sprain , entorse du poignet",
+ "Knee sprain , entorse du genou"
+][
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Dislocation of sternoclavicular joint"
+][
+ "Sexually transmitted infections (sti) , infections sexuellement transmissibles (ist)",
+ "Joint stiffness , raideur articulaire"
+=======
+ "Other skin diseases",
+ "Skin infections (all forms)",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Unspecified skin conditions"
+][
+ "Fracture of skull and facial bones"
+][
+ "Snake bite"
+][
+ "Snake bite"
+][
+ "Somatoform disorders",
+ "Somnolence"
+][
+ "Suspected cancer",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Fetal distress"
+][
+ "Cramp and spasm"
+][
+ "Cramp and spasm"
+][
+ "Spina bifida"
+][
+ "Spina bifida"
+][
+ "Splenomegaly"
+][
+ "Dislocation of sternoclavicular joint"
+][
+ "Dislocation of sternoclavicular joint"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+][
+ "Stomach pain"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Strongyloidiasis",
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+<<<<<<< HEAD
+ "Strangulated hernia , hernie etranglée",
+ "Post- traumatic stress disorder,etat de stress post- traumatique",
+ "Stroke,tia,accident vasculo cerebrale",
+ "Whiplash (neck strain) , coup du lapin"
+][
+ "Stupor , stupeur"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Suicide attempted ,tentative de suicide"
+][
+ "Upper respiratory infections , infections des voies respiratoires superieur",
+ "Suppurative otitis media, unspecified, otite moyenne suppurée, non spécifié",
+ "Superficial injury , blessure superficielle , plaies superficielle",
+ "Supernumerary of finger or toe , doigt ou orteil surnuméraire",
+ "Chronic suppurative otitis media/ purulent otitis media, otite moyenne purulente"
+][
+ "Hearing impairment, deafness, déficience auditive,surdité",
+ "Simple malaria in pregnancy, paludisme simple sur la grossesse",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Diabetes gestational,diabetes sur grossesse",
+ "Post cardiac surgical patients",
+ "Supernumerary of finger or toe , doigt ou orteil surnuméraire",
+ "Wrist drop , chute sur le poignet"
+][
+ "Suspected cancer , cancer soupçonné"
+][
+ "Shoulder impingement / swimmer's shoulder , conflit sous-acromial (épaule)"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)"
+][
+ "Syndrome grippal",
+ "Irritable bowel syndrome",
+ "Amnesic syndrome , syndrome amnésique",
+ "Nephrotic syndrome , syndrome néphrotique",
+ "Paralytic syndrome , syndrome paralytique",
+ "Syndactyly , syndactylie",
+ "Cold injury syndrome",
+ "Urethral discharge syndrome, écoulement urétral / urétrite",
+ "Scapulothoracic bursitis / snapping scapula syndrome , bursite scapulothoracique",
+ "Down syndrome / trisomy 21 , trisomie 21 (syndrome de down)",
+ "Guillain-barré syndrome , syndrome de guillain-barré"
+][
+ "Syphilis"
+][
+ "Diseases of urinary tract system, maladies du système urinaire"
+][
+ "Tachycardia , tachycardie"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Embedded and impacted teeth, dents encarnées et impactées",
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Other teeth and oro-buccal cavity diseases ,autres infections des dents et de la cavité buccale"
+][
+ "Temporomandibular joint disorders , troubles de l'articulation temporo-mandibulaire (atm)"
+][
+ "Tension type headache",
+ "Suicide attempted ,tentative de suicide",
+ "Teniasis , teniase",
+ "Tennis elbow / lateral epicondylitis , epicondylite latérale"
+][
+ "Postterm pregnancy, depassement de terme"
+][
+ "Torsion of testis , torsion testiculaire",
+ "Ectopic testis , ectopie testiculaire"
+][
+ "Tetanus , tetanos",
+ "Tetraplegia , tetraplégie"
+][
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures"
+][
+ "Dislocation of thoracic vertebra",
+ "Chest pain , douleur thoracique",
+ "Chest pain , douleur thoracique"
+][
+ "Foreign body or object entering through skin",
+ "Deep veinus thrombosis, thrombose veineuse profonde",
+ "Pain in throat , mal de gorge",
+ "Pain in throat , mal de gorge",
+ "Threatened abortion/ threatened miscarriage , menace d'avortement",
+ "Oral thrush/ oral candidiasis, muguet buccal/candidose buccale"
+][
+ "Thyroiditis , thyroidite"
+][
+ "Stroke,tia,accident vasculo cerebrale"
+][
+ "Fracture of tibia"
+][
+ "Tongue-tie , ankyloglossia , frein lingual"
+][
+ "Tinea pedis",
+ "Tinnitus , acouphène"
+][
+ "Other diseases of hard tissues of teeth, autres maladies de l’email dentaire",
+ "Diseases of pulp and periapical tissues,maladies de la pulpe et couronne dentaire",
+ "Foreign body granuloma of skin and subcutaneous tissue , corps etranger de la peau et des tissus sous-cutanes"
+][
+ "Dislocation of toe(s) , luxation des orteils",
+ "Fracture of toe , fracture de l'orteil",
+ "Supernumerary of finger or toe , doigt ou orteil surnuméraire"
+][
+ "Tonsillitis,angine",
+ "Tongue-tie , ankyloglossia , frein lingual",
+ "Diseases of tongue , maladies de la langue"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Fracture of tooth"
+][
+ "Torticollis",
+ "Torsion of testis , torsion testiculaire"
+][
+ "Cough , toux",
+ "Skin infections (all forms) , infection cutanées (toutes les formes)",
+ "All fever cases received, tous les cas de fièvre reçus ",
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Toxoplasmosis , toxoplasmose",
+ "Drug addiction, la toxicomanie"
+][
+ "Sexually transmitted infections (sti) , infections sexuellement transmissibles (ist)",
+ "Diseases of urinary tract system, maladies du système urinaire",
+ "Bone and joint diseases, other than fractures ,maladies des os et des articulations, autres que les traumatismes",
+ "Physical traumas, other than fractures, traumatismes physiques, autres que les fractures",
+ "Eye trauma,traumatisme occulaire",
+ "Trachoma , trachome",
+ "Urinary tract infection , infection urinaire",
+ "Post- traumatic stress disorder,etat de stress post- traumatique",
+ "Labor and delivery complicated , travail et accouchement compliqués",
+ "Birth injury , traumatismes obstétricaux du nouveau-né",
+ "Other complications of labor and delivery , autres complications du travail et de l'accouchement",
+ "Normal labor and delivery, travail et accouchement normaux",
+ "Prolonged latent phase, travail prolongé",
+ "Road traffic accident, accident de circulation routière",
+ "Arrested labor, un arrêt de travail",
+ "Preterm labor, travail prématuré",
+ "Traumatic brain injury / craniocerebral trauma , lésion cérébrale traumatique / traumatisme craniocérébral"
+][
+ "Tremor , tremblement"
+][
+ "Trichomoniasis",
+ "Down syndrome / trisomy 21 , trisomie 21 (syndrome de down)",
+ "Urogenital trichomoniasis, trichomonase urogénitale",
+ "Trichomonas intestinalis / pentatrichomonas hominis, trichomonas intestinalis / pentatrichomonas hominis"
+][
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth), troubles du développement et eruption dentaire",
+ "Other disorders of gingiva and edentulous alveolar ridge, autres troubles de gencives et de la",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum) ,paludisme simple avec troubles digestifs mineurs (exclure paludisme sur la grossesse)",
+ "Simple malaria with minor digestive symptoms in pregnancy,paludisme simple avec troubles digestifs mineurs sur la grossesse",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery) ,paludisme simple avec troubles digestifs mineurs en postpartum (dans les 42 jours après accouchement)",
+ "Anxiety disorders,les troubles anxieux ",
+ "Schizophrenia and other psychotic disorders , \nschizophrénie et autres troubles psychotiques",
+ "Somatoform disorders,troubles somatiques",
+ "Bipolar disorders,troubles bipolaires",
+ "Neuro-development disorders, troubles neurodéveloppementaux",
+ "Others psychological,mental problems,autres troubles psychologiques, mentaux",
+ "Other neurological disorders , autres troubles neurologiques",
+ "Temporomandibular joint disorders , troubles de l'articulation temporo-mandibulaire (atm)",
+ "Difficulty in walking , troubles de la marche",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Bladder disorder , trouble de la vessie",
+ "Inflammatory disorders of scrotum , troubles inflammatoires du scrotum",
+ "Disorder of prostate , trouble de la prostate",
+ "Inflammatory disorders of scrotum , troubles inflammatoires du scrotum",
+ "Disorder of prostate , trouble de la prostate",
+ "Menopausal and other perimenopausal disorders , ménopause et autres troubles périménopausiques",
+ "Bladder disorder , trouble de la vessie",
+ "Pregnancy-related conditions/ complications of pregnancy/ pregnancy-related disorders, complications / troubles liés à la grossesse"
+][
+ "Tuberculosis"
+][
+ "Tungiasis, jigger disease (amavunja)"
+][
+ "Tension type headache",
+ "Typhoid fever ,fièvre typhoïde",
+ "Diabetes - type 1 , diabète - type 1",
+ "Diabetes - type 2 , diabète - type 2"
+][
+ "Peptic ulcer , ulceres gastriques",
+ "Ulcer of penis , ulcère du pénis",
+ "Ulcer of penis , ulcère du pénis"
+][
+ "Umbilical hernia , hernie ombilicale",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Umbilical hemorrhage of newborn , hémorragie ombilicale du nouveau-né"
+][
+ "Newborn affected by maternal injury , nouveau-né touché par une blessure maternelle"
+][
+ "Otitis externa, unspecified, otite externe, non specifiée ",
+ "Disorders of external ear, unspecified, troubles de l'oreille externe, non spécifiés",
+ "Suppurative otitis media, unspecified, otite moyenne suppurée, non spécifié",
+ "Corrosion of unspecified body region , corrosion",
+ "Unspecified abdominal hernia , hernie abdominale non spécifiée",
+ "Burn of unspecified degree , brulure",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments",
+ "Newborn affected by other and unspecified conditions of umbilical cord , nouveau-né affecté par des conditions  non spécifiées du cordon ombilical ",
+ "Unspecified skin conditions , affections cutanées non precisées",
+ "Allergy status to unspecified drugs_ medicaments and biological substances  , etat allergique aux médicaments"
+][
+ "Upper respiratory infections , infections des voies respiratoires superieur",
+ "Fracture of shoulder and upper arm"
+][
+ "Urethral discharge syndrome, écoulement urétral / urétrite"
+][
+ "Delivery by emergency caesarean section , accouchement par césarienne d'urgence"
+][
+ "Urinary incontinence",
+ "Diseases of urinary tract system, maladies du système urinaire",
+ "Urinary tract infection , infection urinaire"
+][
+ "Urogenital trichomoniasis, trichomonase urogénitale"
+][
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin",
+ "Other benign neoplasms of uterus , autres tumeurs bénignes de l'utérus",
+ "Leiomyoma of uterus , uterine fibroids , uterine myoma , myome utérin",
+ "Uterine scar, cicatrice utérine"
+][
+ "Uveitis, uvéite"
+][
+ "Vaginal discharge , pertes vaginales",
+ "Vaginitis",
+ "Abnormal vaginal bleeding, hémorragie vaginale anormale",
+ "Vaginal candidiasis, candidose vaginale"
+][
+ "Stroke,tia,accident vasculo cerebrale",
+ "Other cardiovascular diseases,autre maladie cardio vasculaire"
+][
+ "Physical violence , violence physique",
+ "Gender-based violence, violence sexuelle et sexiste"
+][
+ "Nausea and vomiting , nausée et vomissements",
+ "Excessive vomiting in pregnancy , vomissement gravidique"
+][
+ "Common warts , verrues vulgaires"
+][
+ "Difficulty in walking , troubles de la marche"
+][
+ "Abnormal weight loss , perte de poids involontaire",
+ "Excessive gestational weight gain, gain de poids excessive pendant la grossesse"
+][
+ "Whiplash (neck strain) , coup du lapin"
+][
+ "Open wound , plaies",
+ "Infected wound, plaie infectée"
+][
+ "Pregnancy_ not (yet) confirmed , grossesse_ pas (encore) confirmee"
+][
+ "Eye problems, problème des yeux"
+=======
+ "Strangulated hernia",
+ "Post- traumatic stress disorder",
+ "Stroke"
+][
+ "Dislocations, strains or sprains involving multiple body regions",
+ "Strongyloidiasis",
+ "Dislocation or strain or sprain of joints or ligaments of knee",
+ "Strangulated hernia",
+ "Post- traumatic stress disorder",
+ "Stroke"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Foreign body granuloma of skin and subcutaneous tissue",
+ "Allergy status to unspecified drugs_ medicaments and biological substances"
+][
+ "Upper respiratory infections",
+ "Suppurative otitis media, unspecified",
+ "Superficial injury",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Upper respiratory infections",
+ "Suppurative otitis media, unspecified",
+ "Superficial injury",
+ "Chronic suppurative otitis media/ purulent otitis media"
+][
+ "Hearing impairment",
+ "Simple malaria in pregnancy",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Diabetes gestational",
+ "Post cardiac surgical patients"
+][
+ "Suspected cancer"
+][
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)"
+][
+ "Syndrome grippal",
+ "Irritable bowel syndrome",
+ "Amnesic syndrome",
+ "Nephrotic syndrome",
+ "Cold injury syndrome",
+ "Urethral discharge syndrome"
+][
+ "Syndrome grippal",
+ "Irritable bowel syndrome",
+ "Amnesic syndrome",
+ "Nephrotic syndrome",
+ "Cold injury syndrome",
+ "Urethral discharge syndrome"
+][
+ "Syphilis"
+][
+ "Diseases of urinary tract system"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Embedded and impacted teeth",
+ "Other diseases of hard tissues of teeth",
+ "Other teeth and oro-buccal cavity diseases"
+][
+ "Disorders of tooth development and eruption (excl.: embedded and impacted teeth)",
+ "Embedded and impacted teeth",
+ "Other diseases of hard tissues of teeth",
+ "Other teeth and oro-buccal cavity diseases"
+][
+ "Temporomandibular joint disorders"
+][
+ "Temporomandibular joint disorders"
+][
+ "Tension type headache",
+ "Suicide attempted",
+ "Teniasis"
+][
+ "Postterm pregnancy"
+][
+ "Torsion of testis"
+][
+ "Torsion of testis"
+][
+ "Dislocation of thoracic vertebra",
+ "Chest pain"
+][
+ "Dislocation of thoracic vertebra",
+ "Chest pain"
+][
+ "Foreign body or object entering through skin",
+ "Deep veinus thrombosis",
+ "Pain in throat"
+][
+ "Foreign body or object entering through skin",
+ "Deep veinus thrombosis",
+ "Pain in throat"
+][
+ "Fracture of tibia"
+][
+ "Tonsillitis"
+][
+ "Tonsillitis"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Toxoplasmosis",
+ "Drug addiction"
+][
+ "Poisoning or toxic effect of exposure to substance",
+ "Toxoplasmosis",
+ "Drug addiction"
+][
+ "Sexually transmitted infections (sti)",
+ "Diseases of urinary tract system",
+ "Bone and joint diseases, other than fractures",
+ "Physical traumas, other than fractures",
+ "Eye trauma",
+ "Trachoma",
+ "Urinary tract infection",
+ "Post- traumatic stress disorder",
+ "Labor and delivery complicated",
+ "Birth injury",
+ "Other complications of labor and delivery",
+ "Normal labor and delivery",
+ "Prolonged latent phase",
+ "Road traffic accident",
+ "Arrested labor",
+ "Preterm labor"
+][
+ "Trichomoniasis"
+][
+ "Benign neoplasm",
+ "Malignant neoplasm",
+ "Other benign neoplasms of uterus"
+][
+ "Tungiasis"
+][
+ "Tungiasis"
+][
+ "Tension type headache",
+ "Typhoid fever",
+ "Diabetes - type 1",
+ "Diabetes - type 2"
+][
+ "Peptic ulcer",
+ "Ulcer of penis"
+][
+ "Umbilical hernia",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Umbilical hemorrhage of newborn"
+][
+ "Umbilical hernia",
+ "Newborn affected by other and unspecified conditions of umbilical cord",
+ "Umbilical hemorrhage of newborn"
+][
+ "Newborn affected by maternal injury"
+][
+ "Newborn affected by maternal injury"
+][
+ "Delivery by emergency caesarean section"
+][
+ "Delivery by emergency caesarean section"
+][
+ "Urinary incontinence",
+ "Diseases of urinary tract system",
+ "Urinary tract infection"
+][
+ "Urticaria"
+][
+ "Urticaria"
+][
+ "Other benign neoplasms of uterus",
+ "Leiomyoma of uterus",
+ "Uterine scar"
+][
+ "Vaginal discharge",
+ "Vaginitis",
+ "Abnormal vaginal bleeding"
+][
+ "Vaginal discharge",
+ "Vaginitis",
+ "Abnormal vaginal bleeding"
+][
+ "Varicose veins",
+ "Esophageal varices"
+][
+ "Stroke",
+ "Other cardiovascular diseases"
+][
+ "Deep veinus thrombosis",
+ "Varicose veins"
+][
+ "Deep veinus thrombosis",
+ "Varicose veins"
+][
+ "Common warts",
+ "Dislocation of cervical vertebra",
+ "Very severe febrile disease",
+ "Dislocation of thoracic vertebra",
+ "Dizziness and giddiness"
+][
+ "Upper respiratory infections",
+ "Lower respiratory infections",
+ "Acute respiratory diseases other",
+ "Voice disturbances"
+][
+ "Nausea and vomiting",
+ "Excessive vomiting in pregnancy"
+][
+ "Common warts"
+][
+ "Common warts"
+][
+ "Common warts"
+][
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Simple malaria in post-partum (within 42 days after delivery)",
+ "Simple malaria with minor digestive symptoms (not in pregnancy)(exclude post-partum)",
+ "Simple malaria with minor digestive symptoms in pregnancy",
+ "Simple malaria with minor digestive symptoms in post-partum (within 42 days after delivery)",
+ "Severe malaria in postpartum (within 42 days after delivery)"
+][
+ "Open wound"
+][
+ "Pregnancy_ not (yet) confirmed"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+]

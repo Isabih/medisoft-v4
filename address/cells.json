@@ -1,0 +1,12896 @@
+[
+	{
+		"sector_id" : 111,
+		"cell_id" : 1111,
+		"cell" : "Biryogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 111,
+		"cell_id" : 1112,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 111,
+		"cell_id" : 1113,
+		"cell" : "Kagomasi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 111,
+		"cell_id" : 1114,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 111,
+		"cell_id" : 1115,
+		"cell" : "Ramiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 112,
+		"cell_id" : 1121,
+		"cell" : "Juru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 112,
+		"cell_id" : 1122,
+		"cell" : "Kabukuba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 112,
+		"cell_id" : 1123,
+		"cell" : "Mugorore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 112,
+		"cell_id" : 1124,
+		"cell" : "Musovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 112,
+		"cell_id" : 1125,
+		"cell" : "Rwinume",
+		"online" : 1
+	},
+	{
+		"sector_id" : 113,
+		"cell_id" : 1131,
+		"cell" : "Biharagu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 113,
+		"cell_id" : 1132,
+		"cell" : "Burenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 113,
+		"cell_id" : 1133,
+		"cell" : "Kampeka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 113,
+		"cell_id" : 1134,
+		"cell" : "Nyakayaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 113,
+		"cell_id" : 1135,
+		"cell" : "Tunda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 114,
+		"cell_id" : 1141,
+		"cell" : "Bushenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 114,
+		"cell_id" : 1142,
+		"cell" : "Gakomeye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 114,
+		"cell_id" : 1143,
+		"cell" : "Nyamigina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 114,
+		"cell_id" : 1144,
+		"cell" : "Rango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 114,
+		"cell_id" : 1145,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 115,
+		"cell_id" : 1151,
+		"cell" : "Gakamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 115,
+		"cell_id" : 1152,
+		"cell" : "Kagenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 115,
+		"cell_id" : 1153,
+		"cell" : "Kibenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 115,
+		"cell_id" : 1154,
+		"cell" : "Kibirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 115,
+		"cell_id" : 1155,
+		"cell" : "Mbyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 116,
+		"cell_id" : 1161,
+		"cell" : "Gicaca",
+		"online" : 1
+	},
+	{
+		"sector_id" : 116,
+		"cell_id" : 1162,
+		"cell" : "Musenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 116,
+		"cell_id" : 1163,
+		"cell" : "Nyagihunika",
+		"online" : 1
+	},
+	{
+		"sector_id" : 116,
+		"cell_id" : 1164,
+		"cell" : "Rulindo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 117,
+		"cell_id" : 1171,
+		"cell" : "Bitaba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 117,
+		"cell_id" : 1172,
+		"cell" : "Kagasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 117,
+		"cell_id" : 1173,
+		"cell" : "Rugunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 117,
+		"cell_id" : 1174,
+		"cell" : "Rurenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 118,
+		"cell_id" : 1181,
+		"cell" : "Gihembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 118,
+		"cell_id" : 1182,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 118,
+		"cell_id" : 1183,
+		"cell" : "Ngeruka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 118,
+		"cell_id" : 1184,
+		"cell" : "Nyakayenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 118,
+		"cell_id" : 1185,
+		"cell" : "Rutonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 119,
+		"cell_id" : 1191,
+		"cell" : "Cyugaro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 119,
+		"cell_id" : 1192,
+		"cell" : "Kanzenze",
+		"online" : 1
+	},
+	{
+		"sector_id" : 119,
+		"cell_id" : 1193,
+		"cell" : "Kibungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 121,
+		"cell_id" : 1211,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 121,
+		"cell_id" : 1212,
+		"cell" : "Kimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 121,
+		"cell_id" : 1213,
+		"cell" : "Teme",
+		"online" : 1
+	},
+	{
+		"sector_id" : 121,
+		"cell_id" : 1214,
+		"cell" : "Viro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 122,
+		"cell_id" : 1221,
+		"cell" : "Gatsibo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 122,
+		"cell_id" : 1222,
+		"cell" : "Manishya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 122,
+		"cell_id" : 1223,
+		"cell" : "Mugera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 122,
+		"cell_id" : 1224,
+		"cell" : "Nyabicwamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 122,
+		"cell_id" : 1225,
+		"cell" : "Nyagahanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 123,
+		"cell_id" : 1231,
+		"cell" : "Bukomane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 123,
+		"cell_id" : 1232,
+		"cell" : "Cyabusheshe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 123,
+		"cell_id" : 1233,
+		"cell" : "Karubungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 123,
+		"cell_id" : 1234,
+		"cell" : "Mpondwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 123,
+		"cell_id" : 1235,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 123,
+		"cell_id" : 1236,
+		"cell" : "Rubira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 124,
+		"cell_id" : 1241,
+		"cell" : "Kabarore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 124,
+		"cell_id" : 1242,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 124,
+		"cell_id" : 1243,
+		"cell" : "Karenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 124,
+		"cell_id" : 1244,
+		"cell" : "Marimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 124,
+		"cell_id" : 1245,
+		"cell" : "Nyabikiri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 124,
+		"cell_id" : 1246,
+		"cell" : "Simbwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 125,
+		"cell_id" : 1251,
+		"cell" : "Busetsa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 125,
+		"cell_id" : 1252,
+		"cell" : "Gituza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 125,
+		"cell_id" : 1253,
+		"cell" : "Kintu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 125,
+		"cell_id" : 1254,
+		"cell" : "Nyagisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 126,
+		"cell_id" : 1261,
+		"cell" : "Akabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 126,
+		"cell_id" : 1262,
+		"cell" : "Gakenke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 126,
+		"cell_id" : 1263,
+		"cell" : "Gakoni",
+		"online" : 1
+	},
+	{
+		"sector_id" : 126,
+		"cell_id" : 1264,
+		"cell" : "Nyabisindu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 127,
+		"cell_id" : 1271,
+		"cell" : "Agakomeye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 127,
+		"cell_id" : 1272,
+		"cell" : "Mbogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 127,
+		"cell_id" : 1273,
+		"cell" : "Ndatemwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 127,
+		"cell_id" : 1274,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 128,
+		"cell_id" : 1281,
+		"cell" : "Bibare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 128,
+		"cell_id" : 1282,
+		"cell" : "Gakorokombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 128,
+		"cell_id" : 1283,
+		"cell" : "Mamfu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 128,
+		"cell_id" : 1284,
+		"cell" : "Rumuli",
+		"online" : 1
+	},
+	{
+		"sector_id" : 128,
+		"cell_id" : 1285,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 129,
+		"cell_id" : 1291,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 129,
+		"cell_id" : 1292,
+		"cell" : "Nyamiyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 129,
+		"cell_id" : 1293,
+		"cell" : "Rwankuba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 129,
+		"cell_id" : 1294,
+		"cell" : "Rwimitereri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 131,
+		"cell_id" : 1311,
+		"cell" : "Juru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 131,
+		"cell_id" : 1312,
+		"cell" : "Kahi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 131,
+		"cell_id" : 1313,
+		"cell" : "Kiyenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 131,
+		"cell_id" : 1314,
+		"cell" : "Urugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 132,
+		"cell_id" : 1321,
+		"cell" : "Cyarubare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 132,
+		"cell_id" : 1322,
+		"cell" : "Gitara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 132,
+		"cell_id" : 1323,
+		"cell" : "Kirehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 132,
+		"cell_id" : 1324,
+		"cell" : "Rubimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 132,
+		"cell_id" : 1325,
+		"cell" : "Rubumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 133,
+		"cell_id" : 1331,
+		"cell" : "Cyabajwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 133,
+		"cell_id" : 1332,
+		"cell" : "Cyinzovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 133,
+		"cell_id" : 1333,
+		"cell" : "Kabura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 133,
+		"cell_id" : 1334,
+		"cell" : "Rusera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 134,
+		"cell_id" : 1341,
+		"cell" : "Bwiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 134,
+		"cell_id" : 1342,
+		"cell" : "Kayonza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 134,
+		"cell_id" : 1343,
+		"cell" : "Mburabuturo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 134,
+		"cell_id" : 1344,
+		"cell" : "Nyagatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 134,
+		"cell_id" : 1345,
+		"cell" : "Rugendabari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 135,
+		"cell_id" : 1351,
+		"cell" : "Bunyentongo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 135,
+		"cell_id" : 1352,
+		"cell" : "Muko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 135,
+		"cell_id" : 1353,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 135,
+		"cell_id" : 1354,
+		"cell" : "Nyakanazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 135,
+		"cell_id" : 1355,
+		"cell" : "Rusave",
+		"online" : 1
+	},
+	{
+		"sector_id" : 136,
+		"cell_id" : 1361,
+		"cell" : "Buhabwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 136,
+		"cell_id" : 1362,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 136,
+		"cell_id" : 1363,
+		"cell" : "Murundi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 136,
+		"cell_id" : 1364,
+		"cell" : "Ryamanyoni",
+		"online" : 1
+	},
+	{
+		"sector_id" : 137,
+		"cell_id" : 1371,
+		"cell" : "Kageyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 137,
+		"cell_id" : 1372,
+		"cell" : "Migera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 137,
+		"cell_id" : 1373,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 137,
+		"cell_id" : 1374,
+		"cell" : "Nyawera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 138,
+		"cell_id" : 1381,
+		"cell" : "Byimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 138,
+		"cell_id" : 1382,
+		"cell" : "Isangano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 138,
+		"cell_id" : 1383,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 138,
+		"cell_id" : 1384,
+		"cell" : "Kiyovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 139,
+		"cell_id" : 1391,
+		"cell" : "Gikaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 139,
+		"cell_id" : 1392,
+		"cell" : "Musumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 139,
+		"cell_id" : 1393,
+		"cell" : "Rurambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 139,
+		"cell_id" : 1394,
+		"cell" : "Shyogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 141,
+		"cell_id" : 1411,
+		"cell" : "Butezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 141,
+		"cell_id" : 1412,
+		"cell" : "Muhamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 141,
+		"cell_id" : 1413,
+		"cell" : "Murehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 141,
+		"cell_id" : 1414,
+		"cell" : "Nyagasenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 141,
+		"cell_id" : 1415,
+		"cell" : "Nyakagezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 141,
+		"cell_id" : 1416,
+		"cell" : "Rubimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 142,
+		"cell_id" : 1421,
+		"cell" : "Curazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 142,
+		"cell_id" : 1422,
+		"cell" : "Cyunuzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 142,
+		"cell_id" : 1423,
+		"cell" : "Muganza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 142,
+		"cell_id" : 1424,
+		"cell" : "Nyamiryango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 142,
+		"cell_id" : 1425,
+		"cell" : "Rwabutazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 142,
+		"cell_id" : 1426,
+		"cell" : "Rwantonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 143,
+		"cell_id" : 1431,
+		"cell" : "Cyanya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 143,
+		"cell_id" : 1432,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 143,
+		"cell_id" : 1433,
+		"cell" : "Kiremera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 143,
+		"cell_id" : 1434,
+		"cell" : "Nyakerera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 143,
+		"cell_id" : 1435,
+		"cell" : "Nyankurazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 144,
+		"cell_id" : 1441,
+		"cell" : "Gatarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 144,
+		"cell_id" : 1442,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 144,
+		"cell_id" : 1443,
+		"cell" : "Ruhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 144,
+		"cell_id" : 1444,
+		"cell" : "Rwanteru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 145,
+		"cell_id" : 1451,
+		"cell" : "Gahama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 145,
+		"cell_id" : 1452,
+		"cell" : "Kirehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 145,
+		"cell_id" : 1453,
+		"cell" : "Nyabigega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 145,
+		"cell_id" : 1454,
+		"cell" : "Nyabikokora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 145,
+		"cell_id" : 1455,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 146,
+		"cell_id" : 1461,
+		"cell" : "Kamombo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 146,
+		"cell_id" : 1462,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 146,
+		"cell_id" : 1463,
+		"cell" : "Mwoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 146,
+		"cell_id" : 1464,
+		"cell" : "Saruhembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 146,
+		"cell_id" : 1465,
+		"cell" : "Umunini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1471,
+		"cell" : "Bwiyorere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1472,
+		"cell" : "Kankobwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1473,
+		"cell" : "Mpanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1474,
+		"cell" : "Mushongi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1475,
+		"cell" : "Nasho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1476,
+		"cell" : "Nyakabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 147,
+		"cell_id" : 1477,
+		"cell" : "Rubaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 148,
+		"cell_id" : 1481,
+		"cell" : "Gasarabwayi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 148,
+		"cell_id" : 1482,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 148,
+		"cell_id" : 1483,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 148,
+		"cell_id" : 1484,
+		"cell" : "Musaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 148,
+		"cell_id" : 1485,
+		"cell" : "Nganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 149,
+		"cell_id" : 1491,
+		"cell" : "Bisagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 149,
+		"cell_id" : 1492,
+		"cell" : "Cyamigurwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 149,
+		"cell_id" : 1493,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 149,
+		"cell_id" : 1494,
+		"cell" : "Rwanyamuhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 149,
+		"cell_id" : 1495,
+		"cell" : "Rwayikona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 151,
+		"cell_id" : 1511,
+		"cell" : "Cyerwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 151,
+		"cell_id" : 1512,
+		"cell" : "Giseri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 151,
+		"cell_id" : 1513,
+		"cell" : "Munege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 151,
+		"cell_id" : 1514,
+		"cell" : "Mutsindo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 152,
+		"cell_id" : 1521,
+		"cell" : "Ihanika",
+		"online" : 1
+	},
+	{
+		"sector_id" : 152,
+		"cell_id" : 1522,
+		"cell" : "Jarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 152,
+		"cell_id" : 1523,
+		"cell" : "Karenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 152,
+		"cell_id" : 1524,
+		"cell" : "Kibimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 152,
+		"cell_id" : 1525,
+		"cell" : "Kigoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 153,
+		"cell_id" : 1531,
+		"cell" : "Akaziba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 153,
+		"cell_id" : 1532,
+		"cell" : "Karaba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 153,
+		"cell_id" : 1533,
+		"cell" : "Nyamirambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 154,
+		"cell_id" : 1541,
+		"cell" : "Birenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 154,
+		"cell_id" : 1542,
+		"cell" : "Gahurire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 154,
+		"cell_id" : 1543,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 154,
+		"cell_id" : 1544,
+		"cell" : "Kinyonzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 154,
+		"cell_id" : 1545,
+		"cell" : "Umukamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 155,
+		"cell_id" : 1551,
+		"cell" : "Cyasemakamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 155,
+		"cell_id" : 1552,
+		"cell" : "Gahima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 155,
+		"cell_id" : 1553,
+		"cell" : "Gatonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 155,
+		"cell_id" : 1554,
+		"cell" : "Karenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 155,
+		"cell_id" : 1555,
+		"cell" : "Mahango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 156,
+		"cell_id" : 1561,
+		"cell" : "Akabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 156,
+		"cell_id" : 1562,
+		"cell" : "Mugatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 156,
+		"cell_id" : 1563,
+		"cell" : "Ntanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 156,
+		"cell_id" : 1564,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 156,
+		"cell_id" : 1565,
+		"cell" : "Nyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 157,
+		"cell_id" : 1571,
+		"cell" : "Gitaraga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 157,
+		"cell_id" : 1572,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 157,
+		"cell_id" : 1573,
+		"cell" : "Mvumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 157,
+		"cell_id" : 1574,
+		"cell" : "Rurenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 157,
+		"cell_id" : 1575,
+		"cell" : "Sakara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 158,
+		"cell_id" : 1581,
+		"cell" : "Karwema",
+		"online" : 1
+	},
+	{
+		"sector_id" : 158,
+		"cell_id" : 1582,
+		"cell" : "Kibare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 158,
+		"cell_id" : 1583,
+		"cell" : "Mutenderi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 158,
+		"cell_id" : 1584,
+		"cell" : "Muzingira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 158,
+		"cell_id" : 1585,
+		"cell" : "Nyagasozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 159,
+		"cell_id" : 1591,
+		"cell" : "Bugera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 159,
+		"cell_id" : 1592,
+		"cell" : "Kinunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 159,
+		"cell_id" : 1593,
+		"cell" : "Ndekwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 159,
+		"cell_id" : 1594,
+		"cell" : "Nyamagana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1611,
+		"cell" : "Cyagaju",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1612,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1613,
+		"cell" : "Nyamikamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1614,
+		"cell" : "Nyamirembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1615,
+		"cell" : "Nyangara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1616,
+		"cell" : "Nyarurema",
+		"online" : 1
+	},
+	{
+		"sector_id" : 161,
+		"cell_id" : 1617,
+		"cell" : "Rwensheke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1621,
+		"cell" : "Bushara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1622,
+		"cell" : "Cyenkwanzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1623,
+		"cell" : "Gikagati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1624,
+		"cell" : "Gikundamvura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1625,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1626,
+		"cell" : "Ndego",
+		"online" : 1
+	},
+	{
+		"sector_id" : 162,
+		"cell_id" : 1627,
+		"cell" : "Nyakiga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1631,
+		"cell" : "Kamate",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1632,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1633,
+		"cell" : "Kizirakome",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1634,
+		"cell" : "Mbare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1635,
+		"cell" : "Musenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1636,
+		"cell" : "Ndama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1637,
+		"cell" : "Nyagashanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1638,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 1639,
+		"cell" : "Rubagabaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1641,
+		"cell" : "Bayigaburire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1642,
+		"cell" : "Kaduha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1643,
+		"cell" : "Kanyeganyege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1644,
+		"cell" : "Katabagemu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1645,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1646,
+		"cell" : "Nyakigando",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1647,
+		"cell" : "Rubira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1648,
+		"cell" : "Rugazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 164,
+		"cell_id" : 1649,
+		"cell" : "Rutoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 165,
+		"cell_id" : 1651,
+		"cell" : "Gataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 165,
+		"cell_id" : 1652,
+		"cell" : "Gitenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 165,
+		"cell_id" : 1653,
+		"cell" : "Kabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 165,
+		"cell_id" : 1654,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 165,
+		"cell_id" : 1655,
+		"cell" : "Karujumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 165,
+		"cell_id" : 1656,
+		"cell" : "Tovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1661,
+		"cell" : "Bwera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1662,
+		"cell" : "Byimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1663,
+		"cell" : "Cyembogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1664,
+		"cell" : "Kagitumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1665,
+		"cell" : "Kanyonza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1666,
+		"cell" : "Matimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1667,
+		"cell" : "Nyabwishongwezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 166,
+		"cell_id" : 1668,
+		"cell" : "Rwentanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 167,
+		"cell_id" : 1671,
+		"cell" : "Bibare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 167,
+		"cell_id" : 1672,
+		"cell" : "Gakoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 167,
+		"cell_id" : 1673,
+		"cell" : "Mahoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 167,
+		"cell_id" : 1674,
+		"cell" : "Mimuri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 167,
+		"cell_id" : 1675,
+		"cell" : "Rugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 168,
+		"cell_id" : 1681,
+		"cell" : "Bufunda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 168,
+		"cell_id" : 1682,
+		"cell" : "Gatete",
+		"online" : 1
+	},
+	{
+		"sector_id" : 168,
+		"cell_id" : 1683,
+		"cell" : "Gihengeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 168,
+		"cell_id" : 1684,
+		"cell" : "Gishororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 168,
+		"cell_id" : 1685,
+		"cell" : "Kagina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 168,
+		"cell_id" : 1686,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1691,
+		"cell" : "Kibirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1692,
+		"cell" : "Kijojo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1693,
+		"cell" : "Musheri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1694,
+		"cell" : "Ntoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1695,
+		"cell" : "Nyagatabire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1696,
+		"cell" : "Nyamiyonga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1697,
+		"cell" : "Rugarama I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 169,
+		"cell_id" : 1698,
+		"cell" : "Rugarama II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 171,
+		"cell_id" : 1711,
+		"cell" : "Mununu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 171,
+		"cell_id" : 1712,
+		"cell" : "Nyagasambu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 171,
+		"cell_id" : 1713,
+		"cell" : "Nyakagunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 171,
+		"cell_id" : 1714,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 171,
+		"cell_id" : 1715,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 171,
+		"cell_id" : 1716,
+		"cell" : "Sasabirago",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1721,
+		"cell" : "Gihumuza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1722,
+		"cell" : "Kagezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1723,
+		"cell" : "Kanyangese",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1724,
+		"cell" : "Kibare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1725,
+		"cell" : "Mutamwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1726,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1727,
+		"cell" : "Runyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 172,
+		"cell_id" : 1728,
+		"cell" : "Rweri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1731,
+		"cell" : "Binunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1732,
+		"cell" : "Bwinsanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1733,
+		"cell" : "Cyinyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1734,
+		"cell" : "Gati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1735,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1736,
+		"cell" : "Ruhimbi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 173,
+		"cell_id" : 1737,
+		"cell" : "Ruhunda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1741,
+		"cell" : "Bicaca",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1742,
+		"cell" : "Byimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1743,
+		"cell" : "Kabasore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1744,
+		"cell" : "Kangamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1745,
+		"cell" : "Karenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1746,
+		"cell" : "Nyabubare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 174,
+		"cell_id" : 1747,
+		"cell" : "Nyamatete",
+		"online" : 1
+	},
+	{
+		"sector_id" : 175,
+		"cell_id" : 1751,
+		"cell" : "Bwiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 175,
+		"cell_id" : 1752,
+		"cell" : "Cyanya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 175,
+		"cell_id" : 1753,
+		"cell" : "Nyagasenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 175,
+		"cell_id" : 1754,
+		"cell" : "Sibagire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 175,
+		"cell_id" : 1755,
+		"cell" : "Sovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1761,
+		"cell" : "Byeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1762,
+		"cell" : "Kabare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1763,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1764,
+		"cell" : "Karitutu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1765,
+		"cell" : "Kitazigurwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1766,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1767,
+		"cell" : "Nsinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1768,
+		"cell" : "Ntebe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 176,
+		"cell_id" : 1769,
+		"cell" : "Nyarusange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 177,
+		"cell_id" : 1771,
+		"cell" : "Kaduha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 177,
+		"cell_id" : 1772,
+		"cell" : "Nkungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 177,
+		"cell_id" : 1773,
+		"cell" : "Rweru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 177,
+		"cell_id" : 1774,
+		"cell" : "Zinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 178,
+		"cell_id" : 1781,
+		"cell" : "Binunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 178,
+		"cell_id" : 1782,
+		"cell" : "Bwana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 178,
+		"cell_id" : 1783,
+		"cell" : "Cyarukamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 178,
+		"cell_id" : 1784,
+		"cell" : "Cyimbazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 178,
+		"cell_id" : 1785,
+		"cell" : "Nkomangwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 178,
+		"cell_id" : 1786,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 179,
+		"cell_id" : 1791,
+		"cell" : "Akabare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 179,
+		"cell_id" : 1792,
+		"cell" : "Budahanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 179,
+		"cell_id" : 1793,
+		"cell" : "Kagarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 179,
+		"cell_id" : 1794,
+		"cell" : "Musha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 179,
+		"cell_id" : 1795,
+		"cell" : "Nyabisindu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 179,
+		"cell_id" : 1796,
+		"cell" : "Nyakabanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2111,
+		"cell" : "Kinyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2112,
+		"cell" : "Musave",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2113,
+		"cell" : "Mvuzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2114,
+		"cell" : "Ngara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2115,
+		"cell" : "Nkuzuzu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2116,
+		"cell" : "Nyabikenke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 211,
+		"cell_id" : 2117,
+		"cell" : "Nyagasozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 212,
+		"cell_id" : 2121,
+		"cell" : "Karuruma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 212,
+		"cell_id" : 2122,
+		"cell" : "Nyamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 212,
+		"cell_id" : 2123,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 213,
+		"cell_id" : 2131,
+		"cell" : "Gasagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 213,
+		"cell_id" : 2132,
+		"cell" : "Gicaca",
+		"online" : 1
+	},
+	{
+		"sector_id" : 213,
+		"cell_id" : 2133,
+		"cell" : "Kibara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 213,
+		"cell_id" : 2134,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 213,
+		"cell_id" : 2135,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 214,
+		"cell_id" : 2141,
+		"cell" : "Musezero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 214,
+		"cell_id" : 2142,
+		"cell" : "Ruhango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 215,
+		"cell_id" : 2151,
+		"cell" : "Akamatamu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 215,
+		"cell_id" : 2152,
+		"cell" : "Bweramvura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 215,
+		"cell_id" : 2153,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 215,
+		"cell_id" : 2154,
+		"cell" : "Kidashya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 215,
+		"cell_id" : 2155,
+		"cell" : "Ngiryi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2161,
+		"cell" : "Agateko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2162,
+		"cell" : "Buhiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2163,
+		"cell" : "Muko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2164,
+		"cell" : "Nkusi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2165,
+		"cell" : "Nyabuliba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2166,
+		"cell" : "Nyakabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 216,
+		"cell_id" : 2167,
+		"cell" : "Nyamitanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 217,
+		"cell_id" : 2171,
+		"cell" : "Kamatamu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 217,
+		"cell_id" : 2172,
+		"cell" : "Kamutwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 217,
+		"cell_id" : 2173,
+		"cell" : "Kibaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 218,
+		"cell_id" : 2181,
+		"cell" : "Kamukina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 218,
+		"cell_id" : 2182,
+		"cell" : "Kimihurura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 218,
+		"cell_id" : 2183,
+		"cell" : "Rugando",
+		"online" : 1
+	},
+	{
+		"sector_id" : 219,
+		"cell_id" : 2191,
+		"cell" : "Bibare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 219,
+		"cell_id" : 2192,
+		"cell" : "Kibagabaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 219,
+		"cell_id" : 2193,
+		"cell" : "Nyagatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 221,
+		"cell_id" : 2211,
+		"cell" : "Gahanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 221,
+		"cell_id" : 2212,
+		"cell" : "Kagasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 221,
+		"cell_id" : 2213,
+		"cell" : "Karembure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 221,
+		"cell_id" : 2214,
+		"cell" : "Murinja",
+		"online" : 1
+	},
+	{
+		"sector_id" : 221,
+		"cell_id" : 2215,
+		"cell" : "Nunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 221,
+		"cell_id" : 2216,
+		"cell" : "Rwabutenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 222,
+		"cell_id" : 2221,
+		"cell" : "Gatenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 222,
+		"cell_id" : 2222,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 222,
+		"cell_id" : 2223,
+		"cell" : "Nyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 222,
+		"cell_id" : 2224,
+		"cell" : "Nyarurama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 223,
+		"cell_id" : 2231,
+		"cell" : "Kagunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 223,
+		"cell_id" : 2232,
+		"cell" : "Kanserege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 223,
+		"cell_id" : 2233,
+		"cell" : "Kinunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 224,
+		"cell_id" : 2241,
+		"cell" : "Kanserege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 224,
+		"cell_id" : 2242,
+		"cell" : "Muyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 224,
+		"cell_id" : 2243,
+		"cell" : "Rukatsa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 225,
+		"cell_id" : 2251,
+		"cell" : "Busanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 225,
+		"cell_id" : 2252,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 225,
+		"cell_id" : 2253,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 225,
+		"cell_id" : 2254,
+		"cell" : "Rubirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 226,
+		"cell_id" : 2261,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 226,
+		"cell_id" : 2262,
+		"cell" : "Kagina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 226,
+		"cell_id" : 2263,
+		"cell" : "Kicukiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 226,
+		"cell_id" : 2264,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 227,
+		"cell_id" : 2271,
+		"cell" : "Bwerankori",
+		"online" : 1
+	},
+	{
+		"sector_id" : 227,
+		"cell_id" : 2272,
+		"cell" : "Karugira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 227,
+		"cell_id" : 2273,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 227,
+		"cell_id" : 2274,
+		"cell" : "Nyarurama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 227,
+		"cell_id" : 2275,
+		"cell" : "Rwampara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 228,
+		"cell_id" : 2281,
+		"cell" : "Ayabaraya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 228,
+		"cell_id" : 2282,
+		"cell" : "Cyimo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 228,
+		"cell_id" : 2283,
+		"cell" : "Gako",
+		"online" : 1
+	},
+	{
+		"sector_id" : 228,
+		"cell_id" : 2284,
+		"cell" : "Gitaraga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 228,
+		"cell_id" : 2285,
+		"cell" : "Mbabe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 228,
+		"cell_id" : 2286,
+		"cell" : "Rusheshe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 229,
+		"cell_id" : 2291,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 229,
+		"cell_id" : 2292,
+		"cell" : "Niboye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 229,
+		"cell_id" : 2293,
+		"cell" : "Nyakabanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 231,
+		"cell_id" : 2311,
+		"cell" : "Akabahizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 231,
+		"cell_id" : 2312,
+		"cell" : "Akabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 231,
+		"cell_id" : 2313,
+		"cell" : "Gacyamo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 231,
+		"cell_id" : 2314,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 231,
+		"cell_id" : 2315,
+		"cell" : "Kinyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 231,
+		"cell_id" : 2316,
+		"cell" : "Kora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 232,
+		"cell_id" : 2321,
+		"cell" : "Nyamweru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 232,
+		"cell_id" : 2322,
+		"cell" : "Nzove",
+		"online" : 1
+	},
+	{
+		"sector_id" : 232,
+		"cell_id" : 2323,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 233,
+		"cell_id" : 2331,
+		"cell" : "Kigali",
+		"online" : 1
+	},
+	{
+		"sector_id" : 233,
+		"cell_id" : 2332,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 233,
+		"cell_id" : 2333,
+		"cell" : "Nyabugogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 233,
+		"cell_id" : 2334,
+		"cell" : "Ruriba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 233,
+		"cell_id" : 2335,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 234,
+		"cell_id" : 2341,
+		"cell" : "Kamuhoza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 234,
+		"cell_id" : 2342,
+		"cell" : "Katabaro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 234,
+		"cell_id" : 2343,
+		"cell" : "Kimisagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2351,
+		"cell" : "Kankuba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2352,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2353,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2354,
+		"cell" : "Ntungamo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2355,
+		"cell" : "Nyarufunzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2356,
+		"cell" : "Nyarurenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 235,
+		"cell_id" : 2357,
+		"cell" : "Runzenze",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2361,
+		"cell" : "Amahoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2362,
+		"cell" : "Kabasengerezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2363,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2364,
+		"cell" : "Nyabugogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2365,
+		"cell" : "Rugenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2366,
+		"cell" : "Tetero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 236,
+		"cell_id" : 2367,
+		"cell" : "Ubumwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 237,
+		"cell_id" : 2371,
+		"cell" : "Munanira I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 237,
+		"cell_id" : 2372,
+		"cell" : "Munanira II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 237,
+		"cell_id" : 2373,
+		"cell" : "Nyakabanda I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 237,
+		"cell_id" : 2374,
+		"cell" : "Nyakabanda II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 238,
+		"cell_id" : 2381,
+		"cell" : "Cyivugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 238,
+		"cell_id" : 2382,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 238,
+		"cell_id" : 2383,
+		"cell" : "Mumena",
+		"online" : 1
+	},
+	{
+		"sector_id" : 238,
+		"cell_id" : 2384,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 239,
+		"cell_id" : 2391,
+		"cell" : "Agatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 239,
+		"cell_id" : 2392,
+		"cell" : "Biryogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 239,
+		"cell_id" : 2393,
+		"cell" : "Kiyovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 239,
+		"cell_id" : 2394,
+		"cell" : "Rwampara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 311,
+		"cell_id" : 3111,
+		"cell" : "Bungwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 311,
+		"cell_id" : 3112,
+		"cell" : "Bushenya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 311,
+		"cell_id" : 3113,
+		"cell" : "Mudugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 311,
+		"cell_id" : 3114,
+		"cell" : "Tumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 312,
+		"cell_id" : 3121,
+		"cell" : "Gatsibo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 312,
+		"cell_id" : 3122,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 312,
+		"cell_id" : 3123,
+		"cell" : "Muhotora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 312,
+		"cell_id" : 3124,
+		"cell" : "Nyamicucu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 312,
+		"cell_id" : 3125,
+		"cell" : "Rusumo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 313,
+		"cell_id" : 3131,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 313,
+		"cell_id" : 3132,
+		"cell" : "Gisovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 313,
+		"cell_id" : 3133,
+		"cell" : "Kabyiniro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 313,
+		"cell_id" : 3134,
+		"cell" : "Kagitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 313,
+		"cell_id" : 3135,
+		"cell" : "Kamanyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 313,
+		"cell_id" : 3136,
+		"cell" : "Nyagahinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 314,
+		"cell_id" : 3141,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 314,
+		"cell_id" : 3142,
+		"cell" : "Ndongozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 314,
+		"cell_id" : 3143,
+		"cell" : "Ruyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 315,
+		"cell_id" : 3151,
+		"cell" : "Buramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 315,
+		"cell_id" : 3152,
+		"cell" : "Gisizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 315,
+		"cell_id" : 3153,
+		"cell" : "Kidakama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 315,
+		"cell_id" : 3154,
+		"cell" : "Nyangwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 315,
+		"cell_id" : 3155,
+		"cell" : "Rwasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 316,
+		"cell_id" : 3161,
+		"cell" : "Gabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 316,
+		"cell_id" : 3162,
+		"cell" : "Musenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 316,
+		"cell_id" : 3163,
+		"cell" : "Rwambogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 316,
+		"cell_id" : 3164,
+		"cell" : "Rwasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 317,
+		"cell_id" : 3171,
+		"cell" : "Mariba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 317,
+		"cell_id" : 3172,
+		"cell" : "Musasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 317,
+		"cell_id" : 3173,
+		"cell" : "Runoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 318,
+		"cell_id" : 3181,
+		"cell" : "Kabaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 318,
+		"cell_id" : 3182,
+		"cell" : "Kayenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 318,
+		"cell_id" : 3183,
+		"cell" : "Kiringa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 318,
+		"cell_id" : 3184,
+		"cell" : "Nyamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 319,
+		"cell_id" : 3191,
+		"cell" : "Gafuka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 319,
+		"cell_id" : 3192,
+		"cell" : "Nkenke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 319,
+		"cell_id" : 3193,
+		"cell" : "Nkumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 319,
+		"cell_id" : 3194,
+		"cell" : "Ntaruka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3211,
+		"cell" : "Birambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3212,
+		"cell" : "Butereri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3213,
+		"cell" : "Byibuhiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3214,
+		"cell" : "Kamina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3215,
+		"cell" : "Kirabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3216,
+		"cell" : "Mwumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 321,
+		"cell_id" : 3217,
+		"cell" : "Ruhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 322,
+		"cell_id" : 3221,
+		"cell" : "Kiruku",
+		"online" : 1
+	},
+	{
+		"sector_id" : 322,
+		"cell_id" : 3222,
+		"cell" : "Mbirima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 322,
+		"cell_id" : 3223,
+		"cell" : "Nyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 322,
+		"cell_id" : 3224,
+		"cell" : "Nyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 323,
+		"cell_id" : 3231,
+		"cell" : "Muhaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 323,
+		"cell_id" : 3232,
+		"cell" : "Muhororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 323,
+		"cell_id" : 3233,
+		"cell" : "Muramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 323,
+		"cell_id" : 3234,
+		"cell" : "Mutanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 323,
+		"cell_id" : 3235,
+		"cell" : "Rukore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 324,
+		"cell_id" : 3241,
+		"cell" : "Buheta",
+		"online" : 1
+	},
+	{
+		"sector_id" : 324,
+		"cell_id" : 3242,
+		"cell" : "Kagoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 324,
+		"cell_id" : 3243,
+		"cell" : "Nganzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 324,
+		"cell_id" : 3244,
+		"cell" : "Rusagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 325,
+		"cell_id" : 3251,
+		"cell" : "Nyacyina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 325,
+		"cell_id" : 3252,
+		"cell" : "Rukura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 325,
+		"cell_id" : 3253,
+		"cell" : "Rutabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 325,
+		"cell_id" : 3254,
+		"cell" : "Rutenderi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 325,
+		"cell_id" : 3255,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 326,
+		"cell_id" : 3261,
+		"cell" : "Gakindo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 326,
+		"cell_id" : 3262,
+		"cell" : "Gashyamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 326,
+		"cell_id" : 3263,
+		"cell" : "Gatwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 326,
+		"cell_id" : 3264,
+		"cell" : "Karukungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 327,
+		"cell_id" : 3271,
+		"cell" : "Kamubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 327,
+		"cell_id" : 3272,
+		"cell" : "Kidomo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 327,
+		"cell_id" : 3273,
+		"cell" : "Mbatabata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 327,
+		"cell_id" : 3274,
+		"cell" : "Rukore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 328,
+		"cell_id" : 3281,
+		"cell" : "Kanyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 328,
+		"cell_id" : 3282,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 328,
+		"cell_id" : 3283,
+		"cell" : "Kirebe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 329,
+		"cell_id" : 3291,
+		"cell" : "Cyintare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 329,
+		"cell_id" : 3292,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 329,
+		"cell_id" : 3293,
+		"cell" : "Rugimbu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 329,
+		"cell_id" : 3294,
+		"cell" : "Ruhinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 329,
+		"cell_id" : 3295,
+		"cell" : "Sereri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 331,
+		"cell_id" : 3311,
+		"cell" : "Karenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 331,
+		"cell_id" : 3312,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 331,
+		"cell_id" : 3313,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 331,
+		"cell_id" : 3314,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 332,
+		"cell_id" : 3321,
+		"cell" : "Bwisige",
+		"online" : 1
+	},
+	{
+		"sector_id" : 332,
+		"cell_id" : 3322,
+		"cell" : "Gihuke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 332,
+		"cell_id" : 3323,
+		"cell" : "Mukono",
+		"online" : 1
+	},
+	{
+		"sector_id" : 332,
+		"cell_id" : 3324,
+		"cell" : "Nyabushingitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3331,
+		"cell" : "Gacurabwenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3332,
+		"cell" : "Gisuna",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3333,
+		"cell" : "Kibali",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3334,
+		"cell" : "Kivugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3335,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3336,
+		"cell" : "Ngondore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3337,
+		"cell" : "Nyakabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3338,
+		"cell" : "Nyamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 333,
+		"cell_id" : 3339,
+		"cell" : "Nyarutarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 334,
+		"cell_id" : 3341,
+		"cell" : "Gasunzu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 334,
+		"cell_id" : 3342,
+		"cell" : "Muhambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 334,
+		"cell_id" : 3343,
+		"cell" : "Nyakabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 334,
+		"cell_id" : 3344,
+		"cell" : "Nyambare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 334,
+		"cell_id" : 3345,
+		"cell" : "Nyaruka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 334,
+		"cell_id" : 3346,
+		"cell" : "Rwankonjo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 335,
+		"cell_id" : 3351,
+		"cell" : "Gatobotobo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 335,
+		"cell_id" : 3352,
+		"cell" : "Murehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 335,
+		"cell_id" : 3353,
+		"cell" : "Tanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 336,
+		"cell_id" : 3361,
+		"cell" : "Gihembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 336,
+		"cell_id" : 3362,
+		"cell" : "Horezo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 336,
+		"cell_id" : 3363,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 336,
+		"cell_id" : 3364,
+		"cell" : "Muhondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 336,
+		"cell_id" : 3365,
+		"cell" : "Nyamiyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 337,
+		"cell_id" : 3371,
+		"cell" : "Bugomba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 337,
+		"cell_id" : 3372,
+		"cell" : "Gatoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 337,
+		"cell_id" : 3373,
+		"cell" : "Mulindi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 337,
+		"cell_id" : 3374,
+		"cell" : "Nyarwambu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 337,
+		"cell_id" : 3375,
+		"cell" : "Rukurura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 338,
+		"cell_id" : 3381,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 338,
+		"cell_id" : 3382,
+		"cell" : "Nyiragifumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 338,
+		"cell_id" : 3383,
+		"cell" : "Nyiravugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 338,
+		"cell_id" : 3384,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 338,
+		"cell_id" : 3385,
+		"cell" : "Rusekera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 338,
+		"cell_id" : 3386,
+		"cell" : "Ryaruyumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 339,
+		"cell_id" : 3391,
+		"cell" : "Gakenke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 339,
+		"cell_id" : 3392,
+		"cell" : "Miyove",
+		"online" : 1
+	},
+	{
+		"sector_id" : 339,
+		"cell_id" : 3393,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 341,
+		"cell_id" : 3411,
+		"cell" : "Gisesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 341,
+		"cell_id" : 3412,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 341,
+		"cell_id" : 3413,
+		"cell" : "Nyagisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 341,
+		"cell_id" : 3414,
+		"cell" : "Sahara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 342,
+		"cell_id" : 3421,
+		"cell" : "Bukinanyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 342,
+		"cell_id" : 3422,
+		"cell" : "Buruba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 342,
+		"cell_id" : 3423,
+		"cell" : "Cyanya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 342,
+		"cell_id" : 3424,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 342,
+		"cell_id" : 3425,
+		"cell" : "Migeshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 342,
+		"cell_id" : 3426,
+		"cell" : "Rwebeya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 343,
+		"cell_id" : 3431,
+		"cell" : "Gakoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 343,
+		"cell_id" : 3432,
+		"cell" : "Gasakuza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 343,
+		"cell_id" : 3433,
+		"cell" : "Kabirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 343,
+		"cell_id" : 3434,
+		"cell" : "Karwasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 344,
+		"cell_id" : 3441,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 344,
+		"cell_id" : 3442,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 344,
+		"cell_id" : 3443,
+		"cell" : "Mbwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 344,
+		"cell_id" : 3444,
+		"cell" : "Muharuro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 345,
+		"cell_id" : 3451,
+		"cell" : "Mudakama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 345,
+		"cell_id" : 3452,
+		"cell" : "Murago",
+		"online" : 1
+	},
+	{
+		"sector_id" : 345,
+		"cell_id" : 3453,
+		"cell" : "Rubindi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 345,
+		"cell_id" : 3454,
+		"cell" : "Rungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 346,
+		"cell_id" : 3461,
+		"cell" : "Birira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 346,
+		"cell_id" : 3462,
+		"cell" : "Buramira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 346,
+		"cell_id" : 3463,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 346,
+		"cell_id" : 3464,
+		"cell" : "Mbizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 347,
+		"cell_id" : 3471,
+		"cell" : "Bisoke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 347,
+		"cell_id" : 3472,
+		"cell" : "Kaguhu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 347,
+		"cell_id" : 3473,
+		"cell" : "Kampanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 347,
+		"cell_id" : 3474,
+		"cell" : "Nyabigoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 347,
+		"cell_id" : 3475,
+		"cell" : "Nyonirima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 348,
+		"cell_id" : 3481,
+		"cell" : "Cyabararika",
+		"online" : 1
+	},
+	{
+		"sector_id" : 348,
+		"cell_id" : 3482,
+		"cell" : "Kigombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 348,
+		"cell_id" : 3483,
+		"cell" : "Mpenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 348,
+		"cell_id" : 3484,
+		"cell" : "Ruhengeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 349,
+		"cell_id" : 3491,
+		"cell" : "Cyivugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 349,
+		"cell_id" : 3492,
+		"cell" : "Cyogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 349,
+		"cell_id" : 3493,
+		"cell" : "Mburabuturo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 349,
+		"cell_id" : 3494,
+		"cell" : "Songa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 351,
+		"cell_id" : 3511,
+		"cell" : "Cyohoha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 351,
+		"cell_id" : 3512,
+		"cell" : "Gitare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 351,
+		"cell_id" : 3513,
+		"cell" : "Rwamahwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 352,
+		"cell_id" : 3521,
+		"cell" : "Butangampundu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 352,
+		"cell_id" : 3522,
+		"cell" : "Karengeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 352,
+		"cell_id" : 3523,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 353,
+		"cell_id" : 3531,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 353,
+		"cell_id" : 3532,
+		"cell" : "Giko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 353,
+		"cell_id" : 3533,
+		"cell" : "Kayenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 353,
+		"cell_id" : 3534,
+		"cell" : "Mukoto",
+		"online" : 1
+	},
+	{
+		"sector_id" : 353,
+		"cell_id" : 3535,
+		"cell" : "Nyirangarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3541,
+		"cell" : "Busoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3542,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3543,
+		"cell" : "Gahororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3544,
+		"cell" : "Gitumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3545,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3546,
+		"cell" : "Mwumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 354,
+		"cell_id" : 3547,
+		"cell" : "Ndarage",
+		"online" : 1
+	},
+	{
+		"sector_id" : 355,
+		"cell_id" : 3551,
+		"cell" : "Budakiranya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 355,
+		"cell_id" : 3552,
+		"cell" : "Migendezo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 355,
+		"cell_id" : 3553,
+		"cell" : "Rudogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 356,
+		"cell_id" : 3561,
+		"cell" : "Burehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 356,
+		"cell_id" : 3562,
+		"cell" : "Marembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 356,
+		"cell_id" : 3563,
+		"cell" : "Rwili",
+		"online" : 1
+	},
+	{
+		"sector_id" : 357,
+		"cell_id" : 3571,
+		"cell" : "Butunzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 357,
+		"cell_id" : 3572,
+		"cell" : "Karegamazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 357,
+		"cell_id" : 3573,
+		"cell" : "Marembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 357,
+		"cell_id" : 3574,
+		"cell" : "Rebero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 358,
+		"cell_id" : 3581,
+		"cell" : "Gitatsa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 358,
+		"cell_id" : 3582,
+		"cell" : "Kamushenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 358,
+		"cell_id" : 3583,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 358,
+		"cell_id" : 3584,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 358,
+		"cell_id" : 3585,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 358,
+		"cell_id" : 3586,
+		"cell" : "Sayo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 359,
+		"cell_id" : 3591,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 359,
+		"cell_id" : 3592,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 359,
+		"cell_id" : 3593,
+		"cell" : "Kivugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 359,
+		"cell_id" : 3594,
+		"cell" : "Nyamyumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 359,
+		"cell_id" : 3595,
+		"cell" : "Shengampuli",
+		"online" : 1
+	},
+	{
+		"sector_id" : 411,
+		"cell_id" : 4111,
+		"cell" : "Cyiri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 411,
+		"cell_id" : 4112,
+		"cell" : "Gasagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 411,
+		"cell_id" : 4113,
+		"cell" : "Gikonko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 411,
+		"cell_id" : 4114,
+		"cell" : "Mbogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 412,
+		"cell_id" : 4121,
+		"cell" : "Gabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 412,
+		"cell_id" : 4122,
+		"cell" : "Nyabitare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 412,
+		"cell_id" : 4123,
+		"cell" : "Nyakibungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 412,
+		"cell_id" : 4124,
+		"cell" : "Nyeranzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 413,
+		"cell_id" : 4131,
+		"cell" : "Akaboti",
+		"online" : 1
+	},
+	{
+		"sector_id" : 413,
+		"cell_id" : 4132,
+		"cell" : "Bwiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 413,
+		"cell_id" : 4133,
+		"cell" : "Sabusaro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 413,
+		"cell_id" : 4134,
+		"cell" : "Umunini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 414,
+		"cell_id" : 4141,
+		"cell" : "Duwani",
+		"online" : 1
+	},
+	{
+		"sector_id" : 414,
+		"cell_id" : 4142,
+		"cell" : "Kibirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 414,
+		"cell_id" : 4143,
+		"cell" : "Muyira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 414,
+		"cell_id" : 4144,
+		"cell" : "Ruturo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 415,
+		"cell_id" : 4151,
+		"cell" : "Agahabwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 415,
+		"cell_id" : 4152,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 415,
+		"cell_id" : 4153,
+		"cell" : "Impinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 415,
+		"cell_id" : 4154,
+		"cell" : "Nyabikenke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 415,
+		"cell_id" : 4155,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 415,
+		"cell_id" : 4156,
+		"cell" : "Rusagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 416,
+		"cell_id" : 4161,
+		"cell" : "Gakoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 416,
+		"cell_id" : 4162,
+		"cell" : "Kabumbwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 416,
+		"cell_id" : 4163,
+		"cell" : "Mamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 416,
+		"cell_id" : 4164,
+		"cell" : "Muyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 416,
+		"cell_id" : 4165,
+		"cell" : "Ramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 417,
+		"cell_id" : 4171,
+		"cell" : "Cyumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 417,
+		"cell_id" : 4172,
+		"cell" : "Muganza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 417,
+		"cell_id" : 4173,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 417,
+		"cell_id" : 4174,
+		"cell" : "Rwamiko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 417,
+		"cell_id" : 4175,
+		"cell" : "Saga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 418,
+		"cell_id" : 4181,
+		"cell" : "Baziro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 418,
+		"cell_id" : 4182,
+		"cell" : "Kibayi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 418,
+		"cell_id" : 4183,
+		"cell" : "Kibu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 418,
+		"cell_id" : 4184,
+		"cell" : "Mugombwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 418,
+		"cell_id" : 4185,
+		"cell" : "Mukomacara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 419,
+		"cell_id" : 4191,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 419,
+		"cell_id" : 4192,
+		"cell" : "Mukiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 419,
+		"cell_id" : 4193,
+		"cell" : "Nyabisagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 419,
+		"cell_id" : 4194,
+		"cell" : "Runyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 421,
+		"cell_id" : 4211,
+		"cell" : "Nyakibanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 421,
+		"cell_id" : 4212,
+		"cell" : "Nyumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 421,
+		"cell_id" : 4213,
+		"cell" : "Ryakibogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 421,
+		"cell_id" : 4214,
+		"cell" : "Shori",
+		"online" : 1
+	},
+	{
+		"sector_id" : 422,
+		"cell_id" : 4221,
+		"cell" : "Muyogoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 422,
+		"cell_id" : 4222,
+		"cell" : "Nyakagezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 422,
+		"cell_id" : 4223,
+		"cell" : "Rukira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 422,
+		"cell_id" : 4224,
+		"cell" : "Sovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 423,
+		"cell_id" : 4231,
+		"cell" : "Buhoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 423,
+		"cell_id" : 4232,
+		"cell" : "Bunazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 423,
+		"cell_id" : 4233,
+		"cell" : "Gahororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 423,
+		"cell_id" : 4234,
+		"cell" : "Kibingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 423,
+		"cell_id" : 4235,
+		"cell" : "Muhembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4241,
+		"cell" : "Gishihe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4242,
+		"cell" : "Kabatwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4243,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4244,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4245,
+		"cell" : "Musebeya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4246,
+		"cell" : "Nyabisindu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4247,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 424,
+		"cell_id" : 4248,
+		"cell" : "Shanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 425,
+		"cell_id" : 4251,
+		"cell" : "Byinza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 425,
+		"cell_id" : 4252,
+		"cell" : "Gahana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 425,
+		"cell_id" : 4253,
+		"cell" : "Gitovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 425,
+		"cell_id" : 4254,
+		"cell" : "Kabona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 425,
+		"cell_id" : 4255,
+		"cell" : "Sazange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 426,
+		"cell_id" : 4261,
+		"cell" : "Buremera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 426,
+		"cell_id" : 4262,
+		"cell" : "Gasumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 426,
+		"cell_id" : 4263,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 426,
+		"cell_id" : 4264,
+		"cell" : "Kanyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 426,
+		"cell_id" : 4265,
+		"cell" : "Shanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 426,
+		"cell_id" : 4266,
+		"cell" : "Shyembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4271,
+		"cell" : "Gatobotobo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4272,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4273,
+		"cell" : "Mutunda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4274,
+		"cell" : "Mwulire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4275,
+		"cell" : "Rugango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4276,
+		"cell" : "Rusagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 427,
+		"cell_id" : 4277,
+		"cell" : "Tare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 428,
+		"cell_id" : 4281,
+		"cell" : "Bukomeye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 428,
+		"cell_id" : 4282,
+		"cell" : "Buvumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 428,
+		"cell_id" : 4283,
+		"cell" : "Icyeru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 428,
+		"cell_id" : 4284,
+		"cell" : "Rango A",
+		"online" : 1
+	},
+	{
+		"sector_id" : 429,
+		"cell_id" : 4291,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 429,
+		"cell_id" : 4292,
+		"cell" : "Kaburemera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 429,
+		"cell_id" : 4293,
+		"cell" : "Matyazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 429,
+		"cell_id" : 4294,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 431,
+		"cell_id" : 4311,
+		"cell" : "Gihinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 431,
+		"cell_id" : 4312,
+		"cell" : "Gihira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 431,
+		"cell_id" : 4313,
+		"cell" : "Kigembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 431,
+		"cell_id" : 4314,
+		"cell" : "Nkingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 432,
+		"cell_id" : 4321,
+		"cell" : "Bitare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 432,
+		"cell_id" : 4322,
+		"cell" : "Bunyonga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 432,
+		"cell_id" : 4323,
+		"cell" : "Muganza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 432,
+		"cell_id" : 4324,
+		"cell" : "Nyamirembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 433,
+		"cell_id" : 4331,
+		"cell" : "Bugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 433,
+		"cell_id" : 4332,
+		"cell" : "Cubi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 433,
+		"cell_id" : 4333,
+		"cell" : "Kayonza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 433,
+		"cell_id" : 4334,
+		"cell" : "Kirwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 433,
+		"cell_id" : 4335,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 433,
+		"cell_id" : 4336,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 434,
+		"cell_id" : 4341,
+		"cell" : "Busoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 434,
+		"cell_id" : 4342,
+		"cell" : "Gaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 434,
+		"cell_id" : 4343,
+		"cell" : "Giko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 434,
+		"cell_id" : 4344,
+		"cell" : "Muyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 435,
+		"cell_id" : 4351,
+		"cell" : "Jenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 435,
+		"cell_id" : 4352,
+		"cell" : "Kabugondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 435,
+		"cell_id" : 4353,
+		"cell" : "Mbati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 435,
+		"cell_id" : 4354,
+		"cell" : "Mugina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 435,
+		"cell_id" : 4355,
+		"cell" : "Nteko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 436,
+		"cell_id" : 4361,
+		"cell" : "Buhoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 436,
+		"cell_id" : 4362,
+		"cell" : "Cyambwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 436,
+		"cell_id" : 4363,
+		"cell" : "Karengera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 436,
+		"cell_id" : 4364,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 436,
+		"cell_id" : 4365,
+		"cell" : "Mpushi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 436,
+		"cell_id" : 4366,
+		"cell" : "Rukambura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 437,
+		"cell_id" : 4371,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 437,
+		"cell_id" : 4372,
+		"cell" : "Kazirabonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 437,
+		"cell_id" : 4373,
+		"cell" : "Marembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 438,
+		"cell_id" : 4381,
+		"cell" : "Bibungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 438,
+		"cell_id" : 4382,
+		"cell" : "Kabashumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 438,
+		"cell_id" : 4383,
+		"cell" : "Kidahwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 438,
+		"cell_id" : 4384,
+		"cell" : "Mukinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 438,
+		"cell_id" : 4385,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 439,
+		"cell_id" : 4391,
+		"cell" : "Gitare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 439,
+		"cell_id" : 4392,
+		"cell" : "Kambyeyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 439,
+		"cell_id" : 4393,
+		"cell" : "Kigusa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 439,
+		"cell_id" : 4394,
+		"cell" : "Nyagishubi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 439,
+		"cell_id" : 4395,
+		"cell" : "Ruyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 441,
+		"cell_id" : 4411,
+		"cell" : "Biringaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 441,
+		"cell_id" : 4412,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 441,
+		"cell_id" : 4413,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 441,
+		"cell_id" : 4414,
+		"cell" : "Makera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 441,
+		"cell_id" : 4415,
+		"cell" : "Nyarunyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 441,
+		"cell_id" : 4416,
+		"cell" : "Shori",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4421,
+		"cell" : "Buramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4422,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4423,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4424,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4425,
+		"cell" : "Kibyimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4426,
+		"cell" : "Ngarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4427,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 442,
+		"cell_id" : 4428,
+		"cell" : "Sholi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 443,
+		"cell_id" : 4431,
+		"cell" : "Gisharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 443,
+		"cell_id" : 4432,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 443,
+		"cell_id" : 4433,
+		"cell" : "Jurwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 443,
+		"cell_id" : 4434,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 443,
+		"cell_id" : 4435,
+		"cell" : "Rubyiniro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 443,
+		"cell_id" : 4436,
+		"cell" : "Ryakanimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 444,
+		"cell_id" : 4441,
+		"cell" : "Budende",
+		"online" : 1
+	},
+	{
+		"sector_id" : 444,
+		"cell_id" : 4442,
+		"cell" : "Ndago",
+		"online" : 1
+	},
+	{
+		"sector_id" : 444,
+		"cell_id" : 4443,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 444,
+		"cell_id" : 4444,
+		"cell" : "Ruhina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 444,
+		"cell_id" : 4445,
+		"cell" : "Rukeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 445,
+		"cell_id" : 4451,
+		"cell" : "Kanyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 445,
+		"cell_id" : 4452,
+		"cell" : "Nganzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 445,
+		"cell_id" : 4453,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 445,
+		"cell_id" : 4454,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 445,
+		"cell_id" : 4455,
+		"cell" : "Tyazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 446,
+		"cell_id" : 4461,
+		"cell" : "Matyazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 446,
+		"cell_id" : 4462,
+		"cell" : "Munazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 446,
+		"cell_id" : 4463,
+		"cell" : "Nyagasozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 446,
+		"cell_id" : 4464,
+		"cell" : "Rukaragata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 446,
+		"cell_id" : 4465,
+		"cell" : "Rwasare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 446,
+		"cell_id" : 4466,
+		"cell" : "Rwigerero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 447,
+		"cell_id" : 4471,
+		"cell" : "Gashorera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 447,
+		"cell_id" : 4472,
+		"cell" : "Masangano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 447,
+		"cell_id" : 4473,
+		"cell" : "Mbuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 447,
+		"cell_id" : 4474,
+		"cell" : "Muvumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 447,
+		"cell_id" : 4475,
+		"cell" : "Nyarusozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 448,
+		"cell_id" : 4481,
+		"cell" : "Gahogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 448,
+		"cell_id" : 4482,
+		"cell" : "Gifumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 448,
+		"cell_id" : 4483,
+		"cell" : "Gitarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 448,
+		"cell_id" : 4484,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 449,
+		"cell_id" : 4491,
+		"cell" : "Mbiriri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 449,
+		"cell_id" : 4492,
+		"cell" : "Musongati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 449,
+		"cell_id" : 4493,
+		"cell" : "Ngaru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 449,
+		"cell_id" : 4494,
+		"cell" : "Rusovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 451,
+		"cell_id" : 4511,
+		"cell" : "Bushigishigi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 451,
+		"cell_id" : 4512,
+		"cell" : "Byimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 451,
+		"cell_id" : 4513,
+		"cell" : "Gifurwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 451,
+		"cell_id" : 4514,
+		"cell" : "Kizimyamuriro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 451,
+		"cell_id" : 4515,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 451,
+		"cell_id" : 4516,
+		"cell" : "Rambya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 452,
+		"cell_id" : 4521,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 452,
+		"cell_id" : 4522,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 452,
+		"cell_id" : 4523,
+		"cell" : "Kiyumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 452,
+		"cell_id" : 4524,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 452,
+		"cell_id" : 4525,
+		"cell" : "Nyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 452,
+		"cell_id" : 4526,
+		"cell" : "Nyanzoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 453,
+		"cell_id" : 4531,
+		"cell" : "Kigeme",
+		"online" : 1
+	},
+	{
+		"sector_id" : 453,
+		"cell_id" : 4532,
+		"cell" : "Ngiryi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 453,
+		"cell_id" : 4533,
+		"cell" : "Nyabivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 453,
+		"cell_id" : 4534,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 453,
+		"cell_id" : 4535,
+		"cell" : "Nzega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 453,
+		"cell_id" : 4536,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 454,
+		"cell_id" : 4541,
+		"cell" : "Bakopfu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 454,
+		"cell_id" : 4542,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 454,
+		"cell_id" : 4543,
+		"cell" : "Mukongoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 454,
+		"cell_id" : 4544,
+		"cell" : "Ruganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 454,
+		"cell_id" : 4545,
+		"cell" : "Shyeru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 455,
+		"cell_id" : 4551,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 455,
+		"cell_id" : 4552,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 455,
+		"cell_id" : 4553,
+		"cell" : "Musenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 455,
+		"cell_id" : 4554,
+		"cell" : "Nyabisindu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 455,
+		"cell_id" : 4555,
+		"cell" : "Nyamiyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 456,
+		"cell_id" : 4561,
+		"cell" : "Bwama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 456,
+		"cell_id" : 4562,
+		"cell" : "Kamegeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 456,
+		"cell_id" : 4563,
+		"cell" : "Kirehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 456,
+		"cell_id" : 4564,
+		"cell" : "Kizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 456,
+		"cell_id" : 4565,
+		"cell" : "Nyarusiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 456,
+		"cell_id" : 4566,
+		"cell" : "Rususa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 457,
+		"cell_id" : 4571,
+		"cell" : "Bugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 457,
+		"cell_id" : 4572,
+		"cell" : "Bugarura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 457,
+		"cell_id" : 4573,
+		"cell" : "Gashiha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 457,
+		"cell_id" : 4574,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 457,
+		"cell_id" : 4575,
+		"cell" : "Ruhunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 457,
+		"cell_id" : 4576,
+		"cell" : "Uwindekezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 458,
+		"cell_id" : 4581,
+		"cell" : "Bwenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 458,
+		"cell_id" : 4582,
+		"cell" : "Gakanka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 458,
+		"cell_id" : 4583,
+		"cell" : "Kibibi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 458,
+		"cell_id" : 4584,
+		"cell" : "Nyakiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 459,
+		"cell_id" : 4591,
+		"cell" : "Kagano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 459,
+		"cell_id" : 4592,
+		"cell" : "Mujuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 459,
+		"cell_id" : 4593,
+		"cell" : "Mukungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 459,
+		"cell_id" : 4594,
+		"cell" : "Shaba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 459,
+		"cell_id" : 4595,
+		"cell" : "Uwingugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 461,
+		"cell_id" : 4611,
+		"cell" : "Gahondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 461,
+		"cell_id" : 4612,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 461,
+		"cell_id" : 4613,
+		"cell" : "Kibinja",
+		"online" : 1
+	},
+	{
+		"sector_id" : 461,
+		"cell_id" : 4614,
+		"cell" : "Nyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 461,
+		"cell_id" : 4615,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 462,
+		"cell_id" : 4621,
+		"cell" : "Gitovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 462,
+		"cell_id" : 4622,
+		"cell" : "Kimirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 462,
+		"cell_id" : 4623,
+		"cell" : "Masangano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 462,
+		"cell_id" : 4624,
+		"cell" : "Munyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 462,
+		"cell_id" : 4625,
+		"cell" : "Rukingiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 462,
+		"cell_id" : 4626,
+		"cell" : "Shyira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 463,
+		"cell_id" : 4631,
+		"cell" : "Kadaho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 463,
+		"cell_id" : 4632,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 463,
+		"cell_id" : 4633,
+		"cell" : "Nyabinyenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 463,
+		"cell_id" : 4634,
+		"cell" : "Nyarurama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 463,
+		"cell_id" : 4635,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 464,
+		"cell_id" : 4641,
+		"cell" : "Cyeru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 464,
+		"cell_id" : 4642,
+		"cell" : "Mbuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 464,
+		"cell_id" : 4643,
+		"cell" : "Mututu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 464,
+		"cell_id" : 4644,
+		"cell" : "Rwotso",
+		"online" : 1
+	},
+	{
+		"sector_id" : 465,
+		"cell_id" : 4651,
+		"cell" : "Butansinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 465,
+		"cell_id" : 4652,
+		"cell" : "Butara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 465,
+		"cell_id" : 4653,
+		"cell" : "Gahombo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 465,
+		"cell_id" : 4654,
+		"cell" : "Gasoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 465,
+		"cell_id" : 4655,
+		"cell" : "Mulinja",
+		"online" : 1
+	},
+	{
+		"sector_id" : 466,
+		"cell_id" : 4661,
+		"cell" : "Cyerezo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 466,
+		"cell_id" : 4662,
+		"cell" : "Gatagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 466,
+		"cell_id" : 4663,
+		"cell" : "Kiruli",
+		"online" : 1
+	},
+	{
+		"sector_id" : 466,
+		"cell_id" : 4664,
+		"cell" : "Mpanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 466,
+		"cell_id" : 4665,
+		"cell" : "Ngwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 466,
+		"cell_id" : 4666,
+		"cell" : "Nkomero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 467,
+		"cell_id" : 4671,
+		"cell" : "Gati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 467,
+		"cell_id" : 4672,
+		"cell" : "Migina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 467,
+		"cell_id" : 4673,
+		"cell" : "Nyamiyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 467,
+		"cell_id" : 4674,
+		"cell" : "Nyamure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 467,
+		"cell_id" : 4675,
+		"cell" : "Nyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 468,
+		"cell_id" : 4681,
+		"cell" : "Bugali",
+		"online" : 1
+	},
+	{
+		"sector_id" : 468,
+		"cell_id" : 4682,
+		"cell" : "Cyotamakara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 468,
+		"cell_id" : 4683,
+		"cell" : "Kagunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 468,
+		"cell_id" : 4684,
+		"cell" : "Katarara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 469,
+		"cell_id" : 4691,
+		"cell" : "Gahunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 469,
+		"cell_id" : 4692,
+		"cell" : "Kabirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 469,
+		"cell_id" : 4693,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 469,
+		"cell_id" : 4694,
+		"cell" : "Kirambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 469,
+		"cell_id" : 4695,
+		"cell" : "Rurangazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 471,
+		"cell_id" : 4711,
+		"cell" : "Kirarangombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 471,
+		"cell_id" : 4712,
+		"cell" : "Nkanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 471,
+		"cell_id" : 4713,
+		"cell" : "Nteko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 471,
+		"cell_id" : 4714,
+		"cell" : "Runyombyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 471,
+		"cell_id" : 4715,
+		"cell" : "Shororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 472,
+		"cell_id" : 4721,
+		"cell" : "Coko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 472,
+		"cell_id" : 4722,
+		"cell" : "Cyahinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 472,
+		"cell_id" : 4723,
+		"cell" : "Gasasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 472,
+		"cell_id" : 4724,
+		"cell" : "Muhambara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 472,
+		"cell_id" : 4725,
+		"cell" : "Rutobwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 473,
+		"cell_id" : 4731,
+		"cell" : "Gakoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 473,
+		"cell_id" : 4732,
+		"cell" : "Kibeho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 473,
+		"cell_id" : 4733,
+		"cell" : "Mbasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 473,
+		"cell_id" : 4734,
+		"cell" : "Mpanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 473,
+		"cell_id" : 4735,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 473,
+		"cell_id" : 4736,
+		"cell" : "Nyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 474,
+		"cell_id" : 4741,
+		"cell" : "Cyanyirankora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 474,
+		"cell_id" : 4742,
+		"cell" : "Gahurizo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 474,
+		"cell_id" : 4743,
+		"cell" : "Kimina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 474,
+		"cell_id" : 4744,
+		"cell" : "Kivu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 474,
+		"cell_id" : 4745,
+		"cell" : "Rugerero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 475,
+		"cell_id" : 4751,
+		"cell" : "Gorwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 475,
+		"cell_id" : 4752,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 475,
+		"cell_id" : 4753,
+		"cell" : "Nyamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 475,
+		"cell_id" : 4754,
+		"cell" : "Ramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 475,
+		"cell_id" : 4755,
+		"cell" : "Rwamiko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 476,
+		"cell_id" : 4761,
+		"cell" : "Muganza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 476,
+		"cell_id" : 4762,
+		"cell" : "Rukore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 476,
+		"cell_id" : 4763,
+		"cell" : "Samiyonga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 476,
+		"cell_id" : 4764,
+		"cell" : "Uwacyiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 477,
+		"cell_id" : 4771,
+		"cell" : "Giheta",
+		"online" : 1
+	},
+	{
+		"sector_id" : 477,
+		"cell_id" : 4772,
+		"cell" : "Ngarurira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 477,
+		"cell_id" : 4773,
+		"cell" : "Ngeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 477,
+		"cell_id" : 4774,
+		"cell" : "Ntwali",
+		"online" : 1
+	},
+	{
+		"sector_id" : 477,
+		"cell_id" : 4775,
+		"cell" : "Nyarure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 478,
+		"cell_id" : 4781,
+		"cell" : "Bitare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 478,
+		"cell_id" : 4782,
+		"cell" : "Mukuge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 478,
+		"cell_id" : 4783,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 478,
+		"cell_id" : 4784,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 478,
+		"cell_id" : 4785,
+		"cell" : "Nyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 478,
+		"cell_id" : 4786,
+		"cell" : "Yaramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 479,
+		"cell_id" : 4791,
+		"cell" : "Fugi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 479,
+		"cell_id" : 4792,
+		"cell" : "Kibangu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 479,
+		"cell_id" : 4793,
+		"cell" : "Kiyonza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 479,
+		"cell_id" : 4794,
+		"cell" : "Mbuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 479,
+		"cell_id" : 4795,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 479,
+		"cell_id" : 4796,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 481,
+		"cell_id" : 4811,
+		"cell" : "Buhanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 481,
+		"cell_id" : 4812,
+		"cell" : "Gitisi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 481,
+		"cell_id" : 4813,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 481,
+		"cell_id" : 4814,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 481,
+		"cell_id" : 4815,
+		"cell" : "Rwinyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4821,
+		"cell" : "Kamusenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4822,
+		"cell" : "Kirengeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4823,
+		"cell" : "Mahembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4824,
+		"cell" : "Mpanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4825,
+		"cell" : "Muhororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4826,
+		"cell" : "Ntenyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 482,
+		"cell_id" : 4827,
+		"cell" : "Nyakabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 483,
+		"cell_id" : 4831,
+		"cell" : "Bihembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 483,
+		"cell_id" : 4832,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 483,
+		"cell_id" : 4833,
+		"cell" : "Munanira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 483,
+		"cell_id" : 4834,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 483,
+		"cell_id" : 4835,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 483,
+		"cell_id" : 4836,
+		"cell" : "Rwoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 484,
+		"cell_id" : 4841,
+		"cell" : "Burima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 484,
+		"cell_id" : 4842,
+		"cell" : "Gisali",
+		"online" : 1
+	},
+	{
+		"sector_id" : 484,
+		"cell_id" : 4843,
+		"cell" : "Kinazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 484,
+		"cell_id" : 4844,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 484,
+		"cell_id" : 4845,
+		"cell" : "Rutabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 485,
+		"cell_id" : 4851,
+		"cell" : "Bweramvura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 485,
+		"cell_id" : 4852,
+		"cell" : "Gitinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 485,
+		"cell_id" : 4853,
+		"cell" : "Kirwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 485,
+		"cell_id" : 4854,
+		"cell" : "Muyunzwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 485,
+		"cell_id" : 4855,
+		"cell" : "Nyakogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 485,
+		"cell_id" : 4856,
+		"cell" : "Rukina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4861,
+		"cell" : "Cyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4862,
+		"cell" : "Gisanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4863,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4864,
+		"cell" : "Kizibere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4865,
+		"cell" : "Mbuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4866,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 486,
+		"cell_id" : 4867,
+		"cell" : "Nyakarekare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4871,
+		"cell" : "Gafunzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4872,
+		"cell" : "Gishweru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4873,
+		"cell" : "Kamujisho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4874,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4875,
+		"cell" : "Kubutare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4876,
+		"cell" : "Mutara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4877,
+		"cell" : "Nyabibugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 487,
+		"cell_id" : 4878,
+		"cell" : "Saruheshyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4881,
+		"cell" : "Gako",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4882,
+		"cell" : "Kareba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4883,
+		"cell" : "Kayenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4884,
+		"cell" : "Kebero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4885,
+		"cell" : "Nyagisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4886,
+		"cell" : "Nyakabungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 488,
+		"cell_id" : 4887,
+		"cell" : "Nyarurama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4891,
+		"cell" : "Buhoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4892,
+		"cell" : "Bunyogombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4893,
+		"cell" : "Gikoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4894,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4895,
+		"cell" : "Musamo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4896,
+		"cell" : "Nyamagana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4897,
+		"cell" : "Rwoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 489,
+		"cell_id" : 4898,
+		"cell" : "Tambwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5111,
+		"cell" : "Burunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5112,
+		"cell" : "Gasura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5113,
+		"cell" : "Gitarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5114,
+		"cell" : "Kayenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5115,
+		"cell" : "Kibuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5116,
+		"cell" : "Kiniha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 511,
+		"cell_id" : 5117,
+		"cell" : "Nyarusazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 512,
+		"cell_id" : 5121,
+		"cell" : "Birambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 512,
+		"cell_id" : 5122,
+		"cell" : "Musasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 512,
+		"cell_id" : 5123,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 512,
+		"cell_id" : 5124,
+		"cell" : "Rugobagoba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 512,
+		"cell_id" : 5125,
+		"cell" : "Tongati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 513,
+		"cell_id" : 5131,
+		"cell" : "Buhoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 513,
+		"cell_id" : 5132,
+		"cell" : "Cyanya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 513,
+		"cell_id" : 5133,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 513,
+		"cell_id" : 5134,
+		"cell" : "Munanira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 513,
+		"cell_id" : 5135,
+		"cell" : "Musasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 513,
+		"cell_id" : 5136,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5141,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5142,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5143,
+		"cell" : "Kanunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5144,
+		"cell" : "Kirambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5145,
+		"cell" : "Munanira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5146,
+		"cell" : "Nyamiringa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5147,
+		"cell" : "Ruhinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 514,
+		"cell_id" : 5148,
+		"cell" : "Rwariro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 515,
+		"cell_id" : 5151,
+		"cell" : "Kagabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 515,
+		"cell_id" : 5152,
+		"cell" : "Murangara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 515,
+		"cell_id" : 5153,
+		"cell" : "Nyagatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 515,
+		"cell_id" : 5154,
+		"cell" : "Ryaruhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 516,
+		"cell_id" : 5161,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 516,
+		"cell_id" : 5162,
+		"cell" : "Muhororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 516,
+		"cell_id" : 5163,
+		"cell" : "Nkoto",
+		"online" : 1
+	},
+	{
+		"sector_id" : 516,
+		"cell_id" : 5164,
+		"cell" : "Nyarunyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 516,
+		"cell_id" : 5165,
+		"cell" : "Shyembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 517,
+		"cell_id" : 5171,
+		"cell" : "Bukiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 517,
+		"cell_id" : 5172,
+		"cell" : "Kabaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 517,
+		"cell_id" : 5173,
+		"cell" : "Kamina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 517,
+		"cell_id" : 5174,
+		"cell" : "Kareba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 517,
+		"cell_id" : 5175,
+		"cell" : "Nyamushishi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 517,
+		"cell_id" : 5176,
+		"cell" : "Nzaratsi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5181,
+		"cell" : "Byogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5182,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5183,
+		"cell" : "Gisayura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5184,
+		"cell" : "Kanyege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5185,
+		"cell" : "Kinyonzwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5186,
+		"cell" : "Murengezo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 518,
+		"cell_id" : 5187,
+		"cell" : "Rwufi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5191,
+		"cell" : "Bubazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5192,
+		"cell" : "Gacaca",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5193,
+		"cell" : "Gisanze",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5194,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5195,
+		"cell" : "Kibirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5196,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5197,
+		"cell" : "Nyarugenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 519,
+		"cell_id" : 5198,
+		"cell" : "Ruragwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 521,
+		"cell_id" : 5211,
+		"cell" : "Bungwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 521,
+		"cell_id" : 5212,
+		"cell" : "Cyahafi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 521,
+		"cell_id" : 5213,
+		"cell" : "Gashubi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 521,
+		"cell_id" : 5214,
+		"cell" : "Kabarondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 521,
+		"cell_id" : 5215,
+		"cell" : "Ruhindage",
+		"online" : 1
+	},
+	{
+		"sector_id" : 522,
+		"cell_id" : 5221,
+		"cell" : "Cyome",
+		"online" : 1
+	},
+	{
+		"sector_id" : 522,
+		"cell_id" : 5222,
+		"cell" : "Gatsibo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 522,
+		"cell_id" : 5223,
+		"cell" : "Kamasiga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 522,
+		"cell_id" : 5224,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 522,
+		"cell_id" : 5225,
+		"cell" : "Ruhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 522,
+		"cell_id" : 5226,
+		"cell" : "Rusumo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 523,
+		"cell_id" : 5231,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 523,
+		"cell_id" : 5232,
+		"cell" : "Gatega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 523,
+		"cell_id" : 5233,
+		"cell" : "Kajinge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 523,
+		"cell_id" : 5234,
+		"cell" : "Marantima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 523,
+		"cell_id" : 5235,
+		"cell" : "Rugendabari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 523,
+		"cell_id" : 5236,
+		"cell" : "Runyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 524,
+		"cell_id" : 5241,
+		"cell" : "Busunzu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 524,
+		"cell_id" : 5242,
+		"cell" : "Gaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 524,
+		"cell_id" : 5243,
+		"cell" : "Kabaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 524,
+		"cell_id" : 5244,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 524,
+		"cell_id" : 5245,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 524,
+		"cell_id" : 5246,
+		"cell" : "Nyenyeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 525,
+		"cell_id" : 5251,
+		"cell" : "Kageshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 525,
+		"cell_id" : 5252,
+		"cell" : "Kirwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 525,
+		"cell_id" : 5253,
+		"cell" : "Mukore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 525,
+		"cell_id" : 5254,
+		"cell" : "Muramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 525,
+		"cell_id" : 5255,
+		"cell" : "Nyamata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 525,
+		"cell_id" : 5256,
+		"cell" : "Rwamamara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 526,
+		"cell_id" : 5261,
+		"cell" : "Birembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 526,
+		"cell_id" : 5262,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 526,
+		"cell_id" : 5263,
+		"cell" : "Murinzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 526,
+		"cell_id" : 5264,
+		"cell" : "Nyamugeyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 526,
+		"cell_id" : 5265,
+		"cell" : "Rugeshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 526,
+		"cell_id" : 5266,
+		"cell" : "Tetero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 527,
+		"cell_id" : 5271,
+		"cell" : "Binana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 527,
+		"cell_id" : 5272,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 527,
+		"cell_id" : 5273,
+		"cell" : "Matare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 527,
+		"cell_id" : 5274,
+		"cell" : "Rutare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 527,
+		"cell_id" : 5275,
+		"cell" : "Rwamiko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 528,
+		"cell_id" : 5281,
+		"cell" : "Bugarura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 528,
+		"cell_id" : 5282,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 528,
+		"cell_id" : 5283,
+		"cell" : "Mashya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 528,
+		"cell_id" : 5284,
+		"cell" : "Nganzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 528,
+		"cell_id" : 5285,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 528,
+		"cell_id" : 5286,
+		"cell" : "Rutagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 529,
+		"cell_id" : 5291,
+		"cell" : "Bweramana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 529,
+		"cell_id" : 5292,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 529,
+		"cell_id" : 5293,
+		"cell" : "Myiha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 529,
+		"cell_id" : 5294,
+		"cell" : "Rugogwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 529,
+		"cell_id" : 5295,
+		"cell" : "Rusororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 529,
+		"cell_id" : 5296,
+		"cell" : "Sanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 531,
+		"cell_id" : 5311,
+		"cell" : "Arusha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 531,
+		"cell_id" : 5312,
+		"cell" : "Basumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 531,
+		"cell_id" : 5313,
+		"cell" : "Kijote",
+		"online" : 1
+	},
+	{
+		"sector_id" : 531,
+		"cell_id" : 5314,
+		"cell" : "Kora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 531,
+		"cell_id" : 5315,
+		"cell" : "Muhe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 531,
+		"cell_id" : 5316,
+		"cell" : "Rega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 532,
+		"cell_id" : 5321,
+		"cell" : "Bukinanyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 532,
+		"cell_id" : 5322,
+		"cell" : "Gasizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 532,
+		"cell_id" : 5323,
+		"cell" : "Kabatezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 532,
+		"cell_id" : 5324,
+		"cell" : "Kareba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 532,
+		"cell_id" : 5325,
+		"cell" : "Nyirakigugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 532,
+		"cell_id" : 5326,
+		"cell" : "Rega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 533,
+		"cell_id" : 5331,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 533,
+		"cell_id" : 5332,
+		"cell" : "Gasura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 533,
+		"cell_id" : 5333,
+		"cell" : "Gisizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 533,
+		"cell_id" : 5334,
+		"cell" : "Guriro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 533,
+		"cell_id" : 5335,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 533,
+		"cell_id" : 5336,
+		"cell" : "Nyamitanzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 534,
+		"cell_id" : 5341,
+		"cell" : "Batikoti",
+		"online" : 1
+	},
+	{
+		"sector_id" : 534,
+		"cell_id" : 5342,
+		"cell" : "Cyamvumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 534,
+		"cell_id" : 5343,
+		"cell" : "Gihorwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 534,
+		"cell_id" : 5344,
+		"cell" : "Myuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 534,
+		"cell_id" : 5345,
+		"cell" : "Ngando",
+		"online" : 1
+	},
+	{
+		"sector_id" : 534,
+		"cell_id" : 5346,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 535,
+		"cell_id" : 5351,
+		"cell" : "Busoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 535,
+		"cell_id" : 5352,
+		"cell" : "Cyamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 535,
+		"cell_id" : 5353,
+		"cell" : "Gatagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 535,
+		"cell_id" : 5354,
+		"cell" : "Gihirwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 535,
+		"cell_id" : 5355,
+		"cell" : "Kadahenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 535,
+		"cell_id" : 5356,
+		"cell" : "Karengera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 536,
+		"cell_id" : 5361,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 536,
+		"cell_id" : 5362,
+		"cell" : "Kintobo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 536,
+		"cell_id" : 5363,
+		"cell" : "Nyagisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 536,
+		"cell_id" : 5364,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 536,
+		"cell_id" : 5365,
+		"cell" : "Rukondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 536,
+		"cell_id" : 5366,
+		"cell" : "Ryinyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5371,
+		"cell" : "Gasizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5372,
+		"cell" : "Jaba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5373,
+		"cell" : "Kanyove",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5374,
+		"cell" : "Rubaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5375,
+		"cell" : "Rugeshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5376,
+		"cell" : "Rukoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 537,
+		"cell_id" : 5377,
+		"cell" : "Rurengeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 538,
+		"cell_id" : 5381,
+		"cell" : "Gisizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 538,
+		"cell_id" : 5382,
+		"cell" : "Mulinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 538,
+		"cell_id" : 5383,
+		"cell" : "Mwiyanike",
+		"online" : 1
+	},
+	{
+		"sector_id" : 538,
+		"cell_id" : 5384,
+		"cell" : "Nkomane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 538,
+		"cell_id" : 5385,
+		"cell" : "Nyamasheke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 538,
+		"cell_id" : 5386,
+		"cell" : "Rwantobo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 539,
+		"cell_id" : 5391,
+		"cell" : "Birembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 539,
+		"cell_id" : 5392,
+		"cell" : "Guriro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 539,
+		"cell_id" : 5393,
+		"cell" : "Kibisabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 539,
+		"cell_id" : 5394,
+		"cell" : "Mutaho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 539,
+		"cell_id" : 5395,
+		"cell" : "Nyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 539,
+		"cell_id" : 5396,
+		"cell" : "Rugamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 541,
+		"cell_id" : 5411,
+		"cell" : "Buvungira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 541,
+		"cell_id" : 5412,
+		"cell" : "Mpumbu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 541,
+		"cell_id" : 5413,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 541,
+		"cell_id" : 5414,
+		"cell" : "Nyarusange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 542,
+		"cell_id" : 5421,
+		"cell" : "Gasheke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 542,
+		"cell_id" : 5422,
+		"cell" : "Impala",
+		"online" : 1
+	},
+	{
+		"sector_id" : 542,
+		"cell_id" : 5423,
+		"cell" : "Kagatamu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 542,
+		"cell_id" : 5424,
+		"cell" : "Karusimbi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 543,
+		"cell_id" : 5431,
+		"cell" : "Bisumo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 543,
+		"cell_id" : 5432,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 543,
+		"cell_id" : 5433,
+		"cell" : "Mutongo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 543,
+		"cell_id" : 5434,
+		"cell" : "Rugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 544,
+		"cell_id" : 5441,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 544,
+		"cell_id" : 5442,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 544,
+		"cell_id" : 5443,
+		"cell" : "Jarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 544,
+		"cell_id" : 5444,
+		"cell" : "Kibingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 544,
+		"cell_id" : 5445,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 545,
+		"cell_id" : 5451,
+		"cell" : "Gako",
+		"online" : 1
+	},
+	{
+		"sector_id" : 545,
+		"cell_id" : 5452,
+		"cell" : "Mubumbano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 545,
+		"cell_id" : 5453,
+		"cell" : "Ninzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 545,
+		"cell_id" : 5454,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 545,
+		"cell_id" : 5455,
+		"cell" : "Shara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 546,
+		"cell_id" : 5461,
+		"cell" : "Kibogora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 546,
+		"cell_id" : 5462,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 546,
+		"cell_id" : 5463,
+		"cell" : "Kigoya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 546,
+		"cell_id" : 5464,
+		"cell" : "Raro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 546,
+		"cell_id" : 5465,
+		"cell" : "Susa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 547,
+		"cell_id" : 5471,
+		"cell" : "Gasovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 547,
+		"cell_id" : 5472,
+		"cell" : "Gitwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 547,
+		"cell_id" : 5473,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 547,
+		"cell_id" : 5474,
+		"cell" : "Kagarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 547,
+		"cell_id" : 5475,
+		"cell" : "Rushyarara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 548,
+		"cell_id" : 5481,
+		"cell" : "Gasayo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 548,
+		"cell_id" : 5482,
+		"cell" : "Gashashi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 548,
+		"cell_id" : 5483,
+		"cell" : "Higiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 548,
+		"cell_id" : 5484,
+		"cell" : "Miko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 548,
+		"cell_id" : 5485,
+		"cell" : "Mwezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 549,
+		"cell_id" : 5491,
+		"cell" : "Cyimpindu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 549,
+		"cell_id" : 5492,
+		"cell" : "Karengera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 549,
+		"cell_id" : 5493,
+		"cell" : "Muhororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 549,
+		"cell_id" : 5494,
+		"cell" : "Nyarusange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5511,
+		"cell" : "Buringo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5512,
+		"cell" : "Butaka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5513,
+		"cell" : "Hehu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5514,
+		"cell" : "Kabumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5515,
+		"cell" : "Mutovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5516,
+		"cell" : "Nsherima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 551,
+		"cell_id" : 5517,
+		"cell" : "Rusiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5521,
+		"cell" : "Gacurabwenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5522,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5523,
+		"cell" : "Gihonga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5524,
+		"cell" : "Kageshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5525,
+		"cell" : "Makoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5526,
+		"cell" : "Nyacyonga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 552,
+		"cell_id" : 5527,
+		"cell" : "Rusura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5531,
+		"cell" : "Busigari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5532,
+		"cell" : "Cyanzarwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5533,
+		"cell" : "Gora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5534,
+		"cell" : "Kinyanzovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5535,
+		"cell" : "Makurizo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5536,
+		"cell" : "Rwangara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5537,
+		"cell" : "Rwanzekuma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 553,
+		"cell_id" : 5538,
+		"cell" : "Ryabizige",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5541,
+		"cell" : "Amahoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5542,
+		"cell" : "Bugoyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5543,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5544,
+		"cell" : "Mbugangari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5545,
+		"cell" : "Nengo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5546,
+		"cell" : "Rubavu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 554,
+		"cell_id" : 5547,
+		"cell" : "Umuganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5551,
+		"cell" : "Kamuhoza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5552,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5553,
+		"cell" : "Mahoko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5554,
+		"cell" : "Musabike",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5555,
+		"cell" : "Nkomane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5556,
+		"cell" : "Rusongati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 555,
+		"cell_id" : 5557,
+		"cell" : "Yungwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 556,
+		"cell_id" : 5561,
+		"cell" : "Kanyirabigogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 556,
+		"cell_id" : 5562,
+		"cell" : "Kirerema",
+		"online" : 1
+	},
+	{
+		"sector_id" : 556,
+		"cell_id" : 5563,
+		"cell" : "Muramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 556,
+		"cell_id" : 5564,
+		"cell" : "Nyamikongi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 556,
+		"cell_id" : 5565,
+		"cell" : "Nyamirango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 556,
+		"cell_id" : 5566,
+		"cell" : "Nyaruteme",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5571,
+		"cell" : "Bihungwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5572,
+		"cell" : "Kanyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5573,
+		"cell" : "Micinyiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5574,
+		"cell" : "Mirindi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5575,
+		"cell" : "Ndoranyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5576,
+		"cell" : "Rungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 557,
+		"cell_id" : 5577,
+		"cell" : "Rwanyakayaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 558,
+		"cell_id" : 5581,
+		"cell" : "Bisizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 558,
+		"cell_id" : 5582,
+		"cell" : "Gikombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 558,
+		"cell_id" : 5583,
+		"cell" : "Kanyefurwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 558,
+		"cell_id" : 5584,
+		"cell" : "Nyarushyamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 559,
+		"cell_id" : 5591,
+		"cell" : "Burushya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 559,
+		"cell_id" : 5592,
+		"cell" : "Busoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 559,
+		"cell_id" : 5593,
+		"cell" : "Kinigi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 559,
+		"cell_id" : 5594,
+		"cell" : "Kiraga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 559,
+		"cell_id" : 5595,
+		"cell" : "Munanira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 559,
+		"cell_id" : 5596,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 561,
+		"cell_id" : 5611,
+		"cell" : "Bushaka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 561,
+		"cell_id" : 5612,
+		"cell" : "Kabihogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 561,
+		"cell_id" : 5613,
+		"cell" : "Nkira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 561,
+		"cell_id" : 5614,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5621,
+		"cell" : "Bugina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5622,
+		"cell" : "Congo-nil",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5623,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5624,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5625,
+		"cell" : "Ruhingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5626,
+		"cell" : "Shyembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 562,
+		"cell_id" : 5627,
+		"cell" : "Teba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 563,
+		"cell_id" : 5631,
+		"cell" : "Buhindure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 563,
+		"cell_id" : 5632,
+		"cell" : "Nkora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 563,
+		"cell_id" : 5633,
+		"cell" : "Nyagahinika",
+		"online" : 1
+	},
+	{
+		"sector_id" : 563,
+		"cell_id" : 5634,
+		"cell" : "Rukaragata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 564,
+		"cell_id" : 5641,
+		"cell" : "Bunyoni",
+		"online" : 1
+	},
+	{
+		"sector_id" : 564,
+		"cell_id" : 5642,
+		"cell" : "Bunyunju",
+		"online" : 1
+	},
+	{
+		"sector_id" : 564,
+		"cell_id" : 5643,
+		"cell" : "Kabere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 564,
+		"cell_id" : 5644,
+		"cell" : "Kabujenje",
+		"online" : 1
+	},
+	{
+		"sector_id" : 564,
+		"cell_id" : 5645,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 564,
+		"cell_id" : 5646,
+		"cell" : "Nganzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 565,
+		"cell_id" : 5651,
+		"cell" : "Haniro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 565,
+		"cell_id" : 5652,
+		"cell" : "Muyira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 565,
+		"cell_id" : 5653,
+		"cell" : "Tangabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 566,
+		"cell_id" : 5661,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 566,
+		"cell_id" : 5662,
+		"cell" : "Kagano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 566,
+		"cell_id" : 5663,
+		"cell" : "Kageyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 566,
+		"cell_id" : 5664,
+		"cell" : "Kagusa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 566,
+		"cell_id" : 5665,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 566,
+		"cell_id" : 5666,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 567,
+		"cell_id" : 5671,
+		"cell" : "Kirwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 567,
+		"cell_id" : 5672,
+		"cell" : "Mburamazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 567,
+		"cell_id" : 5673,
+		"cell" : "Rugeyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 567,
+		"cell_id" : 5674,
+		"cell" : "Twabugezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 568,
+		"cell_id" : 5681,
+		"cell" : "Gabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 568,
+		"cell_id" : 5682,
+		"cell" : "Gisiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 568,
+		"cell_id" : 5683,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 568,
+		"cell_id" : 5684,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 569,
+		"cell_id" : 5691,
+		"cell" : "Biruyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 569,
+		"cell_id" : 5692,
+		"cell" : "Kaguriro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 569,
+		"cell_id" : 5693,
+		"cell" : "Magaba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 569,
+		"cell_id" : 5694,
+		"cell" : "Rurara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 571,
+		"cell_id" : 5711,
+		"cell" : "Nyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 571,
+		"cell_id" : 5712,
+		"cell" : "Pera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 571,
+		"cell_id" : 5713,
+		"cell" : "Ryankana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 572,
+		"cell_id" : 5721,
+		"cell" : "Butanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 572,
+		"cell_id" : 5722,
+		"cell" : "Gatereri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 572,
+		"cell_id" : 5723,
+		"cell" : "Nyamihanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 572,
+		"cell_id" : 5724,
+		"cell" : "Rwambogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 573,
+		"cell_id" : 5731,
+		"cell" : "Gikungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 573,
+		"cell_id" : 5732,
+		"cell" : "Kiyabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 573,
+		"cell_id" : 5733,
+		"cell" : "Murwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 573,
+		"cell_id" : 5734,
+		"cell" : "Nyamuzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 573,
+		"cell_id" : 5735,
+		"cell" : "Rasano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5741,
+		"cell" : "Birembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5742,
+		"cell" : "Buhokoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5743,
+		"cell" : "Kabakobwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5744,
+		"cell" : "Kacyuma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5745,
+		"cell" : "Kamurehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5746,
+		"cell" : "Karemereye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5747,
+		"cell" : "Muti",
+		"online" : 1
+	},
+	{
+		"sector_id" : 574,
+		"cell_id" : 5748,
+		"cell" : "Rusayo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5751,
+		"cell" : "Cyendajuru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5752,
+		"cell" : "Gakomeye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5753,
+		"cell" : "Giheke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5754,
+		"cell" : "Kamashangi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5755,
+		"cell" : "Kigenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5756,
+		"cell" : "Ntura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5757,
+		"cell" : "Rwega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 575,
+		"cell_id" : 5758,
+		"cell" : "Turambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 576,
+		"cell_id" : 5761,
+		"cell" : "Burunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 576,
+		"cell_id" : 5762,
+		"cell" : "Gatsiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 576,
+		"cell_id" : 5763,
+		"cell" : "Gihaya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 576,
+		"cell_id" : 5764,
+		"cell" : "Kagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 576,
+		"cell_id" : 5765,
+		"cell" : "Kamatita",
+		"online" : 1
+	},
+	{
+		"sector_id" : 576,
+		"cell_id" : 5766,
+		"cell" : "Shagasha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 577,
+		"cell_id" : 5771,
+		"cell" : "Kizura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 577,
+		"cell_id" : 5772,
+		"cell" : "Mpinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 577,
+		"cell_id" : 5773,
+		"cell" : "Nyamigina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 578,
+		"cell_id" : 5781,
+		"cell" : "Cyingwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 578,
+		"cell_id" : 5782,
+		"cell" : "Gahungeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 578,
+		"cell_id" : 5783,
+		"cell" : "Hangabashi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 578,
+		"cell_id" : 5784,
+		"cell" : "Mashesha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 579,
+		"cell_id" : 5791,
+		"cell" : "Cyangugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 579,
+		"cell_id" : 5792,
+		"cell" : "Gihundwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 579,
+		"cell_id" : 5793,
+		"cell" : "Kamashangi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 579,
+		"cell_id" : 5794,
+		"cell" : "Kamurera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 579,
+		"cell_id" : 5795,
+		"cell" : "Ruganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1110,
+		"cell_id" : 11101,
+		"cell" : "Kanazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1110,
+		"cell_id" : 11102,
+		"cell" : "Kayumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1110,
+		"cell_id" : 11103,
+		"cell" : "Maranyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1110,
+		"cell_id" : 11104,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1110,
+		"cell_id" : 11105,
+		"cell" : "Nyamata y'Umujyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1111,
+		"cell_id" : 11111,
+		"cell" : "Gihinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1111,
+		"cell_id" : 11112,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1111,
+		"cell_id" : 11113,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1111,
+		"cell_id" : 11114,
+		"cell" : "Ngenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1111,
+		"cell_id" : 11115,
+		"cell" : "Rugando",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1112,
+		"cell_id" : 11121,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1112,
+		"cell_id" : 11122,
+		"cell" : "Karera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1112,
+		"cell_id" : 11123,
+		"cell" : "Kimaranzara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1112,
+		"cell_id" : 11124,
+		"cell" : "Ntarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1112,
+		"cell_id" : 11125,
+		"cell" : "Nyabagendwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1113,
+		"cell_id" : 11131,
+		"cell" : "Bihari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1113,
+		"cell_id" : 11132,
+		"cell" : "Gatanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1113,
+		"cell_id" : 11133,
+		"cell" : "Gikundamvura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1113,
+		"cell_id" : 11134,
+		"cell" : "Kindama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1113,
+		"cell_id" : 11135,
+		"cell" : "Ruhuha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1114,
+		"cell_id" : 11141,
+		"cell" : "Batima",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1114,
+		"cell_id" : 11142,
+		"cell" : "Kintambwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1114,
+		"cell_id" : 11143,
+		"cell" : "Mazane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1114,
+		"cell_id" : 11144,
+		"cell" : "Nemba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1114,
+		"cell_id" : 11145,
+		"cell" : "Nkanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1114,
+		"cell_id" : 11146,
+		"cell" : "Sharita",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1115,
+		"cell_id" : 11151,
+		"cell" : "Kabagugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1115,
+		"cell_id" : 11152,
+		"cell" : "Kamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1115,
+		"cell_id" : 11153,
+		"cell" : "Nziranziza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1115,
+		"cell_id" : 11154,
+		"cell" : "Rebero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1115,
+		"cell_id" : 11155,
+		"cell" : "Rutare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1210,
+		"cell_id" : 12101,
+		"cell" : "Bugamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1210,
+		"cell_id" : 12102,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1210,
+		"cell_id" : 12103,
+		"cell" : "Kigasha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1210,
+		"cell_id" : 12104,
+		"cell" : "Ngarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1210,
+		"cell_id" : 12105,
+		"cell" : "Nyarubungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1211,
+		"cell_id" : 12111,
+		"cell" : "Gitinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1211,
+		"cell_id" : 12112,
+		"cell" : "Kibare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1211,
+		"cell_id" : 12113,
+		"cell" : "Mayange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1211,
+		"cell_id" : 12114,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1211,
+		"cell_id" : 12115,
+		"cell" : "Nyagitabire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1211,
+		"cell_id" : 12116,
+		"cell" : "Nyamirama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1212,
+		"cell_id" : 12121,
+		"cell" : "Bushobora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1212,
+		"cell_id" : 12122,
+		"cell" : "Butiruka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1212,
+		"cell_id" : 12123,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1212,
+		"cell_id" : 12124,
+		"cell" : "Nyagakombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1212,
+		"cell_id" : 12125,
+		"cell" : "Rurenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1212,
+		"cell_id" : 12126,
+		"cell" : "Rwarenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1213,
+		"cell_id" : 12131,
+		"cell" : "Bugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1213,
+		"cell_id" : 12132,
+		"cell" : "Gihuta",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1213,
+		"cell_id" : 12133,
+		"cell" : "Kanyangese",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1213,
+		"cell_id" : 12134,
+		"cell" : "Matare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1213,
+		"cell_id" : 12135,
+		"cell" : "Matunguru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1213,
+		"cell_id" : 12136,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1214,
+		"cell_id" : 12141,
+		"cell" : "Kiburara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1214,
+		"cell_id" : 12142,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1214,
+		"cell_id" : 12143,
+		"cell" : "Nyamatete",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1214,
+		"cell_id" : 12144,
+		"cell" : "Rwikiniro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1310,
+		"cell_id" : 13101,
+		"cell" : "Kawangire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1310,
+		"cell_id" : 13102,
+		"cell" : "Rukara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1310,
+		"cell_id" : 13103,
+		"cell" : "Rwimishinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1311,
+		"cell_id" : 13111,
+		"cell" : "Bugambira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1311,
+		"cell_id" : 13112,
+		"cell" : "Nkamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1311,
+		"cell_id" : 13113,
+		"cell" : "Ruyonza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1311,
+		"cell_id" : 13114,
+		"cell" : "Umubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1312,
+		"cell_id" : 13121,
+		"cell" : "Gihinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1312,
+		"cell_id" : 13122,
+		"cell" : "Mbarara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1312,
+		"cell_id" : 13123,
+		"cell" : "Mukoyoyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1312,
+		"cell_id" : 13124,
+		"cell" : "Nkondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1410,
+		"cell_id" : 14101,
+		"cell" : "Cyambwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1410,
+		"cell_id" : 14102,
+		"cell" : "Kagese",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1410,
+		"cell_id" : 14103,
+		"cell" : "Ntaruka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1410,
+		"cell_id" : 14104,
+		"cell" : "Rubirizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1410,
+		"cell_id" : 14105,
+		"cell" : "Rugoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1411,
+		"cell_id" : 14111,
+		"cell" : "Bukora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1411,
+		"cell_id" : 14112,
+		"cell" : "Kagasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1411,
+		"cell_id" : 14113,
+		"cell" : "Kazizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1411,
+		"cell_id" : 14114,
+		"cell" : "Kiyanzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1411,
+		"cell_id" : 14115,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1412,
+		"cell_id" : 14121,
+		"cell" : "Mareba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1412,
+		"cell_id" : 14122,
+		"cell" : "Nyabitare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1412,
+		"cell_id" : 14123,
+		"cell" : "Nyarutunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1510,
+		"cell_id" : 15101,
+		"cell" : "Buliba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1510,
+		"cell_id" : 15102,
+		"cell" : "Kibatsi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1510,
+		"cell_id" : 15103,
+		"cell" : "Nyaruvumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1510,
+		"cell_id" : 15104,
+		"cell" : "Nyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1511,
+		"cell_id" : 15111,
+		"cell" : "Gituza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1511,
+		"cell_id" : 15112,
+		"cell" : "Ntovi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1511,
+		"cell_id" : 15113,
+		"cell" : "Rubago",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1511,
+		"cell_id" : 15114,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1511,
+		"cell_id" : 15115,
+		"cell" : "Rwintashya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1512,
+		"cell_id" : 15121,
+		"cell" : "Akagarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1512,
+		"cell_id" : 15122,
+		"cell" : "Muhurire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1512,
+		"cell_id" : 15123,
+		"cell" : "Musya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1512,
+		"cell_id" : 15124,
+		"cell" : "Rugese",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1512,
+		"cell_id" : 15125,
+		"cell" : "Rujambara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1512,
+		"cell_id" : 15126,
+		"cell" : "Rwikubo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1513,
+		"cell_id" : 15131,
+		"cell" : "Gafunzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1513,
+		"cell_id" : 15132,
+		"cell" : "Kibonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1513,
+		"cell_id" : 15133,
+		"cell" : "Nkanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1513,
+		"cell_id" : 15134,
+		"cell" : "Rukoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1514,
+		"cell_id" : 15141,
+		"cell" : "Nyagasozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1514,
+		"cell_id" : 15142,
+		"cell" : "Nyagatugunda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1514,
+		"cell_id" : 15143,
+		"cell" : "Ruhembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1514,
+		"cell_id" : 15144,
+		"cell" : "Ruhinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16101,
+		"cell" : "Barija",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16102,
+		"cell" : "Bushoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16103,
+		"cell" : "Cyabayaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16104,
+		"cell" : "Gakirage",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16105,
+		"cell" : "Kamagiri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16106,
+		"cell" : "Nsheke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16107,
+		"cell" : "Nyagatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16108,
+		"cell" : "Rutaraka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1610,
+		"cell_id" : 16109,
+		"cell" : "Ryabega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1611,
+		"cell_id" : 16111,
+		"cell" : "Gahurura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1611,
+		"cell_id" : 16112,
+		"cell" : "Gashenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1611,
+		"cell_id" : 16113,
+		"cell" : "Nyakagarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1611,
+		"cell_id" : 16114,
+		"cell" : "Rukomo II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1611,
+		"cell_id" : 16115,
+		"cell" : "Rurenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16121,
+		"cell" : "Cyenjonjo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16122,
+		"cell" : "Gasinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16123,
+		"cell" : "Kabare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16124,
+		"cell" : "Kazaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16125,
+		"cell" : "Mishenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16126,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16127,
+		"cell" : "Rukorota",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16128,
+		"cell" : "Rutare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 16129,
+		"cell" : "Rwempasha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16131,
+		"cell" : "Gacundezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16132,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16133,
+		"cell" : "Kirebe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16134,
+		"cell" : "Ntoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16135,
+		"cell" : "Nyarupfubire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16136,
+		"cell" : "Nyendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16137,
+		"cell" : "Rutungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1613,
+		"cell_id" : 16138,
+		"cell" : "Rwimiyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16141,
+		"cell" : "Gishuro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16142,
+		"cell" : "Gitengure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16143,
+		"cell" : "Nkoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16144,
+		"cell" : "Nyabitekeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16145,
+		"cell" : "Nyagatoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16146,
+		"cell" : "Shonga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1614,
+		"cell_id" : 16147,
+		"cell" : "Tabagwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 16310,
+		"cell" : "Rwenyemera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 163,
+		"cell_id" : 16311,
+		"cell" : "Rwisirabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1710,
+		"cell_id" : 17101,
+		"cell" : "Akinyambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1710,
+		"cell_id" : 17102,
+		"cell" : "Bujyujyu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1710,
+		"cell_id" : 17103,
+		"cell" : "Murehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1710,
+		"cell_id" : 17104,
+		"cell" : "Ntebe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1710,
+		"cell_id" : 17105,
+		"cell" : "Nyarukombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1711,
+		"cell_id" : 17111,
+		"cell" : "Bicumbi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1711,
+		"cell_id" : 17112,
+		"cell" : "Bushenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1711,
+		"cell_id" : 17113,
+		"cell" : "Mwulire",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1711,
+		"cell_id" : 17114,
+		"cell" : "Ntunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1712,
+		"cell_id" : 17121,
+		"cell" : "Bihembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1712,
+		"cell_id" : 17122,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1712,
+		"cell_id" : 17123,
+		"cell" : "Gishore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1712,
+		"cell_id" : 17124,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1712,
+		"cell_id" : 17125,
+		"cell" : "Rwimbogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1713,
+		"cell_id" : 17131,
+		"cell" : "Akanzu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1713,
+		"cell_id" : 17132,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1713,
+		"cell_id" : 17133,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1713,
+		"cell_id" : 17134,
+		"cell" : "Rugarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1714,
+		"cell_id" : 17141,
+		"cell" : "Byinza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1714,
+		"cell_id" : 17142,
+		"cell" : "Kabatasi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1714,
+		"cell_id" : 17143,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1714,
+		"cell_id" : 17144,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1714,
+		"cell_id" : 17145,
+		"cell" : "Mabare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1714,
+		"cell_id" : 17146,
+		"cell" : "Nawe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2110,
+		"cell_id" : 21101,
+		"cell" : "Gacuriro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2110,
+		"cell_id" : 21102,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2110,
+		"cell_id" : 21103,
+		"cell" : "Kagugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2110,
+		"cell_id" : 21104,
+		"cell" : "Murama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2111,
+		"cell_id" : 21111,
+		"cell" : "Bwiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2111,
+		"cell_id" : 21112,
+		"cell" : "Cyaruzinge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2111,
+		"cell_id" : 21113,
+		"cell" : "Kibenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2111,
+		"cell_id" : 21114,
+		"cell" : "Masoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2111,
+		"cell_id" : 21115,
+		"cell" : "Mukuyu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2111,
+		"cell_id" : 21116,
+		"cell" : "Rudashya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21121,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21122,
+		"cell" : "Gasanze",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21123,
+		"cell" : "Gasura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21124,
+		"cell" : "Gatunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21125,
+		"cell" : "Muremure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21126,
+		"cell" : "Sha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2112,
+		"cell_id" : 21127,
+		"cell" : "Shango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2113,
+		"cell_id" : 21131,
+		"cell" : "Nyabisindu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2113,
+		"cell_id" : 21132,
+		"cell" : "Nyarutarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2113,
+		"cell_id" : 21133,
+		"cell" : "Rukiri I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2113,
+		"cell_id" : 21134,
+		"cell" : "Rukiri II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21141,
+		"cell" : "Bisenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21142,
+		"cell" : "Gasagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21143,
+		"cell" : "Kabuga I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21144,
+		"cell" : "Kabuga II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21145,
+		"cell" : "Kinyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21146,
+		"cell" : "Mbandazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21147,
+		"cell" : "Nyagahinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2114,
+		"cell_id" : 21148,
+		"cell" : "Ruhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2115,
+		"cell_id" : 21151,
+		"cell" : "Gasabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2115,
+		"cell_id" : 21152,
+		"cell" : "Indatemwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2115,
+		"cell_id" : 21153,
+		"cell" : "Kabaliza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2115,
+		"cell_id" : 21154,
+		"cell" : "Kacyatwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2115,
+		"cell_id" : 21155,
+		"cell" : "Kibenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2115,
+		"cell_id" : 21156,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2210,
+		"cell_id" : 22101,
+		"cell" : "Kamashashi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2210,
+		"cell_id" : 22102,
+		"cell" : "Nonko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2210,
+		"cell_id" : 22103,
+		"cell" : "Rwimbogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2310,
+		"cell_id" : 23101,
+		"cell" : "Kabuguru I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2310,
+		"cell_id" : 23102,
+		"cell" : "Kabuguru II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2310,
+		"cell_id" : 23103,
+		"cell" : "Rwezamenyo I",
+		"online" : 1
+	},
+	{
+		"sector_id" : 2310,
+		"cell_id" : 23104,
+		"cell" : "Rwezamenyo II",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3110,
+		"cell_id" : 31101,
+		"cell" : "Bugamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3110,
+		"cell_id" : 31102,
+		"cell" : "Kaganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3110,
+		"cell_id" : 31103,
+		"cell" : "Musasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3110,
+		"cell_id" : 31104,
+		"cell" : "Rutovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3111,
+		"cell_id" : 31111,
+		"cell" : "Bukwashuri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3111,
+		"cell_id" : 31112,
+		"cell" : "Gashanje",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3111,
+		"cell_id" : 31113,
+		"cell" : "Murwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3111,
+		"cell_id" : 31114,
+		"cell" : "Nyirataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3112,
+		"cell_id" : 31121,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3112,
+		"cell_id" : 31122,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3112,
+		"cell_id" : 31123,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3112,
+		"cell_id" : 31124,
+		"cell" : "Rushara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3113,
+		"cell_id" : 31131,
+		"cell" : "Cyahi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3113,
+		"cell_id" : 31132,
+		"cell" : "Gafumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3113,
+		"cell_id" : 31133,
+		"cell" : "Karangara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3113,
+		"cell_id" : 31134,
+		"cell" : "Rurembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3114,
+		"cell_id" : 31141,
+		"cell" : "Kilibata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3114,
+		"cell_id" : 31142,
+		"cell" : "Mucaca",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3114,
+		"cell_id" : 31143,
+		"cell" : "Nyanamo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3114,
+		"cell_id" : 31144,
+		"cell" : "Rukandabyuma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3115,
+		"cell_id" : 31151,
+		"cell" : "Gaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3115,
+		"cell_id" : 31152,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3115,
+		"cell_id" : 31153,
+		"cell" : "Gitovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3115,
+		"cell_id" : 31154,
+		"cell" : "Rusekera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3116,
+		"cell_id" : 31161,
+		"cell" : "Kabona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3116,
+		"cell_id" : 31162,
+		"cell" : "Ndago",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3116,
+		"cell_id" : 31163,
+		"cell" : "Ruhanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3117,
+		"cell_id" : 31171,
+		"cell" : "Gacundura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3117,
+		"cell_id" : 31172,
+		"cell" : "Gashoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3117,
+		"cell_id" : 31173,
+		"cell" : "Ruconsho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3117,
+		"cell_id" : 31174,
+		"cell" : "Rugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3210,
+		"cell_id" : 32101,
+		"cell" : "Buyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3210,
+		"cell_id" : 32102,
+		"cell" : "Gikombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3210,
+		"cell_id" : 32103,
+		"cell" : "Nyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3211,
+		"cell_id" : 32111,
+		"cell" : "Gasiho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3211,
+		"cell_id" : 32112,
+		"cell" : "Munyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3211,
+		"cell_id" : 32113,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3211,
+		"cell_id" : 32114,
+		"cell" : "Raba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32121,
+		"cell" : "Gahinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32122,
+		"cell" : "Munyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32123,
+		"cell" : "Mutego",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32124,
+		"cell" : "Nkomane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32125,
+		"cell" : "Rutabo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32126,
+		"cell" : "Rutenderi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3212,
+		"cell_id" : 32127,
+		"cell" : "Rwamambe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32131,
+		"cell" : "Busake",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32132,
+		"cell" : "Bwenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32133,
+		"cell" : "Gasiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32134,
+		"cell" : "Gihinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32135,
+		"cell" : "Huro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32136,
+		"cell" : "Musagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32137,
+		"cell" : "Musenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32138,
+		"cell" : "Ruganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3213,
+		"cell_id" : 32139,
+		"cell" : "Rwinkuba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3214,
+		"cell_id" : 32141,
+		"cell" : "Bumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3214,
+		"cell_id" : 32142,
+		"cell" : "Gisiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3214,
+		"cell_id" : 32143,
+		"cell" : "Karyango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3214,
+		"cell_id" : 32144,
+		"cell" : "Nganzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3214,
+		"cell_id" : 32145,
+		"cell" : "Va",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3215,
+		"cell_id" : 32151,
+		"cell" : "Kabatezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3215,
+		"cell_id" : 32152,
+		"cell" : "Kiryamo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3215,
+		"cell_id" : 32153,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3215,
+		"cell_id" : 32154,
+		"cell" : "Mwiyando",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3215,
+		"cell_id" : 32155,
+		"cell" : "Rwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3216,
+		"cell_id" : 32161,
+		"cell" : "Buranga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3216,
+		"cell_id" : 32162,
+		"cell" : "Gahinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3216,
+		"cell_id" : 32163,
+		"cell" : "Gisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3216,
+		"cell_id" : 32164,
+		"cell" : "Mucaca",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3217,
+		"cell_id" : 32171,
+		"cell" : "Busoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3217,
+		"cell_id" : 32172,
+		"cell" : "Gikingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3217,
+		"cell_id" : 32173,
+		"cell" : "Jango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3217,
+		"cell_id" : 32174,
+		"cell" : "Ruli",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3217,
+		"cell_id" : 32175,
+		"cell" : "Rwesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3218,
+		"cell_id" : 32181,
+		"cell" : "Gataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3218,
+		"cell_id" : 32182,
+		"cell" : "Kamonyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3218,
+		"cell_id" : 32183,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3218,
+		"cell_id" : 32184,
+		"cell" : "Nyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3218,
+		"cell_id" : 32185,
+		"cell" : "Rumbi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3218,
+		"cell_id" : 32186,
+		"cell" : "Rurembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32191,
+		"cell" : "Burimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32192,
+		"cell" : "Busanane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32193,
+		"cell" : "Joma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32194,
+		"cell" : "Kageyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32195,
+		"cell" : "Mbogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32196,
+		"cell" : "Razi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32197,
+		"cell" : "Rwankuba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3219,
+		"cell_id" : 32198,
+		"cell" : "Shyombwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3310,
+		"cell_id" : 33101,
+		"cell" : "Cyamuganga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3310,
+		"cell_id" : 33102,
+		"cell" : "Gatenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3310,
+		"cell_id" : 33103,
+		"cell" : "Kiruhura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3310,
+		"cell_id" : 33104,
+		"cell" : "Mutarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3310,
+		"cell_id" : 33105,
+		"cell" : "Rugerero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3310,
+		"cell_id" : 33106,
+		"cell" : "Rusambya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3311,
+		"cell_id" : 33111,
+		"cell" : "Cyamuhinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3311,
+		"cell_id" : 33112,
+		"cell" : "Kigoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3311,
+		"cell_id" : 33113,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3311,
+		"cell_id" : 33114,
+		"cell" : "Ngange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3311,
+		"cell_id" : 33115,
+		"cell" : "Rebero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3312,
+		"cell_id" : 33121,
+		"cell" : "Gaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3312,
+		"cell_id" : 33122,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3312,
+		"cell_id" : 33123,
+		"cell" : "Musenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3312,
+		"cell_id" : 33124,
+		"cell" : "Mutandi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3312,
+		"cell_id" : 33125,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33131,
+		"cell" : "Gahumuliza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33132,
+		"cell" : "Jamba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33133,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33134,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33135,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33136,
+		"cell" : "Kiziba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3313,
+		"cell_id" : 33137,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33141,
+		"cell" : "Butare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33142,
+		"cell" : "Kigogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33143,
+		"cell" : "Kinishya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33144,
+		"cell" : "Rusasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33145,
+		"cell" : "Rutete",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33146,
+		"cell" : "Rwagihura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3314,
+		"cell_id" : 33147,
+		"cell" : "Yaramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3315,
+		"cell_id" : 33151,
+		"cell" : "Gihanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3315,
+		"cell_id" : 33152,
+		"cell" : "Gishambashayo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3315,
+		"cell_id" : 33153,
+		"cell" : "Gishari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3315,
+		"cell_id" : 33154,
+		"cell" : "Muguramo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3315,
+		"cell_id" : 33155,
+		"cell" : "Nyamiyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3316,
+		"cell_id" : 33161,
+		"cell" : "Cyeya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3316,
+		"cell_id" : 33162,
+		"cell" : "Cyuru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3316,
+		"cell_id" : 33163,
+		"cell" : "Gisiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3316,
+		"cell_id" : 33164,
+		"cell" : "Kinyami",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3316,
+		"cell_id" : 33165,
+		"cell" : "Mabare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3316,
+		"cell_id" : 33166,
+		"cell" : "Munyinya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3317,
+		"cell_id" : 33171,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3317,
+		"cell_id" : 33172,
+		"cell" : "Kamutora",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3317,
+		"cell_id" : 33173,
+		"cell" : "Karurama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3318,
+		"cell_id" : 33181,
+		"cell" : "Bikumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3318,
+		"cell_id" : 33182,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3318,
+		"cell_id" : 33183,
+		"cell" : "Gatwaro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3318,
+		"cell_id" : 33184,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3318,
+		"cell_id" : 33185,
+		"cell" : "Munanira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3318,
+		"cell_id" : 33186,
+		"cell" : "Nkoto",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3319,
+		"cell_id" : 33191,
+		"cell" : "Cyandaro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3319,
+		"cell_id" : 33192,
+		"cell" : "Gasambya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3319,
+		"cell_id" : 33193,
+		"cell" : "Gashirira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3319,
+		"cell_id" : 33194,
+		"cell" : "Kabare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3319,
+		"cell_id" : 33195,
+		"cell" : "Rebero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3319,
+		"cell_id" : 33196,
+		"cell" : "Ruhondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3320,
+		"cell_id" : 33201,
+		"cell" : "Cyeru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3320,
+		"cell_id" : 33202,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3320,
+		"cell_id" : 33203,
+		"cell" : "Nyagahinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3321,
+		"cell_id" : 33211,
+		"cell" : "Bushara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3321,
+		"cell_id" : 33212,
+		"cell" : "Kitazigurwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3321,
+		"cell_id" : 33213,
+		"cell" : "Nyabishambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3321,
+		"cell_id" : 33214,
+		"cell" : "Nyabubare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3321,
+		"cell_id" : 33215,
+		"cell" : "Shangasha",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3410,
+		"cell_id" : 34101,
+		"cell" : "Cyabagarura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3410,
+		"cell_id" : 34102,
+		"cell" : "Garuka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3410,
+		"cell_id" : 34103,
+		"cell" : "Kabazungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3410,
+		"cell_id" : 34104,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3410,
+		"cell_id" : 34105,
+		"cell" : "Rwambogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3411,
+		"cell_id" : 34111,
+		"cell" : "Bikara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3411,
+		"cell_id" : 34112,
+		"cell" : "Gashinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3411,
+		"cell_id" : 34113,
+		"cell" : "Mubago",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3411,
+		"cell_id" : 34114,
+		"cell" : "Rugeshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3411,
+		"cell_id" : 34115,
+		"cell" : "Ruyumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3412,
+		"cell_id" : 34121,
+		"cell" : "Cyivugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3412,
+		"cell_id" : 34122,
+		"cell" : "Kabeza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3412,
+		"cell_id" : 34123,
+		"cell" : "Kamwumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3412,
+		"cell_id" : 34124,
+		"cell" : "Muhabura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3412,
+		"cell_id" : 34125,
+		"cell" : "Ninda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3413,
+		"cell_id" : 34131,
+		"cell" : "Gasongero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3413,
+		"cell_id" : 34132,
+		"cell" : "Kamisave",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3413,
+		"cell_id" : 34133,
+		"cell" : "Murandi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3413,
+		"cell_id" : 34134,
+		"cell" : "Murwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3413,
+		"cell_id" : 34135,
+		"cell" : "Rurambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3414,
+		"cell_id" : 34141,
+		"cell" : "Bumara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3414,
+		"cell_id" : 34142,
+		"cell" : "Kabushinge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3414,
+		"cell_id" : 34143,
+		"cell" : "Musezero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3414,
+		"cell_id" : 34144,
+		"cell" : "Nturo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3414,
+		"cell_id" : 34145,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3415,
+		"cell_id" : 34151,
+		"cell" : "Gakingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3415,
+		"cell_id" : 34152,
+		"cell" : "Kibuguzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3415,
+		"cell_id" : 34153,
+		"cell" : "Mudende",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3415,
+		"cell_id" : 34154,
+		"cell" : "Mugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3510,
+		"cell_id" : 35101,
+		"cell" : "Bukoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3510,
+		"cell_id" : 35102,
+		"cell" : "Mushari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3510,
+		"cell_id" : 35103,
+		"cell" : "Ngiramazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3510,
+		"cell_id" : 35104,
+		"cell" : "Rurenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3511,
+		"cell_id" : 35111,
+		"cell" : "Bubangu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3511,
+		"cell_id" : 35112,
+		"cell" : "Gatwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3511,
+		"cell_id" : 35113,
+		"cell" : "Mugambazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3511,
+		"cell_id" : 35114,
+		"cell" : "Mvuzo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3512,
+		"cell_id" : 35121,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3512,
+		"cell_id" : 35122,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3512,
+		"cell_id" : 35123,
+		"cell" : "Mugote",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3512,
+		"cell_id" : 35124,
+		"cell" : "Munyarwanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3513,
+		"cell_id" : 35131,
+		"cell" : "Kajevuba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3513,
+		"cell_id" : 35132,
+		"cell" : "Kiyanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3513,
+		"cell_id" : 35133,
+		"cell" : "Mahaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3514,
+		"cell_id" : 35141,
+		"cell" : "Buraro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3514,
+		"cell_id" : 35142,
+		"cell" : "Bwimo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3514,
+		"cell_id" : 35143,
+		"cell" : "Mberuka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3514,
+		"cell_id" : 35144,
+		"cell" : "Mbuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3515,
+		"cell_id" : 35151,
+		"cell" : "Gako",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3515,
+		"cell_id" : 35152,
+		"cell" : "Kirenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3515,
+		"cell_id" : 35153,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3516,
+		"cell_id" : 35161,
+		"cell" : "Bugaragara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3516,
+		"cell_id" : 35162,
+		"cell" : "Kijabagwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3516,
+		"cell_id" : 35163,
+		"cell" : "Muvumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3516,
+		"cell_id" : 35164,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3516,
+		"cell_id" : 35165,
+		"cell" : "Rutonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3517,
+		"cell_id" : 35171,
+		"cell" : "Barari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3517,
+		"cell_id" : 35172,
+		"cell" : "Gahabwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3517,
+		"cell_id" : 35173,
+		"cell" : "Misezero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3517,
+		"cell_id" : 35174,
+		"cell" : "Nyirabirori",
+		"online" : 1
+	},
+	{
+		"sector_id" : 3517,
+		"cell_id" : 35175,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4110,
+		"cell_id" : 41101,
+		"cell" : "Bukinanyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4110,
+		"cell_id" : 41102,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4110,
+		"cell_id" : 41103,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4110,
+		"cell_id" : 41104,
+		"cell" : "Kimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4111,
+		"cell_id" : 41111,
+		"cell" : "Bweya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4111,
+		"cell_id" : 41112,
+		"cell" : "Cyamukuza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4111,
+		"cell_id" : 41113,
+		"cell" : "Dahwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4111,
+		"cell_id" : 41114,
+		"cell" : "Gisagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4111,
+		"cell_id" : 41115,
+		"cell" : "Mukande",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4112,
+		"cell_id" : 41121,
+		"cell" : "Higiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4112,
+		"cell_id" : 41122,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4112,
+		"cell_id" : 41123,
+		"cell" : "Nyaruteja",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4112,
+		"cell_id" : 41124,
+		"cell" : "Umubanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4113,
+		"cell_id" : 41131,
+		"cell" : "Gatoki",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4113,
+		"cell_id" : 41132,
+		"cell" : "Munazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4113,
+		"cell_id" : 41133,
+		"cell" : "Rwanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4113,
+		"cell_id" : 41134,
+		"cell" : "Shyanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4113,
+		"cell_id" : 41135,
+		"cell" : "Zivu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42101,
+		"cell" : "Busheshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42102,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42103,
+		"cell" : "Karama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42104,
+		"cell" : "Mara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42105,
+		"cell" : "Muhororo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42106,
+		"cell" : "Rugogwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4210,
+		"cell_id" : 42107,
+		"cell" : "Ruhashya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4211,
+		"cell_id" : 42111,
+		"cell" : "Buhimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4211,
+		"cell_id" : 42112,
+		"cell" : "Gafumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4211,
+		"cell_id" : 42113,
+		"cell" : "Kimirehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4211,
+		"cell_id" : 42114,
+		"cell" : "Kimuna",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4211,
+		"cell_id" : 42115,
+		"cell" : "Kiruhura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4211,
+		"cell_id" : 42116,
+		"cell" : "Mugogwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42121,
+		"cell" : "Gatwaro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42122,
+		"cell" : "Kamwambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42123,
+		"cell" : "Kibiraro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42124,
+		"cell" : "Mwendo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42125,
+		"cell" : "Nyamabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42126,
+		"cell" : "Nyaruhombo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4212,
+		"cell_id" : 42127,
+		"cell" : "Shyunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4213,
+		"cell_id" : 42131,
+		"cell" : "Cyendajuru",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4213,
+		"cell_id" : 42132,
+		"cell" : "Gisakura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4213,
+		"cell_id" : 42133,
+		"cell" : "Kabusanza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4213,
+		"cell_id" : 42134,
+		"cell" : "Mugobore",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4213,
+		"cell_id" : 42135,
+		"cell" : "Nyangazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4214,
+		"cell_id" : 42141,
+		"cell" : "Cyarwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4214,
+		"cell_id" : 42142,
+		"cell" : "Cyimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4214,
+		"cell_id" : 42143,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4214,
+		"cell_id" : 42144,
+		"cell" : "Mpare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4214,
+		"cell_id" : 42145,
+		"cell" : "Rango B",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4310,
+		"cell_id" : 43101,
+		"cell" : "Bihembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4310,
+		"cell_id" : 43102,
+		"cell" : "Kigese",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4310,
+		"cell_id" : 43103,
+		"cell" : "Masaka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4310,
+		"cell_id" : 43104,
+		"cell" : "Nyarubuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4310,
+		"cell_id" : 43105,
+		"cell" : "Sheli",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43111,
+		"cell" : "Bugoba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43112,
+		"cell" : "Buguri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43113,
+		"cell" : "Gishyeshye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43114,
+		"cell" : "Murehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43115,
+		"cell" : "Mwirute",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43116,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4311,
+		"cell_id" : 43117,
+		"cell" : "Taba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4312,
+		"cell_id" : 43121,
+		"cell" : "Gihara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4312,
+		"cell_id" : 43122,
+		"cell" : "Kabagesera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4312,
+		"cell_id" : 43123,
+		"cell" : "Kagina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4312,
+		"cell_id" : 43124,
+		"cell" : "Muganza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4312,
+		"cell_id" : 43125,
+		"cell" : "Ruyenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4410,
+		"cell_id" : 44101,
+		"cell" : "Gasagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4410,
+		"cell_id" : 44102,
+		"cell" : "Gasharu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4410,
+		"cell_id" : 44103,
+		"cell" : "Karambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4410,
+		"cell_id" : 44104,
+		"cell" : "Nyamirambo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4410,
+		"cell_id" : 44105,
+		"cell" : "Ruhango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4411,
+		"cell_id" : 44111,
+		"cell" : "Gasave",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4411,
+		"cell_id" : 44112,
+		"cell" : "Kanyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4411,
+		"cell_id" : 44113,
+		"cell" : "Kibaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4411,
+		"cell_id" : 44114,
+		"cell" : "Mpinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4411,
+		"cell_id" : 44115,
+		"cell" : "Nsanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4412,
+		"cell_id" : 44121,
+		"cell" : "Kinini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4412,
+		"cell_id" : 44122,
+		"cell" : "Mbare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4412,
+		"cell_id" : 44123,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4412,
+		"cell_id" : 44124,
+		"cell" : "Ruli",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4510,
+		"cell_id" : 45101,
+		"cell" : "Manwari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4510,
+		"cell_id" : 45102,
+		"cell" : "Mutiwingoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4510,
+		"cell_id" : 45103,
+		"cell" : "Ngambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4510,
+		"cell_id" : 45104,
+		"cell" : "Ngara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4511,
+		"cell_id" : 45111,
+		"cell" : "Gitondorero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4511,
+		"cell_id" : 45112,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4511,
+		"cell_id" : 45113,
+		"cell" : "Ruhinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4511,
+		"cell_id" : 45114,
+		"cell" : "Sovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4511,
+		"cell_id" : 45115,
+		"cell" : "Suti",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4511,
+		"cell_id" : 45116,
+		"cell" : "Yonde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4512,
+		"cell_id" : 45121,
+		"cell" : "Gasave",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4512,
+		"cell_id" : 45122,
+		"cell" : "Jenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4512,
+		"cell_id" : 45123,
+		"cell" : "Masagara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4512,
+		"cell_id" : 45124,
+		"cell" : "Masangano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4512,
+		"cell_id" : 45125,
+		"cell" : "Masizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4512,
+		"cell_id" : 45126,
+		"cell" : "Nyagisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4513,
+		"cell_id" : 45131,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4513,
+		"cell_id" : 45132,
+		"cell" : "Nyarurambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4513,
+		"cell_id" : 45133,
+		"cell" : "Rugano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4513,
+		"cell_id" : 45134,
+		"cell" : "Runege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4513,
+		"cell_id" : 45135,
+		"cell" : "Rusekera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4513,
+		"cell_id" : 45136,
+		"cell" : "Sekera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4514,
+		"cell_id" : 45141,
+		"cell" : "Buteteri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4514,
+		"cell_id" : 45142,
+		"cell" : "Cyobe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4514,
+		"cell_id" : 45143,
+		"cell" : "Gashwati",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4515,
+		"cell_id" : 45151,
+		"cell" : "Bitandara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4515,
+		"cell_id" : 45152,
+		"cell" : "Musaraba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4515,
+		"cell_id" : 45153,
+		"cell" : "Mutengeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4515,
+		"cell_id" : 45154,
+		"cell" : "Nkomane",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4515,
+		"cell_id" : 45155,
+		"cell" : "Nyarwungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4515,
+		"cell_id" : 45156,
+		"cell" : "Twiya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4516,
+		"cell_id" : 45161,
+		"cell" : "Buhoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4516,
+		"cell_id" : 45162,
+		"cell" : "Gasarenda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4516,
+		"cell_id" : 45163,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4516,
+		"cell_id" : 45164,
+		"cell" : "Kaganza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4516,
+		"cell_id" : 45165,
+		"cell" : "Nkumbure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4516,
+		"cell_id" : 45166,
+		"cell" : "Nyamigina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4517,
+		"cell_id" : 45171,
+		"cell" : "Bigumira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4517,
+		"cell_id" : 45172,
+		"cell" : "Gahira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4517,
+		"cell_id" : 45173,
+		"cell" : "Kibyagira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4517,
+		"cell_id" : 45174,
+		"cell" : "Mudasomwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4517,
+		"cell_id" : 45175,
+		"cell" : "Munyege",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4517,
+		"cell_id" : 45176,
+		"cell" : "Rugogwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4610,
+		"cell_id" : 46101,
+		"cell" : "Gacu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4610,
+		"cell_id" : 46102,
+		"cell" : "Gishike",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4610,
+		"cell_id" : 46103,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4610,
+		"cell_id" : 46104,
+		"cell" : "Mushirarungu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4610,
+		"cell_id" : 46105,
+		"cell" : "Nyarusange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4610,
+		"cell_id" : 46106,
+		"cell" : "Runga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4710,
+		"cell_id" : 47101,
+		"cell" : "Gihemvu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4710,
+		"cell_id" : 47102,
+		"cell" : "Kabere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4710,
+		"cell_id" : 47103,
+		"cell" : "Mishungero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4710,
+		"cell_id" : 47104,
+		"cell" : "Nyabimata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4710,
+		"cell_id" : 47105,
+		"cell" : "Ruhinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4711,
+		"cell_id" : 47111,
+		"cell" : "Maraba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4711,
+		"cell_id" : 47112,
+		"cell" : "Mwoya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4711,
+		"cell_id" : 47113,
+		"cell" : "Nkakwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4711,
+		"cell_id" : 47114,
+		"cell" : "Nyagisozi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4712,
+		"cell_id" : 47121,
+		"cell" : "Gitita",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4712,
+		"cell_id" : 47122,
+		"cell" : "Kabere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4712,
+		"cell_id" : 47123,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4712,
+		"cell_id" : 47124,
+		"cell" : "Ruyenzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4712,
+		"cell_id" : 47125,
+		"cell" : "Uwumusebeya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4713,
+		"cell_id" : 47131,
+		"cell" : "Gabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4713,
+		"cell_id" : 47132,
+		"cell" : "Giseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4713,
+		"cell_id" : 47133,
+		"cell" : "Nyarugano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4713,
+		"cell_id" : 47134,
+		"cell" : "Rugogwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4713,
+		"cell_id" : 47135,
+		"cell" : "Ruramba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4714,
+		"cell_id" : 47141,
+		"cell" : "Bunge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4714,
+		"cell_id" : 47142,
+		"cell" : "Cyuna",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4714,
+		"cell_id" : 47143,
+		"cell" : "Gikunzi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4714,
+		"cell_id" : 47144,
+		"cell" : "Mariba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4714,
+		"cell_id" : 47145,
+		"cell" : "Raranzige",
+		"online" : 1
+	},
+	{
+		"sector_id" : 4714,
+		"cell_id" : 47146,
+		"cell" : "Rusenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51101,
+		"cell" : "Gisiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51102,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51103,
+		"cell" : "Gitovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51104,
+		"cell" : "Kabuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51105,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51106,
+		"cell" : "Mucyimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51107,
+		"cell" : "Rufungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51108,
+		"cell" : "Rwungo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5110,
+		"cell_id" : 51109,
+		"cell" : "Tyazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51111,
+		"cell" : "Biguhu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51112,
+		"cell" : "Kabingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51113,
+		"cell" : "Kinyovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51114,
+		"cell" : "Kivumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51115,
+		"cell" : "Nyabikeri",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51116,
+		"cell" : "Nyamugwagwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51117,
+		"cell" : "Rubona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5111,
+		"cell_id" : 51118,
+		"cell" : "Rugobagoba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51121,
+		"cell" : "Bigugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51122,
+		"cell" : "Bisesero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51123,
+		"cell" : "Gasata",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51124,
+		"cell" : "Munini",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51125,
+		"cell" : "Nyakamira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51126,
+		"cell" : "Nyarusanga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51127,
+		"cell" : "Rubazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5112,
+		"cell_id" : 51128,
+		"cell" : "Rubumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51131,
+		"cell" : "Bihumbe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51132,
+		"cell" : "Gakuta",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51133,
+		"cell" : "Gisovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51134,
+		"cell" : "Gitabura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51135,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51136,
+		"cell" : "Murehe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5113,
+		"cell_id" : 51137,
+		"cell" : "Rutabi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5210,
+		"cell_id" : 52101,
+		"cell" : "Bijyojyo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5210,
+		"cell_id" : 52102,
+		"cell" : "Bitabage",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5210,
+		"cell_id" : 52103,
+		"cell" : "Kabageshi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5210,
+		"cell_id" : 52104,
+		"cell" : "Kibanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5210,
+		"cell_id" : 52105,
+		"cell" : "Kinyovi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5211,
+		"cell_id" : 52111,
+		"cell" : "Kaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5211,
+		"cell_id" : 52112,
+		"cell" : "Kazabe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5211,
+		"cell_id" : 52113,
+		"cell" : "Mugano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5211,
+		"cell_id" : 52114,
+		"cell" : "Nyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5211,
+		"cell_id" : 52115,
+		"cell" : "Rususa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5211,
+		"cell_id" : 52116,
+		"cell" : "Torero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5212,
+		"cell_id" : 52121,
+		"cell" : "Bambiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5212,
+		"cell_id" : 52122,
+		"cell" : "Gaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5212,
+		"cell_id" : 52123,
+		"cell" : "Nsibo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5212,
+		"cell_id" : 52124,
+		"cell" : "Vuganyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5213,
+		"cell_id" : 52131,
+		"cell" : "Birembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5213,
+		"cell_id" : 52132,
+		"cell" : "Kagano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5213,
+		"cell_id" : 52133,
+		"cell" : "Kanyana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5213,
+		"cell_id" : 52134,
+		"cell" : "Musenyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5213,
+		"cell_id" : 52135,
+		"cell" : "Nyabipfura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5213,
+		"cell_id" : 52136,
+		"cell" : "Rutovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5310,
+		"cell_id" : 53101,
+		"cell" : "Gakoro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5310,
+		"cell_id" : 53102,
+		"cell" : "Marangara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5310,
+		"cell_id" : 53103,
+		"cell" : "Nyagahondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5310,
+		"cell_id" : 53104,
+		"cell" : "Nyarutembe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5310,
+		"cell_id" : 53105,
+		"cell" : "Rurembo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5310,
+		"cell_id" : 53106,
+		"cell" : "Tyazo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5311,
+		"cell_id" : 53111,
+		"cell" : "Gahondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5311,
+		"cell_id" : 53112,
+		"cell" : "Gitega",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5311,
+		"cell_id" : 53113,
+		"cell" : "Kirimbogo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5311,
+		"cell_id" : 53114,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5311,
+		"cell_id" : 53115,
+		"cell" : "Mwana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5311,
+		"cell_id" : 53116,
+		"cell" : "Rwaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5312,
+		"cell_id" : 53121,
+		"cell" : "Cyimanzovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5312,
+		"cell_id" : 53122,
+		"cell" : "Kanyamitana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5312,
+		"cell_id" : 53123,
+		"cell" : "Kintarure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5312,
+		"cell_id" : 53124,
+		"cell" : "Mpinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5312,
+		"cell_id" : 53125,
+		"cell" : "Mutanda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5312,
+		"cell_id" : 53126,
+		"cell" : "Shaki",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5410,
+		"cell_id" : 54101,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5410,
+		"cell_id" : 54102,
+		"cell" : "Mutongo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5410,
+		"cell_id" : 54103,
+		"cell" : "Nyakabingo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5410,
+		"cell_id" : 54104,
+		"cell" : "Rugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5410,
+		"cell_id" : 54105,
+		"cell" : "Vugangoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5411,
+		"cell_id" : 54111,
+		"cell" : "Gisoke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5411,
+		"cell_id" : 54112,
+		"cell" : "Kagarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5411,
+		"cell_id" : 54113,
+		"cell" : "Nyagatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5411,
+		"cell_id" : 54114,
+		"cell" : "Nyakavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5412,
+		"cell_id" : 54121,
+		"cell" : "Kigabiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5412,
+		"cell_id" : 54122,
+		"cell" : "Kinunga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5412,
+		"cell_id" : 54123,
+		"cell" : "Mariba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5412,
+		"cell_id" : 54124,
+		"cell" : "Muyange",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5412,
+		"cell_id" : 54125,
+		"cell" : "Ntango",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5413,
+		"cell_id" : 54131,
+		"cell" : "Banda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5413,
+		"cell_id" : 54132,
+		"cell" : "Gakenke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5413,
+		"cell_id" : 54133,
+		"cell" : "Jurwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5413,
+		"cell_id" : 54134,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5414,
+		"cell_id" : 54141,
+		"cell" : "Kanazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5414,
+		"cell_id" : 54142,
+		"cell" : "Ntendezi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5414,
+		"cell_id" : 54143,
+		"cell" : "Save",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5414,
+		"cell_id" : 54144,
+		"cell" : "Wimana",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5415,
+		"cell_id" : 54151,
+		"cell" : "Burimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5415,
+		"cell_id" : 54152,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5415,
+		"cell_id" : 54153,
+		"cell" : "Mugera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5415,
+		"cell_id" : 54154,
+		"cell" : "Nyamugari",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5415,
+		"cell_id" : 54155,
+		"cell" : "Shangi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55101,
+		"cell" : "Bahimba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55102,
+		"cell" : "Gatovu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55103,
+		"cell" : "Kavomo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55104,
+		"cell" : "Kigarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55105,
+		"cell" : "Mukondo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55106,
+		"cell" : "Nyundo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5510,
+		"cell_id" : 55107,
+		"cell" : "Terimbere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55111,
+		"cell" : "Buhaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55112,
+		"cell" : "Burinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55113,
+		"cell" : "Byahi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55114,
+		"cell" : "Gikombe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55115,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55116,
+		"cell" : "Murara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5511,
+		"cell_id" : 55117,
+		"cell" : "Rukoko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55121,
+		"cell" : "Basa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55122,
+		"cell" : "Gisa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55123,
+		"cell" : "Kabilizi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55124,
+		"cell" : "Muhira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55125,
+		"cell" : "Rugerero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55126,
+		"cell" : "Rushubi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5512,
+		"cell_id" : 55127,
+		"cell" : "Rwaza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5610,
+		"cell_id" : 56101,
+		"cell" : "Bumba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5610,
+		"cell_id" : 56102,
+		"cell" : "Cyarusera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5610,
+		"cell_id" : 56103,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5610,
+		"cell_id" : 56104,
+		"cell" : "Mageragere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5610,
+		"cell_id" : 56105,
+		"cell" : "Sure",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5611,
+		"cell_id" : 56111,
+		"cell" : "Busuku",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5611,
+		"cell_id" : 56112,
+		"cell" : "Cyivugiza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5611,
+		"cell_id" : 56113,
+		"cell" : "Mubuga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5611,
+		"cell_id" : 56114,
+		"cell" : "Ngoma",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5611,
+		"cell_id" : 56115,
+		"cell" : "Terimbere",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5612,
+		"cell_id" : 56121,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5612,
+		"cell_id" : 56122,
+		"cell" : "Gihira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5612,
+		"cell_id" : 56123,
+		"cell" : "Kavumu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5612,
+		"cell_id" : 56124,
+		"cell" : "Nyakarera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5612,
+		"cell_id" : 56125,
+		"cell" : "Rugasa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5612,
+		"cell_id" : 56126,
+		"cell" : "Rundoyi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5613,
+		"cell_id" : 56131,
+		"cell" : "Kabona",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5613,
+		"cell_id" : 56132,
+		"cell" : "Mberi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5613,
+		"cell_id" : 56133,
+		"cell" : "Remera",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5613,
+		"cell_id" : 56134,
+		"cell" : "Ruronde",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5710,
+		"cell_id" : 57101,
+		"cell" : "Cyarukara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5710,
+		"cell_id" : 57102,
+		"cell" : "Gakoni",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5710,
+		"cell_id" : 57103,
+		"cell" : "Shara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57111,
+		"cell" : "Gahinga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57112,
+		"cell" : "Kabahinda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57113,
+		"cell" : "Kabasigirira",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57114,
+		"cell" : "Kagarama",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57115,
+		"cell" : "Karambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57116,
+		"cell" : "Miko",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5711,
+		"cell_id" : 57117,
+		"cell" : "Tara",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5712,
+		"cell_id" : 57121,
+		"cell" : "Gitwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5712,
+		"cell_id" : 57122,
+		"cell" : "Kamanyenga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5712,
+		"cell_id" : 57123,
+		"cell" : "Kangazi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5712,
+		"cell_id" : 57124,
+		"cell" : "Kinyaga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5712,
+		"cell_id" : 57125,
+		"cell" : "Rugabano",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5713,
+		"cell_id" : 57131,
+		"cell" : "Bigoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5713,
+		"cell_id" : 57132,
+		"cell" : "Bugarura",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5713,
+		"cell_id" : 57133,
+		"cell" : "Ishywa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5713,
+		"cell_id" : 57134,
+		"cell" : "Kamagimbo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5713,
+		"cell_id" : 57135,
+		"cell" : "Rwenje",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5714,
+		"cell_id" : 57141,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5714,
+		"cell_id" : 57142,
+		"cell" : "Kiziguro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5714,
+		"cell_id" : 57143,
+		"cell" : "Mataba",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5714,
+		"cell_id" : 57144,
+		"cell" : "Ryamuhirwa",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5715,
+		"cell_id" : 57151,
+		"cell" : "Gasebeya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5715,
+		"cell_id" : 57152,
+		"cell" : "Gaseke",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5715,
+		"cell_id" : 57153,
+		"cell" : "Kamanu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5715,
+		"cell_id" : 57154,
+		"cell" : "Kiziho",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5715,
+		"cell_id" : 57155,
+		"cell" : "Mashyuza",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5715,
+		"cell_id" : 57156,
+		"cell" : "Nyabintare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57161,
+		"cell" : "Gatare",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57162,
+		"cell" : "Kabagina",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57163,
+		"cell" : "Kabuye",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57164,
+		"cell" : "Kanoga",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57165,
+		"cell" : "Karangiro",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57166,
+		"cell" : "Murambi",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5716,
+		"cell_id" : 57167,
+		"cell" : "Rusambu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5717,
+		"cell_id" : 57171,
+		"cell" : "Butambamo",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5717,
+		"cell_id" : 57172,
+		"cell" : "Kigenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5717,
+		"cell_id" : 57173,
+		"cell" : "Murya",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5717,
+		"cell_id" : 57174,
+		"cell" : "Nyenji",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5717,
+		"cell_id" : 57175,
+		"cell" : "Rebero",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5717,
+		"cell_id" : 57176,
+		"cell" : "Rwinzuki",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5718,
+		"cell_id" : 57181,
+		"cell" : "Karenge",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5718,
+		"cell_id" : 57182,
+		"cell" : "Muhehwe",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5718,
+		"cell_id" : 57183,
+		"cell" : "Mushaka",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5718,
+		"cell_id" : 57184,
+		"cell" : "Rubugu",
+		"online" : 1
+	},
+	{
+		"sector_id" : 5718,
+		"cell_id" : 57185,
+		"cell" : "Ruganda",
+		"online" : 1
+	},
+	{
+		"sector_id" : 1612,
+		"cell_id" : 161210,
+		"cell" : "Ryeru",
+		"online" : 1
+	}
+]

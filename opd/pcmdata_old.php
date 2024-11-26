@@ -1,0 +1,324 @@
+<?php
+  error_reporting(1|0);
+  include('../link.php');
+  session_start();
+  if(isset($_REQUEST['value']))
+  {
+    $value=$_REQUEST['value'];
+    $client=$_REQUEST['client']; 
+    $name=$_REQUEST['name'];
+    $comment=$_REQUEST['comment'];
+    $service=$_REQUEST['service'];
+    $type=$_REQUEST['type'];
+    $action=$_REQUEST['action'];
+    $date=$_REQUEST['date'];
+    $date=date('Y-m-d',strtotime($date));
+    $period=date('F-m',strtotime($date));
+    $user_id=$_SESSION['user_id'];
+    
+    if($type=='text' || $type=='textarea' || $type=='date' || $type=='select-one'){
+      if($comment=='true'){
+        $qry=mysqli_query($link,"SELECT * FROM evaluations_old WHERE client_id=$client AND indicator_id=$name AND date='$date' AND user_id=$user_id");
+        if(!$qry){ die('Could Not Get Data:12 '.mysqli_error($link)); }
+        if($qry_ret=mysqli_num_rows($qry)>0){
+          $que=mysqli_query($link,"UPDATE evaluations_old SET comment='$value' WHERE client_id=$client AND indicator_id=$name AND date='$date' AND user_id=$user_id");
+          if(!$que){ die('Could Not UPDATE Data: '.mysqli_error($link)); }
+        }else{
+          $qry=mysqli_query($link,"SELECT MAX(page) AS maxpage FROM evaluations_old");
+          if(!$qry){ die('Could Not Get Data:13 '.mysqli_error($link)); }
+          while($row=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+            $max=$row['maxpage'];
+            $qery=mysqli_query($link,"SELECT COUNT(DISTINCT client_id) AS pages FROM evaluations_old WHERE page=$max");
+            if(!$qery){ die('Could Not Get Data:14 '.mysqli_error($link)); }
+            while($rowq=mysqli_fetch_array($qery,MYSQLI_ASSOC)){
+              $pages=$rowq['pages'];                                         
+              if($pages <= 10){
+                $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$max,$name,Null,'$value','$date',$service,$user_id)");
+                if(!$query){ die('Could Not Insert Data:1 '.mysqli_error($link));}
+                if($query){echo 'Yeah Man !';}
+              }else{
+                $maxa=$max+1;
+                $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$maxa,$value,Null,'','$date',$service,$user_id)");
+                if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
+                if($query){echo 'Yeah Man !';}
+              }
+              ////////period.
+              $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");
+              if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+              while($rwf=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+                $men=$rwf['mensuel'];
+                $client1=$rwf['client_id'];
+                $qrye=mysqli_query($link,"SELECT MAX(mensuel) AS mensuel FROM evaluations_old WHERE date LIKE '%$period%'");
+                if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                  $mens=$rwfe['mensuel'];
+                  $qre=mysqli_query($link,"SELECT client_id FROM evaluations_old WHERE date LIKE '%$period%' AND mensuel=$mens LIMIT 1");
+                  if(!$qre){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                  while($rfe=mysqli_fetch_array($qre,MYSQLI_ASSOC)){                                    
+                    $client2=$rfe['client_id'];                        
+                    if($client1!==$client2){                        
+                      $mensuel=$mens+1;
+                      $que=mysqli_query($link,"UPDATE evaluations_old SET mensuel=$mensuel WHERE client_id=$client AND date='$date'");
+                      if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }
+                    }else{      
+                      $qrye=mysqli_query($link,"SELECT MAX(mensuel) AS mensuel FROM evaluations_old WHERE date='$date'");
+                      if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                      while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                        $mensuel=$rwfe['mensuel'];
+                        if($mensuel==0){
+                          $mensuel=$mensuel+1;
+                          $que=mysqli_query($link,"UPDATE evaluations_old SET mensuel=$mensuel WHERE client_id=$client AND date='$date'");
+                          if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }              
+                        }
+                      }
+                    }
+                  }
+                }                                     
+              }
+              /////end-period.
+              ////////journalier
+              $qry=mysqli_query($link,"SELECT journalier,client_id FROM evaluations_old WHERE date='$date' ORDER BY id DESC LIMIT 1");
+              if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+              while($rwf=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+                $jou=$rwf['journalier'];
+                $client1=$rwf['client_id'];
+                $qrye=mysqli_query($link,"SELECT MAX(journalier) AS journ FROM evaluations_old WHERE date='$date'");
+                if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                  $journ=$rwfe['journ'];
+                  $qre=mysqli_query($link,"SELECT client_id FROM evaluations_old WHERE date='$date' AND journalier=$journ LIMIT 1");
+                  if(!$qre){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                  while($rfe=mysqli_fetch_array($qre,MYSQLI_ASSOC)){                                    
+                    $client2=$rfe['client_id'];                        
+                    if($client1!==$client2){                        
+                      $jour=$journ+1;
+                      $que=mysqli_query($link,"UPDATE evaluations_old SET journalier=$jour WHERE client_id=$client AND date='$date'");
+                      if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }
+                    }else{      
+                      $qrye=mysqli_query($link,"SELECT MAX(journalier) AS journ FROM evaluations_old WHERE date='$date'");
+                      if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                      while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                        $jour=$rwfe['journ'];
+                        if($jour==0){
+                          $jour=$jour+1;
+                          $que=mysqli_query($link,"UPDATE evaluations_old SET journalier=$jour WHERE client_id=$client AND date='$date'");
+                          if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }              
+                        }
+                      }
+                    }
+                  }
+                }                                     
+              }
+              /////end-journalier
+            }
+          }
+        }
+      }else{
+        $qry=mysqli_query($link,"SELECT * FROM evaluations_old WHERE client_id=$client AND indicator_id=$name AND date='$date'AND user_id=$user_id");
+        if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+        if($qry_ret=mysqli_num_rows($qry)>0){
+          $que=mysqli_query($link,"UPDATE evaluations_old SET value=$value  WHERE client_id=$client AND indicator_id=$name AND date='$date' AND user_id=$user_id");
+          if(!$que){ die('Could Not UPDATE Data: 2'.mysqli_error($link)); }
+        }else{
+          $qrey=mysqli_query($link,"SELECT MAX(page) AS maxpage FROM evaluations_old");
+          if(!$qrey){ die('Could Not Get Data:15 '.mysqli_error($link)); }
+          while($rowf=mysqli_fetch_array($qrey,MYSQLI_ASSOC)){
+            $mabx=$rowf['maxpage'];
+            if($mabx==NULL){ $mabx=1; }
+            $qeryb=mysqli_query($link,"SELECT COUNT(DISTINCT client_id) AS pages FROM evaluations_old WHERE page=$mabx");
+            if(!$qeryb){ die('Could Not Get Data:16 '.mysqli_error($link)); }
+            while($rowq=mysqli_fetch_array($qeryb,MYSQLI_ASSOC)){
+              $pagesb=$rowq['pages'];
+              if($pagesb <= 10){                
+                $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$name,$value,'','$date',$service,$user_id)");
+                if(!$query){ die('Could Not Insert Data:2 '.mysqli_error($link));}
+                if($query){echo 'Yeah Man !';}  
+              }else{
+                $mabxa=$mabx+1;
+                $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabxa,$value,Null,'','$date',$service,$user_id)");
+                if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
+                if($query){echo 'Yeah Man !';}
+              }
+              ////////period.
+              $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");
+              if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+              while($rwf=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+                $men=$rwf['mensuel'];
+                $client1=$rwf['client_id'];
+                $qrye=mysqli_query($link,"SELECT MAX(mensuel) AS mensuel FROM evaluations_old WHERE date LIKE '%$period%'");
+                if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                  $mens=$rwfe['mensuel'];
+                  $qre=mysqli_query($link,"SELECT client_id FROM evaluations_old WHERE date LIKE '%$period%' AND mensuel=$mens LIMIT 1");
+                  if(!$qre){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                  while($rfe=mysqli_fetch_array($qre,MYSQLI_ASSOC)){                                    
+                    $client2=$rfe['client_id'];                        
+                    if($client1!==$client2){                        
+                      $mensuel=$mens+1;
+                      $que=mysqli_query($link,"UPDATE evaluations_old SET mensuel=$mensuel WHERE client_id=$client AND date='$date'");
+                      if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }
+                    }else{      
+                      $qrye=mysqli_query($link,"SELECT MAX(mensuel) AS mensuel FROM evaluations_old WHERE date='$date'");
+                      if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                      while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                        $mensuel=$rwfe['mensuel'];
+                        if($mensuel==0){
+                          $mensuel=$mensuel+1;
+                          $que=mysqli_query($link,"UPDATE evaluations_old SET mensuel=$mensuel WHERE client_id=$client AND date='$date'");
+                          if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }              
+                        }
+                      }
+                    }
+                  }
+                }                                     
+              }
+              /////end-period.
+              ////////journalier
+              $qry=mysqli_query($link,"SELECT journalier,client_id FROM evaluations_old WHERE date='$date' ORDER BY id DESC LIMIT 1");
+              if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+              while($rwf=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+                $jou=$rwf['journalier'];
+                $client1=$rwf['client_id'];
+                $qrye=mysqli_query($link,"SELECT MAX(journalier) AS journ FROM evaluations_old WHERE date='$date'");
+                if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                  $journ=$rwfe['journ'];
+                  $qre=mysqli_query($link,"SELECT client_id FROM evaluations_old WHERE date='$date' AND journalier=$journ LIMIT 1");
+                  if(!$qre){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                  while($rfe=mysqli_fetch_array($qre,MYSQLI_ASSOC)){                                    
+                    $client2=$rfe['client_id'];                        
+                    if($client1!==$client2){                        
+                      $jour=$journ+1;
+                      $que=mysqli_query($link,"UPDATE evaluations_old SET journalier=$jour WHERE client_id=$client AND date='$date'");
+                      if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }
+                    }else{      
+                      $qrye=mysqli_query($link,"SELECT MAX(journalier) AS journ FROM evaluations_old WHERE date='$date'");
+                      if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                      while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                        $jour=$rwfe['journ'];
+                        if($jour==0){
+                          $jour=$jour+1;
+                          $que=mysqli_query($link,"UPDATE evaluations_old SET journalier=$jour WHERE client_id=$client AND date='$date'");
+                          if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }              
+                        }
+                      }
+                    }
+                  }
+                }                                     
+              }
+              /////end-journalier
+            }
+          }
+        } 
+        
+
+      }
+      
+    }else{
+      if($action=='true'){
+        $qry=mysqli_query($link,"SELECT * FROM evaluations_old WHERE client_id=$client AND indicator_id=$value AND date='$date' AND user_id=$user_id");
+        if(!$qry){ die('Could Not Get Data:3 '.mysqli_error($link)); }
+        if($qry_ret=mysqli_num_rows($qry)>0)
+        {}
+        else{
+          $qrey=mysqli_query($link,"SELECT MAX(page) AS maxpage FROM evaluations_old");
+          if(!$qrey){ die('Could Not Get Data:17 '.mysqli_error($link)); }
+          while($rowf=mysqli_fetch_array($qrey,MYSQLI_ASSOC)){
+            $mabx=$rowf['maxpage'];
+            if($mabx==NULL){ $mabx=1; }
+            $qeryb=mysqli_query($link,"SELECT COUNT(DISTINCT client_id) AS pages FROM evaluations_old WHERE page=$mabx");
+            if(!$qeryb){ die('Could Not Get Data:18 '.mysqli_error($link)); }
+            while($rowq=mysqli_fetch_array($qeryb,MYSQLI_ASSOC)){
+              $pagesb=$rowq['pages'];
+              if($pagesb <= 10){
+                $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$value,Null,'','$date',$service,$user_id)");
+                if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
+                if($query){echo 'Yeah Man !';}
+              }else{
+                $mabxa=$mabx+1;
+                $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabxa,$value,Null,'','$date',$service,$user_id)");
+                if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
+                if($query){echo 'Yeah Man !';}
+              }
+              ////////period.
+              $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");
+              if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+              while($rwf=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+                $men=$rwf['mensuel'];
+                $client1=$rwf['client_id'];
+                $qrye=mysqli_query($link,"SELECT MAX(mensuel) AS mensuel FROM evaluations_old WHERE date LIKE '%$period%'");
+                if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                  $mens=$rwfe['mensuel'];
+                  $qre=mysqli_query($link,"SELECT client_id FROM evaluations_old WHERE date LIKE '%$period%' AND mensuel=$mens LIMIT 1");
+                  if(!$qre){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                  while($rfe=mysqli_fetch_array($qre,MYSQLI_ASSOC)){                                    
+                    $client2=$rfe['client_id'];                        
+                    if($client1!==$client2){                        
+                      $mensuel=$mens+1;
+                      $que=mysqli_query($link,"UPDATE evaluations_old SET mensuel=$mensuel WHERE client_id=$client AND date='$date'");
+                      if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }
+                    }else{      
+                      $qrye=mysqli_query($link,"SELECT MAX(mensuel) AS mensuel FROM evaluations_old WHERE date='$date'");
+                      if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                      while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                        $mensuel=$rwfe['mensuel'];
+                        if($mensuel==0){
+                          $mensuel=$mensuel+1;
+                          $que=mysqli_query($link,"UPDATE evaluations_old SET mensuel=$mensuel WHERE client_id=$client AND date='$date'");
+                          if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }              
+                        }
+                      }
+                    }
+                  }
+                }                                     
+              }
+              /////end-period.
+              ////////journalier
+              $qry=mysqli_query($link,"SELECT journalier,client_id FROM evaluations_old WHERE date='$date' ORDER BY id DESC LIMIT 1");
+              if(!$qry){ die('Could Not Get Data:2 '.mysqli_error($link)); }
+              while($rwf=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
+                $jou=$rwf['journalier'];
+                $client1=$rwf['client_id'];
+                $qrye=mysqli_query($link,"SELECT MAX(journalier) AS journ FROM evaluations_old WHERE date='$date'");
+                if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                  $journ=$rwfe['journ'];
+                  $qre=mysqli_query($link,"SELECT client_id FROM evaluations_old WHERE date='$date' AND journalier=$journ LIMIT 1");
+                  if(!$qre){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                  while($rfe=mysqli_fetch_array($qre,MYSQLI_ASSOC)){                                    
+                    $client2=$rfe['client_id'];                        
+                    if($client1!==$client2){                        
+                      $jour=$journ+1;
+                      $que=mysqli_query($link,"UPDATE evaluations_old SET journalier=$jour WHERE client_id=$client AND date='$date'");
+                      if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }
+                    }else{      
+                      $qrye=mysqli_query($link,"SELECT MAX(journalier) AS journ FROM evaluations_old WHERE date='$date'");
+                      if(!$qrye){ die('Could Not Get Data:28 '.mysqli_error($link)); }
+                      while($rwfe=mysqli_fetch_array($qrye,MYSQLI_ASSOC)){
+                        $jour=$rwfe['journ'];
+                        if($jour==0){
+                          $jour=$jour+1;
+                          $que=mysqli_query($link,"UPDATE evaluations_old SET journalier=$jour WHERE client_id=$client AND date='$date'");
+                          if(!$que){ die('Could Not UPDATE Data: 20'.mysqli_error($link)); }              
+                        }
+                      }
+                    }
+                  }
+                }                                     
+              }
+              /////end-journalier
+            }
+          }
+        }       
+      }else{
+        $que=mysqli_query($link,"DELETE FROM evaluations_old WHERE client_id=$client AND indicator_id=$value AND date='$date' AND user_id=$user_id");
+        if(!$que){ die('Could Not Delete Data: '.mysqli_error($link)); }           
+      }
+    }
+ 
+  }
+  
+  
+
+    ?>

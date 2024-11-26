@@ -1,0 +1,16 @@
+{
+  "name": "scrape2-copy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "chromedriver": "^112.0.0",
+    "react-i18next": "^12.2.0",
+    "selenium-webdriver": "^4.8.2"
+  }
+}

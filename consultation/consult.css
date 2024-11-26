@@ -1,0 +1,185 @@
+.button1 {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #069;
+  color: #ffffff;
+  text-align: center;
+  font-size: 16px;
+  padding-top: 0px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.button1 span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button1 span:after {
+  content: "Ok";
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.button1:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+.button {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #069;
+  color: #ffffff;
+  text-align: center;
+  font-size: 16px;
+
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.button span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button span:after {
+  content: "»";
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.button:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+input,
+select {
+  border: 1px solid #069;
+  height: 22px;
+  padding-left: 30px;
+  font-size: 16px;
+}
+
+tr:hover {
+  border: 5px solid #bdf;
+}
+.button {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #000;
+  text-align: left;
+  font-size: 16px;
+  padding: 0px;
+  width: 500px;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.button span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button span:after {
+  content: "»";
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.button:hover span {
+  padding-right: 25px;
+}
+
+.button:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+input,
+select {
+  border: 1px solid #069;
+  height: 22px;
+  padding-left: 30px;
+  font-size: 16px;
+}
+tr:hover {
+  border: 1px solid #f00;
+}
+
+.button {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #000;
+  text-align: left;
+  font-size: 16px;
+  padding: 0px;
+  width: 500px;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.button span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button span:after {
+  content: "»";
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.button:hover span {
+  padding-right: 25px;
+}
+
+.button:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+input,
+select {
+  border: 1px solid #069;
+  height: 22px;
+  padding-left: 30px;
+  font-size: 16px;
+}
+
+tr:hover {
+  border: 1px solid #f00;
+}

@@ -1,0 +1,53 @@
+<?php include('../link.php'); ?>
+<html>
+<head>
+   <title>EasyTabs Demo</title>
+   <script src="../vendor/jquery-1.7.1.min.js" type="text/javascript"></script> 
+   <script src="../vendor/jquery.hashchange.min.js" type="text/javascript"></script>
+   <script src="../lib/jquery.easytabs.min.js" type="text/javascript"></script>
+   <link rel="stylesheet" href="../css/medisoft.css">
+   <?php 
+      session_start();
+      if(!$_SESSION['name']){
+         header("Location: ../login.php");
+         exit;
+      } 
+      ////////////////////////
+      $idletime=900;
+      if(isset($_SESSION['timeout'])){
+         $session_life = time() - $_SESSION['timeout'];
+         if($session_life > $idletime){
+            header("Location: ../logout.php");
+         }
+      }
+      $_SESSION['timeout'] = time();	
+      /////////////////////
+      $name=$_SESSION['name'];
+   ?>	 
+   <script type="text/javascript">
+      $(document).ready( function() {
+         $('#tab-container').easytabs();
+      });
+   </script>
+      
+</head>
+<body>
+   <?php 
+      include('../sections/html_functions.php'); 
+   ?>
+   <div id="tab-container" class='tab-container'>
+      <ul class='etabs'>
+         <?php 
+            tab_line('#view','Generate Views');
+            tab_line('#json','Export JSON');
+         ?>
+      </ul>
+      <div class='panel-container'>    
+         <?php 
+            tab_iframe("view","services.php");
+            tab_iframe("json","generate_json.php");
+         ?>
+      </div>
+   </div>
+</body>
+</html>

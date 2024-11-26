@@ -1,0 +1,121 @@
+/* from css,css */
+
+#overv2
+{
+    height:60px;
+    position:absolute;
+    background-image:url(../img/overb.JPG);
+    background-repeat:repeat-x;
+    left:19px;
+    top:107px;
+    width:311px;
+    padding: 2px;
+    margin: 1px 0;
+    box-shadow: outset 0 1px 4px rgba(0,0,0,.2);
+    border-radius: 5px 5px 5px 5px;
+    border-color: #09F;
+    background-color:#D9ECFF;
+    border:0px solid #aaa;
+    opacity:1;
+    box-shadow: 0px 0px 20px #000;
+    overflow:hidden;
+    
+}
+#overv2:hover
+{
+    border:2px solid #00F;
+    height:500px;
+    width:1100px;
+    opacity:0.9;
+    z-index: 10;
+    overflow:auto;
+    transition: width 1s;
+    transition: height 1s;
+    
+}
+details {
+    margin: 0.4em;
+    background-color: #f8f8f8;
+    position: relative;
+    overflow: hidden;
+    border:1px solid #d6d2d2;
+}
+summary {
+    padding: 0.3em;
+    cursor: pointer;
+    font-size: 1.5em;
+    z-index: 2;
+    position: relative;
+    
+}
+summary::marker {
+    content: "";
+}
+summary:hover {
+    background-color: #f2f2f2;
+}
+details > p {
+    padding: 1em 0.5em;
+    margin: 0;
+    z-index: 1;
+}
+details[open] summary ~ p {
+    animation: slideDown 0.2s ease-in-out;
+}
+details:not([open]) summary ~ p {
+    animation: slideUp 0.2s ease-in-out;
+}
+
+.overlay { position: fixed; top: 0; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.7);  transition: opacity 500ms; visibility: hidden; opacity: 0;  }
+.overlay:target { visibility: visible; opacity: 1; }
+.popup { margin: 70px auto; padding: 20px; background: #fff; border-radius: 5px; width: 80%; position: relative; transition: all 5s ease-in-out; }
+.popup h2 { margin-top: 0; color: #333;  font-family: Tahoma, Arial, sans-serif;  }
+.popup .close { position: absolute;  top: 0px;  right: 16px;  transition: all 200ms; font-size: 30px; font-weight: bold; text-decoration: none;  color: #333;  }
+.popup .close:hover { color: #06D85F; }
+.popup .content { max-height: 80%; overflow: auto;  }
+@media screen and (max-width: 700px) {  .box { width: 70%; } .popup {  width: 70%; }  }
+.blink {  animation: blinkingText 1.2s infinite; }
+@keyframes blinkingText {   0% {  background-color: #ff0; }  49% {  background-color: #ff0;  } 60% {  background-color: transparent; } 99% { background-color: transparent; }  100% {  background-color: #ff0;  } }
+#bg { position: fixed;  top: 0; left: 0; min-width: 100%; min-height: 100%; max-width: 100%; max-height: 100%; }
+#lean_overlay {  position: fixed; z-index: 100; top: 0px; left: 0px; height: 100%;  width: 100%; background: #000;  display: none; }
+/* Button used to open the contact form - fixed at the bottom of the page */
+.receipt-button { background-color: #555; color: white; padding: 6px 10px; border: none;  cursor: pointer; opacity: 0.8; position: fixed; width: 18%; }
+.labo-button { background-color: #555; color: white;  padding: 6px 10px; border: none; cursor: pointer;  opacity: 0.8; position: fixed; left: 48%; width: 18%; }
+.info-button {  background-color: #555; color: white; padding: 6px 10px; border: none;  cursor: pointer;  opacity: 0.8; position: fixed; left: 48%; width: 18%; }
+
+/* The popup form - hidden by default */
+.form-popup { display: none;  position: absolute; width: 60%;  bottom: 0; right: 15px; border: 0px solid #f1f1f1; z-index: 9; }
+.form-popup1 { display: none;  position: absolute; width: 60%;  bottom: 0;  right: 15px; border: 0px solid #f1f1f1; z-index: 9; }
+.form-popup2 { display: none; position: absolute; width: 60%; bottom: 0;  right: 15px; border: 0px solid #f1f1f1; z-index: 9; }
+.form-info { display: none; position: absolute; width: 60%; bottom: 0;  right: 15px;  border: 3px solid #f1f1f1; z-index: 9; }
+
+/* Add styles to the form container */
+.form-container { max-width: 300px;  padding: 10px; background-color: white; }
+
+/* Full-width input fields */
+.form-container input[type=text],
+.form-container input[type=password] { width: 100%; padding: 15px; margin: 5px 0 22px 0; border: none; background: #f1f1f1; }
+
+/* When the inputs get focus, do something */
+.form-container input[type=text]:focus,
+.form-container input[type=password]:focus { background-color: #ddd; outline: none; }
+
+/* Set a style for the submit/login button */
+.form-container .btn { background-color: #04AA6D; color: white;  padding: 16px 20px; border: none; cursor: pointer; width: 100%; margin-bottom: 10px; opacity: 0.8; }
+
+/* Add a red background color to the cancel button */
+.form-container .cancel { background-color: red; }
+.button1 { border: hidden; display: inline-block; border-radius: 4px; background-color: #069; color: #FFFFFF; text-align: center; font-size: 16px; padding: 0 7px; width: auto; transition: all 0.5s; cursor: pointer; margin: 2px; }
+.button1 span { cursor: pointer; display: inline-block; position: relative; transition: 0.5s; }
+.button1 span:after { content: 'Ok'; position: absolute; opacity: 0; top: 0; right: -20px; transition: 0.5s; }
+.button1:hover span:after { opacity: 1; right: 0; }
+
+/* Add some hover effects to buttons */
+.form-container .btn:hover,
+.open-button:hover { opacity: 1; }
+table#DisplayData { border-spacing: 0; width: 100%; table-layout: absolute; border: 1px solid #ccc; word-wrap: break-word }
+table#DisplayData th,
+td { text-align: left; border: 1px solid #ddd; word-wrap: break-word; vertical-align: top; margin: auto; }
+.show { top: -2px; position: absolute; width: 100%; height: 50px; background: rgba(0%, 50%, 75%, 0.4); border-bottom: 0px solid #A6E2FF; box-shadow: 0px 0px 5px 0px #000; left: 0px; }
+.blink { animation: blinkingText 1.2s infinite; }
+@keyframes blinkingText { 0% { background-color: #ff0; } 49% { background-color: #ff0; } 60% { background-color: transparent; } 99% { background-color: transparent; } 100% { background-color: #ff0; } }

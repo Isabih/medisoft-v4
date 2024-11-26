@@ -1,0 +1,15 @@
+{
+    "name": "scraping_clients",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "start": "set ID=1196080003298034 && set DATE=2023-04-21 && set NURSE=Mwitende Clarisse && set MED=[\"Amoxycillin 500mg Capsule\",\"Paracetamol 500mg tablet\"] && set DIAG=Asthma && set CONSU=[\"Family Planning Consultation\"] && set LAB=[\"Albuminemia\",\"Glycosurie\"] && set ACT=[\"Ablation des fils\",\"injection\",\"pansement simple\"] && set CONSO=[]  && set AMB=[\"ambulance\"] && node index.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "puppeteer": "^19.8.3"
+    }
+}

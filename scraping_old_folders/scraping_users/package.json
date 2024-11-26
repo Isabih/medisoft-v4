@@ -1,0 +1,15 @@
+{
+    "name": "scraping_users",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "start": "set ID=1196080003298034 && set AGE=17 && set NAME=[\"Jackson Niyibikora\"] && set DATE=2023-01-03 && set NURSE=[\"BIMENYIMANA JEAN CLAUDE\"] && set MED=[{\"description\":\"METRONIDAZOLE 250 MG\",\"quantity\":\"20\"},{\"description\":\"paracetamol 500mg tablet\",\"quantity\":\"6\"}] && set DIAG=[\"AMOBEASIS\",\"headache\"] && set CONSU=[\"Consultation Infirmier (A2+A1)-nuit, weekend, jours ferries\"] && set LAB=[\"Culot\\\/Exam direct\\\/Sediment\",\"Albummune\",\"Selles\\\/Stool\"] && set ACT=[] && set CONSO=[{\"name_consommable\":\"AMBALAGE\",\"quantity\":\"2\"}] && set REF=[] && set HOSP=[] && set AMB=[] && node index.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "puppeteer": "^19.8.3"
+    }
+}

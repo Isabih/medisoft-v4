@@ -1,0 +1,100 @@
+<?php 
+    ini_set('memory_limit', '5000M');
+    ini_set('max_execution_time', 0); 
+    error_reporting(1|0);
+    
+    echo'<html><head>
+    <meta http-equiv="refresh" content="" ></head>
+    </html>';
+    
+    include '../../link.php';
+    require('../pcmi_temp.class.php');
+    $start=microtime(true);
+    
+    $cashFile ='../../../database'.DIRECTORY_SEPARATOR. 'yellow_clients.json';
+    $i=0;
+    $k=0;
+    $dt1=$_GET['date'];
+    
+    $data = array(); 
+    if(file_exists($cashFile))
+    {
+        $fh = fopen($cashFile, 'r');
+        $file_created_time = strtotime(date("H:i:s",filemtime($cashFile)));
+        $current_time = strtotime(date("H:i:s"));
+        $interval = abs($current_time - $file_created_time);
+        $minutes = round($interval / 2);
+        
+        if($minutes>1)
+        {
+            fclose($fh); 
+            unlink($cashFile);
+            echo '<h2 style="margin: 40px;">You have deleted all data from YELLOW Register Json and reseted cache_opd for all clients to 0 </h2>';
+            // $cache=$link -> query("UPDATE `clients` SET `cache_opd`= 0");
+
+        }
+        else
+        {
+            echo file_get_contents("../../../database/yellow_clients.json"); 
+        }
+    }
+    else
+    {
+        $i=0;
+        $query_client ="SELECT DISTINCT evaluations_yellow.client_id,insurance,chef,sex,sector,
+        categorie,beneficiary,age,insurance_code,cellule,village,famille,department_aff,
+        evaluations_yellow.user_id FROM evaluations_yellow,clients WHERE
+        evaluations_yellow.client_id=clients.client_id AND evaluations_yellow.date= '$dt1' 
+        ORDER BY evaluations_yellow.date ";
+            $ret_val_client = mysqli_query($link, $query_client);
+            if (!$ret_val_client) {	die('Could not get data: ' . mysqli_error($link));	}
+            while ($row_client = mysqli_fetch_array($ret_val_client, MYSQLI_ASSOC)) {
+                $i++;
+                $id = $row_client['client_id'];
+                $bene=$row_client['beneficiary'];
+                $cat=$row_client['categorie'];
+                $age=$row_client['age'];
+                $insurance_code=$row_client['insurance_code'];
+                $sex=$row_client['sex'];
+                $chef=$row_client['chef'];
+                $sector2=$row_client['sector'];
+                $query_sector = "SELECT section FROM sector WHERE sector_code=$sector2";
+                $ret_val_sector = mysqli_query($link, $query_sector);
+                if (!$ret_val_sector) {	die('Could not get data: ' . mysqli_error($link));	}
+                while ($row_sector = mysqli_fetch_array($ret_val_sector, MYSQLI_ASSOC)) {
+                    $sector=$row_sector['section'];
+                }
+                $cellule=$row_client['cellule'];
+                $village=$row_client['village'];
+                $famile=$row_client['famille'];
+                $insurance=$row_client['insurance'];
+                $dep=$row_client['department_aff'];
+                $query_date = "SELECT DISTINCT date FROM evaluations_yellow WHERE client_id=$id";
+                $ret_val_date = mysqli_query($link, $query_date);
+                if (!$ret_val_date) {	die('Could not get data: ' . mysqli_error($link));	}
+                while ($row_date = mysqli_fetch_array($ret_val_date, MYSQLI_ASSOC)) {
+                    $date=$row_date['date'];
+
+                } 
+                $user=$row_client['user_id'];
+                $today=date('Y-m-d');
+                $period=date('F-Y',strtotime($date));
+                
+                $dat[]=["id"=>$i,"client_id"=> $id,"day"=>$today,"insurance"=>$insurance,"chef"=>$chef,
+                "bene_insu_code"=>$famile,"bene"=>$bene,"insurance_code"=>$insurance_code,
+                "sex"=>$sex,"sector"=>$sector,"cellule"=>$cellule,"village"=>$village,"age"=>$age,
+                "cat"=>$cat,"dep"=>$dep,"date"=>$date,"period"=>$period,"user"=>$user];
+                
+                $json = json_encode($dat,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE);
+                $fh = fopen($cashFile, 'w');
+                fwrite($fh,$json);
+                fclose($fh);
+
+                $cache=$link -> query("UPDATE `evaluations_yellow` SET `cache`=1 WHERE client_id=$id AND date='$dt1'");
+
+
+            }
+        // } 
+        echo '<h2 style="margin: 40px;">You have created '.$dt1.' PCMI Register JSON Successfully</h2>';
+
+    }

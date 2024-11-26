@@ -1,0 +1,19 @@
+{
+			"name": "scrape_diag",
+			"version": "1.0.0",
+			"description": "",
+			"main": "index.js",
+			"scripts": {
+<<<<<<< HEAD
+				"start": "set id=1199280033326170 && set nurse=[\"Eric Tuyizere\"] && set date=2024-05-15 && set diag=oth && node index.js"
+=======
+			  "start": "set id=1195280020607017 && set nurse= && set date=2023-05-01 && set diag=oth && node index.js"
+>>>>>>> 7829558a5cc7486a37ac66c0fda19518da1a44c2
+			},
+			"keywords": [],
+			"author": "",
+			"license": "ISC",
+			"dependencies": {
+				"puppeteer": "^19.8.0"
+			}
+		  }
