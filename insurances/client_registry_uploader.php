@@ -2,71 +2,103 @@
 include '../link.php';
 
 try {
+    // Fetch UPIDs with status 0, 1, or 3
+    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3)");
+    $stmt->execute();
+    $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-  // $input_upid = isset($_GET['upid']) ? $_GET['upid'] : null;
-  $input_upid ="241122-0022-5462";
-  if (!$input_upid) {
-    throw new Exception("UPID is required");
-  }
+    if (empty($upids)) {
+        throw new Exception("No UPIDs found with status 0, 1, or 3.");
+    }
 
-  // Call stored procedure
-  $stmt = $dbh->prepare("CALL GetClientUpidDataByUpid(:upid)");
-  $stmt->bindParam(':upid', $input_upid, PDO::PARAM_STR);
-  $stmt->execute();
+    foreach ($upids as $upid) {
+        // Fetch client data for the UPID
+        $dataStmt = $dbh->prepare("CALL GetClientUpidDataByUpid(:upid)");
+        $dataStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
+        $dataStmt->execute();
+        $data = $dataStmt->fetch(PDO::FETCH_ASSOC);
 
-  $data = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$data) {
+            echo "No data found for UPID: $upid. Skipping...\n";
+            continue;
+        }
 
-  if (!$data) {
-    throw new Exception("No data found for the provided UPID");
-  }
+        // Prepare JSON data
+        $clientData = [
+            "resourceType" => "Patient",
+            "age" => (int)$data['age'],
+            "name" => [
+                [
+                    "given" => $data['full_names'],
+                    "family" => $data['full_names']
+                ]
+            ],
+            "gender" => strtolower($data['gender']),
+            "id" => $data['UPID'],
+            "telecom" => [
+                "system" => "phone",
+                "use" => "mobile",
+                "value" => $data['phone']
+            ],
+            "address" => [
+                [
+                    "country" => $data['country'],
+                    "state" => $data['state'],
+                    "district" => $data['district'],
+                    "line" => $data['line'],
+                    "city" => "",
+                    "text" => null,
+                    "postalCode" => null,
+                    "type" => "physical"
+                ]
+            ],
+            "identifier" => [
+                [
+                    "system" => "NID",
+                    "value" => $data['nid']
+                ],
+                [
+                    "system" => "UPI",
+                    "value" => $data['UPID']
+                ]
+            ],
+            "birthDate" => $data['birthdate']
+        ];
 
-  // Convert data into the desired JSON format
-  $jsonData = [
-    "resourceType" => "Patient",
-    "age" => (int)$data['age'],
-    "name" => [
-      [
-        "given" => $data['full_names'], // Full name is used as "given"
-        "family" => $data['full_names'] // Full name also serves as family (adjust if necessary)
-      ]
-    ],
-    "gender" => strtolower($data['gender']),
-    "id" => $data['UPID'],
-    "telecom" => [
-      "system" => "phone",
-      "use" => "mobile",
-      "value" => $data['phone']
-    ],
-    "address" => [
-      [
-        "country" => $data['country'],
-        "state" => $data['state'],
-        "district" => $data['district'],
-        "line" => $data['line'],
-        "city" => "", // Adjust or set based on additional information if necessary
-        "text" => null,
-        "postalCode" => null,
-        "type" => "physical"
-      ]
-    ],
-    "identifier" => [
-      [
-        "system" => "NID",
-        "value" => $data['nid']
-      ],
-      [
-        "system" => "UPI",
-        "value" => $data['UPID']
-      ]
-    ],
-    "birthDate" => $data['birthdate']
-  ];
+        // Send data to the API
+        $url = "http://197.243.24.138:5001/clientregistry/Patient";
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Accept: application/json'
+        ]);
+        curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($clientData));
 
-  // Return JSON response
-  header('Content-Type: application/json');
-  echo json_encode($jsonData, JSON_PRETTY_PRINT);
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode == 201) {
+            // Update the status to 2 (Uploaded)
+            $updateStmt = $dbh->prepare("UPDATE upids SET status = 2 WHERE upid = :upid");
+            $updateStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
+            $updateStmt->execute();
+            echo "Client with UPID: $upid successfully registered.\n";
+        } else {
+            // Log the error
+            echo "Failed to register client with UPID: $upid. HTTP Status Code: $httpCode\n";
+            echo "Response: $response\n";
+
+            // Optionally update the status to indicate an error
+            $updateErrorStmt = $dbh->prepare("UPDATE upids SET status = 3 WHERE upid = :upid");
+            $updateErrorStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
+            $updateErrorStmt->execute();
+        }
+    }
 } catch (Exception $e) {
-  // Return error as JSON
-  header('Content-Type: application/json');
-  echo json_encode(["error" => $e->getMessage()], JSON_PRETTY_PRINT);
+    // Handle exceptions
+    echo "Error: " . $e->getMessage() . "\n";
 }
