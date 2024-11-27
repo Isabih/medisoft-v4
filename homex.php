@@ -119,21 +119,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 							</form>
 						</div>
 						<div class="col-2">
-						<?php if (isset($_POST['search_upid'])): ?>
-							<form action="" method="post">
-								<input type="hidden" name="client2" value="">
-								<button class="btn btn-info"><span>Generate UPID </span></button>
-							</form>
-							<?php endif;?>
+							<?php if (isset($_POST['search_upid'])): ?>
+								<form action="" method="post">
+									<input type="hidden" name="client2" value="">
+									<button class="btn btn-info"><span>Generate UPID </span></button>
+								</form>
+							<?php endif; ?>
 						</div>
 						<div class="col-5">
-							<div class="input-group mb-3 shadow-sm rounded">
-								<input type="text" size="50" name="" id="" class="form-control border border-secondary rounded mr-1" placeholder="Old case (code:567)">
-								<input type="date" name="" id="" value="<?php echo date('Y-m-d') ?>" class="form-control border border-secondary ml-1">
+							<form action="details.php" method="post" onsubmit="ale(event)" id="formabc"  class="input-group mb-3 shadow-sm rounded">
+								<input type="text" size="50" name="code" id="" class="form-control border border-secondary rounded mr-1" placeholder="Old case (code:567)">
+								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>" class="form-control border border-secondary ml-1">
 								<div class="input-group-append">
-									<button class="btn btn-outline-info" type="button">OK</button>
+									<button class="btn btn-outline-info" type="submit">OK</button>
 								</div>
-							</div>
+							</form>
 						</div>
 					</div>
 					<div class="row m-1 p-3">
@@ -211,57 +211,91 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 							</fieldset>
 							<fieldset class="col-5 shadow-sm rounded" style="overflow-y: scroll; height: 340px;">
 								<legend>
-									<font color=salmon>Ready to pay and go home</font>
+									<font color=salmon>TODAY'S NOT PAID ITEMS</font>
 								</legend>
+								<div class="col-md-12 form-group d-flex mt-2">
+									<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+								</div>
 								<table class="table">
 									<tr>
-										<th>Code</th>
-										<th>Name</th>
-										<th>Amount</th>
-										<th>Action</th>
+										<th><strong>No</strong></th>
+										<th><strong>CODE</strong></th>
+										<th><strong>BENEFICIARY</strong></th>
+										<th><strong>INSURANCE</strong></th>
+										<th><strong>Action</strong></th>
 									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukasa Emmanuel</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukamwiza Emmanuella</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukasa Emmanuel</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukasa Emmanuel</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukasa Emmanuel</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukasa Emmanuel</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
-									<tr>
-										<td>345</td>
-										<td>Mukasa Emmanuel</td>
-										<td>300</td>
-										<td class="p-1"><span class="badge badge-info p-2" type="button">ok</span></td>
-									</tr>
+									<tbody id="tableBody">
+										<?php
+										$p1 = date('Y-m-d');
+										// $k = insured($link, $code, $date);
+										$i = 0;
+										$analy = "SELECT DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date,orders.insured FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.time DESC";
+
+										$retvalanaly = mysqli_query($link, $analy);
+										if (!$retvalanaly) {
+											die('Could not get data: ' . mysqli_error($link));
+										}
+										while ($rowanaly = mysqli_fetch_array($retvalanaly, MYSQLI_ASSOC)) {
+											$code = $rowanaly['client_id'];
+											$insu = $rowanaly['insurance'];
+											$insured = $rowanaly['insured'];
+											$date = $rowanaly['date'];
+											$cat = $rowanaly['categorie'];
+											$i++;
+											if ($insu == 'MUSA' && $insured > 0) {
+												waitinglist($i, $rowanaly, $code, $date);
+											} elseif ($insu != 'MUSA') {
+												if ($i % 2 == 0)
+													echo '<tr bgcolor="#F1F1F1">';
+												else
+													echo '<tr bgcolor="">';
+												echo '<td>' . $i . '</td>';
+												echo ' <td>' . $rowanaly['client_id'] . '</td>';
+												echo '<td>' . $rowanaly['beneficiary'] . '</td>';
+												echo '<td>' . $rowanaly['insurance'] . '</td>';
+												echo '<td>';
+												echo '<form action="details.php" method="post">';
+												echo '<input type="hidden" name="code" value="' . $code . '" >';
+												echo '<input type="hidden" name="date" value="' . $date . '" >';
+												echo '<input type="hidden" name="loss" value="1" >';
+												echo '<button style="submit" class="btn btn-info m-1" ><span>OK</span></button>';
+												echo '</form>';
+												echo '</td>';
+												echo '</tr>';
+											}
+										}
+
+										function waitinglist($i, $rowanaly, $code, $date)
+										{
+
+											if ($i % 2 == 0)
+												echo '<tr bgcolor="#F1F1F1">';
+											else
+												echo '<tr bgcolor="">';
+											echo '<td>' . $i . '</td>';
+											echo ' <td>' . $rowanaly['client_id'] . '</td>';
+											echo '<td>' . $rowanaly['beneficiary'] . '</td>';
+											echo '<td>' . $rowanaly['insurance'] . '</td>';
+											echo '<td>';
+											echo '<form action="" method="post">';
+											echo '<input type="hidden" name="code" value="' . $code . '" >';
+											echo '<input type="hidden" name="date" value="' . $date . '" >';
+											echo '<input type="hidden" name="loss" value="1" >';
+											echo '<button style="submit" class="btn btn-info m-1" ><span>OK</span></button>';
+											echo '</form>';
+											echo '</td>';
+											echo '</tr>';
+										}
+
+										function insured($link, $code, $date)
+										{
+											$insure = mysqli_query($link, "SELECT orders.insured FROM orders,clients WHERE orders.client_id=$code AND orders.date='$date' AND insured=0 AND insurance='MUSA'");
+											$avail_insu = mysqli_num_rows($insure);
+
+											return $avail_insu;
+										}
+										?>
+									</tbody>
 								</table>
 							</fieldset>
 						<?php else: ?>
@@ -341,6 +375,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				insuranceForm.submit();
 			} else {
 				alert('Please select an insurance option.');
+			}
+		});
+	</script>
+		<script>
+		const searchInput = document.getElementById('searchInput');
+		const tableBody = document.getElementById('tableBody');
+		searchInput.addEventListener('input', function() {
+			const searchValue = this.value.toLowerCase();
+
+			// Loop through each row in the table body
+			const rows = tableBody.getElementsByTagName('tr');
+			for (let i = 0; i < rows.length; i++) {
+				const row = rows[i];
+				const cells = row.getElementsByTagName('td');
+
+				// Check if any cell in the row contains the search value
+				let found = false;
+				for (let j = 0; j < cells.length; j++) {
+					const cellValue = cells[j].textContent.toLowerCase();
+					if (cellValue.includes(searchValue)) {
+						found = true;
+						break;
+					}
+				}
+
+				// Show or hide the row based on search result
+				if (found) {
+					row.style.display = '';
+				} else {
+					row.style.display = 'none';
+				}
 			}
 		});
 	</script>
