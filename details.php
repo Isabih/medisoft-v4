@@ -161,7 +161,6 @@ include('lib/library.php');
 				$row = $result->fetch_assoc();
 				$last_cli_id = $row['last_id'];
 				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
-
 			}
 		} else {
 			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
@@ -191,7 +190,6 @@ include('lib/library.php');
 				$row = $result->fetch_assoc();
 				$last_cli_id = $row['last_id'];
 				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
-
 			}
 		}
 	}
@@ -227,7 +225,7 @@ include('lib/library.php');
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-			?>
+							?>
 								<a style="color:white;font-size:18px;" href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 									<img src="img/edit1.png" width="20" height="20" />Modifier
 								</a>
@@ -267,7 +265,7 @@ include('lib/library.php');
 						<a style="color:white;font-size:18px;" href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 							<img src="img/edit1.png" width="20" height="20" />Modifier
 						</a>
-			<?php
+						<?php
 					}
 				}
 			}
@@ -373,9 +371,18 @@ include('lib/library.php');
 						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 						break;
 					}
+
 					if (empty($id)) {
 						header("Location: homex.php");
 						exit;
+					}else{
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+						$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+						if ($upid == 0) {
+							echo '<script>alert("This Patient has no UPID")</script>';
+						} else {
+							include "encounters/create_encounters.php";
+						}
 					}
 				} else {
 					$last = "SELECT * FROM clients WHERE insurance_code='$insurance_code' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
@@ -445,7 +452,7 @@ include('lib/library.php');
 					<tbody id="tableBody">
 						<?php
 						$p1 = date('Y-m-d');
-						$k=insured($link,$code,$date);
+						$k = insured($link, $code, $date);
 
 						$analy = "SELECT DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date,orders.insured FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.time DESC";
 
@@ -460,15 +467,16 @@ include('lib/library.php');
 							$date = $rowanaly['date'];
 							$cat = $rowanaly['categorie'];
 							$i++;
-							if($insu == 'MUSA' && $insured>0){
-								waitinglist($i,$rowanaly,$code,$date);
-							}elseif($insu != 'MUSA'){
-								waitinglist($i,$rowanaly,$code,$date);
+							if ($insu == 'MUSA' && $insured > 0) {
+								waitinglist($i, $rowanaly, $code, $date);
+							} elseif ($insu != 'MUSA') {
+								waitinglist($i, $rowanaly, $code, $date);
 							}
 						}
 
-						function waitinglist($i,$rowanaly,$code,$date){
-							
+						function waitinglist($i, $rowanaly, $code, $date)
+						{
+
 							if ($i % 2 == 0)
 								echo '<tr bgcolor="#F1F1F1">';
 							else
@@ -488,10 +496,11 @@ include('lib/library.php');
 							echo '</tr>';
 						}
 
-						function insured($link,$code,$date){
+						function insured($link, $code, $date)
+						{
 							$insure = mysqli_query($link, "SELECT orders.insured FROM orders,clients WHERE orders.client_id=$code AND orders.date='$date' AND insured=0 AND insurance='MUSA'");
-              $avail_insu = mysqli_num_rows($insure);
-							
+							$avail_insu = mysqli_num_rows($insure);
+
 							return $avail_insu;
 						}
 						?>
@@ -500,18 +509,18 @@ include('lib/library.php');
 			</div><br />
 		</div>
 		<?php
-			////////////////////////voucher-numbering///////////////////////////////////////   
-			$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
-			if (!$az) {
-				die('Could not Insert data: 8' . mysqli_error($link));
-			}
-			while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
-				$numb = $rowv['voucher_no'];
-			}
+		////////////////////////voucher-numbering///////////////////////////////////////   
+		$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
+		if (!$az) {
+			die('Could not Insert data: 8' . mysqli_error($link));
+		}
+		while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
+			$numb = $rowv['voucher_no'];
+		}
 
-			if ($insu == 'MUSA') {
-				echo '<iframe style="position:absolute; border: 1px solid #F00; height: 50px; width: 178px; background-color: #FFF; top:292px; left:50%;" src="details/numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
-			}
+		if ($insu == 'MUSA') {
+			echo '<iframe style="position:absolute; border: 1px solid #F00; height: 50px; width: 178px; background-color: #FFF; top:292px; left:50%;" src="details/numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
+		}
 
 		//////////////////////////end-of-voucher-numbering///////////////////////////////////////
 		?>

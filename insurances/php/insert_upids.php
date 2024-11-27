@@ -11,11 +11,11 @@ if (isset($_POST['insuranceOption'])) {
   $result = mysqli_query($link, "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'");
   $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
-  $upids = mysqli_query($link, "INSERT INTO upids (upid,document_type,document_number,client_id,status) VALUES('$upid','$doc_type_rhie','$id_rhie',0,1)");
-  if (!$upids) {
-    die('ErRoR into upids on 170: ' . mysqli_error($link));
+    $upids = mysqli_query($link, "INSERT INTO upids (upid,document_type,document_number,client_id,status) VALUES('$upid','$doc_type_rhie','$id_rhie',0,1)");
+    if (!$upids) {
+      die('ErRoR into upids on 170: ' . mysqli_error($link));
+    }
   }
-}
 } else {
   echo "did not";
 }
