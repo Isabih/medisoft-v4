@@ -155,12 +155,22 @@ include('lib/library.php');
 				$z = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance, insurance_code, categorie, famille, chef, beneficiary, serie,adherent, department_aff, age, sex,tel, police,prisoner,disability, date, mois,user) VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code', '$categorie', '$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex','$tel','$police','$prison','$disability','$date','$period','$user')");
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
-				}
+				}else
+				$id = mysqli_insert_id($link);
+
 				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				$result = $link->query($sql);
 				$row = $result->fetch_assoc();
 				$last_cli_id = $row['last_id'];
 				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
+				//last id
+				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+				if ($upid == 0) {
+					echo '<script>alert("This Patient has no UPID")</script>';
+				} else {
+					include "encounters/create_encounters.php";
+				}
 			}
 		} else {
 			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
@@ -183,13 +193,22 @@ include('lib/library.php');
 				$p = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
 				if (!$p) {
 					die('Could not insert data: 3' . mysqli_error($link));
-				}
+				}else
+				$id = mysqli_insert_id($link);
 
 				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				$result = $link->query($sql);
 				$row = $result->fetch_assoc();
 				$last_cli_id = $row['last_id'];
 				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
+
+				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+				if ($upid == 0) {
+					echo '<script>alert("This Patient has no UPID")</script>';
+				} else {
+					include "encounters/create_encounters.php";
+				}
 			}
 		}
 	}
@@ -426,7 +445,7 @@ include('lib/library.php');
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
 			<iframe style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;" src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
 			<!-- </div> -->
-			<div style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1030px; top: 95px;">
+			<div style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1130px; top: 95px;">
 				<form method="" action="homex.php">
 					<button class="button" style="padding:0 5px;"><span> SUIVANT/NEXT</span></button>
 				</form>
