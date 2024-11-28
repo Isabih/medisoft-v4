@@ -211,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 							</fieldset>
 							<fieldset class="col-5 shadow-sm rounded" style="overflow-y: scroll; height: 340px;">
 								<legend>
-									<font color=salmon>TODAY'S NOT PAID ITEMS</font>
+									<font color=salmon>TODAY'S NOT PAID CLIENTS</font>
 								</legend>
 								<div class="col-md-12 form-group d-flex mt-2">
 									<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
@@ -301,7 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 						<?php else: ?>
 							<div class="col mx-1 bg-light" style="height: 320px; overflow-y:scroll;">
 								<table class="table table-striped-columns">
-									<tbody>
+									<tbody id="tableBody">
 										<tr>
 											<th>CODE</th>
 											<th>BENEFICARY</th>
@@ -328,7 +328,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 											$client_id = $defrowper['client_id'];
 											$insurance = $defrowper['insurance'];
 											$i++;
-											echo '<tbody id="tableBody">';
+											echo '';
 											if ($i % 2 == 0)
 												echo '<tr>';
 											else
