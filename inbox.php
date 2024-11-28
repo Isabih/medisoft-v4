@@ -206,7 +206,7 @@ if ($select_query_run) {
 						echo '<td><center><b><a href="ckeditor/show_msg.php?msg_id=' . $msg_id . '">' . $row['msg_date'] . '</a></b></center></td>';
 						echo '</tr>';
 					} else {
-						echo '<td><center><a class="forma" href="ckeditor/show_msg.php?msg_id=' . $msg_id . '">' . $i . '</a></center></td>';
+						echo '<td><center><a class="forma" href="ckeditor/show_msg.pexistinghp?msg_id=' . $msg_id . '">' . $i . '</a></center></td>';
 						echo '<td><center><a class="forma" href="ckeditor/show_msg.php?msg_id=' . $msg_id . '">' . $row['fullname'] . '</a></center></td>';
 						echo '<td><center><a class="forma" href="ckeditor/show_msg.php?msg_id=' . $msg_id . '">' . $row['subject'] . '</a></center></td>';
 						echo '<td><center><a class="forma" href="ckeditor/show_msg.php?msg_id=' . $msg_id . '">' . $row['msg_date'] . '</a></center></td>';
