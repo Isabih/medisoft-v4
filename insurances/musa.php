@@ -86,24 +86,7 @@ require 'php/insert_upids.php';
 			<!-- header section end -->
 			<!-- <div class="row mx-2 rounded"
 				style="border-bottom: 2px solid #09f; box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.3);">
-				<div class="col-5">
-					<form method="POST" action="musax.php" onsubmit="senddata(event);alert('You are logged in..!')"
-						class="mt-1">
-						<div class="row">
-							<div class="col-sm-4">
-								<input type="text" class="form-control" placeholder="Tel" name="username" id="username"
-									value="">
-							</div>
-							<div class="col-sm-4">
-								<input type="password" class="form-control" placeholder="Enter password" name="pswd"
-									id="pswd" value="">
-							</div>
-							<div class="col-sm-4">
-								<button type="submit" id="login_btn" class="btn btn-primary">Login</button>
-							</div>
-						</div>
-					</form>
-				</div>
+
 				<div class="col-2">
 					<a href="../kwivuza.php" target="_blank" class="btn btn-light" style="border: 1px solid #09F; ">
 						RSSB Kwivuza

@@ -1,12 +1,15 @@
 <?php
 // include('head.php');
 // include 'lib/library.php';
-
+session_start();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
 		// Handle UPID generation
 		$documentType = $_POST['documentType'];
-		$documentNumber = $_POST['documentNumber'];
+		if ($documentType == "TEMPID")
+			$documentNumber = 0;
+		else
+			$documentNumber = $_POST['documentNumber'];
 
 		// API credentials and URL
 		$username = 'medisoft';
@@ -112,9 +115,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					<div class="row">
 						<div class="col-4">
 							<form method="POST" action="" class="input-group mb-3 shadow-sm">
-								<input type="text" name="client" id="" class="form-control border border-secondary" placeholder="find existing Patient (eg:1198800000000000)">
+								<input type="text" name="client" id="" class="form-control border border-secondary"
+									placeholder="find existing Patient (eg:1198800000000000)">
 								<div class="input-group-append">
-									<button name="search_upid" class="btn btn-outline-info" type="submit"><i class="fas fa-search"></i></button>
+									<button name="search_upid" class="btn btn-outline-info" type="submit"><i
+											class="fas fa-search"></i></button>
 								</div>
 							</form>
 						</div>
@@ -127,9 +132,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 							<?php endif; ?>
 						</div>
 						<div class="col-5">
-							<form action="details.php" method="post" onsubmit="ale(event)" id="formabc"  class="input-group mb-3 shadow-sm rounded">
-								<input type="text" size="50" name="code" id="" class="form-control border border-secondary rounded mr-1" placeholder="Old case (code:567)">
-								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>" class="form-control border border-secondary ml-1">
+							<form action="details.php" method="post" onsubmit="ale(event)" id="formabc"
+								class="input-group mb-3 shadow-sm rounded">
+								<input type="text" size="50" name="code" id=""
+									class="form-control border border-secondary rounded mr-1"
+									placeholder="Old case (code:567)">
+								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>"
+									class="form-control border border-secondary ml-1">
 								<div class="input-group-append">
 									<button class="btn btn-outline-info" type="submit">OK</button>
 								</div>
@@ -139,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					<div class="row m-1 p-3">
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
-								<?php if (!isset($upid)): ?>
+								<?php if (!isset($upid) or !isset($error)): ?>
 									<form method="POST" action="" class="">
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
@@ -152,15 +161,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 											<option value="NIN">NIN</option>
 											<option value="Passport">Passport</option>
 											<option value="ForeignerID">Foreigner ID</option>
-											<option value="TEMP">No Document</option>
+											<option value="TEMPID">No Document</option>
 										</select>
 										<!-- Enter Document Number: -->
 										<label for="documentNumber"></label>
-										<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193270010390056" required>
+										<input class="form-control" type="text" name="documentNumber" id="documentNumber"
+											placeholder="e.g., 1193270010390056" required>
 										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
 									</form>
 								<?php endif; ?>
-								<?php if (isset($upid)): ?>
+								<?php if (isset($upid) or isset($error)): ?>
 									<form id="insuranceForm" method="POST" action="">
 										<input type="hidden" name="upid_rhie" value="<?= $upid ?>">
 										<input type="hidden" name="name_rhie" value="<?= $name ?>">
@@ -171,7 +181,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 										<input type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
 
 										<!-- <div id="insuranceSection" class="mb-3"> -->
-										<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control" required>
+										<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control"
+											required>
 											<option value="">-- Select an Insurance --</option>
 											<option value="insurances/musa.php">MUTUELLE(CBHI)</option>
 											<option value="insurances/rssb.php">RSSB(RAMA)</option>
@@ -214,7 +225,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 									<font color=salmon>TODAY'S NOT PAID CLIENTS</font>
 								</legend>
 								<div class="col-md-12 form-group d-flex mt-2">
-									<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+									<input type="text" class="form-control border border-warning" placeholder="Search "
+										id="searchInput">
 								</div>
 								<table class="table">
 									<tr>
@@ -364,7 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
-		insuranceForm.addEventListener('submit', function(e) {
+		insuranceForm.addEventListener('submit', function (e) {
 			e.preventDefault();
 			const selectedLink = insuranceDropdown.value;
 
@@ -378,10 +390,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			}
 		});
 	</script>
-		<script>
+	<script>
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
-		searchInput.addEventListener('input', function() {
+		searchInput.addEventListener('input', function () {
 			const searchValue = this.value.toLowerCase();
 
 			// Loop through each row in the table body

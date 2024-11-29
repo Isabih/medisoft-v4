@@ -2,12 +2,13 @@
 include '../link.php';
 
 try {
+    $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3)");
+    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3) AND created_at = '$date'");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-    if (empty($upids)) {
+    if (!empty($upids)) {
         throw new Exception("No UPIDs found with status 0, 1, or 3.");
     }
 
@@ -26,7 +27,7 @@ try {
         // Prepare JSON data
         $clientData = [
             "resourceType" => "Patient",
-            "age" => (int)$data['age'],
+            "age" => (int) $data['age'],
             "name" => [
                 [
                     "given" => $data['full_names'],
@@ -64,6 +65,7 @@ try {
             ],
             "birthDate" => $data['birthdate']
         ];
+
 
         // Send data to the API
         $url = "http://197.243.24.138:5001/clientregistry/Patient";
