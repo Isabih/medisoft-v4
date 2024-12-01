@@ -4,8 +4,7 @@ include '../link.php';
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3) AND created_at = :date");
-    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3)");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -19,6 +18,7 @@ try {
         $dataStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
         $dataStmt->execute();
         $data = $dataStmt->fetch(PDO::FETCH_ASSOC);
+        $dataStmt->closeCursor(); // Ensure all result sets are consumed
 
         if (!$data) {
             echo "No data found for UPID: $upid. Skipping...\n";
