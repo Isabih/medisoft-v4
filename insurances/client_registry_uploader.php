@@ -60,7 +60,7 @@ try {
                     "value" => $data['nid']
                 ],
                 [
-                    "system" => "UPI",
+                    "system" => "UPID",
                     "value" => $data['UPID']
                 ]
             ],
