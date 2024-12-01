@@ -90,7 +90,7 @@ function callProcedure($dbh, $procedureName, $client_id, $date) {
  * Upload data to the API.
  */
 function uploadToApi($data) {
-    $url = "http://197.243.24.138:5001/encounter/upload";
+    $url = "https://197.243.24.138:5000/shr/Encounter";
     $username = "medisoft";
     $password = "medisoft@hie2024";
 
