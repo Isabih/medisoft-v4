@@ -24,6 +24,18 @@ try {
             echo "No data found for UPID: $upid. Skipping...\n";
             continue;
         }
+        if($data['gender']=='m'){
+            $genda='male';
+        }else{
+            $genda='female';
+        }
+
+        $full_name = trim($data['full_names']);
+        $parts = explode(' ', $full_name);
+
+        // Separate into given name (first part) and family name (remaining part)
+        $given_name = $parts[0];
+        $family_name = count($parts) > 1 ? implode(' ', array_slice($parts, 1)) : '';
 
         // Prepare JSON data
         $clientData = [
@@ -31,11 +43,12 @@ try {
             "age" => (int)$data['age'],
             "name" => [
                 [
-                    "given" => $data['full_names'],
-                    "family" => $data['full_names']
+                    "given" => $given_name,
+                    "family" => $family_name
                 ]
             ],
-            "gender" => strtolower($data['gender']),
+            "gender" => strtolower($genda),
+            "sex" => strtolower($genda),
             "id" => $data['UPID'],
             "telecom" => [
                 "system" => "phone",
@@ -60,7 +73,7 @@ try {
                     "value" => $data['nid']
                 ],
                 [
-                    "system" => "UPID",
+                    "system" => "UPI",
                     "value" => $data['UPID']
                 ]
             ],

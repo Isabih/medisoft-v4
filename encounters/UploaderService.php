@@ -86,6 +86,9 @@ try {
             // Upload the Encounter JSON to the API
             $response = uploadToApi($encounterJson);
 
+            // Display the payload in the console
+            echo "<script>console.log('Payload for ENCOUNTER $encounter_id:', " . json_encode($encounterJson, JSON_PRETTY_PRINT) . ");</script>";
+            
             // Handle API response
             if ($response['success']) {
                 echo "<p>Encounter $encounter_id uploaded successfully.</p>";
@@ -109,7 +112,8 @@ try {
 /**
  * Call a stored procedure and fetch results.
  */
-function callProcedure($dbh, $procedureName, $client_id, $date) {
+function callProcedure($dbh, $procedureName, $client_id, $date)
+{
     try {
         $stmt = $dbh->prepare("CALL $procedureName(:client_id, :date)");
         $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -124,7 +128,8 @@ function callProcedure($dbh, $procedureName, $client_id, $date) {
 /**
  * Upload data to the API and return the response.
  */
-function uploadToApi($data) {
+function uploadToApi($data)
+{
     $url = "https://197.243.24.138:5000/shr/Encounter";
     $username = "medisoft";
     $password = "medisoft@hie2024";
@@ -153,7 +158,8 @@ function uploadToApi($data) {
 /**
  * Update rhie_status for the encounter and related tables.
  */
-function updateRhieStatus($dbh, $encounter_id, $client_id, $date) {
+function updateRhieStatus($dbh, $encounter_id, $client_id, $date)
+{
     try {
         // Update encounters table
         $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encounter_id";
@@ -171,4 +177,3 @@ function updateRhieStatus($dbh, $encounter_id, $client_id, $date) {
         echo "Error updating rhie_status: " . $e->getMessage();
     }
 }
-?>
