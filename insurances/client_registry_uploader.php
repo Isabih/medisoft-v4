@@ -4,11 +4,12 @@ include '../link.php';
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3) AND created_at = '$date'");
+    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3) AND created_at = :date");
+    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-    if (!empty($upids)) {
+    if (empty($upids)) {
         throw new Exception("No UPIDs found with status 0, 1, or 3.");
     }
 
@@ -27,7 +28,7 @@ try {
         // Prepare JSON data
         $clientData = [
             "resourceType" => "Patient",
-            "age" => (int) $data['age'],
+            "age" => (int)$data['age'],
             "name" => [
                 [
                     "given" => $data['full_names'],
@@ -66,7 +67,6 @@ try {
             "birthDate" => $data['birthdate']
         ];
 
-
         // Send data to the API
         $url = "http://197.243.24.138:5001/clientregistry/Patient";
         $ch = curl_init($url);
@@ -83,6 +83,9 @@ try {
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
+        // Parse the response
+        $responseData = json_decode($response, true);
+
         if ($httpCode == 201) {
             // Update the status to 2 (Uploaded)
             $updateStmt = $dbh->prepare("UPDATE upids SET status = 2 WHERE upid = :upid");
@@ -90,9 +93,14 @@ try {
             $updateStmt->execute();
             echo "Client with UPID: $upid successfully registered.\n";
         } else {
-            // Log the error
-            echo "Failed to register client with UPID: $upid. HTTP Status Code: $httpCode\n";
-            echo "Response: $response\n";
+            // Handle server error messages
+            $errorMessage = isset($responseData['message']) ? $responseData['message'] : "Unknown error";
+            $errorCode = isset($responseData['code']) ? $responseData['code'] : $httpCode;
+
+            echo "Failed to register client with UPID: $upid.\n";
+            echo "HTTP Status Code: $httpCode\n";
+            echo "Error Message: $errorMessage\n";
+            echo "Error Code: $errorCode\n";
 
             // Optionally update the status to indicate an error
             $updateErrorStmt = $dbh->prepare("UPDATE upids SET status = 3 WHERE upid = :upid");
@@ -104,3 +112,4 @@ try {
     // Handle exceptions
     echo "Error: " . $e->getMessage() . "\n";
 }
+?>
