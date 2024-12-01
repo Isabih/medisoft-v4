@@ -67,6 +67,9 @@ try {
             "birthDate" => $data['birthdate']
         ];
 
+        // Display the payload in the console
+        echo "<script>console.log('Payload for UPID $upid:', " . json_encode($clientData, JSON_PRETTY_PRINT) . ");</script>";
+
         // Send data to the API
         $url = "http://197.243.24.138:5001/clientregistry/Patient";
         $ch = curl_init($url);
