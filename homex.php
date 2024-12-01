@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
 									</form>
 								<?php endif; ?>
-								<?php if (isset($upid) or isset($error)): ?>
+								<?php if (isset($upid)): ?>
 									<form id="insuranceForm" method="POST" action="">
 										<input type="hidden" name="upid_rhie" value="<?= $upid ?>">
 										<input type="hidden" name="name_rhie" value="<?= $name ?>">
@@ -184,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 										<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control"
 											required>
 											<option value="">-- Select an Insurance --</option>
-											<option value="insurances/musa.php">MUTUELLE(CBHI)</option>
+											<option value="/insurances/musa.php">MUTUELLE(CBHI)</option>
 											<option value="insurances/rssb.php">RSSB(RAMA)</option>
 											<option value="insurances/mmi.php">MMI</option>
 											<option value="insurances/prime.php">PRIME</option>
@@ -376,19 +376,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
-		insuranceForm.addEventListener('submit', function (e) {
-			e.preventDefault();
-			const selectedLink = insuranceDropdown.value;
+		document.getElementById('insuranceForm').addEventListener('submit', function (e) {
+			e.preventDefault(); // Prevent default form submission
+
+			const selectedLink = document.getElementById('insuranceDropdown').value; // Get selected insurance link
 
 			if (selectedLink) {
-				// Redirect to the selected page with POST data
-				insuranceForm.action = selectedLink;
-				insuranceForm.method = "POST";
-				insuranceForm.submit();
+				// Set the action and submit the form
+				this.action = selectedLink;
+				this.method = "POST";
+				this.submit();
 			} else {
 				alert('Please select an insurance option.');
 			}
 		});
+
 	</script>
 	<script>
 		const searchInput = document.getElementById('searchInput');
