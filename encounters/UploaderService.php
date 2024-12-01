@@ -1,6 +1,6 @@
 <?php
 // Include database connection
-include 'link.php';
+include '../link.php';
 
 try {
     // Query to fetch client_id, upid, and date where rhie_status IN (2, 3)

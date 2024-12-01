@@ -1,6 +1,18 @@
 --======Script to add RHIE Status and default to ald data
 ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
 -- Add rhie_status column to orders table
 ALTER TABLE orders
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
@@ -23,19 +35,31 @@ ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded,
 
 
 -- Update rhie_status to 0 for all rows in orders table
-UPDATE orders SET rhie_status = 0;
+UPDATE orders SET rhie_status = 2;
 
 -- Update rhie_status to 0 for all rows in users table
-UPDATE users SET rhie_status = 0;
+UPDATE users SET rhie_status = 2;
 
 -- Update rhie_status to 0 for all rows in lab_results table
-UPDATE lab_results SET rhie_status = 0;
+UPDATE lab_results SET rhie_status = 2;
 
 -- Update rhie_status to 0 for all rows in diag_client table
-UPDATE diag_client SET rhie_status = 0;
+UPDATE diag_client SET rhie_status = 2;
 
 -- Update rhie_status to 0 for all rows in encounters table
-UPDATE encounters SET rhie_status = 0;
+UPDATE encounters SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations_red SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations_yellow SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations_old SET rhie_status = 2;
 
 
 

@@ -236,6 +236,7 @@
 							$age = $rowlast['age'];
 							$agedate = $rowlast['age'];
 							$insurance_code = $rowlast['insurance_code'];
+							$nida = $rowlast['nida'];
 							$chef = $rowlast['chef'];
 							$sector2 = $rowlast['sector'];
 							$defper7 = "SELECT section FROM sector WHERE sector_code=$sector2";
@@ -262,7 +263,14 @@
 							header("Location: ../home.php");
 							exit;
 						}
-
+		
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+						$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+						if ($upid == 0) {
+							echo '<script>alert("This Patient has no UPID")</script>';
+						} else {
+							include "../encounters/create_encounters.php";
+						}
 						$time = date('Y-m-d H:i:s');
 					}
 					?>
