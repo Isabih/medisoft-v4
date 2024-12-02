@@ -4,7 +4,7 @@ include '../link.php';
 
 try {
     // Query to fetch client_id, upid, and date where rhie_status IN (2, 3)
-    $query = "SELECT encount_id, client_id, upid, date 
+    $query = "SELECT encount_id, client_id, upid, date,type 
               FROM encounters 
               WHERE rhie_status IN (2, 3)";
     $stmt = $dbh->prepare($query);
@@ -16,6 +16,9 @@ try {
     if (count($encounters) > 0) {
         foreach ($encounters as $encounter) {
             // Extract encounter data
+            if($encounter['type'] == 'patient')
+            $bundle = $encounter['encount_id'];
+            else
             $encounter_id = $encounter['encount_id'];
             $client_id = $encounter['client_id'];
             $upid = $encounter['upid'];
@@ -31,33 +34,14 @@ try {
             $encounterJson = [
                 "resourceType" => "Encounter",
                 "id" => $encounter_id,
-                "meta" => [
-                    "tag" => [
-                        [
-                            "system" => "http://fhir.openmrs.org/ext/encounter-tag",
-                            "code" => "encounter",
-                            "display" => "Encounter"
-                        ]
-                    ]
-                ],
-                "status" => "unknown",
+                "status" => "generated",
                 "class" => [
                     "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                    "code" => "AMB"
-                ],
-                "type" => [
-                    [
-                        "coding" => [
-                            [
-                                "system" => "http://fhir.openmrs.org/code-system/encounter-type",
-                                "code" => "LAB TEST",
-                                "display" => "LAB TEST"
-                            ]
-                        ]
-                    ]
+                    "code" => "AMB",
+                    "display"=> "Ambulatory"
                 ],
                 "subject" => [
-                    "reference" => "Patient/" . $upid,
+                    "reference" => "Patient/" . $bundle,
                     "type" => "Patient",
                     "identifier" => [
                         "type" => [
@@ -70,7 +54,6 @@ try {
                         ],
                         "value" => $upid
                     ],
-                    "display" => "JOHN DOE"
                 ],
                 "period" => [
                     "start" => $date . "T11:05:04+02:00"
@@ -131,6 +114,8 @@ function callProcedure($dbh, $procedureName, $client_id, $date)
 function uploadToApi($data)
 {
     $url = "https://197.243.24.138:5000/shr/Encounter";
+    $apiUrl = "http://197.243.24.138:5001/clientregistry/Patient";
+    $identifier = "241201-0022-5194";
     $username = "medisoft";
     $password = "medisoft@hie2024";
 

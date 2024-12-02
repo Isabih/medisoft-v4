@@ -2,8 +2,6 @@
 header('Content-Type: application/json');
 require "../../link.php";
 try {
-    // $pdo = new PDO("mysql:host=localhost;dbname=remerakgl", "root", "your_password");
-    // $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     $stmt = $dbh->prepare("SELECT district_id, district FROM districts_client ORDER BY district");
     $stmt->execute();
