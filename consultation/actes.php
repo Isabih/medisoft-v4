@@ -114,6 +114,15 @@ $service = $_GET['service'];
         echo '<font color="red" size="+2">Item already added !</font>';
       } else {
         mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+  
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else if ($type == 'laboratoire') {
+          $type_encounter = "servicerequest";
+          include "../encounters/create_encounters.php";
+        }
       }
     }
   }

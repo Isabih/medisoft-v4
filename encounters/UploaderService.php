@@ -18,7 +18,6 @@ try {
             // Extract encounter data
             if($encounter['type'] == 'patient')
             $bundle = $encounter['encount_id'];
-            else
             $encounter_id = $encounter['encount_id'];
             $client_id = $encounter['client_id'];
             $upid = $encounter['upid'];
@@ -70,7 +69,7 @@ try {
             $response = uploadToApi($encounterJson);
 
             // Display the payload in the console
-            echo "<script>console.log('Payload for ENCOUNTER $encounter_id:', " . json_encode($encounterJson, JSON_PRETTY_PRINT) . ");</script>";
+            echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_PRETTY_PRINT) . ");</script>";
             
             // Handle API response
             if ($response['success']) {

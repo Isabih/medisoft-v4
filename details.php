@@ -169,6 +169,7 @@ include('lib/library.php');
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
 				} else {
+				 $type_encounter="encounter";
 					include "encounters/create_encounters.php";
 				}
 			}
@@ -207,6 +208,7 @@ include('lib/library.php');
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
 				} else {
+				 $type_encounter="encounter";
 					include "encounters/create_encounters.php";
 				}
 			}
@@ -400,6 +402,7 @@ include('lib/library.php');
 						if ($upid == 0) {
 							echo '<script>alert("This Patient has no UPID")</script>';
 						} else {
+						  $type_encounter = "encounter";
 							include "encounters/create_encounters.php";
 						}
 					}

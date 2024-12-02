@@ -41,7 +41,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
      else
      $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
      if ($link->query($insertQuery) === TRUE) {
-       echo "New record created successfully";
+      $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+      $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+
+      if ($upid == 0) {
+        echo '<script>alert("This Patient has no UPID")</script>';
+      } else {
+        $type_encounter = "observation";
+        include "../encounters/create_encounters.php";
+      }
      } else {
        echo "Error: " . $insertQuery . "<br>" . $link->error;
      }
@@ -74,7 +82,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       else
       $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
       if ($link->query($insertQuery) === TRUE) {
-        echo "New record created successfully";
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+  
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else {
+          $type_encounter = "observatio";
+          include "../encounters/create_encounters.php";
+        }
       } else {
         echo "Error: " . $insertQuery . "<br>" . $link->error;
       }

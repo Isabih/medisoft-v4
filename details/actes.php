@@ -52,7 +52,7 @@ $service = $_GET['service'];
 </head>
 
 <body>
-<?php
+  <?php
   if (isset($_POST['qtty'])) {
     $act = $_POST['act'];
     $price = "SELECT act_id, ta,tb,tc,td,insured,type FROM acts WHERE act LIKE '%$act%' LIMIT 1";
@@ -91,7 +91,7 @@ $service = $_GET['service'];
     $service = $_POST['service'];
     $period = date("F-Y", strtotime($date));
     $user_id = $_SESSION['user_id'];
-    $status='finished';
+    $status = 'finished';
 
     $productsz = "SELECT * FROM orders WHERE orders.item = '$item_id' AND  orders.type = '$type' AND client_id=$id AND orders.date='$date'";
     $retval = mysqli_query($link, $productsz);
@@ -102,33 +102,42 @@ $service = $_GET['service'];
       echo '<font color="red" size="+2">Item already added !</font>';
     } else {
       mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
+      $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+      $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+
+      if ($upid == 0) {
+        echo '<script>alert("This Patient has no UPID")</script>';
+      } else if ($type == 'laboratoire') {
+        $type_encounter = "servicerequest";
+        include "../encounters/create_encounters.php";
+      }
     }
   }
   ?>
   <div class="container-fluid">
     <!-- <div class="card"> -->
-      <div class="row ">
-        <form action="actes.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date; ?>&service=<?= $service; ?>" method="POST" style="width: 99%;">
-          <div class="col-md-12 m-2" style="display: flex;">
-            <div class="row col-md-5 mx-1">
-              <input class="form-control border border-success" type="text" id="search-box" autocomplete="off" name="act" placeholder="ACTES" />
-            </div>
-            <div class="row col-md-1 mx-1">
-              <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" require />
-            </div>
-            <div class="row col-md-1 mx-1">
-              <input type="hidden" value="<?= $id; ?>" name="id" />
-              <input type="hidden" value="<?= $insu; ?>" name="insu" />
-              <input type="hidden" value="<?= $date; ?>" name="date" />
-              <input type="hidden" value="<?= $service; ?>" name="service" />
-              <button class="btn btn-success"><span>+</span></button>
-            </div>
+    <div class="row ">
+      <form action="actes.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date; ?>&service=<?= $service; ?>" method="POST" style="width: 99%;">
+        <div class="col-md-12 m-2" style="display: flex;">
+          <div class="row col-md-5 mx-1">
+            <input class="form-control border border-success" type="text" id="search-box" autocomplete="off" name="act" placeholder="ACTES" />
           </div>
-          <div class="col-md-5 mx-3">
-            <div id="suggesstion-box"></div>
+          <div class="row col-md-1 mx-1">
+            <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" require />
           </div>
-        </form>
-      </div>
+          <div class="row col-md-1 mx-1">
+            <input type="hidden" value="<?= $id; ?>" name="id" />
+            <input type="hidden" value="<?= $insu; ?>" name="insu" />
+            <input type="hidden" value="<?= $date; ?>" name="date" />
+            <input type="hidden" value="<?= $service; ?>" name="service" />
+            <button class="btn btn-success"><span>+</span></button>
+          </div>
+        </div>
+        <div class="col-md-5 mx-3">
+          <div id="suggesstion-box"></div>
+        </div>
+      </form>
+    </div>
     <!-- </div> -->
   </div>
 </body>

@@ -19,15 +19,20 @@ function generateUuid()
 $encount_id = generateUuid();
 $upid = $upid['upid'];
 $client_id = $id;
+// echo'here yes';
 // $date = date('Y-m-d');
 // $date = date('Y-m-d H:i:s');
-$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND date='$date'");
+if($type_encounter == 'encounter')
+$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter'");
+else
+$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
 $row = mysqli_fetch_assoc($result);
 if ($row['count'] == 0) {
-  $sql = "INSERT INTO encounters (encount_id, upid, client_id, date) VALUES (:encount_id, :upid, :client_id, :date)";
+  $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :date)";
   $stmt = $dbh->prepare($sql);
 
   $stmt->bindParam(':encount_id', $encount_id);
+  $stmt->bindParam(':type_enc', $type_encounter);
   $stmt->bindParam(':upid', $upid);
   $stmt->bindParam(':client_id', $client_id);
   $stmt->bindParam(':date', $date);

@@ -95,7 +95,15 @@ $service = $_GET['service'];
         mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
         $xz = mysqli_query($link, "INSERT INTO posologie (client_id,prod_id, date,item, posologie) VALUES ($id,'$item_id', '$date','$description','$poso')");
         $b = mysqli_query($link, "UPDATE products SET qtty =$newq  WHERE description ='$description'"); //update the stock qtty
-  
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+      $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+
+      if ($upid == 0) {
+        echo '<script>alert("This Patient has no UPID")</script>';
+      } else if ($type == 'med') {
+        $type_encounter = "medication";
+        include "../encounters/create_encounters.php";
+      }
       }
     }
   }
