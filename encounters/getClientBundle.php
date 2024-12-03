@@ -2,7 +2,7 @@
 include '../link.php';
 
 $apiUrl = "http://197.243.24.138:5001/clientregistry/Patient";
-$identifier = "241201-0022-7549";
+$identifier = "241122-0022-5462";
 $username = "medisoft";
 $password = "medisoft@hie2024";
 
