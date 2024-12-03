@@ -1,4 +1,4 @@
-<?php 
+<?php
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -52,7 +52,7 @@ $service = $_GET['service'];
 </head>
 
 <body>
-<?php
+  <?php
   if (isset($_POST['qtty'])) {
     $act = $_POST['consum'];
     $price = "SELECT prod_id,insured,type,unit_price,description,qtty FROM products WHERE description LIKE '%$act%' LIMIT 1";
@@ -76,13 +76,13 @@ $service = $_GET['service'];
     $service = $_POST['service'];
     $period = date("F-Y", strtotime($date));
     $user_id = $_SESSION['user_id'];
-    $status='finished';
-    if ($quantity<$qtty) {
-      $s=$quantity<=1 ?'':'s';
-      echo '<font color="salmon">We have only </font><font color="blue" >'.$description.'</font> <font color="salmon"> (<font color="#111" size="+2">&nbsp;'.$quantity.' </font>drug';echo $s.'&nbsp;)!</font>';
-
-    }else{
-      $newq=$quantity-$qtty;
+    $status = 'finished';
+    if ($quantity < $qtty) {
+      $s = $quantity <= 1 ? '' : 's';
+      echo '<font color="salmon">We have only </font><font color="blue" >' . $description . '</font> <font color="salmon"> (<font color="#111" size="+2">&nbsp;' . $quantity . ' </font>drug';
+      echo $s . '&nbsp;)!</font>';
+    } else {
+      $newq = $quantity - $qtty;
       // echo'--'.$act.'--'.$qtty.'--'.$id.'--'.$user_id.'--'.$item_id.'-id-'."\n";
       $productsz = "SELECT * FROM orders WHERE orders.item = '$item_id' AND orders.type = '$type' AND  client_id=$id AND orders.date='$date'";
       $retval = mysqli_query($link, $productsz);
@@ -96,138 +96,137 @@ $service = $_GET['service'];
         $xz = mysqli_query($link, "INSERT INTO posologie (client_id,prod_id, date,item, posologie) VALUES ($id,'$item_id', '$date','$description','$poso')");
         $b = mysqli_query($link, "UPDATE products SET qtty =$newq  WHERE description ='$description'"); //update the stock qtty
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-      $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
-      if ($upid == 0) {
-        echo '<script>alert("This Patient has no UPID")</script>';
-      } else if ($type == 'med') {
-        $type_encounter = "medication";
-        include "../encounters/create_encounters.php";
-      }
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else if ($type == 'med') {
+          $type_encounter = "medication";
+          include "../encounters/create_encounters.php";
+        }
       }
     }
   }
-?>
+  ?>
   <?php
-if ($id) {
+  if ($id) {
     if ($service == 1 || $service == 2 || $service == 3 || $service == 4 || $service == 5 || $service == 6 || $service == 7 || $service == 8 || $service == 9 || $service == 10 || $service == 11 || $service == 12) {
-        $select = "";
+      $select = "";
 
-        if ($service != 7) {
-            $select = "SELECT * FROM diag_client WHERE client_id='$id' AND date='$date'";
-        } else {
-            $clients = "SELECT age FROM clients WHERE client_id='$id'";
-            $qry_run = mysqli_query($link, $clients);
-            if (!$qry_run) {
-                die('Could not get data: ' . mysqli_error($link));
-            }
-            $rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC);
-            if ($rows) {
-                $agedate = $rows['age'];
-                $age = strtotime($agedate);
-                $today = $date;
-                $years = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30 * 12), 0);
-                $months = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30), 0);
-                $days = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24), 0);
+      if ($service != 7) {
+        $select = "SELECT * FROM diag_client WHERE client_id='$id' AND date='$date'";
+      } else {
+        $clients = "SELECT age FROM clients WHERE client_id='$id'";
+        $qry_run = mysqli_query($link, $clients);
+        if (!$qry_run) {
+          die('Could not get data: ' . mysqli_error($link));
+        }
+        $rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC);
+        if ($rows) {
+          $agedate = $rows['age'];
+          $age = strtotime($agedate);
+          $today = $date;
+          $years = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30 * 12), 0);
+          $months = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30), 0);
+          $days = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24), 0);
 
-                if ($days <= 7) {
-                    $select = "SELECT * FROM evaluations_yellow WHERE client_id='$id' AND date='$date' AND pcmid=309";
-                } elseif ($days >= 7 && $months < 2) {
-                    $select = "SELECT * FROM evaluations_red WHERE client_id='$id' AND date='$date' AND pcmid=222";
-                } elseif ($months >= 2 && $years < 5) {
-                    $select = "SELECT * FROM evaluations WHERE client_id='$id' AND date='$date' AND pcmid=215";
-                }
-            }
+          if ($days <= 7) {
+            $select = "SELECT * FROM evaluations_yellow WHERE client_id='$id' AND date='$date' AND pcmid=309";
+          } elseif ($days >= 7 && $months < 2) {
+            $select = "SELECT * FROM evaluations_red WHERE client_id='$id' AND date='$date' AND pcmid=222";
+          } elseif ($months >= 2 && $years < 5) {
+            $select = "SELECT * FROM evaluations WHERE client_id='$id' AND date='$date' AND pcmid=215";
+          }
+        }
+      }
+
+      if ($select) {
+        $retval_select = mysqli_query($link, $select);
+        if (!$retval_select) {
+          die('Could not get data: ' . mysqli_error($link));
         }
 
-        if ($select) {
-            $retval_select = mysqli_query($link, $select);
-            if (!$retval_select) {
-                die('Could not get data: ' . mysqli_error($link));
-            }
-
-            $selectd = "SELECT * FROM diag_client WHERE client_id='$id' AND date='$date'";
-            $retval_selectd = mysqli_query($link, $selectd);
-            if (!$retval_selectd) {
-                die('Could not get data from diag_client: ' . mysqli_error($link));
-            }
-
-            if (mysqli_num_rows($retval_selectd) > 0) {
-                ?>
-                <div class="container-fluid">
-                    <div class="row">
-                        <form action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>" method="POST" style="width: 99%;">
-                            <div class="col-md-12 m-2" style="display: flex;">
-                                <div class="row col-md-5 mx-1">
-                                    <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off" name="consum" placeholder="Medicines" />
-                                </div>
-                                <div class="row col-md-1">
-                                    <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" required />
-                                </div>
-                                <div class="row col-md-2">
-                                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
-                                </div>
-                                <div class="row col-md-1">
-                                    <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
-                                    <input type="hidden" value="<?= htmlspecialchars($insu); ?>" name="insu" />
-                                    <input type="hidden" value="<?= htmlspecialchars($date); ?>" name="date" />
-                                    <input type="hidden" value="med" name="type" readonly />
-                                    <input type="hidden" value="<?= htmlspecialchars($service); ?>" name="service" />
-                                    <button class="btn btn-success"><span>+</span></button>
-                                </div>
-                            </div>
-                            <div class="col-md-5 mx-3">
-                                <div id="suggesstion-box-drug"></div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                <?php
-            } else {
-                echo '<font color="red" size="+2"><br><b>Enter Diagnostic First</b></font>';
-            }
-        } else {
-            echo '<font color="red" size="+2"><br><b>Enter Diagnostic First</b></font>';
+        $selectd = "SELECT * FROM diag_client WHERE client_id='$id' AND date='$date'";
+        $retval_selectd = mysqli_query($link, $selectd);
+        if (!$retval_selectd) {
+          die('Could not get data from diag_client: ' . mysqli_error($link));
         }
-    } else {
-        ?>
-        <div class="container-fluid">
+
+        if (mysqli_num_rows($retval_selectd) > 0) {
+  ?>
+          <div class="container-fluid">
             <div class="row">
-                <form action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>" method="POST" style="width: 99%;">
-                    <div class="col-md-12 m-2" style="display: flex;">
-                        <div class="row col-md-5 mx-1">
-                            <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off" name="consum" placeholder="Medicines" />
-                        </div>
-                        <div class="row col-md-1">
-                            <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" required />
-                        </div>
-                        <div class="row col-md-2">
-                            <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
-                        </div>
-                        <div class="row col-md-1">
-                            <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
-                            <input type="hidden" value="<?= htmlspecialchars($insu); ?>" name="insu" />
-                            <input type="hidden" value="<?= htmlspecialchars($date); ?>" name="date" />
-                            <input type="hidden" value="med" name="type" readonly />
-                            <input type="hidden" value="<?= htmlspecialchars($service); ?>" name="service" />
-                            <button class="btn btn-success"><span>+</span></button>
-                        </div>
-                    </div>
-                    <div class="col-md-5 mx-3">
-                        <div id="suggesstion-box-drug"></div>
-                    </div>
-                </form>
+              <form action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>" method="POST" style="width: 99%;">
+                <div class="col-md-12 m-2" style="display: flex;">
+                  <div class="row col-md-5 mx-1">
+                    <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off" name="consum" placeholder="Medicines" />
+                  </div>
+                  <div class="row col-md-1">
+                    <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" required />
+                  </div>
+                  <div class="row col-md-2">
+                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
+                  </div>
+                  <div class="row col-md-1">
+                    <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
+                    <input type="hidden" value="<?= htmlspecialchars($insu); ?>" name="insu" />
+                    <input type="hidden" value="<?= htmlspecialchars($date); ?>" name="date" />
+                    <input type="hidden" value="med" name="type" readonly />
+                    <input type="hidden" value="<?= htmlspecialchars($service); ?>" name="service" />
+                    <button class="btn btn-success"><span>+</span></button>
+                  </div>
+                </div>
+                <div class="col-md-5 mx-3">
+                  <div id="suggesstion-box-drug"></div>
+                </div>
+              </form>
             </div>
+          </div>
+      <?php
+        } else {
+          echo '<font color="red" size="+2"><br><b>Enter Diagnostic First</b></font>';
+        }
+      } else {
+        echo '<font color="red" size="+2"><br><b>Enter Diagnostic First</b></font>';
+      }
+    } else {
+      ?>
+      <div class="container-fluid">
+        <div class="row">
+          <form action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>" method="POST" style="width: 99%;">
+            <div class="col-md-12 m-2" style="display: flex;">
+              <div class="row col-md-5 mx-1">
+                <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off" name="consum" placeholder="Medicines" />
+              </div>
+              <div class="row col-md-1">
+                <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" required />
+              </div>
+              <div class="row col-md-2">
+                <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
+              </div>
+              <div class="row col-md-1">
+                <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
+                <input type="hidden" value="<?= htmlspecialchars($insu); ?>" name="insu" />
+                <input type="hidden" value="<?= htmlspecialchars($date); ?>" name="date" />
+                <input type="hidden" value="med" name="type" readonly />
+                <input type="hidden" value="<?= htmlspecialchars($service); ?>" name="service" />
+                <button class="btn btn-success"><span>+</span></button>
+              </div>
+            </div>
+            <div class="col-md-5 mx-3">
+              <div id="suggesstion-box-drug"></div>
+            </div>
+          </form>
         </div>
-        <?php
+      </div>
+  <?php
     }
-} else {
+  } else {
     echo '<font color="Salmon" size="+2">Select a Patient</font>';
-}
-?>
+  }
+  ?>
 
 
 </body>
 
 </html>
-

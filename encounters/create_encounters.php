@@ -16,7 +16,6 @@ function generateUuid()
   );
 }
 
-$encount_id = generateUuid();
 $upid = $upid['upid'];
 $client_id = $id;
 // echo'here yes';
@@ -28,6 +27,9 @@ else
 $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
 $row = mysqli_fetch_assoc($result);
 if ($row['count'] == 0) {
+  
+  $encount_id = generateUuid();
+
   $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :date)";
   $stmt = $dbh->prepare($sql);
 
