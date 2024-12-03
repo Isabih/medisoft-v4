@@ -305,7 +305,7 @@ CALL GetItemDetailsWithUpids('2024-12-03');
 
 DELIMITER $$
 
-CREATE PROCEDURE GetItemDetailsWithEncounters(IN order_date DATE)
+CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN order_date DATE)
 BEGIN
     -- Temporary table to hold results
     CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
@@ -363,5 +363,69 @@ END$$
 
 DELIMITER ;
 
-CALL GetItemDetailsWithEncounters('2024-12-03');
+CALL GetItemDetailsMedicationWithEncounters('2024-12-03');
+
+-- ================
+
+DELIMITER $$
+
+CREATE PROCEDURE GetItemDetailsServiceWithEncounters(IN order_date DATE)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        service_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+        item_code, 
+        item_description, 
+        client_id, 
+        item_date ,
+        service_encount_id, 
+        patient_encount_id, 
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        p.code AS item_code,
+        p.act AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        MAX(CASE WHEN e.type = 'servicerequestlabo' THEN e.encount_id END) AS service_encount_id,
+        MAX(CASE WHEN e.type = 'patient' THEN e.encount_id END) AS patient_encount_id,
+        MAX(CASE WHEN e.type = 'encounter' THEN e.encount_id END) AS encounter_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        orders o
+    INNER JOIN 
+        acts p
+    ON 
+        o.item = p.act_id
+    LEFT JOIN 
+        encounters e
+    ON 
+        e.client_id = o.client_id
+    WHERE 
+        o.type = 'laboratoire' AND o.date = order_date
+    GROUP BY  
+        p.act, o.rhie_status;
+
+    -- Select from the temporary table
+    SELECT * FROM temp_results;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_results;
+END$$
+
+DELIMITER ;
+
+CALL GetItemDetailsServiceWithEncounters('2024-12-03');
 -- 777777777777777777777777777777777777777777777777777777

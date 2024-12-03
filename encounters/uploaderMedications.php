@@ -50,7 +50,7 @@ try {
               ],
               "text" => "UPID"
             ],
-            "value" => "241127-0022-2756"
+            "value" => $upid
           ]
         ],
         "encounter" => [
