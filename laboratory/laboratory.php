@@ -194,7 +194,7 @@ if (!$_SESSION['valid_user']) {
           // Display the response from the server
           // document.getElementById("status").innerHTML = xhr.responseText; 
           // alert(xhr.responseText);
-          refreshInputData(inputId, inputDate, inputAct, i, 'comment_result', inputService);
+          refreshInputData(inputId, inputDate, inputAct, i, 'comment_result');
           refreshSmsresult(inputId, inputDate, inputAct, i, 'msg_result');
         }
       };
@@ -204,21 +204,23 @@ if (!$_SESSION['valid_user']) {
       xhr.send(requestData);
     }
 
-    function refreshInputData(id, date, item, i, type, service) {
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", "php/manage_card_refresh.php", true);
-    xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+    function refreshInputData(id, date, item, i, type) {
 
-    xhr.onreadystatechange = function() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "php/manage_card_refresh.php", true);
+      xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+      // alert(id + '~~' +  date + '~~' + item + '~~' + type + '~~' + type);
+
+      xhr.onreadystatechange = function() {
         if (xhr.readyState == 4 && xhr.status == 200) {
-            // console.log(xhr.responseText);
-            document.getElementById("laboratory_res").innerHTML="";
-            document.getElementById("laboratory_res").insertAdjacentHTML('beforeend', xhr.responseText);
+          document.getElementById("cmt_result" + i).innerHTML = xhr.responseText; // Display the response from the server
+          // console.log(xhr.responseText);
         }
-    };
-    var requestData = "type=" + date + "&code=" + item + "&date=" + type + "&item=" + id + "&insu=" + i + "&service=" + service;
-    xhr.send(requestData);
-}
+      };
+      var requestData = "type=" + type + "&code=" + id + "&date=" + date + "&item=" + item;
+      // Send data to the server
+      xhr.send(requestData);
+    }
 
     function refreshSmsresult(id, date, item, i, type) {
 

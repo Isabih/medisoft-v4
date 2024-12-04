@@ -6,10 +6,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   // $dataComment = urlencode($_POST["dataComment"]);
   $dataComment = $_POST["dataComment"];
   $date = $_POST["dataDate"];
-  $plus="";
+  $plus = "";
   $search = array('@', '#', '&', '*', '(', ')', ':');
   // $dataComment = str_replace($plus,'',$dataR);
-  $dataResult = str_replace($plus,'',$dalt);
+  $dataResult = str_replace($plus, '', $dalt);
   $id = $_POST["dataId"];
   $act = $_POST["dataAct"];
   $user1 = $_POST["dataUser"];
@@ -18,81 +18,78 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   // echo $act.'--'.$id.'--'.$date.'--'.$dataComment.'--'.$dataResult.'--'.$user.'--'.$service;
 
   // Check if the data already exists in the database
-  if($dataResult==2){
+  if ($dataResult == 2) {
     $checkQuery = "SELECT * FROM lab_results WHERE exam_id = '$act' AND client_id=$id AND date='$date'";
     $result = $link->query($checkQuery);
-  
+
     if ($result->num_rows > 0) {
       // Data exists, perform an update
-     if($act == 14 || $act == 241)
-      $updateQuery = "UPDATE lab_results SET pos_neg_result = '$dataResult',comment = '$dataResult' WHERE exam_id = '$act' AND date='$date' AND client_id=$id";
+      if ($act == 14 || $act == 241)
+        $updateQuery = "UPDATE lab_results SET pos_neg_result = '$dataResult',comment = '$dataResult' WHERE exam_id = '$act' AND date='$date' AND client_id=$id";
       else
-      $updateQuery = "UPDATE lab_results SET pos_neg_result = '$dataResult',comment = '$dataComment' WHERE exam_id = '$act' AND date='$date' AND client_id=$id";
+        $updateQuery = "UPDATE lab_results SET pos_neg_result = '$dataResult',comment = '$dataComment' WHERE exam_id = '$act' AND date='$date' AND client_id=$id";
       if ($link->query($updateQuery) === TRUE) {
         echo "Record updated successfully";
         // echo '1<br>1';
       } else {
         echo "Error updating record: " . $link->error;
-      }      
+      }
     } else {
-     // Data doesn't exist, perform an insert
-     if($act == 14 || $act == 241)
-     $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
-     else
-     $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
-     if ($link->query($insertQuery) === TRUE) {
+      // Data doesn't exist, perform an insert
+      if ($act == 14 || $act == 241)
+        $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
+      else
+        $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
+      if ($link->query($insertQuery) === TRUE) {
+      } else {
+        echo "Error: " . $insertQuery . "<br>" . $link->error;
+      }
       $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
       $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
       if ($upid == 0) {
         echo '<script>alert("This Patient has no UPID")</script>';
       } else {
-        $type_encounter = "observation";
+        $type_encounter = "observationlabo";
         include "../encounters/create_encounters.php";
       }
-     } else {
-       echo "Error: " . $insertQuery . "<br>" . $link->error;
-     }
     }
-  }else{
+  } else {
 
     $checkQuery = "SELECT * FROM lab_results,orders WHERE lab_results.client_id=orders.client_id AND exam_id = '$act' AND lab_results.client_id=$id AND lab_results.date='$date' AND lab_results.date=orders.date AND orders.client_id=$id ";
     $result = $link->query($checkQuery);
     // 200379
     if ($result->num_rows > 0) {
       // Data exists, perform an update
-      if($act == 14 || $act == 241)
-      $updateQuery = mysqli_query($link,"UPDATE lab_results SET comment = '$dataResult', pos_neg_result = '$dataResult' WHERE exam_id = '$act' AND date='$date' AND client_id=$id");
+      if ($act == 14 || $act == 241)
+        $updateQuery = mysqli_query($link, "UPDATE lab_results SET comment = '$dataResult', pos_neg_result = '$dataResult' WHERE exam_id = '$act' AND date='$date' AND client_id=$id");
       else
-      $updateQuery = mysqli_query($link,"UPDATE lab_results SET comment = '$dataComment', pos_neg_result = '$dataResult' WHERE exam_id = '$act' AND date='$date' AND client_id=$id");
+        $updateQuery = mysqli_query($link, "UPDATE lab_results SET comment = '$dataComment', pos_neg_result = '$dataResult' WHERE exam_id = '$act' AND date='$date' AND client_id=$id");
       if ($updateQuery === TRUE) {
         echo "Record updated successfully";
         $fetch = mysqli_fetch_assoc($result);
         $oid = $fetch['order_id'];
-        // echo $oid;
-        // $updord = $link->query("UPDATE orders SET labo=0 WHERE order_id=$oid AND date='$date' AND client_id=$id");
-        // if($updord===FALSE){echo'error: '.$link->$error;}else{echo 'done';}
       } else {
         echo "Error updating record: " . $link->error;
       }
     } else {
       // Data doesn't exist, perform an insert
-      if($act == 14 || $act == 241)
-      $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
+      if ($act == 14 || $act == 241)
+        $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
       else
-      $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
+        $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
       if ($link->query($insertQuery) === TRUE) {
-        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-  
-        if ($upid == 0) {
-          echo '<script>alert("This Patient has no UPID")</script>';
-        } else {
-          $type_encounter = "observatio";
-          include "../encounters/create_encounters.php";
-        }
       } else {
         echo "Error: " . $insertQuery . "<br>" . $link->error;
+      }
+      $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+      $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+
+      if ($upid == 0) {
+        echo '<script>alert("This Patient has no UPID")</script>';
+      } else {
+        $type_encounter = "observationlabo";
+        include "../encounters/create_encounters.php";
       }
     }
   }

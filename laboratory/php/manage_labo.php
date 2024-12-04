@@ -189,17 +189,47 @@ if (!empty($_POST["labo"])) {
         $b = mysqli_query($link, "INSERT INTO orders(client_id,item_id,quantity,unityp,period,service,date,insured,user_id)	VALUES($code,$item_id2,$qtty,$tarif2,'$period',0,'$date',$insured,$user_id)");
         if (!$b) {
           die('Could not get data75: ' . mysqli_error($link));
+        }else{
+          $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$code'");
+          $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+    
+          if ($upid == 0) {
+            echo '<script>alert("This Patient has no UPID")</script>';
+          } else if ($type == 'laboratoire') {
+            $type_encounter = "servicerequestlabo";
+            include "../encounters/create_encounters.php";
+          }
         }
       }
       $b2 = mysqli_query($link, "INSERT INTO orders(client_id,item_id,quantity,unityp,period,service,date,insured,user_id) VALUES($code,234,$qtty,$tarif,'$period',0,'$date',$insured,$user_id)");
       if (!$b2) {
         die('Could not get data54: ' . mysqli_error($link));
+      }else{
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$code'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+  
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else if ($type == 'laboratoire') {
+          $type_encounter = "servicerequestlabo";
+          include "../encounters/create_encounters.php";
+        }
       }
     } else {
       if (!empty($item_id)) {
         $b = mysqli_query($link, "INSERT INTO orders(client_id,item_id,quantity,unityp,period,service,date,insured,user_id) VALUES($code,$item_id,$qtty,$tarif,'$period',0,'$date',$insured,$user_id)");
         if (!$b) {
           die('Could not get data5: ' . mysqli_error($link));
+        }
+      }else{
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$code'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+  
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else if ($type == 'laboratoire') {
+          $type_encounter = "servicerequestlabo";
+          include "../encounters/create_encounters.php";
         }
       }
     }
