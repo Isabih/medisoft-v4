@@ -1,0 +1,84 @@
+<?php
+include '../link.php';
+try {
+
+  $encounterJson = [
+    "resourceType" => "Encounter",
+    "id" => "82543bdb-bd50-4a9b-89de-4d532cd13189",
+    "text" => [
+      "status" => "generated",
+      "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
+    ],
+    "status" => "finished",
+    "type" => [
+      [
+        "coding" => [
+          [
+            "system" => "http://fhir.openmrs.org/code-system/encounter-type",
+            "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
+            "display" => "Patient Encounter"
+          ]
+        ]
+      ]
+    ],
+    "class" => [
+      "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+      "code" => "AMB",
+      "display" => "ambulatory"
+    ],
+    "period" => [
+      "start" => "2024-12-04T00:30:00Z",
+      "end" => "2024-12-04T14:04:00Z"
+    ],
+    "subject" => [
+      "reference" => "Patient/0b2135e7-f003-4a4f-8b6f-94d96c8d0a19",
+      "identifier" => [
+        "type" => [
+          "coding" => [
+            [
+              "display" => "UPI"
+            ]
+          ],
+          "text" => "UPID"
+        ],
+        "value" => "241124-0022-8629"
+      ]
+    ]
+  ];
+
+  $response = uploadToApi($encounterJson);
+  echo "<script>console.log('Payload for ENCOUNTER 241124-0022-8629:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+
+} catch (PDOException $e) {
+  echo "<div class='text-danger text-center'>Error=>" . htmlspecialchars($e->getMessage()) . "</div>";
+}
+
+function uploadToApi($data)
+{
+  $url = "https://197.243.24.138:5000/shr/Encounter";
+  $username = "medisoft";
+  $password = "medisoft@hie2024";
+
+  $ch = curl_init($url);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($ch, CURLOPT_POST, true);
+  curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    'Content-Type: application/json',
+    'Accept: application/json'
+  ]);
+  curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+
+  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+  curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+
+  $response = curl_exec($ch);
+  $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+
+  return [
+    'success' => $httpCode == 201,
+    'response' => $response,
+    'info_code' => $httpCode // Example=>HTTP code as Information Code
+  ];
+}

@@ -224,6 +224,7 @@
 				echo '<script>alert("This Patient has no UPID")</script>';
 			} else if ($type == 'laboratoire') {
 				$type_encounter = "servicerequestlabo";
+				$item_id = $prod;
 				include "../encounters/create_encounters.php";
 			}
 			$c = mysqli_query($link, "SELECT order_id FROM orders WHERE item='$prod' AND date='$date' AND type='$type' AND user='$uid'");

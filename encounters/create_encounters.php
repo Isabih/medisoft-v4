@@ -18,6 +18,8 @@ function generateUuid()
 
 $upid = $upid['upid'];
 $client_id = $id;
+if(empty($item_id))
+$item_id=0;
 // echo'here yes';
 // $date = date('Y-m-d');
 // $date = date('Y-m-d H:i:s');
@@ -30,13 +32,14 @@ if ($row['count'] == 0) {
   
   $encount_id = generateUuid();
 
-  $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :date)";
+  $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :item_id, :date)";
   $stmt = $dbh->prepare($sql);
 
   $stmt->bindParam(':encount_id', $encount_id);
   $stmt->bindParam(':type_enc', $type_encounter);
   $stmt->bindParam(':upid', $upid);
   $stmt->bindParam(':client_id', $client_id);
+  $stmt->bindParam(':item_id', $item_id);
   $stmt->bindParam(':date', $date);
   if ($stmt->execute()) {
     $lastId = $dbh->lastInsertId();

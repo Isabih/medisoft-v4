@@ -428,4 +428,79 @@ END$$
 DELIMITER ;
 
 CALL GetItemDetailsServiceWithEncounters('2024-12-03');
+-- ================
+DELIMITER $$
+
+CREATE PROCEDURE GetItemDetailsObservationWithEncounters(IN order_date DATE)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        observation_encount_id VARCHAR(250),
+        service_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+        item_code, 
+        item_description, 
+        client_id, 
+        item_date,
+        observation_encount_id,
+        service_encount_id,
+        patient_encount_id,
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        p.code AS item_code,
+        p.act AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        e_observation.encount_id AS observation_encount_id,
+        e_service.encount_id AS service_encount_id,
+        e_patient.encount_id AS patient_encount_id,
+        e_encounter.encount_id AS encounter_encount_id,
+        e_encounter.upid AS upid
+    FROM 
+        lab_results o
+    INNER JOIN 
+        acts p
+    ON 
+        o.exam_id = p.act_id
+    LEFT JOIN 
+        encounters e_observation
+    ON 
+        e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
+    LEFT JOIN 
+        encounters e_service
+    ON 
+        e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
+    LEFT JOIN 
+        encounters e_patient
+    ON 
+       e_patient.type = 'patient'
+    LEFT JOIN 
+        encounters e_encounter
+    ON 
+        e_encounter.type = 'encounter'
+    WHERE 
+        o.date = order_date;
+
+    -- Select from the temporary table
+    SELECT * FROM temp_results;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_results;
+END$$
+
+DELIMITER ;
+
+CALL GetItemDetailsObservationWithEncounters('2024-12-04');
 -- 777777777777777777777777777777777777777777777777777777

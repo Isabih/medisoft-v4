@@ -102,6 +102,7 @@ $service = $_GET['service'];
           echo '<script>alert("This Patient has no UPID")</script>';
         } else if ($type == 'med') {
           $type_encounter = "medication";
+          $item_id = $item_id;
           include "../encounters/create_encounters.php";
         }
       }
