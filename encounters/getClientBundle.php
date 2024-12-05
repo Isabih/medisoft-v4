@@ -2,7 +2,15 @@
 include '../link.php';
 
 $apiUrl = "http://197.243.24.138:5001/clientregistry/Patient";
-$identifier = "241127-0022-8799";
+$stmt = $dbh->prepare("CALL GetUPIDWithoutPatientType()");
+$stmt->execute();
+$results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+foreach ($results as $row) {
+    echo "UPID: " . $row['upid'] . "\n";
+    $identifier = $row['upid'];
+}
+// $identifier = "241127-0022-8799";
 $username = "medisoft";
 $password = "medisoft@hie2024";
 
