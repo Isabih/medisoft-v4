@@ -1,64 +1,80 @@
 <?php
+error_reporting(0);
 include '../link.php';
 try {
+  $stmt = $dbh->prepare("CALL GetEncounterDetailsID()");
+  $stmt->execute();
 
-  $encounterJson = [
-    "resourceType" => "Encounter",
-    "id" => "82543bdb-bd50-4a9b-89de-4d532cd13189",
-    "text" => [
-      "status" => "generated",
-      "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
-    ],
-    "status" => "finished",
-    "type" => [
-      [
-        "coding" => [
+  // Fetch and display results
+  $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmt->closeCursor();
+  if ($results) {
+    foreach ($results as $row) {
+      $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
+      $encounter_date = htmlspecialchars($row['encounter_date']);
+      $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
+      $upid = htmlspecialchars($row['encounter_upid']);
+      $client_id = htmlspecialchars($row['encounter_client_id']);
+      $encounterJson = [
+        "resourceType" => "Encounter",
+        "id" => $encounter_encount_id,
+        "text" => [
+          "status" => "generated",
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
+        ],
+        "status" => "finished",
+        "type" => [
           [
-            "system" => "http://fhir.openmrs.org/code-system/encounter-type",
-            "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-            "display" => "Patient Encounter"
+            "coding" => [
+              [
+                "system" => "http://fhir.openmrs.org/code-system/encounter-type",
+                "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
+                "display" => "Patient Encounter"
+              ]
+            ]
+          ]
+        ],
+        "class" => [
+          "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code" => "AMB",
+          "display" => "ambulatory"
+        ],
+        "period" => [
+          "start" => $encounter_date
+        ],
+        "subject" => [
+          "reference" => $patient_encount_id,
+          "identifier" => [
+            "type" => [
+              "coding" => [
+                [
+                  "display" => "UPI"
+                ]
+              ],
+              "text" => "UPID"
+            ],
+            "value" => $upid
           ]
         ]
-      ]
-    ],
-    "class" => [
-      "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-      "code" => "AMB",
-      "display" => "ambulatory"
-    ],
-    "period" => [
-      "start" => "2024-12-04T00:30:00Z",
-      "end" => "2024-12-04T14:04:00Z"
-    ],
-    "subject" => [
-      "reference" => "Patient/0b2135e7-f003-4a4f-8b6f-94d96c8d0a19",
-      "identifier" => [
-        "type" => [
-          "coding" => [
-            [
-              "display" => "UPI"
-            ]
-          ],
-          "text" => "UPID"
-        ],
-        "value" => "241124-0022-8629"
-      ]
-    ]
-  ];
+      ];
 
-  $response = uploadToApi($encounterJson);
-  echo "<script>console.log('Payload for ENCOUNTER 241124-0022-8629:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
-  
-  if ($response['success']) {
-    echo "<p>Encounter 241124-0022-8629 uploaded successfully.</p>";
-    echo "<p>Response=>{$response['response']}</p>";
-    echo "<p>Information Code=>{$response['info_code']}</p>";
+      $response = uploadToApi($encounterJson);
+      echo "<script>console.log('Payload for ENCOUNTER 241124-0022-8629:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
+      if ($response['success']) {
+        echo "<p>Encounter 241124-0022-8629 uploaded successfully.</p>";
+        echo "<p>Response=>{$response['response']}</p>";
+        echo "<p>Information Code=>{$response['info_code']}</p>";
+        updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
+
+      } else {
+        echo "<p>Failed to upload encounter 241124-0022-8629.</p>";
+        echo "<p>Response=>{$response['response']}</p>";
+      }
+    }
   } else {
-    echo "<p>Failed to upload encounter 241124-0022-8629.</p>";
-    echo "<p>Response=>{$response['response']}</p>";
+    echo "<div class='text-center'>No data found</div>";
   }
-
 } catch (PDOException $e) {
   echo "<div class='text-danger text-center'>Error=>" . htmlspecialchars($e->getMessage()) . "</div>";
 }
@@ -91,4 +107,18 @@ function uploadToApi($data)
     'response' => $response,
     'info_code' => $httpCode // Example=>HTTP code as Information Code
   ];
+}
+
+function updateRhieStatus($dbh, $upid, $client_id, $date)
+{
+  echo $upid.'....'.$client_id.'....'.$date;
+  try {
+    // Update encounters table
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type IN('encounter','patient')";
+    $stmt = $dbh->prepare($updateEncounter);
+    $stmt->execute([':upid' => $upid]);
+
+  } catch (PDOException $e) {
+    echo "Error updating rhie_status=>" . $e->getMessage();
+  }
 }

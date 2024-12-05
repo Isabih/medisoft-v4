@@ -223,6 +223,36 @@ DELIMITER ;
 
 -- 7777777777777777777777777777Moustafa77777777777777777777777777777777777777777777777777777
 
+-- ===========encounter============
+DELIMITER $$
+
+CREATE PROCEDURE `GetEncounterDetailsID`()
+BEGIN
+    -- Retrieve encounters where type = 'encounter' and rhie_status = 2
+    SELECT 
+        e1.encount_id AS encounter_encount_id,
+        e1.date AS encounter_date,
+        e1.upid AS encounter_upid,
+        e1.client_id AS encounter_client_id,
+        e2.encount_id AS patient_encount_id
+    FROM 
+        encounters e1
+    LEFT JOIN 
+        encounters e2
+    ON 
+        e1.client_id = e2.client_id
+        AND e2.type = 'patient'
+    WHERE 
+        e1.type = 'encounter'
+        AND e1.rhie_status = 2;
+END$$
+
+DELIMITER ;
+
+CALL GetEncounterDetailsID();
+
+-- ================= END encounter=============
+
 DELIMITER $$
 
 CREATE PROCEDURE GetItemDetails(IN order_date DATE)

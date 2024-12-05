@@ -5,7 +5,7 @@ try {
   // Create a PDO instance
   // Stored procedure call
   $order_date = date('Y-m-d'); // Example date
-  $stmt = $dbh->prepare("CALL GetItemDetailsWithEncounters(:order_date)");
+  $stmt = $dbh->prepare("CALL GetItemDetailsMedicationWithEncounters(:order_date)");
   $stmt->bindParam(':order_date', $order_date, PDO::PARAM_STR);
   $stmt->execute();
 
