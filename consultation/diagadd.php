@@ -104,7 +104,16 @@
         $user=$_SESSION['name'];
         $t=mysqli_query ($link,"INSERT INTO diag_client (client_id,diag_id, date, ref, user) VALUES ($id,'$prod', '$date','','$user')");			
         if(!$t){die('Error :82 '.mysqli_error($link));}
-        
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else {
+          $type_encounter = "diagnostic";
+          $item_id = $prod;
+          include "../encounters/create_encounters.php";
+        }
         include('diag1.php');				
       }
     }else{
@@ -142,6 +151,16 @@
                   $idz=$did['id'];		
                   $t=mysqli_query ($link,"INSERT INTO diag_client (client_id,diag_id, date, ref, user) VALUES ($id,'$idz', '$date','','$user')");			
                   if(!$t){die('Error :71 '.mysqli_error($link));}
+                  $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+                  $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+          
+                  if ($upid == 0) {
+                    echo '<script>alert("This Patient has no UPID")</script>';
+                  } else {
+                    $type_encounter = "diagnostic";
+                    $item_id = $idz;
+                    include "../encounters/create_encounters.php";
+                  }
                 }
               }            
           }

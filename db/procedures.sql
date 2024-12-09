@@ -1,0 +1,511 @@
+-- =========== encounter============
+DELIMITER $$ 
+CREATE PROCEDURE `GetEncounterDetailsID` () BEGIN 
+-- Retrieve encounters where type = 'encounter' and rhie_status = 2
+SELECT e1.encount_id AS encounter_encount_id,
+  e1.date AS encounter_date,
+  e1.upid AS encounter_upid,
+  e1.client_id AS encounter_client_id,
+  e2.encount_id AS patient_encount_id
+FROM encounters e1
+  LEFT JOIN encounters e2 ON e1.client_id = e2.client_id
+  AND e2.type = 'patient'
+WHERE e1.type = 'encounter'
+  AND e1.rhie_status = 2;
+END $$ DELIMITER;
+CALL GetEncounterDetailsID ();
+-- =========== END encounter=========
+-- =========== Medication============
+DELIMITER $$ 
+
+DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN order_date DATE) BEGIN 
+-- Temporary table to hold results
+CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+  item_code VARCHAR(50),
+  item_description TEXT,
+  client_id INT,
+  item_date DATE,
+  medication_encount_id VARCHAR(250),
+  patient_encount_id VARCHAR(250),
+  encounter_encount_id VARCHAR(250),
+  upid VARCHAR(30)
+);
+-- Insert data into the temporary table
+INSERT INTO temp_results (
+    item_code,
+    item_description,
+    client_id,
+    item_date,
+    medication_encount_id,
+    patient_encount_id,
+    encounter_encount_id,
+    upid
+  )
+SELECT p.code AS item_code,
+  p.full_desc AS item_description,
+  o.client_id AS client_id,
+  o.date AS item_date,
+  MAX(
+    CASE
+      WHEN e.type = 'medication' THEN e.encount_id
+    END
+  ) AS medication_encount_id,
+  MAX(
+    CASE
+      WHEN e.type = 'patient' THEN e.encount_id
+    END
+  ) AS patient_encount_id,
+  MAX(
+    CASE
+      WHEN e.type = 'encounter' THEN e.encount_id
+    END
+  ) AS encounter_encount_id,
+  MAX(e.upid) AS upid
+FROM orders o
+  INNER JOIN products p ON o.item = p.prod_id
+  LEFT JOIN encounters e ON e.client_id = o.client_id
+WHERE o.type = 'med'
+  AND o.date = order_date
+GROUP BY p.code,
+  p.full_desc,
+  o.rhie_status;
+-- Select from the temporary table
+SELECT *
+FROM temp_results;
+-- Drop the temporary table
+DROP TEMPORARY TABLE temp_results;
+END $$ 
+DELIMITER;
+CALL GetItemDetailsMedicationWithEncounters('2024-12-03');
+-- =========== End Medication========
+-- =========== Laboratoire============
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetItemDetailsServiceLaboWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsServiceLaboWithEncounters(IN order_date DATE)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        service_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+        item_code, 
+        item_description, 
+        client_id, 
+        item_date ,
+        service_encount_id, 
+        patient_encount_id, 
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        p.code AS item_code,
+        p.act AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        MAX(CASE WHEN e.type = 'servicerequestlabo' THEN e.encount_id END) AS service_encount_id,
+        MAX(CASE WHEN e.type = 'patient' THEN e.encount_id END) AS patient_encount_id,
+        MAX(CASE WHEN e.type = 'encounter' THEN e.encount_id END) AS encounter_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        orders o
+    INNER JOIN 
+        acts p
+    ON 
+        o.item = p.act_id
+    LEFT JOIN 
+        encounters e
+    ON 
+        e.client_id = o.client_id
+    WHERE 
+        o.type = 'laboratoire' AND o.date = order_date
+    GROUP BY  
+        p.act, o.rhie_status;
+
+    -- Select from the temporary table
+    SELECT * FROM temp_results;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_results;
+END$$
+
+DELIMITER ;
+
+CALL GetItemDetailsServiceLaboWithEncounters('2024-12-03');
+-- =========== End Laboratoire========
+-- =========== Lab_result============
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetItemDetailsObservationWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsObservationWithEncounters(IN order_date DATE)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        observation_encount_id VARCHAR(250),
+        service_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+        item_code, 
+        item_description, 
+        client_id, 
+        item_date,
+        observation_encount_id,
+        service_encount_id,
+        patient_encount_id,
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        p.code AS item_code,
+        p.act AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        e_observation.encount_id AS observation_encount_id,
+        e_service.encount_id AS service_encount_id,
+        e_patient.encount_id AS patient_encount_id,
+        e_encounter.encount_id AS encounter_encount_id,
+        e_encounter.upid AS upid
+    FROM 
+        lab_results o
+    INNER JOIN 
+        acts p
+    ON 
+        o.exam_id = p.act_id
+    LEFT JOIN 
+        encounters e_observation
+    ON 
+        e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
+    LEFT JOIN 
+        encounters e_service
+    ON 
+        e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
+    LEFT JOIN 
+        encounters e_patient
+    ON 
+       e_patient.type = 'patient'
+    LEFT JOIN 
+        encounters e_encounter
+    ON 
+        e_encounter.type = 'encounter'
+    WHERE 
+        o.date = order_date;
+
+    -- Select from the temporary table
+    SELECT * FROM temp_results;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_results;
+END$$
+
+DELIMITER ;
+
+CALL GetItemDetailsObservationWithEncounters('2024-12-04');
+-- =========== End Lab_result========
+-- =========== Diagnostics============
+DELIMITER $$ 
+
+DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN order_date DATE) BEGIN 
+-- Temporary table to hold diags
+CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
+  item_code VARCHAR(50),
+  item_description TEXT,
+  client_id INT,
+  item_date DATE,
+  Diagnostics_encount_id VARCHAR(250),
+  patient_encount_id VARCHAR(250),
+  encounter_encount_id VARCHAR(250),
+  upid VARCHAR(30)
+);
+-- Insert data into the temporary table
+INSERT INTO temp_diags (
+    item_code,
+    item_description,
+    client_id,
+    item_date,
+    Diagnostics_encount_id,
+    patient_encount_id,
+    encounter_encount_id,
+    upid
+  )
+SELECT d.code AS item_code,
+  d.english AS item_description,
+  dc.client_id AS client_id,
+  dc.date AS item_date,
+  MAX(
+    CASE
+      WHEN e.type = 'diagnotic' THEN e.encount_id
+    END
+  ) AS Diagnostics_encount_id,
+  MAX(
+    CASE
+      WHEN e.type = 'patient' THEN e.encount_id
+    END
+  ) AS patient_encount_id,
+  MAX(
+    CASE
+      WHEN e.type = 'encounter' THEN e.encount_id
+    END
+  ) AS encounter_encount_id,
+  MAX(e.upid) AS upid
+FROM diag_client dc
+  INNER JOIN diags d ON dc.diag_id = d.id
+  LEFT JOIN encoundcers e ON e.client_id = dc.client_id
+WHERE dc.date = order_date AND dc.rhie_status = 2
+GROUP BY
+  dc.date;
+-- Select from the temporary table
+SELECT *
+FROM temp_diags;
+-- Drop the temporary table
+DROP TEMPORARY TABLE temp_diags;
+END$$ DELIMITER;
+CALL GetItemDetailsDiagnosticWithEncounters('2024-12-09');
+-- =========== End Diagnostics========
+-- =========== Consumables============
+DELIMITER $$ 
+
+DROP PROCEDURE IF EXISTS GetItemDetailsConsumablesWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsConsumablesWithEncounters(IN order_date DATE) 
+BEGIN 
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_consumables (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        consumable_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_consumables (
+        item_code,
+        item_description,
+        client_id,
+        item_date,
+        consumable_encount_id,
+        patient_encount_id,
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        c.code AS item_code,
+        c.name_consommable AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        MAX(
+            CASE
+                WHEN e.type = 'consumable' THEN e.encount_id
+            END
+        ) AS consumable_encount_id,
+        MAX(
+            CASE
+                WHEN e.type = 'patient' THEN e.encount_id
+            END
+        ) AS patient_encount_id,
+        MAX(
+            CASE
+                WHEN e.type = 'encounter' THEN e.encount_id
+            END
+        ) AS encounter_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        orders o
+        INNER JOIN consommables c ON o.item = c.id
+        LEFT JOIN encounters e ON e.client_id = o.client_id
+    WHERE 
+        o.type = 'consommable' 
+        AND o.date = order_date
+    GROUP BY 
+        c.code, 
+        c.name_consommable, 
+        o.rhie_status;
+
+    -- Select from the temporary table
+    SELECT *
+    FROM temp_consumables;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_consumables;
+END $$ 
+
+DELIMITER ;
+
+CALL GetItemDetailsConsumablesWithEncounters('2024-12-09');
+-- =========== End Consumables========
+-- =========== Transfert============
+DELIMITER $$ 
+
+DROP PROCEDURE IF EXISTS GetItemDetailsTransfertWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsTransfertWithEncounters(IN order_date DATE) BEGIN 
+-- Temporary table to hold diags
+CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
+  item_description TEXT,
+  client_id INT,
+  item_date DATE,
+  Transferts_encount_id VARCHAR(250),
+  patient_encount_id VARCHAR(250),
+  encounter_encount_id VARCHAR(250),
+  upid VARCHAR(30)
+);
+-- Insert data into the temporary table
+INSERT INTO temp_diags (
+    item_description,
+    client_id,
+    item_date,
+    Transferts_encount_id,
+    patient_encount_id,
+    encounter_encount_id,
+    upid
+  )
+SELECT
+  dc.ref AS item_description,
+  dc.client_id AS client_id,
+  dc.date AS item_date,
+  MAX(
+    CASE
+      WHEN e.type = 'transfert' THEN e.encount_id
+    END
+  ) AS Transferts_encount_id,
+  MAX(
+    CASE
+      WHEN e.type = 'patient' THEN e.encount_id
+    END
+  ) AS patient_encount_id,
+  MAX(
+    CASE
+      WHEN e.type = 'encounter' THEN e.encount_id
+    END
+  ) AS encounter_encount_id,
+  MAX(e.upid) AS upid
+FROM diag_client dc
+  INNER JOIN encoundcers e ON e.client_id = dc.client_id
+WHERE dc.date = order_date AND dc.rhie_status = 2
+GROUP BY
+  dc.date;
+-- Select from the temporary table
+SELECT *
+FROM temp_diags;
+-- Drop the temporary table
+DROP TEMPORARY TABLE temp_diags;
+END$$ DELIMITER;
+CALL GetItemDetailsTransfertWithEncounters('2024-12-09');
+-- =========== End Transfert========
+-- =========== Soins============
+DELIMITER $$ 
+
+DROP PROCEDURE IF EXISTS GetItemDetailsSoinsByClient$$
+
+CREATE PROCEDURE GetItemDetailsSoinsByClient(IN input_client_id INT) 
+BEGIN 
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_soins (
+        item_code VARCHAR(100),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        soins_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data for orders with type 'soins'
+    INSERT INTO temp_soins (
+        item_code,
+        item_description,
+        client_id,
+        item_date,
+        soins_encount_id,
+        patient_encount_id,
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        o.item AS item_code,
+        o.type AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        MAX(e.encount_id) AS soins_encount_id,
+        MAX(e.encount_id) AS patient_encount_id,
+        MAX(e.encount_id) AS encounter_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        orders o
+        LEFT JOIN encounters e ON e.client_id = o.client_id
+    WHERE 
+        o.type = 'soins' 
+        AND o.client_id = input_client_id
+    GROUP BY o.item, o.type, o.client_id, o.date;
+
+    -- Insert data for acts with type 'soins'
+    INSERT INTO temp_soins (
+        item_code,
+        item_description,
+        client_id,
+        item_date,
+        soins_encount_id,
+        patient_encount_id,
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        a.act_id AS item_code,
+        a.act AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        MAX(e.encount_id) AS soins_encount_id,
+        MAX(e.encount_id) AS patient_encount_id,
+        MAX(e.encount_id) AS encounter_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        orders o
+        INNER JOIN acts a ON o.item = a.act_id
+        LEFT JOIN encounters e ON e.client_id = o.client_id
+    WHERE 
+        o.type = 'soins' 
+        AND o.client_id = input_client_id
+    GROUP BY a.act_id, a.act, o.client_id, o.date;
+
+    -- Select consolidated data from the temporary table
+    SELECT * FROM temp_soins;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_soins;
+END $$ 
+
+DELIMITER ;
+CALL GetItemDetailsSoinsByClient(12345);
+-- =========== End Soins========
+-- =========== Lab_result============
+
+-- =========== End Lab_result========
