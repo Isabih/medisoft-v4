@@ -98,7 +98,16 @@ $service = $_GET['service'];
         echo '<font color="red" size="+2">Item already added !..' . $type . '</font>';
       } else {
         mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
-        // $b = mysqli_query($link, "UPDATE consommables SET qtty =$newq  WHERE name_consommable  ='$act'"); //update the stock qtty
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+  
+        if ($upid == 0) {
+          echo '<script>alert("This Patient has no UPID")</script>';
+        } else if ($type == 'consommable') {
+          $type_encounter = "consumable";
+          $item_id = $item_id;
+          include "../encounters/create_encounters.php";
+        }
         $sql = "UPDATE consommables SET qtty = ? WHERE name_consommable = ?";
 
         $stmt = mysqli_prepare($link, $sql);

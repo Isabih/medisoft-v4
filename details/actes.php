@@ -111,6 +111,11 @@ $service = $_GET['service'];
         $type_encounter = "servicerequest";
         $item_id = $item_id;
         include "../encounters/create_encounters.php";
+              
+      } else if ($type == 'soins') {
+        $type_encounter = "soins";
+        $item_id = $item_id;
+        include "../encounters/create_encounters.php";
       }
     }
   }

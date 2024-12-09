@@ -1,0 +1,79 @@
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+--======Script to add RHIE Status and default to ald data
+ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+
+
+-- Add rhie_status column to orders table
+ALTER TABLE orders
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to users table
+ALTER TABLE users
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to lab_results table
+ALTER TABLE lab_results
+MODIFY COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to diag_client table
+ALTER TABLE diag_client
+MODIFY COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to encounters table
+ALTER TABLE encounters
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+
+-- Update rhie_status to 0 for all rows in orders table
+UPDATE orders SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in users table
+UPDATE users SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in lab_results table
+UPDATE lab_results SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in diag_client table
+UPDATE diag_client SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE encounters SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations_red SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations_yellow SET rhie_status = 2;
+
+-- Update rhie_status to 0 for all rows in encounters table
+UPDATE evaluations_old SET rhie_status = 2;
+
+
+
+-- Add nida column to clients table
+ALTER TABLE clients
+ADD COLUMN nida VARCHAR(30) NOT NULL DEFAULT '0';
+
+-- Add num_affiliation column to clients table
+ALTER TABLE clients
+ADD COLUMN num_affiliation VARCHAR(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0';
+
+-- Add code column to diags table
+ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
+
+
+
