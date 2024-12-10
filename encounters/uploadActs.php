@@ -3,11 +3,16 @@ include '../link.php';
 
 try {
     // Set the order date (use current date as an example)
-    $order_date = date('Y-m-d');
-
+    $stmt = $dbh->prepare("CALL GetUPIDWithoutPatientType()");
+    $stmt->execute();
+    $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($bundle as $row) {
+        echo "UPID: " . $row['upid'] . "\n";
+        $client_id = $row['client_id'];
+    }
     // Call the stored procedure
-    $stmt = $dbh->prepare("CALL GetItemDetailsSoinsWithEncounters(:order_date)");
-    $stmt->bindParam(':order_date', $order_date, PDO::PARAM_STR);
+    $stmt = $dbh->prepare("CALL GetItemDetailsSoinsByClient(:client_id)");
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
     $stmt->execute();
 
     // Fetch and display results
@@ -16,6 +21,7 @@ try {
     if ($results) {
         foreach ($results as $row) {
             $item_code = htmlspecialchars($row['item_code']);
+            $item_date = htmlspecialchars($row['item_date']);
             $client_id = htmlspecialchars($row['client_id']);
             $item_description = htmlspecialchars($row['item_description']);
             $soins_encount_id = htmlspecialchars($row['soins_encount_id']);
@@ -24,7 +30,7 @@ try {
             $upid = htmlspecialchars($row['upid']);
 
             $encounterJson = [
-                "resourceType" => "Procedure",
+                "resourceType" => "MedicationRequest",
                 "id" => $soins_encount_id,
                 "text" => [
                     "status" => "generated",
@@ -57,7 +63,7 @@ try {
                 "encounter" => [
                     "reference" => "Encounter/" . $encounter_encount_id
                 ],
-                "performedDateTime" => $order_date
+                "performedDateTime" => $item_date
             ];
 
             $response = uploadToApi($encounterJson);
@@ -68,7 +74,7 @@ try {
                 echo "<p>Response => {$response['response']}</p>";
                 echo "<p>Information Code => {$response['info_code']}</p>";
 
-                updateRhieStatus($dbh, $upid, $client_id, $order_date);
+                updateRhieStatus($dbh, $upid, $client_id, $item_date);
             } else {
                 echo "<p>Failed to upload Procedure $upid.</p>";
                 echo "<p>Response => {$response['response']}</p>";
@@ -129,4 +135,3 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
         echo "Error updating rhie_status => " . $e->getMessage();
     }
 }
-?>

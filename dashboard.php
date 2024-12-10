@@ -258,11 +258,10 @@
                 <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('UR')?></font><br> MIS.UR</div>
                 <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('Save th Children')?></font><br>SAVE... </div>
                 <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('UBF')?></font><br> UBF</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('EDEN CARE')?></font><br> EDEN CARE</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('PRISONER')?></font><br> PRISO...</div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('EDEN CARE')?></font><br> EDEN...</div>
               </div>
               <div class="row m-1">
-                <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('PRISONER')?></font><br> PRISO...</div>
                 <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
                 <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
                 <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
