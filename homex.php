@@ -2,63 +2,7 @@
 // include('head.php');
 // include 'lib/library.php';
 session_start();
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
-		// Handle UPID generation
-		$documentType = $_POST['documentType'];
-		if ($documentType == "TEMPID")
-			$documentNumber = 0;
-		else
-			$documentNumber = $_POST['documentNumber'];
-
-		// API credentials and URL
-		$username = 'medisoft';
-		$password = 'medisoft@hie2024';
-		$url = 'http://197.243.24.138:5001/api/v1/citizens/getCitizen';
-
-		// Prepare the payload
-		$data = json_encode([
-			"documentType" => $documentType,
-			"documentNumber" => $documentNumber,
-			"fosaid" => "0022"
-		]);
-
-		// Initialize cURL session
-		$ch = curl_init($url);
-
-		// Set cURL options
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-		curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-		curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-		curl_setopt($ch, CURLOPT_HTTPHEADER, [
-			'Content-Type: application/json',
-			'Content-Length: ' . strlen($data)
-		]);
-
-		// Execute the request
-		$response = curl_exec($ch);
-		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		curl_close($ch);
-
-		if ($httpCode == 200) {
-			$result = json_decode($response, true);
-
-			if ($result['status'] === 'ok') {
-				$citizen = $result['data'];
-				$upid = htmlspecialchars($citizen['upi']);
-				$name = htmlspecialchars($citizen['postNames'] . " " . $citizen['surName']);
-				$sex = htmlspecialchars($citizen['sex']);
-				$dob = htmlspecialchars($citizen['dateOfBirth']);
-				$place = htmlspecialchars($citizen['placeOfBirth']);
-			} else {
-				$error = "Check your ID and try again.";
-			}
-		} else {
-			$error = "Failed to generate UPID. Please check internet and try again: $httpCode.";
-		}
-	}
-}
+include 'insurances/create_upids.php';
 ?>
 
 <head>
@@ -322,7 +266,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 											<th colspan="">CAT</th>
 											<th colspan="">CHEF DE F.</th>
 											<th colspan="">AGE</th>
-											<th colspan="">SEXE</th>
+											<th colspan="">SEX</th>
 											<th colspan="">REG DATE</th>
 											<th></th>
 										</tr>
@@ -337,6 +281,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 										while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
 											$id = $defrowper['client_id'];
+											$nida = $defrowper['nida'];
 											$client_id = $defrowper['client_id'];
 											$insurance = $defrowper['insurance'];
 											$i++;
@@ -345,17 +290,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 												echo '<tr>';
 											else
 												echo '<tr bgcolor="#D9FFD9">';
+											$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+											$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+											if ($upid == 0) {
+												// echo '<span>alert("This Patient has no UPID")</span>';
+												echo '<form action="" method="post" target="_parent">';
+											} else {
 											echo '<form action="details.php" method="post" target="_parent">';
+											}
 											echo '<td>' . $id . '</td>';
 											echo '<td>' . $defrowper['beneficiary'] . '</td>';
-											echo '<td>' . $defrowper['nida'] . '</td>';
+											echo '<td>';
+											if ($upid == 0) {
+												echo '<span class="p-2 bg-danger rounded">'. $defrowper['nida'] .'</span>';
+											} else{
+												echo '<span class="p-2">'. $defrowper['nida'] .'</span>';
+											}
+											echo'</td>';
 											echo '<td>' . $defrowper['insurance'] . '</td>';
 											echo '<td>' . $defrowper['categorie'] . '</td>';
 											echo '<td>' . $defrowper['chef'] . '</td>';
 											echo '<td>' . $defrowper['age'] . '</td>';
 											echo '<td>' . $defrowper['sex'] . '</td>';
 											echo '<td>' . $defrowper['date'] . '</td>';
-											echo '<td><input type="hidden" name="code" value="' . $id . '"><input type="date" name="date" class="form-control" size="8" value="' . date('Y-m-d') . '"></td>';
+											echo '<td>
+											<input type="hidden" name="code" value="' . $id . '">
+											<input type="date" name="date" class="form-control" size="8" value="' . date('Y-m-d') . '"></td>';
 											echo ' <td><button class="btn btn-success" ><span>Ok </span></button></td>';
 											echo '</form>';
 											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . $client_id . '"<span>Update </span> </a></td>';

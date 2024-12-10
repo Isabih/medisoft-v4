@@ -5,6 +5,8 @@ if (!$_SESSION['valid_user']) {
 	exit;
 }
 include('lib/library.php');
+// include 'insurances/create_upids.php';
+// require 'insurances/php/insert_upids.php';
 
 // include('./kwivuza/php/test.php');
 ?>
@@ -164,7 +166,7 @@ include('lib/library.php');
 				$last_cli_id = $row['last_id'];
 				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
 				//last id
-				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
@@ -203,7 +205,7 @@ include('lib/library.php');
 				$last_cli_id = $row['last_id'];
 				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
 
-				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
@@ -383,6 +385,7 @@ include('lib/library.php');
 					}
 					while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
 						$id = $rowlast['client_id'];
+						$nida = $rowlast['nida'];
 						$categorie = $rowlast['categorie'];
 						$insu = $rowlast['insurance'];
 						$cname = $rowlast['beneficiary'];
@@ -397,7 +400,7 @@ include('lib/library.php');
 						header("Location: homex.php");
 						exit;
 					}else{
-						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 						$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 						if ($upid == 0) {
 							echo '<script>alert("This Patient has no UPID")</script>';
