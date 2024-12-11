@@ -158,10 +158,8 @@ include('lib/library.php');
 				$z = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance, insurance_code, categorie, famille, chef, beneficiary, serie,adherent, department_aff, age, sex,tel, police,prisoner,disability, date, mois,user) VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code', '$categorie', '$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex','$tel','$police','$prison','$disability','$date','$period','$user')");
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
-				}else
-				$id = mysqli_insert_id($link);
+				}
 
-				//last id
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
@@ -192,15 +190,7 @@ include('lib/library.php');
 				$p = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
 				if (!$p) {
 					die('Could not insert data: 3' . mysqli_error($link));
-				}else
-				$id = mysqli_insert_id($link);
-
-				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
-				$result = $link->query($sql);
-				$row = $result->fetch_assoc();
-				$last_cli_id = $row['last_id'];
-				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
-
+				}
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
@@ -388,7 +378,7 @@ include('lib/library.php');
 						$agez = $rowlast['age'];
 						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE000:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 						break;
 					}
 
@@ -418,7 +408,7 @@ include('lib/library.php');
 						$cname = $rowlast['beneficiary'];
 						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODEggg:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 						break;
 					}
 				}
