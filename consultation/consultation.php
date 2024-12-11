@@ -217,7 +217,7 @@
 						$period = date("F-Y", strtotime($date));
 						$_SESSION['period'] = $period;
 						$service = $_POST['service'] or $service = $_GET['service'];
-						$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+						$last = "SELECT client_id,sex,prisoner,nida,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
 						$retval_last = mysqli_query($link, $last);
 						if (!$retval_last) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -264,10 +264,10 @@
 							exit;
 						}
 		
-						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 						$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 						if ($upid == 0) {
-							echo '<script>alert("This Patient has no UPID")</script>';
+							echo '<script>alert("This Patient has no UPID'.$nida.' ")</script>';
 						} else {
 							$type_encounter = "encounter";
 							include "../encounters/create_encounters.php";

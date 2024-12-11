@@ -112,6 +112,7 @@ include('lib/library.php');
 		$sector = $_POST['sector'];
 		$cell = $_POST['cell'];
 		$village = $_POST['village'];
+		if($_POST['nida']!=1111)
 		$nida = $_POST['nida'];
 		$insurance_code1 = trim($_POST['insurance_code']);
 		$num_affiliation = $_POST['num_affiliation'];
@@ -160,11 +161,6 @@ include('lib/library.php');
 				}else
 				$id = mysqli_insert_id($link);
 
-				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
-				$result = $link->query($sql);
-				$row = $result->fetch_assoc();
-				$last_cli_id = $row['last_id'];
-				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
 				//last id
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);

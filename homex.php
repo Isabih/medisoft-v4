@@ -84,6 +84,7 @@ include 'insurances/create_upids.php';
 								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>"
 									class="form-control border border-secondary ml-1">
 								<div class="input-group-append">
+									<input type="hidden" name="nida" id="" value="1111">
 									<button class="btn btn-outline-info" type="submit">OK</button>
 								</div>
 							</form>

@@ -1,5 +1,28 @@
+-- =========== upid - client id============
+
+DELIMITER $$
+DROP PROCEDURE IF EXISTS GetUPIDWithoutPatientType$$
+
+CREATE PROCEDURE `GetUPIDWithoutPatientType`()
+BEGIN
+    SELECT DISTINCT e1.upid
+    FROM encounters e1
+    WHERE e1.type = 'encounter'
+      AND NOT EXISTS (
+          SELECT 1
+          FROM encounters e2
+          WHERE e2.client_id = e1.client_id
+            AND e2.type = 'patient'
+      );
+END$$
+
+DELIMITER ;
+-- =========== End upid - client id============
+
 -- =========== encounter============
 DELIMITER $$ 
+DROP PROCEDURE IF EXISTS GetEncounterDetailsID$$
+
 CREATE PROCEDURE `GetEncounterDetailsID` () BEGIN 
 -- Retrieve encounters where type = 'encounter' and rhie_status = 2
 SELECT e1.encount_id AS encounter_encount_id,
@@ -13,14 +36,14 @@ FROM encounters e1
 WHERE e1.type = 'encounter'
   AND e1.rhie_status = 2;
 END $$ DELIMITER;
-CALL GetEncounterDetailsID ();
 -- =========== END encounter=========
+
 -- =========== Medication============
 DELIMITER $$ 
 
 DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN order_date DATE) BEGIN 
+CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT) BEGIN 
 -- Temporary table to hold results
 CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
   item_code VARCHAR(50),
@@ -67,7 +90,7 @@ FROM orders o
   INNER JOIN products p ON o.item = p.prod_id
   LEFT JOIN encounters e ON e.client_id = o.client_id
 WHERE o.type = 'med'
-  AND o.date = order_date
+  AND o.client_id = input_client_id
 GROUP BY p.code,
   p.full_desc,
   o.rhie_status;
@@ -78,7 +101,6 @@ FROM temp_results;
 DROP TEMPORARY TABLE temp_results;
 END $$ 
 DELIMITER;
-CALL GetItemDetailsMedicationWithEncounters('2024-12-03');
 -- =========== End Medication========
 -- =========== Laboratoire============
 
@@ -86,7 +108,7 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsServiceLaboWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsServiceLaboWithEncounters(IN order_date DATE)
+CREATE PROCEDURE GetItemDetailsServiceLaboWithEncounters(IN input_client_id INT)
 BEGIN
     -- Temporary table to hold results
     CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
@@ -131,7 +153,7 @@ BEGIN
     ON 
         e.client_id = o.client_id
     WHERE 
-        o.type = 'laboratoire' AND o.date = order_date
+        o.type = 'laboratoire' AND o.client_id = input_client_id
     GROUP BY  
         p.act, o.rhie_status;
 
@@ -144,14 +166,13 @@ END$$
 
 DELIMITER ;
 
-CALL GetItemDetailsServiceLaboWithEncounters('2024-12-03');
 -- =========== End Laboratoire========
 -- =========== Lab_result============
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsObservationWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsObservationWithEncounters(IN order_date DATE)
+CREATE PROCEDURE GetItemDetailsObservationWithEncounters(IN input_client_id INT)
 BEGIN
     -- Temporary table to hold results
     CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
@@ -211,7 +232,7 @@ BEGIN
     ON 
         e_encounter.type = 'encounter'
     WHERE 
-        o.date = order_date;
+        o.client_id = input_client_id;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;
@@ -222,14 +243,13 @@ END$$
 
 DELIMITER ;
 
-CALL GetItemDetailsObservationWithEncounters('2024-12-04');
 -- =========== End Lab_result========
 -- =========== Diagnostics============
 DELIMITER $$ 
 
 DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN order_date DATE) BEGIN 
+CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT) BEGIN 
 -- Temporary table to hold diags
 CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
   item_code VARCHAR(50),
@@ -275,7 +295,7 @@ SELECT d.code AS item_code,
 FROM diag_client dc
   INNER JOIN diags d ON dc.diag_id = d.id
   LEFT JOIN encounters e ON e.client_id = dc.client_id
-WHERE dc.date = order_date AND dc.rhie_status = 2
+WHERE dc.client_id = input_client_id AND dc.rhie_status = 2
 GROUP BY
   dc.date;
 -- Select from the temporary table
@@ -284,14 +304,14 @@ FROM temp_diags;
 -- Drop the temporary table
 DROP TEMPORARY TABLE temp_diags;
 END$$ DELIMITER;
-CALL GetItemDetailsDiagnosticWithEncounters('2024-12-09');
 -- =========== End Diagnostics========
+
 -- =========== Consumables============
 DELIMITER $$ 
 
 DROP PROCEDURE IF EXISTS GetItemDetailsConsumablesWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsConsumablesWithEncounters(IN order_date DATE) 
+CREATE PROCEDURE GetItemDetailsConsumablesWithEncounters(IN input_client_id INT) 
 BEGIN 
     -- Temporary table to hold results
     CREATE TEMPORARY TABLE IF NOT EXISTS temp_consumables (
@@ -343,7 +363,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'consommable' 
-        AND o.date = order_date
+        AND o.client_id = input_client_id
     GROUP BY 
         c.code, 
         c.name_consommable, 
@@ -359,14 +379,13 @@ END $$
 
 DELIMITER ;
 
-CALL GetItemDetailsConsumablesWithEncounters('2024-12-09');
 -- =========== End Consumables========
 -- =========== Transfert============
-DELIMITER $$ 
+DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsTransfertWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsTransfertWithEncounters(IN order_date DATE)
+CREATE PROCEDURE GetItemDetailsTransfertWithEncounters(IN input_client_id INT)
 BEGIN 
   -- Drop temporary table if it exists
   DROP TEMPORARY TABLE IF EXISTS temp_ref;
@@ -417,7 +436,7 @@ BEGIN
     MAX(e.upid) AS upid
   FROM diag_client dc
     INNER JOIN encounters e ON e.client_id = dc.client_id
-  WHERE dc.date = order_date AND dc.rhie_status = 2 AND dc.ref != ''
+  WHERE dc.client_id = input_client_id AND dc.rhie_status = 2 AND dc.ref != ''
   GROUP BY
     dc.ref, dc.client_id, dc.date;
 
@@ -431,8 +450,7 @@ END$$
 
 DELIMITER ;
 
--- Call the procedure
-CALL GetItemDetailsTransfertWithEncounters('2024-12-09');
+
 
 -- =========== End Transfert========
 -- =========== Soins============
@@ -519,7 +537,6 @@ BEGIN
 END $$ 
 
 DELIMITER ;
-CALL GetItemDetailsSoinsByClient(16);
 -- =========== End Soins========
 -- =========== Hospitalisation============
 DELIMITER $$ 
@@ -605,8 +622,8 @@ BEGIN
 END $$ 
 
 DELIMITER ;
-CALL GetItemDetailshospitalisationsByClient(16);
 -- =========== End Hospitalisation========
+
 -- =========== ambulance============
 DELIMITER $$ 
 
@@ -691,5 +708,8 @@ BEGIN
 END $$ 
 
 DELIMITER ;
-CALL GetItemDetailsambulancesByClient(16);
 -- =========== End ambulance========
+
+
+
+

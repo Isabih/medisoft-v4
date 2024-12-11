@@ -20,17 +20,17 @@ $upid = $upid['upid'];
 $client_id = $id;
 if(empty($item_id))
 $item_id=0;
-// echo'here yes';
 // $date = date('Y-m-d');
 // $date = date('Y-m-d H:i:s');
 if($type_encounter == 'encounter')
-$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter'");
+$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
 else
 $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
 $row = mysqli_fetch_assoc($result);
 if ($row['count'] == 0) {
   
   $encount_id = generateUuid();
+  // echo $encount_id.'---'.$type_encounter.'---'.$upid.'---'.$client_id.'---'.$item_id.'---'.$date.'here yes';
 
   $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :item_id, :date)";
   $stmt = $dbh->prepare($sql);

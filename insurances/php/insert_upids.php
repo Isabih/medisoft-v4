@@ -8,10 +8,17 @@ if (isset($_POST['insuranceOption'])) {
   $id_rhie = $_POST['id_rhie'];
   $doc_type_rhie = $_POST['doc_type_rhie'];
 
+  $clients = mysqli_query($link, "SELECT client_id FROM clients WHERE nida='$id_rhie'");
+  $client =  mysqli_fetch_array($clients, MYSQLI_ASSOC);
+  if ($upid == 0) {
+
+  }else
+  $id = $client['client_id'];
+  echo $id;
   $result = mysqli_query($link, "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'");
   $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
-    $upids = mysqli_query($link, "INSERT INTO upids (upid,document_type,document_number,client_id,status) VALUES('$upid','$doc_type_rhie','$id_rhie',0,1)");
+    $upids = mysqli_query($link, "INSERT INTO upids (upid,document_type,document_number,client_id,status) VALUES('$upid','$doc_type_rhie','$id_rhie','$id',1)");
     if (!$upids) {
       die('ErRoR into upids on 170: ' . mysqli_error($link));
     }
