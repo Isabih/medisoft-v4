@@ -2,18 +2,18 @@
 error_reporting(E_PARSE | E_ERROR);
 include('link.php');
 session_start();
-if(!$_SESSION['name']){
-    header("Location: login.php");
-    exit;
-} 
 ////////////////////////
-$idletime=900;
+if(!$_SESSION['name']){
+  header("Location: login.php");
+  exit;
+} 
 if(isset($_SESSION['timeout'])){
 	$session_life = time() - $_SESSION['timeout'];
 	if($session_life > $idletime){
 		 header("Location: logout.php");
 	}
 }
+$idletime=900;
 $_SESSION['timeout'] = time();	
 /////////////////////
 $name=$_SESSION['name'];
