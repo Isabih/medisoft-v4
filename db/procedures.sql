@@ -1,23 +1,17 @@
 -- =========== upid - client id============
-
 DELIMITER $$
 
-DROP PROCEDURE IF EXISTS GetUPIDWithoutPatientType$$
+DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
 
-CREATE PROCEDURE `GetUPIDWithoutPatientType`()
+CREATE PROCEDURE `GetClientIDAndUPIDForPatient`()
 BEGIN
-    SELECT DISTINCT e1.client_id, e1.upid
-    FROM encounters e1
-    WHERE e1.type = 'encounter'
-      AND NOT EXISTS (
-          SELECT 1
-          FROM encounters e2
-          WHERE e2.client_id = e1.client_id
-            AND e2.type = 'patient'
-      );
+    SELECT client_id, upid
+    FROM encounters
+    WHERE type = 'patient' AND rhie_status = 2;
 END$$
 
 DELIMITER ;
+
 
 -- =========== End upid - client id============
 

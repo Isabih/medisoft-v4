@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
     // Set the order date (use current date as an example)
-    $stmt = $dbh->prepare("CALL GetUPIDWithoutPatientType()");
+    $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient()");
     $stmt->execute();
     $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach ($bundle as $row) {

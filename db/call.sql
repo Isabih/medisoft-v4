@@ -1,5 +1,5 @@
 -- Call the procedure
-CALL GetUPIDWithoutPatientType();
+CALL GetClientIDAndUPIDForPatient();
 CALL GetEncounterDetailsID ();
 CALL GetItemDetailsMedicationWithEncounters(16);
 CALL GetItemDetailsServiceLaboWithEncounters(16);
