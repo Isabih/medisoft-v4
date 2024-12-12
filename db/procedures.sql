@@ -1,11 +1,12 @@
 -- =========== upid - client id============
 
 DELIMITER $$
+
 DROP PROCEDURE IF EXISTS GetUPIDWithoutPatientType$$
 
 CREATE PROCEDURE `GetUPIDWithoutPatientType`()
 BEGIN
-    SELECT DISTINCT e1.upid
+    SELECT DISTINCT e1.client_id, e1.upid
     FROM encounters e1
     WHERE e1.type = 'encounter'
       AND NOT EXISTS (
@@ -17,6 +18,7 @@ BEGIN
 END$$
 
 DELIMITER ;
+
 -- =========== End upid - client id============
 
 -- =========== encounter============

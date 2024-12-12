@@ -6,12 +6,7 @@ if(!$_SESSION['name']){
   header("Location: login.php");
   exit;
 } 
-if(isset($_SESSION['timeout'])){
-	$session_life = time() - $_SESSION['timeout'];
-	if($session_life > $idletime){
-		 header("Location: logout.php");
-	}
-}
+
 include 'insurances/create_upids.php';
 ?>
 

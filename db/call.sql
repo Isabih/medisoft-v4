@@ -10,3 +10,5 @@ CALL GetItemDetailsTransfertWithEncounters(16);
 CALL GetItemDetailsSoinsByClient(16);
 CALL GetItemDetailshospitalisationsByClient(16);
 CALL GetItemDetailsambulancesByClient(16);
+
+
