@@ -86,7 +86,7 @@ FROM orders o
   INNER JOIN products p ON o.item = p.prod_id
   LEFT JOIN encounters e ON e.client_id = o.client_id
 WHERE o.type = 'med'
-  AND o.client_id = input_client_id
+  AND o.client_id = input_client_id AND e.rhie_status = 2
 GROUP BY p.code,
   p.full_desc,
   o.rhie_status;
@@ -149,7 +149,7 @@ BEGIN
     ON 
         e.client_id = o.client_id
     WHERE 
-        o.type = 'laboratoire' AND o.client_id = input_client_id
+        o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2
     GROUP BY  
         p.act, o.rhie_status;
 
@@ -359,7 +359,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'consommable' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id  AND e.rhie_status = 2
     GROUP BY 
         c.code, 
         c.name_consommable, 
@@ -493,7 +493,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'soins' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id AND e.rhie_status = 2
     GROUP BY o.item, o.type, o.client_id, o.date;
 
     -- Insert data for acts with type 'soins'
@@ -522,7 +522,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'soins' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id AND e.rhie_status = 2
     GROUP BY a.act_id, a.act, o.client_id, o.date;
 
     -- Select consolidated data from the temporary table
@@ -578,7 +578,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'hospitalisation' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id AND e.rhie_status = 2
     GROUP BY o.item, o.type, o.client_id, o.date;
 
     -- Insert data for acts with type 'hospitalisations'
@@ -607,7 +607,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'hospitalisation' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id AND e.rhie_status = 2
     GROUP BY a.act_id, a.act, o.client_id, o.date;
 
     -- Select consolidated data from the temporary table
@@ -664,7 +664,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'ambulance' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id AND e.rhie_status = 2
     GROUP BY o.item, o.type, o.client_id, o.date;
 
     -- Insert data for acts with type 'ambulances'
@@ -693,7 +693,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'ambulance' 
-        AND o.client_id = input_client_id
+        AND o.client_id = input_client_id  AND e.rhie_status = 2
     GROUP BY a.act_id, a.act, o.client_id, o.date;
 
     -- Select consolidated data from the temporary table
