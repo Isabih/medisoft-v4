@@ -48,7 +48,7 @@ try {
           ]
         ],
         "subject" => [
-          "reference" => "Patient/" . $patient_encount_id,
+          "reference" => "Patient/" . $upid,
           "identifier" => [
             "type" => [
               "coding" => [

@@ -7,7 +7,7 @@ CREATE PROCEDURE `GetClientIDAndUPIDForPatient`()
 BEGIN
     SELECT client_id, upid
     FROM encounters
-    WHERE type = 'patient' AND rhie_status = 2;
+    WHERE rhie_status = 2;
 END$$
 
 DELIMITER ;
