@@ -67,8 +67,9 @@ include 'insurances/create_upids.php';
 								<input type="text" name="client" id="" class="form-control border border-secondary"
 									placeholder="find existing Patient (eg:1198800000000000)">
 								<div class="input-group-append">
-									<button name="search_upid" class="btn btn-outline-info" type="submit"><i
-											class="fas fa-search"></i></button>
+									<button name="search_upid" class="btn btn-outline-info" type="submit">
+										<i class="fas fa-search"></i>
+									</button>
 								</div>
 							</form>
 						</div>
@@ -98,7 +99,7 @@ include 'insurances/create_upids.php';
 					<div class="row m-1 p-3">
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
-								<?php if (!isset($upid) or !isset($error)): ?>
+								<?php if (!isset($upid)): ?>
 									<form method="POST" action="" class="">
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
@@ -343,12 +344,9 @@ include 'insurances/create_upids.php';
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
 		document.getElementById('insuranceForm').addEventListener('submit', function (e) {
-			e.preventDefault(); // Prevent default form submission
-
-			const selectedLink = document.getElementById('insuranceDropdown').value; // Get selected insurance link
-
+			e.preventDefault(); 
+			const selectedLink = document.getElementById('insuranceDropdown').value; 
 			if (selectedLink) {
-				// Set the action and submit the form
 				this.action = selectedLink;
 				this.method = "POST";
 				this.submit();
@@ -358,6 +356,7 @@ include 'insurances/create_upids.php';
 		});
 
 	</script>
+	
 	<script>
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
