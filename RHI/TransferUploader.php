@@ -1,7 +1,7 @@
 <?php
 
 require_once './service/ServiceRequestHandler.php';
-require_once './link.php';
+require_once '../link.php';
 
 class TransferUploader
 {
