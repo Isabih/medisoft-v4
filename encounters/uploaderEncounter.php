@@ -59,16 +59,16 @@ try {
       ];
 
       $response = uploadToApi($encounterJson);
-      echo "<script>console.log('Payload for ENCOUNTER 241124-0022-8629:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+      echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
       if ($response['success']) {
-        echo "<p>Encounter 241124-0022-8629 uploaded successfully.</p>";
+        echo "<p>Encounter $upid uploaded successfully.</p>";
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
         updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
 
       } else {
-        echo "<p>Failed to upload encounter 241124-0022-8629.</p>";
+        echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
       }
     }
