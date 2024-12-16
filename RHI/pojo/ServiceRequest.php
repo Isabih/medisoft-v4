@@ -14,6 +14,7 @@ class ServiceRequest
     private $requester;
 
     // Getters and Setters
+
     public function setResourceType($resourceType) { $this->resourceType = $resourceType; }
     public function getResourceType() { return $this->resourceType; }
 
@@ -46,17 +47,6 @@ class ServiceRequest
 
     public function toJson()
     {
-        return json_encode([
-            "resourceType" => $this->resourceType,
-            "id" => $this->id,
-            "text" => $this->text,
-            "status" => $this->status,
-            "intent" => $this->intent,
-            "code" => $this->code,
-            "subject" => $this->subject,
-            "encounter" => $this->encounter,
-            "occurrencePeriod" => $this->occurrencePeriod,
-            "requester" => $this->requester
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        return json_encode(get_object_vars($this), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 }

@@ -16,6 +16,7 @@ class Observation
     private $valueCodeableConcept;
 
     // Getters and Setters
+
     public function setResourceType($resourceType) { $this->resourceType = $resourceType; }
     public function getResourceType() { return $this->resourceType; }
 
@@ -54,6 +55,9 @@ class Observation
 
     public function toJson()
     {
-        return json_encode(get_object_vars($this), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $data = get_object_vars($this);
+
+        // Remove unset (null) fields
+        return json_encode(array_filter($data), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 }

@@ -11,3 +11,5 @@ define('API_URLS', [
     'Encounter' => 'https://197.243.24.138:5000/shr/Encounter',
     'Observation' => 'https://197.243.24.138:5000/shr/Observation'
 ]);
+
+?>

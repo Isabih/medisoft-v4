@@ -13,7 +13,6 @@ class MedicationRequest
     private $encounter;
     private $authoredOn;
     private $requester;
-    private $reasonCode;
     private $dosageInstruction;
 
     // Getters and Setters
@@ -50,14 +49,13 @@ class MedicationRequest
     public function setRequester($requester) { $this->requester = $requester; }
     public function getRequester() { return $this->requester; }
 
-    public function setReasonCode($reasonCode) { $this->reasonCode = $reasonCode; }
-    public function getReasonCode() { return $this->reasonCode; }
-
     public function setDosageInstruction($dosageInstruction) { $this->dosageInstruction = $dosageInstruction; }
     public function getDosageInstruction() { return $this->dosageInstruction; }
 
     public function toJson()
     {
-        return json_encode(get_object_vars($this), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $data = get_object_vars($this);
+        unset($data['reasonCode']); // Exclude reasonCode
+        return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 }
