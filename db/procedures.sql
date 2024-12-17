@@ -3,15 +3,14 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
 
-CREATE PROCEDURE `GetClientIDAndUPIDForPatient`()
+CREATE PROCEDURE `GetClientIDAndUPIDForPatient`(IN entryType VARCHAR(30))
 BEGIN
-    SELECT client_id, upid
+    SELECT DISTINCT client_id,upid
     FROM encounters
-    WHERE rhie_status = 2;
+    WHERE rhie_status = 2 AND type = entryType;
 END$$
 
 DELIMITER ;
-
 
 -- =========== End upid - client id============
 

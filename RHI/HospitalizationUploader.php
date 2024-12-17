@@ -6,7 +6,7 @@ require_once '../link.php';
 class HospitalizationUploader
 {
     private $dbConnection;
-
+    public $clientId=6;
     public function __construct($dbConnection)
     {
         $this->dbConnection = $dbConnection;

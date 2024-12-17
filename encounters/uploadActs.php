@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
 	// Set the order date (use current date as an example)
-	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient()");
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('soins')");
 	$stmt->execute();
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	foreach ($bundle as $row) {
@@ -48,7 +48,7 @@ try {
 					]
 				],
 				"subject" => [
-					"reference" => "Patient/" . $patient_encount_id,
+					"reference" => "Patient/" . $upid,
 					"identifier" => [
 						"type" => [
 							"coding" => [

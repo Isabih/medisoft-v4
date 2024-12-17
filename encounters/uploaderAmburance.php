@@ -3,7 +3,13 @@ include '../link.php';
 
 try {
     // Example client_id to pass to the procedure
-    $client_id = 16;
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('ambulance')");
+	$stmt->execute();
+	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	foreach ($bundle as $row) {
+		echo "UPID: " . $row['upid'] . "\n";
+		$client_id = $row['client_id'];
+	}
 
     // Call the stored procedure
     $stmt = $dbh->prepare("CALL GetItemDetailsambulancesByClient(:client_id)");
@@ -16,6 +22,7 @@ try {
     if ($results) {
         foreach ($results as $row) {
             $item_code = htmlspecialchars($row['item_code']);
+            $item_date = htmlspecialchars($row['item_date']);
             $client_id = htmlspecialchars($row['client_id']);
             $item_description = htmlspecialchars($row['item_description']);
             $ambulances_encount_id = htmlspecialchars($row['ambulances_encount_id']);
@@ -24,46 +31,45 @@ try {
             $upid = htmlspecialchars($row['upid']);
 
             // Prepare the JSON payload for the API
-            $encounterJson = [
-                "resourceType" => "Encounter",
-                "id" => $ambulances_encount_id,
-                "text" => [
-                    "status" => "generated",
-                    "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Ambulance Services</div>"
-                ],
-                "status" => "completed",
-                "type" => [
-                    [
-                        "coding" => [
-                            [
-                                "system" => "http://example.com/ambulances",
-                                "code" => $item_code,
-                                "display" => $item_description
-                            ]
-                        ]
-                    ]
-                ],
-                "subject" => [
-                    "reference" => "Patient/" . $patient_encount_id,
-                    "identifier" => [
-                        "type" => [
-                            "coding" => [
-                                [
-                                    "display" => "UPI"
-                                ]
-                            ],
-                            "text" => "UPID"
-                        ],
-                        "value" => $upid
-                    ]
-                ],
-                "encounter" => [
-                    "reference" => "Encounter/" . $encounter_encount_id
-                ],
-                "period" => [
-                    "start" => $row['item_date']
-                ]
-            ];
+			$encounterJson = [
+				"resourceType" => "ServiceRequest",
+				"id" => $ambulances_encount_id,
+				"text" => [
+					"status" => "generated",
+					"div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+				],
+				"status" => "completed",
+				"intent" => "order",
+				"medicationCodeableConcept" => [
+					"coding" => [
+						[
+							"system" => "http://www.whocc.no/atc",
+							"code" => $item_code,
+							"display" => $item_description
+						]
+					]
+				],
+				"subject" => [
+					"reference" => "Patient/" . $upid,
+					"identifier" => [
+						"type" => [
+							"coding" => [
+								[
+									"display" => "UPI"
+								]
+							],
+							"text" => "UPID"
+						],
+						"value" => $upid
+					]
+                    
+				],
+				"encounter" => [
+					"reference" => "Encounter/" . $encounter_encount_id
+				],
+				"authoredOn" => $item_date
+			];
+
 
             $response = uploadToApi($encounterJson);
 
@@ -91,7 +97,7 @@ try {
 
 function uploadToApi($data)
 {
-    $url = "https://197.243.24.138:5000/shr/Encounter";
+    $url = "https://197.243.24.138:5000/shr/ServiceRequest";
     $username = "medisoft";
     $password = "medisoft@hie2024";
 

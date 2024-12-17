@@ -2,10 +2,16 @@
 include '../link.php';
 
 try {
-    $order_date = date('Y-m-d'); // Example date
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('consumable')");
+	$stmt->execute();
+	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	foreach ($bundle as $row) {
+		echo "UPID: " . $row['upid'] . "\n";
+		$client_id = $row['client_id'];
+	}
     // Call the stored procedure to fetch consumable details
-    $stmt = $dbh->prepare("CALL GetItemDetailsConsumablesWithEncounters(:order_date)");
-    $stmt->bindParam(':order_date', $order_date, PDO::PARAM_STR);
+    $stmt = $dbh->prepare("CALL GetItemDetailsConsumablesWithEncounters(:client_id)");
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
     $stmt->execute();
 
     // Fetch and display results
@@ -14,6 +20,7 @@ try {
     if ($results) {
         foreach ($results as $row) {
             $item_code = htmlspecialchars($row['item_code']);
+            $item_date = htmlspecialchars($row['item_date']);
             $client_id = htmlspecialchars($row['client_id']);
             $item_description = htmlspecialchars($row['item_description']);
             $consumable_encount_id = htmlspecialchars($row['consumable_encount_id']);
@@ -21,48 +28,43 @@ try {
             $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
             $upid = htmlspecialchars($row['upid']);
 
-            $consumableJson = [
-                "resourceType" => "SupplyRequest",
-                "id" => $consumable_encount_id,
-                "text" => [
-                    "status" => "generated",
-                    "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Consumables Request</div>"
-                ],
-                "status" => "active",
-                "category" => [
-                    "coding" => [
-                        [
-                            "system" => "http://terminology.hl7.org/CodeSystem/supply-item-type",
-                            "code" => "device",
-                            "display" => "Consumable"
-                        ]
-                    ]
-                ],
-                "itemCodeableConcept" => [
-                    "coding" => [
-                        [
-                            "system" => "http://www.whocc.no/atc",
-                            "code" => $item_code,
-                            "display" => $item_description
-                        ]
-                    ]
-                ],
-                "subject" => [
-                    "reference" => "Patient/" . $patient_encount_id,
-                    "identifier" => [
-                        "type" => [
-                            "coding" => [
-                                [
-                                    "display" => "UPI"
-                                ]
-                            ],
-                            "text" => "UPID"
-                        ],
-                        "value" => $upid
-                    ]
-                ],
-                "authoredOn" => $order_date
-            ];
+			$consumableJson = [
+				"resourceType" => "ServiceRequest",
+				"id" => $consumable_encount_id,
+				"text" => [
+					"status" => "generated",
+					"div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+				],
+				"status" => "completed",
+				"intent" => "order",
+				"medicationCodeableConcept" => [
+					"coding" => [
+						[
+							"system" => "http://www.whocc.no/atc",
+							"code" => $item_code,
+							"display" => $item_description
+						]
+					]
+				],
+				"subject" => [
+					"reference" => "Patient/" . $upid,
+					"identifier" => [
+						"type" => [
+							"coding" => [
+								[
+									"display" => "UPI"
+								]
+							],
+							"text" => "UPID"
+						],
+						"value" => $upid
+					]
+				],
+				"encounter" => [
+					"reference" => "Encounter/" . $encounter_encount_id
+				],
+				"authoredOn" => $item_date
+			];
 
             // Send the data to the API
             $response = uploadToApi($consumableJson);
@@ -74,7 +76,7 @@ try {
                 echo "<p>Response: {$response['response']}</p>";
                 echo "<p>Information Code: {$response['info_code']}</p>";
 
-                updateRhieStatus($dbh, $upid, $client_id, $order_date);
+                updateRhieStatus($dbh, $upid, $client_id, $item_date);
             } else {
                 echo "<p>Failed to upload consumable for UPID $upid.</p>";
                 echo "<p>Response: {$response['response']}</p>";
@@ -82,7 +84,7 @@ try {
             }
         }
     } else {
-        echo "<div class='text-center'>No data found for consumables on $order_date.</div>";
+        echo "<div class='text-center'>No data found for consumables on $item_date.</div>";
     }
 } catch (PDOException $e) {
     echo "<div class='text-danger text-center'>Error: " . htmlspecialchars($e->getMessage()) . "</div>";
@@ -90,7 +92,7 @@ try {
 
 function uploadToApi($data)
 {
-    $url = "https://197.243.24.138:5000/shr/SupplyRequest";
+    $url = "https://197.243.24.138:5000/shr/ServiceRequest";
     $username = "medisoft";
     $password = "medisoft@hie2024";
 
@@ -122,17 +124,12 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
     try {
         // Update encounters table
-        $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid";
+		$updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type='consumable'";
         $stmt = $dbh->prepare($updateEncounter);
         $stmt->execute([':upid' => $upid]);
 
         // Update related tables
-        $tables = ['lab_results', 'diag_client', 'orders', 'evaluations', 'evaluations_red', 'evaluations_yellow', 'evaluations_old'];
-        foreach ($tables as $table) {
-            $query = "UPDATE $table SET rhie_status = 1 WHERE client_id = :client_id AND date = :date AND rhie_status IN (2, 3)";
-            $stmt = $dbh->prepare($query);
-            $stmt->execute([':client_id' => $client_id, ':date' => $date]);
-        }
+       
     } catch (PDOException $e) {
         echo "Error updating rhie_status: " . $e->getMessage();
     }

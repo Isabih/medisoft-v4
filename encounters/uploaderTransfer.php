@@ -2,12 +2,16 @@
 include '../link.php';
 
 try {
-    // Set the order date (use current date as an example)
-    $order_date = date('Y-m-d');
-
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('transfert')");
+	$stmt->execute();
+	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	foreach ($bundle as $row) {
+		echo "UPID: " . $row['upid'] . "\n";
+		$client_id = $row['client_id'];
+	}
     // Call the stored procedure
-    $stmt = $dbh->prepare("CALL GetItemDetailsTransfertWithEncounters(:order_date)");
-    $stmt->bindParam(':order_date', $order_date, PDO::PARAM_STR);
+    $stmt = $dbh->prepare("CALL GetItemDetailsTransfertWithEncounters(:client_id)");
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
     $stmt->execute();
 
     // Fetch and display results
@@ -22,42 +26,44 @@ try {
             $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
             $upid = htmlspecialchars($row['upid']);
 
-            $encounterJson = [
-                "resourceType" => "Procedure",
-                "id" => $Transferts_encount_id,
-                "text" => [
-                    "status" => "generated",
-                    "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Transfer Procedure</div>"
-                ],
-                "status" => "completed",
-                "code" => [
-                    "coding" => [
-                        [
-                            "system" => "http://terminology.hl7.org/CodeSystem/procedure-code",
-                            "code" => "TRANSFERT",
-                            "display" => $item_description
-                        ]
-                    ]
-                ],
-                "subject" => [
-                    "reference" => "Patient/" . $patient_encount_id,
-                    "identifier" => [
-                        "type" => [
-                            "coding" => [
-                                [
-                                    "display" => "UPI"
-                                ]
-                            ],
-                            "text" => "UPID"
-                        ],
-                        "value" => $upid
-                    ]
-                ],
-                "encounter" => [
-                    "reference" => "Encounter/" . $encounter_encount_id
-                ],
-                "performedDateTime" => $order_date
-            ];
+			$encounterJson = [
+				"resourceType" => "MedicationRequest",
+				"id" => $Transferts_encount_id,
+				"text" => [
+					"status" => "generated",
+					"div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+				],
+				"status" => "completed",
+				"intent" => "order",
+				"medicationCodeableConcept" => [
+					"coding" => [
+						[
+							"system" => "http://www.whocc.no/atc",
+							"code" => $item_code,
+							"display" => $item_description
+						]
+					]
+				],
+				"subject" => [
+					"reference" => "Patient/" . $upid,
+					"identifier" => [
+						"type" => [
+							"coding" => [
+								[
+									"display" => "UPI"
+								]
+							],
+							"text" => "UPID"
+						],
+						"value" => $upid
+					]
+				],
+				"encounter" => [
+					"reference" => "Encounter/" . $encounter_encount_id
+				],
+				"authoredOn" => $item_date
+			];
+
 
             $response = uploadToApi($encounterJson);
             echo "<script>console.log('Payload for Transfer $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
@@ -67,7 +73,7 @@ try {
                 echo "<p>Response => {$response['response']}</p>";
                 echo "<p>Information Code => {$response['info_code']}</p>";
 
-                updateRhieStatus($dbh, $upid, $client_id, $order_date);
+                updateRhieStatus($dbh, $upid, $client_id, $item_date);
             } else {
                 echo "<p>Failed to upload Transfer $upid.</p>";
                 echo "<p>Response => {$response['response']}</p>";
