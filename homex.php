@@ -169,6 +169,7 @@ include 'insurances/create_upids.php';
 								<?php endif; ?>
 								<?php if (isset($error)): ?>
 									<div class="alert alert-danger mt-3"><?= $error ?></div>
+									<!-- <button type="submit" class="btn btn-primary" id="continueBtn">Continue</button> -->
 								<?php endif; ?>
 							</fieldset>
 							<fieldset class="col-5 shadow-sm rounded" style="overflow-y: scroll; height: 340px;">

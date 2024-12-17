@@ -53,7 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$error = "Check your ID and try again.";
 			}
 		} else {
-			$error = "Failed to generate UPID. Please check internet and try again: $httpCode.";
+			$error = 'Failed to generate UPID. Please check internet and try again: $httpCode.<br>
+			<form action="" method="post">
+			<button type="submit" class="btn btn-primary" name="continueBtn">Continue</button>
+			</form>
+			';
 		}
 	}
 }
