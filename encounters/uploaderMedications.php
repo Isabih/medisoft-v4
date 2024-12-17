@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
 
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient()");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('medication')");
 	$stmt->execute();
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	foreach ($bundle as $row) {
