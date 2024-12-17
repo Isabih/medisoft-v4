@@ -3,10 +3,15 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-  // Stored procedure call
-  $order_date = date('Y-m-d'); // Example date
-  $stmt = $dbh->prepare("CALL GetItemDetailsServiceWithEncounters(:order_date)");
-  $stmt->bindParam(':order_date', $order_date, PDO::PARAM_STR);
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('soins')");
+	$stmt->execute();
+	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	foreach ($bundle as $row) {
+		echo "UPID: " . $row['upid'] . "\n";
+		$client_id = $row['client_id'];
+	}
+  $stmt = $dbh->prepare("CALL GetItemDetailsServiceWithEncounters(:client_id)");
+  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
   $stmt->execute();
 
   // Fetch and display results
@@ -14,6 +19,7 @@ try {
   if ($results) {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
+      $item_date = htmlspecialchars($row['item_date']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
@@ -23,7 +29,7 @@ try {
 
       $encounterJson = [
         "resourceType" => "ServiceRequest",
-        "id" => "6b0e890b-c9e4-4176-9fb0-18ff580a101c",
+        "id" => $encounter_encount_id,
         "text" => [
           "status" => "generated",
           "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Clinical Investigations</div>"
@@ -41,7 +47,7 @@ try {
           "text" => "Basic Metabolic Panel"
         ],
         "subject" => [
-          "reference" => "Patient/" . $patient_encount_id,
+          "reference" => "Patient/" . $upid,
           "identifier" => [
             "type" => [
               "coding" => [
@@ -57,7 +63,7 @@ try {
         "encounter" => [
           "reference" => "Encounter/" . $encounter_encount_id
         ],
-        "authoredOn" => $order_date,
+        "authoredOn" => $item_date,
 
         "priority" => "routine"
       ];
@@ -70,7 +76,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $upid, $client_id, $order_date);
+        updateRhieStatus($dbh, $upid, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";

@@ -20,6 +20,7 @@ try {
     if ($results) {
         foreach ($results as $row) {
             $item_description = htmlspecialchars($row['item_description']);
+            $item_date = htmlspecialchars($row['item_date']);
             $client_id = htmlspecialchars($row['client_id']);
             $Transferts_encount_id = htmlspecialchars($row['Transferts_encount_id']);
             $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
@@ -27,7 +28,7 @@ try {
             $upid = htmlspecialchars($row['upid']);
 
 			$encounterJson = [
-				"resourceType" => "MedicationRequest",
+				"resourceType" => "ServiceRequest",
 				"id" => $Transferts_encount_id,
 				"text" => [
 					"status" => "generated",
@@ -88,7 +89,7 @@ try {
 
 function uploadToApi($data)
 {
-    $url = "https://197.243.24.138:5000/shr/Procedure";
+    $url = "https://197.243.24.138:5000/shr/ServiceRequest";
     $username = "medisoft";
     $password = "medisoft@hie2024";
 
@@ -119,14 +120,9 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
     try {
         // Update encounters table
-        $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid";
+		$updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type='transfert'";
         $stmt = $dbh->prepare($updateEncounter);
         $stmt->execute([':upid' => $upid]);
-
-        // Update diag_client table for the same date and client_id
-        $updateDiagClient = "UPDATE diag_client SET rhie_status = 1 WHERE client_id = :client_id AND date = :date AND rhie_status = 2";
-        $stmt = $dbh->prepare($updateDiagClient);
-        $stmt->execute([':client_id' => $client_id, ':date' => $date]);
     } catch (PDOException $e) {
         echo "Error updating rhie_status => " . $e->getMessage();
     }

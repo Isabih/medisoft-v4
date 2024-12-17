@@ -62,7 +62,7 @@ try {
 						],
 						"value" => $upid
 					]
-                    
+
 				],
 				"encounter" => [
 					"reference" => "Encounter/" . $encounter_encount_id
@@ -128,14 +128,10 @@ function updateRhieStatus($dbh, $upid, $client_id)
 {
     try {
         // Update `encounters` table
-        $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid";
+		$updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type='ambulance'";
         $stmt = $dbh->prepare($updateEncounter);
         $stmt->execute([':upid' => $upid]);
 
-        // Update `diag_client` table
-        $updateDiagClient = "UPDATE diag_client SET rhie_status = 1 WHERE client_id = :client_id AND rhie_status = 2";
-        $stmt = $dbh->prepare($updateDiagClient);
-        $stmt->execute([':client_id' => $client_id]);
     } catch (PDOException $e) {
         echo "Error updating rhie_status => " . $e->getMessage();
     }
