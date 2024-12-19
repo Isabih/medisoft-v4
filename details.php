@@ -138,8 +138,7 @@ include('lib/library.php');
 		$user = $_SESSION['name'];
 		$chef = $_POST['chef']; //new
 		if ($insurance == 'MUSA') {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
-               AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
+			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
 				die('Could not get data: 2' . mysqli_error($link));
@@ -159,6 +158,8 @@ include('lib/library.php');
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
 				}
+				$lastId = $dbh->lastInsertId();
+				$upids = mysqli_query($link, "UPDATE upids SET client_id='$lastId' WHERE document_number='$nida'");
 
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
@@ -170,8 +171,7 @@ include('lib/library.php');
 				}
 			}
 		} else {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
-               AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
+			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
 				die('Could not get data: 2' . mysqli_error($link));
@@ -188,9 +188,9 @@ include('lib/library.php');
 				header('location:musa.php?msg=' . $msg);
 			} else {
 				$p = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
-				if (!$p) {
-					die('Could not insert data: 3' . mysqli_error($link));
-				}
+				$lastId = $dbh->lastInsertId();
+				$upids = mysqli_query($link, "UPDATE upids SET client_id='$lastId' WHERE document_number='$nida'");
+
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {

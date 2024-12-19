@@ -17,11 +17,13 @@ function generateUuid()
 }
 
 $upid = $upid['upid'];
+if(empty($id))
+$client_id = $lastId;
+else
 $client_id = $id;
 if(empty($item_id))
 $item_id=0;
-// $date = date('Y-m-d');
-// $date = date('Y-m-d H:i:s');
+
 if($type_encounter == 'encounter')
 $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
 else
@@ -42,7 +44,6 @@ if ($row['count'] == 0) {
   $stmt->bindParam(':item_id', $item_id);
   $stmt->bindParam(':date', $date);
   if ($stmt->execute()) {
-    $lastId = $dbh->lastInsertId();
     $data = [
       'upid' => $upid,
     ];
