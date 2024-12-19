@@ -74,67 +74,81 @@ END $$ DELIMITER;
 
 -- =========== Medication============
 DELIMITER $$ 
+DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT) BEGIN 
--- Temporary table to hold results
-CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
-  item_code VARCHAR(50),
-  item_description TEXT,
-  client_id INT,
-  item_date DATE,
-  medication_encount_id VARCHAR(250),
-  patient_encount_id VARCHAR(250),
-  encounter_encount_id VARCHAR(250),
-  upid VARCHAR(30)
-);
--- Insert data into the temporary table
-INSERT INTO temp_results (
-    item_code,
-    item_description,
-    client_id,
-    item_date,
-    medication_encount_id,
-    patient_encount_id,
-    encounter_encount_id,
-    upid
-  )
-SELECT p.code AS item_code,
-  p.full_desc AS item_description,
-  o.client_id AS client_id,
-  o.date AS item_date,
-  MAX(
-    CASE
-      WHEN e.type = 'medication' THEN e.encount_id
-    END
-  ) AS medication_encount_id,
-  MAX(
-    CASE
-      WHEN e.type = 'patient' THEN e.encount_id
-    END
-  ) AS patient_encount_id,
-  MAX(
-    CASE
-      WHEN e.type = 'encounter' THEN e.encount_id
-    END
-  ) AS encounter_encount_id,
-  MAX(e.upid) AS upid
-FROM orders o
-  INNER JOIN products p ON o.item = p.prod_id
-  LEFT JOIN encounters e ON e.client_id = o.client_id
-WHERE o.type = 'med'
-  AND o.client_id = input_client_id AND e.rhie_status = 2
-GROUP BY p.code,
-  p.full_desc,
-  o.rhie_status;
--- Select from the temporary table
-SELECT *
-FROM temp_results;
--- Drop the temporary table
-DROP TEMPORARY TABLE temp_results;
-END $$ 
-DELIMITER;
+CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        item_date DATE,
+        medication_encount_id VARCHAR(250),
+        patient_encount_id VARCHAR(250),
+        encounter_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+        item_code,
+        item_description,
+        client_id,
+        item_date,
+        medication_encount_id,
+        patient_encount_id,
+        encounter_encount_id,
+        upid
+    )
+    SELECT 
+        p.code AS item_code,
+        p.full_desc AS item_description,
+        o.client_id AS client_id,
+        o.date AS item_date,
+        MAX(
+            CASE
+                WHEN e.type = 'medication' THEN e.encount_id
+            END
+        ) AS medication_encount_id,
+        MAX(
+            CASE
+                WHEN e.type = 'patient' THEN e.encount_id
+            END
+        ) AS patient_encount_id,
+        MAX(
+            CASE
+                WHEN e.type = 'encounter' THEN e.encount_id
+            END
+        ) AS encounter_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        orders o
+        INNER JOIN products p ON o.item = p.prod_id
+        LEFT JOIN encounters e ON e.client_id = o.client_id
+    WHERE 
+        o.type = 'med'
+        AND o.client_id = input_client_id
+        AND e.rhie_status = 2
+    GROUP BY 
+        p.code,
+        p.full_desc,
+        o.client_id,
+        o.date,
+        o.rhie_status;
+
+    -- Select from the temporary table
+    SELECT *
+    FROM temp_results;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_results;
+END $$
+
+DELIMITER ;
+
 -- =========== End Medication========
 -- =========== Laboratoire============
 
@@ -341,7 +355,7 @@ END$$ DELIMITER;
 -- =========== End Diagnostics========
 
 -- =========== Consumables============
-DELIMITER $$ 
+DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsConsumablesWithEncounters$$
 
@@ -397,10 +411,13 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'consommable' 
-        AND o.client_id = input_client_id  AND e.rhie_status = 2
+        AND o.client_id = input_client_id  
+        AND e.rhie_status = 2
     GROUP BY 
         c.code, 
         c.name_consommable, 
+        o.client_id, 
+        o.date, 
         o.rhie_status;
 
     -- Select from the temporary table
@@ -409,9 +426,10 @@ BEGIN
 
     -- Drop the temporary table
     DROP TEMPORARY TABLE temp_consumables;
-END $$ 
+END $$
 
 DELIMITER ;
+
 
 -- =========== End Consumables========
 -- =========== Transfert============
