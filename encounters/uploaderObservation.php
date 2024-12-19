@@ -133,17 +133,10 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid AND type='observationlabo'";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->execute([':upid' => $upid]);
 
-    // Update related tables
-    $tables = ['lab_results', 'diag_client', 'orders', 'evaluations', 'evaluations_red', 'evaluations_yellow', 'evaluations_old'];
-    foreach ($tables as $table) {
-      $query = "UPDATE $table SET rhie_status = 1 WHERE client_id = :client_id AND date = :date AND rhie_status IN (2, 3)";
-      $stmt = $dbh->prepare($query);
-      $stmt->execute([':client_id' => $client_id, ':date' => $date]);
-    }
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }

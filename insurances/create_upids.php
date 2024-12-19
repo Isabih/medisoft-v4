@@ -1,13 +1,11 @@
 <?php
+error_reporting(0);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
 		// Handle UPID generation
 		$documentType = $_POST['documentType'];
-		if ($documentType == "TEMPID")
-			$documentNumber = 0;
-		else
-			$documentNumber = $_POST['documentNumber'];
+		$documentNumber = $_POST['documentNumber'];
 
 		// API credentials and URL
 		$username = 'medisoft';

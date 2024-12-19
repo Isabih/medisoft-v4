@@ -21,3 +21,6 @@ DROP procedure GetEvaluations;
 DROP procedure GetDiagnostics;
 DROP procedure GetClientUpidDataByUpid;
 DROP procedure GetClientUpidData;
+
+DROP PROCEDURE GetClientIDAndUPIDForPatient;
+DROP PROCEDURE GetClientUpidDataByUpid

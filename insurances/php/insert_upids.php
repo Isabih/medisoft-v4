@@ -11,8 +11,11 @@ if (isset($_POST['insuranceOption'])) {
   $clients = mysqli_query($link, "SELECT client_id FROM clients WHERE nida='$id_rhie'");
   $client =  mysqli_fetch_array($clients, MYSQLI_ASSOC);
   if ($upid == 0) {
-
+    // $clid =0;
   }else
+  if(empty($client['client_id']))
+  $clid =0;
+  else
   $clid = $client['client_id'];
   // echo $id;
   $result = mysqli_query($link, "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'");
