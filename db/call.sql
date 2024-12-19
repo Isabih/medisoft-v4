@@ -1,14 +1,14 @@
 -- Call the procedure
 CALL GetClientIDAndUPIDForPatient();
 CALL GetEncounterDetailsID ();
-CALL GetItemDetailsMedicationWithEncounters(6);
-CALL GetItemDetailsServiceLaboWithEncounters(6);
-CALL GetItemDetailsObservationWithEncounters(6);
-CALL GetItemDetailsDiagnosticWithEncounters(6);
-CALL GetItemDetailsConsumablesWithEncounters(6);
-CALL GetItemDetailsTransfertWithEncounters(6);
-CALL GetItemDetailsSoinsByClient(6);
-CALL GetItemDetailshospitalisationsByClient(6);
-CALL GetItemDetailsambulancesByClient(6);
+CALL GetItemDetailsMedicationWithEncounters(23);
+CALL GetItemDetailsServiceLaboWithEncounters(23);
+CALL GetItemDetailsObservationWithEncounters(23);
+CALL GetItemDetailsDiagnosticWithEncounters(23);
+CALL GetItemDetailsConsumablesWithEncounters(23);
+CALL GetItemDetailsTransfertWithEncounters(23);
+CALL GetItemDetailsSoinsByClient(23);
+CALL GetItemDetailshospitalisationsByClient(23);
+CALL GetItemDetailsambulancesByClient(23);
 
-
+CALL GetClientUpidDataByUpid('220804-0022-6878');

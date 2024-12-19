@@ -33,7 +33,7 @@ try {
 				"id" => $consumable_encount_id,
 				"text" => [
 					"status" => "generated",
-					"div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+					"div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Consumable Orders</div>"
 				],
 				"status" => "completed",
 				"intent" => "order",

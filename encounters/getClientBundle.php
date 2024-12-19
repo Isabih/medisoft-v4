@@ -2,7 +2,7 @@
 include '../link.php';
 
 $apiUrl = "http://197.243.24.138:5001/clientregistry/Patient";
-$stmt = $dbh->prepare("CALL GetUPIDWithoutPatientType()");
+$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
 $stmt->execute();
 $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

@@ -7,12 +7,16 @@ if (isset($_POST['insuranceOption'])) {
   $place = $_POST['place_rhie'];
   $id_rhie = $_POST['id_rhie'];
   $doc_type_rhie = $_POST['doc_type_rhie'];
-
+  if($doc_type_rhie == "TEMPID")
+  $id_rhie="1111111111111111";
   $clients = mysqli_query($link, "SELECT client_id FROM clients WHERE nida='$id_rhie'");
   $client =  mysqli_fetch_array($clients, MYSQLI_ASSOC);
   if ($upid == 0) {
-
+    // $clid =0;
   }else
+  if(empty($client['client_id']))
+  $clid =0;
+  else
   $clid = $client['client_id'];
   // echo $id;
   $result = mysqli_query($link, "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'");

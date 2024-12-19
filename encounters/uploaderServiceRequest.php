@@ -10,7 +10,7 @@ try {
 		echo "UPID: " . $row['upid'] . "\n";
 		$client_id = $row['client_id'];
 	}
-  $stmt = $dbh->prepare("CALL GetItemDetailsServiceWithEncounters(:client_id)");
+  $stmt = $dbh->prepare("CALL GetItemDetailsServiceLaboWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
   $stmt->execute();
 
@@ -124,17 +124,10 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid AND type='servicerequestlabo'";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->execute([':upid' => $upid]);
 
-    // Update related tables
-    $tables = ['lab_results', 'diag_client', 'orders', 'evaluations', 'evaluations_red', 'evaluations_yellow', 'evaluations_old'];
-    foreach ($tables as $table) {
-      $query = "UPDATE $table SET rhie_status = 1 WHERE client_id = :client_id AND date = :date AND rhie_status IN (2, 3)";
-      $stmt = $dbh->prepare($query);
-      $stmt->execute([':client_id' => $client_id, ':date' => $date]);
-    }
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }

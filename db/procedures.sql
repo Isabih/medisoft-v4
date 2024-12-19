@@ -15,6 +15,45 @@ DELIMITER ;
 -- =========== End upid - client id============
 
 -- =========== encounter============
+
+DELIMITER $$
+
+CREATE PROCEDURE GetClientUpidDataByUpid(IN input_upid VARCHAR(50))
+BEGIN
+    SELECT 
+        u.upid AS UPID, 
+        c.age AS birthdate, 
+        TIMESTAMPDIFF(YEAR, c.age, CURDATE()) AS age,
+        c.sex AS gender, 
+        c.tel AS phone, 
+        'Rwanda' AS country, 
+        p.province AS state, 
+        d.district AS district, 
+        s.sector AS sector, 
+        ce.cell AS cell, 
+        CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line, 
+        u.document_number AS nid, 
+        CONCAT(c.beneficiary, ' ', c.chef) AS full_names
+    FROM 
+        upids u
+    INNER JOIN 
+        clients c ON u.client_id = c.client_id
+    INNER JOIN 
+        districts_client d ON c.district = d.district_id
+    INNER JOIN 
+        provinces p ON d.province_id = p.province_id
+    INNER JOIN 
+        sectors_client s ON c.sector = s.sector_id AND d.district_id = s.district_id
+    INNER JOIN 
+        cells_client ce ON s.sector_id = ce.sector_id AND c.cellule = ce.cell_id
+    WHERE 
+        u.upid = input_upid;
+END$$
+
+DELIMITER ;
+
+-- =========== End Encounter============
+-- =========== encounter============
 DELIMITER $$ 
 DROP PROCEDURE IF EXISTS GetEncounterDetailsID$$
 
