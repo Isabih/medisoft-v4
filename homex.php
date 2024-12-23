@@ -135,7 +135,7 @@ include 'insurances/create_upids.php';
 										<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control"
 											required>
 											<option value="">-- Select an Insurance --</option>
-											<option value="/insurances/musa.php">MUTUELLE(CBHI)</option>
+											<option value="insurances/musa.php">MUTUELLE(CBHI)</option>
 											<option value="insurances/rssb.php">RSSB(RAMA)</option>
 											<option value="insurances/mmi.php">MMI</option>
 											<option value="insurances/prime.php">PRIME</option>
