@@ -1,3 +1,8 @@
+// install node 
+// sudo apt install git
+//sudo apt install curl
+//curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+//sudo apt-get install -y nodejs
 //run this runner
 //npm install node-cron
 //node run_php_cron.js
