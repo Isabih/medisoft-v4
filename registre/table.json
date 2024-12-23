@@ -43603,5 +43603,221 @@
         "posologie": "TBD",
         "date": "2024-10-18",
         "online": "0"
+    },
+    {
+        "id": "5051",
+        "client_id": "1",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "DU",
+        "date": "2024-11-25",
+        "online": "0"
+    },
+    {
+        "id": "5052",
+        "client_id": "1",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "DU",
+        "date": "2024-11-27",
+        "online": "0"
+    },
+    {
+        "id": "5053",
+        "client_id": "3",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "1-1-1",
+        "date": "2024-12-02",
+        "online": "0"
+    },
+    {
+        "id": "5054",
+        "client_id": "7",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "DU",
+        "date": "2024-12-02",
+        "online": "0"
+    },
+    {
+        "id": "5055",
+        "client_id": "7",
+        "prod_id": "1",
+        "item": "Paracetamol 500mg Tablet",
+        "posologie": "DU",
+        "date": "2024-12-02",
+        "online": "0"
+    },
+    {
+        "id": "5056",
+        "client_id": "1",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-03",
+        "online": "0"
+    },
+    {
+        "id": "5057",
+        "client_id": "1",
+        "prod_id": "86",
+        "item": "Amoxycillin 250mg\/5ml Syrup 100ml",
+        "posologie": "TBD",
+        "date": "2024-12-03",
+        "online": "0"
+    },
+    {
+        "id": "5058",
+        "client_id": "7",
+        "prod_id": "34",
+        "item": "Paracetamol 120mg\/5 Ml Syrup 100ml",
+        "posologie": "TBD",
+        "date": "2024-12-03",
+        "online": "0"
+    },
+    {
+        "id": "5059",
+        "client_id": "7",
+        "prod_id": "84",
+        "item": "Acetylsalisylic Acid 300mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-03",
+        "online": "0"
+    },
+    {
+        "id": "5060",
+        "client_id": "12",
+        "prod_id": "79",
+        "item": "Amlodipine 10mg Tablet",
+        "posologie": "1-1-1",
+        "date": "2024-12-08",
+        "online": "0"
+    },
+    {
+        "id": "5061",
+        "client_id": "16",
+        "prod_id": "79",
+        "item": "Amlodipine 10mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-09",
+        "online": "0"
+    },
+    {
+        "id": "5062",
+        "client_id": "14",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-12",
+        "online": "0"
+    },
+    {
+        "id": "5063",
+        "client_id": "14",
+        "prod_id": "16",
+        "item": "Paracetamol 100mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-15",
+        "online": "0"
+    },
+    {
+        "id": "5064",
+        "client_id": "14",
+        "prod_id": "72",
+        "item": "Amitriptyline 25mg Tablet",
+        "posologie": "DU",
+        "date": "2024-12-16",
+        "online": "0"
+    },
+    {
+        "id": "5065",
+        "client_id": "6",
+        "prod_id": "72",
+        "item": "Amitriptyline 25mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-16",
+        "online": "0"
+    },
+    {
+        "id": "5066",
+        "client_id": "6",
+        "prod_id": "72",
+        "item": "Amitriptyline 25mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-17",
+        "online": "0"
+    },
+    {
+        "id": "5067",
+        "client_id": "14",
+        "prod_id": "72",
+        "item": "Amitriptyline 25mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-17",
+        "online": "0"
+    },
+    {
+        "id": "5068",
+        "client_id": "3",
+        "prod_id": "99",
+        "item": "Methyldopa 250mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-17",
+        "online": "0"
+    },
+    {
+        "id": "5069",
+        "client_id": "11",
+        "prod_id": "34",
+        "item": "Paracetamol 120mg\/5 Ml Syrup 100ml",
+        "posologie": "TBD",
+        "date": "2024-12-18",
+        "online": "0"
+    },
+    {
+        "id": "5070",
+        "client_id": "11",
+        "prod_id": "54",
+        "item": "Albendazole 400mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-18",
+        "online": "0"
+    },
+    {
+        "id": "5071",
+        "client_id": "23",
+        "prod_id": "99",
+        "item": "Methyldopa 250mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-18",
+        "online": "0"
+    },
+    {
+        "id": "5072",
+        "client_id": "23",
+        "prod_id": "8",
+        "item": "Mebendazole 100mg Tablet",
+        "posologie": "TBD",
+        "date": "2024-12-18",
+        "online": "0"
+    },
+    {
+        "id": "5073",
+        "client_id": "23",
+        "prod_id": "34",
+        "item": "Paracetamol 120mg\/5 Ml Syrup 100ml",
+        "posologie": "TBD",
+        "date": "2024-12-19",
+        "online": "0"
+    },
+    {
+        "id": "5074",
+        "client_id": "23",
+        "prod_id": "82",
+        "item": "Ampicillin 1g Powder For Solution For Injection\/Infusion",
+        "posologie": "TBD",
+        "date": "2024-12-19",
+        "online": "0"
     }
 ]
