@@ -1,3 +1,8 @@
+// install node 
+// sudo apt install git
+//sudo apt install curl
+//curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+//sudo apt-get install -y nodejs
 //run this runner
 //npm install node-cron
 //node run_php_cron.js
@@ -15,7 +20,13 @@ const phpFilesToRun = [
     'create_encounters.php',        // Second script
     'uploaderObservation.php',      // Others can follow in any order
     'uploaderMedications.php',
-    'uploaderServiceRequest.php'
+    'uploaderServiceRequest.php',
+    'uploaderAmburance.php',
+    'uploaderHospital.php',
+    'uploaderObservation.php',
+    'uploaderTransfer.php',
+    'uploaderConsomable.php',
+    'uploaderActs.php',
 ].map(file => path.join(currentDir, file)); // Get full paths of the specified files
 
 console.log('PHP files to execute:', phpFilesToRun);
@@ -23,7 +34,7 @@ console.log('PHP files to execute:', phpFilesToRun);
 // Function to check internet connection
 function checkInternetConnection(callback) {
     console.log('Checking internet connection...');
-    exec('ping -c 1 google.com', (error, stdout, stderr) => {
+    exec('ping -c 4 google.com', (error, stdout, stderr) => {
         if (error) {
             console.error('No internet connection. Skipping execution.');
             callback(false);
