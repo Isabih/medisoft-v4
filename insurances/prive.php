@@ -1,8 +1,9 @@
 <?php
 include '../link.php';
 require 'php/insert_upids.php';
+require './client_registry_uploader.php'
 
-?>
+	?>
 
 <head>
 	<meta charset="utf-8">
@@ -53,16 +54,18 @@ require 'php/insert_upids.php';
 			require "manage_insurance.php";
 			?>
 			<!-- header section end -->
-			<form method="POST" action="../details.php" class="row m-3 p-3" style="height: 440px;" name="form1" onsubmit="return stringlength(document.form1.abc)">
+			<form method="POST" action="../details.php" class="row m-3 p-3" style="height: 440px;" name="form1"
+				onsubmit="return stringlength(document.form1.abc)">
 				<div class="col-5">
 					<?php date_location(); ?>
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 				</div>
 				<div class="col-5">
-					<?php data_from_rhie($name_rhie,$id_rhie,$dob_rhie,$sex_rhie); ?>
+					<?php data_from_rhie($name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
 				</div>
 				<div class="col-12">
-					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
+					<button class="btn btn-primary mb-3 mt-2"
+						onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
 					<input type="hidden" name="categorie" value="100" />
 					<input type="hidden" name="insurance" value="PRIVE" />
 				</div>
@@ -74,7 +77,7 @@ require 'php/insert_upids.php';
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
-		insuranceForm.addEventListener('submit', function(e) {
+		insuranceForm.addEventListener('submit', function (e) {
 			e.preventDefault();
 			const selectedLink = insuranceDropdown.value;
 

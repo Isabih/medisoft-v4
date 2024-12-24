@@ -5,8 +5,6 @@ if (!$_SESSION['valid_user']) {
 	exit;
 }
 include('lib/library.php');
-// include 'insurances/create_upids.php';
-// require 'insurances/php/insert_upids.php';
 
 // include('./kwivuza/php/test.php');
 ?>
@@ -112,7 +110,6 @@ include('lib/library.php');
 		$sector = $_POST['sector'];
 		$cell = $_POST['cell'];
 		$village = $_POST['village'];
-		if($_POST['nida']!=1111)
 		$nida = $_POST['nida'];
 		$insurance_code1 = trim($_POST['insurance_code']);
 		$num_affiliation = $_POST['num_affiliation'];
@@ -138,7 +135,8 @@ include('lib/library.php');
 		$user = $_SESSION['name'];
 		$chef = $_POST['chef']; //new
 		if ($insurance == 'MUSA') {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
+			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
+               AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
 				die('Could not get data: 2' . mysqli_error($link));
@@ -157,21 +155,27 @@ include('lib/library.php');
 				$z = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance, insurance_code, categorie, famille, chef, beneficiary, serie,adherent, department_aff, age, sex,tel, police,prisoner,disability, date, mois,user) VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code', '$categorie', '$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex','$tel','$police','$prison','$disability','$date','$period','$user')");
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
-				}
-				$lastId = $dbh->lastInsertId();
+				}else
+				$id = mysqli_insert_id($link);
 
-				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+				$result = $link->query($sql);
+				$row = $result->fetch_assoc();
+				$last_cli_id = $row['last_id'];
+				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
+				//last id
+				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
 				} else {
-					$upids = mysqli_query($link, "UPDATE upids SET client_id='$lastId' WHERE document_number='$nida'");
-					$type_encounter="encounter";
+				 $type_encounter="encounter";
 					include "encounters/create_encounters.php";
 				}
 			}
 		} else {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
+			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
+               AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
 				die('Could not get data: 2' . mysqli_error($link));
@@ -188,15 +192,23 @@ include('lib/library.php');
 				header('location:musa.php?msg=' . $msg);
 			} else {
 				$p = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
-				$lastId = $dbh->lastInsertId();
+				if (!$p) {
+					die('Could not insert data: 3' . mysqli_error($link));
+				}else
+				$id = mysqli_insert_id($link);
 
-				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+				$result = $link->query($sql);
+				$row = $result->fetch_assoc();
+				$last_cli_id = $row['last_id'];
+				mysqli_query($link, "UPDATE upids SET client_id = $last_cli_id WHERE document_number=$nida");
+
+				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
 				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
 				} else {
-					$upids = mysqli_query($link, "UPDATE upids SET client_id='$id' WHERE document_number='$nida'");
-					$type_encounter="encounter";
+				 $type_encounter="encounter";
 					include "encounters/create_encounters.php";
 				}
 			}
@@ -371,14 +383,13 @@ include('lib/library.php');
 					}
 					while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
 						$id = $rowlast['client_id'];
-						$nida = $rowlast['nida'];
 						$categorie = $rowlast['categorie'];
 						$insu = $rowlast['insurance'];
 						$cname = $rowlast['beneficiary'];
 						$agez = $rowlast['age'];
 						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE000:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 						break;
 					}
 
@@ -386,7 +397,7 @@ include('lib/library.php');
 						header("Location: homex.php");
 						exit;
 					}else{
-						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
 						$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 						if ($upid == 0) {
 							echo '<script>alert("This Patient has no UPID")</script>';
@@ -408,7 +419,7 @@ include('lib/library.php');
 						$cname = $rowlast['beneficiary'];
 						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODEggg:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+						echo '(' . $rowlast['insurance'] . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 						break;
 					}
 				}
