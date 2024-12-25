@@ -123,13 +123,23 @@ include 'insurances/create_upids.php';
 								<?php endif; ?>
 								<?php if (isset($upid)): ?>
 									<form id="insuranceForm" method="POST" action="">
-										<input type="hidden" name="upid_rhie" value="<?= $upid ?>">
-										<input type="hidden" name="name_rhie" value="<?= $name ?>">
-										<input type="hidden" name="sex_rhie" value="<?= $sex ?>">
-										<input type="hidden" name="dob_rhie" value="<?= $dob ?>">
-										<input type="hidden" name="place_rhie" value="<?= $place ?>">
-										<input type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
-										<input type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
+										<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
+										<?php if($documentType == 'TEMPID'):?>
+										<input class="form-control m-1" type="text" name="name_rhie" value="" placeholder="BENEFICIARY NAME" required>
+										<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
+											<option value="">-- Select Sex --</option>
+											<option value="M">Male</option>
+											<option value="F">Female</option>
+										</select>
+										<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
+										<?php else:?>
+										<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
+										<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
+										<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
+										<?php endif?>
+										<input class="form-control m-1" type="hidden" name="place_rhie" value="<?= $place ?>">
+										<input class="form-control m-1" type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
+										<input class="form-control m-1" type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
 
 										<!-- <div id="insuranceSection" class="mb-3"> -->
 										<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control"
