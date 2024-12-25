@@ -74,7 +74,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
         <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
       </div>
       <div class="col-5">
-        <form method="POST" action="musax.php" onsubmit="senddata(event);alert('You are logged in..!')" class="mt-1">
+        <form method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')" class="mt-1">
           <h5 class="border-bottom border-shadow p-2">Login into KWIVUZA</h5>
           <div class="row ">
             <div class="col-sm-4">

@@ -388,27 +388,12 @@ include('lib/library.php');
 						$categorie = $rowlast['categorie'];
 						$insu = $rowlast['insurance'];
 						$cname = $rowlast['beneficiary'];
-						// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 						echo $rowlast['famille'];
 						echo '(' . $rowlast['insurance'].' : ' .$nida. ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 						
 						break;
 					}
-										
-					// if (empty($id)) {
-					// 	header("Location: homex.php");
-					// 	exit;
-					// }else{
-					// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-					// 	$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-					// 	if ($upid == 0) {
-					// 		echo '<script>alert("This Patient has no UPID")</script>';
-					// 	} else {
-					// 	  $type_encounter = "encounter";
-					// 		include "encounters/create_encounters.php";
-					// 	}
-					// }
 					
 				}
 				?>
