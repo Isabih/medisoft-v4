@@ -85,7 +85,7 @@ try {
         }
     } else {
         
-        echo "<div class='text-center'>No data found for consumables on $item_date.</div>";
+        echo "<div class='text-center'>No data found for consumables.</div>";
     }
 } catch (PDOException $e) {
     echo "<div class='text-danger text-center'>Error: " . htmlspecialchars($e->getMessage()) . "</div>";

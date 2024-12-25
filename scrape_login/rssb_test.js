@@ -79,17 +79,59 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
     // await page.waitForTimeout(1000);    
     
     if(hosp.length > 0){
-        await page.waitForSelector('input[placeholder="Itariki yakiriweho"]');    
-        await page.type('input[placeholder="Itariki yakiriweho"]', hosp[1][0]);    
-        await page.waitForTimeout(1000);     
-        
-        await page.waitForSelector('input[placeholder="Itariki yasohokeyeho"]');    
-        await page.type('input[placeholder="Itariki yasohokeyeho"]', hosp[1][1]);    
-        await page.waitForTimeout(1000);     
+      await page.waitForSelector('#headlessui-menu-button-11');    
+      await page.click('#headlessui-menu-button-11');    
+      await page.waitForSelector('#headlessui-menu-items-20'); 
+      await page.waitForSelector('#headlessui-menu-items-20 .rdp-table');           
+      const [years, months, days] = hosp[1][0].split('-').map(Number);
+      console.log(`Parsed date: Day=${days}, Month=${months}, Year=${years}`);
+
+      await page.$$eval('#headlessui-menu-items-20 .rdp-table .rdp-tbody', (elements, days) =>
+        elements.flatMap((e) =>
+          Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtons) => {              
+            if (dayButtons.innerText === days.toString()) {
+              dayButtons.click(); 
+            }
+          })
+        ),
+        days
+      );     
+       
+      await page.waitForSelector('#headlessui-menu-button-10');    
+      await page.click('#headlessui-menu-button-10');    
+      await page.waitForSelector('#headlessui-menu-items-14'); 
+      await page.waitForSelector('.rdp-table');           
+      const [yearz, monthz, dayz] = hosp[1][1].split('-').map(Number);
+      console.log(`Parsed date: Day=${dayz}, Month=${monthz}, Year=${yearz}`);
+
+      await page.$$eval('#headlessui-menu-items-14 .rdp-table .rdp-tbody', (elements, dayz) =>
+        elements.flatMap((e) =>
+          Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButtonz) => {              
+            if (dayButtonz.innerText === dayz.toString()) {
+              dayButtonz.click(); 
+            }
+          })
+        ),
+        dayz
+      );   
     }else{
-        await page.waitForSelector('input[placeholder="Itariki yavuriweho"]');    
-        await page.type('input[placeholder="Itariki yavuriweho"]', date);    
-        await page.waitForTimeout(1000);   
+        await page.waitForSelector('#headlessui-menu-button-7');    
+        await page.click('#headlessui-menu-button-7');    
+        await page.waitForSelector('#headlessui-menu-items-10'); 
+        await page.waitForSelector('.rdp-table');           
+        const [year, month, day] = date.split('-').map(Number);
+        // console.log(`Parsed date: Day=${day}, Month=${month}, Year=${year}`);
+
+        await page.$$eval('.rdp-tbody', (elements, day) =>
+          elements.flatMap((e) =>
+            Array.from(e.querySelectorAll('.rdp-cell .rdp-day')).map((dayButton) => {              
+              if (dayButton.innerText === day.toString()) {
+                dayButton.click(); 
+              }
+            })
+          ),
+          day
+        ); 
     }   
     
       // // Listen for the dialog event
@@ -216,19 +258,30 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
     }
 
     if(hosp.length > 0){             
-      await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', hosp[0].act);    
-      await page.waitForTimeout(2000);      
-            await page.waitForSelector('.results-container.pt-6');
-            await page.evaluate(() => {
-              const ulE = document.querySelector('.results-container.pt-6');
-              const lis = ulE.querySelector('div:nth-child(1)');
-              if (lis) {
-                lis.click();
-              }
-            });
-      // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);  
-      await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
-      await page.waitForTimeout(1000);        
+      for (let i = 0; i < hosp.length; i++) {        
+        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', hosp[0].act);    
+        await page.waitForTimeout(2000);      
+              await page.waitForSelector('.results-container.pt-6');
+              await page.evaluate(() => {
+                const ulE = document.querySelector('.results-container.pt-6');
+                const lis = ulE.querySelector('div:nth-child(1)');
+                if (lis) {
+                  lis.click();
+                }
+              });
+              console.log('ok now:'+i);      
+          // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);         
+            await page.focus('.text-segoe-regular.outline-none.flex-1');
+            for (let j = 0; j < 10; j++) {
+              await page.keyboard.press('Backspace');
+            }
+            await page.type('.text-segoe-regular.outline-none.flex-1', hosp[1][i]);  
+          
+          await page.waitForTimeout(1000);
+          await page.click('.sc-gKAaxO.fYMyWj.button-text.mt-3.btn.btn--primary.btn--sm');          
+        }  
+      // await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
+      // await page.waitForTimeout(1000);        
     }
 
     if(conso.length > 0){     

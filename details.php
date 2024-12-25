@@ -376,7 +376,44 @@ include('lib/library.php');
 					$interval = $startDate->diff($endDate);
 					$dayts = $interval->days;
 				} else {
+<<<<<<< HEAD
 					$dayts = "...";
+=======
+
+					$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
+					$retval_last = mysqli_query($link, $last);
+					if (!$retval_last) {
+						die('Could not get data: 7' . mysqli_error($link));
+					}
+					while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+						$id = $rowlast['client_id'];
+						$nida = $rowlast['nida'];
+						$categorie = $rowlast['categorie'];
+						$insu = $rowlast['insurance'];
+						$cname = $rowlast['beneficiary'];
+						// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
+						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
+						echo $rowlast['famille'];
+						echo '(' . $rowlast['insurance'].' : ' .$nida. ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+						
+						break;
+					}
+										
+					// if (empty($id)) {
+					// 	header("Location: homex.php");
+					// 	exit;
+					// }else{
+					// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+					// 	$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+					// 	if ($upid == 0) {
+					// 		echo '<script>alert("This Patient has no UPID")</script>';
+					// 	} else {
+					// 	  $type_encounter = "encounter";
+					// 		include "encounters/create_encounters.php";
+					// 	}
+					// }
+					
+>>>>>>> 3bde36897bee4af1a4994a9e77686e68e34eeabc
 				}
 				?>
 

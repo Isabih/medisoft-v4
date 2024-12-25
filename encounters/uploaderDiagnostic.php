@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('soins')");
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('diagnostic')");
 	$stmt->execute();
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	foreach ($bundle as $row) {
