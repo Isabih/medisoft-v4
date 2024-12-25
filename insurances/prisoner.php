@@ -56,7 +56,7 @@ require 'php/insert_upids.php';
 			<form method="POST" action="../details.php" class="row m-3 p-3" style="height: 440px;" name="form1" onsubmit="return stringlength(document.form1.abc)">
 				<div class="col-5">
 				<?php date_location(); ?>
-					<input type="text" name="" id="" class="form-control m-1" placeholder="Telephone">
+					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 				</div>
 				<div class="col-5">
 				<?php data_from_rhie($name_rhie,$id_rhie,$dob_rhie,$sex_rhie); ?>

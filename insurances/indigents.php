@@ -55,26 +55,14 @@ require 'php/insert_upids.php';
 			<!-- header section end -->
 			<form method="POST" action="../details.php" class="row m-3 p-3" style="height: 440px;" name="form1" onsubmit="return stringlength(document.form1.abc)">
 				<div class="col-5">
-				<?php date_location(); ?>
-					<input type="text" name="" id="" class="form-control m-1" placeholder="Telephone">
-					<input type="text" name="" id="" class="form-control m-1" placeholder="No. d'Identite	">
-					<input type="text" name="" id="" class="form-control m-1" placeholder="Patient Name">
-					<div class="d-flex m-1">
-						<input type="text" name="" id="" class="form-control" placeholder="day of birth">
-						<input type="text" name="" id="" class="form-control mx-1" placeholder="month of birth">
-						<input type="text" name="" id="" class="form-control" placeholder="year of birth">
-					</div>
-					<select style="font-size:13px;" class="form-control m-1" style="font-size:16px;" name="sex" required>
-						<option value="">Sex</option>
-						<option value="M">Male</option>
-						<option value="F">Female</option>
-					</select>
+					<?php date_location(); ?>
+					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 				</div>
 				<div class="col-5">
-					<?php //data_from_rhie(); 
-					?>
+					<?php data_from_rhie($name_rhie,$id_rhie,$dob_rhie,$sex_rhie);?>
 				</div>
 				<div class="col-12">
+					<input type="hidden" name="insurance" value="indigent" />
 					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
 
 				</div>
