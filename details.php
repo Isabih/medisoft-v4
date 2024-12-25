@@ -376,9 +376,6 @@ include('lib/library.php');
 					$interval = $startDate->diff($endDate);
 					$dayts = $interval->days;
 				} else {
-<<<<<<< HEAD
-					$dayts = "...";
-=======
 
 					$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
 					$retval_last = mysqli_query($link, $last);
@@ -413,7 +410,6 @@ include('lib/library.php');
 					// 	}
 					// }
 					
->>>>>>> 3bde36897bee4af1a4994a9e77686e68e34eeabc
 				}
 				?>
 
