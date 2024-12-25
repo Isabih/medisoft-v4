@@ -18,7 +18,8 @@ $service = $_GET['service'];
 // mysqli_query($link, "CREATE VIEW labo AS SELECT act FROM  acts WHERE active=1");
 
 ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -26,16 +27,16 @@ $service = $_GET['service'];
   <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
   <script src="../search-co/jquery.js" type="text/javascript"></script>
   <script>
-    $(document).ready(function() {
-      $("#search-box-drug").keyup(function() {
+    $(document).ready(function () {
+      $("#search-box-drug").keyup(function () {
         $.ajax({
           type: "POST",
           url: "../search-co/drugsearch.php",
           data: 'keyword=' + $(this).val(),
-          beforeSend: function() {
+          beforeSend: function () {
             $("#search-box-drug").css("background", "#FFF url(LoaderIcon.gif) no-repeat 165px");
           },
-          success: function(data) {
+          success: function (data) {
             $("#suggesstion-box-drug").show();
             $("#suggesstion-box-drug").html(data);
             $("#search-box-drug").css("background", "#FFF");
@@ -96,7 +97,7 @@ $service = $_GET['service'];
         $xz = mysqli_query($link, "INSERT INTO posologie (client_id,prod_id, date,item, posologie) VALUES ($id,'$item_id', '$date','$description','$poso')");
         $b = mysqli_query($link, "UPDATE products SET qtty =$newq  WHERE description ='$description'"); //update the stock qtty
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+        $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
         if ($upid == 0) {
           echo '<script>alert("This Patient has no UPID")</script>';
@@ -124,19 +125,49 @@ $service = $_GET['service'];
         }
         $rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC);
         if ($rows) {
-          $agedate = $rows['age'];
-          $age = strtotime($agedate);
-          $today = $date;
-          $years = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30 * 12), 0);
-          $months = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30), 0);
-          $days = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24), 0);
+          // $agedate = $rows['age'];
+          // $age = strtotime($agedate);
+          // $today = $date;
+          // $years = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30 * 12), 0);
+          // $months = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24 * 30), 0);
+          // $days = round((strtotime($today) - strtotime($agedate)) / (60 * 60 * 24), 0);
+          $age = $rows['age'];
+          if ($age instanceof DateTime) {
+            $birthDate = $age;
+          } elseif (is_string($age)) {
+            $birthDate = new DateTime($age);
+          } else {
+            echo "Error: Age must be a valid date string or DateTime object.";
+            exit;
+          }
+          $today = new DateTime();
+          $interval = $birthDate->diff($today);
 
-          if ($days <= 7) {
+          $ageInDays = $interval->days;
+
+          if ($ageInDays <= 31) {
+            $ageInDays . ' Days';
+          } else {
+            $ageInMonths = ($interval->y * 12) + $interval->m;
+            $ageInMonths . ' Months';
+          }
+
+          if ($ageInDays <= 7) {
             $select = "SELECT * FROM evaluations_yellow WHERE client_id='$id' AND date='$date' AND pcmid=309";
-          } elseif ($days >= 7 && $months < 2) {
+
+            // $select = "SELECT * FROM evaluations_yellow WHERE client_id='$id' AND date='$date1' AND pcmid IN (307,309)";
+          }
+
+          if ($ageInDays > 7 && $ageInMonths <= 2) {
             $select = "SELECT * FROM evaluations_red WHERE client_id='$id' AND date='$date' AND pcmid=222";
-          } elseif ($months >= 2 && $years < 5) {
+
+            // $select = "SELECT * FROM evaluations_red WHERE client_id='$id' AND date='$date1' AND pcmid IN (218,219,220,221, 222) AND comment != '' ";
+          }
+
+          if ($ageInMonths > 2 && $ageInMonths <= 60) {
             $select = "SELECT * FROM evaluations WHERE client_id='$id' AND date='$date' AND pcmid=215";
+
+            // $select = "SELECT * FROM evaluations WHERE client_id='$id' AND date='$date1' AND pcmid = 215 AND comment != ''";
           }
         }
       }
@@ -154,19 +185,24 @@ $service = $_GET['service'];
         }
 
         if (mysqli_num_rows($retval_selectd) > 0) {
-  ?>
+          ?>
           <div class="container-fluid">
             <div class="row">
-              <form action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>" method="POST" style="width: 99%;">
+              <form
+                action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>"
+                method="POST" style="width: 99%;">
                 <div class="col-md-12 m-2" style="display: flex;">
                   <div class="row col-md-5 mx-1">
-                    <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off" name="consum" placeholder="Medicines" />
+                    <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off"
+                      name="consum" placeholder="Medicines" />
                   </div>
                   <div class="row col-md-1">
-                    <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" required />
+                    <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty"
+                      required />
                   </div>
                   <div class="row col-md-2">
-                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
+                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie'
+                      name="poso" required />
                   </div>
                   <div class="row col-md-1">
                     <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
@@ -183,7 +219,7 @@ $service = $_GET['service'];
               </form>
             </div>
           </div>
-      <?php
+          <?php
         } else {
           echo '<font color="red" size="+2"><br><b>Enter Diagnostic First</b></font>';
         }
@@ -194,16 +230,21 @@ $service = $_GET['service'];
       ?>
       <div class="container-fluid">
         <div class="row">
-          <form action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>" method="POST" style="width: 99%;">
+          <form
+            action="drugs.php?id=<?= htmlspecialchars($id); ?>&insu=<?= htmlspecialchars($insu); ?>&date=<?= htmlspecialchars($date); ?>&service=<?= htmlspecialchars($service); ?>"
+            method="POST" style="width: 99%;">
             <div class="col-md-12 m-2" style="display: flex;">
               <div class="row col-md-5 mx-1">
-                <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off" name="consum" placeholder="Medicines" />
+                <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off"
+                  name="consum" placeholder="Medicines" />
               </div>
               <div class="row col-md-1">
-                <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty" required />
+                <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty"
+                  required />
               </div>
               <div class="row col-md-2">
-                <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
+                <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie'
+                  name="poso" required />
               </div>
               <div class="row col-md-1">
                 <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
@@ -220,7 +261,7 @@ $service = $_GET['service'];
           </form>
         </div>
       </div>
-  <?php
+      <?php
     }
   } else {
     echo '<font color="Salmon" size="+2">Select a Patient</font>';

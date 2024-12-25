@@ -25,9 +25,7 @@
 			<?php
 			$service = $_GET['service'];
 
-			// doctor's note
 			if (isset($_POST["noted"])) {
-				// Retrieve data from the form
 				$client_id = mysqli_real_escape_string($link, $_POST['client_id']); // Sanitize input
 				$doctor_id = mysqli_real_escape_string($link, $_POST['doctor_id']);
 				$note = mysqli_real_escape_string($link, $_POST['note']);
@@ -250,7 +248,7 @@
 							if ($years >= 5) {
 								echo '<form action="../opd/opd-adult.php?service=' . $service . '" method="post" target="_parent" name="form1">';
 							}
-						?>
+							?>
 							<!-- <form action="opd-adult.php?service=<?= $service ?>" method="post" target="_parent" name="form1"  >'; -->
 							<td>
 								<center><?= $i ?></center>
@@ -264,7 +262,7 @@
 							<input type="hidden" name="date" size="8" value="<?= date('Y-m-d') ?>" autofocus="autofocus" />
 							<td width="70">
 								<center><button class="button1"
-										onclick="run(<?= $service . ',' . $clie . ',' . date('Ymd') ?>)"><span>Ok
+										onclick="run(<?= $service . ',' . $clie . ',' . date('Ymd') ?>)"><span>Okkk
 										</span></button></center>
 							</td>
 							</form>
@@ -385,7 +383,7 @@
 
 								echo ' <input type="hidden" name="date" size="8" value="' . $date . '"  autofocus="autofocus"/>';
 							}
-							echo ' <td width="70"><center><button class="button1" onclick="run(' . $service . ',' . $lien . ',' . date('Ymd') . ')"><span>Ok </span></button></center></td>';
+							echo ' <td width="70"><center><button class="button1" onclick="run(' . $service . ',' . $lien . ',' . date('Ymd') . ')"><span>Okee </span></button></center></td>';
 							echo '</form>';
 							echo '</tr>';
 						}
@@ -409,7 +407,7 @@
 						cellspacing="0" cellpadding="0">
 						<tr bgcolor="#CCCCCC">
 							<th colspan="5" style="font-size:20px;">
-								<center>Waiting Results</center>
+								<center>Waiting Resultsonly</center>
 							</th>
 						</tr>
 						<tr bgcolor="skyblue">
@@ -439,28 +437,50 @@
 							$liens = $rowss['client_id'];
 							$benef = $rowss['beneficiary'];
 							$cache = $rowss['cache'];
-							$agedate = $rowss['age'];
-							$today = date('Y-m-d');
-							$years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
-							$months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
-							$days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
+							// $agedate = $rowss['age'];
+							// $today = date('Y-m-d');
+							// $years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
+							// $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
+							// $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
+							$age = $rowss['age'];
+							if ($age instanceof DateTime) {
+								$birthDate = $age;
+							} elseif (is_string($age)) {
+								$birthDate = new DateTime($age);
+							} else {
+								echo "Error: Age must be a valid date string or DateTime object.";
+								exit;
+							}
+							$today = new DateTime();
+							$interval = $birthDate->diff($today);
+
+							$ageInDays = $interval->days;
+							if ($ageInDays <= 31) {
+								$ageInDays . ' Days';
+							} else {
+								$ageInMonths = ($interval->y * 12) + $interval->m;
+								$ageInMonths . ' Months';
+							}
 							if ($i % 2 == 0) {
 								echo '<tr bgcolor="#D9FFD9">';
-							} else
+							} else {
 								echo '<tr bgcolor="#FFF">';
-
-							if ($days <= 6) {
-								echo '<form action="pcmi-yellow.php?service=' . $service . '" method="post" target="_parent" name="form1">';
-							} elseif ($days >= 7 && $months < 2) {
-								echo '<form action="pcmi-red.php?service=' . $service . '" method="post" target="_parent" name="form1">';
-							} elseif ($months >= 2 && $years < 5) {
-								echo '<form action="../pcmi/pcmi.php?service=' . $service . '" method="post" target="_parent" name="form1">';
-							} elseif ($years >= 5) {
-								echo '<form action="../opd/opd-adult.php?service=' . $service . '" method="post" target="_parent" name="form1">';
-							} elseif ($service != 1 or $service != 7) {
-
-								echo '<form action="consultation.php?service=' . $service . '" method="post" target="_parent" name="form1"  >';
 							}
+
+							if ($ageInDays <= 7) {
+								echo '<form action="pcmi-yellow.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+							} elseif ($ageInDays > 7 && $ageInMonths <= 2) {
+								echo '<form action="pcmi-red.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+							} elseif ($ageInMonths > 2 && $ageInMonths <= 60) {
+								echo '<form action="../pcmi/pcmi.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+							} elseif ($ageInMonths >= 60) {
+								echo '<form action="../opd/opd-adult.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+							} elseif ($service != 1 && $service != 7) {
+								echo '<form action="../opd/opd-adult.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+							}
+
+
+
 							echo '<td><center>' . $i . '</center></td>';
 							echo '<td>' . ucfirst($benef) . '</td>';
 							echo '<td><center>' . $liens . '</center></td>';
@@ -482,7 +502,7 @@
 							// }
 							// while ($rwss = mysqli_fetch_array($coms_run, MYSQLI_ASSOC)) {
 							//     $dated = $rwss['date'];
-
+						
 							// }
 							echo ' <td width="70"><center><button class="button1" onclick="run(' . $service . ',' . $liens . ',' . date('Ymd') . ')"><span>Ok </span></button></center></td>';
 							echo '</form>';

@@ -106,11 +106,12 @@ $date1 = $_GET['date'];
         <td>
           <select style="width:300px;" name="service">
             <option value="">Select Service...</option>
-            <?php if ($imyaka <= 5) { ?>
-              <option value="7">PCIME KIDS</option>
-              <option value="9">DENTISTRY</option>
-              <option value="3">OPHTALMOLOGY</option>
-              <option value="15">PHYSIOTHERAPY</option>
+          <?php if ($imyaka <= 5) { ?>
+          <option value="7">PCIME KIDS</option>
+          <option value="9">DENTISTRY</option>
+          <option value="3">OPHTALMOLOGY</option>
+          <option value="15">PHYSIOTHERAPY</option>
+          <option value="8">SURGERY</option>
             <?php } else { ?>
               <option value="1">OPD ADULTS</option>
               <option value="2">CPN</option>

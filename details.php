@@ -8,7 +8,8 @@ include('lib/library.php');
 
 // include('./kwivuza/php/test.php');
 ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -32,7 +33,7 @@ include('lib/library.php');
 			} else { // code for IE6, IE5
 				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 			}
-			xmlhttp.onreadystatechange = function() {
+			xmlhttp.onreadystatechange = function () {
 				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 					document.getElementById("poll").innerHTML = xmlhttp.responseText;
 				}
@@ -96,7 +97,7 @@ include('lib/library.php');
 	}
 	// if ($bkp>=30)
 	// { include('bkp.php'); }
-
+	
 	$user = $_SESSION['user'];
 	if (isset($_POST['nida']) && ($_POST['beneficiary'])) {
 		$insurance = $_POST['insurance'];
@@ -155,8 +156,8 @@ include('lib/library.php');
 				$z = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance, insurance_code, categorie, famille, chef, beneficiary, serie,adherent, department_aff, age, sex,tel, police,prisoner,disability, date, mois,user) VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code', '$categorie', '$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex','$tel','$police','$prison','$disability','$date','$period','$user')");
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
-				}else
-				$id = mysqli_insert_id($link);
+				} else
+					$id = mysqli_insert_id($link);
 
 				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				$result = $link->query($sql);
@@ -165,11 +166,11 @@ include('lib/library.php');
 				mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 				//last id
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+				$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
 				} else {
-				 $type_encounter="encounter";
+					$type_encounter = "encounter";
 					include "encounters/create_encounters.php";
 				}
 			}
@@ -194,8 +195,8 @@ include('lib/library.php');
 				$p = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
 				if (!$p) {
 					die('Could not insert data: 3' . mysqli_error($link));
-				}else
-				$id = mysqli_insert_id($link);
+				} else
+					$id = mysqli_insert_id($link);
 				// echo $idc;
 				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				$result = $link->query($sql);
@@ -204,11 +205,11 @@ include('lib/library.php');
 				mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 
 				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-				$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+				$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 				if ($upid == 0) {
 					echo '<script>alert("This Patient has no UPID")</script>';
 				} else {
-				 $type_encounter="encounter";
+					$type_encounter = "encounter";
 					include "encounters/create_encounters.php";
 				}
 			}
@@ -246,12 +247,15 @@ include('lib/library.php');
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-							?>
-								<a style="color:white;font-size:18px;" href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+								?>
+								<a style="color:white;font-size:18px;"
+									href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
+									onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
+									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 									<img src="img/edit1.png" width="20" height="20" />Modifier
 								</a>
 
-							<?php
+								<?php
 							}
 						}
 					} else {
@@ -266,11 +270,14 @@ include('lib/library.php');
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-							?>
-								<a style="color:white;font-size:18px;" href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+								?>
+								<a style="color:white;font-size:18px;"
+									href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
+									onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
+									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 									<img src="img/edit1.png" width="20" height="20" />Modifier
 								</a>
-						<?php
+								<?php
 							}
 						}
 					}
@@ -283,7 +290,10 @@ include('lib/library.php');
 					while ($rowlasti = mysqli_fetch_assoc($retval_lasti)) {
 						$code = $rowlasti['client_id'];
 						?>
-						<a style="color:white;font-size:18px;" href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+						<a style="color:white;font-size:18px;"
+							href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
+							onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
+							onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 							<img src="img/edit1.png" width="20" height="20" />Modifier
 						</a>
 						<?php
@@ -327,7 +337,9 @@ include('lib/library.php');
 						<a href="logout.php" class="nav-link text-dark"><i class="fas fa-power-off h3"></i> </a>
 					</li>
 					<li class="nav-item ml-auto">
-						<a href="inbox.php" onclick="return hs.htmlExpand(this, { objectType:'iframe', width:1400,height:600} )" class="nav-link text-dark"><i class="far fa-comment-alt h3"></i>
+						<a href="inbox.php"
+							onclick="return hs.htmlExpand(this, { objectType:'iframe', width:1400,height:600} )"
+							class="nav-link text-dark"><i class="far fa-comment-alt h3"></i>
 							<?php
 							$products = "SELECT count(msg) AS msgs FROM messages,users WHERE users.id=messages.from_id AND messages.to_id='$use_id' AND ifread=0 ORDER BY msg_date DESC";
 							$retval = mysqli_query($link, $products);
@@ -350,102 +362,147 @@ include('lib/library.php');
 		</div>
 	</nav>
 
-	<div class="container-fluid m-4" style="display: flex;">
-		<div style="width:76%; background-color:#FFF; padding: 2px; margin: 1px 0; border:1px solid #000;-webkit-border-radius: 5px;box-shadow: 0px 0px 20px #000; height: 88vh; overflow:auto;margin-top:45px;">
-			<div style="background-color:#CAE4FF;border-radius:10px 10px 10px 10px;border:1px solid #F00;font-size:20px;width:98%;height:36px;">
+	<div class="container-fluid mt-4">
+		<div class="card">
+			<div class="card-body">
 				<?php
-				if (isset($_POST['code']) || ($_GET['code1'])) {
-					if (isset($_POST['code'])) {
-						$code = $_POST['code'];
-						$date = $_POST['date'];
-					} else {
-						$code = $_GET['code1'];
-						$date = $_GET['date'];
-					}
-					$period = date("F-Y", strtotime($date));
-					$_SESSION['period'] = $period;
-					/////////////////////////////////////check for debts////////////////////////////////////////////////
-					$med = "SELECT * FROM dettes2,clients WHERE clients.client_id=dettes2.client_id AND dettes2.client_id='$code'  AND reste>0 ";
-					$rtvalmed = mysqli_query($link, $med);
-					if (!$rtvalmed) {
-						die('Could not get data: 5' . mysqli_error($link));
-					}
-					if (mysqli_num_rows($rtvalmed) > 0) {
-						$res = mysqli_fetch_array($rtvalmed, MYSQLI_ASSOC);
-						echo '<script>alert("This client has a debt of ' . abs($res['reste']) . 'Rwf")</script>';
-						echo '<div class="blink2" style="position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:200px;border:1px solid #red; right:1%;top:7px;z-index:50;color:#FFF;">Client\'s debt: ' . abs($res['reste']) . 'Rwf</div>';
-					}
-					///////////////////////////////////////////////////////////////////////////////////////////////////
-					$last = "SELECT DISTINCT *  FROM clients WHERE nida='$nida' OR client_id='$code'";
-					$retval_last = mysqli_query($link, $last);
-					if (!$retval_last) {
-						die('Could not get data: 6' . mysqli_error($link));
-					}
-					while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-						$id = $rowlast['client_id'];
-						$categorie = $rowlast['categorie'];
-						$nida = $rowlast['nida'];
-						$insu = $rowlast['insurance'];
-						$cname = $rowlast['beneficiary'];
-						$agez = $rowlast['age'];
-						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'].' : ' .$nida. ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
-						// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
-						break;
-					}
+				if (!empty($code)) {
+					$days = mysqli_query($link, "SELECT * FROM diag_client WHERE client_id=$code");
+					$day = mysqli_fetch_array($days);
 
-					// if (empty($id)) {
-					// 	header("Location: homex.php");
-					// 	exit;
-					// }else{
-					// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-					// 	$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-					// 	if ($upid == 0) {
-					// 		echo '<script>alert("This Patient has no UPID")</script>';
-					// 	} else {
-					// 	  $type_encounter = "encounter";
-					// 		include "encounters/create_encounters.php";
-					// 	}
-					// }
+					$startDate = new DateTime($day['date']);
+					$endDate = new DateTime();
+					$endDate->modify('+0 months');
+					$interval = $startDate->diff($endDate);
+					$dayts = $interval->days;
 				} else {
-
-					$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
-					$retval_last = mysqli_query($link, $last);
-					if (!$retval_last) {
-						die('Could not get data: 7' . mysqli_error($link));
-					}
-					while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-						$id = $rowlast['client_id'];
-						$nida = $rowlast['nida'];
-						$categorie = $rowlast['categorie'];
-						$insu = $rowlast['insurance'];
-						$cname = $rowlast['beneficiary'];
-						// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
-						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'].' : ' .$nida. ')----->' . $date . '---&nbsp;<b><i>CODEyyyy:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
-						
-						break;
-					}
-										
-					// if (empty($id)) {
-					// 	header("Location: homex.php");
-					// 	exit;
-					// }else{
-					// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-					// 	$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-					// 	if ($upid == 0) {
-					// 		echo '<script>alert("This Patient has no UPID")</script>';
-					// 	} else {
-					// 	  $type_encounter = "encounter";
-					// 		include "encounters/create_encounters.php";
-					// 	}
-					// }
-					
+					$dayts = "...";
 				}
 				?>
-			</div> <br /><br /><br />
+
+				<div class="row">
+					<div class="col-12 mb-3">
+						<div class="d-flex justify-content-between align-items-center p-3"
+							style="background-color:#CAE4FF; border-radius:10px; border:1px solid #F00; font-size:20px;">
+
+							<?php
+							if (isset($_POST['code']) || ($_GET['code1'])) {
+								if (isset($_POST['code'])) {
+									$code = $_POST['code'];
+									$date = $_POST['date'];
+								} else {
+									$code = $_GET['code1'];
+									$date = $_GET['date'];
+								}
+								$period = date("F-Y", strtotime($date));
+								$_SESSION['period'] = $period;
+								/////////////////////////////////////check for debts////////////////////////////////////////////////
+								$med = "SELECT * FROM dettes2,clients WHERE clients.client_id=dettes2.client_id AND dettes2.client_id='$code'  AND reste>0 ";
+								$rtvalmed = mysqli_query($link, $med);
+								if (!$rtvalmed) {
+									die('Could not get data: 5' . mysqli_error($link));
+								}
+								if (mysqli_num_rows($rtvalmed) > 0) {
+									$res = mysqli_fetch_array($rtvalmed, MYSQLI_ASSOC);
+									echo '<script>alert("This client has a debt of ' . abs($res['reste']) . 'Rwf")</script>';
+									echo '<div class="blink2" style="position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:200px;border:1px solid #red; right:1%;top:7px;z-index:50;color:#FFF;">Client\'s debt: ' . abs($res['reste']) . 'Rwf</div>';
+								}
+								///////////////////////////////////////////////////////////////////////////////////////////////////
+								$last = "SELECT DISTINCT *  FROM clients WHERE nida='$nida' OR client_id='$code'";
+								$retval_last = mysqli_query($link, $last);
+								if (!$retval_last) {
+									die('Could not get data: 6' . mysqli_error($link));
+								}
+								while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+									$id = $rowlast['client_id'];
+									$categorie = $rowlast['categorie'];
+									$nida = $rowlast['nida'];
+									$insu = $rowlast['insurance'];
+									$cname = $rowlast['beneficiary'];
+									$agez = $rowlast['age'];
+									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
+									echo $rowlast['famille'];
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
+									break;
+								}
+
+								// if (empty($id)) {
+								// 	header("Location: homex.php");
+								// 	exit;
+								// }else{
+								// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+								// 	$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+								// 	if ($upid == 0) {
+								// 		echo '<script>alert("This Patient has no UPID")</script>';
+								// 	} else {
+								// 	  $type_encounter = "encounter";
+								// 		include "encounters/create_encounters.php";
+								// 	}
+								// }
+							} else {
+
+								$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
+								$retval_last = mysqli_query($link, $last);
+								if (!$retval_last) {
+									die('Could not get data: 7' . mysqli_error($link));
+								}
+								while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+									$id = $rowlast['client_id'];
+									$nida = $rowlast['nida'];
+									$categorie = $rowlast['categorie'];
+									$insu = $rowlast['insurance'];
+									$cname = $rowlast['beneficiary'];
+									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
+									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
+									echo $rowlast['famille'];
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODEyyyy:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+
+									break;
+								}
+
+								// if (empty($id)) {
+								// 	header("Location: homex.php");
+								// 	exit;
+								// }else{
+								// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+								// 	$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+								// 	if ($upid == 0) {
+								// 		echo '<script>alert("This Patient has no UPID")</script>';
+								// 	} else {
+								// 	  $type_encounter = "encounter";
+								// 		include "encounters/create_encounters.php";
+								// 	}
+								// }
+							
+							}
+							?>
+
+
+							<form method="get" action="homex.php" class="ml-3">
+								<button class="btn btn-info" style="width:auto;">
+									<span> SUIVANT/NEXT</span>
+								</button>
+							</form>
+							<span class="user-info ml-9"
+								style="font-size: 0.9em; color: black; flex-grow: 1; margin-left: 10px;;">
+								||| was here
+								<font size="-1" color="salmon"><?= $dayts ?></font> days ago.
+							</span>
+							<!-- </div> -->
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-8 ml-3">
+
+			<br /><br /><br />
+
+
+
 			<br />
 			<?php
 			$today = date('Y-m-d');
@@ -455,28 +512,40 @@ include('lib/library.php');
 				die('Could not get data: 314' . mysqli_error($link));
 			}
 			if (mysqli_num_rows($rtvalmed) == 0) {
-			?>
-				<a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>" onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
-					<div class="blink2" style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:470px;text-align:center;left:800px;top:137px;">Click To Upload Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
+				?>
+				<a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
+					onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
+					<div class="blink2"
+						style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:370px;text-align:center;left:900px;top:42px;">
+						Click To Upload Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
+							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
 				</a>
 			<?php } else { ?>
-				<a href="docs/index_edit.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>" onclick="return hs.htmlExpand(this,{objectType:'iframe',height:800})">
-					<div style="z-index:1;position:absolute; background-color:#0F0;box-shadow:0px 0px 7px 0px #00F;width:470px;left:800px;top:137px;text-align:center;">Click To Update Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
+				<a href="docs/index_edit.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
+					onclick="return hs.htmlExpand(this,{objectType:'iframe',height:800})">
+					<div
+						style="z-index:1;position:absolute; background-color:#0F0;box-shadow:0px 0px 7px 0px #00F;width:370px;left:900px;top:97px;text-align:center;">
+						Click To Update Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
+							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
 				</a>
 			<?php } ?>
-			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;" src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>"></iframe>
+			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
+				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>"></iframe>
 
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
-			<iframe style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;" src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
+			<iframe
+				style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
+				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
 			<!-- </div> -->
-			<div style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1130px; top: 95px;">
+			<!-- <div
+				style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1130px; top: 95px;">
 				<form method="" action="homex.php">
 					<button class="button" style="padding:0 5px;"><span> SUIVANT/NEXT</span></button>
 				</form>
-			</div>
+			</div> -->
 		</div>
-		<div class="bg-white" style=" height: 88vh; overflow:auto;margin-top:45px;width:21%;-webkit-border-radius: 5px; margin-left:5px;">
-			<div class="col-md-12 form-group d-flex mt-2">
+		<div class="col-3 bg-white m-1">
+			<div class=" col-md-12 form-group d-flex mt-2">
 				<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
 			</div>
 			<div class="m-1">
@@ -568,6 +637,7 @@ include('lib/library.php');
 		//////////////////////////end-of-voucher-numbering///////////////////////////////////////
 		?>
 	</div>
+	</div>
 	<?php
 	$_SESSION['id'] = $id;
 	$_SESSION['date'] = $date;
@@ -578,7 +648,7 @@ include('lib/library.php');
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
 
-		searchInput.addEventListener('input', function() {
+		searchInput.addEventListener('input', function () {
 			const searchValue = this.value.toLowerCase();
 
 			// Loop through each row in the table body

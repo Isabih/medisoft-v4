@@ -590,7 +590,7 @@ if (isset($_POST['client'])) {
 									// Fetch and display notes for a particular client_id and date
 									if (isset($code) && isset($date12)) {
 										$i = 0;
-										$sql = "SELECT id, note, date FROM doctors_notes WHERE client_id = '$code' AND date = '$date12'";
+										$sql = "SELECT id, note, date FROM doctors_notes WHERE client_id = '$code'";
 										$result = mysqli_query($link, $sql);
 
 										if ($result) {
