@@ -62,7 +62,8 @@ UPDATE evaluations_yellow SET rhie_status = 2;
 -- Update rhie_status to 0 for all rows in encounters table
 UPDATE evaluations_old SET rhie_status = 2;
 
-
+-- transfert ID to nida
+UPDATE `clients` SET `nida` = `insurance_code` WHERE `clients`.`nida` = "";
 
 -- Add nida column to clients table
 ALTER TABLE clients
