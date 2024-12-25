@@ -424,7 +424,7 @@ include('lib/library.php');
 						// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 						echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 						echo $rowlast['famille'];
-						echo '(' . $rowlast['insurance'].' : ' .$nida. ')----->' . $date . '---&nbsp;<b><i>CODEyyyy:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+						echo '(' . $rowlast['insurance'].' : ' .$nida. ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 						
 						break;
 					}

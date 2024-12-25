@@ -5,7 +5,7 @@ DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
 
 CREATE PROCEDURE `GetClientIDAndUPIDForPatient`(IN entryType VARCHAR(30))
 BEGIN
-    SELECT DISTINCT client_id,upid
+    SELECT DISTINCT client_id,upid,encount_id
     FROM encounters
     WHERE rhie_status = 2 AND type = entryType;
 END$$
@@ -200,7 +200,7 @@ BEGIN
     LEFT JOIN 
         encounters e
     ON 
-        e.client_id = o.client_id
+        e.client_id = o.client_id  AND e.item_id = o.item
     WHERE 
         o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2
     GROUP BY  

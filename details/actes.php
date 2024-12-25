@@ -108,7 +108,7 @@ $service = $_GET['service'];
       if ($upid == 0) {
         echo '<script>alert("This Patient has no UPID")</script>';
       } else if ($type == 'laboratoire') {
-        $type_encounter = "servicerequest";
+        $type_encounter = "servicerequestlabo";
         $item_id = $item_id;
         include "../encounters/create_encounters.php";
               
