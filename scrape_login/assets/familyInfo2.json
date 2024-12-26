@@ -1,0 +1,18 @@
+[
+    {
+        "id": "1199070029317048",
+        "eligibility": "ELIGIBLE",
+        "amount_to_pay": "3,000 RWF",
+        "number_of_members": "1",
+        "paid": "3,000 RWF",
+        "paid_percent": "100%",
+        "fam_reg_date": "12/03/2022",
+        "address": {
+            "province": "Kigali City",
+            "district": " Gasabo",
+            "sector": " Kinyinya",
+            "cell": " Kagugu",
+            "village": " Muhororo"
+        }
+    }
+]
