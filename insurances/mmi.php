@@ -57,8 +57,8 @@ require 'php/insert_upids.php';
 				<?php date_location(); ?>
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 					<div class="d-flex m-1">
-						<input type="text" name="serie" id="" class="form-control m-1" placeholder="No. de feuille	">
-						<input type="text" name="insurance_code" id="" class="form-control m-1" placeholder="No. d'affiliation	">
+						<input type="text" name="serie" id="" class="form-control m-1" placeholder="No. de feuille	" required>
+						<input type="text" name="insurance_code" id="" class="form-control m-1" placeholder="No. d'affiliation	" required>
 					</div>
 					<input type="text" name="adherent" id="" class="form-control m-1" placeholder="Adherant	">
 					<!-- <input type="text" name="" id="" class="form-control m-1" placeholder="Departement affectaire"> -->

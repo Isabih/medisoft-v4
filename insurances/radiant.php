@@ -58,8 +58,8 @@ require 'php/insert_upids.php';
 				<?php date_location(); ?>
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 					<div class="d-flex m-1">
-						<input type="text" name="serie" id="" class="form-control m-1" placeholder="No. de feuille	">
-						<input type="text" name="police" id="" class="form-control m-1" placeholder="No. Police	">
+						<input type="text" name="serie" id="" class="form-control m-1" placeholder="No. de feuille	" required>
+						<input type="text" name="police" id="" class="form-control m-1" placeholder="No. Police	" required>
 					</div>
 					<input type="text" name="insurance_code" id="" class="form-control m-1" placeholder="No. Carte d'assuré">
 					<select style="font-size:13px;" class="form-control m-1" style="font-size:16px;" name="categorie" required>

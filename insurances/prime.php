@@ -57,8 +57,8 @@ require 'php/insert_upids.php';
 				<div class="col-5">
 				<?php date_location(); ?>
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
-					<input type="text" name="police" id="" class="form-control m-1" placeholder="Scheme Name	">
-					<input type="text" name="insurance_code" id="" class="form-control m-1" placeholder="Card No">
+					<input type="text" name="police" id="" class="form-control m-1" placeholder="Scheme Name	" required>
+					<input type="text" name="insurance_code" id="" class="form-control m-1" placeholder="Card No" required>
 					<select style="font-size:13px;" class="form-control m-1" style="font-size:16px;" name="categorie" required>
 						<option value="0">0%</option>
 						<option value="5">5%</option>

@@ -114,13 +114,13 @@ require 'php/insert_upids.php';
 							placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
 					<?php endif; ?>
 					<input id="benes_name" type="text" size="50" class="form-control m-1" placeholder="Select a Name"
-						name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
+						name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>
 					<div id="bene_suggestions" class="list-group position-fixed"
 						style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
 					<?php date_location(); ?>
 					<div class="d-flex m-1">
 						<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
-						<input type="text" name="categorie" id="" class="form-control m-1" placeholder="Category">
+						<input type="text" name="categorie" id="" class="form-control m-1" placeholder="Category" required>
 					</div>
 					<div class="d-flex m-1">
 						<span class="bg-light mr-5">Prisoner</span>
@@ -132,9 +132,14 @@ require 'php/insert_upids.php';
 					<div id="benes_eligibility" class="form-control mb-4"
 						style="background: none;border:none;color:green;height:20px;"></div>
 					<input id="benes_chef" type="text" class="form-control bg-light m-1" name="chef"
-						placeholder="NOM DU CHEF DE MENAGE">
+						placeholder="NOM DU CHEF DE MENAGE" required>
 					<?php data_from_rhie_musa($name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
-					<input type="text" name="disability" id="" class="form-control m-1" placeholder="Disability">
+					<select name="disability" id="" class="form-control m-1" required>
+						<option value="">Select a Disability</option>
+						<option value="YES">YES</option>
+						<option value="NO">NO</option>
+					</select>
+					<input type="text" value="No" name="disability" id="" class="form-control m-1" placeholder="Disability">
 				</div>
 				<div class="col-5">
 					<div id="poll2"

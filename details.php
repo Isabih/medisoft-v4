@@ -126,7 +126,7 @@ include('lib/library.php');
 		$age = $ageyear . '-' . $agemonth . '-' . $ageday;
 		$age = date('Y-m-d', strtotime($age));
 		$gender = $_POST['sex'];
-		$sex = ($gender === "MALE") ? "M" : "F";
+		$sex = ($gender == "MALE") ? "M" : "F";
 		$serie = $_POST['serie'];
 		$tel = $_POST['tel'];
 		$adherent = $_POST['adherent'];
