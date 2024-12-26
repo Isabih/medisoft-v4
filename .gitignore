@@ -57,6 +57,6 @@ insurances2
 *scrape_login01/
 scraping_old_folders/
 *.env_login
-scrape_login/login.js
-scrape_login/.env_login
+# scrape_login/login.js
+# scrape_login/.env_login
 scrape_login/browserWSEndpoint.json
