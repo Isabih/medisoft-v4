@@ -440,7 +440,7 @@ include('lib/library.php');
 									$agez = $rowlast['age'];
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 									echo $rowlast['famille'];
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+									echo '(' . $rowlast['insurance'] . ' : ' ; if($nida == '1111111111111111') echo ''; else echo $nida; echo  ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 									break;
 								}
@@ -474,7 +474,7 @@ include('lib/library.php');
 									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 									echo $rowlast['famille'];
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+									echo '(' . $rowlast['insurance'] . ' : ' ; if($nida == '1111111111111111') echo ''; else echo $nida; echo ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 
 									break;
 								}
