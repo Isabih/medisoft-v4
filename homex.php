@@ -116,7 +116,7 @@ include 'insurances/create_upids.php';
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
 								<?php if (!isset($upid)): ?>
-									<form method="POST" action="" class="">
+									<form method="POST" action="" class="" name="form1" onsubmit="return stringlength(document.form1.documentNumber,16,16)">
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
 										<label for="documentType"></label>

@@ -62,6 +62,7 @@ require 'php/insert_upids.php';
 					<?php data_from_rhie($name_rhie,$id_rhie,$dob_rhie,$sex_rhie);?>
 				</div>
 				<div class="col-12">
+					<input type="hidden" name="categorie" value="100">
 					<input type="hidden" name="insurance" value="indigent" />
 					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
 
