@@ -1,16 +1,16 @@
---======Script to add RHIE Status and default to ald data
+-- ======Script to add RHIE Status and default to ald data
 ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
---======Script to add RHIE Status and default to ald data
+-- ======Script to add RHIE Status and default to ald data
 ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
---======Script to add RHIE Status and default to ald data
+-- ======Script to add RHIE Status and default to ald data
 ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
---======Script to add RHIE Status and default to ald data
+-- ======Script to add RHIE Status and default to ald data
 ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
---======Script to add RHIE Status and default to ald data
+-- ======Script to add RHIE Status and default to ald data
 ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
 

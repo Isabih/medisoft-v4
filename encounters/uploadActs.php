@@ -11,6 +11,17 @@ try {
 		$client_id = $row['client_id'];
 	}
 	// Call the stored procedure
+	$stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
+	$stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+	$stmt->execute();
+
+	// Fetch and display results
+	$encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	foreach ($encounts as $encount) {
+		$encounter_client_id = $encount['encounter_client_id'];
+	}
+
+	// Call the stored procedure
 	$stmt = $dbh->prepare("CALL GetItemDetailsSoinsByClient(:client_id)");
 	$stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
 	$stmt->execute();
@@ -26,7 +37,7 @@ try {
 			$item_description = htmlspecialchars($row['item_description']);
 			$soins_encount_id = htmlspecialchars($row['soins_encount_id']);
 			$patient_encount_id = htmlspecialchars($row['patient_encount_id']);
-			$encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
+			// $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
 			$upid = htmlspecialchars($row['upid']);
 
 			$encounterJson = [

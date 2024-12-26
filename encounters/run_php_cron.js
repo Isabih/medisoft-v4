@@ -23,7 +23,7 @@ const phpFilesToRun = [
   "client_registry_uploader.php",
   "uploaderObservation.php",
   "uploaderMedications.php",
-  "uploaderServiceRequest.php",
+  "uploaderExamsRequest.php",
   "uploaderAmburance.php",
   "uploaderHospital.php",
   "uploaderObservation.php",

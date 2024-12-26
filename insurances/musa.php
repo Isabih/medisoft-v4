@@ -106,10 +106,9 @@ require 'php/insert_upids.php';
 						else
 							echo '<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="' . $id . '" type="text" size="50" namze="insurance_code" onKeyup="getVote2(this.value)" required />';
 					else:
-						?>
-						<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text"
-							size="50" name="insurance_code" onKeyup="getVote2(this.value)"
-							placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
+					?>
+					<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text" 
+					size="50" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
 					<?php endif; ?>
 					<input id="benes_name" type="text" size="50" class="form-control m-1" placeholder="Select a Name"
 						name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>

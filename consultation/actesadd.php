@@ -104,7 +104,7 @@
             if (mysqli_num_rows($select_query_run) > 0) {
                echo '<font color="red">Dates already entered!</font>';
             }else{
-               $fd = mysqli_query($link, "INSERT INTO hospital (entry_date,exit_date,client_id,date,user) VALUES ('$entry', '$exit',$id,'$date','$uid')");
+               $fd = mysqli_query($link, "INSERT INTO hospital (entry_date,exit_date,client_id,date,user) VALUES ('$entry', '$exit','$id','$date','$uid')");
                if (!$fd) { die('Error in the Insert QueryG:' . mysqli_error($link)); }
                $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);

@@ -58,7 +58,7 @@ DELIMITER ;
 DELIMITER $$ 
 DROP PROCEDURE IF EXISTS GetEncounterDetailsID$$
 
-CREATE PROCEDURE `GetEncounterDetailsID` () BEGIN 
+CREATE PROCEDURE `GetEncounterDetailsID` (IN input_client_id INT) BEGIN 
 -- Retrieve encounters where type = 'encounter' and rhie_status = 2
 SELECT e1.encount_id AS encounter_encount_id,
   e1.date AS encounter_date,
@@ -69,8 +69,8 @@ FROM encounters e1
   LEFT JOIN encounters e2 ON e1.client_id = e2.client_id
   AND e2.type = 'patient'
 WHERE e1.type = 'encounter'
-  AND e1.rhie_status = 2;
-END $$ DELIMITER;
+  AND e1.rhie_status = 2 AND e1.client_id = input_client_id;
+END $$ DELIMITER ;
 -- =========== END encounter=========
 
 -- =========== Medication============
@@ -131,7 +131,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'med'
-        AND o.client_id = input_client_id
+         
         AND e.rhie_status = 2
     GROUP BY 
         p.code,
@@ -327,7 +327,7 @@ SELECT d.code AS item_code,
   dc.date AS item_date,
   MAX(
     CASE
-      WHEN e.type = 'diagnotic' THEN e.encount_id
+      WHEN e.type = 'diagnostic' THEN e.encount_id
     END
   ) AS Diagnostics_encount_id,
   MAX(
@@ -352,7 +352,7 @@ SELECT *
 FROM temp_diags;
 -- Drop the temporary table
 DROP TEMPORARY TABLE temp_diags;
-END$$ DELIMITER;
+END$$ DELIMITER ;
 -- =========== End Diagnostics========
 
 -- =========== Consumables============
