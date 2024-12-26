@@ -27,6 +27,13 @@ module.exports = {
         max_restart: 3,
       },
       {
+        name: 'diags',
+        script: 'diags.js',
+        watch: ['.env_rssb_diags'],
+        ignore_watch: ['assets/*.json'],
+        max_restart: 3,
+      },
+      {
         name: 'logout',
         script: 'logout.js',
         ignore_watch: ['assets/*.json'],
