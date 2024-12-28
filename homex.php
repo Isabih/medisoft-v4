@@ -332,7 +332,7 @@ include 'insurances/create_upids.php';
 											$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 											$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 											if ($upid == 0) {
-												echo '<span>alert("This Patient has no UPID")</span>';
+												// echo '<span>alert("This Patient has no UPID")</span>';
 												echo '<form action="" method="post" target="_parent">';
 											} else {
 												echo '<form action="details.php" method="post" target="_parent">';
