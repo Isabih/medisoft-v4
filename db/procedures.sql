@@ -413,7 +413,7 @@ BEGIN
     WHERE 
         o.type = 'consommable' 
         AND o.client_id = input_client_id  
-        AND e.rhie_status = 2\
+        AND e.rhie_status = 2
             AND c.type='medical'
     GROUP BY 
         c.code, 
