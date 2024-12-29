@@ -1,3 +1,33 @@
+-- Add nida column to clients table
+ALTER TABLE clients
+ADD COLUMN nida VARCHAR(30) NOT NULL DEFAULT '0' AFTER `cellule`;
+
+-- Add num_affiliation column to clients table
+
+ALTER TABLE `clients` 
+ADD `num_affiliation` VARCHAR(30) NOT NULL DEFAULT '0' AFTER `insurance_code`;
+
+-- Add tel column to clients table
+ALTER TABLE `clients` 
+ADD `tel` VARCHAR(20) NOT NULL AFTER `sex`;
+
+-- Add tel column to clients table
+ALTER TABLE `clients` 
+ADD `online` INT  NULL AFTER `disability` DEFAULT '0';
+
+-- Add rhie_status column to users table
+ALTER TABLE orders
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to users table
+ALTER TABLE users
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to encounters table
+ALTER TABLE encounters
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+
 -- ======Script to add RHIE Status and default to ald data
 ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
@@ -15,12 +45,6 @@ ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0'
 
 
 -- Add rhie_status column to orders table
-ALTER TABLE orders
-ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
-
--- Add rhie_status column to users table
-ALTER TABLE users
-ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
 -- Add rhie_status column to lab_results table
 ALTER TABLE lab_results
@@ -29,10 +53,6 @@ MODIFY COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: upload
 -- Add rhie_status column to diag_client table
 ALTER TABLE diag_client
 MODIFY COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
-
--- Add rhie_status column to encounters table
-ALTER TABLE encounters
-ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
 
 -- Update rhie_status to 0 for all rows in orders table
@@ -65,13 +85,6 @@ UPDATE evaluations_old SET rhie_status = 2;
 -- transfert ID to nida
 UPDATE `clients` SET `nida` = `insurance_code` WHERE `clients`.`nida` = "";
 
--- Add nida column to clients table
-ALTER TABLE clients
-ADD COLUMN nida VARCHAR(30) NOT NULL DEFAULT '0';
-
--- Add num_affiliation column to clients table
-ALTER TABLE clients
-ADD COLUMN num_affiliation VARCHAR(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0';
 
 -- Add code column to diags table
 ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
