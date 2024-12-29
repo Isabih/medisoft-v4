@@ -122,7 +122,7 @@
 			xmlhttp.send();
 		}
 	</script>
-  <script>
+	<script>
 		function checkthis(type, date, value, name, client, comment, service) {
 			if (type == 'text' || type == 'textarea' || type == 'date' || type == 'select-one') {
 				$.ajax({
@@ -142,59 +142,80 @@
 	<script src="../js/jquery.js"></script>
 	<?php include 'php-consult.php' ?>
 </head>
+<!-- plaintes -->
 <?php
-	function check_box($checked, $disabled, $code, $date, $service)
-	{
-		if (isset($code)) {
-			include('../link.php');
-			// $service=$_GET['service'];
-			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
-                onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
-			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$checked AND service=$service";
-			$retval_select = mysqli_query($link, $select);
-			if ($retval_select = mysqli_num_rows($retval_select) > 0) {
-				echo 'checked';
-			}
-			echo '>';
-			// <input type="hidden" value="'.$service.'" name="service">
-			// ';
-		}
-	}
+function plaintes($date, $code, $ind_id, $service)
+{
+	include('../link.php');
 
-	function input_box($ind_id, $code, $date, $width, $service)
-	{
-		if (isset($code)) {
-			include('../link.php');
-			echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
-                onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false,' . $service . ')"';
-			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
-			$retval_select = mysqli_query($link, $select);
-			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-				while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-					echo 'value="' . $rowselect['value'] . '"';
-				}
-			}
-			echo '/>';
+	echo ' <textarea style="position:relative;top:10px;width;100px;" col="20" rows="1" id="pcm' . $ind_id . '"
+	name="' . $ind_id . '" value="' . $ind_id . '" placeholder="Plaintes....."
+	onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',true,' . $service . ')">';
+	$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
+	$retval_select = mysqli_query($link, $select);
+	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+		while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+			echo $rowselect['comment'];
 		}
 	}
-
-	function input_box_depistage($ind_id, $code, $date, $width, $service)
-	{
-		if (isset($code)) {
-			include('../link.php');
-			echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
-                onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',true,' . $service . ')"';
-			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
-			$retval_select = mysqli_query($link, $select);
-			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-				while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-					echo 'value="' . $rowselect['comment'] . '"';
-				}
-			}
-			echo '/>';
-		}
-	}
+	echo '</textarea>';
+}
 ?>
+<?php
+function check_box($checked, $disabled, $code, $date, $service)
+{
+	if (isset($code)) {
+		include('../link.php');
+		// $service=$_GET['service'];
+		echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
+                onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
+		$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$checked AND service=$service";
+		$retval_select = mysqli_query($link, $select);
+		if ($retval_select = mysqli_num_rows($retval_select) > 0) {
+			echo 'checked';
+		}
+		echo '>';
+		// <input type="hidden" value="'.$service.'" name="service">
+		// ';
+	}
+}
+
+function input_box($ind_id, $code, $date, $width, $service)
+{
+	if (isset($code)) {
+		include('../link.php');
+		echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
+                onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false,' . $service . ')"';
+		$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
+		$retval_select = mysqli_query($link, $select);
+		if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+			while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+				echo 'value="' . $rowselect['value'] . '"';
+			}
+		}
+		echo '/>';
+	}
+}
+
+function input_box_depistage($ind_id, $code, $date, $width, $service)
+{
+	if (isset($code)) {
+		include('../link.php');
+		echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
+                onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',true,' . $service . ')"';
+		$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
+		$retval_select = mysqli_query($link, $select);
+		if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+			while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+				echo 'value="' . $rowselect['comment'] . '"';
+			}
+		}
+		echo '/>';
+	}
+}
+?>
+
+
 <body>
 	<img src="../img/31.jpg" id="bg" alt="">
 	<?php
@@ -263,11 +284,11 @@
 							header("Location: ../home.php");
 							exit;
 						}
-		
+
 						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
-						$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+						$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 						if ($upid == 0) {
-							echo '<script>alert("This Patient has no UPID'.$nida.' ")</script>';
+							echo '<script>alert("This Patient has no UPID' . $nida . ' ")</script>';
 						} else {
 							$type_encounter = "encounter";
 							include "../encounters/create_encounters.php";
@@ -484,6 +505,12 @@
 							<br><br>
 						</div>
 					</div>
+					<?php if (!empty($code)) { ?>
+						<div style="width:85% !important;">
+							<?= plaintes($date, $code, 9, $service); ?>
+						</div>
+					<?php } ?>
+					<!--------->
 					<!--------->
 					<?php
 					if (isset($code)) {
@@ -594,6 +621,28 @@
 	</div>
 
 	<script>
+
+		$(document).ready(function () {
+
+			$('textarea').tokenfield({
+				autocomplete: {
+					source: function (request, response) {
+						jQuery.get('../fetch.php', {
+							query: request.term
+						}, function (data) {
+							data = JSON.parse(data);
+							response(data);
+						});
+					},
+					delay: 100
+				}
+			});
+
+			$('#search').click(function () {
+				$('#country_name').text($('#search_data').val());
+			});
+
+		});
 		function openCity(evt, cityName) {
 			var i, tabcontent, tablinks;
 			tabcontent = document.getElementsByClassName("tabcontent");
@@ -646,8 +695,33 @@
 		function closeNote() {
 			document.getElementById("note").style.display = "none";
 		}
+		$(document).ready(function () {
+
+			$('textarea').tokenfield({
+				autocomplete: {
+					source: function (request, response) {
+						jQuery.get('fetch.php', {
+							query: request.term
+						}, function (data) {
+							data = JSON.parse(data);
+							response(data);
+						});
+					},
+					delay: 100
+				}
+			});
+
+			$('#search').click(function () {
+				$('#country_name').text($('#search_data').val());
+			});
+
+		});
 	</SCRIPT>
 
 </body>
+<link rel="stylesheet" type="text/css" href="../auto/jquery-ui.min.css">
+<link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
+<script src="../auto/jquery-ui.min.js"></script>
+<script src="../auto/bootstrap-tokenfield.js"></script>
 
 </html>

@@ -94,7 +94,9 @@ require 'php/insert_upids.php';
 				</div>
 
 			</div> -->
-			<form method="POST" class="row m-3 p-3" style="height: 480px;" role="form" action="../details.php" name="form1" onsubmit="return stringlength(document.form1.insurance_code,16,16)" style="overflow-y:auto;">
+			<form method="POST" class="row m-3 p-3" style="height: 480px;" role="form" action="../details.php"
+				name="form1" onsubmit="return stringlength(document.form1.insurance_code,16,16)"
+				style="overflow-y:auto;">
 				<div class="col-3">
 					<?php
 					if (file_exists($file)):
@@ -104,11 +106,12 @@ require 'php/insert_upids.php';
 						if (empty($id))
 							echo '<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
 						else
-							echo '<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="' . $id . '" type="text" size="50" namze="insurance_code" onKeyup="getVote2(this.value)" required />';
+							echo '<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
 					else:
-					?>
-					<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text" 
-					size="50" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
+						?>
+						<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text"
+							size="50" name="insurance_code" onKeyup="getVote2(this.value)"
+							placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
 					<?php endif; ?>
 					<input id="benes_name" type="text" size="50" class="form-control m-1" placeholder="Select a Name"
 						name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>
@@ -117,7 +120,8 @@ require 'php/insert_upids.php';
 					<?php date_location(); ?>
 					<div class="d-flex m-1">
 						<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
-						<input type="text" name="categorie" id="" class="form-control m-1" placeholder="Category" required>
+						<input type="text" name="categorie" id="" class="form-control m-1" placeholder="Category"
+							required>
 					</div>
 					<div class="d-flex m-1">
 						<span class="bg-light mr-5">Prisoner</span>
@@ -145,7 +149,8 @@ require 'php/insert_upids.php';
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="insurance" value="MUSA" />
-					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
+					<button class="btn btn-primary mb-3 mt-2"
+						onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
 
 				</div>
 			</form>

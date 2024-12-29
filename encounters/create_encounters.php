@@ -17,22 +17,22 @@ function generateUuid()
 }
 
 $upid = $upid['upid'];
-if(empty($id))
-$client_id = $lastId;
+if (empty($id))
+  $client_id = $lastId;
 else
-$client_id = $id;
-if(empty($item_id))
-$item_id=0;
-echo $client_id;
-if($type_encounter == 'encounter')
-$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
+  $client_id = $id;
+if (empty($item_id))
+  $item_id = 0;
+$client_id;
+if ($type_encounter == 'encounter')
+  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
 else
-$result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
+  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
 $row = mysqli_fetch_assoc($result);
 if ($row['count'] == 0) {
-  
+
   $encount_id = generateUuid();
-  // echo $encount_id.'---'.$type_encounter.'---'.$upid.'---'.$client_id.'---'.$item_id.'---'.$date.'here yes';
+  // echo $encount_id . '---' . $type_encounter . '---' . $upid . '---' . $client_id . '---' . $item_id . '---' . $date . 'here yes';
 
   $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :item_id, :date)";
   $stmt = $dbh->prepare($sql);
@@ -47,7 +47,7 @@ if ($row['count'] == 0) {
     $data = [
       'upid' => $upid,
     ];
-    echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:'.$data['upid'].'</span>';
+    echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
 
   }
 }

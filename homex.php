@@ -2,10 +2,10 @@
 // include('head.php');
 // include 'lib/library.php';
 session_start();
-if(!$_SESSION['name']){
-  header("Location: login.php");
-  exit;
-} 
+if (!$_SESSION['name']) {
+	header("Location: login.php");
+	exit;
+}
 
 include 'insurances/create_upids.php';
 ?>
@@ -48,20 +48,20 @@ include 'insurances/create_upids.php';
 		}
 	</style>
 	<script>
-	function senddata(event) {
-    event.preventDefault();
-    let username = event.target.username.value;
-    let password = event.target.pswd.value;
-    // let loginBtn = getElementById('login_btn');    
-    var xhttp = new XMLHttpRequest();
-    xhttp.onreadystatechange = function() {
-      if (xhttp.readyState = 4 && xhttp.status == 200) {
-        console.log(xhttp.responseText);
-      }
-    };
-    xhttp.open("GET", "scrape_login/sending.php?username=" + username + "&password=" + password, true);
-    xhttp.send();
-  }
+		function senddata(event) {
+			event.preventDefault();
+			let username = event.target.username.value;
+			let password = event.target.pswd.value;
+			// let loginBtn = getElementById('login_btn');    
+			var xhttp = new XMLHttpRequest();
+			xhttp.onreadystatechange = function () {
+				if (xhttp.readyState = 4 && xhttp.status == 200) {
+					console.log(xhttp.responseText);
+				}
+			};
+			xhttp.open("GET", "scrape_login/sending.php?username=" + username + "&password=" + password, true);
+			xhttp.send();
+		}
 	</script>
 </head>
 
@@ -116,7 +116,8 @@ include 'insurances/create_upids.php';
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
 								<?php if (!isset($upid)): ?>
-									<form method="POST" action="" class="" name="form1" onsubmit="return stringlength(document.form1.documentNumber,16,16)">
+									<form method="POST" action="" class="" name="form1"
+										onsubmit="return stringlength(document.form1.documentNumber,16,16)">
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
 										<label for="documentType"></label>
@@ -140,22 +141,26 @@ include 'insurances/create_upids.php';
 								<?php if (isset($upid)): ?>
 									<form id="insuranceForm" method="POST" action="">
 										<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
-										<?php if($documentType == 'TEMPID'):?>
-										<input class="form-control m-1" type="text" name="name_rhie" value="" placeholder="BENEFICIARY NAME" required>
-										<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
-											<option value="">-- Select Sex --</option>
-											<option value="M">Male</option>
-											<option value="F">Female</option>
-										</select>
-										<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
-										<?php else:?>
-										<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
-										<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
-										<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
-										<?php endif?>
+										<?php if ($documentType == 'TEMPID'): ?>
+											<input class="form-control m-1" type="text" name="name_rhie" value=""
+												placeholder="BENEFICIARY NAME" required>
+											<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
+												<option value="">-- Select Sex --</option>
+												<option value="M">Male</option>
+												<option value="F">Female</option>
+											</select>
+											<input class="form-control m-1" type="date" name="dob_rhie" value=""
+												placeholder="Date of birth" required>
+										<?php else: ?>
+											<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
+											<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
+											<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
+										<?php endif ?>
 										<input class="form-control m-1" type="hidden" name="place_rhie" value="<?= $place ?>">
-										<input class="form-control m-1" type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
-										<input class="form-control m-1" type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
+										<input class="form-control m-1" type="hidden" name="id_rhie"
+											value="<?= $documentNumber ?>">
+										<input class="form-control m-1" type="hidden" name="doc_type_rhie"
+											value="<?= $documentType ?>">
 
 										<!-- <div id="insuranceSection" class="mb-3"> -->
 										<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control"
@@ -325,22 +330,22 @@ include 'insurances/create_upids.php';
 											else
 												echo '<tr bgcolor="#D9FFD9">';
 											$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
-											$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+											$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 											if ($upid == 0) {
 												// echo '<span>alert("This Patient has no UPID")</span>';
 												echo '<form action="" method="post" target="_parent">';
 											} else {
-											echo '<form action="details.php" method="post" target="_parent">';
+												echo '<form action="details.php" method="post" target="_parent">';
 											}
 											echo '<td>' . $id . '</td>';
 											echo '<td>' . $defrowper['beneficiary'] . '</td>';
 											echo '<td>';
 											if ($upid == 0) {
-												echo '<span class="p-2 bg-danger rounded">'. $defrowper['nida'] .'</span>';
-											} else{
-												echo '<span class="p-2">'. $defrowper['nida'] .'</span>';
+												echo '<span class="p-2 bg-danger rounded">' . $defrowper['nida'] . '</span>';
+											} else {
+												echo '<span class="p-2">' . $defrowper['nida'] . '</span>';
 											}
-											echo'</td>';
+											echo '</td>';
 											echo '<td>' . $defrowper['insurance'] . '</td>';
 											echo '<td>' . $defrowper['categorie'] . '</td>';
 											echo '<td>' . $defrowper['chef'] . '</td>';
@@ -371,8 +376,8 @@ include 'insurances/create_upids.php';
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
 		document.getElementById('insuranceForm').addEventListener('submit', function (e) {
-			e.preventDefault(); 
-			const selectedLink = document.getElementById('insuranceDropdown').value; 
+			e.preventDefault();
+			const selectedLink = document.getElementById('insuranceDropdown').value;
 			if (selectedLink) {
 				this.action = selectedLink;
 				this.method = "POST";
@@ -383,7 +388,7 @@ include 'insurances/create_upids.php';
 		});
 
 	</script>
-	
+
 	<script>
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
