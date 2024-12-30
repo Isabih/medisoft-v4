@@ -116,13 +116,16 @@ include 'insurances/create_upids.php';
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
 								<?php if (!isset($upid)): ?>
-									<form method="POST" action="" class="" name="form1"
-										onsubmit="return stringlength(document.form1.documentNumber,16,16)">
+									<form method="POST" action="" class="" name="form1" onsubmit="return stringlength(document.form1.documentNumber,16,16)">
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
 										<label for="documentType"></label>
 										<select name="documentType" id="documentType" class="form-control" required>
 											<option value="">-- Select Document Type --</option>
+											<?php if (isset($_POST['existing'])): ?>
+											<option value="NID">National ID</option>
+											<option value="TEMPID">No Document</option>
+											<?php else: ?>
 											<option value="NID">National ID</option>
 											<option value="UPID">UPID</option>
 											<option value="NID_APP_NO">NID Application Number</option>
@@ -130,11 +133,19 @@ include 'insurances/create_upids.php';
 											<option value="Passport">Passport</option>
 											<option value="ForeignerID">Foreigner ID</option>
 											<option value="TEMPID">No Document</option>
+											<?php endif; ?>
 										</select>
 										<!-- Enter Document Number: -->
 										<label for="documentNumber"></label>
-										<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-											placeholder="e.g., 1193270010390056" required>
+										<?php if (isset($_POST['existing'])): ?>
+											<?php if (strlen($_POST['nida']) >= 16): ?>
+												<input class="form-control" type="text" name="documentNumber" id="documentNumber" value="<?= $_POST['nida']?>" placeholder="e.g., 1193000000000" required>
+											<?php else: ?>
+												<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193000000000" required>
+											<?php endif; ?>
+										<?php else: ?>
+											<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193000000000n" required>
+										<?php endif; ?>
 										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
 									</form>
 								<?php endif; ?>
@@ -353,9 +364,11 @@ include 'insurances/create_upids.php';
 											echo '<td>' . $defrowper['sex'] . '</td>';
 											echo '<td>' . $defrowper['date'] . '</td>';
 											echo '<td>
+											<input type="hidden" name="insu" value="' . $defrowper['insurance'] . '">
 											<input type="hidden" name="code" value="' . $id . '">
+											<input type="hidden" name="nida" value="' . $defrowper['nida'] . '">
 											<input type="date" name="date" class="form-control" size="8" value="' . date('Y-m-d') . '"></td>';
-											echo ' <td><button class="btn btn-success" ><span>Ok </span></button></td>';
+											echo ' <td><button class="btn btn-success" name="existing"><span>Ok </span></button></td>';
 											echo '</form>';
 											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . $client_id . '"<span>Update </span> </a></td>';
 											echo '</tr>';
