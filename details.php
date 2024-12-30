@@ -5,6 +5,7 @@ if (!$_SESSION['valid_user']) {
 	exit;
 }
 include('lib/library.php');
+require 'insurances/php/insert_upids.php';
 
 // include('./kwivuza/php/test.php');
 ?>
