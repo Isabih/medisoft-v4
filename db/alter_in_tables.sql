@@ -3,7 +3,6 @@ ALTER TABLE clients
 ADD COLUMN nida VARCHAR(30) NOT NULL DEFAULT '0' AFTER `cellule`;
 
 -- Add num_affiliation column to clients table
-
 ALTER TABLE `clients` 
 ADD `num_affiliation` VARCHAR(30) NOT NULL DEFAULT '0' AFTER `insurance_code`;
 
@@ -14,6 +13,9 @@ ADD `tel` VARCHAR(20) NOT NULL AFTER `sex`;
 -- Add tel column to clients table
 ALTER TABLE `clients` 
 ADD `online` INT  NULL AFTER `disability` DEFAULT '0';
+
+-- transfert ID to nida
+UPDATE `clients` SET `nida` = `insurance_code` WHERE `clients`.`nida` = 0 AND `insurance` = "MUSA";
 
 -- Add rhie_status column to users table
 ALTER TABLE orders
@@ -81,10 +83,6 @@ UPDATE evaluations_yellow SET rhie_status = 2;
 
 -- Update rhie_status to 0 for all rows in encounters table
 UPDATE evaluations_old SET rhie_status = 2;
-
--- transfert ID to nida
-UPDATE `clients` SET `nida` = `insurance_code` WHERE `clients`.`nida` = "";
-
 
 -- Add code column to diags table
 ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
