@@ -30,21 +30,76 @@ ALTER TABLE encounters
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
 
--- ======Script to add RHIE Status and default to ald data
-ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+-- -- ======Script to add RHIE Status and default to ald data
+-- ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
--- ======Script to add RHIE Status and default to ald data
-ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+-- -- ======Script to add RHIE Status and default to ald data
+-- ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
--- ======Script to add RHIE Status and default to ald data
-ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+-- -- ======Script to add RHIE Status and default to ald data
+-- ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
--- ======Script to add RHIE Status and default to ald data
-ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+-- -- ======Script to add RHIE Status and default to ald data
+-- ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
--- ======Script to add RHIE Status and default to ald data
-ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+-- -- ======Script to add RHIE Status and default to ald data
+-- ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
+
+-- For `lab_results` table
+IF NOT EXISTS (
+    SELECT * 
+    FROM INFORMATION_SCHEMA.COLUMNS 
+    WHERE TABLE_NAME = 'lab_results' AND COLUMN_NAME = 'online'
+) THEN
+    ALTER TABLE `lab_results` ADD COLUMN `rhie_status` INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+ELSE
+    ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+END IF;
+
+-- For `evaluations` table
+IF NOT EXISTS (
+    SELECT * 
+    FROM INFORMATION_SCHEMA.COLUMNS 
+    WHERE TABLE_NAME = 'evaluations' AND COLUMN_NAME = 'online'
+) THEN
+    ALTER TABLE `evaluations` ADD COLUMN `rhie_status` INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+ELSE
+    ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+END IF;
+
+-- For `evaluations_red` table
+IF NOT EXISTS (
+    SELECT * 
+    FROM INFORMATION_SCHEMA.COLUMNS 
+    WHERE TABLE_NAME = 'evaluations_red' AND COLUMN_NAME = 'online'
+) THEN
+    ALTER TABLE `evaluations_red` ADD COLUMN `rhie_status` INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+ELSE
+    ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+END IF;
+
+-- For `evaluations_yellow` table
+IF NOT EXISTS (
+    SELECT * 
+    FROM INFORMATION_SCHEMA.COLUMNS 
+    WHERE TABLE_NAME = 'evaluations_yellow' AND COLUMN_NAME = 'online'
+) THEN
+    ALTER TABLE `evaluations_yellow` ADD COLUMN `rhie_status` INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+ELSE
+    ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+END IF;
+
+-- For `evaluations_old` table
+IF NOT EXISTS (
+    SELECT * 
+    FROM INFORMATION_SCHEMA.COLUMNS 
+    WHERE TABLE_NAME = 'evaluations_old' AND COLUMN_NAME = 'online'
+) THEN
+    ALTER TABLE `evaluations_old` ADD COLUMN `rhie_status` INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+ELSE
+    ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
+END IF;
 
 -- Add rhie_status column to orders table
 
