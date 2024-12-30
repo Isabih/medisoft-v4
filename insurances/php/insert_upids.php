@@ -6,6 +6,7 @@ if (isset($_POST['insuranceOption'])) {
   $dob_rhie = $_POST['dob_rhie'];
   $place = $_POST['place_rhie'];
   $id_rhie = $_POST['id_rhie'];
+  $code = $_POST['code'];
   $doc_type_rhie = $_POST['doc_type_rhie'];
   if($doc_type_rhie == "TEMPID")
   $id_rhie="1111111111111111";
@@ -16,13 +17,15 @@ if (isset($_POST['insuranceOption'])) {
   }else
   if(empty($client['client_id']))
   $clid =0;
+  elseif(!empty($code))
+  $clid =$code;
   else
   $clid = $client['client_id'];
   // echo $id;
   $result = mysqli_query($link, "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'");
   $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
-    $upids = mysqli_query($link, "INSERT INTO upids (upid,document_type,document_number,client_id,status) VALUES('$upid','$doc_type_rhie','$id_rhie',0,1)");
+    $upids = mysqli_query($link, "INSERT INTO upids (upid,document_type,document_number,client_id,status) VALUES('$upid','$doc_type_rhie','$id_rhie',$clid,1)");
     if (!$upids) {
       die('ErRoR into upids on 170: ' . mysqli_error($link));
     }

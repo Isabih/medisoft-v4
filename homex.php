@@ -144,6 +144,7 @@ include 'insurances/create_upids.php';
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193000000000" required>
 											<?php endif; ?>
 											<input type="hidden" name="code" value="<?= $_POST['code']?>">
+											<input type="hidden" name="date" value="<?= $_POST['date']?>">
 										<?php else: ?>
 											<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193000000000" required>
 										<?php endif; ?>
@@ -154,7 +155,7 @@ include 'insurances/create_upids.php';
 									<?php if (!empty($_POST['code'])): ?>
 										<?php echo "Patient Exist as Code ".$_POST['code'].""?>
 											<form method="POST" action="" id="insuranceForm" target="_parent">
-											<input class="form-control m-1" type="hidden" id="insuranceDropdown" value="details.php">
+											<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown" value="details.php">
 										<?php else: ?>
 											<form id="insuranceForm" method="POST" action="">
 										<?php endif; ?>
@@ -170,7 +171,7 @@ include 'insurances/create_upids.php';
 											<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
 										<?php else: ?>
 											<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>">
-											<input class="form-control m-1" type="hidden" name="date" value="<?= date('Y-m-d') ?>">
+											<input class="form-control m-1" type="hidden" name="date" value="<?= $_POST['date'] ?>">
 											<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
 											<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
 											<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">

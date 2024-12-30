@@ -5,6 +5,8 @@ if (!$_SESSION['valid_user']) {
 	exit;
 }
 include('lib/library.php');
+include('link.php');
+
 require 'insurances/php/insert_upids.php';
 
 // include('./kwivuza/php/test.php');
@@ -59,7 +61,6 @@ require 'insurances/php/insert_upids.php';
 	}
 	$_SESSION['timeout'] = time();
 	/////////////////////
-	include('link.php');
 	if (!$_SESSION['name']) {
 		header("Location: login.php");
 		exit;
