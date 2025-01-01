@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Diag Type Table</title>
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body>
   <div class="d-flex">
     <div class="container mt-5">
@@ -24,41 +26,41 @@
             <th>Online</th>
           </tr>
         </thead>
-          <tbody id="tableBody">
-            <?php
-            // Connect to your database
-            $servername = "localhost";
-            $username = "root";
-            $password = "raymond1";
-            $dbname = "remerakgl";
-  
-            $conn = new mysqli($servername, $username, $password, $dbname);
-  
-            // Check connection
-            if ($conn->connect_error) {
-              die("Connection failed: " . $conn->connect_error);
+        <tbody id="tableBody">
+          <?php
+          // Connect to your database
+          $servername = "localhost";
+          $username = "root";
+          $password = "raymond1";
+          $dbname = "gihogwe";
+
+          $conn = new mysqli($servername, $username, $password, $dbname);
+
+          // Check connection
+          if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
+          }
+
+          // Fetch data from database
+          $sql = "SELECT * FROM diag_type";
+          $result = $conn->query($sql);
+
+          if ($result->num_rows > 0) {
+            // Output data of each row
+            while ($row = $result->fetch_assoc()) {
+              echo "<tr>";
+              echo "<td>" . $row["id"] . "</td>";
+              echo "<td>" . $row["diag_type"] . "</td>";
+              echo "<td>" . $row["type"] . "</td>";
+              echo "<td>" . $row["online"] . "</td>";
+              echo "</tr>";
             }
-  
-            // Fetch data from database
-            $sql = "SELECT * FROM diag_type";
-            $result = $conn->query($sql);
-  
-            if ($result->num_rows > 0) {
-              // Output data of each row
-              while($row = $result->fetch_assoc()) {
-                echo "<tr>";
-                echo "<td>".$row["id"]."</td>";
-                echo "<td>".$row["diag_type"]."</td>";
-                echo "<td>".$row["type"]."</td>";
-                echo "<td>".$row["online"]."</td>";
-                echo "</tr>";
-              }
-            } else {
-              echo "0 results";
-            }
-            $conn->close();
-            ?>
-          </tbody>
+          } else {
+            echo "0 results";
+          }
+          $conn->close();
+          ?>
+        </tbody>
         </tbody>
       </table>
     </div>
@@ -77,40 +79,40 @@
             <th>Diag Type</th>
           </tr>
         </thead>
-          <tbody id="tableBody1">
-            <?php
-            // Connect to your database
-            $servername = "localhost";
-            $username = "root";
-            $password = "raymond1";
-            $dbname = "mercy";
-  
-            $conn = new mysqli($servername, $username, $password, $dbname);
-  
-            // Check connection
-            if ($conn->connect_error) {
-              die("Connection failed: " . $conn->connect_error);
+        <tbody id="tableBody1">
+          <?php
+          // Connect to your database
+          $servername = "localhost";
+          $username = "root";
+          $password = "raymond1";
+          $dbname = "mercy";
+
+          $conn = new mysqli($servername, $username, $password, $dbname);
+
+          // Check connection
+          if ($conn->connect_error) {
+            die("Connection failed: " . $conn->connect_error);
+          }
+
+          // Fetch data from database
+          $sql = "SELECT DISTINCT diag_type FROM sympto";
+          $result = $conn->query($sql);
+
+          if ($result->num_rows > 0) {
+            // Output data of each row
+            while ($row = $result->fetch_assoc()) {
+              echo "<tr>";
+              // echo "<td>".$row["date"]."</td>";
+              // echo "<td>".$row["diagno"]."</td>";
+              echo "<td>" . $row["diag_type"] . "</td>";
+              echo "</tr>";
             }
-  
-            // Fetch data from database
-            $sql = "SELECT DISTINCT diag_type FROM sympto";
-            $result = $conn->query($sql);
-  
-            if ($result->num_rows > 0) {
-              // Output data of each row
-              while($row = $result->fetch_assoc()) {
-                echo "<tr>";
-                // echo "<td>".$row["date"]."</td>";
-                // echo "<td>".$row["diagno"]."</td>";
-                echo "<td>".$row["diag_type"]."</td>";
-                echo "</tr>";
-              }
-            } else {
-              echo "0 results";
-            }
-            $conn->close();
-            ?>
-          </tbody>
+          } else {
+            echo "0 results";
+          }
+          $conn->close();
+          ?>
+        </tbody>
         </tbody>
       </table>
     </div>
@@ -129,7 +131,7 @@
     const tableBody1 = document.getElementById('tableBody1');
 
     // Add event listener for input on search input
-    searchInput.addEventListener('input', function() {
+    searchInput.addEventListener('input', function () {
       const searchValue = this.value.toLowerCase();
 
       // Loop through each row in the table body
@@ -156,7 +158,7 @@
         }
       }
     });
-    searchInput1.addEventListener('input', function() {
+    searchInput1.addEventListener('input', function () {
       const searchValue = this.value.toLowerCase();
 
       // Loop through each row in the table body
@@ -185,4 +187,5 @@
     });
   </script>
 </body>
+
 </html>

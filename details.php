@@ -411,12 +411,14 @@ require 'insurances/php/insert_upids.php';
 								}
 								///////////////////////////////////////////////////////////////////////////////////////////////////
 								$last = "SELECT DISTINCT *  FROM clients WHERE nida='$nida' OR client_id='$code'";
+								var_dump("Received dsts" . $nida . " " . $code);
 								$retval_last = mysqli_query($link, $last);
 								if (!$retval_last) {
 									die('Could not get data: 6' . mysqli_error($link));
 								}
 								while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
 									$id = $rowlast['client_id'];
+									var_dump("id from result set" . $id);
 									$categorie = $rowlast['categorie'];
 									$nida = $rowlast['nida'];
 									$insu = $rowlast['insurance'];
@@ -430,6 +432,7 @@ require 'insurances/php/insert_upids.php';
 								}
 
 								if (empty($id)) {
+									var_dump("id to be check by condition" . $id);
 									header("Location: homex.php");
 									exit;
 								} else {
@@ -442,6 +445,7 @@ require 'insurances/php/insert_upids.php';
 										include "encounters/create_encounters.php";
 									}
 								}
+							
 							} else {
 
 								$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
@@ -462,6 +466,8 @@ require 'insurances/php/insert_upids.php';
 
 									break;
 								}
+
+								var_dump("id to be check by condition" . $id);
 
 								if (empty($id)) {
 									header("Location: homex.php");
