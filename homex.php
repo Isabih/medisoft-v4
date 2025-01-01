@@ -158,9 +158,9 @@ include 'insurances/create_upids.php';
 								<?php if (isset($upid)): ?>
 									<?php if (!empty($_POST['code'])): ?>
 										<?php echo "Patient Exist as Code " . $_POST['code'] . "" ?>
-										<form method="POST" action="details.php" id="insuranceForm" target="_parent">
+										<form method="POST" action="" id="insuranceForm" target="_parent">
 											<input class="form-control m-1" type="hidden" name="insuranceOption"
-												id="insuranceDropdown" value="">
+												id="insuranceDropdown" value="details.php">
 										<?php else: ?>
 											<form id="insuranceForm" method="POST" action="">
 											<?php endif; ?>
