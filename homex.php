@@ -403,6 +403,7 @@ include 'insurances/create_upids.php';
 			const selectedLink = document.getElementById('insuranceDropdown').value;
 			if (selectedLink) {
 				this.action = selectedLink;
+				alert(this.action);
 				this.method = "POST";
 				this.submit();
 			} else {
