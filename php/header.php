@@ -74,7 +74,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
         <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
       </div>
       <div class="col-5">
-        <form method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')" class="mt-1">
+        <form method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')" class="m-1">
           <h5 class="border-bottom border-shadow p-2">Login into KWIVUZA</h5>
           <div class="row ">
             <div class="col-sm-4">
@@ -88,9 +88,14 @@ function createHeaderHome($icon, $heading, $sub_heading)
             </div>
           </div>
         </form>
+        
       </div>
     </div>
     <div class="col-md-3 ml-4 user_options d-flex">
+      <!-- <a href="../kwivuza.php" target="_blank" class="btn btn-warning"> 
+        RSSB Kwivuza
+      </a>  -->
+      <a href="kwivuza.php" class="nav-link text-light mt-3"><span class="py-2 px-3 mt-3 rounded" style="background-color: darkblue;">Kwivazu</span> </a>
       <a href="homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
       <a href="applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
       </a>
