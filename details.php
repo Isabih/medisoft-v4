@@ -411,14 +411,12 @@ require 'insurances/php/insert_upids.php';
 								}
 								///////////////////////////////////////////////////////////////////////////////////////////////////
 								$last = "SELECT DISTINCT *  FROM clients WHERE nida='$nida' OR client_id='$code'";
-								// var_dump("Received dsts" . $nida . " " . $code);
 								$retval_last = mysqli_query($link, $last);
 								if (!$retval_last) {
 									die('Could not get data: 6' . mysqli_error($link));
 								}
 								while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
 									$id = $rowlast['client_id'];
-									// var_dump("id from result set" . $id);
 									$categorie = $rowlast['categorie'];
 									$nida = $rowlast['nida'];
 									$insu = $rowlast['insurance'];
@@ -444,7 +442,7 @@ require 'insurances/php/insert_upids.php';
 										include "encounters/create_encounters.php";
 									}
 								}
-							
+
 							} else {
 
 								$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
@@ -460,13 +458,14 @@ require 'insurances/php/insert_upids.php';
 									$cname = $rowlast['beneficiary'];
 									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+									echo $rowlast['famille'];
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODEyyyy:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 
 									break;
 								}
 
 								// var_dump("id to be check by condition" . $id);
-
+							
 								if (empty($id)) {
 									header("Location: homex.php");
 									exit;
