@@ -423,24 +423,24 @@ require 'insurances/php/insert_upids.php';
 									$cname = $rowlast['beneficiary'];
 									$agez = $rowlast['age'];
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODEggg:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
 
-								if (empty($id)) {
-									// var_dump("id to be check by condition" . $id);
-									header("Location: homex.php");
-									exit;
-								} else {
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-									if ($upid == 0) {
-										echo '<script>alert("This Patient has no UPID")</script>';
-									} else {
-										$type_encounter = "encounter";
-										include "encounters/create_encounters.php";
-									}
-								}
+								// if (empty($id)) {
+								// 	// var_dump("id to be check by condition" . $id);
+								// 	header("Location: homex.php");
+								// 	exit;
+								// } else {
+								// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+								// 	$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+								// 	if ($upid == 0) {
+								// 		echo '<script>alert("This Patient has no UPID")</script>';
+								// 	} else {
+								// 		$type_encounter = "encounter";
+								// 		include "encounters/create_encounters.php";
+								// 	}
+								// }
 
 							} else {
 
@@ -458,25 +458,25 @@ require 'insurances/php/insert_upids.php';
 									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 									echo $rowlast['famille'];
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODEfff:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 									break;
 								}
 
 								// var_dump("id to be check by condition" . $id);
 							
-								if (empty($id)) {
-									header("Location: homex.php");
-									exit;
-								} else {
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-									if ($upid == 0) {
-										echo '<script>alert("This Patient has no UPID")</script>';
-									} else {
-										$type_encounter = "encounter";
-										include "encounters/create_encounters.php";
-									}
-								}
+								// if (empty($id)) {
+								// 	header("Location: homex.php");
+								// 	exit;
+								// } else {
+								// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+								// 	$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+								// 	if ($upid == 0) {
+								// 		echo '<script>alert("This Patient has no UPID")</script>';
+								// 	} else {
+								// 		$type_encounter = "encounter";
+								// 		include "encounters/create_encounters.php";
+								// 	}
+								// }
 
 							}
 							?>

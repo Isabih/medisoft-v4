@@ -32,7 +32,7 @@ $row = mysqli_fetch_assoc($result);
 if ($row['count'] == 0) {
 
   $encount_id = generateUuid();
-  echo $encount_id . '---' . $type_encounter . '---' . $upid . '---' . $client_id . '---' . $item_id . '---' . $date . 'here yes';
+  // echo $encount_id . '---' . $type_encounter . '---' . $upid . '---' . $client_id . '---' . $item_id . '---' . $date . 'here yes';
 
   $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :item_id, :date)";
   $stmt = $dbh->prepare($sql);
