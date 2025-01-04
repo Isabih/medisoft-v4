@@ -159,7 +159,7 @@ include('link.php');
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
 				} else
-					$id = mysqli_insert_id($link);
+					$get_last_id = mysqli_insert_id($link);
 
 				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				$result = $link->query($sql);
@@ -198,7 +198,8 @@ include('link.php');
 				if (!$p) {
 					die('Could not insert data: 3' . mysqli_error($link));
 				} else
-					$id = mysqli_insert_id($link);
+				$get_last_id = mysqli_insert_id($link);
+
 				// echo $idc;
 				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				$result = $link->query($sql);
@@ -410,6 +411,10 @@ include('link.php');
 									echo '<div class="blink2" style="position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:200px;border:1px solid #red; right:1%;top:7px;z-index:50;color:#FFF;">Client\'s debt: ' . abs($res['reste']) . 'Rwf</div>';
 								}
 								///////////////////////////////////////////////////////////////////////////////////////////////////
+								$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+								$result = $link->query($sql);
+								$row = $result->fetch_assoc();
+								$last_cli_id = $row['last_id'];
 								$last = "SELECT DISTINCT *  FROM clients WHERE nida='$nida' OR client_id='$code'";
 								$retval_last = mysqli_query($link, $last);
 								if (!$retval_last) {
@@ -423,6 +428,7 @@ include('link.php');
 									$cname = $rowlast['beneficiary'];
 									$agez = $rowlast['age'];
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
+									// echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
 									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
@@ -432,18 +438,21 @@ include('link.php');
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
-								// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-								// 	$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-								// 	if ($upid == 0) {
-								// 		echo '<script>alert("This Patient has no UPID")</script>';
-								// 	} else {
-								// 		$type_encounter = "encounter";
-								// 		include "encounters/create_encounters.php";
-								// 	}
+									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+									if ($upid == 0) {
+										echo '<script>alert("This Patient has no UPID")</script>';
+									} else {
+										$type_encounter = "encounter";
+										include "encounters/create_encounters.php";
+									}
 								// }
 
 							} else {
-
+								$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+								$result = $link->query($sql);
+								$row = $result->fetch_assoc();
+								$last_cli_id = $row['last_id'];
 								$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
 								$retval_last = mysqli_query($link, $last);
 								if (!$retval_last) {
@@ -457,7 +466,7 @@ include('link.php');
 									$cname = $rowlast['beneficiary'];
 									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									echo $rowlast['famille'];
+									// echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
 									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 									break;
 								}
@@ -468,14 +477,14 @@ include('link.php');
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
-								// 	$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-								// 	$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-								// 	if ($upid == 0) {
-								// 		echo '<script>alert("This Patient has no UPID")</script>';
-								// 	} else {
-								// 		$type_encounter = "encounter";
-								// 		include "encounters/create_encounters.php";
-								// 	}
+									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+									if ($upid == 0) {
+										echo '<script>alert("This Patient has no UPID")</script>';
+									} else {
+										$type_encounter = "encounter";
+										include "encounters/create_encounters.php";
+									}
 								// }
 
 							}

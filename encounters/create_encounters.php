@@ -47,7 +47,7 @@ if ($row['count'] == 0) {
     $data = [
       'upid' => $upid,
     ];
-    // echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
+    echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
 
   }
 }
