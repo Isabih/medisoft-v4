@@ -438,7 +438,7 @@ include('link.php');
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 									if ($upid == 0) {
 										echo '<script>alert("This Patient has no UPID")</script>';
@@ -477,7 +477,7 @@ include('link.php');
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 									if ($upid == 0) {
 										echo '<script>alert("This Patient has no UPID")</script>';
