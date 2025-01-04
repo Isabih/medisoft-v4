@@ -1,6 +1,7 @@
 <?php
 include '../link.php';
-
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
 if (!$link) {
     die("Database connection failed: " . mysqli_connect_error());
 }
