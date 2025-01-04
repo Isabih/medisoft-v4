@@ -1,7 +1,6 @@
 <?php
 include '../link.php';
 require 'php/insert_upids.php';
-require 'client_registry_uploader.php'
 
 	?>
 
