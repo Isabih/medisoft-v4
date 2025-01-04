@@ -1,6 +1,6 @@
 <?php
 include '../link.php';
-// require 'php/insert_upids.php';
+require 'php/insert_upids.php';
 
 ?>
 <head>
