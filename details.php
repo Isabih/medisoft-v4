@@ -7,7 +7,7 @@ if (!$_SESSION['valid_user']) {
 include('lib/library.php');
 include('link.php');
 
-require 'insurances/php/insert_upids.php';
+// require 'insurances/php/insert_upids.php';
 
 // include('./kwivuza/php/test.php');
 ?>
@@ -423,7 +423,7 @@ require 'insurances/php/insert_upids.php';
 									$cname = $rowlast['beneficiary'];
 									$agez = $rowlast['age'];
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODEggg:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> ||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
 
@@ -458,7 +458,7 @@ require 'insurances/php/insert_upids.php';
 									// $update_upid = mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
 									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 									echo $rowlast['famille'];
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODEfff:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
 									break;
 								}
 
