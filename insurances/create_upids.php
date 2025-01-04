@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$data = json_encode([
 			"documentType" => $documentType,
 			"documentNumber" => $documentNumber,
-			"fosaid" => "0022"
+			"fosaid" => "00212"
 		]);
 
 		// Initialize cURL session
@@ -47,9 +47,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$sex = htmlspecialchars($citizen['sex']);
 				$dob = htmlspecialchars($citizen['dateOfBirth']);
 				$place = htmlspecialchars($citizen['placeOfBirth']);
+
+				$insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upid', '$docType', '$documentNumber', 0, 1)";
 			} else {
 				$error = "Check your ID and try again.";
 			}
+
 		} else {
 			$error = 'Failed to generate UPID. Please check internet and try again: $httpCode.<br>
 			<form action="" method="post">

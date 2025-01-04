@@ -6,6 +6,7 @@ if (!$_SESSION['name']) {
 	header("Location: login.php");
 	exit;
 }
+include 'link.php';
 
 include 'insurances/create_upids.php';
 ?>
