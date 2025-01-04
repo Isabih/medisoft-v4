@@ -47,8 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$sex = htmlspecialchars($citizen['sex']);
 				$dob = htmlspecialchars($citizen['dateOfBirth']);
 				$place = htmlspecialchars($citizen['placeOfBirth']);
-
-				$insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upid', '$docType', '$documentNumber', 0, 1)";
+				$insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upid', '$documentType', '$documentNumber', 0, 1)";
+				if (mysqli_query($link, $insertQuery)) {
+					echo '<script>alert("' . $upid . '--up--' . $documentType . '--ty--' . $documentNumber . '");</script>';
+				}
 			} else {
 				$error = "Check your ID and try again.";
 			}
