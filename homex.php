@@ -157,68 +157,38 @@ include 'insurances/create_upids.php';
 									</form>
 								<?php endif; ?>
 								<?php if (isset($upid)): ?>
-									<?php if (!empty($_POST['code'])): ?>
-										<?php echo "Patient Exist as Code " . $_POST['code'] . "" ?>
-										<form method="POST" action="" id="insuranceForm" target="_parent">
-											<input class="form-control m-1" type="hidden" name="insuranceOption"
-												id="insuranceDropdown" value="details.php">
-										<?php else: ?>
-											<form id="insuranceForm" method="POST" action="">
-											<?php endif; ?>
-											<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
-											<?php if ($documentType == 'TEMPID'): ?>
-												<input class="form-control m-1" type="text" name="name_rhie" value=""
-													placeholder="BENEFICIARY NAME" required>
-												<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
-													<option value="">-- Select Sex --</option>
-													<option value="M">Male</option>
-													<option value="F">Female</option>
-												</select>
-												<input class="form-control m-1" type="date" name="dob_rhie" value=""
-													placeholder="Date of birth" required>
-											<?php else: ?>
-												<input class="form-control m-1" type="hidden" name="code"
-													value="<?= $_POST['code'] ?>">
-												<input class="form-control m-1" type="hidden" name="date"
-													value="<?= $_POST['date'] ?>">
-												<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
-												<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
-												<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
-											<?php endif ?>
-											<input class="form-control m-1" type="hidden" name="place_rhie"
-												value="<?= $place ?>">
-											<input class="form-control m-1" type="hidden" name="id_rhie"
-												value="<?= $documentNumber ?>">
-											<input class="form-control m-1" type="hidden" name="doc_type_rhie"
-												value="<?= $documentType ?>">
-
-											<!-- <div id="insuranceSection" class="mb-3"> -->
-											<?php if (empty($_POST['code'])): ?>
-												<select id="insuranceDropdown" name="insuranceOption" class="my-4 form-control"
-													required>
-													<option value="">-- Select an Insurance --</option>
-													<option value="insurances/musa.php">MUTUELLE(CBHI)</option>
-													<option value="insurances/rssb.php">RSSB(RAMA)</option>
-													<option value="insurances/mmi.php">MMI</option>
-													<option value="insurances/prime.php">PRIME</option>
-													<option value="insurances/radiant.php">RADIANT</option>
-													<option value="insurances/sanlam.php">SANLAM</option>
-													<option value="insurances/indigents.php">INDIGENTS</option>
-													<option value="insurances/prive.php">PRIVE</option>
-													<option value="insurances/ur.php">MIS.UR</option>
-													<option value="insurances/children.php">SAVE THE CHILDREN</option>
-													<option value="insurances/ubf.php">UBF</option>
-													<option value="insurances/prisoner.php">PRISONER</option>
-													<option value="insurances/eden.php">EDEN CARE</option>
-												</select>
-											<?php endif ?>
-
-											<!-- </div> -->
-											<!-- <div class="d-flex justify-content-center"> -->
-											<button type="submit" class="btn btn-primary" id="continueBtn">Continue</button>
-											<!-- </div> -->
-										</form>
-									<?php endif; ?>
+									<?php if (!empty($_POST['code'])){ 
+											echo "Patient Exist as Code " . $_POST['code'] . ""; 
+											insuranceForm('Details','details.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+										} else {
+											echo'<div class="d-flex">';
+											insuranceForm('MUTUELLE(CBHI)','insurances/musa.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('RSSB(RAMA)','insurances/rssb.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											echo'</div>';
+											echo'<div class="d-flex">';
+											insuranceForm('MMI','insurances/mmi.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('PRIME','insurances/prime.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('PRIVE','insurances/prive.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											echo'</div>';
+											echo'<div class="d-flex">';
+											insuranceForm('RADIANT','insurances/radiant.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('SANLAM','insurances/sanlam.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											echo'</div>';
+											echo'<div class="d-flex">';
+											insuranceForm('INDIGENTS','insurances/indigents.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('PRISONER','insurances/prisoner.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											echo'</div>';
+											echo'<div class="d-flex">';
+											insuranceForm('UR','insurances/ur.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('UBF','insurances/ubf.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											insuranceForm('EDEN CARE','insurances/eden.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											echo'</div>';
+											echo'<div class="d-flex">';
+											insuranceForm('SAVE THE CHILDREN','insurances/children.php',$upid,$documentType,$documentNumber,$name,$sex,$dob,$place);
+											echo'</div>';
+										}
+									?>
+								<?php endif; ?>
 							</div>
 							<fieldset class="col mx-4 rounded">
 								<?php if (isset($upid)): ?>
@@ -405,7 +375,38 @@ include 'insurances/create_upids.php';
 			</div>
 		</div>
 	</div>
+	<?php 
+	function insuranceForm($btname,$action,$upid,$documentType,$documentNumber,$name,$sex,$dob,$place){
+		?>
+		<form method="POST" action="<?= $action?>" id="insuranceForm" class="m-1" target="_parent">
+			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown" value="<?= $action?>">
+			<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
+			<?php if ($documentType == 'TEMPID'): ?>
+				<input class="form-control m-1" type="hidden" name="name_rhie" value=""
+					placeholder="BENEFICIARY NAME" required>
+				<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
+					<option value="">-- Select Sex --</option>
+					<option value="M">Male</option>
+					<option value="F">Female</option>
+				</select>
+				<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
+			<?php else: ?>
+				<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>">
+				<input class="form-control m-1" type="hidden" name="date" value="<?= $_POST['date'] ?>">
+				<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
+				<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
+				<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
+			<?php endif ?>
+			<input class="form-control m-1" type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
+			<input class="form-control m-1" type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
+			<input class="form-control m-1" type="hidden" name="place_rhie" value="<?= $place ?>">
 
+			
+			<button type="submit" class="btn btn-primary"><?= $btname?></button>
+		</form>
+		<?php
+	}
+	?>
 	<script>
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
