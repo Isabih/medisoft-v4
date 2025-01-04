@@ -160,25 +160,26 @@ include('link.php');
 					die('ErRoR: ' . mysqli_error($link));
 				} else
 					$get_last_id = mysqli_insert_id($link);
+					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
+					// echo $get_last_id;
 
-				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
-				$result = $link->query($sql);
-				$row = $result->fetch_assoc();
-				$last_cli_id = $row['last_id'];
-				mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
+				// $sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+				// $result = $link->query($sql);
+				// $row = $result->fetch_assoc();
+				// $last_cli_id = $row['last_id'];
 				//last id
-				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-				$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-				if ($upid == 0) {
-					echo '<script>alert("This Patient has no UPID")</script>';
-				} else {
-					$type_encounter = "encounter";
-					include "encounters/create_encounters.php";
-				}
+				// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$get_last_id'");
+				// $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+				// if ($upid == 0) {
+				// 	echo '<script>alert("This Patient has no UPID")</script>';
+				// } else {
+				// 	$id=$get_last_id;
+				// 	$type_encounter = "encounter";
+				// 	include "encounters/create_encounters.php";
+				// }
 			}
 		} else {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
-               AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
+			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
 				die('Could not get data: 2' . mysqli_error($link));
@@ -200,21 +201,22 @@ include('link.php');
 				} else
 				$get_last_id = mysqli_insert_id($link);
 
-				// echo $idc;
-				$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
-				$result = $link->query($sql);
-				$row = $result->fetch_assoc();
-				$last_cli_id = $row['last_id'];
-				mysqli_query($link, "UPDATE upids SET client_id = $id WHERE document_number=$nida");
+				mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
+				// echo $get_last_id;
+				// $sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+				// $result = $link->query($sql);
+				// $row = $result->fetch_assoc();
+				// $last_cli_id = $row['last_id'];
 
-				$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-				$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-				if ($upid == 0) {
-					echo '<script>alert("This Patient has no UPID")</script>';
-				} else {
-					$type_encounter = "encounter";
-					include "encounters/create_encounters.php";
-				}
+				// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$get_last_id'");
+				// $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+				// if ($upid == 0) {
+				// 	echo '<script>alert("This Patient has no UPID")</script>';
+				// } else {
+				// 	$id=$get_last_id;
+				// 	$type_encounter = "encounter";
+				// 	include "encounters/create_encounters.php";
+				// }
 			}
 		}
 	}
