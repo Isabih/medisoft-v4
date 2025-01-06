@@ -562,7 +562,7 @@ include('link.php');
 			<div class=" col-md-12 form-group d-flex mt-2">
 				<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
 			</div>
-			<div class="m-1">
+			<div class="m-1" style="height:610px;">
 				<table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
 					<?php
 					echo '<tr bgcolor="#FFFFFF"><td colspan="7"> <font color="#FF0000"><strong><center>TODAY\'S NOT PAID ITEMS</center></strong></font></td></tr>';
