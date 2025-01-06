@@ -1,7 +1,8 @@
 <?php
 include('link.php');
 $code = $_REQUEST['codec']; ?>
-<table width="98%" border="1" style="font-size:15px; border-collapse: collapse;" bgcolor="#FFFFFF" cellspacing="0" cellpadding="0">
+<table width="98%" border="1" style="font-size:15px; border-collapse: collapse;" bgcolor="#FFFFFF" cellspacing="0"
+	cellpadding="0">
 	<tr bgcolor="#CCCCCC">
 		<td>BENEFICARY</td>
 		<td>CODE</td>
@@ -16,7 +17,7 @@ $code = $_REQUEST['codec']; ?>
 		$i = 0;
 		$defper = "SELECT * FROM clients WHERE insurance_code LIKE'%$code%'  ORDER BY client_id DESC LIMIT 1000 ";
 		$retvalper = mysqli_query($link, $defper);
-		if (! $retvalper) {
+		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
 		}
 		while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
@@ -91,4 +92,8 @@ $code = $_REQUEST['codec']; ?>
 			echo '</tr>';
 		}
 		?>
+<<<<<<< HEAD
 </table>
+=======
+</table>
+>>>>>>> 80967287328da0c06408fa5e8377798d05f79383
