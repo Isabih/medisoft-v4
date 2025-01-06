@@ -95,7 +95,7 @@ function createHeaderHome($icon, $heading, $sub_heading)
       <!-- <a href="../kwivuza.php" target="_blank" class="btn btn-warning"> 
         RSSB Kwivuza
       </a>  -->
-      <a href="kwivuza.php" class="nav-link text-light mt-3"><span class="py-2 px-3 mt-3 rounded" style="background-color: darkblue;">Kwivazu</span> </a>
+      <a href="kwivuza.php" class="nav-link text-light mt-3" target="_blank"><span class="py-2 px-3 mt-3 rounded" style="background-color: darkblue;">Kwivazu</span> </a>
       <a href="homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
       <a href="applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
       </a>
