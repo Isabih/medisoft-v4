@@ -6,7 +6,7 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
   $year = date('Y', strtotime($dob));
 ?>
   <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
-  <input type="hidden" name="section" value="0022" >
+  <input type="hidden" name="section" value="00212" >
   <div class="d-flex m-1" required>
     <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
     <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
