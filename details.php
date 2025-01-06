@@ -580,7 +580,7 @@ include('link.php');
 						$p1 = date('Y-m-d');
 						$k = insured($link, $code, $date);
 
-						$analy = "SELECT DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date,orders.insured FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.time DESC";
+						$analy = "SELECT DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date,orders.insured,orders.time FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.time DESC";
 
 						$retvalanaly = mysqli_query($link, $analy);
 						if (!$retvalanaly) {
