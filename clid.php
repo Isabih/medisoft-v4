@@ -40,7 +40,7 @@ $code = $_REQUEST['codec']; ?>
 			// <button class="button" style="padding-top:0;padding-bottom:0;"></button>
 			echo ' <td>
 			<a target="_parent" sty href="../details.php?code1=' . $id . '&date=' . date('Y-m-d') . '">
-			<span class=" bg-success text-white m-1 px-2 py-1 rounded">Ok</span>
+			<span class="btn bg-success text-white m-1 px-2 py-1 rounded">Ok</span>
 			</a>
 			</td>';
 			// echo '</form>';
