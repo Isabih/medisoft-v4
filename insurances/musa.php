@@ -143,8 +143,7 @@ error_reporting(0);
 					<!-- <input type="text" value="No" name="disability" id="" class="form-control m-1" placeholder="Disability"> -->
 				</div>
 				<div class="col-5">
-					<div id="poll2"
-						style="z-index:99;border:0px solid #069;height:40vh;width:715px;margin-top:-6px;font-size:4px;color:#000;overflow:auto;">
+					<div id="poll2" style="z-index:99;border:0px solid #069;height:40vh;width:715px;margin-top:-6px;font-size:4px;color:#000;overflow:auto;">
 					</div>
 				</div>
 				<div class="col-12">
