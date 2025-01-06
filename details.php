@@ -594,10 +594,7 @@ include('link.php');
 							$cat = $rowanaly['categorie'];
 							$i++;
 							if ($insu == 'MUSA' && $insured > 0) {
-								$timeorder = mysqli_query($link, "");
-								while ($rowtime = mysqli_fetch_array($timeorder, MYSQLI_ASSOC)) {
-									waitinglist($i, $rowanaly, $code, $date);
-								}
+								waitinglist($i, $rowanaly, $code, $date);
 							} elseif ($insu != 'MUSA') {
 								waitinglist($i, $rowanaly, $code, $date);
 							}
