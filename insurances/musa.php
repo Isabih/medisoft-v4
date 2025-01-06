@@ -97,7 +97,7 @@ error_reporting(0);
 			<form method="POST" class="row m-3 p-3" style="height: 480px;" role="form" action="../details.php"
 				name="form1" onsubmit="return stringlength(document.form1.insurance_code,16,16)"
 				style="overflow-y:auto;">
-				<div class="col-3 bg-light">
+				<div class="col-3 bg-light p-2">
 					<?php
 					if (file_exists($file)):
 						?>

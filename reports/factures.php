@@ -68,7 +68,7 @@
             <?php
             $i = 0;
             //find the month
-            $facture = "SELECT DISTINCT period FROM orders ORDER BY date DESC LIMIT 3";
+            $facture = "SELECT DISTINCT period FROM orders LIMIT 3";
             $retvalfac = mysqli_query($link, $facture);
             if (! $retvalfac) {
               die('Could not get data: ' . mysqli_error($link));

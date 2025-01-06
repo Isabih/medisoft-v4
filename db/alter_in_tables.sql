@@ -15,7 +15,9 @@ ALTER TABLE `clients`
 ADD `online` INT  NULL AFTER `disability` DEFAULT '0';
 
 -- transfert ID to nida
-UPDATE `clients` SET `nida` = `insurance_code` WHERE `clients`.`nida` = 0 AND `insurance` = "MUSA";
+UPDATE `clients` SET `nida` = `famille` WHERE `clients`.`nida` = 0 AND `insurance` = "MUSA";
+
+UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = '';
 
 -- Add rhie_status column to users table
 ALTER TABLE orders
@@ -142,5 +144,5 @@ UPDATE evaluations_old SET rhie_status = 2;
 -- Add code column to diags table
 ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
 
-
+UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 

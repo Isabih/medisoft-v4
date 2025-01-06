@@ -24,7 +24,7 @@ function data_from_rhie($ben, $nida, $dob, $sex)
 ?>
   <input id="" type="text" value="<?= $ben ?>" class="form-control bg-light m-1" name="beneficiary" placeholder="BENEFICIARY NAME" required>
   <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
-  <input type="hidden" name="section" value="0022" >
+  <input type="hidden" name="section" value="00212" >
   <div class="d-flex m-1">
     <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
     <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
