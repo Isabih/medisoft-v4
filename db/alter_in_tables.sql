@@ -146,3 +146,6 @@ ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
 
 UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
+ALTER TABLE `acts` ADD `less_unit` FLOAT NOT NULL AFTER `act`, 
+ADD `great_unit` FLOAT NOT NULL AFTER `less_unit`, 
+ADD `unit_label` VARCHAR(30) NOT NULL DEFAULT '0.0-0.0 unit' AFTER `great_unit`;
