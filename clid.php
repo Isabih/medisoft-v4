@@ -92,8 +92,4 @@ $code = $_REQUEST['codec']; ?>
 			echo '</tr>';
 		}
 		?>
-<<<<<<< HEAD
 </table>
-=======
-</table>
->>>>>>> 80967287328da0c06408fa5e8377798d05f79383
