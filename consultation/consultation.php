@@ -288,7 +288,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 						$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 						if ($upid == 0) {
-							echo '<script>alert("This Patient has no UPID' . $nida . ' ")</script>';
+							// echo '<script>alert("This Patient has no UPID' . $nida . ' ")</script>';
 						} else {
 							$type_encounter = "encounter";
 							include "../encounters/create_encounters.php";

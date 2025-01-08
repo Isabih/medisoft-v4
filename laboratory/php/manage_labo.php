@@ -194,7 +194,7 @@ if (!empty($_POST["labo"])) {
           $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
     
           if ($upid == 0) {
-            echo '<script>alert("This Patient has no UPID")</script>';
+            // echo '<script>alert("This Patient has no UPID")</script>';
           } else if ($type == 'laboratoire') {
             $type_encounter = "servicerequestlabo";
             include "../encounters/create_encounters.php";
@@ -209,7 +209,7 @@ if (!empty($_POST["labo"])) {
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
   
         if ($upid == 0) {
-          echo '<script>alert("This Patient has no UPID")</script>';
+          // echo '<script>alert("This Patient has no UPID")</script>';
         } else if ($type == 'laboratoire') {
           $type_encounter = "servicerequestlabo";
           include "../encounters/create_encounters.php";
@@ -226,7 +226,7 @@ if (!empty($_POST["labo"])) {
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
   
         if ($upid == 0) {
-          echo '<script>alert("This Patient has no UPID")</script>';
+          // echo '<script>alert("This Patient has no UPID")</script>';
         } else if ($type == 'laboratoire') {
           $type_encounter = "servicerequestlabo";
           include "../encounters/create_encounters.php";

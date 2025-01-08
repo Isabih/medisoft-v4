@@ -84,7 +84,7 @@
          $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
    
          if ($upid == 0) {
-            echo '<script>alert("This Patient has no UPID")</script>';
+            // echo '<script>alert("This Patient has no UPID")</script>';
          } else if ($type == 'ambulance') {
             $type_encounter = "ambulance";
             $item_id = $item_id;
@@ -110,7 +110,7 @@
                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
          
                if ($upid == 0) {
-                 echo '<script>alert("This Patient has no UPID")</script>';
+               //   echo '<script>alert("This Patient has no UPID")</script>';
                } else if ($type == 'hospitalisation') {
                  $type_encounter = "hospitalisation";
                //   $item_id = $item_id;
@@ -131,7 +131,7 @@
          $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
    
          if ($upid == 0) {
-           echo '<script>alert("This Patient has no UPID")</script>';
+         //   echo '<script>alert("This Patient has no UPID")</script>';
          } else {
            $type_encounter = "transfert";
          //   $item_id = $item_id;
