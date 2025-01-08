@@ -142,7 +142,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
 										<label for="documentType"></label>
-										<select name="documentType" id="documentType" class="form-control" required>
+										<select name="documentType" id="documentType" class="form-control" required onchange="handleDocumentTypeChange()">
 											<option value="">-- Select Document Type --</option>
 											<?php if (isset($_POST['existing'])): ?>
 												<option value="NID">National ID</option>
@@ -164,7 +164,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
 													value="<?= $_POST['nida'] ?>" placeholder="e.g., 1193000000000" required>
 											<?php else: ?>
-												<div class="position-relative">
+												<div id="documentNumberContainer" class="position-relative mt-3">
 													<input class="form-control" type="text" name="documentNumber" id="documentNumber"
 														placeholder="e.g., 1193000000000" maxlength="16" required
 														oninput="fetchSuggestions(this.value)">
@@ -175,7 +175,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 											<input type="hidden" name="code" value="<?= $_POST['code'] ?>">
 											<input type="hidden" name="date" value="<?= $_POST['date'] ?>">
 										<?php else: ?>
-											<div class="position-relative">
+											<div id="documentNumberContainer" class="position-relative mt-3">
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
 													placeholder="e.g., 1193000000000" maxlength="16" required
 													oninput="fetchSuggestions(this.value)">
@@ -185,7 +185,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										<?php endif; ?>
 										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
 									</form>
-								<?php endif; ?>
+								<?php endif; ?> 
 								<?php if (isset($upid)): ?>
 									<?php if (!empty($_POST['code'])) {
 										echo "Patient Exist as Code " . $_POST['code'] . "";
@@ -489,50 +489,76 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	</script>
 
 	<script>
-		// Fetch suggestions as the user types in the document number field
-		function fetchSuggestions(query) {
-			const suggestionsList = document.getElementById('suggestionsList');
-			suggestionsList.innerHTML = '';
-			suggestionsList.style.display = 'none';
+	function handleDocumentTypeChange() {
+    const documentType = document.getElementById('documentType').value;
+    const documentNumberContainer = document.getElementById('documentNumberContainer');
+    const documentNumberInput = document.getElementById('documentNumber');
 
-			if (query.length < 3) return; // Fetch suggestions only after 3 characters
+    if (documentType === 'TEMPID') {
+        // Hide the input and set its value to 0
+        documentNumberContainer.style.display = 'none';
+        documentNumberInput.value = '0';
+    } else {
+        // Show the input and clear its value
+        documentNumberContainer.style.display = 'block';
+        documentNumberInput.value = '';
+    }
+}
 
-			fetch(`?action=fetch_suggestions&q=${encodeURIComponent(query)}`)
-				.then(response => response.json())
-				.then(data => {
-					if (data.length > 0) {
-						suggestionsList.style.display = 'block';
-						data.forEach(item => {
-							const li = document.createElement('li');
-							li.className = 'list-group-item list-group-item-action';
-							li.textContent = `${item.nida} (${item.name})`;
-							li.onclick = () => selectSuggestion(item.nida);
-							suggestionsList.appendChild(li);
-						});
-					} else {
-						const li = document.createElement('li');
-						li.className = 'list-group-item text-danger';
-						li.textContent = 'No client found';
-						suggestionsList.appendChild(li);
-						suggestionsList.style.display = 'block';
-					}
-				})
-				.catch(err => console.error('Error fetching suggestions:', err));
-		}
+function validateForm() {
+    const documentType = document.getElementById('documentType').value;
+    const documentNumberInput = document.getElementById('documentNumber');
 
-		// Set the selected suggestion in the Document Number field
-		function selectSuggestion(nida) {
-			document.getElementById('documentNumber').value = nida;
-			document.getElementById('suggestionsList').style.display = 'none';
-		}
+    // Skip validation if 'No Document' is selected
+    if (documentType === 'TEMPID') {
+        return true;
+    }
 
-		// Restrict field length to 16
-		function stringlength(inputField, minLength, maxLength) {
-			if (inputField.value.length < minLength || inputField.value.length > maxLength) {
-				alert(`Document Number must be exactly ${minLength} characters`);
-				return false;
-			}
-			return true;
-		}
+    // Ensure document number is 16 characters
+    if (documentNumberInput.value.length !== 16) {
+        alert("Document Number must be exactly 16 characters.");
+        return false;
+    }
+
+    return true;
+}
+
+// Fetch suggestions as the user types in the document number field
+function fetchSuggestions(query) {
+    const suggestionsList = document.getElementById('suggestionsList');
+    suggestionsList.innerHTML = '';
+    suggestionsList.style.display = 'none';
+
+    if (query.length < 3) return; // Fetch suggestions only after 3 characters
+
+    fetch(`?action=fetch_suggestions&q=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.length > 0) {
+                suggestionsList.style.display = 'block';
+                data.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item list-group-item-action';
+                    li.textContent = `${item.nida} (${item.name})`;
+                    li.onclick = () => selectSuggestion(item.nida);
+                    suggestionsList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.className = 'list-group-item text-danger';
+                li.textContent = 'No client found';
+                suggestionsList.appendChild(li);
+                suggestionsList.style.display = 'block';
+            }
+        })
+        .catch(err => console.error('Error fetching suggestions:', err));
+}
+
+// Set the selected suggestion in the Document Number field
+function selectSuggestion(nida) {
+    document.getElementById('documentNumber').value = nida;
+    document.getElementById('suggestionsList').style.display = 'none';
+}
+
 	</script>
 	<?php include('foot.php'); ?>
