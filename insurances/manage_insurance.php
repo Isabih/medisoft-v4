@@ -10,13 +10,13 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
   <input type="hidden" name="section" value="00212" >
   <div class="d-flex m-1" required>
     <?php if($nida!=1111111111111111):?>
-    <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
+    <input type="date" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
+    <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
+    <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
-    <input type="text" name="d" id="" value="" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="text" name="m" id="" value="" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="text" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
+    <input type="date" name="d" id="" value="" class="form-control bg-light" placeholder="day of birth" required>
+    <input type="date" name="m" id="" value="" class="form-control bg-light mx-1" placeholder="month of birth" required>
+    <input type="date" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
     <?php endif;?>
   </div>
   <?php if($nida!=1111111111111111):?>
@@ -47,13 +47,13 @@ function data_from_rhie($ben, $nida, $dob, $sex)
   <input type="hidden" name="section" value="00212" >
   <div class="d-flex m-1" required>
     <?php if($nida!=1111111111111111):?>
-    <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
+    <input type="date" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
+    <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
+    <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
-    <input type="text" name="d" id="" value="" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="text" name="m" id="" value="" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="text" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
+    <input type="date" name="d" id="" value="" class="form-control bg-light" placeholder="day of birth" required>
+    <input type="date" name="m" id="" value="" class="form-control bg-light mx-1" placeholder="month of birth" required>
+    <input type="date" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
     <?php endif;?>
   </div>
   <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender">
