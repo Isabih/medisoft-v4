@@ -56,8 +56,15 @@ function data_from_rhie($ben, $nida, $dob, $sex)
     <input type="date" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
     <?php endif;?>
   </div>
-  <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender">
-<?php
+  <?php if($nida!=1111111111111111):?>
+  <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
+  <?php else:?>
+    <select name="sex" id="" class="form-control m-1" required>
+      <option value="">Select a Gender</option>
+      <option value="M">MALE</option>
+      <option value="F">FEMALE</option>
+    </select>
+  <?php endif;?><?php
 }
 
 function date_location()
