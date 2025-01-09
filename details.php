@@ -576,7 +576,7 @@ include('link.php');
 					// Example usage
 					// $dayts = 20097;
 					$result = convertDaysToYearsMonthsDays($dayts);
-
+					if($dayts <=365)
 					echo " {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
 					?>
 
