@@ -14,9 +14,31 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
     <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
     <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
-    <input type="date" name="d" id="" value="" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="date" name="m" id="" value="" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="date" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
+      <select name="d" id="d" class="bg-light px-3 rounded" required>
+        <option value="" selected> Day</option>
+        <?php
+        for ($day = 1; $day <= 31; $day++) {
+          echo "<option value='$day'>$day</option>";
+        }
+        ?>
+      </select>
+      <select name="m" class="bg-light px-3 mx-2 rounded" required>
+        <option value="" selected> Month</option>
+        <?php
+        for ($mon = 1; $mon <= 12; $mon++) {
+          echo "<option value='$mon'>$mon</option>";
+        }
+        ?>
+      </select>
+      <select name="age" class="bg-light px-4 py-2 rounded" required>
+        <option value="" selected> Year</option>
+        <?php
+        $y=date('Y');
+        for ($yrs = $y; $yrs >= 1900; $yrs--) {
+          echo "<option value='$yrs'>$yrs</option>";
+        }
+        ?>
+      </select>
     <?php endif;?>
   </div>
   <?php if($nida!=1111111111111111):?>
@@ -51,9 +73,31 @@ function data_from_rhie($ben, $nida, $dob, $sex)
     <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
     <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
-    <input type="date" name="d" id="" value="" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="date" name="m" id="" value="" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="date" name="age" id="" value="" class="form-control bg-light" placeholder="year of birth" required>
+      <select name="d" id="d" class="bg-light px-3 rounded" required>
+        <option value="" selected> Day</option>
+        <?php
+        for ($day = 1; $day <= 31; $day++) {
+          echo "<option value='$day'>$day</option>";
+        }
+        ?>
+      </select>
+      <select name="m" class="bg-light px-3 mx-2 rounded" required>
+        <option value="" selected> Month</option>
+        <?php
+        for ($mon = 1; $mon <= 12; $mon++) {
+          echo "<option value='$mon'>$mon</option>";
+        }
+        ?>
+      </select>
+      <select name="age" class="bg-light px-4 py-2 rounded" required>
+        <option value="" selected> Year</option>
+        <?php
+        $y=date('Y');
+        for ($yrs = $y; $yrs >= 1900; $yrs--) {
+          echo "<option value='$yrs'>$yrs</option>";
+        }
+        ?>
+      </select>
     <?php endif;?>
   </div>
   <?php if($nida!=1111111111111111):?>
