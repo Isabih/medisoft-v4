@@ -557,7 +557,29 @@ include('link.php');
 					</div>
 					<span class="shadow p-3 mt-2 " style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
 						||| was here
-						<font size="+2" color="salmon"><?= $dayts ?></font> days ago.
+						<!-- <font size="+2" color="salmon"><?= $dayts ?> -->
+					<!-- </font> days ago. -->
+					<?php
+					function convertDaysToYearsMonthsDays($dayts) {
+							$years = intdiv($dayts, 365); // Get the number of full years
+							$remaining_days = $dayts % 365; // Remaining days after extracting years
+							$months = intdiv($remaining_days, 30); // Approximate months (assuming 30 days per month)
+							$days = $remaining_days % 30; // Remaining days after extracting months
+
+							return [
+									'years' => $years,
+									'months' => $months,
+									'days' => $days,
+							];
+					}
+
+					// Example usage
+					// $dayts = 20097;
+					$result = convertDaysToYearsMonthsDays($dayts);
+
+					echo " {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
+					?>
+
 					</span>
 					</div>
 				</div>
