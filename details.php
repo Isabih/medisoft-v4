@@ -160,9 +160,11 @@ include('link.php');
 					die('ErRoR: ' . mysqli_error($link));
 				} else
 					$get_last_id = mysqli_insert_id($link);
+					if(strlen($nida) >= 16)
 					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
+					else
+					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_type='TEMPID'");
 					// echo $get_last_id;
-
 				// $sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 				// $result = $link->query($sql);
 				// $row = $result->fetch_assoc();
@@ -438,17 +440,17 @@ include('link.php');
 									$diff = $currentDate->diff($dobDateTime);
 									$mons = $diff->m;
 									$years = $diff->y;
-    $gender = $rowlast['sex'];
+									$gender = $rowlast['sex'];
 
 									?>
-       <div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
-       <div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
-       <div class="p-2 bd-highlight"><b>DATE:</b><?= $date;?></div>
-       <div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
-       <div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
-			 <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
-       <div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
-       <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
+									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date;?></div>
+									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
+									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
 									<?php
 									// echo '<b>' . $rowlast['beneficiary'] . '</b>-';
 									// echo '<b>AGE:</b><font color=salmon size=+1 ><b>';if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo'</b> </font>' ;// '' . $day . ' ' . $mon . ' ' . $year . ')' ;
@@ -502,9 +504,24 @@ include('link.php');
 									$diff = $currentDate->diff($dobDateTime);
 									$mons = $diff->m;
 									$years = $diff->y;
-									echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									echo '<b>AGE:</b><font color=salmon size=+1 ><b>';if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo'</b> </font>' ;// '' . $day . ' ' . $mon . ' ' . $year . ')' ;
-									echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . '</font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . ' </b>';
+									$gender = $rowlast['sex'];
+
+									?>
+									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date;?></div>
+									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
+									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
+									<?php
+									// echo '<b>' . $rowlast['beneficiary'] . '</b>-';
+									// echo '<b>AGE:</b><font color=salmon size=+1 ><b>';if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo'</b> </font>' ;// '' . $day . ' ' . $mon . ' ' . $year . ')' ;
+							
+									// echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
+									// echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> 
+									echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
 
