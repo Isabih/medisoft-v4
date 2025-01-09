@@ -566,11 +566,7 @@ include('link.php');
 	</div>
 	<div class="row">
 		<div class="col-8 ml-3">
-
 			<br /><br /><br />
-
-
-
 			<br />
 			<?php
 			$today = date('Y-m-d');
@@ -583,8 +579,7 @@ include('link.php');
 				?>
 				<a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
 					onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
-					<div class="blink2"
-						style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:370px;text-align:center;left:900px;top:42px;">
+					<div class="blink2" style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:370px;text-align:center;left:500px;top:42px;">
 						Click To Upload Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
 							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
 				</a>
