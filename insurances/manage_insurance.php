@@ -14,7 +14,7 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
     <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
     <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
-      <select name="d" id="d" class="bg-light px-3 rounded" required>
+      <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>
         <option value="" selected> Day</option>
         <?php
         for ($day = 1; $day <= 31; $day++) {
@@ -22,7 +22,7 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
         }
         ?>
       </select>
-      <select name="m" class="bg-light px-3 mx-2 rounded" required>
+      <select name="m" class="bg-light px-3 border border-secondory mx-2 rounded" required>
         <option value="" selected> Month</option>
         <?php
         for ($mon = 1; $mon <= 12; $mon++) {
@@ -30,7 +30,7 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
         }
         ?>
       </select>
-      <select name="age" class="bg-light px-4 py-2 rounded" required>
+      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
         <option value="" selected> Year</option>
         <?php
         $y=date('Y');
@@ -73,7 +73,7 @@ function data_from_rhie($ben, $nida, $dob, $sex)
     <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
     <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
-      <select name="d" id="d" class="bg-light px-3 rounded" required>
+      <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>
         <option value="" selected> Day</option>
         <?php
         for ($day = 1; $day <= 31; $day++) {
@@ -81,7 +81,7 @@ function data_from_rhie($ben, $nida, $dob, $sex)
         }
         ?>
       </select>
-      <select name="m" class="bg-light px-3 mx-2 rounded" required>
+      <select name="m" class="bg-light px-3 border border-secondory mx-2 rounded" required>
         <option value="" selected> Month</option>
         <?php
         for ($mon = 1; $mon <= 12; $mon++) {
@@ -89,7 +89,7 @@ function data_from_rhie($ben, $nida, $dob, $sex)
         }
         ?>
       </select>
-      <select name="age" class="bg-light px-4 py-2 rounded" required>
+      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
         <option value="" selected> Year</option>
         <?php
         $y=date('Y');
