@@ -578,6 +578,8 @@ include('link.php');
 					$result = convertDaysToYearsMonthsDays($dayts);
 					if($dayts <=365)
 					echo " {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
+					else
+					echo "More than Year";
 					?>
 
 					</span>
