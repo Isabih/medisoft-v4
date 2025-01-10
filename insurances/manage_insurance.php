@@ -10,9 +10,9 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
   <input type="hidden" name="section" value="00212" >
   <div class="d-flex m-1" required>
     <?php if($nida!=1111111111111111):?>
-    <input type="date" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
+    <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
+    <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
+    <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
       <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>
         <option value="" selected> Day</option>
@@ -69,9 +69,9 @@ function data_from_rhie($ben, $nida, $dob, $sex)
   <input type="hidden" name="section" value="00212" >
   <div class="d-flex m-1" required>
     <?php if($nida!=1111111111111111):?>
-    <input type="date" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="date" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="date" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
+    <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
+    <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
+    <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
     <?php else:?>
       <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>
         <option value="" selected> Day</option>
