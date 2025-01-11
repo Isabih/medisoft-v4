@@ -158,7 +158,6 @@ UPDATE `clients` SET `section` = '00212' WHERE `clients`.`section` = '';
 
 -- update District name with it's code
 
-UPDATE `clients` SET `district` = '21' WHERE `clients`.`district` = 'Gasabo';
 UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 -- checking what's wrong with the patient with ID number
 SELECT * FROM `clients` WHERE `nida` LIKE '1199970043114006';

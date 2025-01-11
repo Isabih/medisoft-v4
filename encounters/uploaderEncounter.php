@@ -2,14 +2,35 @@
 error_reporting(0);
 include '../link.php';
 try {
-  $stmt = $dbh->prepare("CALL GetEncounterDetailsID()");
-  $stmt->execute();
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
+	$stmt->execute();
+	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $i=0;
+	foreach ($bundle as $row) {
+		echo $i. "-UPID: " . $row['upid'] . "\n";
+		$client_id = $row['client_id'];
+    $i++;
+	}
 
+  $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
+	$stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+	$stmt->execute();
+
+	// // Fetch and display results
+	$encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	// foreach ($encounts as $encount) {
+	// 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
+	// 	$encounter_encount_id = $encount['encounter_encount_id'];
+	// }
+  
+  // $stmt = $dbh->prepare("CALL GetEncounterDetailsID()");
+  
   // Fetch and display results
-  $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  $stmt->closeCursor();
-  if ($results) {
-    foreach ($results as $row) {
+  // $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  // $stmt->execute();
+  // $stmt->closeCursor();
+  if ($encounts) {
+    foreach ($encounts as $row) {
       $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
       $encounter_date = htmlspecialchars($row['encounter_date']);
       $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
@@ -43,7 +64,7 @@ try {
           "start" => $encounter_date
         ],
         "subject" => [
-          "reference" => $patient_encount_id,
+          "reference" => $upid,
           "identifier" => [
             "type" => [
               "coding" => [

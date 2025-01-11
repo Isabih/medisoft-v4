@@ -65,14 +65,13 @@ CREATE PROCEDURE `GetEncounterDetailsID` (IN input_client_id INT) BEGIN
 SELECT e1.encount_id AS encounter_encount_id,
   e1.date AS encounter_date,
   e1.upid AS encounter_upid,
-  e1.client_id AS encounter_client_id,
-  e2.encount_id AS patient_encount_id
+  e1.client_id AS encounter_client_id
 FROM encounters e1
-  LEFT JOIN encounters e2 ON e1.client_id = e2.client_id
-  AND e2.type = 'patient'
-WHERE e1.type = 'encounter'
-  AND e1.rhie_status = 2 AND e1.client_id = input_client_id;
-END $$ DELIMITER ;
+  LEFT JOIN upids u ON e1.client_id = u.client_id
+    WHERE e1.type = 'encounter'
+  AND e1.rhie_status = 2 AND u.status = 2 AND e1.client_id = input_client_id;
+END $$ 
+DELIMITER ;
 -- =========== END encounter=========
 
 -- =========== Medication============
