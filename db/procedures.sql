@@ -5,7 +5,7 @@ DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
 
 CREATE PROCEDURE `GetClientIDAndUPIDForPatient`(IN entryType VARCHAR(30))
 BEGIN
-    SELECT DISTINCT client_id,upid,encount_id
+    SELECT DISTINCT client_id,upid,encount_id,date
     FROM encounters
     WHERE rhie_status = 2 AND type = entryType;
 END$$

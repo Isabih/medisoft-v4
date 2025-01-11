@@ -7,17 +7,17 @@ try {
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $i=0;
 	foreach ($bundle as $row) {
-		echo $i. "-UPID: " . $row['upid'] . "\n";
+		echo $i. "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
 		$client_id = $row['client_id'];
     $i++;
 	}
 
-  $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
-	$stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-	$stmt->execute();
+  // $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
+	// $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+	// $stmt->execute();
 
-	// // Fetch and display results
-	$encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	// // // Fetch and display results
+	// $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	// foreach ($encounts as $encount) {
 	// 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
 	// 	$encounter_encount_id = $encount['encounter_encount_id'];
@@ -29,13 +29,16 @@ try {
   // $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
   // $stmt->execute();
   // $stmt->closeCursor();
-  if ($encounts) {
-    foreach ($encounts as $row) {
-      $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
-      $encounter_date = htmlspecialchars($row['encounter_date']);
-      $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
-      $upid = htmlspecialchars($row['encounter_upid']);
-      $client_id = htmlspecialchars($row['encounter_client_id']);
+  if ($bundle) {
+    foreach ($bundle as $row) {
+      $encounter_encount_id = htmlspecialchars($row['encount_id']);
+      // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
+      // $encounter_date = htmlspecialchars($row['encounter_date']);
+      $encounter_date = htmlspecialchars($row['date']);
+      // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
+      // $upid = htmlspecialchars($row['encounter_upid']);
+      $upid = htmlspecialchars($row['upid']);
+      // $client_id = htmlspecialchars($row['encounter_client_id']);
       $encounterJson = [
         "resourceType" => "Encounter",
         "id" => $encounter_encount_id,
