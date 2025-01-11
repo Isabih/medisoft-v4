@@ -29,12 +29,14 @@ BEGIN
         c.tel AS phone, 
         'Rwanda' AS country, 
         p.province AS state, 
+        p.province_id AS state_id, 
         d.district AS district, 
         s.sector AS sector, 
         ce.cell AS cell, 
         CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line, 
         u.document_number AS nid, 
-        CONCAT(c.beneficiary, ' ', c.chef) AS full_names
+        c.beneficiary AS full_names
+        -- CONCAT(c.beneficiary, ' ', c.chef) AS full_names
     FROM 
         upids u
     INNER JOIN 

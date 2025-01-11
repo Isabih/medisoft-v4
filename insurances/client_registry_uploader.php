@@ -1,6 +1,7 @@
 <?php
-// include '../link.php';
-
+include '../link.php';
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
@@ -28,6 +29,20 @@ try {
             $genda = 'male';
         } else {
             $genda = 'female';
+        }
+
+        if($data['state_id'] == 1){
+            $province = 'Eastern';
+        }elseif($data['state_id'] == 2){
+            $province = 'Eastern';
+        }elseif($data['state_id'] == 3){
+            $province = 'Eastern';
+        }elseif($data['state_id'] == 4){
+            $province = 'Eastern';
+        }elseif($data['state_id'] == 5){
+            $province = 'Eastern';
+        }else{
+            $province = '';
         }
 
         $full_name = trim($data['full_names']);
@@ -58,10 +73,10 @@ try {
             "address" => [
                 [
                     "country" => $data['country'],
-                    "state" => $data['state'],
+                    "state" => $province,
                     "district" => $data['district'],
                     "line" => $data['line'],
-                    "city" => "",
+                    "city" => $province,
                     "text" => null,
                     "postalCode" => null,
                     "type" => "physical"

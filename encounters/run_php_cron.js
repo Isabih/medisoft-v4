@@ -97,7 +97,7 @@ function executeScriptsInOrder(files, callback) {
 }
 
 // Schedule the PHP scripts to run every minute
-cron.schedule("*/1 * * * *", () => {
+cron.schedule("*/5 * * * *", () => {
   console.log("Running scheduled task...");
 
   // Check internet connection
