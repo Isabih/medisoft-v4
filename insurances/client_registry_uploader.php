@@ -32,15 +32,15 @@ try {
         }
 
         if($data['state_id'] == 1){
-            $province = 'Eastern';
+            $province = 'Eastern Province';
         }elseif($data['state_id'] == 2){
-            $province = 'Eastern';
+            $province = 'Kigali Province';
         }elseif($data['state_id'] == 3){
-            $province = 'Eastern';
+            $province = 'Northern Province';
         }elseif($data['state_id'] == 4){
-            $province = 'Eastern';
+            $province = 'Southern Province';
         }elseif($data['state_id'] == 5){
-            $province = 'Eastern';
+            $province = 'Western Province';
         }else{
             $province = '';
         }
