@@ -61,3 +61,4 @@ scraping_old_folders/
 # scrape_login/.env_login
 # scrape_login/browserWSEndpoint.json
 postman/
+crosscheck/

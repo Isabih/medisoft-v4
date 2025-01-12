@@ -161,3 +161,6 @@ UPDATE `clients` SET `section` = '00212' WHERE `clients`.`section` = '';
 UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 -- checking what's wrong with the patient with ID number
 SELECT * FROM `clients` WHERE `nida` LIKE '1199970043114006';
+
+
+UPDATE encounters SET rhie_status = 2 WHERE `type` LIKE 'medication';
