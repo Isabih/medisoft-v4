@@ -146,7 +146,7 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid AND type='observationlabo'";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 2 WHERE encount_id = :upid AND type='observationlabo'";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->execute([':upid' => $upid]);
 
