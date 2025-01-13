@@ -141,6 +141,6 @@ try {
     }
 } catch (Exception $e) {
     // Handle exceptions
-    echo "Error: " . $e->getMessage() . "\n";
+    echo "Error from here line 144: " . $e->getMessage() . "\n";
 }
 ?>
