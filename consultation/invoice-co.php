@@ -308,19 +308,19 @@
 			<td bgcolor="#F7F7F7">
 				<?php
 					////////////////////////////////////////voucher-numbering//////////////////////////////////////////////////   
-						if (!empty($date)) {
-							$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
-							if (!$az) {
-								die('Could not Insert data: 8' . mysqli_error($link));
-							}
-							while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
-								$numb = $rowv['voucher_no'];
-							}
+						// if (!empty($date)) {
+						// 	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
+						// 	if (!$az) {
+						// 		die('Could not Insert data: 8' . mysqli_error($link));
+						// 	}
+						// 	while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
+						// 		$numb = $rowv['voucher_no'];
+						// 	}
 							
-							if ($insu == 'MUSA') {
-								echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
-							}
-						}
+						// 	if ($insu == 'MUSA') {
+						// 		// echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
+						// 	}
+						// }
 					////////////////////////////////////////end-of-voucher-numbering//////////////////////////////////////////////////
 					$i = 0;
 					$tot = 0;
@@ -454,19 +454,19 @@
 				</tr>
 				<?php
 					////////////////////////////////////////voucher-numbering//////////////////////////////////////////////////   
-						if (!empty($date)) {
-							$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
-							if (!$az) {
-								die('Could not Insert data: 8' . mysqli_error($link));
-							}
-							while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
-								$numb = $rowv['voucher_no'];
-							}
+						// if (!empty($date)) {
+						// 	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
+						// 	if (!$az) {
+						// 		die('Could not Insert data: 8' . mysqli_error($link));
+						// 	}
+						// 	while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
+						// 		$numb = $rowv['voucher_no'];
+						// 	}
 							
-							if ($insu == 'MUSA') {
-								echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
-							}
-						}
+						// 	if ($insu == 'MUSA') {
+						// 		echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
+						// 	}
+						// }
 					////////////////////////////////////////end-of-voucher-numbering//////////////////////////////////////////////////
 				?>
 				<?php
