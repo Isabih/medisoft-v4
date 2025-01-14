@@ -471,9 +471,9 @@
 							}
 
 							if ($ageInDays <= 7) {
-								echo '<form action="pcmi-yellow.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+								echo '<form action="../pcmi/pcmi-yellow.php?service=' . $service . '" method="post" target="_parent" name="form1">';
 							} elseif ($ageInDays > 7 && $ageInMonths <= 2) {
-								echo '<form action="pcmi-red.php?service=' . $service . '" method="post" target="_parent" name="form1">';
+								echo '<form action="../pcmi/pcmi-red.php?service=' . $service . '" method="post" target="_parent" name="form1">';
 							} elseif ($ageInMonths > 2 && $ageInMonths <= 60) {
 								echo '<form action="../pcmi/pcmi.php?service=' . $service . '" method="post" target="_parent" name="form1">';
 							} elseif ($ageInMonths >= 60) {
