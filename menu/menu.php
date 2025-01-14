@@ -489,9 +489,9 @@
 							echo '<td><center>' . $liens . '</center></td>';
 							echo '<td><center>' ; 
 							if ($ageInDays <= 31) {
-								echo $ageInDays ;
+								echo $ageInDays .'Days';
 							} elseif ($ageInMonths >= 1) {
-								echo $ageInDays ;
+								echo $ageInDays.'Months' ;
 							}
 							echo '</center></td>';
 							echo '<td>';
