@@ -35,12 +35,38 @@
               if($pages <= 10){
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$max,$name,Null,'$value','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:1 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man 38 !';}
+                if($query){
+                  echo 'Yeah Man line 39 !';
+                  $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
+                  $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+            
+                  if ($upid == 0) {
+                    // echo '<script>alert("This Patient has no UPID")</script>';
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
+                    $type_encounter = "requestvital";
+                    $id = $client;
+                    $item_id = $name;
+                    include "../encounters/create_encounters.php";
+                  }
+                }
               }else{
                 $maxa=$max+1;
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$maxa,$value,Null,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man 43 !';}
+                if($query){
+                  echo 'Yeah Man line 56 !';
+                  $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
+                  $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+            
+                  if ($upid == 0) {
+                    // echo '<script>alert("This Patient has no UPID")</script>';
+                  } else if ($name == 45  || $name == 9) {
+                    $type_encounter = "requestvital";
+                    $id = $client;
+                    $item_id = $name;
+                    include "../encounters/create_encounters.php";
+                  }
+                }
               }
               ////////period.
               $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");
@@ -133,7 +159,7 @@
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$name,$value,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:2 '.mysqli_error($link));}
                 if($query){
-                  echo 'Yeah Man !';
+                  echo 'Yeah Man line 162!';
                   $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
                   $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
             
@@ -141,7 +167,8 @@
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
                     $type_encounter = "requestvital";
-                    $item_id = $prod;
+                    $id = $client;
+                    $item_id = $name;
                     include "../encounters/create_encounters.php";
                   }
                 }  
@@ -150,7 +177,7 @@
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabxa,$value,Null,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
                 if($query){
-                  echo 'Yeah Man !';
+                  echo 'Yeah Man line 180!';
                   $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
                   $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
             
@@ -158,7 +185,8 @@
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } else if ($name == 45  || $name == 9) {
                     $type_encounter = "requestvital";
-                    $item_id = $prod;
+                    $id = $client;
+                    $item_id = $name;
                     include "../encounters/create_encounters.php";
                   }
                 }
