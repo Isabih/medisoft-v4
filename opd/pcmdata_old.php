@@ -35,12 +35,12 @@
               if($pages <= 10){
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$max,$name,Null,'$value','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:1 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man !';}
+                if($query){echo 'Yeah Man 38 !';}
               }else{
                 $maxa=$max+1;
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$maxa,$value,Null,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man !';}
+                if($query){echo 'Yeah Man 43 !';}
               }
               ////////period.
               $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");
@@ -132,12 +132,36 @@
               if($pagesb <= 10){                
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$name,$value,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:2 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man !';}  
+                if($query){
+                  echo 'Yeah Man !';
+                  $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
+                  $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+            
+                  if ($upid == 0) {
+                    // echo '<script>alert("This Patient has no UPID")</script>';
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
+                    $type_encounter = "requestvital";
+                    $item_id = $prod;
+                    include "../encounters/create_encounters.php";
+                  }
+                }  
               }else{
                 $mabxa=$mabx+1;
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabxa,$value,Null,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man !';}
+                if($query){
+                  echo 'Yeah Man !';
+                  $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
+                  $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+            
+                  if ($upid == 0) {
+                    // echo '<script>alert("This Patient has no UPID")</script>';
+                  } else if ($name == 45  || $name == 9) {
+                    $type_encounter = "requestvital";
+                    $item_id = $prod;
+                    include "../encounters/create_encounters.php";
+                  }
+                }
               }
               ////////period.
               $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");
@@ -319,6 +343,4 @@
  
   }
   
-  
-
     ?>
