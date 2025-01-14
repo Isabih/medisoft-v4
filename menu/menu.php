@@ -419,6 +419,9 @@
 								<center>Client Code</center>
 							</th>
 							<th>
+								<center>AGE</center>
+							</th>
+							<th>
 								<center>Status</center>
 							</th>
 							<th>
@@ -484,6 +487,13 @@
 							echo '<td><center>' . $i . '</center></td>';
 							echo '<td>' . ucfirst($benef) . '</td>';
 							echo '<td><center>' . $liens . '</center></td>';
+							echo '<td><center>' ; 
+							if ($ageInDays <= 31) {
+								echo $ageInDays ;
+							} elseif ($ageInMonths >= 1) {
+								echo $ageInDays ;
+							}
+							echo '</center></td>';
 							echo '<td>';
 							if ($cache == 0) {
 								echo '<center><span class="badge badge-danger">Uncompleted</span></center>';
