@@ -840,8 +840,34 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 					<div class="card-header" style="font-size:16px;background-color:#6be3e9;border:1px solid #a21c1c;">
 						<form>
 							<label>
-								Age en mois: <?php $year = strtotime(date('Y-m-d'));
-								echo round(($year - strtotime($age)) / 60 / 60 / 24 / 30, 0); ?>,
+							Age en mois:
+								<?php
+								if (empty($age)) {
+									echo '....';
+									exit;
+								}
+
+								if ($age instanceof DateTime) {
+									$birthDate = $age;
+								} elseif (is_string($age)) {
+									$birthDate = new DateTime($age);
+								} else {
+									echo "Error: Age must be a valid date string or DateTime object.";
+									exit;
+								}
+
+								$today = new DateTime();
+								$interval = $birthDate->diff($today);
+
+								$ageInDays = $interval->days;
+
+								if ($ageInDays <= 31) {
+									echo $ageInDays . ' Days';
+								} else {
+									$ageInMonths = ($interval->y * 12) + $interval->m;
+									echo $ageInMonths . ' Months';
+								}
+								?>,
 								Sexe: <?php echo $sex; ?>,
 								Poids: <?= input_box(210, $code, $date) ?>,
 								NC:<?= check_box(214, 213, $code, $date); ?>,
