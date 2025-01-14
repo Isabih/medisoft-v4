@@ -189,7 +189,6 @@ BEGIN
         o.client_id AS client_id,
         o.date AS item_date,
         MAX(CASE WHEN e.type = 'servicerequestlabo' THEN e.encount_id END) AS service_encount_id,
-        MAX(CASE WHEN e.type = 'patient' THEN e.encount_id END) AS patient_encount_id,
         MAX(CASE WHEN e.type = 'encounter' THEN e.encount_id END) AS encounter_encount_id,
         MAX(e.upid) AS upid
     FROM 

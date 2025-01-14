@@ -7,7 +7,7 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
 ?>
   
   <input id="famille" type="text" value="<?php if($nida!=1111111111111111) echo $nida; else echo ''; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
-  <input type="hidden" name="section" value="00212" >
+  <input type="hidden" name="section" value="0212" >
   <div class="d-flex m-1" required>
     <?php if($nida!=1111111111111111):?>
     <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
@@ -66,7 +66,7 @@ function data_from_rhie($ben, $nida, $dob, $sex)
   <input id="famille" type="hidden" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
   <?php endif;?>
 
-  <input type="hidden" name="section" value="00212" >
+  <input type="hidden" name="section" value="0212" >
   <div class="d-flex m-1" required>
     <?php if($nida!=1111111111111111):?>
     <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>

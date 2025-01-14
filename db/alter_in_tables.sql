@@ -153,8 +153,8 @@ ADD `unit_label` VARCHAR(30) NOT NULL DEFAULT '0.0-0.0 unit' AFTER `great_unit`;
 
 -- update HC name with it's code
 
-UPDATE `clients` SET `section` = '00212' WHERE `clients`.`section` = 'Gihogwe';
-UPDATE `clients` SET `section` = '00212' WHERE `clients`.`section` = '';
+UPDATE `clients` SET `section` = '0212' WHERE `clients`.`section` = 'Gihogwe';
+UPDATE `clients` SET `section` = '0212' WHERE `clients`.`section` = '';
 
 -- update District name with it's code
 

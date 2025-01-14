@@ -9,6 +9,7 @@ try {
 	foreach ($bundle as $row) {
 		echo "UPID: " . $row['upid'] . "\n";
 		$client_id = $row['client_id'];
+		$upid = $row['upid'];
 	}
 	// Call the stored procedure
 	$stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
@@ -37,7 +38,7 @@ try {
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
       $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
       // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
-      $upid = htmlspecialchars($row['upid']);
+      // $upid = htmlspecialchars($row['upid']);
 
       $encounterJson = [
         "resourceType" => "ServiceRequest",

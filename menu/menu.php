@@ -491,9 +491,9 @@
 							if ($ageInDays <= 31) {
 								echo $ageInDays .'Days';
 							} elseif ($ageInMonths <= 11) {
-								echo $ageInDays.'Months' ;
+								echo $ageInMonths.'Months' ;
 							} elseif ($ageInMonths >= 12) {
-								echo ($ageInDays/12).'Years' ;
+								echo round(($ageInDays/12),0).'Years' ;
 							}
 							echo '</center></td>';
 							echo '<td>';
