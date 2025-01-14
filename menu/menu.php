@@ -407,7 +407,7 @@
 						cellspacing="0" cellpadding="0">
 						<tr bgcolor="#CCCCCC">
 							<th colspan="5" style="font-size:20px;">
-								<center>Waiting Resultsonly</center>
+								<center>Waiting Results only <?=$service?></center>
 							</th>
 						</tr>
 						<tr bgcolor="skyblue">
@@ -490,8 +490,10 @@
 							echo '<td><center>' ; 
 							if ($ageInDays <= 31) {
 								echo $ageInDays .'Days';
-							} elseif ($ageInMonths >= 1) {
+							} elseif ($ageInMonths <= 11) {
 								echo $ageInDays.'Months' ;
+							} elseif ($ageInMonths >= 12) {
+								echo ($ageInDays/12).'Years' ;
 							}
 							echo '</center></td>';
 							echo '<td>';
@@ -501,8 +503,8 @@
 								echo '<center><span class="badge badge-danger">Under modification</span></center>';
 							}
 							echo '</td>';
-							echo '<input type="hidden" name="code" value="' . $liens . '">
-                                <input type="hidden" name="service" value="' . $service . '">';
+							echo '<input type="hidden" name="code" value="' . $liens . '">';
+							echo'<input type="hidden" name="service" value="' . $service . '">';
 							echo ' <input type="hidden" name="date" value="' . $date12 . '"/>';
 							// $datex=date('Y-m-d',strtotime());
 							// $coms = "SELECT orders.date FROM orders,acts WHERE client_id='$liens' AND acts.act_id=orders.item ";
