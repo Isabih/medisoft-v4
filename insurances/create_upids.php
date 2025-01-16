@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$data = json_encode([
 			"documentType" => $documentType,
 			"documentNumber" => $documentNumber,
-			"fosaid" => "0212"
+			"fosaid" => "513"
 		]);
 
 		// Initialize cURL session

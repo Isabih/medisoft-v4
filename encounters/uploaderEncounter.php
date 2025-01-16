@@ -3,28 +3,28 @@ error_reporting(0);
 include '../link.php';
 try {
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
-	$stmt->execute();
-	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  $i=0;
-	foreach ($bundle as $row) {
-		echo $i. "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
-		$client_id = $row['client_id'];
+  $stmt->execute();
+  $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $i = 1;
+  foreach ($bundle as $row) {
+    echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
+    $client_id = $row['client_id'];
     $i++;
-	}
+  }
 
   // $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
-	// $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-	// $stmt->execute();
+  // $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+  // $stmt->execute();
 
-	// // // Fetch and display results
-	// $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	// foreach ($encounts as $encount) {
-	// 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
-	// 	$encounter_encount_id = $encount['encounter_encount_id'];
-	// }
-  
+  // // // Fetch and display results
+  // $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  // foreach ($encounts as $encount) {
+  // 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
+  // 	$encounter_encount_id = $encount['encounter_encount_id'];
+  // }
+
   // $stmt = $dbh->prepare("CALL GetEncounterDetailsID()");
-  
+
   // Fetch and display results
   // $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
   // $stmt->execute();
@@ -79,6 +79,18 @@ try {
             ],
             "value" => $upid
           ]
+        ],
+        "location" => [
+          [
+            "location" => [
+              "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
+              "type" => "Location",
+              "identifier" => [
+                "value" => "FOSAID: 513 TYPE: Health Center"
+              ],
+              "display" => "Gihogwe Health Center"
+            ]
+          ]
         ]
       ];
 
@@ -90,7 +102,6 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
         updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
-
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -141,7 +152,6 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
     $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type IN('encounter')";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->execute([':upid' => $upid]);
-
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }

@@ -32,7 +32,7 @@ do {
             $data = json_encode([
                 "documentType" => "NID",
                 "documentNumber" => $nida,
-                "fosaid" => "0212"
+                "fosaid" => "513"
             ]);
 
             // Initialize cURL session
