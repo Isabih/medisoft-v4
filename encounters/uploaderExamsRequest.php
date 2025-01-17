@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('servicerequestlabo')");
+	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
 	$stmt->execute();
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
 	foreach ($bundle as $row) {
@@ -11,7 +11,6 @@ try {
 		$client_id = $row['client_id'];
 		$upid = $row['upid'];
 		$encount_id = $row['encount_id'];
-		$beneficiary = $row['beneficiary'];
 	}
 	// Call the stored procedure
 	// $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
