@@ -176,7 +176,6 @@ BEGIN
         client_id INT,
         item_date DATE,
         service_encount_id VARCHAR(250),
-        patient_encount_id VARCHAR(250),
         encounter_encount_id VARCHAR(250),
         upid VARCHAR(30)
     );
@@ -188,7 +187,6 @@ BEGIN
         client_id, 
         item_date ,
         service_encount_id, 
-        patient_encount_id, 
         encounter_encount_id,
         upid
     )

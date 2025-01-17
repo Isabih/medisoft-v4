@@ -9,6 +9,9 @@ try {
   foreach ($bundle as $row) {
     echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
     $client_id = $row['client_id'];
+		$upid = $row['upid'];
+		$encount_id = $row['encount_id'];
+		$beneficiary = $row['beneficiary'];
     $i++;
   }
 
@@ -34,14 +37,14 @@ try {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
       // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
       // $encounter_date = htmlspecialchars($row['encounter_date']);
-      $encounter_date = htmlspecialchars($row['date']);
+      $encounter_date = date('Y-m-d');
       // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
       // $upid = htmlspecialchars($row['encounter_upid']);
-      $upid = htmlspecialchars($row['upid']);
+      $upidd = htmlspecialchars($row['upid']);
       // $client_id = htmlspecialchars($row['encounter_client_id']);
       $encounterJson = [
         "resourceType" => "Encounter",
-        "id" => $encounter_encount_id,
+        "id" => $encount_id,
         "text" => [
           "status" => "generated",
           "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
@@ -78,7 +81,8 @@ try {
               "text" => "UPID"
             ],
             "value" => $upid
-          ]
+          ],
+          "display"=>$beneficiary
         ],
         "location" => [
           [
