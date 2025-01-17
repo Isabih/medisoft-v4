@@ -3,28 +3,17 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
-	$stmt->execute();
-	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	foreach ($bundle as $row) {
-		echo "UPID: " . $row['upid'] . "\n";
-		$client_id = $row['client_id'];
-		$upid = $row['upid'];
-		$encount_id = $row['encount_id'];
-    
-	}
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
+  $stmt->execute();
+  $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  foreach ($bundle as $row) {
+    echo "UPID: " . $row['upid'] . "\n";
+    $client_id = $row['client_id'];
+    $upid = $row['upid'];
+    $encount_id = $row['encount_id'];
+  }
 
-  // 	// Call the stored procedure
-	// $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
-	// $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-	// $stmt->execute();
 
-	// // Fetch and display results
-	// $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	// foreach ($encounts as $encount) {
-	// 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
-	// 	$encounter_encount_id = $encount['encounter_encount_id'];
-	// }
 
   $stmt = $dbh->prepare("CALL GetItemDetailsObservationWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
@@ -36,31 +25,50 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_id = htmlspecialchars($row['item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
       $observation_encount_id = htmlspecialchars($row['observation_encount_id']);
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
-      $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
+      // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
       // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
       // $upid = htmlspecialchars($row['upid']);
+      // $sql = " SELECT CASE WHEN pos_neg_result = '2' THEN 'Negative' WHEN pos_neg_result = '3' THEN 'Positive' WHEN pos_neg_result = '1' THEN comment ELSE 'Undefined' END AS result FROM lab_results WHERE client_id = :client_id AND exam_id = :exam_id ";
+      $sql = " SELECT CASE WHEN pos_neg_result = '1' THEN '1' WHEN pos_neg_result = '3' THEN '3' WHEN pos_neg_result = '1' THEN comment ELSE 'Undefined' END AS result FROM lab_results WHERE client_id = :client_id AND exam_id = :exam_id ";
+
+      $stmt = $dbh->prepare($sql);
+      $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+      $stmt->bindParam(':exam_id', $item_id, PDO::PARAM_STR);
+
+      // Execute the query
+      $stmt->execute();
+
+      // Fetch the result
+      $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+      if ($result) {
+        $res= htmlspecialchars($result['result']);
+      } else {
+        echo "No results found.";
+      }
 
       $encounterJson = [
-        "resourceType"=>"Observation",
-        "id"=>$observation_encount_id,
-        "text"=>[
-          "status"=>"generated",
-          "div"=>"<div xmlns='http://www.w3.org/1999/xhtml'>Observation</div>"
+        "resourceType" => "Observation",
+        "id" => $observation_encount_id,
+        "text" => [
+          "status" => "generated",
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Observation</div>"
         ],
-        "status"=>"final",
-        "code"=>[
-          "coding"=>[
+        "status" => "final",
+        "code" => [
+          "coding" => [
             [
-              "system"=>"http://loinc.org",
-              "code"=>$item_code,
-              "display"=>$item_description
+              "system" => "http://loinc.org",
+              "code" => $item_code,
+              "display" => $item_description
             ]
           ],
-          "text"=>"Glucose level"
+          "text" => "Glucose level"
         ],
         "subject" => [
           "reference" => "Patient/" . $upid,
@@ -80,15 +88,15 @@ try {
           "reference" => "Encounter/" . $encount_id
         ],
         "effectiveDateTime" => $item_date,
-        "valueQuantity"=>[
-          "value"=>85,
-          "unit"=>"mg/dL",
-          "system"=>"http://unitsofmeasure.org",
-          "code"=>"mg/dL"
+        "valueQuantity" => [
+          "value" => $res,
+          "unit" => "mg/dL",
+          "system" => "http://unitsofmeasure.org",
+          "code" => "mg/dL"
         ],
-        "basedOn"=>[
+        "basedOn" => [
           [
-            "reference"=>"ServiceRequest/" . $service_encount_id
+            "reference" => "ServiceRequest/" . $service_encount_id
           ]
         ]
       ];
@@ -149,10 +157,9 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :upid AND type='observationlabo'";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 2 WHERE encount_id = :upid AND type='observationlabo'";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->execute([':upid' => $upid]);
-
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }

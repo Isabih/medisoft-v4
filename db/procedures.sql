@@ -84,7 +84,6 @@ DELIMITER ;
 -- =========== END encounter=========
 
 -- =========== Medication============
-DELIMITER $$ 
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
@@ -98,9 +97,9 @@ BEGIN
         client_id INT,
         item_date DATE,
         medication_encount_id VARCHAR(250),
-        patient_encount_id VARCHAR(250),
         encounter_encount_id VARCHAR(250),
-        upid VARCHAR(30)
+        upid VARCHAR(30),
+        Practitioner VARCHAR(40)
     );
 
     -- Insert data into the temporary table
@@ -110,9 +109,9 @@ BEGIN
         client_id,
         item_date,
         medication_encount_id,
-        patient_encount_id,
         encounter_encount_id,
-        upid
+        upid,
+        Practitioner
     )
     SELECT 
         p.code AS item_code,
@@ -126,29 +125,26 @@ BEGIN
         ) AS medication_encount_id,
         MAX(
             CASE
-                WHEN e.type = 'patient' THEN e.encount_id
-            END
-        ) AS patient_encount_id,
-        MAX(
-            CASE
                 WHEN e.type = 'encounter' THEN e.encount_id
             END
         ) AS encounter_encount_id,
-        MAX(e.upid) AS upid
+        MAX(e.upid) AS upid,
+        u.fullname AS Practitioner
     FROM 
         orders o
         INNER JOIN products p ON o.item = p.prod_id
         LEFT JOIN encounters e ON e.client_id = o.client_id
+        LEFT JOIN users u ON o.user = u.id
     WHERE 
         o.type = 'med'
-         
         AND e.rhie_status = 2
     GROUP BY 
         p.code,
         p.full_desc,
         o.client_id,
         o.date,
-        o.rhie_status;
+        o.rhie_status,
+        u.fullname;
 
     -- Select from the temporary table
     SELECT *
@@ -159,6 +155,7 @@ BEGIN
 END $$
 
 DELIMITER ;
+
 
 -- =========== End Medication========
 -- =========== Laboratoire============
@@ -236,9 +233,9 @@ BEGIN
         item_description TEXT,
         client_id INT,
         item_date DATE,
+        item_id INT,
         observation_encount_id VARCHAR(250),
         service_encount_id VARCHAR(250),
-        patient_encount_id VARCHAR(250),
         encounter_encount_id VARCHAR(250),
         upid VARCHAR(30)
     );
@@ -249,9 +246,9 @@ BEGIN
         item_description, 
         client_id, 
         item_date,
+        item_id,
         observation_encount_id,
         service_encount_id,
-        patient_encount_id,
         encounter_encount_id,
         upid
     )
@@ -260,9 +257,9 @@ BEGIN
         p.act AS item_description,
         o.client_id AS client_id,
         o.date AS item_date,
+        o.exam_id AS item_id,
         e_observation.encount_id AS observation_encount_id,
         e_service.encount_id AS service_encount_id,
-        e_patient.encount_id AS patient_encount_id,
         e_encounter.encount_id AS encounter_encount_id,
         e_encounter.upid AS upid
     FROM 
@@ -279,10 +276,6 @@ BEGIN
         encounters e_service
     ON 
         e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
-    LEFT JOIN 
-        encounters e_patient
-    ON 
-       e_patient.type = 'patient'
     LEFT JOIN 
         encounters e_encounter
     ON 

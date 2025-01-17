@@ -37,7 +37,7 @@ try {
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
-      $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
+      // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
       // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
       // $upid = htmlspecialchars($row['upid']);
 
@@ -138,7 +138,7 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateMed = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type='servicerequestlabo'";
+    $updateMed = "UPDATE encounters SET rhie_status = 2 WHERE upid = :upid AND type='servicerequestlabo'";
     $stmt = $dbh->prepare($updateMed);
     $stmt->execute([':upid' => $upid]);
     echo 'cool';

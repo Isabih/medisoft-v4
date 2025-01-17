@@ -11,6 +11,7 @@ try {
 		$client_id = $row['client_id'];
 		$upid = $row['upid'];
 		$encount_id = $row['encount_id'];
+		$beneficiary = $row['beneficiary'];
 	}
   
 	// Call the stored procedure
@@ -38,7 +39,7 @@ try {
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
-      $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
+      $Practitioner = htmlspecialchars($row['Practitioner']);
       // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
       // $upid = htmlspecialchars($row['upid']);
 
@@ -72,12 +73,22 @@ try {
               "text" => "UPID"
             ],
             "value" => $upid
-          ]
+          ],
+          "display" => $beneficiary
+
         ],
         "encounter" => [
           "reference" => "Encounter/" . $encount_id
         ],
-        "authoredOn" => $item_date
+        "authoredOn" => $item_date,
+        "requester"=> [
+          "reference"=> "Practitioner/00b65782-0fa9-11eb-96bf-d4ae52c62400",
+          "type"=> "Practitioner",
+          "identifier"=> [
+            "value"=> "37-2"
+          ],
+          "display"=> $Practitioner." (Identifier: 37-2)"
+        ],
       ];
 
       $response = uploadToApi($encounterJson);
@@ -136,7 +147,7 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateMed = "UPDATE encounters SET rhie_status = 1 WHERE upid = :upid AND type='medication'";
+    $updateMed = "UPDATE encounters SET rhie_status = 2 WHERE upid = :upid AND type='medication'";
     $stmt = $dbh->prepare($updateMed);
     $stmt->execute([':upid' => $upid]);
 
