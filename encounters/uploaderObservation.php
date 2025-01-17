@@ -57,7 +57,7 @@ try {
         "id" => $observation_encount_id,
         "text" => [
           "status" => "generated",
-          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Observation</div>"
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
         ],
         "status" => "final",
         "code" => [
@@ -67,8 +67,7 @@ try {
               "code" => $item_code,
               "display" => $item_description
             ]
-          ],
-          "text" => "Glucose level"
+          ]
         ],
         "subject" => [
           "reference" => "Patient/" . $upid,

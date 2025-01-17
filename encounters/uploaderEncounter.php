@@ -56,7 +56,7 @@ try {
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
                 "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-                "display" => "Patient Encounter"
+                "display" => "Consultation Encounter"
               ]
             ]
           ]
