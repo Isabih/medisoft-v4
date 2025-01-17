@@ -10,18 +10,20 @@ try {
 		echo "UPID: " . $row['upid'] . "\n";
 		$client_id = $row['client_id'];
 		$upid = $row['upid'];
+		$encount_id = $row['encount_id'];
+		$beneficiary = $row['beneficiary'];
 	}
 	// Call the stored procedure
-	$stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
-	$stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-	$stmt->execute();
+	// $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
+	// $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+	// $stmt->execute();
 
-	// Fetch and display results
-	$encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	foreach ($encounts as $encount) {
-		echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
-		$encounter_encount_id = $encount['encounter_encount_id'];
-	}
+	// // Fetch and display results
+	// $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+	// foreach ($encounts as $encount) {
+	// 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
+	// 	$encounter_encount_id = $encount['encounter_encount_id'];
+	// }
 
   $stmt = $dbh->prepare("CALL GetItemDetailsServiceLaboWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
@@ -74,7 +76,7 @@ try {
           ]
         ],
         "encounter" => [
-          "reference" => "Encounter/" . $encounter_encount_id
+          "reference" => "Encounter/" . $encount_id
         ],
         "authoredOn" => $item_date,
 

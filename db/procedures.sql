@@ -3,11 +3,20 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
 
-CREATE PROCEDURE `GetClientIDAndUPIDForPatient`(IN entryType VARCHAR(30))
+CREATE PROCEDURE GetClientIDAndUPIDForPatient(IN entryType VARCHAR(30))
 BEGIN
-    SELECT DISTINCT client_id,upid,encount_id,date
-    FROM encounters
-    WHERE rhie_status = 2 AND type = entryType;
+    SELECT 
+        DISTINCT e.client_id,
+        e.upid,
+        e.encount_id,
+        c.beneficiary AS beneficiary
+    FROM 
+        encounters e
+    LEFT JOIN 
+        clients c ON e.client_id = c.client_id
+    WHERE 
+        e.rhie_status = 2 
+        AND e.type = entryType;
 END$$
 
 DELIMITER ;
