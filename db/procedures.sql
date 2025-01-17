@@ -236,7 +236,6 @@ BEGIN
         item_id INT,
         observation_encount_id VARCHAR(250),
         service_encount_id VARCHAR(250),
-        encounter_encount_id VARCHAR(250),
         upid VARCHAR(30)
     );
 
@@ -249,7 +248,6 @@ BEGIN
         item_id,
         observation_encount_id,
         service_encount_id,
-        encounter_encount_id,
         upid
     )
     SELECT 
@@ -260,8 +258,7 @@ BEGIN
         o.exam_id AS item_id,
         e_observation.encount_id AS observation_encount_id,
         e_service.encount_id AS service_encount_id,
-        e_encounter.encount_id AS encounter_encount_id,
-        e_encounter.upid AS upid
+        e_service.upid AS upid
     FROM 
         lab_results o
     INNER JOIN 
@@ -276,10 +273,7 @@ BEGIN
         encounters e_service
     ON 
         e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
-    LEFT JOIN 
-        encounters e_encounter
-    ON 
-        e_encounter.type = 'encounter'
+
     WHERE 
         o.client_id = input_client_id;
 

@@ -164,5 +164,6 @@ SELECT * FROM `clients` WHERE `nida` LIKE '1199970043114006';
 
 
 UPDATE encounters SET rhie_status = 2 WHERE `type` LIKE 'medication';
+UPDATE upids SET status = 2;
 
 SELECT * FROM `encounters` WHERE `client_id` = 32 AND `date` = '2025-01-17';
