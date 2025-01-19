@@ -171,9 +171,9 @@ BEGIN
         item_code VARCHAR(50),
         item_description TEXT,
         client_id INT,
+        service_item_id INT,
         item_date DATE,
         service_encount_id VARCHAR(250),
-        encounter_encount_id VARCHAR(250),
         upid VARCHAR(30)
     );
 
@@ -182,18 +182,18 @@ BEGIN
         item_code, 
         item_description, 
         client_id, 
+        service_item_id, 
         item_date ,
         service_encount_id, 
-        encounter_encount_id,
         upid
     )
     SELECT 
         p.code AS item_code,
         p.act AS item_description,
         o.client_id AS client_id,
+        o.item AS service_item_id,
         o.date AS item_date,
         MAX(CASE WHEN e.type = 'servicerequestlabo' THEN e.encount_id END) AS service_encount_id,
-        MAX(CASE WHEN e.type = 'encounter' THEN e.encount_id END) AS encounter_encount_id,
         MAX(e.upid) AS upid
     FROM 
         orders o

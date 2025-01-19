@@ -86,7 +86,7 @@ try {
       echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
       if ($response['success']) {
-        echo "<p>Encounter $upid uploaded successfully.</p>";
+        echo "<p> Description: $item_description Encounter: $service_encount_id, UPID:  $upid uploaded successfully.</p>";
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 

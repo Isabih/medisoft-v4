@@ -15,7 +15,7 @@ try {
 
 
 
-  $stmt = $dbh->prepare("CALL GetItemDetailsObservationWithEncounters(:client_id)");
+  $stmt = $dbh->prepare("CALL GetItemDetailsServiceLaboWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
   $stmt->execute();
 
@@ -25,16 +25,11 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_id = htmlspecialchars($row['item_id']);
+      $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
-      $observation_encount_id = htmlspecialchars($row['observation_encount_id']);
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
-      // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
-      // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
-      // $upid = htmlspecialchars($row['upid']);
-      // $sql = " SELECT CASE WHEN pos_neg_result = '2' THEN 'Negative' WHEN pos_neg_result = '3' THEN 'Positive' WHEN pos_neg_result = '1' THEN comment ELSE 'Undefined' END AS result FROM lab_results WHERE client_id = :client_id AND exam_id = :exam_id ";
-      $sql = " SELECT CASE WHEN pos_neg_result = '1' THEN '1' WHEN pos_neg_result = '3' THEN '3' WHEN pos_neg_result = '1' THEN comment ELSE 'Undefined' END AS result FROM lab_results WHERE client_id = :client_id AND exam_id = :exam_id ";
+      $sql = " SELECT CASE WHEN pos_neg_result = '1' THEN 'Positif' WHEN pos_neg_result = '3' THEN 'Negatif'  ELSE comment END AS result FROM lab_results WHERE client_id = :client_id AND exam_id = :exam_id ";
 
       $stmt = $dbh->prepare($sql);
       $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
@@ -47,7 +42,23 @@ try {
       $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
       if ($result) {
-        $res= htmlspecialchars($result['result']);
+        $res = htmlspecialchars($result['result']);
+      } else {
+        echo "No results found.";
+      }
+
+      $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationlabo' AND  client_id = :client_id AND item_id = :item_id");
+      $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+      $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
+
+      // Execute the query
+      $stmtobser->execute();
+
+      // Fetch the result
+      $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
+
+      if ($observ) {
+        $observation_encount_id = htmlspecialchars($observ['encount_id']);
       } else {
         echo "No results found.";
       }
@@ -87,11 +98,13 @@ try {
           "reference" => "Encounter/" . $encount_id
         ],
         "effectiveDateTime" => $item_date,
-        "valueQuantity" => [
-          "value" => $res,
-          "unit" => "mg/dL",
-          "system" => "http://unitsofmeasure.org",
-          "code" => "mg/dL"
+        "valueCodeableConcept" => [
+          "coding" => [
+            [
+              "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
+              "display" => $res
+            ]
+          ]
         ],
         "basedOn" => [
           [
@@ -104,7 +117,8 @@ try {
       echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
       if ($response['success']) {
-        echo "<p>Encounter $upid uploaded successfully.</p>";
+        echo "<p> Description: $item_description Encounter: $service_encount_id, UPID:  $upid uploaded successfully.</p>";
+
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 

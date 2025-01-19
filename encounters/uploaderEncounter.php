@@ -35,12 +35,12 @@ try {
   if ($bundle) {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
-      // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
-      // $encounter_date = htmlspecialchars($row['encounter_date']);
       $encounter_date = date('Y-m-d');
+      $upidd = htmlspecialchars($row['upid']);
+      // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
       // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
       // $upid = htmlspecialchars($row['encounter_upid']);
-      $upidd = htmlspecialchars($row['upid']);
+      // $encounter_date = htmlspecialchars($row['encounter_date']);
       // $client_id = htmlspecialchars($row['encounter_client_id']);
       $encounterJson = [
         "resourceType" => "Encounter",
@@ -60,11 +60,6 @@ try {
               ]
             ]
           ]
-        ],
-        "class" => [
-          "system" => "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code" => "AMB",
-          "display" => "ambulatory"
         ],
         "period" => [
           "start" => $encounter_date
