@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterlabo')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   foreach ($bundle as $row) {
@@ -12,8 +12,6 @@ try {
     $upid = $row['upid'];
     $encount_id = $row['encount_id'];
   }
-
-
 
   $stmt = $dbh->prepare("CALL GetItemDetailsServiceLaboWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
@@ -172,8 +170,8 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
     // Update encounters table
     $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationlabo' AND date = :date";
     $stmt = $dbh->prepare($updateEncounter);
-    $stmt->execute([':encount_id' => $encount_id]);
-    $stmt->execute([':date' => $date]);
+    $stmt->bindParam([':encount_id' => $encount_id]);
+    $stmt->bindParam([':date' => $date]);
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }

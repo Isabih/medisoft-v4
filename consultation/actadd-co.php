@@ -223,6 +223,7 @@
 			if ($upid == 0) {
 				// echo '<script>alert("This Patient has no UPID")</script>';
 			} else if ($type == 'laboratoire') {
+				$encountermain = "encounterlabo";
 				$type_encounter = "servicerequestlabo";
 				$item_id = $prod;
 				include "../encounters/create_encounters.php";
