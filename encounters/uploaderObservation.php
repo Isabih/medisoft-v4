@@ -122,7 +122,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $upid, $client_id, $item_date);
+        updateRhieStatus($dbh, $observation_encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -166,13 +166,14 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $upid, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 2 WHERE encount_id = :upid AND type='observationlabo'";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationlabo' AND date = :date";
     $stmt = $dbh->prepare($updateEncounter);
-    $stmt->execute([':upid' => $upid]);
+    $stmt->execute([':encount_id' => $encount_id]);
+    $stmt->execute([':date' => $date]);
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
