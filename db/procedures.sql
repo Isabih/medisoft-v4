@@ -360,10 +360,9 @@ CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
   item_code VARCHAR(50),
   item_description TEXT,
   client_id INT,
+  Practitioner VARCHAR(50),
   item_date DATE,
   Diagnostics_encount_id VARCHAR(250),
-  patient_encount_id VARCHAR(250),
-  encounter_encount_id VARCHAR(250),
   upid VARCHAR(30)
 );
 -- Insert data into the temporary table
@@ -371,31 +370,21 @@ INSERT INTO temp_diags (
     item_code,
     item_description,
     client_id,
+    Practitioner,
     item_date,
     Diagnostics_encount_id,
-    patient_encount_id,
-    encounter_encount_id,
     upid
   )
 SELECT d.code AS item_code,
   d.english AS item_description,
   dc.client_id AS client_id,
+  dc.user AS Practitioner,
   dc.date AS item_date,
   MAX(
     CASE
       WHEN e.type = 'diagnostic' THEN e.encount_id
     END
   ) AS Diagnostics_encount_id,
-  MAX(
-    CASE
-      WHEN e.type = 'patient' THEN e.encount_id
-    END
-  ) AS patient_encount_id,
-  MAX(
-    CASE
-      WHEN e.type = 'encounter' THEN e.encount_id
-    END
-  ) AS encounter_encount_id,
   MAX(e.upid) AS upid
 FROM diag_client dc
   INNER JOIN diags d ON dc.diag_id = d.id
@@ -408,7 +397,8 @@ SELECT *
 FROM temp_diags;
 -- Drop the temporary table
 DROP TEMPORARY TABLE temp_diags;
-END$$ DELIMITER ;
+END $$ 
+DELIMITER ;
 -- =========== End Diagnostics========
 
 -- =========== Consumables============
