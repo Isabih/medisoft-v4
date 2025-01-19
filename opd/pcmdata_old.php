@@ -43,6 +43,7 @@
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
+                    $encountermain = "encountervital";
                     $type_encounter = "requestvital";
                     $id = $client;
                     $item_id = $name;
@@ -61,6 +62,7 @@
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } else if ($name == 45  || $name == 9) {
+                    $encountermain = "encountervital";
                     $type_encounter = "requestvital";
                     $id = $client;
                     $item_id = $name;
@@ -166,6 +168,7 @@
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
+                    $encountermain = "encountervital";
                     $type_encounter = "requestvital";
                     $id = $client;
                     $item_id = $name;
@@ -184,6 +187,7 @@
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } else if ($name == 45  || $name == 9) {
+                    $encountermain = "encountervital";
                     $type_encounter = "requestvital";
                     $id = $client;
                     $item_id = $name;

@@ -25,16 +25,12 @@ if (empty($item_id))
   $item_id = 0;
 $client_id;
 
-if ($type_encounter == 'encounter')
-  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
-else
-  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
-$row = mysqli_fetch_assoc($result);
-if ($row['count'] == 0) {
+// else
+//   $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
+// $row = mysqli_fetch_assoc($result);
+// if ($row['count'] == 0) {
 
   $encount_id = generateUuid();
-  // echo $encount_id . '---' . $type_encounter . '---' . $upid . '---' . $client_id . '---' . $item_id . '---' . $date . 'here yes';
-
   $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :item_id, :date)";
   $stmt = $dbh->prepare($sql);
 
@@ -49,18 +45,21 @@ if ($row['count'] == 0) {
       'upid' => $upid,
     ];
     echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
-    if ($encountermain == 'encountervital')
+    if ($type_encounter == 'encounter')
+      $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
+    elseif ($encountermain == 'encountervital')
       $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encountervital' AND date='$date'");
     elseif ($encountermain == 'encounterlabo')
       $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterlabo' AND date='$date'");
     $row = mysqli_fetch_assoc($result);
     if ($row['count'] == 0) {
       $encount_main_id = generateUuid();
-
+      if ($type_encounter == 'encounter')
+      $encountermain == 'encounter';
       $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
       $stmtmain = $link->prepare($insertEncounterQuery);
       $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);
       if ($stmtmain->execute()) {}
     }
   }
-}
+// }

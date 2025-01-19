@@ -21,5 +21,6 @@ CALL GetItemDetailsSoinsByClient(32); -- fetch but not related
 CALL GetItemDetailshospitalisationsByClient(32); -- working but no need of hospitalisation
 CALL GetItemDetailsambulancesByClient(32); -- working but no need of ambulance
 CALL GetItemDetailsTransfertWithEncounters(32); -- not fetching 
+CALL GetItemDetailsServiceVitalWithEncounters(39);
 
 CALL GetClientUpidDataByUpid('220804-0022-6878');

@@ -26,7 +26,7 @@ try {
         "id" => $encount_id,
         "text" => [
           "status" => "generated",
-          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test Encounter</div>"
         ],
         "status" => "finished",
         "type" => [
@@ -35,7 +35,7 @@ try {
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
                 "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-                "display" => "Lab_Test Encounter"
+                "display" => "Lab Test Encounter"
               ]
             ]
           ]
