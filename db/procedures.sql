@@ -360,6 +360,7 @@ CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
   item_code VARCHAR(50),
   item_description TEXT,
   client_id INT,
+  service_item_id INT,
   Practitioner VARCHAR(50),
   item_date DATE,
   Diagnostics_encount_id VARCHAR(250),
@@ -370,6 +371,7 @@ INSERT INTO temp_diags (
     item_code,
     item_description,
     client_id,
+    service_item_id,
     Practitioner,
     item_date,
     Diagnostics_encount_id,
@@ -378,6 +380,7 @@ INSERT INTO temp_diags (
 SELECT d.code AS item_code,
   d.english AS item_description,
   dc.client_id AS client_id,
+  dc.diag_id AS service_item_id,
   dc.user AS Practitioner,
   dc.date AS item_date,
   MAX(

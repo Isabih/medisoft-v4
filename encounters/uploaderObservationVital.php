@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encountervital')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterlabo')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   foreach ($bundle as $row) {
@@ -26,29 +26,7 @@ try {
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
-      $service_encount_id = htmlspecialchars($row['service_encount_id']);
-      $sql = " SELECT indicators,value,comment FROM evaluations_old,pcm_old WHERE indicator_id=pcm_old.id AND client_id = :client_id AND indicator_id = :indicator_id AND date = :item_date";
-
-      $stmt = $dbh->prepare($sql);
-      $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      $stmt->bindParam(':indicator_id', $item_id, PDO::PARAM_STR);
-      $stmt->bindParam(':item_date', $item_date, PDO::PARAM_STR);
-
-      // Execute the query
-      $stmt->execute();
-
-      // Fetch the result
-      $result = $stmt->fetch(PDO::FETCH_ASSOC);
-
-      if ($result) {
-        $ind = htmlspecialchars($result['indicators']);
-        if($ind==45 || $ind==9)
-        $res = htmlspecialchars($result['comment']);
-        else
-        $res = htmlspecialchars($result['value']);
-      } else {
-        echo "No results found.";
-      }
+      $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
 
       $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationvital' AND  client_id = :client_id AND item_id = :item_id");
       $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
@@ -68,7 +46,7 @@ try {
 
       $encounterJson = [
         "resourceType" => "Observation",
-        "id" => $service_encount_id,
+        "id" => $observation_encount_id,
         "text" => [
           "status" => "generated",
           "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
@@ -79,7 +57,7 @@ try {
             [
               "system" => "http://loinc.org",
               "code" => $item_code,
-              "display" => $item_description
+              "display" => "Chef complain"
             ]
           ]
         ],
@@ -105,14 +83,13 @@ try {
           "coding" => [
             [
               "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => $res
+              "display" => $item_description
             ]
           ]
         ],
         "basedOn" => [
           [
-            "reference" => "ServiceRequest/1378f53b-17e9-4dac-9f74-84316af2a395"
-            // "reference" => "ServiceRequest/" . $service_encount_id
+            "reference" => "ServiceRequest/" . $service_encount_id
           ]
         ]
       ];
@@ -126,7 +103,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        // updateRhieStatus($dbh, $service_encount_id, $client_id, $item_date);
+        updateRhieStatus($dbh, $observation_encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -174,7 +151,7 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationlabo' AND date = :date";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationdiag' AND date = :date";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->bindParam([':encount_id' => $encount_id]);
     $stmt->bindParam([':date' => $date]);
