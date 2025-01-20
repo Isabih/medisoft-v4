@@ -27,7 +27,7 @@
           $qry=mysqli_query($link,"SELECT MAX(page) AS maxpage FROM evaluations_old");
           if(!$qry){ die('Could Not Get Data:13 '.mysqli_error($link)); }
           while($row=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
-            $max=$row['maxpage'];
+            $max=3;
             $qery=mysqli_query($link,"SELECT COUNT(DISTINCT client_id) AS pages FROM evaluations_old WHERE page=$max");
             if(!$qery){ die('Could Not Get Data:14 '.mysqli_error($link)); }
             while($rowq=mysqli_fetch_array($qery,MYSQLI_ASSOC)){
@@ -37,12 +37,13 @@
                 if(!$query){ die('Could Not Insert Data:1 '.mysqli_error($link));}
                 if($query){
                   echo 'Yeah Man line 39 !';
+                  echo $name;
                   $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
                   $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38 || $name == 9) {
                     $encountermain = "encountervital";
                     $type_encounter = "requestvital";
                     $id = $client;
@@ -161,7 +162,7 @@
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$name,$value,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:2 '.mysqli_error($link));}
                 if($query){
-                  echo 'Yeah Man line 162!';
+                  echo 'Yeah Man line 164!';
                   $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
                   $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
             
