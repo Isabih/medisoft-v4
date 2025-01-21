@@ -74,16 +74,23 @@ $client_id;
       if ($stmtmain->execute()) {
 
         $encount_obse_id = generateUuid();
-        if ($encountermain == 'encounterdiag')
-        $encounterobse = 'observationdiag';
-        elseif ($encountermain == 'encountervital' && $item_id == 9)
+        if ($encountermain == 'encounterdiag'){
+          $encounterobse = 'observationdiag';
+          $insertObservQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
+          $stmtobs = $link->prepare($insertObservQuery);
+          $stmtobs->bind_param('sssiis', $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+          if ($stmtobs->execute()) {}
+        }
+        elseif ($encountermain == 'encountervital' && $item_id == 9){
+
           $encounterobse = 'observationpaint';
+          $insertObservQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
+          $stmtobs = $link->prepare($insertObservQuery);
+          $stmtobs->bind_param('sssiis', $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+          if ($stmtobs->execute()) {}
+        }
           // echo "<script>alert('$encount_obse_id')</script>";
       
-        $insertObservQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
-        $stmtobs = $link->prepare($insertObservQuery);
-        $stmtobs->bind_param('sssiis', $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
-        if ($stmtobs->execute()) {}
       }
     }else{
 
