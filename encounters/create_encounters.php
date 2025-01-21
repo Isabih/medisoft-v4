@@ -51,7 +51,10 @@ if ($stmt->execute()) {
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='observationpaint' AND date='$date'");
   elseif ($encountermain == 'encounterdiag')
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterdiag' AND date='$date'");
-  $row = mysqli_fetch_assoc($result);
+  else
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=1");
+
+    $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
     $encount_main_id = generateUuid();
     if ($type_encounter == 'encounter')

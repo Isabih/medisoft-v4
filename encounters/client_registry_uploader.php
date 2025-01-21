@@ -75,7 +75,17 @@ try {
                     "country" => $data['country'],
                     "state" => $province,
                     "district" => $data['district'],
-                    "line" => $data['line'],
+                    "line" => $data['line']."|postal",
+                    "city" => $province,
+                    "text" => null,
+                    "postalCode" => null,
+                    "type" => "physical"
+                ],
+                [
+                    "country" => $data['country'],
+                    "state" => $province,
+                    "district" => $data['district'],
+                    "line" => $data['line']."|RESIDENTIAL",
                     "city" => $province,
                     "text" => null,
                     "postalCode" => null,
@@ -90,6 +100,31 @@ try {
                 [
                     "system" => "UPI",
                     "value" => $data['UPID']
+                ],
+                [
+                    "system"=> "NIN"
+                ],
+                [
+                    "system"=> "NID_APPLICATION_NUMBER"
+                ],
+                [
+                    "system"=> "PASSPORT"
+                ]
+            ],
+            "extension"=> [
+                [
+                    "url"=> "https://hl7.org/fhir/StructureDefinition/patient-nationality",
+                    "valueCodeableConcept"=>[
+                        [
+                            "system"=> "NATIONALITY"
+                        ],                [
+                            "system"=> "RELIGION"
+                        ],                [
+                            "system"=> "EDUCATIONAL_LEVEL"
+                        ],                [
+                            "system"=> "PROFESSION"
+                        ],
+                    ]
                 ]
             ],
             "birthDate" => $data['birthdate']
