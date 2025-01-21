@@ -52,3 +52,60 @@ DROP TEMPORARY TABLE temp_diags;
 END $$ 
 DELIMITER ;
 -- =========== End Diagnostics========
+
+-- =========== Request plaint ====
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetItemDetailsServicePlaintWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsServicePlaintWithEncounters(IN input_client_id INT)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+        item_code VARCHAR(50),
+        item_description TEXT,
+        client_id INT,
+        service_item_id INT,
+        item_date DATE,
+        service_encount_id VARCHAR(250),
+        upid VARCHAR(30)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+        item_code, 
+        item_description, 
+        client_id, 
+        service_item_id, 
+        item_date ,
+        service_encount_id, 
+        upid
+    )
+    SELECT 
+        'V-0000' AS item_code,
+        eo.comment AS item_description,
+        eo.client_id AS client_id,
+        eo.indicator_id AS service_item_id,
+        eo.date AS item_date,
+        MAX(CASE WHEN e.type = 'requestvital' THEN e.encount_id END) AS service_encount_id,
+        MAX(e.upid) AS upid
+    FROM 
+        evaluations_old eo
+    LEFT JOIN 
+        encounters e
+    ON 
+        e.client_id = eo.client_id  AND e.item_id = eo.indicator_id
+    WHERE 
+        eo.client_id = input_client_id  AND e.rhie_status = 2
+    GROUP BY  
+        eo.id;
+
+    -- Select from the temporary table
+    SELECT * FROM temp_results;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE temp_results;
+END$$
+
+DELIMITER ;
+-- =========== End plaint ========

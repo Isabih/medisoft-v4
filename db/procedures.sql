@@ -348,7 +348,7 @@ END$$
 
 DELIMITER ;
 
--- =========== End Lab_result========
+-- =========== End Lab_result=========
 -- =========== Diagnostics============
 DELIMITER $$ 
 
@@ -767,8 +767,7 @@ BEGIN
         MAX(e.encount_id) AS encounter_encount_id,
         MAX(e.upid) AS upid
     FROM 
-        orders o
-        LEFT JOIN encounters e ON e.client_id = o.client_id
+        orders o LEFT JOIN encounters e ON e.client_id = o.client_id
     WHERE 
         o.type = 'ambulance' 
         AND o.client_id = input_client_id AND e.rhie_status = 2
@@ -812,7 +811,3 @@ END $$
 
 DELIMITER ;
 -- =========== End ambulance========
-
-
-
-

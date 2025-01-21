@@ -43,8 +43,14 @@
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38 || $name == 9) {
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
                     $encountermain = "encountervital";
+                    $type_encounter = "requestvital";
+                    $id = $client;
+                    $item_id = $name;
+                    include "../encounters/create_encounters.php";
+                  }elseif($name == 9){
+                    $encountermain = "observationpaint";
                     $type_encounter = "requestvital";
                     $id = $client;
                     $item_id = $name;

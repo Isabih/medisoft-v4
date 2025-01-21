@@ -2,48 +2,76 @@
 include '../link.php';
 
 try {
+  // Create a PDO instance
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterlabo')");
+  $stmt->execute();
+  $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  foreach ($bundle as $row) {
+    echo "UPID: " . $row['upid'] . "\n";
+    $client_id = $row['client_id'];
+    $upid = $row['upid'];
+    $encount_id = $row['encount_id'];
+  }
 
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
-	$stmt->execute();
-	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	foreach ($bundle as $row) {
-		echo "UPID: " . $row['upid'] . "\n";
-		$client_id = $row['client_id'];
-		$upid = $row['upid'];
-		$encount_id = $row['encount_id'];
-		$beneficiary = $row['beneficiary'];
-	}
-  
-  $stmt = $dbh->prepare("CALL GetItemDetailsDiagnosticWithEncounters(:client_id)");
+  if(empty($client_id)){
+    $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterdiag')");
+    $stmt->execute();
+    $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($bundle as $row) {
+      echo "UPID from Diag: " . $row['upid'] . "\n";
+      $client_id = $row['client_id'];
+      $upid = $row['upid'];
+      $encount_id = $row['encount_id'];
+    }
+  }
+
+  $stmt = $dbh->prepare("CALL GetItemDetailsServiceVitalWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
   $stmt->execute();
 
   // Fetch and display results
   $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmt->closeCursor();
+
   if ($results) {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
-      $diagnostic_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
-      $Practitioner = htmlspecialchars($row['Practitioner']);
+      $service_encount_id = htmlspecialchars($row['service_encount_id']);
+
+      $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationpaint' AND  client_id = :client_id AND item_id = :item_id");
+      $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+      $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
+
+      // Execute the query
+      $stmtobser->execute();
+
+      // Fetch the result
+      $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
+
+      if ($observ) {
+        $observation_encount_id = htmlspecialchars($observ['encount_id']);
+      } else {
+        echo "No results found.";
+      }
 
       $encounterJson = [
-        "resourceType" => "MedicationRequest",
-        "id" => $diagnostic_encount_id,
+        "resourceType" => "Observation",
+        "id" => $observation_encount_id,
         "text" => [
           "status" => "generated",
-          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
         ],
-        "status" => "completed",
-        "intent" => "order",
-        "medicationCodeableConcept" => [
+        "status" => "final",
+        "code" => [
           "coding" => [
             [
-              "system" => "http://www.whocc.no/atc",
+              "system" => "http://loinc.org",
               "code" => $item_code,
-              "display" => $item_description
+              "display" => "Chef complain"
             ]
           ]
         ],
@@ -59,33 +87,37 @@ try {
               "text" => "UPID"
             ],
             "value" => $upid
-          ],
-          "display" => $beneficiary
-
+          ]
         ],
         "encounter" => [
           "reference" => "Encounter/" . $encount_id
         ],
-        "authoredOn" => $item_date,
-        "requester"=> [
-          "reference"=> "Practitioner/00b65782-0fa9-11eb-96bf-d4ae52c62400",
-          "type"=> "Practitioner",
-          "identifier"=> [
-            "value"=> "37-2"
-          ],
-          "display"=> $Practitioner." (Identifier: 37-2)"
+        "effectiveDateTime" => $item_date,
+        "valueCodeableConcept" => [
+          "coding" => [
+            [
+              "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
+              "display" => $item_description
+            ]
+          ]
         ],
+        "basedOn" => [
+          [
+            "reference" => "ServiceRequest/" . $service_encount_id
+          ]
+        ]
       ];
 
       $response = uploadToApi($encounterJson);
       echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
       if ($response['success']) {
-        echo "<p>Encounter $upid uploaded successfully.</p>";
+        echo "<p> Description: $item_description Encounter: $service_encount_id, UPID:  $upid uploaded successfully.</p>";
+
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $diagnostic_encount_id, $client_id, $item_date);
+        updateRhieStatus($dbh, $observation_encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -101,7 +133,7 @@ try {
 
 function uploadToApi($data)
 {
-  $url = "https://197.243.24.138:5000/shr/MedicationRequest";
+  $url = "https://197.243.24.138:5000/shr/Observation";
   $username = "medisoft";
   $password = "medisoft@hie2024";
 
@@ -114,7 +146,7 @@ function uploadToApi($data)
   ]);
   curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
   curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-  
+
   curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
   curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
 
@@ -133,12 +165,11 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateMed = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='medication'";
-    $stmt = $dbh->prepare($updateMed);
-    $stmt->execute([':encount_id' => $encount_id]);
-
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationdiag' AND date = :date";
+    $stmt = $dbh->prepare($updateEncounter);
+    $stmt->bindParam([':encount_id' => $encount_id]);
+    $stmt->bindParam([':date' => $date]);
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
 }
-// C:\xampp\htdocs\medisoft\encounters\uploaderDiagnostic.php
