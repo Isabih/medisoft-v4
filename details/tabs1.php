@@ -42,36 +42,6 @@
   }
   }
 
-  // ========Mustapha code================
-  // require('../consultation/consult.class.php');
-  // $defper = "SELECT age	FROM clients WHERE client_id='$id'  ";
-  // $retvalper = mysqli_query($link, $defper);
-  // if (!$retvalper) {
-  //   die('Could not get data: ' . mysqli_error($link));
-  // }
-  // while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-  //   $imyaka = $defrowper['age'];
-  // }
-  // $today=date('Y-m-d');
-  // $amezi = round((strtotime($today) - strtotime($imyaka)) / 60 / 60 / 24 / 30, 0);
-  // $iminsi = round((strtotime($today) - strtotime($imyaka)) / 60 / 60 / 24, 0);
-  // $imyak = round((strtotime($today) - strtotime($imyaka)) / 60 / 60 / 24 / 30 / 12, 0);
-
-  // if ($iminsi <= 7) 
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'pcmi-yellow.json';
-  // elseif ($iminsi >= 7 && $amezi < 2)
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'pcmi-red.json';
-  // elseif ($amezi >= 2 && $imyak < 5)
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'pcmi.json';
-  // elseif ($imyak >= 5 && $service == 1)
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'opd.json';
-  // else
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'others.json';
-
-  // $data = array(); 
-
-  //======================================
-  //======================client info===============================
   $qry = mysqli_query($link, "SELECT client_id,sex,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,
     insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector    
     FROM clients WHERE client_id='$id'");
@@ -133,47 +103,6 @@
   if ($insu == 'MUSA') {
     $musa = 1;
   }
-  /////////////////////////////
-  //=================================================================
-  // if($insurance=="MUSA"){
-
-  // $time = date('Y-m-d H:i:s');
-
-  // if(file_exists($cashFile)){
-
-  //   if ($iminsi <= 7) 
-  //   $consult = new Consult('../../database/pcmi-yellow.json');
-  //   elseif ($iminsi >= 7 && $amezi < 2)
-  //   $consult = new Consult('../../database/pcmi-red.json');
-  //   elseif ($amezi >= 2 && $imyak < 5)
-  //   $consult = new Consult('../../database/pcmi.json');
-  //   elseif ($imyak >= 5 && $service == 1)
-  //   $consult = new Consult('../../database/opd.json');
-  //   else
-  //   $consult = new Consult('../../database/others.json');
-
-  //   $info=[["time"=>$time,"day"=>$today,"period"=>$period,"checked"=>0,"verified"=>0,"done"=>0,"served"=>0,"voucher_no"=>0]];
-  //   $ve=['medicines'=>[],'consommables'=>[],'consultation'=>[],'laboratoire'=>[],'soins'=>[],'hospitalisation'=>[],'ambulance'=>[],'musa_tm'=>[]];
-  //   $de=['informations'=>$info,'medicines'=>[],'consommables'=>[],'consultation'=>[],'laboratoire'=>[],'soins'=>[],'hospitalisation'=>[],'ambulance'=>[],'musa_tm'=>[],'verification'=>$ve];
-  //   $data=["client_id"=> $id,"day"=>$today,"insurance"=>$insurance,"chef"=>$chef,"bene_insu_code"=>$famile,"bene"=>$bene,"insurance_code"=>$insurance_code,"sex"=>$sex,
-  //   "sector"=>$sector,"cellule"=>$cellule,"village"=>$village,"age"=>$age,"cat"=>$cat,"dep"=>$dep,'last_served'=>$today,'items'=>$de];
-
-  //   $consult->insertNewClient($data);
-
-  // }else{
-  //   $info=[["time"=>$time,"day"=>$today,"period"=>$period,"checked"=>0,"verified"=>0,"done"=>0,"served"=>0]];
-  //   $ve=['medicines'=>[],'consommables'=>[],'consultation'=>[],'laboratoire'=>[],'soins'=>[],'hospitalisation'=>[],'ambulance'=>[],'musa_tm'=>[]];
-  //   $de=['informations'=>$info,'medicines'=>[],'consommables'=>[],'consultation'=>[],'laboratoire'=>[],'soins'=>[],'hospitalisation'=>[],'ambulance'=>[],'musa_tm'=>[],'verification'=>$ve];
-  //   $data[]=["id"=>1,"client_id"=> $id,"day"=>$today,"insurance"=>$insurance,"chef"=>$chef,"bene_insu_code"=>$famile,"bene"=>$bene,"insurance_code"=>$insurance_code,"sex"=>$sex,
-  //   "sector"=>$sector,"cellule"=>$cellule,"village"=>$village,"age"=>$age,"cat"=>$cat,"dep"=>$dep,'last_served'=>$today,'items'=>$de];
-  //   $json = json_encode($data,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE);
-  //   $fh = fopen($cashFile, 'w');
-  //   fwrite($fh,$json);
-  //   fclose($fh);
-  //   // echo $json;
-  // }
-
-  // }
 
   ?>
   <html>
