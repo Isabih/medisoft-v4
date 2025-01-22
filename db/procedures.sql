@@ -168,7 +168,7 @@ BEGIN
       eo.client_id AS client_id,
       eo.indicator_id AS service_item_id,
       eo.date AS item_date,
-      MAX(CASE WHEN e.type = 'observationpaint' THEN e.encount_id END) AS service_encount_id,
+      MAX(CASE WHEN e.type = 'requestvital' AND e.item_id = 9 THEN e.encount_id END) AS service_encount_id,
       MAX(e.upid) AS upid
     FROM 
       evaluations_old eo
