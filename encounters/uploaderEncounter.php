@@ -80,7 +80,7 @@ try {
         echo "<p>Encounter $upid uploaded successfully.</p>";
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
-        updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
+        updateRhieStatus($dbh, $encount_id, $client_id, $encounter_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -123,7 +123,7 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $upid, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   // echo $upid.'....'.$client_id.'....'.$date;
   try {
@@ -133,12 +133,13 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
     $stmt = $dbh->prepare($query);
     $stmt->execute([':client_id' => $client_id]);
     $result = $stmt->fetch();
+    $stmt->closeCursor();
 
     if ($result['total'] == $result['matching'] && $result['total'] > 0) {
       // Update encounters table
-      $updateEncounter = "UPDATE encounters SET rhie_status = 2 WHERE upid = :upid AND type IN('encounter')";
+      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounter')";
       $stmt = $dbh->prepare($updateEncounter);
-      $stmt->execute([':upid' => $upid]);
+      $stmt->execute([':encount_id' => $encount_id]);
     } else {
       echo "Client ID $client_id does not meet the specified criteria.";
     }

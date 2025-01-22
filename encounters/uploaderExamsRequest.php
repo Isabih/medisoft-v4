@@ -6,6 +6,8 @@ try {
 	$stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterlabo')");
 	$stmt->execute();
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmt->closeCursor();
+
 	foreach ($bundle as $row) {
 		echo "UPID: " . $row['upid'] . "\n";
 		$client_id = $row['client_id'];

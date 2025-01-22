@@ -80,6 +80,8 @@ BEGIN
         item_description TEXT,
         client_id INT,
         service_item_id INT,
+        service_item_value FLOAT,
+        service_item_comment TEXT,
         item_date DATE,
         service_encount_id VARCHAR(250),
         upid VARCHAR(30)
@@ -91,6 +93,8 @@ BEGIN
         item_description, 
         client_id, 
         service_item_id, 
+        service_item_value, 
+        service_item_comment, 
         item_date ,
         service_encount_id, 
         upid
@@ -100,6 +104,8 @@ BEGIN
         po.indicators AS item_description,
         eo.client_id AS client_id,
         eo.indicator_id AS service_item_id,
+        eo.value AS service_item_value,
+        eo.comment AS service_item_comment,
         eo.date AS item_date,
         MAX(CASE WHEN e.type = 'requestvital' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
@@ -114,7 +120,7 @@ BEGIN
     ON 
         e.client_id = eo.client_id  AND e.item_id = eo.indicator_id
     WHERE 
-        eo.client_id = input_client_id  AND e.rhie_status = 2
+        eo.client_id = input_client_id  AND e.rhie_status = 2 AND eo.indicator_id NOT IN (9)
     GROUP BY  
         po.id;
 

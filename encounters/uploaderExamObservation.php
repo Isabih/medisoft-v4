@@ -40,6 +40,7 @@ try {
 
       // Fetch the result
       $result = $stmt->fetch(PDO::FETCH_ASSOC);
+      $stmt->closeCursor();
 
       if ($result) {
         $res = htmlspecialchars($result['result']);
@@ -56,6 +57,7 @@ try {
 
       // Fetch the result
       $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
+      $stmt->closeCursor();
 
       if ($observ) {
         $observation_encount_id = htmlspecialchars($observ['encount_id']);
