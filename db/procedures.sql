@@ -1,3 +1,46 @@
+-- =========== encounter============
+
+DELIMITER $$
+DROP PROCEDURE IF EXISTS GetClientUpidDataByUpid$$
+
+CREATE PROCEDURE GetClientUpidDataByUpid(IN input_upid VARCHAR(50))
+BEGIN
+    SELECT 
+        u.upid AS UPID, 
+        c.age AS birthdate, 
+        TIMESTAMPDIFF(YEAR, c.age, CURDATE()) AS age,
+        c.sex AS gender, 
+        c.tel AS phone, 
+        'Rwanda' AS country, 
+        p.province AS state, 
+        p.province_id AS state_id, 
+        d.district AS district, 
+        s.sector AS sector, 
+        ce.cell AS cell, 
+        CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line, 
+        u.document_number AS nid, 
+        c.beneficiary AS full_names
+        -- CONCAT(c.beneficiary, ' ', c.chef) AS full_names
+    FROM 
+        upids u
+    INNER JOIN 
+        clients c ON u.client_id = c.client_id
+    INNER JOIN 
+        districts_client d ON c.district = d.district_id
+    INNER JOIN 
+        provinces p ON d.province_id = p.province_id
+    INNER JOIN 
+        sectors_client s ON c.sector = s.sector_id AND d.district_id = s.district_id
+    INNER JOIN 
+        cells_client ce ON s.sector_id = ce.sector_id AND c.cellule = ce.cell_id
+    WHERE 
+        u.upid = input_upid;
+END$$
+
+DELIMITER ;
+
+-- =========== End Encounter============
+
 -- 1) =========== upid - client id============
 DELIMITER $$
 
@@ -341,7 +384,6 @@ BEGIN
         client_id INT,
         item_date DATE,
         medication_encount_id VARCHAR(250),
-        encounter_encount_id VARCHAR(250),
         upid VARCHAR(30),
         Practitioner VARCHAR(40)
     );
@@ -353,7 +395,6 @@ BEGIN
         client_id,
         item_date,
         medication_encount_id,
-        encounter_encount_id,
         upid,
         Practitioner
     )
@@ -362,16 +403,7 @@ BEGIN
         p.full_desc AS item_description,
         o.client_id AS client_id,
         o.date AS item_date,
-        MAX(
-            CASE
-                WHEN e.type = 'medication' THEN e.encount_id
-            END
-        ) AS medication_encount_id,
-        MAX(
-            CASE
-                WHEN e.type = 'encounter' THEN e.encount_id
-            END
-        ) AS encounter_encount_id,
+        MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
         MAX(e.upid) AS upid,
         u.fullname AS Practitioner
     FROM 
@@ -380,15 +412,13 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
         LEFT JOIN users u ON o.user = u.id
     WHERE 
-        o.type = 'med'
-        AND e.rhie_status = 2
+        o.type = 'med' AND e.rhie_status = 2
     GROUP BY 
         p.code,
         p.full_desc,
         o.client_id,
         o.date,
-        o.rhie_status,
-        u.fullname;
+        e.rhie_status;
 
     -- Select from the temporary table
     SELECT *

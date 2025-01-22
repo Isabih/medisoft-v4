@@ -9,6 +9,8 @@ DROP PROCEDURE GetItemDetailsTransfertWithEncounters;
 DROP PROCEDURE GetItemDetailsSoinsByClient;
 DROP PROCEDURE GetItemDetailshospitalisationsByClient;
 DROP PROCEDURE GetItemDetailsambulancesByClient;
+DROP PROCEDURE GetItemDetailsServicePlaintWithEncounters;
+DROP PROCEDURE GetItemDetailsServiceVitalWithEncounters;
 
 
 DROP PROCEDURE GetOrders;
@@ -19,7 +21,6 @@ DROP procedure GetItemDetailsWithUpids;
 DROP procedure GetItemDetails;
 DROP procedure GetEvaluations;
 DROP procedure GetDiagnostics;
-DROP procedure GetClientUpidDataByUpid;
 DROP procedure GetClientUpidData;
 
 DROP PROCEDURE GetClientIDAndUPIDForPatient;

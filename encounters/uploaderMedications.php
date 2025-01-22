@@ -6,6 +6,8 @@ try {
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
 	$stmt->execute();
 	$bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmt->closeCursor();
+
 	foreach ($bundle as $row) {
 		echo "UPID: " . $row['upid'] . "\n";
 		$client_id = $row['client_id'];
@@ -14,18 +16,6 @@ try {
 		$beneficiary = $row['beneficiary'];
 	}
   
-	// Call the stored procedure
-	// $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
-	// $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-	// $stmt->execute();
-
-	// // Fetch and display results
-	// $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-	// foreach ($encounts as $encount) {
-	// 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
-	// 	$encounter_encount_id = $encount['encounter_encount_id'];
-	// }
-
   $stmt = $dbh->prepare("CALL GetItemDetailsMedicationWithEncounters(:client_id)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
   $stmt->execute();
@@ -40,8 +30,6 @@ try {
       $item_description = htmlspecialchars($row['item_description']);
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
-      // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
-      // $upid = htmlspecialchars($row['upid']);
 
       $encounterJson = [
         "resourceType" => "MedicationRequest",
@@ -99,7 +87,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $upid, $client_id, $item_date);
+        updateRhieStatus($dbh, $medication_encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -143,13 +131,14 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $upid, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateMed = "UPDATE encounters SET rhie_status = 2 WHERE upid = :upid AND type='medication'";
+    $updateMed = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='medication'";
     $stmt = $dbh->prepare($updateMed);
-    $stmt->execute([':upid' => $upid]);
+    $stmt->execute([':encount_id' => $encount_id]);
+    $stmt->closeCursor();
 
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();

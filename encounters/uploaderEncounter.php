@@ -5,43 +5,23 @@ try {
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmt->closeCursor();
   $i = 1;
   foreach ($bundle as $row) {
     echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
     $client_id = $row['client_id'];
-		$upid = $row['upid'];
-		$encount_id = $row['encount_id'];
-		$beneficiary = $row['beneficiary'];
+    $upid = $row['upid'];
+    $encount_id = $row['encount_id'];
+    $beneficiary = $row['beneficiary'];
     $i++;
   }
 
-  // $stmt = $dbh->prepare("CALL GetEncounterDetailsID(:client_id)");
-  // $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-  // $stmt->execute();
-
-  // // // Fetch and display results
-  // $encounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  // foreach ($encounts as $encount) {
-  // 	echo "Encounter: " . $encount['encounter_encount_id'] . "\n";
-  // 	$encounter_encount_id = $encount['encounter_encount_id'];
-  // }
-
-  // $stmt = $dbh->prepare("CALL GetEncounterDetailsID()");
-
-  // Fetch and display results
-  // $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  // $stmt->execute();
-  // $stmt->closeCursor();
   if ($bundle) {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
       $encounter_date = date('Y-m-d');
       $upidd = htmlspecialchars($row['upid']);
-      // $encounter_encount_id = htmlspecialchars($row['encounter_encount_id']);
-      // $patient_encount_id = htmlspecialchars($row['patient_encount_id']);
-      // $upid = htmlspecialchars($row['encounter_upid']);
-      // $encounter_date = htmlspecialchars($row['encounter_date']);
-      // $client_id = htmlspecialchars($row['encounter_client_id']);
+
       $encounterJson = [
         "resourceType" => "Encounter",
         "id" => $encount_id,
@@ -77,7 +57,7 @@ try {
             ],
             "value" => $upid
           ],
-          "display"=>$beneficiary
+          "display" => $beneficiary
         ],
         "location" => [
           [
@@ -147,10 +127,23 @@ function updateRhieStatus($dbh, $upid, $client_id, $date)
 {
   // echo $upid.'....'.$client_id.'....'.$date;
   try {
-    // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 2 WHERE upid = :upid AND type IN('encounter')";
-    $stmt = $dbh->prepare($updateEncounter);
-    $stmt->execute([':upid' => $upid]);
+
+    $query = " SELECT COUNT(*) AS total, SUM(CASE WHEN type = 'encounter' AND rhie_status = 2 THEN 1 ELSE 0 END) AS matching FROM encounters WHERE client_id = :client_id";
+
+    $stmt = $dbh->prepare($query);
+    $stmt->execute([':client_id' => $client_id]);
+    $result = $stmt->fetch();
+
+    if ($result['total'] == $result['matching'] && $result['total'] > 0) {
+      // Update encounters table
+      $updateEncounter = "UPDATE encounters SET rhie_status = 2 WHERE upid = :upid AND type IN('encounter')";
+      $stmt = $dbh->prepare($updateEncounter);
+      $stmt->execute([':upid' => $upid]);
+    } else {
+      echo "Client ID $client_id does not meet the specified criteria.";
+    }
+
+
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
