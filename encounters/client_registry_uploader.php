@@ -115,15 +115,21 @@ try {
                 [
                     "url"=> "https://hl7.org/fhir/StructureDefinition/patient-nationality",
                     "valueCodeableConcept"=>[
-                        [
-                            "system"=> "NATIONALITY"
-                        ],                [
-                            "system"=> "RELIGION"
-                        ],                [
-                            "system"=> "EDUCATIONAL_LEVEL"
-                        ],                [
-                            "system"=> "PROFESSION"
-                        ],
+                        "coding"=> [
+
+                            [
+                                "system"=> "NATIONALITY"
+                            ],                
+                            [
+                                "system"=> "RELIGION"
+                            ],                
+                            [
+                                "system"=> "EDUCATIONAL_LEVEL"
+                            ],                
+                            [
+                                "system"=> "PROFESSION"
+                            ]
+                        ]
                     ]
                 ]
             ],
