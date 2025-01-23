@@ -137,9 +137,11 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateMed = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='medication'";
+    $updateMed = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='consultation' AND date = :date";
     $stmt = $dbh->prepare($updateMed);
-    $stmt->execute([':encount_id' => $encount_id]);
+    $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
+    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    $stmt->execute();
     $stmt->closeCursor();
 
   } catch (PDOException $e) {
