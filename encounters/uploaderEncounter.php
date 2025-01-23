@@ -36,7 +36,7 @@ try {
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
                 "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-                "display" => "Consultation Encounter"
+                "display" => "Drug Order Encounter"
               ]
             ]
           ]

@@ -53,6 +53,8 @@ if ($stmt->execute()) {
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterdiag' AND date='$date'");
   elseif ($type_encounter == 'requestvital')
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=1");
+  else
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
 
     $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
@@ -61,6 +63,8 @@ if ($stmt->execute()) {
       $encountermain = 'encounter';
     elseif ($type_encounter == 'requestvital')
     $encountermain = 'observationvital';
+    elseif ($type_encounter == 'consultation')
+    $encountermain = 'encounterconsult';
     $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
     $stmtmain = $link->prepare($insertEncounterQuery);
     $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);

@@ -436,5 +436,65 @@ END $$
 
 DELIMITER ;
 
-
 -- =========== End Medication========
+
+-- 8) =========== Consultation============
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetItemDetailsConsultationWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsConsultationWithEncounters(IN input_client_id INT)
+BEGIN
+    -- Temporary table to hold results
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
+      item_code VARCHAR(50),
+      item_description TEXT,
+      client_id INT,
+      item_date DATE,
+      consultation_encount_id VARCHAR(250),
+      upid VARCHAR(30),
+      Practitioner VARCHAR(40)
+    );
+
+    -- Insert data into the temporary table
+    INSERT INTO temp_results (
+      item_code,
+      item_description,
+      client_id,
+      item_date,
+      consultation_encount_id,
+      upid,
+      Practitioner
+    )
+    SELECT 
+      a.code AS item_code,
+      a.act AS item_description,
+      o.client_id AS client_id,
+      o.date AS item_date,
+      MAX(CASE WHEN e.type = 'consultation' THEN e.encount_id END) AS consultation_encount_id,
+      MAX(e.upid) AS upid,
+      u.fullname AS Practitioner
+    FROM 
+      orders o
+      INNER JOIN acts a ON o.item = a.act_id
+      LEFT JOIN encounters e ON e.client_id = o.client_id
+      LEFT JOIN users u ON o.user = u.id
+    WHERE 
+      o.type = 'consultation' AND e.rhie_status = 2
+    GROUP BY 
+      a.code,
+      a.act,
+      o.client_id,
+      o.date,
+      e.rhie_status;
+
+    SELECT *
+    FROM temp_results;
+
+    DROP TEMPORARY TABLE temp_results;
+END $$
+
+DELIMITER ;
+
+-- =========== End Consultation========
