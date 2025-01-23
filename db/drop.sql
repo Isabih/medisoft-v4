@@ -1,3 +1,5 @@
+
+
 DROP PROCEDURE GetUPIDWithoutPatientType;
 DROP PROCEDURE GetEncounterDetailsID ;
 DROP PROCEDURE GetItemDetailsMedicationWithEncounters;
@@ -24,4 +26,4 @@ DROP procedure GetDiagnostics;
 DROP procedure GetClientUpidData;
 
 DROP PROCEDURE GetClientIDAndUPIDForPatient;
-DROP PROCEDURE GetClientUpidDataByUpid
+DROP PROCEDURE GetClientUpidDataByUpid;

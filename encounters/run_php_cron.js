@@ -21,15 +21,20 @@ const currentDir = process.cwd();
 // List of PHP files to execute in sequence
 const phpFilesToRun = [
   "client_registry_uploader.php",
-  "uploaderObservation.php",
+  "uploaderEncounter.php",
+  "uploaderEncounterConsult.php",
+  "uploaderEncounterLabo.php",
+  "uploaderEncounterVital.php",
+  "uploaderConsultations.php",
   "uploaderMedications.php",
+  "uploaderVitalObservation.php",
+  "uploaderDiagObservation.php",
+  "uploaderExamObservation.php",
+  "uploaderPlaintObservation.php",
+  "uploaderDiagnosticRequest.php",
   "uploaderExamsRequest.php",
-  "uploaderAmburance.php",
-  "uploaderHospital.php",
-  "uploaderObservation.php",
-  "uploaderTransfer.php",
-  "uploadConsumable.php",
-  "uploadActs.php",
+  "uploaderPlaintRequest.php",
+  "uploaderVitalRequest.php",
 ].map((file) => path.join(currentDir, file)); // Get full paths of the files
 
 console.log("PHP files to execute:", phpFilesToRun);
