@@ -42,29 +42,31 @@ if ($stmt->execute()) {
   ];
   echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
   if ($type_encounter == 'encounter')
-    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
+  count_for_checking($link,$date,$upid,'encounter');
   elseif ($encountermain == 'encountervital')
-    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encountervital' AND date='$date'");
+  count_for_checking($link,$date,$upid,'encountervital');
   elseif ($encountermain == 'encounterlabo')
-    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterlabo' AND date='$date'");
+  count_for_checking($link,$date,$upid,'encounterlabo');
   elseif ($encountermain == 'observationpaint')
-    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='observationpaint' AND date='$date'");
+  count_for_checking($link,$date,$upid,'observationpaint');
+  elseif ($type_encounter == 'consultation')
+  count_for_checking($link,$date,$upid,'consultation');
   elseif ($encountermain == 'encounterdiag')
-    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterdiag' AND date='$date'");
+  count_for_checking($link,$date,$upid,'encounterdiag');
   elseif ($type_encounter == 'requestvital')
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=1");
-  else
+  else //if($type_encounter == "consultation")
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=1");
 
-    $row = mysqli_fetch_assoc($result);
+  // $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
     $encount_main_id = generateUuid();
     if ($type_encounter == 'encounter')
       $encountermain = 'encounter';
     elseif ($type_encounter == 'requestvital')
-    $encountermain = 'observationvital';
+      $encountermain = 'observationvital';
     elseif ($type_encounter == 'consultation')
-    $encountermain = 'encounterconsult'; 
+      $encountermain = 'encounterconsult';
     // else 
     // $encountermain = $type_encounter;
     $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
@@ -74,13 +76,27 @@ if ($stmt->execute()) {
       $encount_obse_id = generateUuid();
       if ($encountermain == 'encounterdiag') {
         $encounterobse = 'observationdiag';
-        $insertObservQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
-        $stmtobs = $link->prepare($insertObservQuery);
-        $stmtobs->bind_param('sssiis', $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
-        if ($stmtobs->execute()) {
-        }
+        observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+      }elseif ($encountermain == 'encounterconsult') {
+        $encounterobse = 'observationconsult';
+        observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
       }
     }
   } else {
   }
+}
+function observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date)
+{
+  $insertObservQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
+  $stmtobs = $link->prepare($insertObservQuery);
+  $stmtobs->bind_param('sssiis', $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+  if ($stmtobs->execute()) {
+  }
+}
+
+function count_for_checking($link,$date,$upid,$type){
+  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='$type' AND date='$date'");
+  $row = mysqli_fetch_assoc($result);
+
+  return $row ;
 }
