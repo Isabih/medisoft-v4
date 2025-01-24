@@ -53,13 +53,10 @@ BEGIN
       e.upid,
       e.encount_id,
       c.beneficiary AS beneficiary
-    FROM 
-      encounters e
-    LEFT JOIN 
-      clients c ON e.client_id = c.client_id
-    WHERE 
-      e.rhie_status = 2 
-      AND e.type = entryType;
+    FROM encounters e
+    LEFT JOIN clients c ON e.client_id = c.client_id
+    WHERE e.rhie_status = 2 
+    AND e.type = entryType;
 END$$
 
 DELIMITER ;
@@ -109,18 +106,13 @@ BEGIN
         eo.date AS item_date,
         MAX(CASE WHEN e.type = 'requestvital' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
-    FROM 
-        evaluations_old eo
-    INNER JOIN 
-        pcm_old po
-    ON 
-        eo.indicator_id = po.id
-    LEFT JOIN 
-        encounters e
-    ON 
-        e.client_id = eo.client_id  AND e.item_id = eo.indicator_id
+    FROM evaluations_old eo
+    INNER JOIN pcm_old po
+    ON eo.indicator_id = po.id
+    LEFT JOIN encounters e
+    ON e.client_id = eo.client_id  AND e.item_id = eo.indicator_id
     WHERE 
-        eo.client_id = input_client_id  AND e.rhie_status = 2 AND eo.indicator_id NOT IN (9)
+        eo.client_id = input_client_id  AND e.rhie_status = 2 AND eo.indicator_id NOT IN (9) AND eo.date = e.date
     GROUP BY  
         po.id;
 
@@ -224,20 +216,13 @@ BEGIN
         o.date AS item_date,
         MAX(CASE WHEN e.type = 'servicerequestlabo' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
-    FROM 
-        orders o
-    INNER JOIN 
-        acts p
-    ON 
-        o.item = p.act_id
-    LEFT JOIN 
-        encounters e
-    ON 
-        e.client_id = o.client_id  AND e.item_id = o.item
-    WHERE 
-        o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2
-    GROUP BY  
-        p.act, o.rhie_status;
+    FROM orders o
+    INNER JOIN acts p
+    ON o.item = p.act_id
+    LEFT JOIN encounters e
+    ON e.client_id = o.client_id  AND e.item_id = o.item
+    WHERE o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2 AND o.date = e.date
+    GROUP BY p.act, o.rhie_status;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;
@@ -352,22 +337,14 @@ BEGIN
       e_observation.encount_id AS observation_encount_id,
       e_service.encount_id AS service_encount_id,
       e_service.upid AS upid
-    FROM 
-      lab_results o
-    INNER JOIN 
-      acts p
-    ON 
-      o.exam_id = p.act_id
-    LEFT JOIN 
-      encounters e_observation
-    ON 
-      e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
-    LEFT JOIN 
-      encounters e_service
-    ON 
-      e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
-    WHERE 
-      o.client_id = input_client_id;
+    FROM lab_results o
+    INNER JOIN acts p
+    ON o.exam_id = p.act_id
+    LEFT JOIN encounters e_observation
+    ON  e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
+    LEFT JOIN encounters e_service
+    ON e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
+    WHERE o.client_id = input_client_id AND o.date = e_service.date;
     SELECT * FROM temp_results;
     DROP TEMPORARY TABLE temp_results;
 END$$
@@ -418,7 +395,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
         LEFT JOIN users u ON o.user = u.id
     WHERE 
-        o.type = 'med' AND e.rhie_status = 2
+        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date
     GROUP BY 
         p.code,
         p.full_desc,
@@ -451,6 +428,7 @@ BEGIN
       item_code VARCHAR(50),
       item_description TEXT,
       client_id INT,
+      item_id VARCHAR(50),
       item_date DATE,
       consultation_encount_id VARCHAR(250),
       upid VARCHAR(30),
@@ -462,6 +440,7 @@ BEGIN
       item_code,
       item_description,
       client_id,
+      item_id,
       item_date,
       consultation_encount_id,
       upid,
@@ -471,6 +450,7 @@ BEGIN
       a.code AS item_code,
       a.act AS item_description,
       o.client_id AS client_id,
+      o.item AS item_id,
       o.date AS item_date,
       MAX(CASE WHEN e.type = 'consultation' THEN e.encount_id END) AS consultation_encount_id,
       MAX(e.upid) AS upid,
@@ -481,7 +461,7 @@ BEGIN
       LEFT JOIN encounters e ON e.client_id = o.client_id
       LEFT JOIN users u ON o.user = u.id
     WHERE 
-      o.type = 'consultation' AND e.rhie_status = 2
+      o.type = 'consultation' AND e.rhie_status = 2 AND o.date = e.date
     GROUP BY 
       a.code,
       a.act,

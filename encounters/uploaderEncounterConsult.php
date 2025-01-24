@@ -1,6 +1,24 @@
 <?php
 error_reporting(0);
 include '../link.php';
+
+function generateUuid()
+{
+  return sprintf(
+    '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0x0fff) | 0x4000,
+    mt_rand(0, 0x3fff) | 0x8000,
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff)
+  );
+}
+
+$encount_code = generateUuid();
+
 try {
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterconsult')");
   $stmt->execute();
@@ -27,7 +45,7 @@ try {
         "id" => $encount_id,
         "text" => [
           "status" => "generated",
-          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Consultation Encounter</div>"
         ],
         "status" => "finished",
         "type" => [
@@ -35,7 +53,7 @@ try {
             "coding" => [
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
-                "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
+                "code" => $encount_code,
                 "display" => "Consultation Encounter"
               ]
             ]
