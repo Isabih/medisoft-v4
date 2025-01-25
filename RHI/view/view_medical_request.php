@@ -131,41 +131,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
         <table class="table table-bordered table-hover">
             <thead class="table-dark text-center">
             <tr>
-                <th>ID</th>
-                <th>Status</th>
-                <th>Intent</th>
-                <th>Priority</th>
+                <!-- <th>ID</th> -->
+                <th>No</th>
+                <!-- <th>Status</th> -->
+                <!-- <th>Intent</th> -->
+                <th>Date</th>
                 <th>Medication</th>
-                <th>Subject</th>
-                <th>Encounter</th>
+                <!-- <th>Subject</th> -->
+                <!-- <th>Encounter</th> -->
                 <th>Requester</th>
                 <th>Action</th>
             </tr>
             </thead>
             <tbody>
             <?php if (!empty($data['entry'])): ?>
-                <?php foreach ($data['entry'] as $entry): ?>
+                <?php $i=1; foreach ($data['entry'] as $entry): ?>
                     <?php
+
                     $medicationRequest = $entry['resource'];
                     // $medicationRequest1 = $entry['resource']['medicationCodeableConcept'];
                     $id = htmlspecialchars($medicationRequest['id'] ?? 'N/A');
                     $status = htmlspecialchars($medicationRequest['status'] ?? 'N/A');
                     $intent = htmlspecialchars($medicationRequest['intent'] ?? 'N/A');
-                    $priority = htmlspecialchars($medicationRequest['priority'] ?? 'N/A');
-                    $medication = htmlspecialchars($medicationRequest1['coding']['display'] ?? 'N/A');
+                    $priority = htmlspecialchars($medicationRequest['authoredOn'] ?? 'N/A');
+                    $medication = htmlspecialchars($medicationRequest['medicationCodeableConcept']['coding'][0]['display'] ?? 'N/A');
                     $subject = htmlspecialchars($medicationRequest['subject']['display'] ?? 'N/A');
                     $encounter = htmlspecialchars($medicationRequest['encounter']['reference'] ?? 'N/A');
                     $requester = htmlspecialchars($medicationRequest['requester']['display'] ?? 'N/A');
                     ?>
-                    <tr class="text-center">
-                        <td><?= $id ?></td>
-                        <td><?= $status ?></td>
-                        <td><?= $intent ?></td>
+                    <tr class="text-left">
+                        <!-- <td><?= $id ?></td> -->
+                        <!-- <td><?= $status ?></td> -->
+                        <!-- <td><?= $intent ?></td> -->
+                        <td><?= $i ?></td>
                         <td><?= $priority ?></td>
                         <td><?= $medication ?></td>
                         <td><?= $subject ?></td>
-                        <td><?= $encounter ?></td>
-                        <td><?= $requester ?></td>
+                        <!-- <td><?= $encounter ?></td> -->
+                        <!-- <td><?= $requester ?></td> -->
                         <td>
                             <form method="post" class="d-inline">
                                 <input type="hidden" name="deleteId" value="<?= $id ?>">
@@ -173,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
                             </form>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                <?php $i++; endforeach; ?>
             <?php else: ?>
                 <tr>
                     <td colspan="9">No data found.</td>
