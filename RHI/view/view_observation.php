@@ -122,8 +122,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
             <thead class="table-dark text-center">
             <tr>
                 <th>ID</th>
-                <th>Category</th>
                 <th>Code</th>
+                <th>Result</th>
                 <th>Status</th>
                 <th>Action</th>
             </tr>
@@ -134,14 +134,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
                     <?php
                     $observation = $entry['resource'];
                     $id = htmlspecialchars($observation['id'] ?? 'N/A');
-                    $category = htmlspecialchars($observation['category'][0]['coding'][0]['display'] ?? 'N/A');
+                    $category = htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display'] ?? 'N/A');
                     $code = htmlspecialchars($observation['code']['coding'][0]['display'] ?? 'N/A');
                     $status = htmlspecialchars($observation['status'] ?? 'N/A');
                     ?>
                     <tr>
                         <td><?= $id ?></td>
-                        <td><?= $category ?></td>
                         <td><?= $code ?></td>
+                        <td><?= $category ?></td>
                         <td><?= $status ?></td>
                         <td>
                             <form method="post" class="d-inline">

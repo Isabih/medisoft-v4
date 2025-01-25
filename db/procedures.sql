@@ -104,7 +104,7 @@ BEGIN
         eo.value AS service_item_value,
         eo.comment AS service_item_comment,
         eo.date AS item_date,
-        MAX(CASE WHEN e.type = 'requestvital' THEN e.encount_id END) AS service_encount_id,
+        MAX(CASE WHEN e.type = 'observationvital' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
     FROM evaluations_old eo
     INNER JOIN pcm_old po
@@ -160,7 +160,7 @@ BEGIN
       eo.client_id AS client_id,
       eo.indicator_id AS service_item_id,
       eo.date AS item_date,
-      MAX(CASE WHEN e.type = 'requestvital' AND e.item_id = 9 THEN e.encount_id END) AS service_encount_id,
+      MAX(CASE WHEN e.type = 'observationpaint' AND e.item_id = 9 THEN e.encount_id END) AS service_encount_id,
       MAX(e.upid) AS upid
     FROM 
       evaluations_old eo
@@ -214,13 +214,11 @@ BEGIN
         o.client_id AS client_id,
         o.item AS service_item_id,
         o.date AS item_date,
-        MAX(CASE WHEN e.type = 'servicerequestlabo' THEN e.encount_id END) AS service_encount_id,
+        MAX(CASE WHEN e.type = 'observationlabo' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
     FROM orders o
-    INNER JOIN acts p
-    ON o.item = p.act_id
-    LEFT JOIN encounters e
-    ON e.client_id = o.client_id  AND e.item_id = o.item
+    INNER JOIN acts p ON o.item = p.act_id
+    LEFT JOIN encounters e ON e.client_id = o.client_id  AND e.item_id = o.item
     WHERE o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2 AND o.date = e.date
     GROUP BY p.act, o.rhie_status;
 

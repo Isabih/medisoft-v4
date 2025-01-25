@@ -36,6 +36,9 @@ try {
       else
       $res=$service_item_value ;
 
+      if($item_id == 45)
+      $res=$service_item_comment ;
+
       // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationvital' AND  client_id = :client_id AND item_id = :item_id");
       // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
       // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);

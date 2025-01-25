@@ -43,16 +43,13 @@
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
-                    $encountermain = "encountervital";
-                    // unset($encountermain);
-                    $type_encounter = "requestvital";
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 45) {
+                    $type_encounter = "observationvital";
                     $id = $client;
                     $item_id = $name;
                     include "../encounters/create_encounters.php";
                   }elseif($name == 9){
-                    $encountermain = "observationpaint";
-                    $type_encounter = "requestvital";
+                    $type_encounter = "observationpaint";
                     $id = $client;
                     $item_id = $name;
                     include "../encounters/create_encounters.php";
@@ -69,8 +66,7 @@
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 45  || $name == 39) {
-                    $encountermain = "encountervital";
+                  } else if ($name == 39) {
                     $type_encounter = "requestvital";
                     $id = $client;
                     $item_id = $name;
@@ -175,9 +171,8 @@
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38) {
-                    $encountermain = "encountervital";
-                    $type_encounter = "requestvital";
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 45) {
+                    $type_encounter = "observationvital";
                     $id = $client;
                     $item_id = $name;
                     include "../encounters/create_encounters.php";
@@ -194,9 +189,8 @@
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 45  || $name == 9) {
-                    $encountermain = "encountervital";
-                    $type_encounter = "requestvital";
+                  } else if ($name == 9) {
+                    $type_encounter = "observationpaint";
                     $id = $client;
                     $item_id = $name;
                     include "../encounters/create_encounters.php";
@@ -305,8 +299,7 @@
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } elseif ($name == "pcmi39") {
-                    $encountermain = "encountervital";
-                    $type_encounter = "requestvital";
+                    $type_encounter = "observationvital";
                     $id = $client;
                     $item_id = 39;
                     include "../encounters/create_encounters.php";

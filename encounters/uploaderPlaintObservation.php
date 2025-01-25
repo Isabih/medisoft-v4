@@ -154,7 +154,7 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationdiag' AND date = :date";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='observationpaint' AND date = :date";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
