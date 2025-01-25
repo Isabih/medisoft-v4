@@ -58,7 +58,7 @@ if ($stmt->execute()) {
   else //if($type_encounter == "consultation")
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=1");
 
-  // $row = mysqli_fetch_assoc($result);
+  // $row = mysqli_fetch_assoc($result); 
   if ($row['count'] == 0) {
     $encount_main_id = generateUuid();
     if ($type_encounter == 'encounter')
@@ -67,19 +67,19 @@ if ($stmt->execute()) {
       $encountermain = 'observationvital';
     elseif ($type_encounter == 'consultation')
       $encountermain = 'encounterconsult';
-    // else 
-    // $encountermain = $type_encounter;
-    $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
-    $stmtmain = $link->prepare($insertEncounterQuery);
-    $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);
-    if ($stmtmain->execute()) {
-      $encount_obse_id = generateUuid();
-      if ($encountermain == 'encounterdiag') {
-        $encounterobse = 'observationdiag';
-        observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
-      }elseif ($encountermain == 'encounterconsult') {
-        $encounterobse = 'observationconsult';
-        observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+    else if(1==0){
+      $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
+      $stmtmain = $link->prepare($insertEncounterQuery);
+      $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);
+      if ($stmtmain->execute()) {
+        $encount_obse_id = generateUuid();
+        if ($encountermain == 'encounterdiag') {
+          $encounterobse = 'observationdiag';
+          observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+        }elseif ($encountermain == 'encounterconsult') {
+          $encounterobse = 'observationconsult';
+          observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+        }
       }
     }
   } else {

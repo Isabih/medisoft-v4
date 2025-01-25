@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterlabo')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterconsult')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   foreach ($bundle as $row) {
@@ -11,18 +11,6 @@ try {
     $client_id = $row['client_id'];
     $upid = $row['upid'];
     $encount_id = $row['encount_id'];
-  }
-
-  if(empty($client_id)){
-    $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterdiag')");
-    $stmt->execute();
-    $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    foreach ($bundle as $row) {
-      echo "UPID from Diag: " . $row['upid'] . "\n";
-      $client_id = $row['client_id'];
-      $upid = $row['upid'];
-      $encount_id = $row['encount_id'];
-    }
   }
 
   $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id)");
