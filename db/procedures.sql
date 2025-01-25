@@ -395,7 +395,7 @@ BEGIN
         LEFT JOIN encounters e ON e.client_id = o.client_id
         LEFT JOIN users u ON o.user = u.id
     WHERE 
-        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date
+        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id
     GROUP BY 
         p.code,
         p.full_desc,

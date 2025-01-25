@@ -72,14 +72,14 @@ if ($stmt->execute()) {
       $stmtmain = $link->prepare($insertEncounterQuery);
       $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);
       if ($stmtmain->execute()) {
-        $encount_obse_id = generateUuid();
-        if ($encountermain == 'encounterdiag') {
-          $encounterobse = 'observationdiag';
-          observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
-        }elseif ($encountermain == 'encounterconsult') {
-          $encounterobse = 'observationconsult';
-          observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
-        }
+        // $encount_obse_id = generateUuid();
+        // if ($encountermain == 'encounterdiag') {
+        //   $encounterobse = 'observationdiag';
+        //   observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+        // }elseif ($encountermain == 'encounterconsult') {
+        //   $encounterobse = 'observationconsult';
+        //   observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date);
+        // }
       }
     }
   } else {

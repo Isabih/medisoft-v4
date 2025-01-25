@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterconsult')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('consultation')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();
@@ -30,21 +30,21 @@ try {
       $item_description = htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
 
-      $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationdiag' AND  client_id = :client_id AND item_id = :item_id");
-      $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-      $stmtobser->execute();
-      $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
-      if ($observ) {
-        $observation_encount_id = htmlspecialchars($observ['encount_id']);
-      } else {
-        echo "No results found.";
-      }
-      $stmtobser->closeCursor();
+      // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationdiag' AND  client_id = :client_id AND item_id = :item_id");
+      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
+      // $stmtobser->execute();
+      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
+      // if ($observ) {
+      //   $observation_encount_id = htmlspecialchars($observ['encount_id']);
+      // } else {
+      //   echo "No results found.";
+      // }
+      // $stmtobser->closeCursor();
 
       $encounterJson = [
         "resourceType" => "Observation",
-        "id" => $observation_encount_id,
+        "id" => $service_encount_id,
         "text" => [
           "status" => "generated",
           "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
@@ -87,7 +87,7 @@ try {
         ],
         "basedOn" => [
           [
-            "reference" => "ServiceRequest/" . $service_encount_id
+            "reference" => "ServiceRequest/" . $encount_id
           ]
         ]
       ];
@@ -101,7 +101,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $observation_encount_id, $client_id, $item_date);
+        updateRhieStatus($dbh, $service_encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
