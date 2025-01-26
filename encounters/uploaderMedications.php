@@ -144,20 +144,20 @@ function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id,  $date
     $stmt->closeCursor();
 
 
-    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type = 'medication'";
+    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type = 'medication' AND rhie_status = 2";
 
     $stmt = $dbh->prepare($query);
     $stmt->execute([':client_id' => $client_id]);
     $result = $stmt->fetch();
     $stmt->closeCursor();
 
-    if ($result['total'] == 1 && $result['total'] > 0) {
+    if ($result['total'] == 0) {
       // Update encounters table $result['matching']
       $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounter')";
       $stmt = $dbh->prepare($updateEncounter);
       $stmt->execute([':encount_id' => $encount_main_id]);
     } else {
-      echo "Client ID". $client_id ."does not meet". $result['total']  ."the specified". $result['matching'] ."criteria.";
+      echo "Client ID". $client_id ."does not meet". $result['total']  ."the specified criteria.";
     }
 
   } catch (PDOException $e) {
