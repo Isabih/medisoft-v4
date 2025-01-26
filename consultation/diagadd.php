@@ -110,7 +110,6 @@
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         } else {
-          $encountermain = 'encounterdiag';
           $type_encounter = "diagnostic";
           $item_id = $prod;
           include "../encounters/create_encounters.php";

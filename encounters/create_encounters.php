@@ -41,20 +41,38 @@ if ($stmt->execute()) {
     'upid' => $upid,
   ];
   echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
-  if ($type_encounter == 'observationvital')
-  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encountervital' AND date='$date'");
-  elseif ($type_encounter == 'observationpaint')
-  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='consultation' AND date='$date'");
-  elseif ($type_encounter == 'observationlabo')
-  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterlabo' AND date='$date'");
-  else 
-  $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
+  if ($type_encounter == 'observationvital'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encountervital' AND date='$date'");
+  }
+  elseif ($type_encounter == 'encounter'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='$type_encounter' AND date='$date'");
+  }
+  elseif ($type_encounter == 'observationpaint'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='consultation' AND date='$date'");
+  }
+  elseif ($type_encounter == 'observationlabo'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounterlabo' AND date='$date'");
+  }elseif ($type_encounter == 'diagnostic'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='consultation' AND date='$date'");
+  }elseif ($type_encounter == 'medication'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
+  }
+  else{
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");
+  } 
   $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
+    echo $row['count'];
     $encount_main_id = generateUuid();
 
     if ($type_encounter == 'observationvital')
     $encountermain = "encountervital";
+    elseif ($type_encounter == 'encounter')
+    $encountermain = "encounter";
+    elseif ($type_encounter == 'medication')
+    $encountermain = "encounter";
+    elseif ($type_encounter == 'diagnostic')
+    $encountermain = "consultation";
     elseif ($type_encounter == 'observationpaint')
     $encountermain = "consultation";
     elseif ($type_encounter == 'observationlabo')

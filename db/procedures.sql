@@ -267,19 +267,16 @@ SELECT d.code AS item_code,
   dc.diag_id AS service_item_id,
   dc.user AS Practitioner,
   dc.date AS item_date,
-  MAX(
-    CASE
-      WHEN e.type = 'diagnostic' THEN e.encount_id
-    END
-  ) AS Diagnostics_encount_id,
+  MAX(CASE WHEN e.type = 'diagnostic' THEN e.encount_id END) AS Diagnostics_encount_id,
   MAX(e.upid) AS upid
 FROM diag_client dc
-  INNER JOIN diags d ON dc.diag_id = d.id
-  LEFT JOIN encounters e ON e.client_id = dc.client_id
+INNER JOIN diags d ON dc.diag_id = d.id
+LEFT JOIN encounters e ON e.client_id = dc.client_id
 WHERE dc.client_id = input_client_id AND e.rhie_status = 2 AND e.date = dc.date AND e.item_id = dc.diag_id
 GROUP BY
-  dc.date;
-
+dc.diag_id,
+e.rhie_status,
+dc.date;
 SELECT * FROM temp_diags;
 DROP TEMPORARY TABLE temp_diags;
 
