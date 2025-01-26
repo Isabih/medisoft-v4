@@ -113,7 +113,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $service_encount_id, $client_id, $item_date);
+        updateRhieStatus($dbh, $service_encount_id,$encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -157,7 +157,7 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $encount_id, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
 {
   try {
     // Update encounters table
@@ -167,6 +167,22 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->execute();
     $stmt->closeCursor();
+    
+    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type ='observationvital' AND rhie_status = 2 ";
+
+    $stmt = $dbh->prepare($query);
+    $stmt->execute([':client_id' => $client_id]);
+    $result = $stmt->fetch();
+    $stmt->closeCursor();
+
+    if ($result['total'] == 0) {
+      // Update encounters table 
+      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encountervital')";
+      $stmt = $dbh->prepare($updateEncounter);
+      $stmt->execute([':encount_id' => $encount_main_id]);
+    } else {
+      echo "Client ID". $client_id ."does not meet". $result['total']  ."the specified criteria.";
+    }
 } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
