@@ -131,19 +131,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
         <table class="table table-bordered table-hover">
             <thead class="table-dark text-center">
             <tr>
+                <th>Period Start</th>
+                <th>UPID</th>
                 <th>ID</th>
-                <th>Resource Type</th>
-                <th>Status</th>
-                <th>Class</th>
+                <!-- <th>Resource Type</th> -->
+                <!-- <th>Status</th> -->
+                <!-- <th>Class</th> -->
                 <th>Type</th>
                 <th>Subject Name</th>
-                <th>Subject ID</th>
-                <th>UPID</th>
-                <th>Participant Name</th>
-                <th>Participant ID</th>
-                <th>Period Start</th>
+                <!-- <th>Subject ID</th> -->
+                <!-- <th>Participant Name</th> -->
+                <!-- <th>Participant ID</th> -->
                 <th>Location Name</th>
-                <th>Location ID</th>
+                <!-- <th>Location ID</th> -->
                 <th>Part Of</th>
             </tr>
             </thead>
@@ -168,19 +168,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
                     $partOf = htmlspecialchars($encounter['partOf']['reference'] ?? 'N/A');
                     ?>
                     <tr class="text-center">
+                        <td><?= $periodStart ?></td>
+                        <td><?= $subjectUPID ?></td>
                         <td><?= $id ?></td>
-                        <td><?= $resourceType ?></td>
-                        <td><?= $status ?></td>
-                        <td><?= $class ?></td>
+                        <!-- <td><?= $resourceType ?></td> -->
+                        <!-- <td><?= $status ?></td> -->
+                        <!-- <td><?= $class ?></td> -->
                         <td><?= $type ?></td>
                         <td><?= $subjectName ?></td>
-                        <td><?= $subjectUPID ?></td>
-                        <td><?= $subjectId ?></td>
-                        <td><?= $participantName ?></td>
-                        <td><?= $participantId ?></td>
-                        <td><?= $periodStart ?></td>
+                        <!-- <td><?= $subjectId ?></td> -->
+                        <!-- <td><?= $participantName ?></td> -->
+                        <!-- <td><?= $participantId ?></td> -->
                         <td><?= $locationName ?></td>
-                        <td><?= $locationId ?></td>
+                        <!-- <td><?= $locationId ?></td> -->
                         <td><?= $partOf ?></td>
                     </tr>
                 <?php endforeach; ?>
