@@ -66,6 +66,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
     <title>Encounter Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('../../img/31.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+        }
+    </style>
 </head>
 <body>
 <header>
@@ -88,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
         </div>
     </nav>
 </header>
-<main class="container mt-4">
+<main class="container mt-4 bg-white p-2 rounded">
     <h1 class="mb-4 text-center">Encounter Management</h1>
     <form method="get" class="row g-3">
         <div class="col-md-4">

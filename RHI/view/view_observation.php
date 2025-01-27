@@ -66,101 +66,111 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Observation Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('../../img/31.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+        }
+    </style>
 </head>
 
 <body>
-<header>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">RHI System</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">RHI System</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                     aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
-                    <li class="nav-item"><a class="nav-link" href="view_client.php">View Client</a></li>
-                    <li class="nav-item"><a class="nav-link" href="view_service_request.php">View Service Request</a></li>
-                    <li class="nav-item"><a class="nav-link" href="view_medical_request.php">View Medical Request</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="view_observation.php">View Observation</a></li>
-                    <li class="nav-item"><a class="nav-link" href="view_encounter.php">View Encounter</a></li>
-                </ul>
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" href="view_client.php">View Client</a></li>
+                        <li class="nav-item"><a class="nav-link" href="view_service_request.php">View Service Request</a></li>
+                        <li class="nav-item"><a class="nav-link" href="view_medical_request.php">View Medical Request</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="view_observation.php">View Observation</a></li>
+                        <li class="nav-item"><a class="nav-link" href="view_encounter.php">View Encounter</a></li>
+                    </ul>
+                </div>
             </div>
-        </div>
-    </nav>
-</header>
+        </nav>
+    </header>
 
-<main class="container mt-4">
-    <h1 class="mb-4">Observation Management</h1>
-    <form method="get" class="row g-3">
-        <div class="col-md-4">
-            <label for="searchSet" class="form-label">Search Set:</label>
-            <input type="text" id="searchSet" name="searchSet" class="form-control" placeholder="Enter Search Set" required>
-        </div>
-        <div class="col-md-4">
-            <label for="value" class="form-label">Value:</label>
-            <input type="text" id="value" name="value" class="form-control" placeholder="Enter Identifier" required>
-        </div>
-        <div class="col-md-2">
-            <label for="page" class="form-label">Page:</label>
-            <input type="number" id="page" name="page" class="form-control" value="1" min="1" required>
-        </div>
-        <div class="col-md-2">
-            <label for="size" class="form-label">Size:</label>
-            <input type="number" id="size" name="size" class="form-control" value="10" min="1" required>
-        </div>
-        <div class="col-12">
-            <button type="submit" class="btn btn-primary">Fetch Observations</button>
-        </div>
-    </form>
-    <?php if (isset($deleteMessage)): ?>
-        <div class="alert alert-info mt-3"><?= htmlspecialchars($deleteMessage) ?></div>
-    <?php endif; ?>
+    <main class="container mt-4 bg-white p-2 rounded">
+        <h1 class="mb-4">Observation Management</h1>
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="searchSet" class="form-label">Search Set:</label>
+                <input type="text" id="searchSet" name="searchSet" class="form-control" placeholder="Enter Search Set" required>
+            </div>
+            <div class="col-md-4">
+                <label for="value" class="form-label">Value:</label>
+                <input type="text" id="value" name="value" class="form-control" placeholder="Enter Identifier" required>
+            </div>
+            <div class="col-md-2">
+                <label for="page" class="form-label">Page:</label>
+                <input type="number" id="page" name="page" class="form-control" value="1" min="1" required>
+            </div>
+            <div class="col-md-2">
+                <label for="size" class="form-label">Size:</label>
+                <input type="number" id="size" name="size" class="form-control" value="10" min="1" required>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Fetch Observations</button>
+            </div>
+        </form>
+        <?php if (isset($deleteMessage)): ?>
+            <div class="alert alert-info mt-3"><?= htmlspecialchars($deleteMessage) ?></div>
+        <?php endif; ?>
 
-    <div class="table-responsive mt-4">
-        <table class="table table-bordered table-hover">
-            <thead class="table-dark text-center">
-            <tr>
-                <th>ID</th>
-                <th>Code</th>
-                <th>Result</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php if (!empty($data['entry'])): ?>
-                <?php foreach ($data['entry'] as $entry): ?>
-                    <?php
-                    $observation = $entry['resource'];
-                    $id = htmlspecialchars($observation['id'] ?? 'N/A');
-                    $category = htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display'] ?? 'N/A');
-                    $code = htmlspecialchars($observation['code']['coding'][0]['display'] ?? 'N/A');
-                    $status = htmlspecialchars($observation['status'] ?? 'N/A');
-                    ?>
+        <div class="table-responsive mt-4">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark text-center">
                     <tr>
-                        <td><?= $id ?></td>
-                        <td><?= $code ?></td>
-                        <td><?= $category ?></td>
-                        <td><?= $status ?></td>
-                        <td>
-                            <form method="post" class="d-inline">
-                                <input type="hidden" name="deleteId" value="<?= $id ?>">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
-                        </td>
+                        <th>ID</th>
+                        <th>Code</th>
+                        <th>Result</th>
+                        <th>Status</th>
+                        <th>Action</th>
                     </tr>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <tr>
-                    <td colspan="5">No data found.</td>
-                </tr>
-            <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+                </thead>
+                <tbody>
+                    <?php if (!empty($data['entry'])): ?>
+                        <?php foreach ($data['entry'] as $entry): ?>
+                            <?php
+                            $observation = $entry['resource'];
+                            $id = htmlspecialchars($observation['id'] ?? 'N/A');
+                            $category = htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display'] ?? 'N/A');
+                            $code = htmlspecialchars($observation['code']['coding'][0]['display'] ?? 'N/A');
+                            $status = htmlspecialchars($observation['status'] ?? 'N/A');
+                            ?>
+                            <tr>
+                                <td><?= $id ?></td>
+                                <td><?= $code ?></td>
+                                <td><?= $category ?></td>
+                                <td><?= $status ?></td>
+                                <td>
+                                    <form method="post" class="d-inline">
+                                        <input type="hidden" name="deleteId" value="<?= $id ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="5">No data found.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
