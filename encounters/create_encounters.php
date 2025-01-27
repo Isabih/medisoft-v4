@@ -56,6 +56,8 @@ if ($stmt->execute()) {
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='consultation' AND date='$date'");
   }elseif ($type_encounter == 'medication'){
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
+  }elseif ($type_encounter == 'consultation'){
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encounter' AND date='$date'");
   }
   else{
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE 1=0");

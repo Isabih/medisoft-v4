@@ -123,9 +123,9 @@ $service = $_GET['service'];
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         }else{
-          $type_encounter = "consultation";
-          $item_id = $item_id;
-          include "../encounters/create_encounters.php";
+          // $type_encounter = "consultation";
+          // $item_id = $item_id;
+          // include "../encounters/create_encounters.php";
         }
       }
     }
