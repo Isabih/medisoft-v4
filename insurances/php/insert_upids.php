@@ -9,7 +9,7 @@ if (isset($_POST['insuranceOption'])) {
   $code = $_POST['code'];
   $doc_type_rhie = $_POST['doc_type_rhie'];
   if ($doc_type_rhie == "TEMPID")
-    $id_rhie = "1111111111111111";
+    $id_rhie = "0";
   $clients = mysqli_query($link, "SELECT client_id FROM clients WHERE nida='$id_rhie'");
   $client = mysqli_fetch_array($clients, MYSQLI_ASSOC);
   if ($upid == 0) {
