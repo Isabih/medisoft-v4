@@ -163,22 +163,8 @@ include('link.php');
 					if(strlen($nida) >= 16)
 					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
 					else
-					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_type='TEMPID'");
-					// echo $get_last_id;
-				// $sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
-				// $result = $link->query($sql);
-				// $row = $result->fetch_assoc();
-				// $last_cli_id = $row['last_id'];
-				//last id
-				// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$get_last_id'");
-				// $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-				// if ($upid == 0) {
-				// 	echo '<script>alert("This Patient has no UPID")</script>';
-				// } else {
-				// 	$id=$get_last_id;
-				// 	$type_encounter = "encounter";
-				// 	include "encounters/create_encounters.php";
-				// }
+					mysqli_query($link, "UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
+
 			}
 		} else {
 			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
@@ -202,23 +188,13 @@ include('link.php');
 					die('Could not insert data: 3' . mysqli_error($link));
 				} else
 				$get_last_id = mysqli_insert_id($link);
-
+				if(strlen($nida) >= 16)
 				mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
-				// echo $get_last_id;
-				// $sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
-				// $result = $link->query($sql);
-				// $row = $result->fetch_assoc();
-				// $last_cli_id = $row['last_id'];
+				else
+				mysqli_query($link,"UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
+				// $sql =
 
-				// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$get_last_id'");
-				// $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-				// if ($upid == 0) {
-				// 	echo '<script>alert("This Patient has no UPID")</script>';
-				// } else {
-				// 	$id=$get_last_id;
-				// 	$type_encounter = "encounter";
-				// 	include "encounters/create_encounters.php";
-				// }
+				// mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_type='TEMPID' AND created_at = (SELECT MAX(created_at) FROM upids WHERE document_type = 'TEMPID')");
 			}
 		}
 	}
@@ -469,7 +445,7 @@ include('link.php');
 									if(strlen($nida) >= 16)
 									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 									else
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID'");
+									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
 									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 									if ($upid == 0) {
 										echo '<script>alert("This Patient has no UPID")</script>';
@@ -534,7 +510,7 @@ include('link.php');
 									if(strlen($nida) >= 16)
 									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 									else
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID'");
+									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
 									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 									if ($upid == 0) {
 										echo '<script>alert("This Patient has no UPID")</script>';
