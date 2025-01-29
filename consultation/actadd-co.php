@@ -217,17 +217,17 @@
 			// echo '==' . $tarif . '---' . $insu . '';
 
 			mysqli_query($link, "INSERT INTO orders (client_id,item, type, unityp, period, date, status, insured, user) VALUES ($id,'$prod', '$type', $tarif, '$period', '$date', '$status', '$insured', '$uid')");
-			// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
-			// $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+			$upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+			$upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
-			// if ($upid == 0) {
-			// 	// echo '<script>alert("This Patient has no UPID")</script>';
-			// } else if ($type == 'laboratoire') {
-			// 	$encountermain = "encounterlabo";
-			// 	$type_encounter = "servicerequestlabo";
-			// 	$item_id = $prod;
-			// 	include "../encounters/create_encounters.php";
-			// }
+			if ($upid == 0) {
+				// echo '<script>alert("This Patient has no UPID")</script>';
+			} else if ($type == 'laboratoire') {
+				// $encountermain = "encounterlabo";
+				// $type_encounter = "servicerequestlabo";
+				// $item_id = $prod;
+				// include "../encounters/create_encounters.php";
+			}
 			$c = mysqli_query($link, "SELECT order_id FROM orders WHERE item='$prod' AND date='$date' AND type='$type' AND user='$uid'");
 			if (!$c) {
 				die('Error 167: ' . mysqli_error($link));

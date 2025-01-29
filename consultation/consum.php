@@ -104,9 +104,9 @@ $service = $_GET['service'];
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         } else if ($type == 'consommable') {
-          $type_encounter = "consumable";
-          $item_id = $item_id;
-          include "../encounters/create_encounters.php";
+          // $type_encounter = "consumable";
+          // $item_id = $item_id;
+          // include "../encounters/create_encounters.php";
         }
         $sql = "UPDATE consommables SET qtty = ? WHERE name_consommable = ?";
 

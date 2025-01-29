@@ -112,9 +112,9 @@
                if ($upid == 0) {
                //   echo '<script>alert("This Patient has no UPID")</script>';
                } else if ($type == 'hospitalisation') {
-                 $type_encounter = "hospitalisation";
-               //   $item_id = $item_id;
-                 include "../encounters/create_encounters.php";
+               //   $type_encounter = "hospitalisation";
+               // //   $item_id = $item_id;
+               //   include "../encounters/create_encounters.php";
                }
             }
          }
@@ -133,9 +133,9 @@
          if ($upid == 0) {
          //   echo '<script>alert("This Patient has no UPID")</script>';
          } else {
-           $type_encounter = "transfert";
-         //   $item_id = $item_id;
-           include "../encounters/create_encounters.php";
+         //   $type_encounter = "transfert";
+         // //   $item_id = $item_id;
+         //   include "../encounters/create_encounters.php";
          }
          if (!$d) {
             die('Could not Insert Data: ' . mysqli_error($link));
