@@ -40,7 +40,7 @@ if ($stmt->execute()) {
   $data = [
     'upid' => $upid,
   ];
-  echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
+  // echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
   if ($type_encounter == 'observationvital'){
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encountervital' AND date='$date'");
   }

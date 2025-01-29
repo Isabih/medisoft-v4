@@ -17,6 +17,18 @@ function client_identity($code,$date){
     $mons = $diff->m;
     $years = $diff->y;
     $gender = $rowlast['sex'];
+    $nida = $rowlast['nida'];
+
+    if(strlen($nida) >= 16)
+    $upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+    else
+    $upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+    $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+    if ($upid == 0) {
+      echo '<span color=salmon>This Patient has no UPID</span>';
+    } else {
+      $upid = $upid['upid'];
+    }
   ?> 
      <div class="row h5 bg-light border border-light p-2 rounded">
        <div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
@@ -30,6 +42,7 @@ function client_identity($code,$date){
        <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
        <div class="p-2 bd-highlight d-none d-md-block"><strong>Prisoner:</strong><?= $rowlast['prisoner'] ?>&nbsp;</div>
        <div class="p-2 bd-highlight d-none d-md-block"><strong>Disabilty:</strong> <?= $rowlast['disability'] ?>&nbsp;</div>
+       <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong> <?= $upid ?>&nbsp;</div>
 
        <!-- <div class="p-2 bd-highlight d-none d-md-block">UPDATE</div> -->
 

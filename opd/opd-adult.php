@@ -411,6 +411,7 @@ if (isset($_POST['client'])) {
 							$categorie = $rowlast['categorie'];
 							$insu = $rowlast['insurance'];
 							$cname = $rowlast['beneficiary'];
+							$nida = $rowlast['nida'];
 							$sex = $rowlast['sex'];
 							$prisoner = $rowlast['prisoner'];
 							$disability = $rowlast['disability'];
@@ -488,6 +489,7 @@ if (isset($_POST['client'])) {
 						$categorie = $rowlast['categorie'];
 						$insu = $rowlast['insurance'];
 						$cname = $rowlast['beneficiary'];
+						$nida = $rowlast['nida'];
 						$sectionx = $rowlast['sector'];
 						$cellx = $rowlast['cellule'];
 						$villagex = $rowlast['village'];
@@ -512,6 +514,7 @@ if (isset($_POST['client'])) {
 						}
 						break;
 					}
+
 					?>
 
 					<button id="Button1" style="opacity: 0.8;" class="btn btn-secondary" onclick="openNote();">
