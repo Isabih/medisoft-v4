@@ -517,7 +517,7 @@ if (isset($_POST['client'])) {
 					if(strlen($nida) >= 16)
 					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 					else
-					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
 					$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 					if ($upid == 0) {
 						echo '<span color=salmon>This Patient has no UPID</span>';
@@ -692,7 +692,7 @@ if (isset($_POST['client'])) {
 					<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
 						style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
 						onclick="showRhiHistory()">
-						<i class="fas fa-eye"></i> RHI History
+						<i class="fas fa-eye"></i> RHIE History
 					</button>
 				</div>
 				<!-- header section -->
@@ -883,7 +883,7 @@ if (isset($_POST['client'])) {
 						style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
 						onclick="closePopup()">&times;</span>
 					<div>
-						<h4 class="text-primary">Rwanda Health Information. History Details</h4>
+						<h4 class="text-primary">Rwanda Health Information Exchange. History Details</h4>
 						<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
 							Ministry of Health system (Rwanda Health Information.). It displays only the available
 							stored history.</p>

@@ -4,16 +4,6 @@
 
 <head>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<style>
-		/* @media screen and (max-width: 800px) {
-	*{
-		width: 100%;
-	}
-	.navbar-nav ml-auto{
-		margin-top:0;
-	}
-} */
-	</style>
 </head>
 
 <body id="home" class="text-dark" onload="startTime()">
@@ -62,21 +52,6 @@
 
 			<button id="Button1" style="opacity: 0.8;" class="btn btn-secondary" onclick="insuranceSearch();">INSURANCE
 				CODE,NAME,..</button>&nbsp;&nbsp;
-			<!-- <button id="Button1" style="opacity: 0.8;" class="btn btn-secondary" onclick="openRec();">
-								<?php
-								// $service = $_GET['service'];
-								// $date1 = date('Y-m-d');
-								// $products = "SELECT COUNT(DISTINCT client_id) AS tot FROM orders WHERE orders.date='$date1' AND orders.type NOT IN ('med','laboratoire') AND orders.done=0 AND orders.service='$service' ";
-								// $retval = mysqli_query($link, $products);
-								// if (!$retval) {
-								//     die('Could not get data: ' . mysqli_error($link));
-								// }
-								// while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-								//     echo $row['tot'];
-								// }
-								?>
-								Patient(s) are waiting
-						</button>&nbsp;&nbsp; -->
 			<button id="Button1" style="opacity: 0.8;" class="btn btn-danger" onclick="openLabo2();">
 				<?php
 				$date1 = date('Y-m-d');
@@ -262,7 +237,7 @@
 							<input type="hidden" name="date" size="8" value="<?= date('Y-m-d') ?>" autofocus="autofocus" />
 							<td width="70">
 								<center><button class="button1"
-										onclick="run(<?= $service . ',' . $clie . ',' . date('Ymd') ?>)"><span>Okkk
+										onclick="run(<?= $service . ',' . $clie . ',' . date('Ymd') ?>)"><span>Ok
 										</span></button></center>
 							</td>
 							</form>
@@ -370,8 +345,7 @@
 								echo ')<br>';
 							}
 							echo '</td>';
-							echo '<input type="hidden" name="code" value="' . $lien . '">
-                                <input type="hidden" name="service" value="' . $service . '">';
+							echo '<input type="hidden" name="code" value="' . $lien . '"> <input type="hidden" name="service" value="' . $service . '">';
 							// $datex=date('Y-m-d',strtotime());
 							$com = "SELECT orders.date FROM orders,acts WHERE client_id='$lien' AND acts.act_id=orders.item ";
 							$com_run = mysqli_query($link, $com);
@@ -407,7 +381,7 @@
 						cellspacing="0" cellpadding="0">
 						<tr bgcolor="#CCCCCC">
 							<th colspan="5" style="font-size:20px;">
-								<center>Waiting Results only <?=$service?></center>
+								<center>Waiting Results <?=$service?></center>
 							</th>
 						</tr>
 						<tr bgcolor="skyblue">
@@ -440,11 +414,6 @@
 							$liens = $rowss['client_id'];
 							$benef = $rowss['beneficiary'];
 							$cache = $rowss['cache'];
-							// $agedate = $rowss['age'];
-							// $today = date('Y-m-d');
-							// $years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30 / 12, 0);
-							// $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
-							// $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
 							$age = $rowss['age'];
 							if ($age instanceof DateTime) {
 								$birthDate = $age;
@@ -493,7 +462,7 @@
 							} elseif ($ageInMonths <= 11) {
 								echo $ageInMonths.'Months' ;
 							} elseif ($ageInMonths >= 12) {
-								echo round(($ageInDays/12),0).'Years' ;
+								echo round(($ageInMonths/12),0).'Years' ;
 							}
 							echo '</center></td>';
 							echo '<td>';
@@ -506,16 +475,6 @@
 							echo '<input type="hidden" name="code" value="' . $liens . '">';
 							echo'<input type="hidden" name="service" value="' . $service . '">';
 							echo ' <input type="hidden" name="date" value="' . $date12 . '"/>';
-							// $datex=date('Y-m-d',strtotime());
-							// $coms = "SELECT orders.date FROM orders,acts WHERE client_id='$liens' AND acts.act_id=orders.item ";
-							// $coms_run = mysqli_query($link, $coms);
-							// if (!$coms_run) {
-							//     die('Could not get data:' . mysqli_error($link));
-							// }
-							// while ($rwss = mysqli_fetch_array($coms_run, MYSQLI_ASSOC)) {
-							//     $dated = $rwss['date'];
-						
-							// }
 							echo ' <td width="70"><center><button class="button1" onclick="run(' . $service . ',' . $liens . ',' . date('Ymd') . ')"><span>Ok </span></button></center></td>';
 							echo '</form>';
 							echo '</tr>';
