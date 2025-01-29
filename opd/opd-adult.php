@@ -514,7 +514,16 @@ if (isset($_POST['client'])) {
 						}
 						break;
 					}
-
+					if(strlen($nida) >= 16)
+					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+					else
+					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+					$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+					if ($upid == 0) {
+						echo '<span color=salmon>This Patient has no UPID</span>';
+					} else {
+						$upid = $upid['upid'];
+					}
 					?>
 
 					<button id="Button1" style="opacity: 0.8;" class="btn btn-secondary" onclick="openNote();">
@@ -615,13 +624,13 @@ if (isset($_POST['client'])) {
 													echo "<td>" . $row['note'] . "</td>";
 													echo "<td>" . $row['date'] . "</td>";
 													echo '<td>
-                      <form method="POST" action="">
-                        <input type="hidden" name="note_id" value="' . $row['id'] . '">  
-                        <input type="hidden" name="client_id" value="' . $code . '">
-                        <input type="hidden" name="date" value="' . $date12 . '">
-                        <input type="submit" style="width:50px;height:25px;border:0px;padding:2px;background-color:#f00;color:#fff;" value="X">
-                      </form>
-                      </td>';
+													<form method="POST" action="">
+														<input type="hidden" name="note_id" value="' . $row['id'] . '">  
+														<input type="hidden" name="client_id" value="' . $code . '">
+														<input type="hidden" name="date" value="' . $date12 . '">
+														<input type="submit" style="width:50px;height:25px;border:0px;padding:2px;background-color:#f00;color:#fff;" value="X">
+													</form>
+													</td>';
 													echo "</tr>";
 												}
 
@@ -678,6 +687,14 @@ if (isset($_POST['client'])) {
 			<!---------------------------CONSULTATION-------------------------------->
 
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;"><br>
+				<div class="card-header text-center text-white">
+					<!-- Button -->
+					<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
+						style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
+						onclick="showRhiHistory()">
+						<i class="fas fa-eye"></i> RHI History
+					</button>
+				</div>
 				<!-- header section -->
 				<div class="row">
 					<div class="col-md-6 mx-2">
@@ -713,6 +730,7 @@ if (isset($_POST['client'])) {
 							$dayts = $interval->days;
 						} else
 							$dayts = "...";
+							// echo $upid;
 						?>
 
 						<span class="p-3 bg-info text-white" style="border-radius: 14px;">
@@ -820,7 +838,190 @@ if (isset($_POST['client'])) {
 				</div>
 				<br>
 			</div>
-			<!-- div1 -->
+			<div id="historyPopup" class="modal"
+				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+				<?php
+				// Replace with your UPID
+				// $upid = "250117-0513-7997";
+
+				// Function to fetch API data
+				function fetchApiData($url)
+				{
+					$ch = curl_init($url);
+					curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+					curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+					curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+					curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+					curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+					curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+					$response = curl_exec($ch);
+					$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+					curl_close($ch);
+
+					if ($httpCode === 200) {
+						return json_decode($response, true);
+					}
+
+					return [];
+				}
+
+				// Fetch patient details
+				$clientUrl = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($upid);
+				$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
+
+				// Fetch encounters for the UPID
+				$encountersUrl = "https://197.243.24.138:5000/shr/Encounter?searchSet=ANY&value=" . urlencode($upid);
+				$encountersData = fetchApiData($encountersUrl);
+
+				// Fetch medications for the UPID
+				$medicationsUrl = "https://197.243.24.138:5000/shr/MedicationRequest?searchSet=UPI&value=" . urlencode($upid);
+				$medicationsData = fetchApiData($medicationsUrl);
+				?>
+				<div class="modal-content"
+					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+					<span class="close"
+						style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
+						onclick="closePopup()">&times;</span>
+					<div>
+						<h4 class="text-primary">Rwanda Health Information. History Details</h4>
+						<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
+							Ministry of Health system (Rwanda Health Information.). It displays only the available
+							stored history.</p>
+						<hr>
+					</div>
+
+					<!-- Client Data and Filter/Search Buttons -->
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<?php if ($patientData): ?>
+							<div>
+								<strong>Client: </strong>
+								<?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
+								<?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
+								<strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
+								<strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
+							</div>
+						<?php endif; ?>
+						<div>
+							<form id="filterForm" style="display: inline;">
+								<label for="fromDate">From:</label>
+								<input type="date" class="form-control border border-secondary" id="fromDate" name="fromDate"
+									style="display: inline-block; width: auto;" />
+								<label for="toDate">To:</label>
+								<input type="date" id="toDate" name="toDate"
+									style="display: inline-block; width: auto;" />
+								<button type="button" onclick="applyFilter()"
+									class="btn btn-primary btn-sm">Apply</button>
+								<button type="button" onclick="resetFilter()"
+									class="btn btn-secondary btn-sm">Reset</button>
+							</form>
+							<input type="text" id="searchInput" placeholder="Search..." onkeyup="searchTable()"
+								style="width: 200px;" />
+							<button class="btn btn-success" onclick="printPopupContent()"><i class="fa fa-print"></i>
+								Print</button>
+
+
+						</div>
+					</div>
+
+					<!-- Encounters -->
+					<h5>Encounters</h5>
+					<?php if (!empty($encountersData['entry'])): ?>
+						<table class="table table-bordered" id="encountersTable">
+							<thead style="background-color:rgb(50, 216, 225); color: white;">
+								<tr>
+									<th>Type</th>
+									<th>Start Date</th>
+									<th>Observations</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ($encountersData['entry'] as $entry): ?>
+									<?php
+									$encounter = $entry['resource'];
+									$encounterId = $encounter['id'] ?? "N/A";
+									$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
+									$startDate = $encounter['period']['start'] ?? "N/A";
+
+									// Fetch observations for the encounter
+									$observationsUrl = "https://197.243.24.138:5000/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
+									$observationsData = fetchApiData($observationsUrl);
+									?>
+									<tr>
+										<td><?= htmlspecialchars($type) ?></td>
+										<td><?= htmlspecialchars($startDate) ?></td>
+										<td>
+											<?php if (!empty($observationsData['entry'])): ?>
+												<table class="table table-sm table-bordered">
+													<thead>
+														<tr>
+															<th>Code</th>
+															<th>Result</th>
+															<th>Status</th>
+														</tr>
+													</thead>
+													<tbody>
+														<?php foreach ($observationsData['entry'] as $obsEntry): ?>
+															<?php $observation = $obsEntry['resource']; ?>
+															<tr>
+																<td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
+																</td>
+																<td><?= htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display'] ?? "N/A") ?>
+																</td>
+																<td><?= htmlspecialchars($observation['status'] ?? "N/A") ?></td>
+															</tr>
+														<?php endforeach; ?>
+													</tbody>
+												</table>
+											<?php else: ?>
+												<p>No Observations found.</p>
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					<?php else: ?>
+						<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
+					<?php endif; ?>
+
+					<!-- Medications -->
+					<h5>Medications</h5>
+					<?php if (!empty($medicationsData['entry'])): ?>
+						<table class="table table-bordered" id="medicationsTable">
+							<thead style="background-color:rgb(43, 198, 207); color: white;">
+								<tr>
+									<th>No</th>
+									<th>Date</th>
+									<th>Medication</th>
+									<th>Requester</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php $i = 1;
+								foreach ($medicationsData['entry'] as $medEntry): ?>
+									<?php $medication = $medEntry['resource']; ?>
+									<tr>
+										<td><?= $i ?></td>
+										<td><?= htmlspecialchars($medication['authoredOn'] ?? "N/A") ?></td>
+										<td><?= htmlspecialchars($medication['medicationCodeableConcept']['coding'][0]['display'] ?? "N/A") ?>
+										</td>
+										<td><?= htmlspecialchars($medication['requester']['display'] ?? "N/A") ?></td>
+									</tr>
+									<?php $i++; ?>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					<?php else: ?>
+						<p>No Medications found for UPID <?= htmlspecialchars($upid) ?>.</p>
+					<?php endif; ?>
+
+					<!-- Print Button -->
+					<div class="mt-3">
+						<button class="btn btn-success" onclick="window.print()"><i class="fa fa-print"></i>
+							Print</button>
+					</div>
+				</div>
+			</div>
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
@@ -1301,3 +1502,123 @@ if (isset($_POST['client'])) {
 <link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
 <script src="../auto/jquery-ui.min.js"></script>
 <script src="../auto/bootstrap-tokenfield.js"></script>
+
+
+<script>
+	function showRhiHistory() {
+		const popup = document.getElementById('historyPopup');
+		if (popup) {
+			popup.style.display = 'block'; // Show the modal
+		} else {
+			alert('History popup is not found. Please check your modal setup.');
+		}
+	}
+
+	function closePopup() {
+		const popup = document.getElementById('historyPopup');
+		if (popup) {
+			popup.style.display = 'none'; // Hide the modal
+		}
+	}
+</script>
+
+<script>
+	// Function to apply date filter
+	function applyFilter() {
+		const fromDate = document.getElementById('fromDate').value;
+		const toDate = document.getElementById('toDate').value;
+		const tables = ['encountersTable', 'medicationsTable'];
+
+		tables.forEach(tableId => {
+			const table = document.getElementById(tableId);
+			if (table) {
+				Array.from(table.rows).slice(1).forEach(row => {
+					const dateCell = row.cells[1];
+					if (dateCell) {
+						const rowDate = new Date(dateCell.textContent.trim());
+						const from = fromDate ? new Date(fromDate) : null;
+						const to = toDate ? new Date(toDate) : null;
+						row.style.display = (from && rowDate < from) || (to && rowDate > to) ? 'none' : '';
+					}
+				});
+			}
+		});
+	}
+
+	function resetFilter() {
+		document.getElementById('fromDate').value = '';
+		document.getElementById('toDate').value = '';
+		applyFilter(); // Show all rows
+	}
+
+	// Function to search the table data
+	function searchTable() {
+		const query = document.getElementById('searchInput').value.toLowerCase();
+		const tables = ['encountersTable', 'medicationsTable'];
+
+		tables.forEach(tableId => {
+			const table = document.getElementById(tableId);
+			if (table) {
+				const rows = table.getElementsByTagName('tr');
+				for (let i = 1; i < rows.length; i++) {
+					const cells = rows[i].getElementsByTagName('td');
+					let match = false;
+
+					// Check if any cell in the row matches the search query
+					for (let j = 0; j < cells.length; j++) {
+						if (cells[j].textContent.toLowerCase().includes(query)) {
+							match = true;
+							break;
+						}
+					}
+
+					rows[i].style.display = match ? '' : 'none'; // Show/hide rows based on match
+				}
+			}
+		});
+	}
+
+	// Function to close the popup
+	function closePopup() {
+		document.getElementById('historyPopup').style.display = 'none';
+	}
+</script>
+
+<script>
+	function printPopupContent() {
+		const popupContent = document.querySelector('#historyPopup .modal-content');
+		if (popupContent) {
+			// Create a new window for printing
+			const printWindow = window.open('', '_blank', 'width=800,height=600');
+			printWindow.document.write(`
+				<html>
+				<head>
+					<title>Print Rwanda Health Information. History</title>
+					<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+					<style>
+						body { font-family: Arial, sans-serif; margin: 20px; }
+						.table { width: 100%; margin-bottom: 1rem; color: #212529; }
+						.table-bordered { border: 1px solid #dee2e6; }
+						.table thead th { vertical-align: bottom; border-bottom: 2px solid #dee2e6; }
+						.table-bordered th, .table-bordered td { border: 1px solid #dee2e6; }
+					</style>
+				</head>
+				<body>
+					${popupContent.innerHTML} <!-- Include only the content inside the modal -->
+				</body>
+				</html>
+			`);
+			printWindow.document.close(); // Close the document
+			printWindow.focus(); // Focus on the new window
+			printWindow.print(); // Trigger the print dialog
+			printWindow.close(); // Close the print window after printing
+		} else {
+			alert('Popup content not found!');
+		}
+	}
+</script>
+
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
