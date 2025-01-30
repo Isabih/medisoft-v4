@@ -25,6 +25,7 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
@@ -76,7 +77,7 @@ try {
         "encounter" => [
           "reference" => "Encounter/" . $encount_id
         ],
-        "effectiveDateTime" => $item_date,
+        "effectiveDateTime" => $item_time,
         "valueCodeableConcept" => [
           "coding" => [
             [

@@ -25,11 +25,12 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
       $client_id = htmlspecialchars($row['client_id']);
       $item_id = htmlspecialchars($row['item_id']);
       $item_description = htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['consultation_encount_id']);
-
+      $item_time = date('h:i');
       // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationconsult' AND  client_id = :client_id AND item_id = :item_id");
       // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
       // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
@@ -76,7 +77,7 @@ try {
         "encounter" => [
           "reference" => "Encounter/" . $encount_id
         ],
-        "effectiveDateTime" => $item_date,
+        "effectiveDateTime" => $item_time,
         "valueCodeableConcept" => [
           "coding" => [
             [

@@ -74,6 +74,7 @@ $service = $_GET['service'];
     $id = $_POST['id'];
     $date = $_POST['date'];
     $poso = $_POST['poso'];
+    $dure = $_POST['dure'];
     $service = $_POST['service'];
     $period = date("F-Y", strtotime($date));
     $user_id = $_SESSION['user_id'];
@@ -94,7 +95,7 @@ $service = $_GET['service'];
         echo '<font color="red" size="+2">Item already added !</font>';
       } else {
         mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
-        $xz = mysqli_query($link, "INSERT INTO posologie (client_id,prod_id, date,item, posologie) VALUES ($id,'$item_id', '$date','$description','$poso')");
+        $xz = mysqli_query($link, "INSERT INTO posologie (client_id,prod_id, date,item, posologie,duration) VALUES ($id,'$item_id', '$date','$description','$poso','$dure')");
         $b = mysqli_query($link, "UPDATE products SET qtty =$newq  WHERE description ='$description'"); //update the stock qtty
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
@@ -201,8 +202,10 @@ $service = $_GET['service'];
                       required />
                   </div>
                   <div class="row col-md-2">
-                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie'
-                      name="poso" required />
+                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
+                  </div>
+                  <div class="row col-md-1">
+                    <input class="form-control border border-success mx-2" type="text" size="3" placeholder='duration' name="dure" required />
                   </div>
                   <div class="row col-md-1">
                     <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />
@@ -242,9 +245,12 @@ $service = $_GET['service'];
                 <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty"
                   required />
               </div>
-              <div class="row col-md-2">
+              <div class="row col-md-1">
                 <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie'
                   name="poso" required />
+              </div>
+              <div class="row col-md-1">
+                <input class="form-control border border-success mx-2" type="text" size="3" placeholder='duration' name="dure" required />
               </div>
               <div class="row col-md-1">
                 <input type="hidden" value="<?= htmlspecialchars($id); ?>" name="id" />

@@ -25,6 +25,7 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = $item_id == 39 ? "ZONE" : htmlspecialchars($row['item_description']);
@@ -38,21 +39,6 @@ try {
 
       if($item_id == 45)
       $res=$service_item_comment ;
-
-      // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationvital' AND  client_id = :client_id AND item_id = :item_id");
-      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-      // // Execute the query
-      // $stmtobser->execute();
-      // // Fetch the result
-      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
-      // $stmt->closeCursor();
-
-      // if ($observ) {
-      //   $observation_encount_id = htmlspecialchars($observ['encount_id']);
-      // } else {
-      //   echo "No results found.";
-      // }
 
       $encounterJson = [
         "resourceType" => "Observation",
@@ -88,7 +74,7 @@ try {
         "encounter" => [
           "reference" => "Encounter/" . $encount_id
         ],
-        "effectiveDateTime" => $item_date,
+        "effectiveDateTime" => $item_time,
         "valueCodeableConcept" => [
           "coding" => [
             [

@@ -25,10 +25,31 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
       $client_id = htmlspecialchars($row['client_id']);
+      $poso = htmlspecialchars($row['item_posologie']);
+      $duration = htmlspecialchars($row['item_duration']);
+      $item_quantity = htmlspecialchars($row['item_quantity']);
       $item_description = htmlspecialchars($row['item_description']);
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
+      // $duration=2;
+
+      // $stmtobser = $dbh->prepare("SELECT posologie,duration FROM posologie WHERE client_id = :client_id AND prod_id = :item_id AND date = :item_date");
+      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
+      // $stmtobser->bindParam(':item_date', $item_date, PDO::PARAM_STR);
+
+      // $stmtobser->execute();
+      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
+      // $stmt->closeCursor();
+
+      // if ($observ) {
+      //   $poso = htmlspecialchars($observ['posologie']);
+      //   $duration = htmlspecialchars($observ['duration']);
+      // } else {
+      //   echo "No results found.";
+      // }
 
       $encounterJson = [
         "resourceType" => "Observation",
@@ -64,12 +85,12 @@ try {
         "encounter" => [
           "reference" => "Encounter/" . $encount_id
         ],
-        "effectiveDateTime" => $item_date,
+        "effectiveDateTime" => $item_time,
         "valueCodeableConcept" => [
           "coding" => [
             [
               "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => $item_description
+              "display" => $item_description ." || ".$poso." || ".$duration."days || ".$item_quantity
             ]
           ]
         ],

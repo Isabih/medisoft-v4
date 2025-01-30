@@ -80,6 +80,7 @@ BEGIN
         service_item_value FLOAT,
         service_item_comment TEXT,
         item_date DATE,
+        item_time TIMESTAMP,
         service_encount_id VARCHAR(250),
         upid VARCHAR(30)
     );
@@ -93,6 +94,7 @@ BEGIN
         service_item_value, 
         service_item_comment, 
         item_date ,
+        item_time ,
         service_encount_id, 
         upid
     )
@@ -104,6 +106,7 @@ BEGIN
         eo.value AS service_item_value,
         eo.comment AS service_item_comment,
         eo.date AS item_date,
+        e.time AS item_time,
         MAX(CASE WHEN e.type = 'observationvital' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
     FROM evaluations_old eo
@@ -141,6 +144,7 @@ BEGIN
       client_id INT,
       service_item_id INT,
       item_date DATE,
+      item_time TIMESTAMP,
       service_encount_id VARCHAR(250),
       upid VARCHAR(30)
     );
@@ -151,6 +155,7 @@ BEGIN
       client_id, 
       service_item_id, 
       item_date ,
+      item_time ,
       service_encount_id, 
       upid
     )
@@ -160,6 +165,7 @@ BEGIN
       eo.client_id AS client_id,
       eo.indicator_id AS service_item_id,
       eo.date AS item_date,
+      e.time AS item_time,
       MAX(CASE WHEN e.type = 'observationpaint' AND e.item_id = 9 THEN e.encount_id END) AS service_encount_id,
       MAX(e.upid) AS upid
     FROM 
@@ -194,6 +200,7 @@ BEGIN
         client_id INT,
         service_item_id INT,
         item_date DATE,
+        item_time TIMESTAMP,
         service_encount_id VARCHAR(250),
         upid VARCHAR(30)
     );
@@ -205,6 +212,7 @@ BEGIN
         client_id, 
         service_item_id, 
         item_date ,
+        item_time ,
         service_encount_id, 
         upid
     )
@@ -214,6 +222,7 @@ BEGIN
         o.client_id AS client_id,
         o.item AS service_item_id,
         o.date AS item_date,
+        e.time AS item_time,
         MAX(CASE WHEN e.type = 'observationlabo' THEN e.encount_id END) AS service_encount_id,
         MAX(e.upid) AS upid
     FROM orders o
@@ -247,6 +256,7 @@ CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
   service_item_id INT,
   Practitioner VARCHAR(50),
   item_date DATE,
+  item_time TIMESTAMP,
   Diagnostics_encount_id VARCHAR(250),
   upid VARCHAR(30)
 );
@@ -258,6 +268,7 @@ INSERT INTO temp_diags (
     service_item_id,
     Practitioner,
     item_date,
+    item_time ,
     Diagnostics_encount_id,
     upid
   )
@@ -267,6 +278,7 @@ SELECT d.code AS item_code,
   dc.diag_id AS service_item_id,
   dc.user AS Practitioner,
   dc.date AS item_date,
+  e.time AS item_time,
   MAX(CASE WHEN e.type = 'diagnostic' THEN e.encount_id END) AS Diagnostics_encount_id,
   MAX(e.upid) AS upid
 FROM diag_client dc
@@ -300,6 +312,7 @@ BEGIN
       item_description TEXT,
       client_id INT,
       item_date DATE,
+      item_time TIMESTAMP,
       item_id INT,
       result_id VARCHAR(25),
       observ_result VARCHAR(250),
@@ -314,6 +327,7 @@ BEGIN
       item_description, 
       client_id, 
       item_date,
+      item_time ,
       item_id,
       result_id,
       observ_result,
@@ -361,6 +375,10 @@ BEGIN
         item_description TEXT,
         client_id INT,
         item_date DATE,
+        item_quantity INT,
+        item_posologie VARCHAR(30),
+        item_duration VARCHAR(30),
+        item_time TIMESTAMP,
         medication_encount_id VARCHAR(250),
         upid VARCHAR(30),
         Practitioner VARCHAR(40)
@@ -372,6 +390,10 @@ BEGIN
         item_description,
         client_id,
         item_date,
+        item_quantity,
+        item_posologie,
+        item_duration,
+        item_time ,
         medication_encount_id,
         upid,
         Practitioner
@@ -381,6 +403,10 @@ BEGIN
         p.full_desc AS item_description,
         o.client_id AS client_id,
         o.date AS item_date,
+        o.quantity AS item_quantity,
+        po.posologie AS item_posologie,
+        po.duration AS item_duration,
+        e.time AS item_time,
         MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
         MAX(e.upid) AS upid,
         u.fullname AS Practitioner
@@ -389,8 +415,9 @@ BEGIN
         INNER JOIN products p ON o.item = p.prod_id
         LEFT JOIN encounters e ON e.client_id = o.client_id
         LEFT JOIN users u ON o.user = u.id
+        LEFT JOIN posologie po ON po.client_id = o.client_id
     WHERE 
-        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id
+        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
     GROUP BY 
         p.code,
         p.full_desc,
@@ -425,6 +452,7 @@ BEGIN
       client_id INT,
       item_id VARCHAR(50),
       item_date DATE,
+      item_time TIMESTAMP,
       consultation_encount_id VARCHAR(250),
       upid VARCHAR(30),
       Practitioner VARCHAR(40)
@@ -437,6 +465,7 @@ BEGIN
       client_id,
       item_id,
       item_date,
+      item_time ,
       consultation_encount_id,
       upid,
       Practitioner
@@ -447,6 +476,7 @@ BEGIN
       o.client_id AS client_id,
       o.item AS item_id,
       o.date AS item_date,
+      e.time AS item_time,
       MAX(CASE WHEN e.type = 'consultation' THEN e.encount_id END) AS consultation_encount_id,
       MAX(e.upid) AS upid,
       u.fullname AS Practitioner

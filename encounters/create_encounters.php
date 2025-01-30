@@ -26,6 +26,8 @@ if (empty($item_id))
 $client_id;
 
 $encount_id = generateUuid();
+// $date = date('Y-m-d H:i:s');
+
 
 $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (:encount_id, :type_enc, :upid, :client_id, :item_id, :date)";
 $stmt = $dbh->prepare($sql);
@@ -40,8 +42,8 @@ if ($stmt->execute()) {
   $data = [
     'upid' => $upid,
   ];
-  // echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
-  if ($type_encounter == 'observationvital'){
+  echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
+  if ($type_encounter == 'encountervital'){
     $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='encountervital' AND date='$date'");
   }
   elseif ($type_encounter == 'encounter'){
@@ -64,7 +66,7 @@ if ($stmt->execute()) {
   } 
   $row = mysqli_fetch_assoc($result);
   if ($row['count'] == 0) {
-    echo $row['count'];
+    // echo $row['count'];
     $encount_main_id = generateUuid();
 
     if ($type_encounter == 'observationvital')
@@ -79,11 +81,14 @@ if ($stmt->execute()) {
     $encountermain = "consultation";
     elseif ($type_encounter == 'observationlabo')
     $encountermain = "encounterlabo";
-  
-    $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
-    $stmtmain = $link->prepare($insertEncounterQuery);
-    $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);
-    if ($stmtmain->execute()) {}
+    $result = mysqli_query($link, "SELECT COUNT(upid) AS count FROM encounters WHERE upid = '$upid' AND type='$encountermain' AND date='$date'");
+    $row = mysqli_fetch_assoc($result);
+    if ($row['count'] == 0) {
+      $insertEncounterQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
+      $stmtmain = $link->prepare($insertEncounterQuery);
+      $stmtmain->bind_param('sssiis', $encount_main_id, $encountermain, $upid, $client_id, $item_id, $date);
+      if ($stmtmain->execute()) {}
+    }
   }
 }
 function observations($link, $encount_obse_id, $encounterobse, $upid, $client_id, $item_id, $date)

@@ -37,7 +37,7 @@ try {
   if ($bundle) {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
-      $encounter_date = date('Y-m-d');
+      $encounter_date = date('Y-m-d\TH:i:sP');
       $upidd = htmlspecialchars($row['upid']);
 
       $encounterJson = [
