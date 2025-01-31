@@ -149,7 +149,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 												<option value="TEMPID">No Document</option>
 											<?php else: ?>
 												<option value="NID">National ID</option>
-												<option value="UPID">UPID</option>
+												<option value="UPI">UPID</option>
 												<option value="NID_APP_NO">NID Application Number</option>
 												<option value="NIN">NIN</option>
 												<option value="Passport">Passport</option>

@@ -31,17 +31,17 @@ try {
             $genda = 'female';
         }
 
-        if($data['state_id'] == 1){
+        if ($data['state_id'] == 1) {
             $province = 'Eastern Province';
-        }elseif($data['state_id'] == 2){
+        } elseif ($data['state_id'] == 2) {
             $province = 'Kigali Province';
-        }elseif($data['state_id'] == 3){
+        } elseif ($data['state_id'] == 3) {
             $province = 'Northern Province';
-        }elseif($data['state_id'] == 4){
+        } elseif ($data['state_id'] == 4) {
             $province = 'Southern Province';
-        }elseif($data['state_id'] == 5){
+        } elseif ($data['state_id'] == 5) {
             $province = 'Western Province';
-        }else{
+        } else {
             $province = '';
         }
 
@@ -82,6 +82,26 @@ try {
                     "type" => "physical"
                 ]
             ],
+            "contact" => [
+                [
+                    "gender" => "male",
+                    "name" => [
+                        "family" => "FATHER NAME"
+                    ]
+                ],
+                [
+                    "gender" => "female",
+                    "name" => [
+                        "family" => "MOTHER NAME"
+                    ]
+                ],
+                [
+                    "gender" => "male",
+                    "name" => [
+                        "family" => "SPOUSE NAME"
+                    ]
+                ]
+            ],
             "identifier" => [
                 [
                     "system" => "NID",
@@ -90,6 +110,37 @@ try {
                 [
                     "system" => "UPI",
                     "value" => $data['UPID']
+                ],
+                [
+                    "system" => "NIN"
+                ],
+                [
+                    "system" => "NID_APPLICATION_NUMBER"
+                ],
+                [
+                    "system" => "PASSPORT"
+                ]
+            ],
+            "extension" => [
+                [
+                    "url" => "https://hl7.org/fhir/StructureDefinition/patient-nationality",
+                    "valueCodeableConcept" => [
+                        "coding" => [
+
+                            [
+                                "system" => "NATIONALITY"
+                            ],
+                            [
+                                "system" => "RELIGION"
+                            ],
+                            [
+                                "system" => "EDUCATIONAL_LEVEL"
+                            ],
+                            [
+                                "system" => "PROFESSION"
+                            ]
+                        ]
+                    ]
                 ]
             ],
             "birthDate" => $data['birthdate']
@@ -143,4 +194,3 @@ try {
     // Handle exceptions
     echo "Error: " . $e->getMessage() . "\n";
 }
-?>

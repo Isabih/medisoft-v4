@@ -92,6 +92,26 @@ try {
                     "type" => "physical"
                 ]
             ],
+            "contact" => [
+                [
+                    "gender" => "male",
+                    "name" => [
+                        "family" => "FATHER NAME"
+                    ]
+                ],
+                [
+                    "gender" => "female",
+                    "name" => [
+                        "family" => "MOTHER NAME"
+                    ]
+                ],
+                [
+                    "gender" => "male",
+                    "name" => [
+                        "family" => "SPOUSE NAME"
+                    ]
+                ]
+            ],
             "identifier" => [
                 [
                     "system" => "NID",
