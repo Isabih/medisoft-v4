@@ -27,6 +27,7 @@ try {
       $item_date = htmlspecialchars($row['item_date']);
       $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
       $client_id = htmlspecialchars($row['client_id']);
+      $item_status = htmlspecialchars($row['item_status']);
       $poso = htmlspecialchars($row['item_posologie']);
       $duration = htmlspecialchars($row['item_duration']);
       $item_quantity = htmlspecialchars($row['item_quantity']);
@@ -34,7 +35,7 @@ try {
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
       // $duration=2;
-
+      $away= $item_status==1 ? "Taken" : "Not Taken";
       // $stmtobser = $dbh->prepare("SELECT posologie,duration FROM posologie WHERE client_id = :client_id AND prod_id = :item_id AND date = :item_date");
       // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
       // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
@@ -90,7 +91,7 @@ try {
           "coding" => [
             [
               "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => $item_description ." || ".$poso." || ".$duration."days || ".$item_quantity
+              "display" => $item_description ." || ".$poso." || ".$duration."days || ".$item_quantity ." || ---".$away
             ]
           ]
         ],

@@ -235,7 +235,8 @@ if (isset($_POST['client'])) {
 				$.ajax({
 					url: "pcmdata_old.php",
 					type: "GET",
-					data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" + service + "&type=" + type + "&comment=" + comment,
+					data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" +
+						service + "&type=" + type + "&comment=" + comment,
 					success: function (data) {
 						console.log(data);
 					},
@@ -251,7 +252,8 @@ if (isset($_POST['client'])) {
 						$.ajax({
 							url: "pcmdata_old.php",
 							type: "GET",
-							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
+							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
+								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
 							success: function (data) {
 								console.log(data);
 							},
@@ -265,7 +267,8 @@ if (isset($_POST['client'])) {
 						$.ajax({
 							url: "pcmdata_old.php",
 							type: "GET",
-							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
+							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
+								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
 							success: function (data) {
 								console.log(data);
 							},
@@ -282,7 +285,8 @@ if (isset($_POST['client'])) {
 						$.ajax({
 							url: "pcmdata_old.php",
 							type: "GET",
-							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
+							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
+								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
 							success: function (data) {
 								console.log(data);
 							},
@@ -296,7 +300,8 @@ if (isset($_POST['client'])) {
 						$.ajax({
 							url: "pcmdata_old.php",
 							type: "GET",
-							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
+							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
+								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
 							success: function (data) {
 								console.log(data);
 							},
@@ -384,7 +389,7 @@ if (isset($_POST['client'])) {
 	<?php
 	include('../menu/menu.php');
 	include('php/manage_identification.php');
-  echo'where are we ?';
+	echo 'where are we ?';
 
 	?>
 	<div class="form-group row" style="width: 98%; margin-top:5px;">
@@ -514,10 +519,10 @@ if (isset($_POST['client'])) {
 						}
 						break;
 					}
-					if(strlen($nida) >= 16)
-					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+					if (strlen($nida) >= 16)
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
 					else
-					$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
+						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
 					$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 					if ($upid == 0) {
 						echo '<span color=salmon>This Patient has no UPID</span>';
@@ -686,17 +691,20 @@ if (isset($_POST['client'])) {
 			</div>
 			<!---------------------------CONSULTATION-------------------------------->
 
+
+
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;"><br>
 				<div class="card-header text-center text-white">
 					<!-- Button -->
 					<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
 						style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
 						onclick="showRhiHistory()">
-						<i class="fas fa-eye"></i> RHIE History
+						<i class="fas fa-eye"></i> Patient History (RHIE)
 					</button>
 				</div>
 				<!-- header section -->
 				<div class="row">
+
 					<div class="col-md-6 mx-2">
 						<?php
 						require "../php/header.php";
@@ -730,7 +738,7 @@ if (isset($_POST['client'])) {
 							$dayts = $interval->days;
 						} else
 							$dayts = "...";
-							// echo $upid;
+						// echo $upid;
 						?>
 
 						<span class="p-3 bg-info text-white" style="border-radius: 14px;">
@@ -838,13 +846,14 @@ if (isset($_POST['client'])) {
 				</div>
 				<br>
 			</div>
+
+			<!-- Modal for history -->
 			<div id="historyPopup" class="modal"
 				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
-				<?php
-				// Replace with your UPID
-				// $upid = "250117-0513-7997";
 
-				// Function to fetch API data
+				<?php
+				// $upid = "221018-2858-9705";
+
 				function fetchApiData($url)
 				{
 					$ch = curl_init($url);
@@ -858,170 +867,174 @@ if (isset($_POST['client'])) {
 					$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 					curl_close($ch);
 
-					if ($httpCode === 200) {
-						return json_decode($response, true);
-					}
-
-					return [];
+					return ($httpCode === 200) ? json_decode($response, true) : [];
 				}
 
-				// Fetch patient details
+				// Fetch Patient Details
 				$clientUrl = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($upid);
 				$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
 
-				// Fetch encounters for the UPID
+				// Fetch Encounters
 				$encountersUrl = "https://197.243.24.138:5000/shr/Encounter?searchSet=ANY&value=" . urlencode($upid);
 				$encountersData = fetchApiData($encountersUrl);
-
-				// Fetch medications for the UPID
-				$medicationsUrl = "https://197.243.24.138:5000/shr/MedicationRequest?searchSet=UPI&value=" . urlencode($upid);
-				$medicationsData = fetchApiData($medicationsUrl);
 				?>
+
 				<div class="modal-content"
 					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+
 					<span class="close"
 						style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
 						onclick="closePopup()">&times;</span>
+
 					<div>
-						<h4 class="text-primary">Rwanda Health Information Exchange. History Details</h4>
+						<h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
 						<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
-							Ministry of Health system (Rwanda Health Information.). It displays only the available
-							stored history.</p>
+							Ministry of Health system (RHI).</p>
 						<hr>
 					</div>
 
-					<!-- Client Data and Filter/Search Buttons -->
-					<div class="d-flex justify-content-between align-items-center mb-3">
-						<?php if ($patientData): ?>
-							<div>
-								<strong>Client: </strong>
-								<?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
-								<?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
-								<strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
-								<strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
-							</div>
-						<?php endif; ?>
-						<div>
-							<form id="filterForm" style="display: inline;">
-								<label for="fromDate">From:</label>
-								<input type="date" class="form-control border border-secondary" id="fromDate" name="fromDate"
-									style="display: inline-block; width: auto;" />
-								<label for="toDate">To:</label>
-								<input type="date" id="toDate" name="toDate"
-									style="display: inline-block; width: auto;" />
-								<button type="button" onclick="applyFilter()"
-									class="btn btn-primary btn-sm">Apply</button>
-								<button type="button" onclick="resetFilter()"
-									class="btn btn-secondary btn-sm">Reset</button>
-							</form>
-							<input type="text" id="searchInput" placeholder="Search..." onkeyup="searchTable()"
-								style="width: 200px;" />
-							<button class="btn btn-success" onclick="printPopupContent()"><i class="fa fa-print"></i>
-								Print</button>
+				
+        <!-- Client Data -->
+        <?php if ($patientData): ?>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="p-2 bg-light rounded">
+                    <strong>Client: </strong>
+                    <?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
+                    <?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
+                    <strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
+                    <strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
+                </div>
+                <div>
+                    <input type="text" id="searchInput" class="form-control d-inline-block w-auto" placeholder="Search..." onkeyup="searchTable()">
+                    <input type="date" id="fromDate" class="form-control d-inline-block w-auto">
+                    <input type="date" id="toDate" class="form-control d-inline-block w-auto">
+                    <button class="btn btn-primary btn-sm" onclick="applyFilter()">Filter</button>
+                    <button class="btn btn-secondary btn-sm" onclick="resetFilter()">Reset</button>
+                    <button class="btn btn-success btn-sm" onclick="printPopupContent()"><i class="fa fa-print"></i> Print</button>
+                </div>
+            </div>
+        <?php endif; ?>
 
-
-						</div>
-					</div>
-
-					<!-- Encounters -->
+					<!-- Encounters Grouped by Date -->
 					<h5>Encounters</h5>
 					<?php if (!empty($encountersData['entry'])): ?>
-						<table class="table table-bordered" id="encountersTable">
-							<thead style="background-color:rgb(50, 216, 225); color: white;">
-								<tr>
-									<th>Type</th>
-									<th>Start Date</th>
-									<th>Observations</th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php foreach ($encountersData['entry'] as $entry): ?>
-									<?php
-									$encounter = $entry['resource'];
-									$encounterId = $encounter['id'] ?? "N/A";
-									$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
-									$startDate = $encounter['period']['start'] ?? "N/A";
+						<?php
+						$groupedEncounters = [];
 
-									// Fetch observations for the encounter
-									$observationsUrl = "https://197.243.24.138:5000/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
-									$observationsData = fetchApiData($observationsUrl);
-									?>
-									<tr>
-										<td><?= htmlspecialchars($type) ?></td>
-										<td><?= htmlspecialchars($startDate) ?></td>
-										<td>
-											<?php if (!empty($observationsData['entry'])): ?>
-												<table class="table table-sm table-bordered">
-													<thead>
+						// Group encounters by date and collect locations
+						foreach ($encountersData['entry'] as $entry) {
+							$encounter = $entry['resource'];
+							$startDate = isset($encounter['period']['start']) ? date('Y-m-d', strtotime($encounter['period']['start'])) : "Unknown Date";
+							$location = $encounter['location'][0]['location']['display'] ?? "Unknown Location";
+
+							$groupedEncounters[$startDate]['encounters'][] = $encounter;
+							$groupedEncounters[$startDate]['locations'][] = $location;
+						}
+
+						// Sort encounters by date (Descending Order)
+						krsort($groupedEncounters);
+						?>
+
+						<div class="accordion" id="encounterAccordion">
+							<?php  foreach ($groupedEncounters as $date => $data): ?>
+								<?php
+								$encounters = $data['encounters'];
+								$locationCounts = array_count_values($data['locations']);
+								$mostCommonLocation = array_search(max($locationCounts), $locationCounts); // Find the most frequent location
+								?>
+
+								<div class="card ">
+									<div class="card-header rounded" style="background-color:rgb(46, 98, 167); color: dark;">
+										<h5 class="mb-0">
+											<button class="btn btn-link rounded text-white" style="text-decoration: none;" type="button" data-toggle="collapse"
+												data-target="#collapse<?= md5($date) ?>" aria-expanded="true">
+												📍 <?= htmlspecialchars($mostCommonLocation) ?> | 📅
+												<?= htmlspecialchars($date) ?> | <strong>(<?= count($encounters) ?>
+													Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
+											</button>
+										</h5>
+									</div>
+
+									<div id="collapse<?= md5($date) ?>" class="collapse" data-parent="#encounterAccordion">
+										<div class="card-body">
+											<table class="table table-bordered">
+												<thead>
+													<tr>
+													<th>#</th>
+														<th>Type</th>
+														<th>Location</th>
+														<th>Actions</th>
+													</tr>
+												</thead>
+												<tbody>
+													<?php $i=1; foreach ($encounters as $index => $encounter): ?>
+														<?php
+														$encounterId = $encounter['id'] ?? "N/A";
+														$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
+														$location = $encounter['location'][0]['location']['display'] ?? "N/A";
+
+														$observationsUrl = "https://197.243.24.138:5000/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
+														$observationsData = fetchApiData($observationsUrl);
+														?>
 														<tr>
-															<th>Code</th>
-															<th>Result</th>
-															<th>Status</th>
+															<td><?= $i++ ?></td>
+															<td><?= htmlspecialchars($type) ?></td>
+															<td><?= htmlspecialchars($location) ?></td>
+															<td>
+																<button class="btn btn-info btn-sm"
+																	onclick="toggleDetails('details<?= $date . $index ?>')">
+																	<i class="fas fa-eye"></i> View More
+																</button>
+															</td>
 														</tr>
-													</thead>
-													<tbody>
-														<?php foreach ($observationsData['entry'] as $obsEntry): ?>
-															<?php $observation = $obsEntry['resource']; ?>
-															<tr>
-																<td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
-																</td>
-																<td><?= htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display'] ?? "N/A") ?>
-																</td>
-																<td><?= htmlspecialchars($observation['status'] ?? "N/A") ?></td>
-															</tr>
-														<?php endforeach; ?>
-													</tbody>
-												</table>
-											<?php else: ?>
-												<p>No Observations found.</p>
-											<?php endif; ?>
-										</td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
+														<tr id="details<?= $date . $index ?>" style="display: none;">
+															<td colspan="4">
+																<?php if (!empty($observationsData['entry'])): ?>
+																	<h6>Observations:</h6>
+																	<table class="table table-sm table-bordered">
+																		<thead>
+																			<tr>
+																				<th>#</th>
+																				<th>Code</th>
+																				<th>Result</th>
+																				<th>Effective Date & Time</th>
+																			</tr>
+																		</thead>
+																		<tbody>
+																			<?php $i=1; foreach ($observationsData['entry'] as $obsEntry): ?>
+																				<?php $observation = $obsEntry['resource']; ?>
+																				<tr>
+																					<td><?= $i++ ?></td>
+																					<td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
+																					</td>
+																					<td><?= htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display'] ?? "N/A") ?>
+																					</td>
+																					<td><?= htmlspecialchars($observation['effectiveDateTime'] ?? "N/A") ?>
+																					</td>
+																				</tr>
+																			<?php endforeach; ?>
+																		</tbody>
+																	</table>
+																<?php else: ?>
+																	<p>No Observations found for this encounter.</p>
+																<?php endif; ?>
+															</td>
+														</tr>
+													<?php endforeach; ?>
+												</tbody>
+											</table>
+										</div>
+									</div>
+								</div>
+							<?php endforeach; ?>
+						</div>
 					<?php else: ?>
 						<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
 					<?php endif; ?>
-
-					<!-- Medications -->
-					<h5>Medications</h5>
-					<?php if (!empty($medicationsData['entry'])): ?>
-						<table class="table table-bordered" id="medicationsTable">
-							<thead style="background-color:rgb(43, 198, 207); color: white;">
-								<tr>
-									<th>No</th>
-									<th>Date</th>
-									<th>Medication</th>
-									<th>Requester</th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php $i = 1;
-								foreach ($medicationsData['entry'] as $medEntry): ?>
-									<?php $medication = $medEntry['resource']; ?>
-									<tr>
-										<td><?= $i ?></td>
-										<td><?= htmlspecialchars($medication['authoredOn'] ?? "N/A") ?></td>
-										<td><?= htmlspecialchars($medication['medicationCodeableConcept']['coding'][0]['display'] ?? "N/A") ?>
-										</td>
-										<td><?= htmlspecialchars($medication['requester']['display'] ?? "N/A") ?></td>
-									</tr>
-									<?php $i++; ?>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-					<?php else: ?>
-						<p>No Medications found for UPID <?= htmlspecialchars($upid) ?>.</p>
-					<?php endif; ?>
-
-					<!-- Print Button -->
-					<div class="mt-3">
-						<button class="btn btn-success" onclick="window.print()"><i class="fa fa-print"></i>
-							Print</button>
-					</div>
 				</div>
 			</div>
+
+
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
@@ -1183,7 +1196,7 @@ if (isset($_POST['client'])) {
 				// 	while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
 				// 		$numb = $rowv['voucher_no'];
 				// 	}
-
+				
 				// 	if ($insu == 'MUSA') {
 				// 		// echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
 				// 	}
@@ -1453,9 +1466,11 @@ if (isset($_POST['client'])) {
 		});
 
 	});
+
 	function openNote() {
 		document.getElementById("note").style.display = "block";
 	}
+
 	function closeNote() {
 		document.getElementById("note").style.display = "none";
 	}
@@ -1593,7 +1608,7 @@ if (isset($_POST['client'])) {
 			printWindow.document.write(`
 				<html>
 				<head>
-					<title>Print Rwanda Health Information. History</title>
+					<title>Print Rwanda Health Information Exchange . History</title>
 					<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 					<style>
 						body { font-family: Arial, sans-serif; margin: 20px; }
@@ -1615,6 +1630,21 @@ if (isset($_POST['client'])) {
 		} else {
 			alert('Popup content not found!');
 		}
+	}
+</script>
+
+<!-- <script>
+	function toggleDetails(rowId) {
+		document.querySelectorAll("[id^=details]").forEach(el => el.style.display = "none");
+		const row = document.getElementById(rowId);
+		row.style.display = row.style.display === 'none' ? '' : 'none';
+	}
+</script> -->
+<script>
+	function toggleDetails(rowId) {
+		document.querySelectorAll("[id^=details]").forEach(el => el.style.display = "none");
+		const row = document.getElementById(rowId);
+		row.style.display = row.style.display === 'none' ? '' : 'none';
 	}
 </script>
 
