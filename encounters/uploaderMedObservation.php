@@ -3,7 +3,7 @@ include '../link.php';
 
 try {
   // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounter')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encountermed')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   foreach ($bundle as $row) {
@@ -36,22 +36,6 @@ try {
       $Practitioner = htmlspecialchars($row['Practitioner']);
       // $duration=2;
       $away= $item_status==1 ? "" :  "|| ---Not Taken";
-      // $stmtobser = $dbh->prepare("SELECT posologie,duration FROM posologie WHERE client_id = :client_id AND prod_id = :item_id AND date = :item_date");
-      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-      // $stmtobser->bindParam(':item_date', $item_date, PDO::PARAM_STR);
-
-      // $stmtobser->execute();
-      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
-      // $stmt->closeCursor();
-
-      // if ($observ) {
-      //   $poso = htmlspecialchars($observ['posologie']);
-      //   $duration = htmlspecialchars($observ['duration']);
-      // } else {
-      //   echo "No results found.";
-      
-      // }
 
       $encounterJson = [
         "resourceType" => "Observation",
@@ -176,7 +160,7 @@ function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
 
     if ($result['total'] == 0) {
       // Update encounters table 
-      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('consultation')";
+      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encountermed')";
       $stmt = $dbh->prepare($updateEncounter);
       $stmt->execute([':encount_id' => $encount_main_id]);
     } else {

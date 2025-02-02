@@ -389,7 +389,7 @@
 		<center>
 			<table style="font-size:13px; border-collapse: collapse;" width="100%" border="1" cellspacing="0" cellpadding="0">
 				<tr bgcolor="#D2E9FF">
-					<th scope="col" style="font-size:19px;" colspan="2">Diagnostic Principale</th>
+					<th scope="col" style="font-size:19px;" colspan="2">Diagnostic Principale </th>
 				</tr>
 				<?php
 					$i = 0;

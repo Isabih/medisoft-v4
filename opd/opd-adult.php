@@ -67,15 +67,15 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 			$service1 = 'PHYSIOTHERAPY';
 			break;
 		default:
-		//echo "No Insurance";
+			//echo "No Insurance";
 	}
 	if (isset($_POST["noted"])) {
 		// Retrieve data from the form
 		$client_id = mysqli_real_escape_string($link, $_POST['client_id']); // Sanitize input
 		$doctor_id = mysqli_real_escape_string($link, $_POST['doctor_id']);
 		$note = mysqli_real_escape_string($link, $_POST['note']);
-		$date = mysqli_real_escape_string($link, $_POST['date']);
-		$sql = "INSERT INTO doctors_notes (client_id, doctor_id, note, date) VALUES ('$client_id', '$doctor_id', '$note', '$date')";
+		$date_note = mysqli_real_escape_string($link, $_POST['date']);
+		$sql = "INSERT INTO doctors_notes (client_id, doctor_id, note, date) VALUES ('$client_id', '$doctor_id', '$note', '$date_note')";
 
 		try {
 			$result = mysqli_query($link, $sql);
@@ -184,7 +184,7 @@ if (isset($_POST['client'])) {
 			} else { // code for IE6, IE5
 				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 			}
-			xmlhttp.onreadystatechange = function () {
+			xmlhttp.onreadystatechange = function() {
 				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 					document.getElementById("poll").innerHTML = xmlhttp.responseText;
 				}
@@ -200,7 +200,7 @@ if (isset($_POST['client'])) {
 			} else { // code for IE6, IE5
 				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 			}
-			xmlhttp.onreadystatechange = function () {
+			xmlhttp.onreadystatechange = function() {
 				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 					document.getElementById("poll1").innerHTML = xmlhttp.responseText;
 				}
@@ -216,11 +216,11 @@ if (isset($_POST['client'])) {
 				url: "co-waiting-list.php",
 				type: "GET",
 				data: "service=" + service,
-				success: function (data) {
+				success: function(data) {
 					$("#form_output").html(data);
 					console.log(data);
 				},
-				error: function (jXHR, textStatus, errorThrown) {
+				error: function(jXHR, textStatus, errorThrown) {
 					alert(errorThrown);
 				}
 			}); // AJAX Get Jquery statment   
@@ -237,10 +237,10 @@ if (isset($_POST['client'])) {
 					type: "GET",
 					data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" +
 						service + "&type=" + type + "&comment=" + comment,
-					success: function (data) {
+					success: function(data) {
 						console.log(data);
 					},
-					error: function (jXHR, textStatus, errorThrown) {
+					error: function(jXHR, textStatus, errorThrown) {
 						alert(errorThrown);
 					}
 				});
@@ -254,10 +254,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function (data) {
+							success: function(data) {
 								console.log(data);
 							},
-							error: function (jXHR, textStatus, errorThrown) {
+							error: function(jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -269,10 +269,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function (data) {
+							success: function(data) {
 								console.log(data);
 							},
-							error: function (jXHR, textStatus, errorThrown) {
+							error: function(jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -287,10 +287,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function (data) {
+							success: function(data) {
 								console.log(data);
 							},
-							error: function (jXHR, textStatus, errorThrown) {
+							error: function(jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -302,10 +302,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function (data) {
+							success: function(data) {
 								console.log(data);
 							},
-							error: function (jXHR, textStatus, errorThrown) {
+							error: function(jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -402,8 +402,8 @@ if (isset($_POST['client'])) {
 					if (isset($_GET['code']) || isset($_POST['code'])) {
 
 						$code = $_GET['code'] or $code = $_POST['code'];
-						$date = $_GET['date'] or $date = $_POST['date'];
-						$period = date("F-Y", strtotime($date));
+						$date_opd = $_GET['date'] or $date_opd = $_POST['date'];
+						$period = date("F-Y", strtotime($date_opd));
 						$_SESSION['period'] = $period;
 						$service = $_POST['service'] or $service = $_GET['service'];
 						$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
@@ -442,9 +442,9 @@ if (isset($_POST['client'])) {
 							$insurance = $rowlast['insurance'];
 							$dep = $rowlast['department_aff'];
 
-							client_identity($code, $date);
+							client_identity($code, $date_opd);
 							// echo '<b>&nbsp;<font size="4">' . ucfirst($rowlast['beneficiary']) . '&nbsp;&nbsp;---></b>[' . strtoupper($rowlast['insurance']) . ']';
-					
+
 							break;
 						}
 
@@ -458,28 +458,29 @@ if (isset($_POST['client'])) {
 					?>
 					<label>
 						Zone:
-						<?= check_box(39, 40, $code, $date, $service) ?>,
+						<?= check_box(39, 40, $code, $date_opd, $service) ?>,
 						HZ:
-						<?= check_box(40, 39, $code, $date, $service) ?>,
+						<?= check_box(40, 39, $code, $date_opd, $service) ?>,
 						HD:
-						<?= check_box(41, 39, $code, $date, $service) ?>,&nbsp;&nbsp;
+						<?= check_box(41, 39, $code, $date_opd, $service) ?>,&nbsp;&nbsp;
 						Poids:
-						<?= input_box(7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
 						NC:
-						<?= check_box(2, 3, $code, $date, $service) ?>,
+						<?= check_box(2, 3, $code, $date_opd, $service) ?>,
 						AC:
-						<?= check_box(3, 2, $code, $date, $service) ?>,&nbsp;&nbsp;
+						<?= check_box(3, 2, $code, $date_opd, $service) ?>,&nbsp;&nbsp;
 						Taille:
-						<?= input_box(8, $code, $date, 45, $service); ?>,
+						<?= input_box(8, $code, $date_opd, 45, $service); ?>,
 						Temperature:
-						<?= input_box(37, $code, $date, 45, $service); ?> &deg;C,
+						<?= input_box(37, $code, $date_opd, 45, $service); ?> &deg;C,
 						Tension:
-						<?= input_box_depistage(45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); ?>&nbsp;,
+						<?= input_box_depistage(45, $code, $date_opd, 45, $service); //input_box(403, $code, $date_opd, 45, $service); 
+						?>&nbsp;,
 						Oxygen:
-						<?= input_box(38, $code, $date, 45, $service); ?>&nbsp;,
+						<?= input_box(38, $code, $date_opd, 45, $service); ?>&nbsp;,
 						Transferée par CHW:
 						Oui
-						<?= check_box(1, '', $code, $date, $service); ?>
+						<?= check_box(1, '', $code, $date_opd, $service); ?>
 						</form>
 					</label>
 					<!-- Address -->
@@ -552,11 +553,10 @@ if (isset($_POST['client'])) {
 											$code = $_GET['code'] or $code = $_POST['code'];
 
 											// $code = htmlspecialchars($_GET['code']);
-										
+
 
 										} else {
 											echo "<p>Choose Client First</p>";
-
 										}
 										?>
 
@@ -580,7 +580,7 @@ if (isset($_POST['client'])) {
 													<input type="hidden" name="doctor_id"
 														value="<?= isset($_SESSION['user_id']) ? htmlspecialchars($_SESSION['user_id']) : ''; ?>">
 													<input type="hidden" name="date"
-														value="<?= htmlspecialchars($date12); ?>">
+														value="<?= htmlspecialchars($date_opd12); ?>">
 													<input type="hidden" value="<?= htmlspecialchars($code); ?>"
 														name="code" />
 													<input type="hidden" value="<?= htmlspecialchars($service); ?>"
@@ -601,13 +601,13 @@ if (isset($_POST['client'])) {
 
 									<!-- <label for="date">Date:</label> -->
 									<!-- <input type="hidden" name="insu" value="<? //= $insu; 
-									?>"> -->
+																																?>"> -->
 								</div>
 								<div class="column">
 									<h2>Client's Notes</h2>
 									<?php
 									// Fetch and display notes for a particular client_id and date
-									if (isset($code) && isset($date12)) {
+									if (isset($code) && isset($date_opd12)) {
 										$i = 0;
 										$sql = "SELECT id, note, date FROM doctors_notes WHERE client_id = '$code'";
 										$result = mysqli_query($link, $sql);
@@ -632,7 +632,7 @@ if (isset($_POST['client'])) {
 													<form method="POST" action="">
 														<input type="hidden" name="note_id" value="' . $row['id'] . '">  
 														<input type="hidden" name="client_id" value="' . $code . '">
-														<input type="hidden" name="date" value="' . $date12 . '">
+														<input type="hidden" name="date" value="' . $date_opd12 . '">
 														<input type="submit" style="width:50px;height:25px;border:0px;padding:2px;background-color:#f00;color:#fff;" value="X">
 													</form>
 													</td>';
@@ -661,7 +661,7 @@ if (isset($_POST['client'])) {
 					<!--------->
 					<?php
 					if (isset($code)) {
-						$zid = "SELECT orders.checked FROM orders WHERE orders.client_id='$code' AND orders.date='$date' LIMIT 1";
+						$zid = "SELECT orders.checked FROM orders WHERE orders.client_id='$code' AND orders.date='$date_opd' LIMIT 1";
 						$retvalid = mysqli_query($link, $zid);
 						if (!$retvalid) {
 							die('Error: ' . mysqli_error($link));
@@ -669,12 +669,12 @@ if (isset($_POST['client'])) {
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-								?>
-					<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?= $id; ?>&date=<?= $date; ?>"
-						onmouseover="getVote(this.value,<?= $id; ?>,<?= date('Ymd', strtotime($date)); ?>,<?= $service; ?>)"
-						onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
-						<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong>
-					</a>
+					?>
+								<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?= $id; ?>&date=<?= $date_opd; ?>"
+									onmouseover="getVote(this.value,<?= $id; ?>,<?= date('Ymd', strtotime($date_opd)); ?>,<?= $service; ?>)"
+									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+									<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong>
+								</a>
 					<?php }
 						}
 					}
@@ -682,9 +682,9 @@ if (isset($_POST['client'])) {
 					<!--------->
 					<div id="poll-no-need"></div>
 					<?php if (!empty($code)) { ?>
-					<div style="width:85% !important;">
-						<?= plaintes($date, $code, 9, $service); ?>
-					</div>
+						<div style="width:85% !important;">
+							<?= plaintes($date_opd, $code, 9, $service); ?>
+						</div>
 					<?php } ?>
 				</div>
 				<!---------------------------umwirondoro--------------------------------->
@@ -797,8 +797,8 @@ if (isset($_POST['client'])) {
 					<INPUT TYPE="radio" style="visibility:hidden;" NAME="RadioGroupName" ID="GroupName"
 						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
 					<label for="GroupName"> History of fever within 48hours <br>
-						O= Oui <?= check_box(35, '', $code, $date, $service); ?> <br>
-						N= Non <?= check_box(36, '', $code, $date, $service); ?>
+						O= Oui <?= check_box(35, '', $code, $date_opd, $service); ?> <br>
+						N= Non <?= check_box(36, '', $code, $date_opd, $service); ?>
 					</label>
 				</div>
 				<div class="col-md-11"
@@ -817,11 +817,11 @@ if (isset($_POST['client'])) {
 					<INPUT TYPE="radio" style="visibility:hidden;" NAME="RadioGroupName" ID="GroupName"
 						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
 					<label for="GroupName">Résultats outcome[A
-						<?= check_box(21, '', $code, $date, $service); ?>, H
-						<?= check_box(22, '', $code, $date, $service); ?>, R
-						<?= check_box(23, '', $code, $date, $service); ?>, C
-						<?= check_box(24, '', $code, $date, $service); ?>, D
-						<?= check_box(25, '', $code, $date, $service); ?>]
+						<?= check_box(21, '', $code, $date_opd, $service); ?>, H
+						<?= check_box(22, '', $code, $date_opd, $service); ?>, R
+						<?= check_box(23, '', $code, $date_opd, $service); ?>, C
+						<?= check_box(24, '', $code, $date_opd, $service); ?>, D
+						<?= check_box(25, '', $code, $date_opd, $service); ?>]
 					</label>
 				</div>
 				<div class="col-md-11"
@@ -837,7 +837,7 @@ if (isset($_POST['client'])) {
 					<?php
 
 					echo
-						'<td>
+					'<td>
 				  <a href="../new.php?client=' . $code . '" target="_blank">
 				  <span class="badge badge-success" style="height:15px;padding:5%; width:50%; display:inline-block; font-size: 15px;">Historique</span>
 				  </a>
@@ -849,187 +849,189 @@ if (isset($_POST['client'])) {
 
 			<!-- Modal for history -->
 			<div id="historyPopup" class="modal"
-    style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 
-    <?php
-    // $upid = "250114-0212-2299";
+				<?php
+				// $upid = "250114-0212-2299";
 
-    function fetchApiData($url)
-    {
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+				function fetchApiData($url)
+				{
+					$ch = curl_init($url);
+					curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+					curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+					curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+					curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+					curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+					curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+					$response = curl_exec($ch);
+					$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+					curl_close($ch);
 
-        return ($httpCode === 200) ? json_decode($response, true) : [];
-    }
+					return ($httpCode === 200) ? json_decode($response, true) : [];
+				}
 
-    // Fetch Patient Details
-    $clientUrl = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($upid);
-    $patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
+				// Fetch Patient Details
+				$clientUrl = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($upid);
+				$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
 
-    // Fetch Encounters
-    $encountersUrl = "https://197.243.24.138:5000/shr/Encounter?searchSet=ANY&value=" . urlencode($upid)."&page=1&size=10000";
-    $encountersData = fetchApiData($encountersUrl);
-    ?>
+				// Fetch Encounters
+				$encountersUrl = "https://197.243.24.138:5000/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=10000";
+				$encountersData = fetchApiData($encountersUrl);
+				?>
 
-    <div class="modal-content"
-        style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-        <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
-            onclick="closePopup()">&times;</span>
+				<div class="modal-content"
+					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+					<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
+						onclick="closePopup()">&times;</span>
 
-        <div>
-            <h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
-            <p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
-                Ministry of Health system (RHIE).</p>
-            <hr>
-        </div>
+					<div>
+						<h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
+						<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
+							Ministry of Health system (RHIE).</p>
+						<hr>
+					</div>
 
-        <!-- Client Data -->
-        <?php if ($patientData): ?>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div class="p-2 bg-light rounded">
-                <strong>Client: </strong>
-                <?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
-                <?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
-                <strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
-                <strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
-            </div>
-            <div>
-                <input type="text" id="searchInput" class="form-control d-inline-block w-auto"
-                    placeholder="Search..." onkeyup="searchTable()">
-                <input type="date" id="fromDate" class="form-control d-inline-block w-auto">
-                <input type="date" id="toDate" class="form-control d-inline-block w-auto">
-                <button class="btn btn-primary btn-sm" onclick="applyFilter()">Filter</button>
-                <button class="btn btn-secondary btn-sm" onclick="resetFilter()">Reset</button>
-                <button class="btn btn-success btn-sm" onclick="printPopupContent()"><i class="fa fa-print"></i>
-                    Print</button>
-            </div>
-        </div>
-        <?php endif; ?>
+					<!-- Client Data -->
+					<?php if ($patientData): ?>
+						<div class="d-flex justify-content-between align-items-center mb-3">
+							<div class="p-2 bg-light rounded">
+								<strong>Client: </strong>
+								<?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
+								<?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
+								<strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
+								<strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
+							</div>
+							<div>
+								<input type="text" id="searchInput" class="form-control d-inline-block w-auto"
+									placeholder="Search..." onkeyup="searchTable()">
+								<input type="date" id="fromDate" class="form-control d-inline-block w-auto">
+								<input type="date" id="toDate" class="form-control d-inline-block w-auto">
+								<button class="btn btn-primary btn-sm" onclick="applyFilter()">Filter</button>
+								<button class="btn btn-secondary btn-sm" onclick="resetFilter()">Reset</button>
+								<button class="btn btn-success btn-sm" onclick="printPopupContent()"><i class="fa fa-print"></i>
+									Print</button>
+							</div>
+						</div>
+					<?php endif; ?>
 
-        <!-- Encounters Grouped by Date and Location -->
-        <h5>Encounters</h5>
-        <?php if (!empty($encountersData['entry'])): ?>
-        <?php
-        $groupedEncounters = [];
+					<!-- Encounters Grouped by Date and Location -->
+					<h5>Encounters</h5>
+					<?php if (!empty($encountersData['entry'])): ?>
+						<?php
+						$groupedEncounters = [];
 
-        // Group encounters by date and location
-        foreach ($encountersData['entry'] as $entry) {
-            $encounter = $entry['resource'];
-            $startDate = isset($encounter['period']['start']) ? date('Y-m-d', strtotime($encounter['period']['start'])) : "Unknown Date";
-            $location = $encounter['location'][0]['location']['display'] ?? "Unknown Location";
+						// Group encounters by date and location
+						foreach ($encountersData['entry'] as $entry) {
+							$encounter = $entry['resource'];
+							$startDate = isset($encounter['period']['start']) ? date('Y-m-d', strtotime($encounter['period']['start'])) : "Unknown Date";
+							$location = $encounter['location'][0]['location']['display'] ?? "Unknown Location";
 
-            $groupedEncounters[$startDate][$location][] = $encounter;
-        }
+							$groupedEncounters[$startDate][$location][] = $encounter;
+						}
 
-        // Sort encounters by date (Descending Order)
-        krsort($groupedEncounters);
-        ?>
+						// Sort encounters by date (Descending Order)
+						krsort($groupedEncounters);
+						?>
 
-        <div class="accordion" id="encounterAccordion">
-            <?php foreach ($groupedEncounters as $date => $locations): ?>
-            <?php foreach ($locations as $location => $encounters): ?>
-            <div class="card">
-                <div class="card-header" style="background-color: #32d8e1; color: white;">
-                    <h5 class="mb-0">
-                        <button class="btn btn-link text-white" type="button" data-toggle="collapse"
-                            data-target="#collapse<?= md5($date . $location) ?>" aria-expanded="true">
-                            📍 <?= htmlspecialchars($location) ?> | 📅
-                            <?= htmlspecialchars($date) ?> | <strong>(<?= count($encounters) ?>
-                                Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
-                        </button>
-                    </h5>
-                </div>
+						<div class="accordion" id="encounterAccordion">
+							<?php foreach ($groupedEncounters as $date => $locations): ?>
+								<?php foreach ($locations as $location => $encounters): ?>
+									<div class="card">
+										<div class="card-header bg-info h3">
+											<h5 class="mb-0">
+												<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" aria-expanded="true">
+													📍 <font size=+2><?= htmlspecialchars($location) ?></font> | 📅
+													<font size=+1><?= htmlspecialchars($date) ?></font> | <strong>(<?= count($encounters) ?>
+														Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
+												</button>
+											</h5>
+										</div>
 
-                <div id="collapse<?= md5($date . $location) ?>" class="collapse" data-parent="#encounterAccordion">
-                    <div class="card-body">
-                        <table class="table table-bordered">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Type</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php $i = 1;
-                                foreach ($encounters as $index => $encounter): ?>
-                                <?php
-                                $encounterId = $encounter['id'] ?? "N/A";
-                                $type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
+										<div id="collapse<?= md5($date . $location) ?>" class="collapse" data-parent="#encounterAccordion">
+											<div class="card-body">
+												<table class="table table-bordered">
+													<thead>
+														<tr>
+															<th>#</th>
+															<th>Type</th>
+															<th>Actions</th>
+														</tr>
+													</thead>
+													<tbody>
+														<?php $i = 1;
+														foreach ($encounters as $index => $encounter): ?>
+															<?php
+															$encounterId = $encounter['id'] ?? "N/A";
+															$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
 
-                                $observationsUrl = "https://197.243.24.138:5000/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
-                                $observationsData = fetchApiData($observationsUrl);
-                                ?>
-                                <tr>
-                                    <td><?= $i++ ?></td>
-                                    <td><?= htmlspecialchars($type) ?></td>
-                                    <td>
-                                        <button class="btn btn-info btn-sm"
-                                            onclick="toggleDetails('details<?= $date . $location . $index ?>')">
-                                            <i class="fas fa-eye"></i> View More
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr id="details<?= $date . $location . $index ?>" style="display: none;">
-                                    <td colspan="3">
-                                        <?php if (!empty($observationsData['entry'])): ?>
-                                        <h6>Observations:</h6>
-                                        <table class="table table-sm table-bordered">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Code</th>
-                                                    <th>Result</th>
-                                                    <th>Effective Date & Time</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php $j = 1;
-                                                foreach ($observationsData['entry'] as $obsEntry): ?>
-                                                <?php $observation = $obsEntry['resource']; ?>
-                                                <tr>
-                                                    <td><?= $j++ ?></td>
-                                                    <td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
-                                                    </td>
-                                                    <td><?php
-																										if($observation['valueCodeableConcept']){echo $observation['valueCodeableConcept']['coding'][0]['display'];}else{
-																											echo $observation['valueQuantity']['value'];
-																										}
-																										//htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display']||['object']['valueQuantity']['value'] ?? "N/A") ?>
-                                                    </td>
-                                                    <td><?= htmlspecialchars($observation['effectiveDateTime'] ?? "N/A") ?>
-                                                    </td>
-                                                </tr>
-                                                <?php endforeach; ?>
-                                            </tbody>
-                                        </table>
-                                        <?php else: ?>
-                                        <p>No Observations found for this encounter.</p>
-                                        <?php endif; ?>
-                                    </td>
-                                </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
-            <?php endforeach; ?>
-        </div>
-        <?php else: ?>
-        <p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
-        <?php endif; ?>
-    </div>
-</div>
+															$observationsUrl = "https://197.243.24.138:5000/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
+															$observationsData = fetchApiData($observationsUrl);
+															?>
+															<tr>
+																<td><?= $i++ ?></td>
+																<td><?= htmlspecialchars($type) ?></td>
+																<td>
+																	<button class="btn btn-info btn-sm"
+																		onclick="toggleDetails('details<?= $date . $location . $index ?>')">
+																		<i class="fas fa-eye"></i> View More
+																	</button>
+																</td>
+															</tr>
+															<tr id="details<?= $date . $location . $index ?>" style="display: none;">
+																<td colspan="3">
+																	<?php if (!empty($observationsData['entry'])): ?>
+																		<h6>Observations:</h6>
+																		<table class="table table-sm table-bordered">
+																			<thead>
+																				<tr>
+																					<th>#</th>
+																					<th>Code</th>
+																					<th>Result</th>
+																					<th>Effective Date & Time</th>
+																				</tr>
+																			</thead>
+																			<tbody>
+																				<?php $j = 1;
+																				foreach ($observationsData['entry'] as $obsEntry): ?>
+																					<?php $observation = $obsEntry['resource']; ?>
+																					<tr>
+																						<td><?= $j++ ?></td>
+																						<td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
+																						</td>
+																						<td><?php
+																								if ($observation['valueCodeableConcept']) {
+																									echo $observation['valueCodeableConcept']['coding'][0]['display'];
+																								} else {
+																									echo $observation['valueQuantity']['value'];
+																								}
+																								//htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display']||['object']['valueQuantity']['value'] ?? "N/A") 
+																								?>
+																						</td>
+																						<td><?= htmlspecialchars($observation['effectiveDateTime'] ?? "N/A") ?>
+																						</td>
+																					</tr>
+																				<?php endforeach; ?>
+																			</tbody>
+																		</table>
+																	<?php else: ?>
+																		<p>No Observations found for this encounter.</p>
+																	<?php endif; ?>
+																</td>
+															</tr>
+														<?php endforeach; ?>
+													</tbody>
+												</table>
+											</div>
+										</div>
+									</div>
+								<?php endforeach; ?>
+							<?php endforeach; ?>
+						</div>
+					<?php else: ?>
+						<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
+					<?php endif; ?>
+				</div>
+			</div>
 
 
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
@@ -1039,16 +1041,16 @@ if (isset($_POST['client'])) {
 						<details style="width:40%;float:left;">
 							<summary>
 								Dépistage TB, TB Screening <br> Y =Presumptive TB
-								<?= check_box(26, '', $code, $date, $service); ?> <br>
+								<?= check_box(26, '', $code, $date_opd, $service); ?> <br>
 								N = not presumptive
-								<?= check_box(27, '', $code, $date, $service); ?>
+								<?= check_box(27, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 					</section>
-					<br><br><br><br><br><br>
+					<br><br><br><?=$date_opd?><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div1 -->
 				<!-- div2 -->
@@ -1058,16 +1060,16 @@ if (isset($_POST['client'])) {
 						<details style="width:40%;float:left;">
 							<summary>
 								Dépistage VIH /HIV Screening:<br> Positif
-								<?= check_box(28, '', $code, $date, $service); ?>
-								<br>Négatif <?= check_box(29, '', $code, $date, $service); ?>
-								<br>Pas fait <?= check_box(30, '', $code, $date, $service); ?>
+								<?= check_box(28, '', $code, $date_opd, $service); ?>
+								<br>Négatif <?= check_box(29, '', $code, $date_opd, $service); ?>
+								<br>Pas fait <?= check_box(30, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div2 -->
 				<!-- div3 -->
@@ -1077,16 +1079,16 @@ if (isset($_POST['client'])) {
 						<details style="width:40%;float:left;">
 							<summary>
 								Dépistage OEIL /EYE Screening:<br> YES
-								<?= check_box(42, '', $code, $date, $service); ?>
-								<br>NO <?= check_box(43, '', $code, $date, $service); ?>
-								<br>Pas fait <?= check_box(44, '', $code, $date, $service); ?>
+								<?= check_box(42, '', $code, $date_opd, $service); ?>
+								<br>NO <?= check_box(43, '', $code, $date_opd, $service); ?>
+								<br>Pas fait <?= check_box(44, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div3 -->
 				<!-- div 4 -->
@@ -1097,27 +1099,27 @@ if (isset($_POST['client'])) {
 						<details style="width:40%;float:left;">
 							<summary>
 								Dépistage IST :<br>Positif(PRESISE IST &nbsp;
-								<?= input_box_depistage(13, $code, $date, 140, $service); ?>)
-								<?= check_box(13, '', $code, $date, $service); ?>
-								<br>Négatif <?= check_box(14, '', $code, $date, $service); ?>
-								<br>Pas fait <?= check_box(15, '', $code, $date, $service); ?>
-								<br>Pas Applicable <?= check_box(16, '', $code, $date, $service); ?>
+								<?= input_box_depistage(13, $code, $date_opd, 140, $service); ?>)
+								<?= check_box(13, '', $code, $date_opd, $service); ?>
+								<br>Négatif <?= check_box(14, '', $code, $date_opd, $service); ?>
+								<br>Pas fait <?= check_box(15, '', $code, $date_opd, $service); ?>
+								<br>Pas Applicable <?= check_box(16, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 						<details style="width:40%;float:left;">
 							<summary>
 								Dépistage Nutrition :<br> Positif
-								<?= check_box(17, '', $code, $date, $service); ?>
-								<br>Négatif <?= check_box(18, '', $code, $date, $service); ?>
-								<br>Pas fait <?= check_box(19, '', $code, $date, $service); ?>
-								<br>Pas Applicable <?= check_box(20, '', $code, $date, $service); ?>
+								<?= check_box(17, '', $code, $date_opd, $service); ?>
+								<br>Négatif <?= check_box(18, '', $code, $date_opd, $service); ?>
+								<br>Pas fait <?= check_box(19, '', $code, $date_opd, $service); ?>
+								<br>Pas Applicable <?= check_box(20, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div4 -->
 				<!-- div5 -->
@@ -1128,18 +1130,18 @@ if (isset($_POST['client'])) {
 							<summary>
 								Depistage NCDs/Screening NCDs:<br>
 								Positif(préciser NCD &nbsp;
-								<?= input_box_depistage(31, $code, $date, 140, $service); ?>)
-								<?= check_box(31, '', $code, $date, $service); ?>
-								<br>Négatif <?= check_box(32, '', $code, $date, $service); ?>
-								<br>Pas fait <?= check_box(33, '', $code, $date, $service); ?>
-								<br>Pas Applicable <?= check_box(34, '', $code, $date, $service); ?>
+								<?= input_box_depistage(31, $code, $date_opd, 140, $service); ?>)
+								<?= check_box(31, '', $code, $date_opd, $service); ?>
+								<br>Négatif <?= check_box(32, '', $code, $date_opd, $service); ?>
+								<br>Pas fait <?= check_box(33, '', $code, $date_opd, $service); ?>
+								<br>Pas Applicable <?= check_box(34, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div 5 -->
 				<!-- div6 -->
@@ -1149,53 +1151,53 @@ if (isset($_POST['client'])) {
 						<details style="width:26%;float:left;">
 							<summary>
 								Statut d'enregistrement: <br>Referée
-								<?= check_box(4, '', $code, $date, $service); ?>
-								<br>Patient habituel <?= check_box(5, '', $code, $date, $service); ?>
-								<br>Contre référe <?= check_box(6, '', $code, $date, $service); ?>
+								<?= check_box(4, '', $code, $date_opd, $service); ?>
+								<br>Patient habituel <?= check_box(5, '', $code, $date_opd, $service); ?>
+								<br>Contre référe <?= check_box(6, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 						<details style="width:24%;float:left;">
 							<summary>
 								Etat Gravidique:<br>Enceinte
-								<?= check_box(10, '', $code, $date, $service); ?>
-								<br>Non Enceinte <?= check_box(11, '', $code, $date, $service); ?>
-								<br>Non applicable <?= check_box(12, '', $code, $date, $service); ?>
+								<?= check_box(10, '', $code, $date_opd, $service); ?>
+								<br>Non Enceinte <?= check_box(11, '', $code, $date_opd, $service); ?>
+								<br>Non applicable <?= check_box(12, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 						<details style="width:43%;float:left;">
 							<summary>
 								Resultat Ex Parasitologique (TDR ou GE) :
-								<?= input_box_depistage(38, $code, $date, 140, $service); ?>
+								<?= input_box_depistage(38, $code, $date_opd, 140, $service); ?>
 								<br>Positif
-								<?= check_box(38, '', $code, $date, $service); ?>
-								<br>Negatif <?= check_box(39, '', $code, $date, $service); ?>
-								<br>Non applicable <?= check_box(40, '', $code, $date, $service); ?>
+								<?= check_box(38, '', $code, $date_opd, $service); ?>
+								<br>Negatif <?= check_box(39, '', $code, $date_opd, $service); ?>
+								<br>Non applicable <?= check_box(40, '', $code, $date_opd, $service); ?>
 							</summary>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div6 -->
 				<!-- div 7 -->
 				<iframe id="GroupName7Div" class="iframe-container" style="display: block;"
-					src="../consultation/tabs-new-consult.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date; ?>&categorie=<?= $categorie; ?>&service=<?= $service; ?>&uid=<?= $use_id; ?>">
+					src="../consultation/tabs-new-consult.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date_opd; ?>&categorie=<?= $categorie; ?>&service=<?= $service; ?>&uid=<?= $use_id; ?>">
 				</iframe>
 				<?php
 				////////////////////////////////////////Voucher-numbering//////////////////////////////////////////////////   
-				// if (!empty($date)) {
-				// 	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
+				// if (!empty($date_opd)) {
+				// 	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date_opd' AND insured=1");
 				// 	if (!$az) {
 				// 		die('Could not Insert data: 8' . mysqli_error($link));
 				// 	}
 				// 	while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
 				// 		$numb = $rowv['voucher_no'];
 				// 	}
-				
+
 				// 	if ($insu == 'MUSA') {
-				// 		// echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
+				// 		// echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date_opd . '&insu=' . $insu . '"></iframe>';
 				// 	}
 				// }
 				////////////////////////////////////////end-of-voucher-numbering//////////////////////////////////////////////////
@@ -1334,19 +1336,19 @@ if (isset($_POST['client'])) {
 				<!-- div9 -->
 
 				<iframe id="GroupName9Div" class="iframe-container"
-					src="../consultation/tabs-new-suggest.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date; ?>&categorie=<?= $categorie; ?>&service=<?= $service; ?>&uid=<?= $use_id; ?>">
+					src="../consultation/tabs-new-suggest.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date_opd; ?>&categorie=<?= $categorie; ?>&service=<?= $service; ?>&uid=<?= $use_id; ?>">
 				</iframe>
 				<!-- end div 9 -->
 				<!-- div 10 -->
 				<DIV class="col-md-11" ID="GroupName10Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
-					<iframe src="../diagno.php?code=<?= $code; ?>&insu=<?= $insu; ?>&date=<?= $date; ?>"
+					<iframe src="../diagno.php?code=<?= $code; ?>&insu=<?= $insu; ?>&date=<?= $date_opd; ?>"
 						style=" overflow:hidden; background-color:#FFF; left: 10px; top: 12%; width: 110%; height: 420px;"
 						frameborder="0"></iframe>
 					<br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 110%; height: 275px;"
-						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date; ?>&period=<?= $period; ?>"></iframe>
+						src="../invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div 10 -->
 				<!-- div 11 -->
@@ -1442,14 +1444,14 @@ if (isset($_POST['client'])) {
 </html>
 
 <script>
-	$(document).ready(function () {
+	$(document).ready(function() {
 
 		$('textarea').tokenfield({
 			autocomplete: {
-				source: function (request, response) {
+				source: function(request, response) {
 					jQuery.get('fetch.php', {
 						query: request.term
-					}, function (data) {
+					}, function(data) {
 						data = JSON.parse(data);
 						response(data);
 					});
@@ -1458,7 +1460,7 @@ if (isset($_POST['client'])) {
 			}
 		});
 
-		$('#search').click(function () {
+		$('#search').click(function() {
 			$('#country_name').text($('#search_data').val());
 		});
 
