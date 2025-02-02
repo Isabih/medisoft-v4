@@ -165,13 +165,13 @@
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$name,$value,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:2 '.mysqli_error($link));}
                 if($query){
-                  echo 'Yeah Man line 164!';
+                  echo 'Yeah Man line 168!';
                   $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
                   $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
-                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 45) {
+                  } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38 || $name == 45) {
                     $type_encounter = "observationvital";
                     $id = $client;
                     $item_id = $name;

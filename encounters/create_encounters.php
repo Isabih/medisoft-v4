@@ -34,7 +34,7 @@ echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . htmlspecialchars($upid
 $query = "SELECT COUNT(upid) AS count FROM encounters WHERE upid = ? AND type = ? AND date = ?";
 $checkStmt = $dbh->prepare($query);
 $type_mapping = [
-    'encountervital' => 'encountervital',
+    'observationvital' => 'encountervital',
     'encounter' => 'encounter',
     'observationpaint' => 'consultation',
     'observationlabo' => 'encounterlabo',

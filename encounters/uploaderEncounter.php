@@ -45,7 +45,7 @@ try {
         "id" => $encount_id,
         "text" => [
           "status" => "generated",
-          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medical Encounter</div>"
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Visite Encounter</div>"
         ],
         "status" => "finished",
         "type" => [
@@ -54,7 +54,7 @@ try {
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
                 "code" => $encount_code,
-                "display" => "Drug Order Encounter"
+                "display" => "Visite Encounter"
               ]
             ]
           ]

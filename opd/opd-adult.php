@@ -939,8 +939,8 @@ if (isset($_POST['client'])) {
 									<div class="card">
 										<div class="card-header bg-info h3">
 											<h5 class="mb-0">
-												<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" aria-expanded="true">
-													📍 <font size=+2><?= htmlspecialchars($location) ?></font> | 📅
+												<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" style="text-decoration: none;" aria-expanded="true">
+													📍 <font size=+1><?= htmlspecialchars($location) ?></font> | 📅
 													<font size=+1><?= htmlspecialchars($date) ?></font> | <strong>(<?= count($encounters) ?>
 														Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
 												</button>
