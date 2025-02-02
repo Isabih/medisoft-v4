@@ -35,7 +35,7 @@ try {
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
       // $duration=2;
-      $away= $item_status==1 ? "Taken" : "Not Taken";
+      $away= $item_status==1 ? "" :  "|| ---Not Taken";
       // $stmtobser = $dbh->prepare("SELECT posologie,duration FROM posologie WHERE client_id = :client_id AND prod_id = :item_id AND date = :item_date");
       // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
       // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
@@ -50,6 +50,7 @@ try {
       //   $duration = htmlspecialchars($observ['duration']);
       // } else {
       //   echo "No results found.";
+      
       // }
 
       $encounterJson = [
@@ -91,7 +92,7 @@ try {
           "coding" => [
             [
               "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => $item_description ." || ".$poso." || ".$duration."days || ".$item_quantity ." || ---".$away
+              "display" => $item_description ." || ".$poso." || ".$duration."days || ".$item_quantity
             ]
           ]
         ],
