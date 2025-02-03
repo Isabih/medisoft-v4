@@ -96,6 +96,7 @@
       <li class='tab'><a href="#jour"><strong>DAILY</strong></a></li>
       <li class='tab'><a href="#ver2"><strong>LOSSES</strong></a></li>
       <li class='tab'><a href="#ver4"><strong>PARAMETERS</strong></a></li>
+      <li class='tab'><a href="#facility"><strong>FACILITIES</strong></a></li>
     </ul>
     <div class='panel-container'>
       <div id="cons">
@@ -124,6 +125,9 @@
 
       <div id="ver4">
         <iframe style="border: 0px solid #F00; width: 100%; height: 100%;" src="settings.php"></iframe>
+      </div>
+      <div id="facility">
+        <iframe style="border: 0px solid #F00; width: 100%; height: 100%;" src="encounters/get_facilities.php"></iframe>
       </div>
     </div>
   </div>

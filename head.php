@@ -69,7 +69,6 @@ $select_query_run = mysqli_query($link,$select_query);
         var h=today.getHours();
         var m=today.getMinutes();
         var s=today.getSeconds();
-        // add a zero in front of numbers<10
         m=checkTime(m);
         s=checkTime(s);
         document.getElementById('txt').innerHTML=h+":"+m+":"+s;
@@ -82,23 +81,18 @@ $select_query_run = mysqli_query($link,$select_query);
       }
 
       function logout(int) {
-    // console.log(int);
     if (window.XMLHttpRequest) {
-      // code for IE7+, Firefox, Chrome, Opera, Safari
       xmlhttp=new XMLHttpRequest();
     } else {  // code for IE6, IE5
       xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
     }
     xmlhttp.onreadystatechange=function() {
       if (xmlhttp.readyState==4 && xmlhttp.status==200) {
-        // document.getElementById("poll4").innerHTML=xmlhttp.responseText;
         alert(xmlhttp.responseText);
       }else{
             alert('State: ' + xmlhttp.readyState + 'Status: ' + xmlhttp.status);
           }
     }
-    //xmlhttp.open("GET","./scrape_logout/start.php",true);
-    //xmlhttp.send();
   }
     </script>
     <style>
@@ -118,6 +112,7 @@ $select_query_run = mysqli_query($link,$select_query);
           99%{background-color:transparent;color:#f00;}
           100%{background-color:#f00;}
         }
+        
     </style>
     <br>
     <?php //include('./kwivuza/php/test.php'); ?>

@@ -4,7 +4,8 @@
 <head>
   <meta http-equiv="refresh" content="">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
   <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
   <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
   <link href="dist/css/style.min.css" rel="stylesheet">
@@ -66,7 +67,7 @@
 
 <body>
 
-  <table style="font-size:13px;padding-left:10px;" width="100%" border="1" cellspacing="0" cellpadding="0" class="text-dark">
+  <table style="font-size:13px;padding-left:10px;" width="100%" border="1" cellspacing="0" cellpadding="0" class=" text-dark">
     <tr bgcolor="#AAD5FF">
       <th style="padding-left:10px;">NEW MEDICAMENT</th>
       <th style="padding-left:10px;">INSURED?</th>
@@ -74,9 +75,9 @@
       <form action="tarifxy.php" method="post">
     </tr>
     <tr>
-      <td><input type="text" name="description" size="60" class="form-control"/></td>
-      <input type="hidden" name="full_desc" size="60" class="form-control"/>
-      <input type="hidden" name="code" size="60" class="form-control" value="0000"/>
+      <td><input type="text" name="description" size="60" class="form-control" /></td>
+      <input type="hidden" name="full_desc" size="60" class="form-control" />
+      <input type="hidden" name="code" size="60" class="form-control" value="0000" />
       <td>
         <select name="insured" class="form-control">
           <option value="1">Yes</option>
@@ -84,37 +85,36 @@
         </select>
       </td>
       <td><input type="text" name="unit_price" size="10" class="form-control" value="" /></td>
-     <td> <input type="hidden" name="type" value="med" /></td>
+      <td> <input type="hidden" name="type" value="med" /></td>
       <td><button class="" style="background:transparent;border:0;"><i class="mdi mdi-checkbox-marked-circle h3"></i></button></td>
     </tr>
   </table>
-  
- 
- 
   </form>
-  <hr />
-  <div class="col-md-5 form-group d-flex mt-2">
-    <!-- <label class="font-weight-bold" for="">Search &emsp;</label> -->
-    <input type="text" class="form-control" placeholder="Search Product" id="searchInput">
-  </div>
+  <br>
+  <hr>
+  <br>
   <div style="border:0px solid #f00;overflow:auto;">
-    <table style="font-size:13px;" width="100%" border="0" cellspacing="0" cellpadding="0" class="table table-hover table-sm table-bordered text-dark">
-      <tr bgcolor="#AAD5FF">
-        <th colspan="10">
-          <center><b>MEDICAMENTS</b></center>
-        </th>
-      </tr>
-      <tr bgcolor="#999">
-        <td><b>No</b></td>
-        <td><b>DESIGNATION</b></td>
-        <td><b>INSURED?</b></td>
-        <td><b>BUYING PRICE</b></td>
-        <td><b>&nbsp;20%</b></td>
-        <td width="200"><b>SELLING PRICE</td>
-        <td><b>NEW BUYING PRICE</b></td>
-        <td colspan="3"><b>ACTIONS</b></td>
-      </tr>
-      <tbody id="tableBody">
+    <table style="font-size:13px;" width="100%" id="tarifTable" class="display">
+      <thead>
+        <tr bgcolor="#AAD5FF">
+          <th colspan="10">
+            <center><b>MEDICAMENTS</b></center>
+          </th>
+        </tr>
+        <tr bgcolor="#999">
+          <td><b>No</b></td>
+          <td><b>DESIGNATION</b></td>
+          <td><b>INSURED?</b></td>
+          <td><b>BUYING PRICE</b></td>
+          <td><b>&nbsp;20%</b></td>
+          <td width="200"><b>SELLING PRICE</td>
+          <td><b>NEW BUYING PRICE</b></td>
+          <td colspan=""><i class="mdi mdi-pencil h3"></i></td>
+          <td colspan=""><i class="mdi mdi-checkbox-marked-circle h3"></i></td>
+          <td colspan=""><i class="mdi mdi-close-circle-outline h3"></i></td>
+        </tr>
+      </thead>
+      <tbody>
         <?php
         $i = 0;
         $tot = 0;
@@ -151,49 +151,23 @@
           echo '<td width="130" bgcolor="">' . $rowmed['unit_price'] . '</td>';
           echo '<td><input type="text" size="15" name="tarif"></td>';
           echo '<input type="hidden" name="pid" value="' . $rowmed['prod_id'] . '">';
-          echo '<td><a href="tarifx.php?itm=' . $itm . '&pid=' . $pid . '" onclick="return hs.htmlExpand(this,{objectType:\'iframe\',width:440,height:110})"><img src="img/edit2.png"/></a></td>';
+          echo '<td><a href="tarifx.php?itm=' . $itm . '&pid=' . $pid . '" onclick="return hs.htmlExpand(this,{objectType:\'iframe\',width:440,height:110})"><i class="mdi mdi-pencil h3"></i></a></td>';
           echo '<td><button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-checkbox-marked-circle h3"></i></button></td>';
           echo '</form>';
           echo '<td><form action="tarifxy.php" method="post">';
           echo '<input type="hidden" name="mid" value="' . $rowmed['prod_id'] . '">';
-          echo '<button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-close-circle-outline h3"></i></button></form></td>';
+          echo '<button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-close-circle-outline text-danger h3"></i></button></form></td>';
           echo '</tr>';
         }
         ?>
       </tbody>
     </table><br />
   </div>
-  
-  <script type="text/javascript">
-    const searchInput = document.getElementById('searchInput');
-    const tableBody = document.getElementById('tableBody');
-
-    searchInput.addEventListener('input', function() {
-      const searchValue = this.value.toLowerCase();
-
-      // Loop through each row in the table body
-      const rows = tableBody.getElementsByTagName('tr');
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const cells = row.getElementsByTagName('td');
-
-        // Check if any cell in the row contains the search value
-        let found = false;
-        for (let j = 0; j < cells.length; j++) {
-          const cellValue = cells[j].textContent.toLowerCase();
-          if (cellValue.includes(searchValue)) {
-            found = true;
-            break;
-          }
-        }
-
-        // Show or hide the row based on search result
-        if (found) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
-      }
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+  <script>
+    $(document).ready(function() {
+      $('#tarifTable').DataTable();
     });
   </script>
 </body>
