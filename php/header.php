@@ -148,9 +148,10 @@ function createHeaderPointage($icon, $heading, $sub_heading)
   <section class="row content-header">
 
     <div class="header-title col-md-10 d-flex ">
-      <div class="col-md-2">
+      <div class="col-2">
         <div
-          style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-image:url(../img/logo.png);background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+          style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+          <img src="../img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
         </div>
       </div>
       <div class="col-md-4">

@@ -96,13 +96,14 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 			createHeaderHome('home', 'Home', 'Insurance & UPID generate');
 			?>
 			<!-- header section end -->
-			<div class="card border border-white" style="height: 470px;">
+			<div class="card border border-white" style="height: 740px;">
 				<div class="card-body">
 					<div class="row">
 						<div class="col-4">
 							<form method="POST" action="" class="input-group mb-3 shadow-sm">
-								<input type="text" name="client" id="" class="form-control border border-secondary"
-									placeholder="find existing Patient (eg:1198800000000000)">
+								<!-- <input type="text" name="client" id="" class="form-control border border-secondary"placeholder="find existing Patient (eg:1198800000000000)"> -->
+								<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
+								<ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
 								<div class="input-group-append">
 									<button name="search_upid" class="btn btn-outline-info" type="submit">
 										<i class="fas fa-search"></i>
