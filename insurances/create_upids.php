@@ -6,7 +6,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		// Handle UPID generation
 		$documentType = $_POST['documentType'];
 		$documentNumber = $_POST['documentNumber'];
-
+		$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
+		$fosaid = $result->fetch_assoc()['fosaid'];  
+		
 		// API credentials and URL
 		$username = 'medisoft';
 		$password = 'medisoft@hie2024';
@@ -16,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$data = json_encode([
 			"documentType" => $documentType,
 			"documentNumber" => $documentNumber,
-			"fosaid" => "0513"
+			"fosaid" => $fosaid
 		]);
 
 		// Initialize cURL session

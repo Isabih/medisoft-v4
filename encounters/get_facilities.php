@@ -6,51 +6,50 @@
 	<title>Facility List</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 
-	<style>
-		body {
-			font-family: Arial, sans-serif;
-			background-color: #f0f0f5;
-		}
-
-		.container {
-			margin: 50px auto;
-			width: 80%;
-			background-color: white;
-			padding: 20px;
-			box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-			border-radius: 8px;
-		}
-
-		.form-group {
-			margin-bottom: 15px;
-		}
-
-		input,
-		button {
-			padding: 10px;
-			margin-top: 5px;
-			width: 100%;
-		}
-
-		button {
-			background-color: #4CAF50;
-			color: white;
-			border: none;
-			cursor: pointer;
-		}
-	</style>
 </head>
+<?php
+include "../link.php";
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+	$address_id =1;
+	$hc = $_POST["hc"];
+	$fosaid = $_POST["fosaid"];
+	if (empty($address_id) || empty($hc) || empty($fosaid)) {
+		die("All fields are required.");
+	}
+
+	$sql = "UPDATE address SET hc = ?, fosaid = ? WHERE address_id = ?";
+	$stmt = $link->prepare($sql);
+
+	if ($stmt) {
+		$stmt->bind_param("ssi", $hc, $fosaid, $address_id);
+		if ($stmt->execute()) {
+			// echo "Record updated successfully.";
+		} else {
+			echo "Error updating record: " . $stmt->error;
+		}
+		$stmt->close();
+	} else {
+		echo "Error preparing statement: " . $link->error;
+	}
+
+	$link->close();
+}
+?>
 
 <body>
 	<div class="container-fluid">
-		<h2>Facility List</h2>
-		<form method="GET" action="">
-			<div class="form-group">
+		<!-- <h2>Facility List</h2> -->
+		<form method="GET" action="" class="row d-flex">
+			<div class="col-4">
 				<label for="limit">Enter Limit:</label>
-				<input type="number" name="limit" value="10" required>
+				<input class="form-control" type="number" name="limit" value="10" required>
 			</div>
-			<button type="submit">Get Facilities</button>
+			<div class="col-2">
+				<label for="limit">.</label>
+				<button class="form-control btn btn-primary" type="submit">Get Facilities</button>
+			</div>
 		</form>
 
 		<?php
@@ -81,7 +80,9 @@
 			if ($httpCode == 200 || $httpCode == 202) {
 				$facilities = json_decode($response, true)['data'];
 
-				echo "<h3>Facility Details (Limit: $limit)</h3>"; ?>
+				// echo "<h3>Facility Details (Limit: $limit)</h3>"; 
+		?>
+				<hr>
 				<table id='facilitiesTable' class='display'>
 					<thead>
 						<tr>
@@ -92,6 +93,7 @@
 							<th>District</th>
 							<th>Sector</th>
 							<th>Status</th>
+							<th>Action</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -105,6 +107,13 @@
 					echo "<td>{$facility['district']['name']}</td>";
 					echo "<td>{$facility['sector']['name']}</td>";
 					echo "<td>{$facility['status']}</td>";
+					echo "<td>";
+					echo '<form action="" method="post">';
+					echo "<input type='hidden' name='fosaid' value='{$facility['code']}' >";
+					echo "<input type='hidden' name='hc' value='{$facility['name']}' >";
+					echo '<button style="submit" class="btn btn-info m-1" ><span>OK</span></button>';
+					echo '</form>';
+					echo "</td>";
 					echo "</tr>";
 				}
 				echo "</tbody></table>";

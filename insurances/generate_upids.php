@@ -10,7 +10,8 @@ if (!$link) {
 $username = 'medisoft';
 $password = 'medisoft@hie2024';
 $url = 'http://197.243.24.138:5001/api/v1/citizens/getCitizen';
-
+$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
+$fosaid = $result->fetch_assoc()['fosaid']; 
 do {
     // Fetch clients with `nida` not null and not present in `upids`
     $clientsQuery = "SELECT client_id, nida FROM clients WHERE nida IS NOT NULL AND client_id NOT IN (SELECT client_id FROM upids)";
@@ -32,7 +33,7 @@ do {
             $data = json_encode([
                 "documentType" => "NID",
                 "documentNumber" => $nida,
-                "fosaid" => "0513"
+                "fosaid" => $fosaid
             ]);
 
             // Initialize cURL session
