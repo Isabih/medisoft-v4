@@ -96,14 +96,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 			createHeaderHome('home', 'Home', 'Insurance & UPID generate');
 			?>
 			<!-- header section end -->
-			<div class="card border border-white" style="height: 740px;">
+			<div class="card border border-white" style="height: 470px;">
 				<div class="card-body">
 					<div class="row">
 						<div class="col-4">
 							<form method="POST" action="" class="input-group mb-3 shadow-sm">
-								<!-- <input type="text" name="client" id="" class="form-control border border-secondary"placeholder="find existing Patient (eg:1198800000000000)"> -->
-								<input class="form-control" type="text" name="documentNumber" id="documentNumber" placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
-								<ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
+								<input type="text" name="client" id="" class="form-control border border-secondary"
+									placeholder="find existing Patient (eg:1198800000000000)">
 								<div class="input-group-append">
 									<button name="search_upid" class="btn btn-outline-info" type="submit">
 										<i class="fas fa-search"></i>
@@ -122,8 +121,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 						<div class="col-5">
 							<form action="details.php" method="post" onsubmit="ale(event)" id="formabc"
 								class="input-group mb-3 shadow-sm rounded">
-								<input type="text" size="50" name="code" id=""
-									class="form-control border border-secondary rounded mr-1"
+								<input type="text" size="50" name="code" id="" class="form-control border border-secondary rounded mr-1"
 									placeholder="Old case (code:567)">
 								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>"
 									class="form-control border border-secondary ml-1">
@@ -143,7 +141,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										<h6>Generate UPID for New Patient</h6>
 										<!-- Select Document Type: -->
 										<label for="documentType"></label>
-										<select name="documentType" id="documentType" class="form-control" required onchange="handleDocumentTypeChange()">
+										<select name="documentType" id="documentType" class="form-control" required
+											onchange="handleDocumentTypeChange()">
 											<option value="">-- Select Document Type --</option>
 											<?php if (isset($_POST['existing'])): ?>
 												<option value="NID">National ID</option>
@@ -167,8 +166,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 											<?php else: ?>
 												<div id="documentNumberContainer" class="position-relative mt-3">
 													<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-														placeholder="e.g., 1193000000000" maxlength="16" required
-														oninput="fetchSuggestions(this.value)">
+														placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
 													<ul id="suggestionsList" class="list-group position-absolute w-100"
 														style="z-index: 1000; display: none;"></ul>
 												</div>
@@ -178,48 +176,53 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										<?php else: ?>
 											<div id="documentNumberContainer" class="position-relative mt-3">
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-													placeholder="e.g., 1193000000000" maxlength="16" required
-													oninput="fetchSuggestions(this.value)">
+													placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
 												<ul id="suggestionsList" class="list-group position-absolute w-100"
 													style="z-index: 1000; display: none;"></ul>
 											</div>
 										<?php endif; ?>
 										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
 									</form>
-								<?php endif; ?> 
-								<?php if (isset($upid)): ?>
-									<?php if (!empty($_POST['code'])) {
-										echo "Patient Exist as Code " . $_POST['code'] . "";
-										insuranceForm('Details', 'details.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-									} else {
-										echo '<div class="d-flex">';
-										insuranceForm('MUTUELLE(CBHI)', 'insurances/musa.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('RSSB(RAMA)', 'insurances/rssb.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('MMI', 'insurances/mmi.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('PRIME', 'insurances/prime.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('PRIVE', 'insurances/prive.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('RADIANT', 'insurances/radiant.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('SANLAM', 'insurances/sanlam.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('INDIGENTS', 'insurances/indigents.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('PRISONER', 'insurances/prisoner.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('UR', 'insurances/ur.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('UBF', 'insurances/ubf.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('EDEN CARE', 'insurances/eden.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('SAVE THE CHILDREN', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-									}
-									?>
 								<?php endif; ?>
+								<?php if (isset($upid)): ?>
+									<?php if (!empty($_POST['code'])): ?>
+										<p>Patient Exists as Code: <?= htmlspecialchars($_POST['code']) ?></p>
+										<?php insuranceForm('Details', 'details.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place); ?>
+									<?php else: ?>
+										<form method="POST" action="" id="insuranceForm">
+											<input type="hidden" name="upid_rhie" value="<?= $upid ?>">
+											<input type="hidden" name="document_type_rhie" value="<?= $documentType ?>">
+											<input type="hidden" name="document_number_rhie" value="<?= $documentNumber ?>">
+											<input type="hidden" name="name_rhie" value="<?= $name ?>">
+											<input type="hidden" name="sex_rhie" value="<?= $sex ?>">
+											<input type="hidden" name="dob_rhie" value="<?= $dob ?>">
+											<input type="hidden" name="place_rhie" value="<?= $place ?>">
+
+											<div class="input-group">
+												<select class="form-control" id="insuranceDropdown" name="insuranceOption" required>
+													<option value="">-- Select Insurance --</option>
+													<option value="insurances/musa.php">MUTUELLE (CBHI)</option>
+													<option value="insurances/rssb.php">RSSB (RAMA)</option>
+													<option value="insurances/mmi.php">MMI</option>
+													<option value="insurances/prime.php">PRIME</option>
+													<option value="insurances/prive.php">PRIVE</option>
+													<option value="insurances/radiant.php">RADIANT</option>
+													<option value="insurances/sanlam.php">SANLAM</option>
+													<option value="insurances/indigents.php">INDIGENTS</option>
+													<option value="insurances/prisoner.php">PRISONER</option>
+													<option value="insurances/ur.php">UR</option>
+													<option value="insurances/ubf.php">UBF</option>
+													<option value="insurances/eden.php">EDEN CARE</option>
+													<option value="insurances/children.php">SAVE THE CHILDREN</option>
+												</select>
+												<div class="input-group-append">
+													<button type="submit" class="btn btn-primary">Proceed</button>
+												</div>
+											</div>
+										</form>
+									<?php endif; ?>
+								<?php endif; ?>
+
 							</div>
 							<fieldset class="col mx-4 rounded">
 								<?php if (isset($upid)): ?>
@@ -242,8 +245,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 									<font color=salmon>TODAY'S NOT PAID CLIENTS</font>
 								</legend>
 								<div class="col-md-12 form-group d-flex mt-2">
-									<input type="text" class="form-control border border-warning" placeholder="Search "
-										id="searchInput">
+									<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
 								</div>
 								<table class="table">
 									<tr>
@@ -329,76 +331,86 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 							</fieldset>
 						<?php else: ?>
 							<div class="col mx-1 bg-light" style="height: 320px; overflow-y:scroll;">
+
 								<table class="table table-striped-columns">
 									<tbody id="tableBody">
 										<tr>
 											<th>CODE</th>
-											<th>BENEFICARY</th>
-											<th>NIDA </th>
-											<th>INSURANCE </th>
-											<th colspan="">CAT</th>
-											<th colspan="">CHEF DE F.</th>
-											<th colspan="">AGE</th>
-											<th colspan="">SEX</th>
-											<th colspan="">REG DATE</th>
-											<th></th>
+											<th>UPID</th>
+											<th>NIDA</th>
+											<th>BENEFICIARY</th>
+											<th>INSURANCE</th>
+											<th>CATEGORY</th>
+											<!-- <th>CHEF DE F.</th> -->
+											<th>AGE</th>
+											<th>SEX</th>
+											<th>REG DATE</th>
+											<th>Action</th>
 										</tr>
 										<?php
 										$code = $_POST['client'];
-										$i = 0;
-										$defper = "SELECT * FROM clients WHERE nida ='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  ORDER BY client_id DESC LIMIT 1000 ";
-										$retvalper = mysqli_query($link, $defper);
-										if (!$retvalper) {
+
+										// **Single Query: Get client details and UPID together**
+										$query = "
+            SELECT 
+                clients.client_id, 
+                clients.nida, 
+                clients.beneficiary, 
+                clients.insurance, 
+                clients.categorie, 
+                clients.chef, 
+                clients.age, 
+                clients.sex, 
+                clients.date, 
+                upids.upid 
+            FROM clients 
+            LEFT JOIN upids ON clients.client_id = upids.client_id
+            WHERE clients.nida = '$code' 
+               OR clients.client_id = '$code' 
+               OR upids.upid = '$code' 
+               OR clients.beneficiary LIKE '%$code%'
+            ORDER BY clients.client_id DESC 
+            LIMIT 1000";
+
+										$result = mysqli_query($link, $query);
+										if (!$result) {
 											die('Could not get data: ' . mysqli_error($link));
 										}
 
-										while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-											$id = $defrowper['client_id'];
-											$nida = $defrowper['nida'];
-											$client_id = $defrowper['client_id'];
-											$insurance = $defrowper['insurance'];
+										$i = 0;
+										while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
 											$i++;
-											echo '';
-											if ($i % 2 == 0)
-												echo '<tr>';
-											else
-												echo '<tr bgcolor="#D9FFD9">';
-											$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
-											$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-											if ($upid == 0) {
-												// echo '<span>alert("This Patient has no UPID")</span>';
-												echo '<form action="" method="post" target="_parent">';
-											} else {
-												echo '<form action="details.php" method="post" target="_parent">';
-											}
-											echo '<td>' . $id . '</td>';
-											echo '<td>' . $defrowper['beneficiary'] . '</td>';
-											echo '<td>';
-											if ($upid == 0) {
-												echo '<span class="p-2 bg-danger rounded">' . $defrowper['nida'] . '</span>';
-											} else {
-												echo '<span class="p-2">' . $defrowper['nida'] . '</span>';
-											}
-											echo '</td>';
-											echo '<td>' . $defrowper['insurance'] . '</td>';
-											echo '<td>' . $defrowper['categorie'] . '</td>';
-											echo '<td>' . $defrowper['chef'] . '</td>';
-											echo '<td>' . $defrowper['age'] . '</td>';
-											echo '<td>' . $defrowper['sex'] . '</td>';
-											echo '<td>' . $defrowper['date'] . '</td>';
+											echo ($i % 2 == 0) ? '<tr>' : '<tr bgcolor="#D9FFD9">';
+											echo '<td>' . htmlspecialchars($row['client_id']) . '</td>';
+											echo '<td>' . (!empty($row['upid']) ? htmlspecialchars($row['upid']) : '<span class="text-danger">N/A</span>') . '</td>'; // UPID is optional
+											echo '<td>' . (!empty($row['nida']) ? htmlspecialchars($row['nida']) : '<span class="text-danger">N/A</span>') . '</td>';
+											echo '<td>' . htmlspecialchars($row['beneficiary']) . '</td>';
+											echo '<td>' . htmlspecialchars($row['insurance']) . '</td>';
+											echo '<td>' . htmlspecialchars($row['categorie']) . '</td>';
+											// echo '<td>' . htmlspecialchars($row['chef']) . '</td>';
+											echo '<td>' . htmlspecialchars($row['age']) . '</td>';
+											echo '<td>' . htmlspecialchars($row['sex']) . '</td>';
+											echo '<td>' . htmlspecialchars($row['date']) . '</td>';
+
 											echo '<td>
-											<input type="hidden" name="insu" value="' . $defrowper['insurance'] . '">
-											<input type="hidden" name="code" value="' . $id . '">
-											<input type="hidden" name="nida" value="' . $defrowper['nida'] . '">
-											<input type="date" name="date" class="form-control" size="8" value="' . date('Y-m-d') . '"></td>';
-											echo ' <td><button class="btn btn-success" name="existing"><span>Ok </span></button></td>';
-											echo '</form>';
-											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . $client_id . '"<span>Update </span> </a></td>';
+                <form action="details.php" method="post">
+                    <input type="hidden" name="insu" value="' . htmlspecialchars($row['insurance']) . '">
+                    <input type="hidden" name="code" value="' . htmlspecialchars($row['client_id']) . '">
+                    <input type="hidden" name="upid" value="' . htmlspecialchars($row['upid'] ?? '') . '">
+                    <input type="hidden" name="nida" value="' . htmlspecialchars($row['nida']) . '">
+
+                    <button class="btn btn-success" name="existing"><span>OK</span></button>
+                </form>
+            </td>';
+											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . htmlspecialchars($row['client_id']) . '"><span>Update</span></a></td>';
 											echo '</tr>';
 										}
 										?>
 									</tbody>
 								</table>
+
+
+
 							</div>
 						<?php endif; ?>
 					</div>
@@ -411,8 +423,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	{
 		?>
 		<form method="POST" action="<?= $action ?>" id="insuranceForm" class="m-1" target="_parent">
-			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown"
-				value="<?= $action ?>">
+			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown" value="<?= $action ?>">
 			<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
 			<?php // if ($documentType == 'TEMPID'): ?>
 			<!-- <input class="form-control m-1" type="text" name="name_rhie" value="" placeholder="BENEFICIARY NAME" required>
@@ -490,76 +501,76 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	</script>
 
 	<script>
-	function handleDocumentTypeChange() {
-    const documentType = document.getElementById('documentType').value;
-    const documentNumberContainer = document.getElementById('documentNumberContainer');
-    const documentNumberInput = document.getElementById('documentNumber');
+		function handleDocumentTypeChange() {
+			const documentType = document.getElementById('documentType').value;
+			const documentNumberContainer = document.getElementById('documentNumberContainer');
+			const documentNumberInput = document.getElementById('documentNumber');
 
-    if (documentType === 'TEMPID') {
-        // Hide the input and set its value to 0
-        documentNumberContainer.style.display = 'none';
-        documentNumberInput.value = '0';
-    } else {
-        // Show the input and clear its value
-        documentNumberContainer.style.display = 'block';
-        documentNumberInput.value = '';
-    }
-}
+			if (documentType === 'TEMPID') {
+				// Hide the input and set its value to 0
+				documentNumberContainer.style.display = 'none';
+				documentNumberInput.value = '0';
+			} else {
+				// Show the input and clear its value
+				documentNumberContainer.style.display = 'block';
+				documentNumberInput.value = '';
+			}
+		}
 
-function validateForm() {
-    const documentType = document.getElementById('documentType').value;
-    const documentNumberInput = document.getElementById('documentNumber');
+		function validateForm() {
+			const documentType = document.getElementById('documentType').value;
+			const documentNumberInput = document.getElementById('documentNumber');
 
-    // Skip validation if 'No Document' is selected
-    if (documentType === 'TEMPID') {
-        return true;
-    }
+			// Skip validation if 'No Document' is selected
+			if (documentType === 'TEMPID') {
+				return true;
+			}
 
-    // Ensure document number is 16 characters
-    if (documentNumberInput.value.length !== 16) {
-        alert("Document Number must be exactly 16 characters.");
-        return false;
-    }
+			// Ensure document number is 16 characters
+			if (documentNumberInput.value.length !== 16) {
+				alert("Document Number must be exactly 16 characters.");
+				return false;
+			}
 
-    return true;
-}
+			return true;
+		}
 
-// Fetch suggestions as the user types in the document number field
-function fetchSuggestions(query) {
-    const suggestionsList = document.getElementById('suggestionsList');
-    suggestionsList.innerHTML = '';
-    suggestionsList.style.display = 'none';
+		// Fetch suggestions as the user types in the document number field
+		function fetchSuggestions(query) {
+			const suggestionsList = document.getElementById('suggestionsList');
+			suggestionsList.innerHTML = '';
+			suggestionsList.style.display = 'none';
 
-    if (query.length < 3) return; // Fetch suggestions only after 3 characters
+			if (query.length < 3) return; // Fetch suggestions only after 3 characters
 
-    fetch(`?action=fetch_suggestions&q=${encodeURIComponent(query)}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.length > 0) {
-                suggestionsList.style.display = 'block';
-                data.forEach(item => {
-                    const li = document.createElement('li');
-                    li.className = 'list-group-item list-group-item-action';
-                    li.textContent = `${item.nida} (${item.name})`;
-                    li.onclick = () => selectSuggestion(item.nida);
-                    suggestionsList.appendChild(li);
-                });
-            } else {
-                const li = document.createElement('li');
-                li.className = 'list-group-item text-danger';
-                li.textContent = 'No client found';
-                suggestionsList.appendChild(li);
-                suggestionsList.style.display = 'block';
-            }
-        })
-        .catch(err => console.error('Error fetching suggestions:', err));
-}
+			fetch(`?action=fetch_suggestions&q=${encodeURIComponent(query)}`)
+				.then(response => response.json())
+				.then(data => {
+					if (data.length > 0) {
+						suggestionsList.style.display = 'block';
+						data.forEach(item => {
+							const li = document.createElement('li');
+							li.className = 'list-group-item list-group-item-action';
+							li.textContent = `${item.nida} (${item.name})`;
+							li.onclick = () => selectSuggestion(item.nida);
+							suggestionsList.appendChild(li);
+						});
+					} else {
+						const li = document.createElement('li');
+						li.className = 'list-group-item text-danger';
+						li.textContent = 'No client found';
+						suggestionsList.appendChild(li);
+						suggestionsList.style.display = 'block';
+					}
+				})
+				.catch(err => console.error('Error fetching suggestions:', err));
+		}
 
-// Set the selected suggestion in the Document Number field
-function selectSuggestion(nida) {
-    document.getElementById('documentNumber').value = nida;
-    document.getElementById('suggestionsList').style.display = 'none';
-}
+		// Set the selected suggestion in the Document Number field
+		function selectSuggestion(nida) {
+			document.getElementById('documentNumber').value = nida;
+			document.getElementById('suggestionsList').style.display = 'none';
+		}
 
 	</script>
 	<?php include('foot.php'); ?>
