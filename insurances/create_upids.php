@@ -7,7 +7,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$documentType = $_POST['documentType'];
 		$documentNumber = $_POST['documentNumber'];
 		$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-		$fosaid = $result->fetch_assoc()['fosaid'];  
+		$fid = $result->fetch_assoc()['fosaid']; 
+
+		$fosaid =formatNumber($fid);
 		
 		// API credentials and URL
 		$username = 'medisoft';
@@ -64,5 +66,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			</form>
 			';
 		}
+	}
+}
+
+function formatNumber($num) {
+	$num = (int)$num;
+	$numStr = (string)$num;
+	if (strlen($numStr) == 1) {
+			return "000" . $numStr;  
+	} elseif (strlen($numStr) == 2) {
+			return "00" . $numStr; 
+	} elseif (strlen($numStr) == 3) {
+			return "0" . $numStr;   
+	} else {
+			return $numStr; 
 	}
 }

@@ -8,8 +8,9 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
   $day = date('d', strtotime($dob));
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));
-  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-  $fosaid = $result->fetch_assoc()['fosaid']; 
+  $fid = $result->fetch_assoc()['fosaid']; 
+
+  $fosaid =formatNumber($fid);
 ?>
   
   <input id="famille" type="text" value="<?php if($nida!=0) echo $nida; else echo ''; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
@@ -66,7 +67,9 @@ function data_from_rhie($ben, $nida, $dob, $sex)
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));
   $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-  $fosaid = $result->fetch_assoc()['fosaid']; 
+  $fid = $result->fetch_assoc()['fosaid']; 
+
+  $fosaid =formatNumber($fid);
 ?>
   <input id="" type="text" value="<?= $ben ?>" class="form-control bg-light m-1" name="beneficiary" placeholder="BENEFICIARY NAME" required>
   <?php if($nida!=0):?>
@@ -142,6 +145,21 @@ function date_location()
   </div>
 
 <?php
+}
+
+
+function formatNumber($num) {
+  $num = (int)$num;
+  $numStr = (string)$num;
+  if (strlen($numStr) == 1) {
+      return "000" . $numStr;  
+  } elseif (strlen($numStr) == 2) {
+      return "00" . $numStr; 
+  } elseif (strlen($numStr) == 3) {
+      return "0" . $numStr;   
+  } else {
+      return $numStr; 
+  }
 }
 
 ?>

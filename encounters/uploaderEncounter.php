@@ -36,7 +36,9 @@ try {
   $result = $link->query("SELECT hc FROM address WHERE address_id = 1");  
   $hc = $result->fetch_assoc()['hc']; 
   $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-  $fosaid = $fos->fetch_assoc()['fosaid']; 
+  $fid = $result->fetch_assoc()['fosaid']; 
+
+  $fosaid =formatNumber($fid);
 
   if ($bundle) {
     foreach ($bundle as $row) {
@@ -169,5 +171,19 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
+  }
+}
+
+function formatNumber($num) {
+  $num = (int)$num;
+  $numStr = (string)$num;
+  if (strlen($numStr) == 1) {
+      return "000" . $numStr;  
+  } elseif (strlen($numStr) == 2) {
+      return "00" . $numStr; 
+  } elseif (strlen($numStr) == 3) {
+      return "0" . $numStr;   
+  } else {
+      return $numStr; 
   }
 }
