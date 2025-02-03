@@ -33,6 +33,10 @@ try {
     $beneficiary = $row['beneficiary'];
     $i++;
   }
+  $result = $link->query("SELECT hc FROM address WHERE address_id = 1");  
+  $hc = $result->fetch_assoc()['hc']; 
+  $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
+  $fosaid = $fos->fetch_assoc()['fosaid']; 
 
   if ($bundle) {
     foreach ($bundle as $row) {
@@ -83,9 +87,9 @@ try {
               "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
               "type" => "Location",
               "identifier" => [
-                "value" => "FOSAID: 513 TYPE: Health Center"
+                "value" => "FOSAID: ".$fosaid." TYPE: Health Center"
               ],
-              "display" => "Gihogwe Health Center"
+              "display" => $hc
             ]
           ]
         ]
@@ -146,14 +150,14 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
   // echo $upid.'....'.$client_id.'....'.$date;
   try {
 
-    $query = " SELECT COUNT(*) AS total, SUM(CASE WHEN type = 'encounter' AND rhie_status = 2 THEN 1 ELSE 0 END) AS matching FROM encounters WHERE client_id = :client_id";
+    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('encounter') AND rhie_status = 2 ";
 
     $stmt = $dbh->prepare($query);
     $stmt->execute([':client_id' => $client_id]);
     $result = $stmt->fetch();
     $stmt->closeCursor();
 
-    if ($result['total'] == $result['matching'] && $result['total'] > 0) {
+    if ($result['total'] == 1) {
       // Update encounters table
       $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounter')";
       $stmt = $dbh->prepare($updateEncounter);

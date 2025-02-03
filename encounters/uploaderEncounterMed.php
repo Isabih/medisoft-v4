@@ -25,6 +25,10 @@ try {
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();
   $i = 1;
+  $result = $link->query("SELECT hc FROM address WHERE address_id = 1");  
+  $hc = $result->fetch_assoc()['hc']; 
+  $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
+  $fosaid = $fos->fetch_assoc()['fosaid']; 
   foreach ($bundle as $row) {
     echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
     $client_id = $row['client_id'];
@@ -83,9 +87,9 @@ try {
               "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
               "type" => "Location",
               "identifier" => [
-                "value" => "FOSAID: 513 TYPE: Health Center"
+                "value" => "FOSAID: ".$fosaid." TYPE: Health Center"
               ],
-              "display" => "Gihogwe Health Center"
+              "display" => $hc
             ]
           ]
         ]

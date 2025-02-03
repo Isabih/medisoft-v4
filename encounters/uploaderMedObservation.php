@@ -151,7 +151,7 @@ function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
     $stmt->execute();
     $stmt->closeCursor();
 
-    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('encounters') AND rhie_status = 2 ";
+    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('medication') AND rhie_status = 2 ";
 
     $stmt = $dbh->prepare($query);
     $stmt->execute([':client_id' => $client_id]);

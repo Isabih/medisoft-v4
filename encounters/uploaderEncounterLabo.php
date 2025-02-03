@@ -15,7 +15,10 @@ try {
 		$beneficiary = $row['beneficiary'];
     $i++;
   }
-
+  $result = $link->query("SELECT hc FROM address WHERE address_id = 1");  
+  $hc = $result->fetch_assoc()['hc']; 
+  $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
+  $fosaid = $fos->fetch_assoc()['fosaid']; 
   if ($bundle) {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
@@ -65,9 +68,9 @@ try {
               "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
               "type" => "Location",
               "identifier" => [
-                "value" => "FOSAID: 513 TYPE: Health Center"
+                "value" => "FOSAID: ".$fosaid." TYPE: Health Center"
               ],
-              "display" => "Gihogwe Health Center"
+              "display" => $hc
             ]
           ]
         ]
