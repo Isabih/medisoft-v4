@@ -59,7 +59,7 @@ require 'php/insert_upids.php';
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 				</div>
 				<div class="col-5">
-					<?php data_from_rhie($name_rhie,$id_rhie,$dob_rhie,$sex_rhie);?>
+					<?php data_from_rhie($link,$name_rhie,$id_rhie,$dob_rhie,$sex_rhie);?>
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="categorie" value="100">
