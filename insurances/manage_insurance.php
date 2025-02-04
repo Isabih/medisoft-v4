@@ -65,9 +65,9 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
 <?php
 }
 
-function data_from_rhie($ben, $nida, $dob, $sex)
+function data_from_rhie($link,$ben, $nida, $dob, $sex)
 {
-  include '../link.php';
+  // include '../link.php';
   $day = date('d', strtotime($dob));
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));
