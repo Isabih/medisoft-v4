@@ -70,7 +70,7 @@ require 'php/insert_upids.php';
 					</div>
 				</div>
 				<div class="col-5">
-				<?php data_from_rhie($name_rhie,$id_rhie,$dob_rhie,$sex_rhie); ?>
+				<?php data_from_rhie($link,$name_rhie,$id_rhie,$dob_rhie,$sex_rhie); ?>
 				</div>
 				<div class="col-12">
 					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
