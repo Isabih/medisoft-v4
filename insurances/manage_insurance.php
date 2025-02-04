@@ -1,26 +1,31 @@
 <?php
-		$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-		$fosaid = $result->fetch_assoc()['fosaid']; 
 
-function data_from_rhie_musa($ben, $nida, $dob, $sex)
+
+function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
 {
-  include '../link.php';
+  // include '../link.php';
   $day = date('d', strtotime($dob));
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));
-  $fid = $result->fetch_assoc()['fosaid']; 
+  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  $fid = $result->fetch_assoc()['fosaid'];
+  $fosaid = formatNumber($fid);
+  ?>
 
-  $fosaid =formatNumber($fid);
-?>
-  
-  <input id="famille" type="text" value="<?php if($nida!=0) echo $nida; else echo ''; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
-  <input type="hidden" name="section" value="<?=$fosaid?>" >
+  <input id="famille" type="text" value="<?php if ($nida != 0)
+    echo $nida;
+  else
+    echo ''; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
+  <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
-    <?php if($nida!=0):?>
-    <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
-    <?php else:?>
+    <?php if ($nida != 0): ?>
+      <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth"
+        required>
+      <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1"
+        placeholder="month of birth" required>
+      <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth"
+        required>
+    <?php else: ?>
       <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>
         <option value="" selected> Day</option>
         <?php
@@ -40,24 +45,24 @@ function data_from_rhie_musa($ben, $nida, $dob, $sex)
       <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
         <option value="" selected> Year</option>
         <?php
-        $y=date('Y');
+        $y = date('Y');
         for ($yrs = $y; $yrs >= 1900; $yrs--) {
           echo "<option value='$yrs'>$yrs</option>";
         }
         ?>
       </select>
-    <?php endif;?>
+    <?php endif; ?>
   </div>
-  <?php if($nida!=0):?>
-  <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
-  <?php else:?>
+  <?php if ($nida != 0): ?>
+    <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
+  <?php else: ?>
     <select name="sex" id="" class="form-control m-1" required>
       <option value="">Select a Gender</option>
       <option value="M">MALE</option>
       <option value="F">FEMALE</option>
     </select>
-  <?php endif;?>
-  <?php
+  <?php endif; ?>
+<?php
 }
 
 function data_from_rhie($ben, $nida, $dob, $sex)
@@ -66,25 +71,31 @@ function data_from_rhie($ben, $nida, $dob, $sex)
   $day = date('d', strtotime($dob));
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));
-  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-  $fid = $result->fetch_assoc()['fosaid']; 
+  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  $fid = $result->fetch_assoc()['fosaid'];
 
-  $fosaid =formatNumber($fid);
-?>
-  <input id="" type="text" value="<?= $ben ?>" class="form-control bg-light m-1" name="beneficiary" placeholder="BENEFICIARY NAME" required>
-  <?php if($nida!=0):?>
-  <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
-  <?php else:?>
-  <input id="famille" type="hidden" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
-  <?php endif;?>
+  $fosaid = formatNumber($fid);
+  ?>
+  <input id="" type="text" value="<?= $ben ?>" class="form-control bg-light m-1" name="beneficiary"
+    placeholder="BENEFICIARY NAME" required>
+  <?php if ($nida != 0): ?>
+    <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
+      placeholder="BENEFICIARY ID" required>
+  <?php else: ?>
+    <input id="famille" type="hidden" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
+      placeholder="BENEFICIARY ID" required>
+  <?php endif; ?>
 
-  <input type="hidden" name="section" value="<?=$fosaid?>" >
+  <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
-    <?php if($nida!=0):?>
-    <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth" required>
-    <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1" placeholder="month of birth" required>
-    <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth" required>
-    <?php else:?>
+    <?php if ($nida != 0): ?>
+      <input type="text" name="d" id="" value="<?= $day ?>" class="form-control bg-light" placeholder="day of birth"
+        required>
+      <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1"
+        placeholder="month of birth" required>
+      <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth"
+        required>
+    <?php else: ?>
       <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>
         <option value="" selected> Day</option>
         <?php
@@ -104,28 +115,29 @@ function data_from_rhie($ben, $nida, $dob, $sex)
       <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
         <option value="" selected> Year</option>
         <?php
-        $y=date('Y');
+        $y = date('Y');
         for ($yrs = $y; $yrs >= 1900; $yrs--) {
           echo "<option value='$yrs'>$yrs</option>";
         }
         ?>
       </select>
-    <?php endif;?>
+    <?php endif; ?>
   </div>
-  <?php if($nida!=0):?>
-  <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
-  <?php else:?>
+  <?php if ($nida != 0): ?>
+    <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
+  <?php else: ?>
     <select name="sex" id="" class="form-control m-1" required>
       <option value="">Select a Gender</option>
       <option value="M">MALE</option>
       <option value="F">FEMALE</option>
     </select>
-  <?php endif;?><?php
+  <?php endif; ?>
+<?php
 }
 
 function date_location()
 {
-?>
+  ?>
   <input type="date" class="form-control m-1" value="<?php echo date('Y-m-d') ?>" name="date" />
   <div class="d-flex m-1">
     <select id="district" class="form-control m-1" name="district" required>
@@ -144,21 +156,22 @@ function date_location()
     </select>
   </div>
 
-<?php
+  <?php
 }
 
 
-function formatNumber($num) {
-  $num = (int)$num;
-  $numStr = (string)$num;
+function formatNumber($num)
+{
+  $num = (int) $num;
+  $numStr = (string) $num;
   if (strlen($numStr) == 1) {
-      return "000" . $numStr;  
+    return "000" . $numStr;
   } elseif (strlen($numStr) == 2) {
-      return "00" . $numStr; 
+    return "00" . $numStr;
   } elseif (strlen($numStr) == 3) {
-      return "0" . $numStr;   
+    return "0" . $numStr;
   } else {
-      return $numStr; 
+    return $numStr;
   }
 }
 

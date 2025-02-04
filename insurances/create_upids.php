@@ -1,6 +1,6 @@
 <?php
 error_reporting(0);
-// include 'link.php'; // Ensure the database connection is included
+include 'link.php'; // Ensure the database connection is included
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
@@ -104,6 +104,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button type='submit' class='btn btn-primary' name='continueBtn'>Continue</button>
             </form>";
 		}
+	}
+}
+
+
+function formatNumber($num)
+{
+	$num = (int) $num;
+	$numStr = (string) $num;
+	if (strlen($numStr) == 1) {
+		return "000" . $numStr;
+	} elseif (strlen($numStr) == 2) {
+		return "00" . $numStr;
+	} elseif (strlen($numStr) == 3) {
+		return "0" . $numStr;
+	} else {
+		return $numStr;
 	}
 }
 ?>

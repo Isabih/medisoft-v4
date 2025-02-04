@@ -191,12 +191,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 									<?php else: ?>
 										<form method="POST" action="" id="insuranceForm">
 											<input type="hidden" name="upid_rhie" value="<?= $upid ?>">
-											<input type="hidden" name="document_type_rhie" value="<?= $documentType ?>">
-											<input type="hidden" name="document_number_rhie" value="<?= $documentNumber ?>">
+											<input type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
+											<input type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
 											<input type="hidden" name="name_rhie" value="<?= $name ?>">
 											<input type="hidden" name="sex_rhie" value="<?= $sex ?>">
 											<input type="hidden" name="dob_rhie" value="<?= $dob ?>">
 											<input type="hidden" name="place_rhie" value="<?= $place ?>">
+											<input type="hidden" name="code" value="0">
 
 											<div class="input-group">
 												<select class="form-control" id="insuranceDropdown" name="insuranceOption" required>
@@ -351,26 +352,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										$code = $_POST['client'];
 
 										// **Single Query: Get client details and UPID together**
-										$query = "
-            SELECT 
-                clients.client_id, 
-                clients.nida, 
-                clients.beneficiary, 
-                clients.insurance, 
-                clients.categorie, 
-                clients.chef, 
-                clients.age, 
-                clients.sex, 
-                clients.date, 
-                upids.upid 
-            FROM clients 
-            LEFT JOIN upids ON clients.client_id = upids.client_id
-            WHERE clients.nida = '$code' 
-               OR clients.client_id = '$code' 
-               OR upids.upid = '$code' 
-               OR clients.beneficiary LIKE '%$code%'
-            ORDER BY clients.client_id DESC 
-            LIMIT 1000";
+										$query = "SELECT clients.client_id,clients.nida,clients.beneficiary,clients.insurance,clients.categorie,clients.chef,clients.age,clients.sex,clients.date,upids.upid FROM clients LEFT JOIN upids ON clients.client_id = upids.client_id WHERE clients.nida = '$code' OR clients.client_id = '$code' OR upids.upid = '$code' OR clients.beneficiary LIKE '%$code%' ORDER BY clients.client_id DESC LIMIT 1000";
 
 										$result = mysqli_query($link, $query);
 										if (!$result) {
@@ -391,17 +373,15 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 											echo '<td>' . htmlspecialchars($row['age']) . '</td>';
 											echo '<td>' . htmlspecialchars($row['sex']) . '</td>';
 											echo '<td>' . htmlspecialchars($row['date']) . '</td>';
-
-											echo '<td>
-                <form action="details.php" method="post">
-                    <input type="hidden" name="insu" value="' . htmlspecialchars($row['insurance']) . '">
-                    <input type="hidden" name="code" value="' . htmlspecialchars($row['client_id']) . '">
-                    <input type="hidden" name="upid" value="' . htmlspecialchars($row['upid'] ?? '') . '">
-                    <input type="hidden" name="nida" value="' . htmlspecialchars($row['nida']) . '">
-
-                    <button class="btn btn-success" name="existing"><span>OK</span></button>
-                </form>
-            </td>';
+											echo '<td>';
+											echo '<form action="details.php" method="post">';
+											echo '<input type="hidden" name="insu" value="' . htmlspecialchars($row['insurance']) . '">';
+											echo '<input type="hidden" name="code" value="' . htmlspecialchars($row['client_id']) . '">';
+											echo '<input type="hidden" name="upid" value="' . htmlspecialchars($row['upid'] ?? '') . '">';
+											echo '<input type="hidden" name="nida" value="' . htmlspecialchars($row['nida']) . '">';
+											echo '<button class="btn btn-success" name="existing"><span>OK</span></button>';
+											echo '</form>';
+											echo '</td>';
 											echo '<td><a style="text-decoration:none;" class="btn btn-warning" href="nu1.php?client_id2=' . htmlspecialchars($row['client_id']) . '"><span>Update</span></a></td>';
 											echo '</tr>';
 										}
