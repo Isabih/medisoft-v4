@@ -558,13 +558,13 @@ include('link.php');
 						elseif($result['years']==0 && $result['months'] == 0 && $result['days']==1)
 						echo"was here Yesterday";
 						elseif($result['years']==0 && $result['months'] == 0 )
-						echo $result['days']." days ago";
+						echo"was here ". $result['days']." days ago";
 						elseif($result['years']==0 && $result['months'] == 1 )
 						echo"was here Last month";
 						elseif($result['years']==0 )
-						echo $result['months']." months ago";
+						echo"was here ". $result['months']." months ago";
 						else
-						echo " {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
+						echo "was here {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
 					}
 					else
 					echo "More than Year";
