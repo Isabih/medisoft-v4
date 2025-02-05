@@ -186,43 +186,37 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 									</form>
 								<?php endif; ?>
 								<?php if (isset($upid)): ?>
-									<?php if (!empty($_POST['code'])): ?>
-										<p>Patient Exists as Code: <?= htmlspecialchars($_POST['code']) ?></p>
-										<?php insuranceForm('Details', 'details.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place); ?>
-									<?php else: ?>
-										<form method="POST" action="" id="insuranceForm">
-											<input type="hidden" name="upid_rhie" value="<?= $upid ?>">
-											<input type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
-											<input type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
-											<input type="hidden" name="name_rhie" value="<?= $name ?>">
-											<input type="hidden" name="sex_rhie" value="<?= $sex ?>">
-											<input type="hidden" name="dob_rhie" value="<?= $dob ?>">
-											<input type="hidden" name="place_rhie" value="<?= $place ?>">
-											<input type="hidden" name="code" value="0">
-
-											<div class="input-group">
-												<select class="form-control" id="insuranceDropdown" name="insuranceOption" required>
-													<option value="">-- Select Insurance --</option>
-													<option value="insurances/musa.php">MUTUELLE (CBHI)</option>
-													<option value="insurances/rssb.php">RSSB (RAMA)</option>
-													<option value="insurances/mmi.php">MMI</option>
-													<option value="insurances/prime.php">PRIME</option>
-													<option value="insurances/prive.php">PRIVE</option>
-													<option value="insurances/radiant.php">RADIANT</option>
-													<option value="insurances/sanlam.php">SANLAM</option>
-													<option value="insurances/indigents.php">INDIGENTS</option>
-													<option value="insurances/prisoner.php">PRISONER</option>
-													<option value="insurances/ur.php">UR</option>
-													<option value="insurances/ubf.php">UBF</option>
-													<option value="insurances/eden.php">EDEN CARE</option>
-													<option value="insurances/children.php">SAVE THE CHILDREN</option>
-												</select>
-												<div class="input-group-append">
-													<button type="submit" class="btn btn-primary">Proceed</button>
-												</div>
-											</div>
-										</form>
-									<?php endif; ?>
+									<?php if (!empty($_POST['code'])) {
+										echo "Patient Exist as Code " . $_POST['code'] . "";
+										insuranceForm('Details', 'details.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+									} else {
+										echo '<div class="d-flex">';
+										insuranceForm('MUTUELLE(CBHI)', 'insurances/musa.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('RSSB(RAMA)', 'insurances/rssb.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										echo '</div>';
+										echo '<div class="d-flex">';
+										insuranceForm('MMI', 'insurances/mmi.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('PRIME', 'insurances/prime.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('PRIVE', 'insurances/prive.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										echo '</div>';
+										echo '<div class="d-flex">';
+										insuranceForm('RADIANT', 'insurances/radiant.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('SANLAM', 'insurances/sanlam.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										echo '</div>';
+										echo '<div class="d-flex">';
+										insuranceForm('INDIGENTS', 'insurances/indigents.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('PRISONER', 'insurances/prisoner.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										echo '</div>';
+										echo '<div class="d-flex">';
+										insuranceForm('UR', 'insurances/ur.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('UBF', 'insurances/ubf.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('EDEN CARE', 'insurances/eden.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										echo '</div>';
+										echo '<div class="d-flex">';
+										insuranceForm('SAVE THE CHILDREN', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										echo '</div>';
+									}
+									?>
 								<?php endif; ?>
 
 							</div>
