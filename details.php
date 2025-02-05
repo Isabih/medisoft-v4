@@ -532,7 +532,7 @@ include('link.php');
 						<!-- </div> -->
 					</div>
 					<span class="shadow p-3 mt-2 " style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
-						||| was here
+						||| 
 						<!-- <font size="+2" color="salmon"><?= $dayts ?> -->
 					<!-- </font> days ago. -->
 					<?php
@@ -552,8 +552,20 @@ include('link.php');
 					// Example usage
 					// $dayts = 20097;
 					$result = convertDaysToYearsMonthsDays($dayts);
-					if($dayts <=365)
-					echo " {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
+					if($dayts <=365){
+						if($result['years']==0 && $result['months'] == 0 && $result['days']==0)
+						echo "First time";
+						elseif($result['years']==0 && $result['months'] == 0 && $result['days']==1)
+						echo"was here Yesterday";
+						elseif($result['years']==0 && $result['months'] == 0 )
+						echo $result['days']." days ago";
+						elseif($result['years']==0 && $result['months'] == 1 )
+						echo"was here Last month";
+						elseif($result['years']==0 )
+						echo $result['months']." months ago";
+						else
+						echo " {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
+					}
 					else
 					echo "More than Year";
 					?>
