@@ -27,7 +27,7 @@
           $qry=mysqli_query($link,"SELECT MAX(page) AS maxpage FROM evaluations_old");
           if(!$qry){ die('Could Not Get Data:13 '.mysqli_error($link)); }
           while($row=mysqli_fetch_array($qry,MYSQLI_ASSOC)){
-            $max=3;
+            $max=$row['maxpage'];
             $qery=mysqli_query($link,"SELECT COUNT(DISTINCT client_id) AS pages FROM evaluations_old WHERE page=$max");
             if(!$qery){ die('Could Not Get Data:14 '.mysqli_error($link)); }
             while($rowq=mysqli_fetch_array($qery,MYSQLI_ASSOC)){

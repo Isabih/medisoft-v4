@@ -388,7 +388,6 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 											// echo '<td>' . htmlspecialchars($row['date']) . '</td>';
 											echo '<td><input type="date" name="date" class="form-control" size="8" value="' . date('Y-m-d') . '"></td>';
 											echo '<td>';
-											// echo '<form action="details.php" method="post">';
 											echo '<input type="hidden" name="insu" value="' . htmlspecialchars($row['insurance']) . '">';
 											echo '<input type="hidden" name="code" value="' . htmlspecialchars($row['client_id']) . '">';
 											echo '<input type="hidden" name="upid" value="' . htmlspecialchars($row['upid'] ?? '') . '">';
