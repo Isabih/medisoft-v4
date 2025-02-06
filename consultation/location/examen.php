@@ -2,7 +2,7 @@
 	include('../../link.php');
 	error_reporting(E_ERROR | E_PARSE);
 	$id=$_GET['id'];
-  $insu=$_GET['insu'];
+  $insu=strtoupper($_GET['insu']);
 	$date=$_GET['date'];
 	$uid=$_GET['uid'];
 	$categorie=$_GET['categorie'];
@@ -40,7 +40,8 @@
           
           <?php
               echo'
-              <div class="col-md-2"> 
+              <div class="col-md-2"> ';
+              echo'
               <iframe style="position:absolute; border: 0px solid #F00; width: 569px; height: 250px; background-color:#FFF;" src="../lab-co.php?id='.$id.'&insu='.$insu.'&date='.$date.'&uid='.$uid.'&service='.$service.'"></iframe>
               </div>
             

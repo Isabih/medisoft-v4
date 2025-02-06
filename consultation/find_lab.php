@@ -6,7 +6,7 @@ if (isset($_REQUEST['product'])) {
 	$id = $_REQUEST['id'];
 	$date1 = $_REQUEST['date'];
 	$date = date('Y-m-d', strtotime($date1));
-	$insu1 = $_REQUEST['insu'];
+	echo $insu1 = $_REQUEST['insu'];
 	$service = $_REQUEST['service'];
 
 	switch ($insu1) {
@@ -52,9 +52,12 @@ if (isset($_REQUEST['product'])) {
 		case "14":
 			$insu = 'PRISONER';
 			break;
-			case "EDEN CARE":
-				$insu = 15;
-				break;
+		case "15":
+			$insu = "EDEN CARE";
+			break;
+		case "16":
+			$insu = "GBV";
+			break;
 		default:
 			//echo "No Insurance";
 	}
