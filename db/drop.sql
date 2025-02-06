@@ -1,19 +1,20 @@
-
+DROP PROCEDURE GetItemDetailsServicePlaintWithEncounters;
+DROP PROCEDURE GetItemDetailsServiceLaboWithEncounters; 
+DROP PROCEDURE GetItemDetailsObservationWithEncounters; 
+DROP PROCEDURE GetItemDetailsServiceVitalWithEncounters;
+DROP PROCEDURE GetItemDetailsMedicationWithEncounters;
+DROP PROCEDURE GetItemDetailsDiagnosticWithEncounters; 
+DROP PROCEDURE GetItemDetailsConsultationWithEncounters; 
+DROP PROCEDURE GetClientUpidDataByUpid;
+DROP PROCEDURE GetClientIDAndUPIDForPatient;
 
 DROP PROCEDURE GetUPIDWithoutPatientType;
 DROP PROCEDURE GetEncounterDetailsID ;
-DROP PROCEDURE GetItemDetailsMedicationWithEncounters;
-DROP PROCEDURE GetItemDetailsServiceLaboWithEncounters;
-DROP PROCEDURE GetItemDetailsObservationWithEncounters;
-DROP PROCEDURE GetItemDetailsDiagnosticWithEncounters;
 DROP PROCEDURE GetItemDetailsConsumablesWithEncounters;
 DROP PROCEDURE GetItemDetailsTransfertWithEncounters;
 DROP PROCEDURE GetItemDetailsSoinsByClient;
 DROP PROCEDURE GetItemDetailshospitalisationsByClient;
 DROP PROCEDURE GetItemDetailsambulancesByClient;
-DROP PROCEDURE GetItemDetailsServicePlaintWithEncounters;
-DROP PROCEDURE GetItemDetailsServiceVitalWithEncounters;
-
 
 DROP PROCEDURE GetOrders;
 DROP PROCEDURE GetLabResults;
@@ -24,6 +25,3 @@ DROP procedure GetItemDetails;
 DROP procedure GetEvaluations;
 DROP procedure GetDiagnostics;
 DROP procedure GetClientUpidData;
-
-DROP PROCEDURE GetClientIDAndUPIDForPatient;
-DROP PROCEDURE GetClientUpidDataByUpid;

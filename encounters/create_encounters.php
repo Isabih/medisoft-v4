@@ -35,7 +35,7 @@ $query = "SELECT COUNT(upid) AS count FROM encounters WHERE upid = ? AND type = 
 $checkStmt = $dbh->prepare($query);
 $type_mapping = [
     'observationvital' => 'encountervital',
-    'encounter' => 'encounter',
+    // 'encounter' => 'encounter',
     'observationpaint' => 'consultation',
     'observationlabo' => 'encounterlabo',
     'diagnostic' => 'consultation',
