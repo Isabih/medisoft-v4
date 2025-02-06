@@ -520,15 +520,18 @@ if (isset($_POST['client'])) {
 						}
 						break;
 					}
-					if (strlen($nida) >= 16)
-						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
-					else
-						$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
-					$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-					if ($upid == 0) {
-						echo '<span color=salmon>This Patient has no UPID</span>';
-					} else {
-						$upid = $upid['upid'];
+					if(!empty($code)){
+
+						if (strlen($nida) >= 16)
+							$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+						else
+							$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+						$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+						if ($upid == 0) {
+							echo '<span color=salmon>This Patient has no UPID</span>';
+						} else {
+							$upid = $upid['upid'];
+						}
 					}
 					?>
 
