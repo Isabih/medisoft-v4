@@ -134,9 +134,9 @@ $date = $_GET['date'];
             $p1 = $_POST['p1'];
             $p2 = $_POST['p2'];
             if ($color == 'white') {
-              echo '<th colspan="24">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
+              echo '<th colspan="25">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
             } else {
-              echo '<th style="text-align:center;" colspan="24">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
+              echo '<th style="text-align:center;" colspan="25">From ' . $p1 . '&nbsp; To &nbsp;' . $p2 . '</th>';
             }
           }
           ?>
@@ -592,13 +592,7 @@ $date = $_GET['date'];
           }
         }
         ?>
-        <tr bgcolor="#CCCCCC">
-          <?php if ($color == 'white') { ?>
-            <th colspan="24">&nbsp;</th>
-          <?php } else {
-            echo '<th colspan="19">&nbsp;</th>';
-          } ?>
-        </tr>
+
       </tbody>
     </table>
   </center>
