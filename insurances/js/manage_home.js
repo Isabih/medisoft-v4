@@ -11,7 +11,7 @@ function goToHome(client_id, beneficiary, nida, upid, inputId) {
     alert("Please select a date before proceeding!");
     return;
   }
-  window.location.href = `details.php?id=${client_id}&nida=${nida}&upid=${upid}&date=${date}`;
+  window.location.href = `details.php?code1=${client_id}&date=${date}`;
 }
 
 function goToInsurance() {
@@ -38,7 +38,7 @@ function fetchResults(query, page = 1) {
                   <div class="result-item">
                     <div class="d-flex h4">${index + 1}. ${client.beneficiary} (Client ID: ${client.client_id})</div>
                     <div class="d-flex">
-                       <div class="mx-2"><b>UPID</b>: ${client.upid}</div> | <div class="mx-2">INSURANCE: ${client.insurance}</div>| <div class="mx-2">NIDA: ${client.nida}</div>| <div class="mx-2">AGE: ${client.age}</div> | <div class="mx-2">SEX: ${client.sex}</div>
+                       <div class="mx-2" style="width:14%;"><b>UPID</b>: ${client.upid}</div> | <div class="mx-2" style="width:13%;">INSURANCE: ${client.insurance}</div>| <div  style="width:14%;" class="mx-2">NIDA: ${client.nida}</div>| <div class="mx-2" style="width:10%;">AGE: ${client.age}</div> | <div style="width:7%;" class="mx-2">SEX: ${client.sex}</div>
                       <div class="mx-2"><input class="form-control" type="date" id="${inputId}" value="${today}" /></div>
                       <div class="">
                       <button class="btn btn-info" onclick="goToHome('${client.client_id}', '${client.beneficiary}', '${client.nida}', '${client.upid}', '${inputId}')">

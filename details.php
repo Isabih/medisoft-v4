@@ -503,7 +503,7 @@ include('link.php');
 
 								// var_dump("id to be check by condition" . $id);
 							
-								// if (empty($id)) {
+								if (!empty($id)) {
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
@@ -518,7 +518,7 @@ include('link.php');
 										$type_encounter = "encounter";
 										include "encounters/create_encounters.php";
 									}
-								// }
+								}
 
 							}
 							?>

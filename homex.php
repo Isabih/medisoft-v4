@@ -106,7 +106,9 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 						<input class="form-control border border-secondary rounded" size="" type="text" id="search" placeholder="Search by Full Name, UPID, Client ID, or NIDA...">
 
 					</div>
-					<div class="col-3"></div>
+					<div class="col-3 ml-4">
+						<button type="button" class="btn btn-info ml-4"> + Add Patient</button>
+					</div>
 					<div class="col-4">
 						<form action="details.php" method="post" onsubmit="ale(event)" id="formabc" class=" input-group shadow-sm rounded">
 							<input type="text" size="50" name="code" id="" class="form-control border border-secondary rounded mr-1" placeholder="Old case (code:567)">
