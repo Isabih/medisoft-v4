@@ -2,6 +2,7 @@
 include '../link.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
+
 if (!$link) {
     die("Database connection failed: " . mysqli_connect_error());
 }
@@ -10,14 +11,16 @@ if (!$link) {
 $username = 'medisoft';
 $password = 'medisoft@hie2024';
 $url = 'http://197.243.24.138:5001/api/v1/citizens/getCitizen';
-$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-$fid = $result->fetch_assoc()['fosaid']; 
-
-$fosaid =formatNumber($fid);
 
 do {
     // Fetch clients with `nida` not null and not present in `upids`
-    $clientsQuery = "SELECT client_id, nida FROM clients WHERE nida IS NOT NULL AND client_id NOT IN (SELECT client_id FROM upids)";
+    $clientsQuery = "
+    SELECT client_id, nida 
+    FROM clients 
+    WHERE nida IS NOT NULL 
+    AND client_id NOT IN (SELECT client_id FROM upids)
+    AND nida NOT IN (SELECT document_number FROM upids)
+";
     $result = mysqli_query($link, $clientsQuery);
 
     if (!$result) {
@@ -36,7 +39,7 @@ do {
             $data = json_encode([
                 "documentType" => "NID",
                 "documentNumber" => $nida,
-                "fosaid" => $fosaid
+                "fosaid" => "0513"
             ]);
 
             // Initialize cURL session
@@ -65,38 +68,34 @@ do {
                     $docType = "NID";
                     $documentNumber = $nida;
 
-                    // Insert the UPID into the `upids` table
-                    $insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upid', '$docType', '$documentNumber', $clientId, 1)";
+                    // **Check if UPID already exists in the database**
+                    $checkQuery = "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'";
+                    $checkResult = mysqli_query($link, $checkQuery);
+                    $row = mysqli_fetch_assoc($checkResult);
 
-                    if (!mysqli_query($link, $insertQuery)) {
-                        echo "Error inserting UPID for client ID $clientId: " . mysqli_error($link) . "\n";
+                    if ($row['count'] == 0) {
+                        // **Insert only if the UPID does not exist**
+                        $insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) 
+                                        VALUES ('$upid', '$docType', '$documentNumber', $clientId, 1)";
+
+                        if (!mysqli_query($link, $insertQuery)) {
+                            echo "❌ Error inserting UPID for client ID $clientId: " . mysqli_error($link) . "\n";
+                        } else {
+                            echo "✅ Successfully inserted UPID for client ID $clientId: $upid\n";
+                        }
                     } else {
-                        echo "Successfully inserted UPID for client ID $clientId: $upid\n";
+                        echo "⚠️ Skipping UPID for client ID $clientId: $upid already exists.\n";
                     }
                 } else {
-                    echo "Failed to generate UPID for client ID $clientId: Check NID $nida\n";
+                    echo "❌ Failed to generate UPID for client ID $clientId: Check NID $nida\n";
                 }
             } else {
-                echo "API request failed for client ID $clientId with NID $nida. HTTP Code: $httpCode\n";
+                echo "❌ API request failed for client ID $clientId with NID $nida. HTTP Code: $httpCode\n";
             }
         }
     }
 } while ($hasRows); // Continue until no eligible clients remain
 
-function formatNumber($num) {
-    $num = (int)$num;
-    $numStr = (string)$num;
-    if (strlen($numStr) == 1) {
-        return "000" . $numStr;  
-    } elseif (strlen($numStr) == 2) {
-        return "00" . $numStr; 
-    } elseif (strlen($numStr) == 3) {
-        return "0" . $numStr;   
-    } else {
-        return $numStr; 
-    }
-}
-
-echo "All UPIDs generated and inserted successfully.\n";
+echo "✅ All UPIDs generated and inserted successfully.\n";
 mysqli_close($link);
 ?>

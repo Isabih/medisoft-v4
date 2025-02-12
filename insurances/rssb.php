@@ -68,7 +68,7 @@ require 'php/insert_upids.php';
 					</select>
 				</div>
 				<div class="col-5">
-					<?php data_from_rhie($link,$name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
+					<?php data_from_rhie($name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="insurance" value="RSSB" />
