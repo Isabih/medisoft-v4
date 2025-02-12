@@ -5,7 +5,7 @@ ini_set('max_execution_time', 0);
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3)");
+    $stmt = $dbh->prepare("SELECT up.upid FROM upids up WHERE up.status IN (0, 1, 3) AND EXISTS ( SELECT 1 FROM encounters e WHERE e.upid = up.upid )");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 

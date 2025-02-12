@@ -5,12 +5,12 @@ $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
     $identifier = $_GET['identifier'];
 
-    $url = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($identifier);
+    $url = "https://devhie.moh.gov.rw:5000/clientregistry/Patient?identifier=" . urlencode($identifier);
 
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-    curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+    curl_setopt($ch, CURLOPT_USERPWD, "MRS_MEDISOFT:Medisoft@hie2025");
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
@@ -96,11 +96,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
                 <div class="card-header bg-primary text-white">
                     <h4>Basic Information</h4>
                 </div>
-                <div class="card-body">
-                    <p><strong>Full Name:</strong> <?= htmlspecialchars($patient['name'][0]['family'] ?? 'N/A') ?>, <?= htmlspecialchars($patient['name'][0]['given'][0] ?? 'N/A') ?></p>
-                    <p><strong>Gender:</strong> <?= htmlspecialchars($patient['gender'] ?? 'N/A') ?></p>
-                    <p><strong>Birthdate:</strong> <?= htmlspecialchars($patient['birthDate'] ?? 'N/A') ?></p>
-                    <p><strong>Phone:</strong> <?= htmlspecialchars($patient['telecom'][0]['value'] ?? 'N/A') ?></p>
+                <div class="card-body h4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="name"><strong>Full Name:</strong></label>
+                            <p><?= htmlspecialchars($patient['name'][0]['family'] ?? 'N/A') ?>, <?= htmlspecialchars($patient['name'][0]['given'][0] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="gender"><strong>Gender:</strong></label>
+                            <p><?= htmlspecialchars($patient['gender'] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="birthDate"><strong>Birth Date:</strong></label>
+                            <p><?= htmlspecialchars($patient['birthDate'] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone"><strong>Phone:</strong></label>
+                            <p> <?= htmlspecialchars($patient['telecom'][0]['value'] ?? 'N/A') ?></p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -108,10 +122,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
                 <div class="card-header bg-secondary text-white">
                     <h4>Identifiers</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body h4">
+                    <div class="row">
                     <?php foreach ($patient['identifier'] as $identifier): ?>
-                        <p><strong><?= htmlspecialchars($identifier['system'] ?? 'Unknown') ?>:</strong> <?= htmlspecialchars($identifier['value'] ?? 'N/A') ?></p>
+                        <div class="col-md-6">
+                            <label for="identifier"><strong><?= htmlspecialchars($identifier['system'] ?? 'Unknown') ?>:</strong></label>
+                            <p> <?= htmlspecialchars($identifier['value'] ?? 'N/A') ?></p>
+                        </div>
                     <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
 
@@ -119,16 +138,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
                 <div class="card-header bg-success text-white">
                     <h4>Address</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body h4">
+                    <div class="row">
                     <?php foreach ($patient['address'] as $address): ?>
-                        <p><strong>Type:</strong> <?= htmlspecialchars($address['type'] ?? 'N/A') ?></p>
-                        <p><strong>Details:</strong> <?= htmlspecialchars(implode(', ', $address['line'] ?? [])) ?></p>
-                        <p><strong>City:</strong> <?= htmlspecialchars($address['city'] ?? 'N/A') ?></p>
-                        <p><strong>District:</strong> <?= htmlspecialchars($address['district'] ?? 'N/A') ?></p>
-                        <p><strong>State:</strong> <?= htmlspecialchars($address['state'] ?? 'N/A') ?></p>
-                        <p><strong>Country:</strong> <?= htmlspecialchars($address['country'] ?? 'N/A') ?></p>
+                        <div class="col-md-6">
+                            <label><strong>Type:</strong></label>
+                            <p><?= htmlspecialchars($address['type'] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>Details:</strong></label>
+                            <p><?= htmlspecialchars(implode(', ', $address['line'] ?? [])) ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>City:</strong></label>
+                            <p> <?= htmlspecialchars($address['city'] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>District:</strong></label>
+                            <p><?= htmlspecialchars($address['district'] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>State:</strong></label>
+                            <p><?= htmlspecialchars($address['state'] ?? 'N/A') ?></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>Country:</strong></label>
+                            <p><?= htmlspecialchars($address['country'] ?? 'N/A') ?></p>
+                        </div>
                         <hr>
                     <?php endforeach; ?>
+                    </div>
                 </div>
             </div>
 
@@ -136,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
                 <div class="card-header bg-warning text-white">
                     <h4>Contact Information</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body h4">
                     <?php foreach ($patient['contact'] as $contact): ?>
                         <p><strong>Relation:</strong> <?= htmlspecialchars($contact['name']['family'] ?? 'N/A') ?></p>
                         <p><strong>Name:</strong> <?= htmlspecialchars(implode(' ', $contact['name']['given'] ?? [])) ?></p>

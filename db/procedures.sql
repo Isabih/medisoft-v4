@@ -117,7 +117,13 @@ BEGIN
     WHERE 
         eo.client_id = input_client_id  AND e.rhie_status = 2 AND eo.indicator_id NOT IN (9) AND eo.date = e.date
     GROUP BY  
-        po.id;
+      eo.comment,
+      po.indicators,
+      eo.value,
+      eo.client_id,
+      eo.indicator_id,
+      eo.date,
+      e.time;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;
@@ -177,7 +183,11 @@ BEGIN
     WHERE 
       eo.client_id = input_client_id  AND e.rhie_status = 2 AND e.item_id = 9 AND e.date = eo.date
     GROUP BY  
-      eo.id;
+      eo.comment,
+      eo.client_id,
+      eo.indicator_id,
+      eo.date,
+      e.time;
     SELECT * FROM temp_results;
     DROP TEMPORARY TABLE temp_results;
 END$$
@@ -229,7 +239,13 @@ BEGIN
     INNER JOIN acts p ON o.item = p.act_id
     LEFT JOIN encounters e ON e.client_id = o.client_id  AND e.item_id = o.item
     WHERE o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2 AND o.date = e.date
-    GROUP BY p.act, o.rhie_status;
+    GROUP BY 
+    p.act, 
+    o.client_id, 
+    o.item, 
+    o.date, 
+    e.time, 
+    o.rhie_status;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;
@@ -286,8 +302,12 @@ INNER JOIN diags d ON dc.diag_id = d.id
 LEFT JOIN encounters e ON e.client_id = dc.client_id
 WHERE dc.client_id = input_client_id AND e.rhie_status = 2 AND e.date = dc.date AND e.item_id = dc.diag_id
 GROUP BY
+d.english,
+dc.client_id,
 dc.diag_id,
+dc.user,
 e.rhie_status,
+e.time,
 dc.date;
 SELECT * FROM temp_diags;
 DROP TEMPORARY TABLE temp_diags;
@@ -395,7 +415,7 @@ BEGIN
         item_quantity,
         item_posologie,
         item_duration,
-        item_time ,
+        item_time,
         medication_encount_id,
         upid,
         Practitioner
@@ -420,23 +440,33 @@ BEGIN
         LEFT JOIN users u ON o.user = u.id
         LEFT JOIN posologie po ON po.client_id = o.client_id
     WHERE 
-        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
+        o.type = 'med' 
+        AND e.rhie_status = 2 
+        AND o.date = e.date 
+        AND o.item = e.item_id 
+        AND po.prod_id = e.item_id 
+        AND po.date = e.date
     GROUP BY 
-        p.code,
-        p.full_desc,
-        o.client_id,
-        o.date,
-        e.rhie_status;
+        p.code, 
+        p.full_desc, 
+        o.client_id, 
+        o.date, 
+        o.status, 
+        o.quantity, 
+        po.posologie, 
+        po.duration, 
+        e.time, 
+        u.fullname;
 
     -- Select from the temporary table
-    SELECT *
-    FROM temp_results;
+    SELECT * FROM temp_results;
 
     -- Drop the temporary table
     DROP TEMPORARY TABLE temp_results;
 END $$
 
 DELIMITER ;
+
 
 -- =========== End Medication========
 

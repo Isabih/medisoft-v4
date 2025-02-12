@@ -34,11 +34,12 @@ try {
       $service_item_comment = htmlspecialchars($row['service_item_comment']);
       if($item_id == 39)
       $res=htmlspecialchars($row['item_description']);
+      elseif($item_id == 45)
+      $res=$service_item_comment ;
       else
       $res=$service_item_value ;
 
-      if($item_id == 45)
-      $res=$service_item_comment ;
+
 
       $encounterJson = [
         "resourceType" => "Observation",
