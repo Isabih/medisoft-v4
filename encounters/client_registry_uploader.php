@@ -184,6 +184,10 @@ try {
             $updateStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
             $updateStmt->execute();
             echo "Client with UPID: $upid successfully registered.\n";
+
+            $updateEncounter =  $dbh->prepare("UPDATE encounters SET rhie_status = 1 WHERE type ='encounter' WHERE upid =:upid");
+            $updateEncounter->bindParam(':upid', $upid, PDO::PARAM_STR);
+            $updateEncounter->execute();
         } else {
             // Handle server error messages
             $errorMessage = isset($responseData['message']) ? $responseData['message'] : "Unknown error";

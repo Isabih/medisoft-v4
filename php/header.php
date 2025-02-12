@@ -107,6 +107,50 @@ function createHeaderHome($icon, $heading, $sub_heading)
   <?php
 }
 
+function createHeaderNewPatient($icon, $heading, $sub_heading)
+{
+  // <i class="fa fa-'.$icon.'"></i>
+  ?>
+  <section class="row content-header">
+
+    <div class="header-title col-md-9 d-flex">
+      <div class="col-2">
+        <div
+          style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+          <img src="../img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
+        </div>
+      </div>
+      <div class="col-4">
+        <p class="h4 pt-4">
+          &emsp;<?php
+          if (isset($_SESSION['name'])) {
+            echo $_SESSION['name'];
+          } else {
+            echo "login again please.";
+          }
+          ?>
+        </p>
+        <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
+      </div>
+      <div class="col-5 m-4">
+        <br><br>
+      </div>
+    </div>
+    <div class="col-md-3 ml-4 user_options d-flex">
+      <!-- <a href="../kwivuza.php" target="_blank" class="btn btn-warning"> 
+        RSSB Kwivuza
+      </a>  -->
+      <a href="homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
+      <a href="applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+      </a>
+      <a href="logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i> </a>
+    </div>
+
+  </section>
+  <hr style="border-top: 2px solid #09f;">
+  <?php
+}
+
 function createHeaderInsurances($icon, $heading, $sub_heading)
 {
   // <i class="fa fa-'.$icon.'"></i>

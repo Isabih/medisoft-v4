@@ -6,6 +6,8 @@
     <meta http-equiv="refresh" content="">
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
     <marquee behavior="slide" direction="left" scrollamount="3">
         <title>.::DIAGNOSTIC/EXAM REPORT::.</title>
     </marquee>
@@ -96,131 +98,148 @@
     </table>
     <hr />
     <center>
-        <table width="99%" border="1" cellspacing="0" cellpadding="0">
-            <tr bgcolor="#AAD5FF">
+        <table width="99%" border="1" id="reportConsTable" class="display">
+            <thead>
+                <tr bgcolor="#AAD5FF">
+                    <?php
+                    error_reporting(E_ERROR | E_PARSE);
+                    if (isset($_POST['p1']) && ($_POST['p2'])) {
+                        $user = $_POST['user'];
+                        $p1 = $_POST['p1'];
+                        $p2 = $_POST['p2'];
+                        echo '<th colspan="6"><center>From <i><u>' . $p1 . '</u></i>&nbsp; To &nbsp;<i><u>' . $p2 . '</u></i></center></th>';
+                    }
+                    ?>
+                </tr>
+                <tr bgcolor="#CCC">
+                    <th>No</th>
+                    <th>&nbsp;CLIENT ID</th>
+                    <th>&nbsp;BENEFICIARY</th>
+                    <th>&nbsp;EXAMS</th>
+                    <th>&nbsp;RESULTS</th>
+                    <th>&nbsp;DIAGNOSIS</th>
+                </tr>
+            </thead>
+            <tbody>
+
                 <?php
-                error_reporting(E_ERROR | E_PARSE);
+                $i = 0;
+                $j = 0;
+                $tot = 0;
                 if (isset($_POST['p1']) && ($_POST['p2'])) {
-                    $user = $_POST['user'];
-                    $p1 = $_POST['p1'];
-                    $p2 = $_POST['p2'];
-                    echo '<th colspan="6"><center>From <i><u>' . $p1 . '</u></i>&nbsp; To &nbsp;<i><u>' . $p2 . '</u></i></center></th>';
+
+                    $med = "SELECT DISTINCT orders.client_id,beneficiary,orders.date FROM orders,clients WHERE orders.done=1 AND orders.client_id = clients.client_id AND orders.user='$user' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+                    $retvalmed = mysqli_query($link, $med);
+                    if (!$retvalmed) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+                        $i++;
+                        $client = $rowmed['client_id'];
+                        $ben = $rowmed['beneficiary'];
+                        $datex = $rowmed['date'];
+                        //echo '<tr>
+                        if ($i % 2 == 0)
+                            echo '<tr bgcolor="#D9FFD9">';
+                        else
+                            echo '<tr>';
+                        echo '<td>' . $i . '</td>';
+                        echo '<td>' . $client . '</td>';
+                        echo '<td>' . $ben . '</td>';
+                        echo '<td>';
+                        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
+                        $retval = mysqli_query($link, $products);
+                        if (!$retval) {
+                            die('Could not get data: ' . mysqli_error($link));
+                        }
+                        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                            $j++;
+                            $itm = $row['item'];
+                            echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
+
+                            $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
+                            $retval1 = mysqli_query($link, $pos);
+                            if (!$retval1) {
+                                die('Could not get data: ' . mysqli_error($link));
+                            }
+                            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+                                $azm = $rowp['pos_neg_result'];
+                                $azc = $rowp['comment'];
+                            }
+                            if ($azm == 1) {
+                                echo '<b>(<font color="red">Positive</font>)</b></div>';
+                                '</b><br>';
+                            } elseif ($azm == 0) {
+                                echo '<b>(<font color="green">Negative</font>)</b></div>';
+                                '</b><br>';
+                            } else {
+                                echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
+                                '</b><br>';
+                            }
+                            // echo'<br>';			 				  
+                        }
+
+                        echo '</td>';
+                        echo '<td>';
+                        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
+                        $retval = mysqli_query($link, $products);
+                        if (!$retval) {
+                            die('Could not get data: ' . mysqli_error($link));
+                        }
+                        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                            $j++;
+                            $itm = $row['item'];
+                            //echo'<div style=" border-bottom:1px solid #000;"><b>&nbsp;- '.$row['act'].'<b/>';     
+
+                            $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
+                            $retval1 = mysqli_query($link, $pos);
+                            if (!$retval1) {
+                                die('Could not get data: ' . mysqli_error($link));
+                            }
+                            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+                                $azm = $rowp['pos_neg_result'];
+                                $azc = $rowp['comment'];
+                            }
+                            if ($azm == 1) {
+                                echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="red">Positive</font>)</b></div>';
+                                '</b><br>';
+                            } elseif ($azm == 0) {
+                                echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="green">Negative</font>)</b></div>';
+                                '</b><br>';
+                            } else {
+                                echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="blue">' . $azc . '</font>)</b></div>';
+                                '</b><br>';
+                            }
+                            //echo'<br>';			 				  
+                        }
+                        echo '</td>';
+                        echo '<td>';
+                        $med1 = "SELECT diagnostic FROM diag_client,diagnostic WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diagnostic.id AND diag_client.date BETWEEN '$p1' AND '$p2' ";
+                        $retvalmed1 = mysqli_query($link, $med1);
+                        if (!$retvalmed1) {
+                            die('Could not get data: ' . mysqli_error($link));
+                        }
+                        while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
+                            echo '- ' . $rowmed1['diagnostic'] . '<br>';
+                        }
+                        echo '</td>';
+                        echo '</tr>';
+                    }
                 }
                 ?>
-            </tr>
-            <tr bgcolor="#CCC">
-                <th>No</th>
-                <th>&nbsp;CLIENT ID</th>
-                <th>&nbsp;BENEFICIARY</th>
-                <th>&nbsp;EXAMS</th>
-                <th>&nbsp;RESULTS</th>
-                <th>&nbsp;DIAGNOSIS</th>
-            </tr>
-            <?php
-            $i = 0;
-            $j = 0;
-            $tot = 0;
-            $med = "SELECT DISTINCT orders.client_id,beneficiary,orders.date FROM orders,clients WHERE orders.done=1 AND orders.client_id = clients.client_id AND orders.user='$user' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
-            $retvalmed = mysqli_query($link, $med);
-            if (!$retvalmed) {
-                die('Could not get data: ' . mysqli_error($link));
-            }
-            while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-                $i++;
-                $client = $rowmed['client_id'];
-                $ben = $rowmed['beneficiary'];
-                $datex = $rowmed['date'];
-                //echo '<tr>
-                if ($i % 2 == 0)
-                    echo '<tr bgcolor="#D9FFD9">';
-                else
-                    echo '<tr>';
-                echo '<td>' . $i . '</td>';
-                echo '<td>' . $client . '</td>';
-                echo '<td>' . $ben . '</td><td>';
-                $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
-                $retval = mysqli_query($link, $products);
-                if (!$retval) {
-                    die('Could not get data: ' . mysqli_error($link));
-                }
-                while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                    $j++;
-                    $itm = $row['item'];
-                    echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-                    $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
-                    $retval1 = mysqli_query($link, $pos);
-                    if (!$retval1) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-                        $azm = $rowp['pos_neg_result'];
-                        $azc = $rowp['comment'];
-                    }
-                    if ($azm == 1) {
-                        echo '<b>(<font color="red">Positive</font>)</b></div>';
-                        '</b><br>';
-                    } elseif ($azm == 0) {
-                        echo '<b>(<font color="green">Negative</font>)</b></div>';
-                        '</b><br>';
-                    } else {
-                        echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
-                        '</b><br>';
-                    }
-                    // echo'<br>';			 				  
-                }
+            </tbody>
 
-                echo '</td><td>';
-                $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
-                $retval = mysqli_query($link, $products);
-                if (!$retval) {
-                    die('Could not get data: ' . mysqli_error($link));
-                }
-                while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                    $j++;
-                    $itm = $row['item'];
-                    //echo'<div style=" border-bottom:1px solid #000;"><b>&nbsp;- '.$row['act'].'<b/>';     
-            
-                    $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
-                    $retval1 = mysqli_query($link, $pos);
-                    if (!$retval1) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-                        $azm = $rowp['pos_neg_result'];
-                        $azc = $rowp['comment'];
-                    }
-                    if ($azm == 1) {
-                        echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="red">Positive</font>)</b></div>';
-                        '</b><br>';
-                    } elseif ($azm == 0) {
-                        echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="green">Negative</font>)</b></div>';
-                        '</b><br>';
-                    } else {
-                        echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="blue">' . $azc . '</font>)</b></div>';
-                        '</b><br>';
-                    }
-                    //echo'<br>';			 				  
-                }
-                echo '</td><td>';
-                $med1 = "SELECT diagnostic FROM diag_client,diagnostic WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diagnostic.id AND diag_client.date BETWEEN '$p1' AND '$p2' ";
-                $retvalmed1 = mysqli_query($link, $med1);
-                if (!$retvalmed1) {
-                    die('Could not get data: ' . mysqli_error($link));
-                }
-                while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-                    echo '- ' . $rowmed1['diagnostic'] . '<br>';
-                }
-                echo '</td></tr>';
-            }
-            ?>
-            <tr bgcolor="#CCCCCC">
-                <th colspan="6">&nbsp;</th>
-            </tr>
         </table>
     </center>
     <br />
-    <!-- <a href="applicationsx.php" style="position:absolute; text-decoration:none; right:10px; top:0px; font-size:20px; background-color:#CCC; padding:12px; border-radius:20px 20px 20px 20px; color:#000">Back</a> -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#reportConsTable').DataTable();
+        });
+    </script>
 </body>
 
 </html>

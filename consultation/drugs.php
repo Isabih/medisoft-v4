@@ -204,7 +204,7 @@ $service = $_GET['service'];
                   <div class="row col-md-2">
                     <input class="form-control border border-success mx-2" type="text" size="3" placeholder='Posologie' name="poso" required />
                   </div>
-                  <div class="row col-md-1">
+                  <div class="row col-md-2">
                     <input class="form-control border border-success mx-2" type="text" size="3" placeholder='duration' name="dure" required />
                   </div>
                   <div class="row col-md-1">
