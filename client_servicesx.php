@@ -24,7 +24,8 @@ $date = $_GET['date'];
 <head>
   <meta http-equiv="refresh" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+  <link href="bootstrap/css/jquery.dataTables.min.css">
+
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <title>Untitled Document</title>
   <link href="dist/css/style.min.css" rel="stylesheet">
@@ -606,8 +607,9 @@ $date = $_GET['date'];
     return $counted_zone;
   }
   ?>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <link href="bootstrap/css/jquery.dataTables.min.css">
+
   <script>
     $(document).ready(function() {
       $('#serviceTable').DataTable();

@@ -3,7 +3,7 @@
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
-	header("Location: login.php");
+	header("Location: ../login.php");
 	exit;
 }
 ////////////////////////
@@ -602,64 +602,77 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 				<div class="form-group row" style="margin:5px; box-shadow:#999 0px 0px 0px 0px; width:98%;">
 					<!---------------------------umwirondoro--------------------------------->
 					<!-- <div class="card-header" style="box-shadow:#999 0px 2px 2px 0px;width:98%;left:54%;height:54px;"> -->
-						<?php
-						if (isset($_GET['code']) || isset($_POST['code'])) {
+					<?php
+					if (isset($_GET['code']) || isset($_POST['code'])) {
 
-							$code = $_GET['code'] or $code = $_POST['code'];
-							$date = $_GET['date'] or $date = $_POST['date'];
-							$period = date("F-Y", strtotime($date));
-							$_SESSION['period'] = $period;
-							$service = $_POST['service'] or $service = $_GET['service'];
-							$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
-							$retval_last = mysqli_query($link, $last);
-							if (!$retval_last) {
+						$code = $_GET['code'] or $code = $_POST['code'];
+						$date = $_GET['date'] or $date = $_POST['date'];
+						$period = date("F-Y", strtotime($date));
+						$_SESSION['period'] = $period;
+						$service = $_POST['service'] or $service = $_GET['service'];
+						$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+						$retval_last = mysqli_query($link, $last);
+						if (!$retval_last) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+							$id = $rowlast['client_id'];
+							$categorie = $rowlast['categorie'];
+							$insu = $rowlast['insurance'];
+							$cname = $rowlast['beneficiary'];
+							$sex = $rowlast['sex'];
+							$prisoner = $rowlast['prisoner'];
+							$disability = $rowlast['disability'];
+							$agedatezz = $rowlast['age'];
+							$bene = $rowlast['beneficiary'];
+							$cat = $rowlast['categorie'];
+							$age = $rowlast['age'];
+							$agedate = $rowlast['age'];
+							$insurance_code = $rowlast['insurance_code'];
+							$chef = $rowlast['chef'];
+							$sector2 = $rowlast['sector'];
+							$defper7 = "SELECT section FROM sector WHERE sector_code=$sector2";
+							$retvalper7 = mysqli_query($link, $defper7);
+							if (!$retvalper7) {
 								die('Could not get data: ' . mysqli_error($link));
 							}
-							while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-								$id = $rowlast['client_id'];
-								$categorie = $rowlast['categorie'];
-								$insu = $rowlast['insurance'];
-								$cname = $rowlast['beneficiary'];
-								$sex = $rowlast['sex'];
-								$prisoner = $rowlast['prisoner'];
-								$disability = $rowlast['disability'];
-								$agedatezz = $rowlast['age'];
-								$bene = $rowlast['beneficiary'];
-								$cat = $rowlast['categorie'];
-								$age = $rowlast['age'];
-								$agedate = $rowlast['age'];
-								$insurance_code = $rowlast['insurance_code'];
-								$chef = $rowlast['chef'];
-								$sector2 = $rowlast['sector'];
-								$defper7 = "SELECT section FROM sector WHERE sector_code=$sector2";
-								$retvalper7 = mysqli_query($link, $defper7);
-								if (!$retvalper7) {
-									die('Could not get data: ' . mysqli_error($link));
-								}
-								while ($rowlast7 = mysqli_fetch_array($retvalper7, MYSQLI_ASSOC)) {
-									$sector = $rowlast7['section'];
-								}
-								$cellule = $rowlast['cellule'];
-								$village = $rowlast['village'];
-								$famile = $rowlast['famille'];
-								$insurance = $rowlast['insurance'];
-								$dep = $rowlast['department_aff'];
-
-								client_identity($code, $date);
-								break;
+							while ($rowlast7 = mysqli_fetch_array($retvalper7, MYSQLI_ASSOC)) {
+								$sector = $rowlast7['section'];
 							}
+							$cellule = $rowlast['cellule'];
+							$village = $rowlast['village'];
+							$famile = $rowlast['famille'];
+							$insurance = $rowlast['insurance'];
+							$dep = $rowlast['department_aff'];
 
-							if (empty($id)) {
-								header("Location: ../home.php");
-								exit;
-							}
-
-							$time = date('Y-m-d H:i:s');
+							client_identity($code, $date);
+							break;
 						}
-						?>
-						<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $id; ?>,<?php echo date('Ymd', strtotime($date)); ?>,<?php echo $service; ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
-							<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong></a>
-						<div id="poll-no-need"></div>
+
+						if (empty($id)) {
+							header("Location: ../home.php");
+							exit;
+						}
+
+						if (!empty($code)) {
+
+							if (strlen($nida) >= 16)
+								$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+							else
+								$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+							$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+							if ($upid == 0) {
+								echo '<span color=salmon>This Patient has no UPID</span>';
+							} else {
+								$upid = $upid['upid'];
+							}
+						}
+						$time = date('Y-m-d H:i:s');
+					}
+					?>
+					<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>" onmouseover="getVote(this.value,<?php echo $id; ?>,<?php echo date('Ymd', strtotime($date)); ?>,<?php echo $service; ?>)" onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+						<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong></a>
+					<div id="poll-no-need"></div>
 					<!-- </div> -->
 					<!---------------------------umwirondoro--------------------------------->
 				</div>
@@ -788,7 +801,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								Ministry of Health system (RHIE).</p>
 							<hr>
 						</div>
-
+						<?php echo $upid . 'irahagera'; ?>
 						<!-- Client Data -->
 						<?php if ($patientData): ?>
 							<div class="d-flex justify-content-between align-items-center mb-3">
@@ -1659,7 +1672,6 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 	<script src="../auto/jquery-ui.min.js"></script>
 	<script src="../auto/bootstrap-tokenfield.js"></script>
 
-
 	<script>
 		function showRhiHistory() {
 			const popup = document.getElementById('historyPopup');
@@ -1750,7 +1762,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 				<html>
 				<head>
 					<title>Print Rwanda Health Information Exchange . History</title>
-					<link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
+					<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
 					<style>
 						body { font-family: Arial, sans-serif; margin: 20px; }
 						.table { width: 100%; margin-bottom: 1rem; color: #212529; }
@@ -1789,4 +1801,158 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 		}
 	</script>
 
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+	<script>
+		function fetchExternalData() {
+			const upid = document.getElementById('upidInput').value.trim();
+			if (!upid) {
+				alert("Please enter a valid UPID.");
+				return;
+			}
+
+			// API URLs
+			const clientUrl = `$hie_url/clientregistry/Patient?identifier=${encodeURIComponent(upid)}`;
+			const encountersUrl = `$hie_url/shr/Encounter?searchSet=ANY&value=${encodeURIComponent(upid)}&page=1&size=10000`;
+
+			// Fetch Patient Data
+			fetch(clientUrl, {
+					headers: {
+						"Authorization": "Basic " + btoa("$hie_username:$hie_password")
+					}
+				})
+				.then(response => response.json())
+				.then(patientData => {
+					if (!patientData.entry || !patientData.entry[0]) {
+						throw new Error("Patient not found.");
+					}
+					const patient = patientData.entry[0].resource;
+					const patientInfo = `
+            <div class="p-2 bg-light rounded">
+                <strong>Client:</strong> ${patient.name[0]?.family ?? 'N/A'} ${patient.name[0]?.given[0] ?? 'N/A'} |
+                <strong>Gender:</strong> ${patient.gender ?? 'N/A'} |
+                <strong>DOB:</strong> ${patient.birthDate ?? 'N/A'}
+            </div>
+        `;
+
+					document.getElementById('externalEncountersList').innerHTML = patientInfo + "<h5>Encounters:</h5>";
+
+					// Fetch Encounters
+					return fetch(encountersUrl, {
+						headers: {
+							"Authorization": "Basic " + btoa("$hie_username:$hie_password")
+						}
+					});
+				})
+				.then(response => response.json())
+				.then(encountersData => {
+					if (!encountersData.entry) {
+						document.getElementById('externalEncountersList').innerHTML += "<p>No Encounters found.</p>";
+						return;
+					}
+
+					let encountersHTML = '<div class="accordion" id="externalEncounterAccordion">';
+					const groupedEncounters = {};
+
+					// Group Encounters by Date & Location
+					encountersData.entry.forEach(entry => {
+						const encounter = entry.resource;
+						const date = encounter.period?.start ? encounter.period.start.split("T")[0] : "Unknown Date";
+						const location = encounter.location?.[0]?.location?.display ?? "Unknown Location";
+
+						if (!groupedEncounters[date]) {
+							groupedEncounters[date] = {};
+						}
+						if (!groupedEncounters[date][location]) {
+							groupedEncounters[date][location] = [];
+						}
+						groupedEncounters[date][location].push(encounter);
+					});
+
+					// Generate HTML for grouped encounters
+					Object.keys(groupedEncounters).sort().reverse().forEach(date => {
+						Object.keys(groupedEncounters[date]).forEach(location => {
+							const encounters = groupedEncounters[date][location];
+							const accordionId = "collapse" + btoa(date + location);
+
+							encountersHTML += `
+                    <div class="card">
+                        <div class="card-header bg-info h3">
+                            <h5 class="mb-0">
+                                <button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#${accordionId}">
+                                    📍 <font size=+1>${location}</font> | 📅 <font size=+1>${date}</font> | 
+                                    <strong>(${encounters.length} Encounter${encounters.length > 1 ? 's' : ''})</strong>
+                                </button>
+                            </h5>
+                        </div>
+                        <div id="${accordionId}" class="collapse" data-parent="#externalEncounterAccordion">
+                            <div class="card-body">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Type</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+							let index = 1;
+							encounters.forEach(encounter => {
+								const encounterId = encounter.id ?? "N/A";
+								const type = encounter.type?.[0]?.coding?.[0]?.display ?? "N/A";
+								const observationsUrl = `$hie_url/shr/Observation?searchSet=encounter&value=${encodeURIComponent(encounterId)}`;
+
+								encountersHTML += `
+                        <tr>
+                            <td>${index++}</td>
+                            <td>${type}</td>
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="fetchObservations('${observationsUrl}', '${encounterId}')">
+                                    <i class="fas fa-eye"></i> View More
+                                </button>
+                            </td>
+                        </tr>
+                        <tr id="details-${encounterId}" style="display: none;">
+                            <td colspan="3">
+                                <div id="obs-${encounterId}">Loading observations...</div>
+                            </td>
+                        </tr>`;
+							});
+
+							encountersHTML += `</tbody></table></div></div></div>`;
+						});
+					});
+
+					encountersHTML += "</div>";
+					document.getElementById('externalEncountersList').innerHTML += encountersHTML;
+				})
+				.catch(error => {
+					document.getElementById('externalEncountersList').innerHTML = `<p class="text-danger">${error.message}</p>`;
+				});
+		}
+
+		function fetchObservations(url, encounterId) {
+			fetch(url, {
+					headers: {
+						"Authorization": "Basic " + btoa("$hie_username:$hie_password")
+					}
+				})
+				.then(response => response.json())
+				.then(data => {
+					const observations = data.entry?.map(entry => `<li>${entry.resource.code?.coding?.[0]?.display ?? "N/A"}: ${entry.resource.valueQuantity?.value ?? "N/A"}</li>`).join("") || "<li>No Observations</li>";
+					document.getElementById(`obs-${encounterId}`).innerHTML = `<ul>${observations}</ul>`;
+					document.getElementById(`details-${encounterId}`).style.display = "table-row";
+				});
+		}
+
+		function closeExternalPopup() {
+			document.getElementById('externalEncounterPopup').style.display = "none";
+		}
+	</script>
+	<script>
+		function openExternalPopup() {
+			document.getElementById('externalEncounterPopup').style.display = "block";
+		}
+	</script>
+
+
+	<link rel="stylesheet" href="../css/all.min.css">

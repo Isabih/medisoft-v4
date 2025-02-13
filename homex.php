@@ -36,8 +36,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	<title>.::Home::.</title>
 	<link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<!-- <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css"> -->
-	<link hr="bootstrap/css/jquery.dataTables.min.css">
+	<link href="bootstrap/css/jquery.dataTables.min.css">
 	<script src="bootstrap/js/bootstrap.min.js"></script>
 	<link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
 	<link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">

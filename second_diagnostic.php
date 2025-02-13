@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Insert Diagnostic</title>
     <!-- Bootstrap CSS -->
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
     <!-- jQuery and Bootstrap JS -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    
+    <script src="assets/libs/popper.js/dist/umd/popper.min.js"></script>
+    <script src="assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
     <!-- jQuery UI CSS for autocomplete -->
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
     <!-- jQuery UI JS for autocomplete -->
@@ -59,24 +59,28 @@
     </div>
 
     <script>
-        $(function () {
+        $(function() {
             $('#diagnostic').autocomplete({
-                source: function (request, response) {
-                    $.getJSON('search_diagnostic.php', { term: request.term }, function (data) {
+                source: function(request, response) {
+                    $.getJSON('search_diagnostic.php', {
+                        term: request.term
+                    }, function(data) {
                         response(data);
                     });
                 },
                 minLength: 1,
-                select: function (event, ui) {
+                select: function(event, ui) {
                     event.preventDefault();
                     $('#diagnostic').val(ui.item.value);
                 }
             });
 
-            $('#diagnostic').on('input', function () {
-                $.getJSON('search_diagnostic.php', { term: $(this).val() }, function (data) {
+            $('#diagnostic').on('input', function() {
+                $.getJSON('search_diagnostic.php', {
+                    term: $(this).val()
+                }, function(data) {
                     let list = '<ul class="list-group">';
-                    data.forEach(function (diagnostic) {
+                    data.forEach(function(diagnostic) {
                         list += '<li class="list-group-item">' + diagnostic + '</li>';
                     });
                     list += '</ul>';
@@ -84,7 +88,7 @@
                 });
             });
 
-            $('#insertForm').on('submit', function (e) {
+            $('#insertForm').on('submit', function(e) {
                 e.preventDefault();
 
                 let diagnostic = $('#diagnostic').val().trim();
@@ -96,7 +100,9 @@
 
                 $('#error-message').html('');
 
-                $.post('insert_diagnostic.php', { diagnostic: diagnostic }, function (response) {
+                $.post('insert_diagnostic.php', {
+                    diagnostic: diagnostic
+                }, function(response) {
                     $('#insertForm')[0].reset();
                     $('#diagnostic-list').html('');
                     $('#error-message').html(response);

@@ -27,7 +27,8 @@ $date = $_GET['date'];
   <meta http-equiv="refresh" content="">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+  <link href="bootstrap/css/jquery.dataTables.min.css">
+
   <title>Untitled Document</title>
   <style>
     .button {
@@ -155,7 +156,7 @@ $date = $_GET['date'];
           <th>&nbsp;Z/HZ/HD</th>
           <th>&nbsp;Résultats <br> outcome <br> [A,H,R,C,D]</th>
           <th>&nbsp;INSURANCE</th>
-          <th>&nbsp;DATE</th> 
+          <th>&nbsp;DATE</th>
           <th>&nbsp;SERVICE</th>
           <th>&nbsp;TEMPERATURE</th>
           <?php if ($color == 'white') { ?>
@@ -192,7 +193,7 @@ $date = $_GET['date'];
           if ($color == 'opd_only') {
             $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,cases,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.service=1 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
           }
-  
+
           $retvalmed = mysqli_query($link, $med);
           if (!$retvalmed) {
             die('Could not get data1: ' . mysqli_error($link));
@@ -243,7 +244,7 @@ $date = $_GET['date'];
                 $service1 = 'BABYL';
                 break;
               default:
-              //echo "No Insurance";
+                //echo "No Insurance";
             }
             $agedate = $dob;
             // $age=strtotime($agedate);
@@ -268,36 +269,36 @@ $date = $_GET['date'];
             echo '<td>' . $i . '</td>';
             echo '<td width="30">' . $client . '</td>';
             echo '<td>' . $ben . '</td>';
-              ///
-          echo ' <td>';
-  
-          echo '<b>';
-          $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
-  
-          if (!$retval_las) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-  
-          while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
-            echo $rowlas['district'];
-          }
-  
-          echo '</td>';
-          // Sector
-          echo ' <td>';
-  
-          echo '<b>';
-          $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
-  
-          if (!$retval_las) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-  
-          while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
-            echo $rowlas['sector'];
-          }
-  
-          echo '</td>';
+            ///
+            echo ' <td>';
+
+            echo '<b>';
+            $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
+
+            if (!$retval_las) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+
+            while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+              echo $rowlas['district'];
+            }
+
+            echo '</td>';
+            // Sector
+            echo ' <td>';
+
+            echo '<b>';
+            $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
+
+            if (!$retval_las) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+
+            while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+              echo $rowlas['sector'];
+            }
+
+            echo '</td>';
             ///
             $chkStmt = $dbh->prepare("SELECT * FROM villages WHERE village_id = :vill");
             $chkStmt->bindParam(":vill", $village_id, PDO::PARAM_INT);
@@ -330,39 +331,39 @@ $date = $_GET['date'];
               echo '<td>' . $days . ' Days</td>';
             }
             echo '<td>' . $department . '</td>';
-            echo '<td>' ;
+            echo '<td>';
             $query = "SELECT pcmid FROM evaluations WHERE pcmid IN (404, 405, 406, 407, 408) AND evaluations.client_id=$client AND  evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
             $result = mysqli_query($link, $query);
-            
+
             if ($result) {
-                while ($row = mysqli_fetch_assoc($result)) {
-                    switch ($row['pcmid']) {
-                        case 404:
-                            echo "A<br>";
-                            break;
-                        case 405:
-                            echo "H<br>";
-                            break;
-                        case 406:
-                            echo "R<br>";
-                            break;
-                        case 407:
-                            echo "C<br>";
-                            break;
-                        case 408:
-                            echo "D<br>";
-                            break;
-                        default:
-                            echo "No OutCome<br>";
-                            break;
-                    }
+              while ($row = mysqli_fetch_assoc($result)) {
+                switch ($row['pcmid']) {
+                  case 404:
+                    echo "A<br>";
+                    break;
+                  case 405:
+                    echo "H<br>";
+                    break;
+                  case 406:
+                    echo "R<br>";
+                    break;
+                  case 407:
+                    echo "C<br>";
+                    break;
+                  case 408:
+                    echo "D<br>";
+                    break;
+                  default:
+                    echo "No OutCome<br>";
+                    break;
                 }
-            } 
+              }
+            }
             '</td>';
             echo '<td>' . $insu . '</td>';
             echo '<td width="75">' . $datex . '</td>';
             echo '<td width="75">' . $service1 . '</td>';
-  
+
             echo '<td width="75">';
             if ($color == 'white') {
               $med = "SELECT value FROM evaluations WHERE evaluations.client_id = $client AND pcmid=212 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
@@ -384,7 +385,7 @@ $date = $_GET['date'];
             } else {
               echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
             }
-  
+
             '</td>';
             if ($color == 'white') {
               echo '<td>';
@@ -476,7 +477,7 @@ $date = $_GET['date'];
               $j++;
               $itm = $row['item'];
               echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
-  
+
               $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
               $retval1 = mysqli_query($link, $pos);
               if (!$retval1) {
@@ -498,23 +499,23 @@ $date = $_GET['date'];
               }
               // echo'<br>';			 				  
             }
-  
+
             echo '</td>';
             // acts
             echo '<td width="75">';
-          $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
-          $retvalper = mysqli_query($link, $defper);
-          if (!$retvalper) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-            echo ' - ' . $defrowper['act'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
-          }
-          echo '</td>';
+            $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
+            $retvalper = mysqli_query($link, $defper);
+            if (!$retvalper) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+            while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+              echo ' - ' . $defrowper['act'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
+            }
+            echo '</td>';
             // end acts
             // fever
             echo '<td width="75">';
-          
+
             if ($color == 'white') {
               $med = "SELECT pcmid FROM evaluations WHERE evaluations.client_id = $client AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
             }
@@ -532,7 +533,7 @@ $date = $_GET['date'];
               while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
                 if ($defrowpr['pcmid'] == 233 || $defrowpr['pcmid'] == 32 || $defrowpr['pcmid'] == 317)
                   echo ' - YES <br>';
-                if ( $defrowpr['pcmid'] == 318)
+                if ($defrowpr['pcmid'] == 318)
                   echo ' - NO <br>';
               }
             } else {
@@ -596,8 +597,8 @@ $date = $_GET['date'];
       </tbody>
     </table>
   </center>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-	<script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <link href="bootstrap/css/jquery.dataTables.min.css">
   <script>
     $(document).ready(function() {
       $('#servicepcmiTable').DataTable();

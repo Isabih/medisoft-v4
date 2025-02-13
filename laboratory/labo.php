@@ -179,11 +179,11 @@ $date = date('Y-m-d');
 
       // URL encode the data to handle special characters
       var requestData = "dataResult=" + encodeURIComponent(inputResult) +
-                        "&dataId=" + encodeURIComponent(inputId) +
-                        "&dataDate=" + encodeURIComponent(inputDate) +
-                        "&dataAct=" + encodeURIComponent(inputAct) +
-                        "&dataUser=" + encodeURIComponent(inputUser) +
-                        "&dataComment=" + encodeURIComponent(inputComment);
+        "&dataId=" + encodeURIComponent(inputId) +
+        "&dataDate=" + encodeURIComponent(inputDate) +
+        "&dataAct=" + encodeURIComponent(inputAct) +
+        "&dataUser=" + encodeURIComponent(inputUser) +
+        "&dataComment=" + encodeURIComponent(inputComment);
 
       // Send data to the server
       xhr.send(requestData);
@@ -193,9 +193,10 @@ $date = date('Y-m-d');
       // location.reload();
     }
   </script>
-  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+  <script src="..js/jquery-3.5.1.slim.min.js"></script>
+  
+  <script src="../assets/libs/popper.js/dist/umd/popper.min.js"></script>
+  <script src="../assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
 </body>
 
 </html>

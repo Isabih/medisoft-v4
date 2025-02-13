@@ -6,7 +6,9 @@ include('../link.php');
 
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+  <link href="bootstrap/css/jquery.dataTables.min.css">
+
+  
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="dist/css/style.min.css" rel="stylesheet">

@@ -4,8 +4,10 @@
 <head>
   <meta http-equiv="refresh" content="">
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../bootstrap/css/jquery.dataTables.min.css">
+
+
   <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
   <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
   <link href="dist/css/style.min.css" rel="stylesheet">
@@ -163,8 +165,8 @@
       </tbody>
     </table><br />
   </div>
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-	<script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+  <script src="js/jquery-3.6.0.min.js"></script>
+  <link href="bootstrap/css/jquery.dataTables.min.css">
   <script>
     $(document).ready(function() {
       $('#tarifTable').DataTable();

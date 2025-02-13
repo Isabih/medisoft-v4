@@ -7,7 +7,10 @@
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css">
+    <link href="bootstrap/css/jquery.dataTables.min.css">
+    <link href="bootstrap/css/jquery.dataTables.min.css">
+
+
     <marquee behavior="slide" direction="left" scrollamount="3">
         <title>.::DIAGNOSTIC/EXAM REPORT::.</title>
     </marquee>
@@ -233,8 +236,8 @@
         </table>
     </center>
     <br />
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script src="js/jquery.dataTables.min.js"></script>
+    <script src="js/jquery-3.6.0.min.js"></script>
     <script>
         $(document).ready(function() {
             $('#reportConsTable').DataTable();

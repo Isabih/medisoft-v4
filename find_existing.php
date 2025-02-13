@@ -1,5 +1,5 @@
 <div class="row col-md-8">
-<input type="text" size="9" id="searchInput" class="form-control m-1 border border-secondary rounded" placeholder="Search...">
+	<input type="text" size="9" id="searchInput" class="form-control m-1 border border-secondary rounded" placeholder="Search...">
 </div>
 <?php
 
@@ -33,7 +33,7 @@ while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
 	$client_id = $defrowper['client_id'];
 	$insurance = $defrowper['insurance'];
 	$i++;
-	echo'<tbody id="tableBody">';
+	echo '<tbody id="tableBody">';
 	if ($i % 2 == 0)
 		echo '<tr bgcolor="#D9FFD9">';
 	else
@@ -61,48 +61,48 @@ echo '
 		<button class="button" ><span>Other family members </span></button>
 		</form>';
 ?>
-    <!-- Bootstrap JS -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-    
-	<script type="text/javascript">
-    const searchInput = document.getElementById('searchInput');
-    const tableBody = document.getElementById('tableBody');
-
-    searchInput.addEventListener('input', function() {
-      const searchValue = this.value.toLowerCase();
-
-      // Loop through each row in the table body
-      const rows = tableBody.getElementsByTagName('tr');
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const cells = row.getElementsByTagName('td');
-
-        // Check if any cell in the row contains the search value
-        let found = false;
-        for (let j = 0; j < cells.length; j++) {
-          const cellValue = cells[j].textContent.toLowerCase();
-          if (cellValue.includes(searchValue)) {
-            found = true;
-            break;
-          }
-        }
-
-        // Show or hide the row based on search result
-        if (found) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
-      }
-    });
-  </script>
-	<?php
-	if (isset($_GET['client_id'])) {
-		echo $_GET['client_id'];
-	}
-	?>
+<!-- Bootstrap JS -->
+<script src="js/jquery-3.5.1.slim.min.js"></script>
 
 
+<script src="assets/libs/popper.js/dist/umd/popper.min.js"></script>
+<script src="assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
 
+
+<script type="text/javascript">
+	const searchInput = document.getElementById('searchInput');
+	const tableBody = document.getElementById('tableBody');
+
+	searchInput.addEventListener('input', function() {
+		const searchValue = this.value.toLowerCase();
+
+		// Loop through each row in the table body
+		const rows = tableBody.getElementsByTagName('tr');
+		for (let i = 0; i < rows.length; i++) {
+			const row = rows[i];
+			const cells = row.getElementsByTagName('td');
+
+			// Check if any cell in the row contains the search value
+			let found = false;
+			for (let j = 0; j < cells.length; j++) {
+				const cellValue = cells[j].textContent.toLowerCase();
+				if (cellValue.includes(searchValue)) {
+					found = true;
+					break;
+				}
+			}
+
+			// Show or hide the row based on search result
+			if (found) {
+				row.style.display = '';
+			} else {
+				row.style.display = 'none';
+			}
+		}
+	});
+</script>
+<?php
+if (isset($_GET['client_id'])) {
+	echo $_GET['client_id'];
+}
+?>
