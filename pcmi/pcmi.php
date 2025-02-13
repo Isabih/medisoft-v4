@@ -1,5 +1,6 @@
-<?php include ('../link.php') ?>
 <?php
+include('../link.php');
+include '../encounters/hie_credential.php';
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -47,7 +48,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 			$service1 = 'CIRCONCISION';
 			break;
 		default:
-		//echo "No Insurance";
+			//echo "No Insurance";
 	}
 	$name = $_SESSION['name'];
 	$usr = $_SESSION['name'];
@@ -66,7 +67,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 			die('Error in the SELECT query' . mysqli_error($link));
 		}
 	}
-	?>
+?>
 	<?php
 	if (isset($_POST['client'])) {
 		$code = $_POST['client'];
@@ -110,7 +111,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 				} else { // code for IE6, IE5
 					xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 				}
-				xmlhttp.onreadystatechange = function () {
+				xmlhttp.onreadystatechange = function() {
 					if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 						document.getElementById("poll").innerHTML = xmlhttp.responseText;
 					}
@@ -127,11 +128,11 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 					url: "co-waiting-list.php",
 					type: "GET",
 					data: "service=" + service,
-					success: function (data) {
+					success: function(data) {
 						$("#form_output").html(data);
 						// console.log(data);
 					},
-					error: function (jXHR, textStatus, errorThrown) {
+					error: function(jXHR, textStatus, errorThrown) {
 						alert(errorThrown);
 					}
 				}); // AJAX Get Jquery statment   
@@ -148,10 +149,10 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 						url: "pcmdata.php",
 						type: "GET",
 						data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&type=" + type + "&comment=" + comment,
-						success: function (data) {
+						success: function(data) {
 							console.log(data);
 						},
-						error: function (jXHR, textStatus, errorThrown) {
+						error: function(jXHR, textStatus, errorThrown) {
 							alert(errorThrown);
 						}
 					});
@@ -164,10 +165,10 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 								url: "pcmdata.php",
 								type: "GET",
 								data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&type=" + y + "&comment=" + comment + "&action=" + x,
-								success: function (data) {
+								success: function(data) {
 									console.log(data);
 								},
-								error: function (jXHR, textStatus, errorThrown) {
+								error: function(jXHR, textStatus, errorThrown) {
 									alert(errorThrown);
 								}
 							});
@@ -178,10 +179,10 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 								url: "pcmdata.php",
 								type: "GET",
 								data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&type=" + y + "&comment=" + comment + "&action=" + x,
-								success: function (data) {
+								success: function(data) {
 									console.log(data);
 								},
-								error: function (jXHR, textStatus, errorThrown) {
+								error: function(jXHR, textStatus, errorThrown) {
 									alert(errorThrown);
 								}
 							});
@@ -195,10 +196,10 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 								url: "pcmdata.php",
 								type: "GET",
 								data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&type=" + y + "&comment=" + comment + "&action=" + x,
-								success: function (data) {
+								success: function(data) {
 									console.log(data);
 								},
-								error: function (jXHR, textStatus, errorThrown) {
+								error: function(jXHR, textStatus, errorThrown) {
 									alert(errorThrown);
 								}
 							});
@@ -209,10 +210,10 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 								url: "pcmdata.php",
 								type: "GET",
 								data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&type=" + y + "&comment=" + comment + "&action=" + x,
-								success: function (data) {
+								success: function(data) {
 									console.log(data);
 								},
-								error: function (jXHR, textStatus, errorThrown) {
+								error: function(jXHR, textStatus, errorThrown) {
 									alert(errorThrown);
 								}
 							});
@@ -552,7 +553,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 	function check_box($checked, $disabled, $code, $date)
 	{
 		if (isset($code)) {
-			include ('../link.php');
+			include('../link.php');
 			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
                     onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false)"';
 			$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
@@ -567,7 +568,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 	function input_box($pcmid, $code, $date)
 	{
 		if (isset($code)) {
-			include ('../link.php');
+			include('../link.php');
 			echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
                     onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
 			$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
@@ -584,24 +585,66 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 
 	<body>
 		<img src="../img/31.jpg" id="bg" alt="">
-		<?php include ('../menu/menu.php'); ?>
+		<?php include('../menu/menu.php'); ?>
 		<div class="form-group row" style="width: 98%; margin-top:39px;">
-			<div class="col-md-12"
-				style="top:3px;background-color:#EFEFEF;border:1px solid #000;left:1%;border-radius: 20px 20px 20px 20px;">
+			<div class="col-md-12" style="top:3px;background-color:#EFEFEF;border:1px solid #000;left:1%;border-radius: 20px 20px 20px 20px;">
 				<div class="form-group row" style="margin:5px; box-shadow:#999 0px 0px 0px 0px; width:98%;">
 					<!---------------------------umwirondoro--------------------------------->
-				<div class="card-header" style="box-shadow:#999 0px 2px 2px 0px;width:98%;left:54%;height:54px;">
-					<?php
-					if (isset($_GET['code']) || isset($_POST['code'])) {
+					<div class="card-header" style="box-shadow:#999 0px 2px 2px 0px;width:98%;left:54%;height:54px;">
+						<?php
+						if (isset($_GET['code']) || isset($_POST['code'])) {
 
-						$code = $_GET['code'] or $code = $_POST['code'];
-						$date = $_GET['date'] or $date = $_POST['date'];
-						$period = date("F-Y", strtotime($date));
-						$_SESSION['period'] = $period;
-						$service = $_POST['service'] or $service = $_GET['service'];
-						$last = "SELECT DISTINCT client_id,sex,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,
-                                    insurance_code,categorie,beneficiary,tel,insurance,department_aff,chef,famille,village,cellule,sector
-                                    FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+							$code = $_GET['code'] or $code = $_POST['code'];
+							$date = $_GET['date'] or $date = $_POST['date'];
+							$period = date("F-Y", strtotime($date));
+							$_SESSION['period'] = $period;
+							$service = $_POST['service'] or $service = $_GET['service'];
+							$last = "SELECT DISTINCT client_id,sex,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,tel,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+							$retval_last = mysqli_query($link, $last);
+							if (!$retval_last) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+								$id = $rowlast['client_id'];
+								$categorie = $rowlast['categorie'];
+								$cname = $rowlast['beneficiary'];
+								$sex = $rowlast['sex'];
+								$agedatezz = $rowlast['age'];
+								$bene = $rowlast['beneficiary'];
+								$tel = $rowlast['tel'];
+								$cat = $rowlast['categorie'];
+								$age = $rowlast['age'];
+								$agedate = $rowlast['age'];
+								$insurance_code = $rowlast['insurance_code'];
+								$chef = $rowlast['chef'];
+								$sector2 = $rowlast['sector'];
+								$defper7 = "SELECT section FROM sector WHERE sector_code=$sector2";
+								$retvalper7 = mysqli_query($link, $defper7);
+								if (!$retvalper7) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($rowlast7 = mysqli_fetch_array($retvalper7, MYSQLI_ASSOC)) {
+									$sector = $rowlast7['section'];
+								}
+								$cellule = $rowlast['cellule'];
+								$village = $rowlast['village'];
+								$famile = $rowlast['famille'];
+								$insurance = $rowlast['insurance'];
+								$dep = $rowlast['department_aff'];
+								echo '<b>&nbsp;<font size="4">' . ucfirst($rowlast['beneficiary']) . '&nbsp;&nbsp;Code: <font color="red">' . $id . '</font>&nbsp;---&nbsp;' . $insurance . '&nbsp;---&nbsp;' . $insurance_code . '&nbsp;---&nbsp;' . $tel . '</b>';
+
+								break;
+							}
+							if (empty($id)) {
+								header("Location: ../home.php");
+								exit;
+							}
+							$time = date('Y-m-d H:i:s');
+						}
+						?>
+						<!-- Address -->
+						<?php
+						$last = "SELECT * FROM clients WHERE insurance_code='$id' OR client_id='$id' ORDER BY client_id DESC LIMIT 1 ";
 						$retval_last = mysqli_query($link, $last);
 						if (!$retval_last) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -609,82 +652,39 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 						while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
 							$id = $rowlast['client_id'];
 							$categorie = $rowlast['categorie'];
+							$insu = $rowlast['insurance'];
 							$cname = $rowlast['beneficiary'];
-							$sex = $rowlast['sex'];
-							$agedatezz = $rowlast['age'];
-							$bene = $rowlast['beneficiary'];
-							$tel = $rowlast['tel'];
-							$cat = $rowlast['categorie'];
-							$age = $rowlast['age'];
-							$agedate = $rowlast['age'];
-							$insurance_code = $rowlast['insurance_code'];
-							$chef = $rowlast['chef'];
-							$sector2 = $rowlast['sector'];
-							$defper7 = "SELECT section FROM sector WHERE sector_code=$sector2";
-							$retvalper7 = mysqli_query($link, $defper7);
-							if (!$retvalper7) {
+							$sectionx = $rowlast['sector'];
+							$cellx = $rowlast['cellule'];
+							$villagex = $rowlast['village'];
+
+							echo '&nbsp;&nbsp;&nbsp;&nbsp;<b>Address( District: ';
+							$retval_las = mysqli_query($link, "SELECT sector,district  FROM sectors_client,districts_client WHERE sectors_client.district_id=districts_client.district_id AND sectors_client.sector_id=$sectionx");
+							if (!$retval_las) {
 								die('Could not get data: ' . mysqli_error($link));
 							}
-							while ($rowlast7 = mysqli_fetch_array($retvalper7, MYSQLI_ASSOC)) {
-								$sector = $rowlast7['section'];
+							while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+								echo $rowlas['district'] . ' -- Sector: ' . $rowlas['sector'];
 							}
-							$cellule = $rowlast['cellule'];
-							$village = $rowlast['village'];
-							$famile = $rowlast['famille'];
-							$insurance = $rowlast['insurance'];
-							$dep = $rowlast['department_aff'];
-							echo '<b>&nbsp;<font size="4">' . ucfirst($rowlast['beneficiary']) . '&nbsp;&nbsp;Code: <font color="red">' . $id . '</font>&nbsp;---&nbsp;' . $insurance . '&nbsp;---&nbsp;' . $insurance_code . '&nbsp;---&nbsp;' . $tel . '</b>';
-
+							echo ' -- Cell: ';
+							$query = $dbh->prepare("SELECT cell  FROM cells_client WHERE cell_id=$cellx");
+							$query->execute();
+							$results = $query->fetchAll(PDO::FETCH_OBJ);
+							if ($query->rowCount() > 0) {
+								foreach ($results as $result) {
+									$cell = $result->cell;
+									echo $cell . ')';
+								}
+							}
 							break;
 						}
-						if (empty($id)) {
-							header("Location: ../home.php");
-							exit;
-						}
-						$time = date('Y-m-d H:i:s');
-					}
-					?>
-					<!-- Address -->
-					<?php
-					$last = "SELECT * FROM clients WHERE insurance_code='$id' OR client_id='$id' ORDER BY client_id DESC LIMIT 1 ";
-					$retval_last = mysqli_query($link, $last);
-					if (!$retval_last) {
-						die('Could not get data: ' . mysqli_error($link));
-					}
-					while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-						$id = $rowlast['client_id'];
-						$categorie = $rowlast['categorie'];
-						$insu = $rowlast['insurance'];
-						$cname = $rowlast['beneficiary'];
-						$sectionx = $rowlast['sector'];
-						$cellx = $rowlast['cellule'];
-						$villagex = $rowlast['village'];
-
-						echo '&nbsp;&nbsp;&nbsp;&nbsp;<b>Address( District: ';
-						$retval_las = mysqli_query($link, "SELECT sector,district  FROM sectors_client,districts_client WHERE sectors_client.district_id=districts_client.district_id AND sectors_client.sector_id=$sectionx");
-						if (!$retval_las) {
-							die('Could not get data: ' . mysqli_error($link));
-						}
-						while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
-							echo $rowlas['district'] . ' -- Sector: ' . $rowlas['sector'];
-						}
-						echo ' -- Cell: ';
-						$query = $dbh->prepare("SELECT cell  FROM cells_client WHERE cell_id=$cellx");
-						$query->execute();
-						$results = $query->fetchAll(PDO::FETCH_OBJ);
-						if ($query->rowCount() > 0) {
-							foreach ($results as $result) {
-								$cell = $result->cell;
-								echo $cell . ')';
-							}
-						}
-						break;
-					}
-					?>
-					<!--------->
-					<!-------->
+						?>
+						<!--------->
+						<!-------->
 						<?php
-						if(empty($date)){$date=date('Y-m-d');}
+						if (empty($date)) {
+							$date = date('Y-m-d');
+						}
 						if (isset($id)) {
 							$zid = "SELECT orders.checked FROM orders WHERE orders.client_id='$id' AND orders.date='$date' LIMIT 1";
 							$retvalid = mysqli_query($link, $zid);
@@ -694,13 +694,13 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 							while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 								$checked = $rowid['checked'];
 								if ($checked == 0) {
-									?>
+						?>
 									<a style="color:green; float:right;"
 										href="../orderdelete-co.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
 										onmouseover="getVote(this.value,<?php echo $id; ?>,<?php echo date('Ymd', strtotime($date)); ?>,<?php echo $service; ?>)"
 										onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 										<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong></a>
-								<?php }
+						<?php }
 							}
 						} ?>
 						<!-------->
@@ -708,18 +708,25 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 						<div id="poll-no-need"></div>
 					</div>
 					<!---------------------------umwirondoro--------------------------------->
-			</div>
-			<!---------------------------CONSULTATION-------------------------------->
+				</div>
+				<!---------------------------CONSULTATION-------------------------------->
 				<!-- <iframe id="Div1" style="position:absolute; overflow:hidden;margin:5px; background-color:#FFF; top: 9%; width: 68%; height: 642px;" onmouseover="autoRefresh(<?php echo $service; ?>)" src="../tabs-new-consult.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>                                         -->
 				<!---------------------------REGISTRE D'ENFANT DIV Entry-------------------------------->
 				<!-- <iframe id="Div2"style="position:absolute; overflow:hidden;margin:5px; background-color:#fff; top: 9%; width: 98%; height: 642px;" onmouseover="autoRefresh(<?php echo $service; ?>)" src="../registre/pcmi1.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>                                         -->
-				<div class="card"
-					style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;border-radius: 20px 20px 20px 20px;">
+				<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;border-radius: 20px 20px 20px 20px;">
 					<!---------------------------REGISTRE D'ENFANT DIV Entry-------------------------------->
-
+					<div class="card-header text-center text-white">
+						<!-- Button -->
+						<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
+							style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
+							onclick="showRhiHistory()">
+							<i class="fas fa-eye"></i> Patient History (RHIE)
+						</button>
+					</div>
 					<FORM STYLE="padding-left:5px">
 						<!-- header section -->
 						<div class="row">
+
 							<div class="col-md-6 mx-2">
 								<?php
 								require "../php/header.php";
@@ -744,11 +751,10 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 									was here in <font size=+1 color=salmon><?= $dayts ?></font> days
 								</span><br>
 							</div>
-							
+
 						</div>
 						<!-- header section end -->
-						<div class="col-md-11"
-							style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#FFF;">
+						<div class="col-md-11" style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px;background-color:#FFF;">
 							<br>
 							<INPUT TYPE="radio" NAME="RadioGroupName" ID="GroupName1"
 								ONCLICK="ShowRadioButtonDiv('GroupName', 11)" />
@@ -820,27 +826,205 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 							style="border:1px solid #a21c1c; border-radius: 0px 20px 0px 20px; margin:2px; background-color:#FFF;">
 							<br>
 							<?php
-
-							echo
-								'<td>
-			  <a href="../new.php?client=' . $code . '" target="_blank">
-			  <span class="badge badge-success" style="height:15px;padding:5%; width:50%; display:inline-block; font-size: 15px;">Historique</span>
-			  </a>
-			  </td>';
-
-
-
+							echo '<td> <a href="../new.php?client=' . $code . '" target="_blank">';
+							echo '<span class="badge badge-success" style="height:15px;padding:5%; width:50%; display:inline-block; font-size: 15px;">Historique</span>';
+							echo '</a>';
+							echo '</td>';
 							?>
 						</div>
 						<br>&nbsp;
 					</FORM>
 					<!---------------------------REGISTRE D'ENFANT DIV Entry-------------------------------->
 				</div>
+				<div id="historyPopup" class="modal"
+					style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+
+					<?php
+					// $upid = "250114-0212-2299";
+
+					function fetchApiData($url)
+					{
+						$ch = curl_init($url);
+						curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+						curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+						curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
+						curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+						curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+						curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+						$response = curl_exec($ch);
+						$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+						curl_close($ch);
+
+						return ($httpCode === 200) ? json_decode($response, true) : [];
+					}
+
+					// Fetch Patient Details
+					$clientUrl = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
+					$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
+
+					// Fetch Encounters
+					$encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=10000";
+					$encountersData = fetchApiData($encountersUrl);
+					?>
+
+					<div class="modal-content"
+						style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+						<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
+							onclick="closePopup()">&times;</span>
+
+						<div>
+							<h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
+							<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
+								Ministry of Health system (RHIE).</p>
+							<hr>
+						</div>
+
+						<!-- Client Data -->
+						<?php if ($patientData): ?>
+							<div class="d-flex justify-content-between align-items-center mb-3">
+								<div class="p-2 bg-light rounded">
+									<strong>Client: </strong>
+									<?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
+									<?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
+									<strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
+									<strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
+								</div>
+								<div>
+									<input type="text" id="searchInput" class="form-control d-inline-block w-auto"
+										placeholder="Search..." onkeyup="searchTable()">
+									<input type="date" id="fromDate" class="form-control d-inline-block w-auto">
+									<input type="date" id="toDate" class="form-control d-inline-block w-auto">
+									<button class="btn btn-primary btn-sm" onclick="applyFilter()">Filter</button>
+									<button class="btn btn-secondary btn-sm" onclick="resetFilter()">Reset</button>
+									<button class="btn btn-success btn-sm" onclick="printPopupContent()"><i class="fa fa-print"></i>
+										Print</button>
+								</div>
+							</div>
+						<?php endif; ?>
+
+						<!-- Encounters Grouped by Date and Location -->
+						<h5>Encounters</h5>
+						<?php if (!empty($encountersData['entry'])): ?>
+							<?php
+							$groupedEncounters = [];
+
+							// Group encounters by date and location
+							foreach ($encountersData['entry'] as $entry) {
+								$encounter = $entry['resource'];
+								$startDate = isset($encounter['period']['start']) ? date('Y-m-d', strtotime($encounter['period']['start'])) : "Unknown Date";
+								$location = $encounter['location'][0]['location']['display'] ?? "Unknown Location";
+
+								$groupedEncounters[$startDate][$location][] = $encounter;
+							}
+
+							// Sort encounters by date (Descending Order)
+							krsort($groupedEncounters);
+							?>
+
+							<div class="accordion" id="encounterAccordion">
+								<?php foreach ($groupedEncounters as $date => $locations): ?>
+									<?php foreach ($locations as $location => $encounters): ?>
+										<div class="card">
+											<div class="card-header bg-info h3">
+												<h5 class="mb-0">
+													<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" style="text-decoration: none;" aria-expanded="true">
+														📍 <font size=+1><?= htmlspecialchars($location) ?></font> | 📅
+														<font size=+1><?= htmlspecialchars($date) ?></font> | <strong>(<?= count($encounters) ?>
+															Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
+													</button>
+												</h5>
+											</div>
+
+											<div id="collapse<?= md5($date . $location) ?>" class="collapse" data-parent="#encounterAccordion">
+												<div class="card-body">
+													<table class="table table-bordered">
+														<thead>
+															<tr>
+																<th>#</th>
+																<th>Type</th>
+																<th>Actions</th>
+															</tr>
+														</thead>
+														<tbody>
+															<?php $i = 1;
+															foreach ($encounters as $index => $encounter): ?>
+																<?php
+																$encounterId = $encounter['id'] ?? "N/A";
+																$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
+
+																$observationsUrl = "$hie_url/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
+																$observationsData = fetchApiData($observationsUrl);
+																?>
+																<tr>
+																	<td><?= $i++ ?></td>
+																	<td><?= htmlspecialchars($type) ?></td>
+																	<td>
+																		<button class="btn btn-info btn-sm"
+																			onclick="toggleDetails('details<?= $date . $location . $index ?>')">
+																			<i class="fas fa-eye"></i> View More
+																		</button>
+																	</td>
+																</tr>
+																<tr id="details<?= $date . $location . $index ?>" style="display: none;">
+																	<td colspan="3">
+																		<?php if (!empty($observationsData['entry'])): ?>
+																			<h6>Observations:</h6>
+																			<table class="table table-sm table-bordered">
+																				<thead>
+																					<tr>
+																						<th>#</th>
+																						<th>Code</th>
+																						<th>Result</th>
+																						<th>Effective Date & Time</th>
+																					</tr>
+																				</thead>
+																				<tbody>
+																					<?php $j = 1;
+																					foreach ($observationsData['entry'] as $obsEntry): ?>
+																						<?php $observation = $obsEntry['resource']; ?>
+																						<tr>
+																							<td><?= $j++ ?></td>
+																							<td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
+																							</td>
+																							<td><?php
+																									if ($observation['valueCodeableConcept']) {
+																										echo $observation['valueCodeableConcept']['coding'][0]['display'];
+																									} else {
+																										echo $observation['valueQuantity']['value'];
+																									}
+																									//htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display']||['object']['valueQuantity']['value'] ?? "N/A") 
+																									?>
+																							</td>
+																							<td><?= htmlspecialchars($observation['effectiveDateTime'] ?? "N/A") ?>
+																							</td>
+																						</tr>
+																					<?php endforeach; ?>
+																				</tbody>
+																			</table>
+																		<?php else: ?>
+																			<p>No Observations found for this encounter.</p>
+																		<?php endif; ?>
+																	</td>
+																</tr>
+															<?php endforeach; ?>
+														</tbody>
+													</table>
+												</div>
+											</div>
+										</div>
+									<?php endforeach; ?>
+								<?php endforeach; ?>
+							</div>
+						<?php else: ?>
+							<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
+						<?php endif; ?>
+					</div>
+				</div>
 				<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:72%;left:2%; ">
 					<div class="card-header" style="font-size:16px;background-color:#6be3e9;border:1px solid #a21c1c;">
 						<form>
 							<label>
-							Age en mois:
+								Age en mois:
 								<?php
 								if (empty($age)) {
 									echo '....';
@@ -878,7 +1062,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 							</label>&nbsp;
 							<?php
 							if (!empty($code)) {
-								?>
+							?>
 								<textarea style="position:relative;top:10px;" col="20" rows="1" id="pcm215" name="215"
 									placeholder="Plaintes....."
 									onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)">
@@ -1365,13 +1549,13 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 
 											<!-- <b>Other Exams:</b><br>
 												<input type="text" size="20" id="pcm402" name="402" onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=402";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-															   echo 'value="' . $rowselect['comment'] . '"';
-														   }
-													   }
-													   ?> /> -->
+																																																																																																				$retval_select = mysqli_query($link, $select);
+																																																																																																				if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																					while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+																																																																																																						echo 'value="' . $rowselect['comment'] . '"';
+																																																																																																					}
+																																																																																																				}
+																																																																																																				?> /> -->
 											<!-- ============================================================== -->
 										</td>
 										<td scope="col">
@@ -2161,60 +2345,60 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 											<!-- 
 												<label for="Signes3"> <b>Rechercher les signes du VIH symptomatique</b></label> <br> <br>
 												<input type="checkbox" id="pcm109" name="pcmi109" value="109" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=109";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes1"> Pneumonie actuelle</label><br>
 												<input type="checkbox" id="pcm110" name="pcmi110" value="110" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=110";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes2"> Diarrhée persistante actuelle ou dans les 3 deniers</label><br>
 												<input type="checkbox" id="pcm111" name="pcmi111" value="111" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=111";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes3"> Ecoulement d'oreille actuel ou dans le passé</label><br>
 												<input type="checkbox" id="pcm112" name="pcmi112" value="112" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=112";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes4"> Malnutrition</label><br>
 												<input type="checkbox" id="pcm113" name="pcmi113" value="113" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=113";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes5"> Tuberculose</label><br>
 												<input type="checkbox" id="pcm114" name="pcmi114" value="114" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=114";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes5"> Ganglions sur deux aires ou plus</label><br>
 												<input type="checkbox" id="pcm115" name="pcmi115" value="115" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=115";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes5"> Muguet bucal</label><br>
 												<input type="checkbox" id="pcm116" name="pcmi116" value="116" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=116";
-													   $retval_select = mysqli_query($link, $select);
-													   if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-														   echo 'checked';
-													   }
-													   ?>>
+																																																																																																									$retval_select = mysqli_query($link, $select);
+																																																																																																									if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+																																																																																																										echo 'checked';
+																																																																																																									}
+																																																																																																									?>>
 												<label for="Signes5"> Gonflement des parotides</label><br> -->
 										</td>
 
@@ -3548,12 +3732,12 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 					</div>  -->
 			</div>
 		</div>
-		<?php
+	<?php
 } else {
 	header("Location: no.php");
 	exit;
 }
-?>
+	?>
 	<script>
 		function openCity(evt, cityName) {
 			var i, tabcontent, tablinks;
@@ -3646,34 +3830,165 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 			document.getElementById("info").style.display = "none";
 		}
 	</script>
-</body>
+	</body>
 
-</html>
+	</html>
 
 
-<script>
-	$(document).ready(function () {
-		$('textarea').tokenfield({
-			autocomplete: {
-				source: function (request, response) {
-					jQuery.get('fetch.php', {
-						query: request.term
-					}, function (data) {
-						data = JSON.parse(data);
-						response(data);
-					});
-				},
-				delay: 100
+	<script>
+		$(document).ready(function() {
+			$('textarea').tokenfield({
+				autocomplete: {
+					source: function(request, response) {
+						jQuery.get('fetch.php', {
+							query: request.term
+						}, function(data) {
+							data = JSON.parse(data);
+							response(data);
+						});
+					},
+					delay: 100
+				}
+			});
+
+			$('#search').click(function() {
+				$('#country_name').text($('#search_data').val());
+			});
+
+		});
+	</script>
+	<link rel="stylesheet" type="text/css" href="../auto/jquery-ui.min.css">
+	<link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
+	<script src="../auto/jquery-ui.min.js"></script>
+	<script src="../auto/bootstrap-tokenfield.js"></script>
+
+	<script>
+		function showRhiHistory() {
+			const popup = document.getElementById('historyPopup');
+			if (popup) {
+				popup.style.display = 'block'; // Show the modal
+			} else {
+				alert('History popup is not found. Please check your modal setup.');
 			}
-		});
+		}
 
-		$('#search').click(function () {
-			$('#country_name').text($('#search_data').val());
-		});
+		function closePopup() {
+			const popup = document.getElementById('historyPopup');
+			if (popup) {
+				popup.style.display = 'none'; // Hide the modal
+			}
+		}
+	</script>
 
-	});
-</script>
-<link rel="stylesheet" type="text/css" href="../auto/jquery-ui.min.css">
-<link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
-<script src="../auto/jquery-ui.min.js"></script>
-<script src="../auto/bootstrap-tokenfield.js"></script>
+	<script>
+		// Function to apply date filter
+		function applyFilter() {
+			const fromDate = document.getElementById('fromDate').value;
+			const toDate = document.getElementById('toDate').value;
+			const tables = ['encountersTable', 'medicationsTable'];
+
+			tables.forEach(tableId => {
+				const table = document.getElementById(tableId);
+				if (table) {
+					Array.from(table.rows).slice(1).forEach(row => {
+						const dateCell = row.cells[1];
+						if (dateCell) {
+							const rowDate = new Date(dateCell.textContent.trim());
+							const from = fromDate ? new Date(fromDate) : null;
+							const to = toDate ? new Date(toDate) : null;
+							row.style.display = (from && rowDate < from) || (to && rowDate > to) ? 'none' : '';
+						}
+					});
+				}
+			});
+		}
+
+		function resetFilter() {
+			document.getElementById('fromDate').value = '';
+			document.getElementById('toDate').value = '';
+			applyFilter(); // Show all rows
+		}
+
+		// Function to search the table data
+		function searchTable() {
+			const query = document.getElementById('searchInput').value.toLowerCase();
+			const tables = ['encountersTable', 'medicationsTable'];
+
+			tables.forEach(tableId => {
+				const table = document.getElementById(tableId);
+				if (table) {
+					const rows = table.getElementsByTagName('tr');
+					for (let i = 1; i < rows.length; i++) {
+						const cells = rows[i].getElementsByTagName('td');
+						let match = false;
+
+						// Check if any cell in the row matches the search query
+						for (let j = 0; j < cells.length; j++) {
+							if (cells[j].textContent.toLowerCase().includes(query)) {
+								match = true;
+								break;
+							}
+						}
+
+						rows[i].style.display = match ? '' : 'none'; // Show/hide rows based on match
+					}
+				}
+			});
+		}
+
+		// Function to close the popup
+		function closePopup() {
+			document.getElementById('historyPopup').style.display = 'none';
+		}
+	</script>
+
+	<script>
+		function printPopupContent() {
+			const popupContent = document.querySelector('#historyPopup .modal-content');
+			if (popupContent) {
+				// Create a new window for printing
+				const printWindow = window.open('', '_blank', 'width=800,height=600');
+				printWindow.document.write(`
+				<html>
+				<head>
+					<title>Print Rwanda Health Information Exchange . History</title>
+					<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+					<style>
+						body { font-family: Arial, sans-serif; margin: 20px; }
+						.table { width: 100%; margin-bottom: 1rem; color: #212529; }
+						.table-bordered { border: 1px solid #dee2e6; }
+						.table thead th { vertical-align: bottom; border-bottom: 2px solid #dee2e6; }
+						.table-bordered th, .table-bordered td { border: 1px solid #dee2e6; }
+					</style>
+				</head>
+				<body>
+					${popupContent.innerHTML} <!-- Include only the content inside the modal -->
+				</body>
+				</html>
+			`);
+				printWindow.document.close(); // Close the document
+				printWindow.focus(); // Focus on the new window
+				printWindow.print(); // Trigger the print dialog
+				printWindow.close(); // Close the print window after printing
+			} else {
+				alert('Popup content not found!');
+			}
+		}
+	</script>
+
+	<!-- <script>
+	function toggleDetails(rowId) {
+		document.querySelectorAll("[id^=details]").forEach(el => el.style.display = "none");
+		const row = document.getElementById(rowId);
+		row.style.display = row.style.display === 'none' ? '' : 'none';
+	}
+</script> -->
+	<script>
+		function toggleDetails(rowId) {
+			document.querySelectorAll("[id^=details]").forEach(el => el.style.display = "none");
+			const row = document.getElementById(rowId);
+			row.style.display = row.style.display === 'none' ? '' : 'none';
+		}
+	</script>
+
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">

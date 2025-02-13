@@ -1,19 +1,19 @@
 <?php
 include '../link.php';
+include '../encounters/hie_credential.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 if (!$link) {
     die("Database connection failed: " . mysqli_connect_error());
 }
 
-// API credentials and URL
-$username = 'medisoft';
-$password = 'medisoft@hie2024';
-$url = 'http://197.243.24.138:5001/api/v1/citizens/getCitizen';
-$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-$fid = $result->fetch_assoc()['fosaid']; 
+$username = $hie_username;
+$password = $hie_password;
+$url = '$hie_url/api/v1/citizens/getCitizen';
+$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+$fid = $result->fetch_assoc()['fosaid'];
 
-$fosaid =formatNumber($fid);
+$fosaid = formatNumber($fid);
 
 do {
     // Fetch clients with `nida` not null and not present in `upids`
@@ -83,20 +83,20 @@ do {
     }
 } while ($hasRows); // Continue until no eligible clients remain
 
-function formatNumber($num) {
+function formatNumber($num)
+{
     $num = (int)$num;
     $numStr = (string)$num;
     if (strlen($numStr) == 1) {
-        return "000" . $numStr;  
+        return "000" . $numStr;
     } elseif (strlen($numStr) == 2) {
-        return "00" . $numStr; 
+        return "00" . $numStr;
     } elseif (strlen($numStr) == 3) {
-        return "0" . $numStr;   
+        return "0" . $numStr;
     } else {
-        return $numStr; 
+        return $numStr;
     }
 }
 
 echo "All UPIDs generated and inserted successfully.\n";
 mysqli_close($link);
-?>

@@ -102,7 +102,7 @@ try {
   $encounterJson = json_encode($encounterJson, JSON_PRETTY_PRINT);
 
   // Upload Encounter JSON to API
-  $url = "http://197.243.24.138:5001/clientregistry/Encounter";
+  $url = "$hie_url/clientregistry/Encounter";
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
   curl_setopt($ch, CURLOPT_POST, true);
@@ -110,7 +110,7 @@ try {
     'Content-Type: application/json',
     'Accept: application/json'
   ]);
-  curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+  curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
   curl_setopt($ch, CURLOPT_POSTFIELDS, $encounterJson);
 
   $response = curl_exec($ch);

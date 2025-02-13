@@ -136,7 +136,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 					<div class="row m-1 p-3">
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
-								<?php if (!isset($upid)): ?>
+								<?php if (!isset($upid) || !isset($_POST['skip_to_insurance'])): ?>
 									<form method="POST" action="" class="" name="form1"
 										onsubmit="return stringlength(document.form1.documentNumber,16,16)">
 										<h6>Generate UPID for New Patient</h6>
@@ -185,7 +185,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
 									</form>
 								<?php endif; ?>
-								<?php if (isset($upid)): ?>
+								<?php if (isset($upid) || isset($_POST['skip_to_insurance'])): ?>
 									<?php if (!empty($_POST['code'])) {
 										echo "Patient Exist as Code " . $_POST['code'] . "";
 										insuranceForm('Details', 'details.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);

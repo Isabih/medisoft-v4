@@ -1,4 +1,5 @@
 <?php
+include '../../encounters/hie_credential.php';
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['searchSet'], $_GET['value'], $_GET['page'], $_GET['size'])) {
     $searchSet = $_GET['searchSet'];
     $value = $_GET['value'];
@@ -7,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['searchSet'], $_GET['val
     $fromDate = $_GET['fromDate'] ?? '';
     $toDate = $_GET['toDate'] ?? '';
 
-    $url = "https://197.243.24.138:5000/shr/Observation?searchSet=" . urlencode($searchSet) .
+    $url = "$hie_url/shr/Observation?searchSet=" . urlencode($searchSet) .
         "&value=" . urlencode($value) .
         "&page=" . urlencode($page) .
         "&size=" . urlencode($size);
@@ -18,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['searchSet'], $_GET['val
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-    curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+    curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
@@ -38,12 +39,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['searchSet'], $_GET['val
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
     $deleteId = $_POST['deleteId'];
-    $deleteUrl = "https://197.243.24.138:5000/shr/Observation/" . $deleteId;
+    $deleteUrl = "$hie_url/shr/Observation/" . $deleteId;
 
     $ch = curl_init($deleteUrl);
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "DELETE");
     curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-    curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+    curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 

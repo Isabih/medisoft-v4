@@ -1,6 +1,13 @@
 <?php
 error_reporting(0);
 include 'link.php'; // Ensure the database connection is included
+include '../encounters/hie_credential.php';
+$datePart = date("ymd");
+$result = $link->query("SELECT MAX(client_id) AS last_id FROM clients");
+$row = $result->fetch_assoc();
+$lastId = $row['last_id'] ?? 0;
+$nextId = $lastId + 1;
+$temp = "TP" . $datePart . formatNumberTemp($nextId);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
@@ -12,14 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 		$fosaid = formatNumber($fid);
 		// API credentials
+		// API credentials
 		$username = 'medisoft';
 		$password = 'medisoft@hie2024';
 
 		// **Determine which API to use based on document type**
 		if ($documentType === "UPI") {
-			$url = 'http://197.243.24.138:5001/clientregistry/Patient?identifier=' . urlencode($documentNumber);
+			$url = '$hie_url/clientregistry/Patient?identifier=' . urlencode($documentNumber);
 		} else {
-			$url = 'http://197.243.24.138:5001/api/v1/citizens/getCitizen';
+			$url = '$hie_url/api/v1/citizens/getCitizen';
 			$data = json_encode([
 				"documentType" => $documentType,
 				"documentNumber" => $documentNumber,
@@ -76,8 +84,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				} else {
 					$error = "No patient found for the provided UPID.";
 				}
-
-
 			} else {
 				// Handling response from Citizen API
 				if ($result['status'] === 'ok') {
@@ -92,6 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				}
 			}
 
+			if ($documentType == "TEMPID")
+				$documentNumber = $temp;
 			// Insert into the database if UPID is found
 			if (isset($upid) && $upid !== 'Not Found') {
 				$insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) 
@@ -101,7 +109,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		} else {
 			$error = "Failed to generate UPID. Please check internet and try again (Error Code: $httpCode).<br>
             <form action='' method='post'>
-                <button type='submit' class='btn btn-primary' name='continueBtn'>Continue</button>
+							<input type='hidden' name='skip_to_insurance' value='Refresh'>
+							<button type='submit' class='btn btn-primary' name='continueBtn'>Continue</button>
             </form>";
 		}
 	}
@@ -122,4 +131,26 @@ function formatNumber($num)
 		return $numStr;
 	}
 }
-?>
+
+function formatNumberTemp($num)
+{
+	$num = (int) $num;
+	$numStr = (string) $num;
+	if (strlen($numStr) == 1) {
+		return "0000000" . $numStr;
+	} elseif (strlen($numStr) == 2) {
+		return "000000" . $numStr;
+	} elseif (strlen($numStr) == 3) {
+		return "00000" . $numStr;
+	} elseif (strlen($numStr) == 4) {
+		return "0000" . $numStr;
+	} elseif (strlen($numStr) == 5) {
+		return "000" . $numStr;
+	} elseif (strlen($numStr) == 6) {
+		return "00" . $numStr;
+	} elseif (strlen($numStr) == 7) {
+		return "0" . $numStr;
+	} else {
+		return $numStr;
+	}
+}

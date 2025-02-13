@@ -2,10 +2,11 @@
 include '../link.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
+include 'hie_credential.php';
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3)");
+    $stmt = $dbh->prepare("SELECT up.upid FROM upids up WHERE up.client_id !=0 AND up.status IN (0, 1, 3) AND EXISTS ( SELECT 1 FROM encounters e WHERE e.upid = up.upid )");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -25,23 +26,23 @@ try {
             echo "No data found for UPID: $upid. Skipping...\n";
             continue;
         }
-        if($data['gender']=='m'){
-            $genda='male';
-        }else{
-            $genda='female';
+        if ($data['gender'] == 'm') {
+            $genda = 'male';
+        } else {
+            $genda = 'female';
         }
 
-        if($data['state_id'] == 1){
+        if ($data['state_id'] == 1) {
             $province = 'Eastern Province';
-        }elseif($data['state_id'] == 2){
+        } elseif ($data['state_id'] == 2) {
             $province = 'Kigali Province';
-        }elseif($data['state_id'] == 3){
+        } elseif ($data['state_id'] == 3) {
             $province = 'Northern Province';
-        }elseif($data['state_id'] == 4){
+        } elseif ($data['state_id'] == 4) {
             $province = 'Southern Province';
-        }elseif($data['state_id'] == 5){
+        } elseif ($data['state_id'] == 5) {
             $province = 'Western Province';
-        }else{
+        } else {
             $province = '';
         }
 
@@ -75,7 +76,7 @@ try {
                     "country" => $data['country'],
                     "state" => $province,
                     "district" => $data['district'],
-                    "line" => $data['line']."|postal",
+                    "line" => $data['line'] . "|postal",
                     "city" => $province,
                     "text" => null,
                     "postalCode" => null,
@@ -85,7 +86,7 @@ try {
                     "country" => $data['country'],
                     "state" => $province,
                     "district" => $data['district'],
-                    "line" => $data['line']."|RESIDENTIAL",
+                    "line" => $data['line'] . "|RESIDENTIAL",
                     "city" => $province,
                     "text" => null,
                     "postalCode" => null,
@@ -122,32 +123,32 @@ try {
                     "value" => $data['UPID']
                 ],
                 [
-                    "system"=> "NIN"
+                    "system" => "NIN"
                 ],
                 [
-                    "system"=> "NID_APPLICATION_NUMBER"
+                    "system" => "NID_APPLICATION_NUMBER"
                 ],
                 [
-                    "system"=> "PASSPORT"
+                    "system" => "PASSPORT"
                 ]
             ],
-            "extension"=> [
+            "extension" => [
                 [
-                    "url"=> "https://hl7.org/fhir/StructureDefinition/patient-nationality",
-                    "valueCodeableConcept"=>[
-                        "coding"=> [
+                    "url" => "https://hl7.org/fhir/StructureDefinition/patient-nationality",
+                    "valueCodeableConcept" => [
+                        "coding" => [
 
                             [
-                                "system"=> "NATIONALITY"
-                            ],                
+                                "system" => "NATIONALITY"
+                            ],
                             [
-                                "system"=> "RELIGION"
-                            ],                
+                                "system" => "RELIGION"
+                            ],
                             [
-                                "system"=> "EDUCATIONAL_LEVEL"
-                            ],                
+                                "system" => "EDUCATIONAL_LEVEL"
+                            ],
                             [
-                                "system"=> "PROFESSION"
+                                "system" => "PROFESSION"
                             ]
                         ]
                     ]
@@ -160,7 +161,7 @@ try {
         echo "<script>console.log('Payload for UPID $upid:', " . json_encode($clientData, JSON_PRETTY_PRINT) . ");</script>";
 
         // Send data to the API
-        $url = "http://197.243.24.138:5001/clientregistry/Patient";
+        $url = "$hie_url/clientregistry/Patient";
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
@@ -168,7 +169,7 @@ try {
             'Content-Type: application/json',
             'Accept: application/json'
         ]);
-        curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+        curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($clientData));
 
         $response = curl_exec($ch);
@@ -183,7 +184,10 @@ try {
             $updateStmt = $dbh->prepare("UPDATE upids SET status = 2 WHERE upid = :upid");
             $updateStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
             $updateStmt->execute();
-            echo "Client with UPID: $upid successfully registered.\n";
+            "Client with UPID: $upid successfully registered.\n";
+            $updateEncounter =  $dbh->prepare("UPDATE encounters SET rhie_status = 1 WHERE type ='encounter' AND upid =:upid");
+            $updateEncounter->bindParam(':upid', $upid, PDO::PARAM_STR);
+            $updateEncounter->execute();
         } else {
             // Handle server error messages
             $errorMessage = isset($responseData['message']) ? $responseData['message'] : "Unknown error";
@@ -204,4 +208,3 @@ try {
     // Handle exceptions
     echo "Error from here line 144: " . $e->getMessage() . "\n";
 }
-?>

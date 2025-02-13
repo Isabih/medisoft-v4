@@ -1,6 +1,6 @@
 <?php
 include '../link.php';
-
+include 'hie_credential.php';
 try {
   // Create a PDO instance
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('consultation')");
@@ -25,7 +25,7 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
+      $item_time = htmlspecialchars($row['item_date'] . date('\TH:i:sP'));
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
@@ -123,9 +123,11 @@ try {
 
 function uploadToApi($data)
 {
-  $url = "https://197.243.24.138:5000/shr/Observation";
-  $username = "medisoft";
-  $password = "medisoft@hie2024";
+  include 'hie_credential.php';
+
+  $url = "$hie_url/shr/Observation";
+  $username = $hie_username;
+  $password = $hie_password;
 
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -151,7 +153,7 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date)
 {
   try {
     // Update encounters table
@@ -175,7 +177,7 @@ function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
       $stmt = $dbh->prepare($updateEncounter);
       $stmt->execute([':encount_id' => $encount_main_id]);
     } else {
-      echo "Client ID". $client_id ."does not meet". $result['total']  ."the specified criteria.";
+      echo "Client ID" . $client_id . "does not meet" . $result['total']  . "the specified criteria.";
     }
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();

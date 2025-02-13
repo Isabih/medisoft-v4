@@ -1,16 +1,17 @@
 <?php
 $patient = null;
 $error = null;
+include '../../encounters/hie_credential.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
     $identifier = $_GET['identifier'];
 
-    $url = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($identifier);
+    $url = "$hie_url/clientregistry/Patient?identifier=" . urlencode($identifier);
 
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-    curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+    curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
     curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);

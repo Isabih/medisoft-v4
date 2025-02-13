@@ -1,6 +1,6 @@
 <?php
 include '../link.php';
-
+include 'hie_credential.php';
 try {
   // Create a PDO instance
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encountervital')");
@@ -25,20 +25,20 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_time = htmlspecialchars($row['item_date'].date('\TH:i:sP'));
+      $item_time = htmlspecialchars($row['item_date'] . date('\TH:i:sP'));
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = $item_id == 39 ? "ZONE" : htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
       $service_item_value = htmlspecialchars($row['service_item_value']);
       $service_item_comment = htmlspecialchars($row['service_item_comment']);
-      if($item_id == 39)
-      $res=htmlspecialchars($row['item_description']);
+      if ($item_id == 39)
+        $res = htmlspecialchars($row['item_description']);
       else
-      $res=$service_item_value ;
+        $res = $service_item_value;
 
-      if($item_id == 45)
-      $res=$service_item_comment ;
+      if ($item_id == 45)
+        $res = $service_item_comment;
 
       $encounterJson = [
         "resourceType" => "Observation",
@@ -99,7 +99,7 @@ try {
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
 
-        updateRhieStatus($dbh, $service_encount_id,$encount_id, $client_id, $item_date);
+        updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
       } else {
         echo "<p>Failed to upload encounter $upid.</p>";
         echo "<p>Response=>{$response['response']}</p>";
@@ -115,9 +115,11 @@ try {
 
 function uploadToApi($data)
 {
-  $url = "https://197.243.24.138:5000/shr/Observation";
-  $username = "medisoft";
-  $password = "medisoft@hie2024";
+  include 'hie_credential.php';
+
+  $url = "$hie_url/shr/Observation";
+  $username = $hie_username;
+  $password = $hie_password;
 
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -143,7 +145,7 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date)
 {
   try {
     // Update encounters table
@@ -153,7 +155,7 @@ function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->execute();
     $stmt->closeCursor();
-    
+
     $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type ='observationvital' AND rhie_status = 2 ";
 
     $stmt = $dbh->prepare($query);
@@ -167,9 +169,9 @@ function updateRhieStatus($dbh, $encount_id,$encount_main_id, $client_id, $date)
       $stmt = $dbh->prepare($updateEncounter);
       $stmt->execute([':encount_id' => $encount_main_id]);
     } else {
-      echo "Client ID". $client_id ."does not meet". $result['total']  ."the specified criteria.";
+      echo "Client ID" . $client_id . "does not meet" . $result['total']  . "the specified criteria.";
     }
-} catch (PDOException $e) {
+  } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
 }

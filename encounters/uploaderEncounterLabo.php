@@ -1,6 +1,7 @@
 <?php
 error_reporting(0);
 include '../link.php';
+include 'hie_credential.php';
 try {
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encounterlabo')");
   $stmt->execute();
@@ -10,17 +11,17 @@ try {
   foreach ($bundle as $row) {
     echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
     $client_id = $row['client_id'];
-		$upid = $row['upid'];
-		$encount_id = $row['encount_id'];
-		$beneficiary = $row['beneficiary'];
+    $upid = $row['upid'];
+    $encount_id = $row['encount_id'];
+    $beneficiary = $row['beneficiary'];
     $i++;
   }
-  $result = $link->query("SELECT hc FROM address WHERE address_id = 1");  
-  $hc = $result->fetch_assoc()['hc']; 
-  $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");  
-  $fid = $result->fetch_assoc()['fosaid']; 
+  $result = $link->query("SELECT hc FROM address WHERE address_id = 1");
+  $hc = $result->fetch_assoc()['hc'];
+  $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  $fid = $result->fetch_assoc()['fosaid'];
 
-  $fosaid =formatNumber($fid); 
+  $fosaid = formatNumber($fid);
   if ($bundle) {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
@@ -62,7 +63,7 @@ try {
             ],
             "value" => $upid
           ],
-          "display"=>$beneficiary
+          "display" => $beneficiary
         ],
         "location" => [
           [
@@ -70,7 +71,7 @@ try {
               "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
               "type" => "Location",
               "identifier" => [
-                "value" => "FOSAID: ".$fosaid." TYPE: Health Center"
+                "value" => "FOSAID: " . $fosaid . " TYPE: Health Center"
               ],
               "display" => $hc
             ]
@@ -100,9 +101,9 @@ try {
 
 function uploadToApi($data)
 {
-  $url = "https://197.243.24.138:5000/shr/Encounter";
-  $username = "medisoft";
-  $password = "medisoft@hie2024";
+  $url = "$hie_url/shr/Encounter";
+  $username = $hie_username;
+  $password = $hie_password;
 
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -146,26 +147,25 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
       $stmt = $dbh->prepare($updateEncounter);
       $stmt->execute([':encount_id' => $encount_id]);
       $stmt->closeCursor();
-
     } else {
       echo "Client ID $client_id does not meet the specified criteria.";
     }
-
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
 }
 
-function formatNumber($num) {
+function formatNumber($num)
+{
   $num = (int)$num;
   $numStr = (string)$num;
   if (strlen($numStr) == 1) {
-      return "000" . $numStr;  
+    return "000" . $numStr;
   } elseif (strlen($numStr) == 2) {
-      return "00" . $numStr; 
+    return "00" . $numStr;
   } elseif (strlen($numStr) == 3) {
-      return "0" . $numStr;   
+    return "0" . $numStr;
   } else {
-      return $numStr; 
+    return $numStr;
   }
 }

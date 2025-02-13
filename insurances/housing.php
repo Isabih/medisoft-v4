@@ -1,5 +1,5 @@
 <?php
-
+include '../encounters/hie_credential.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
 		// Handle UPID generation
@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		// API credentials and URL
 		$username = 'medisoft';
 		$password = 'medisoft@hie2024';
-		$url = 'http://197.243.24.138:5001/api/v1/citizens/getCitizen';
+		$url = '$hie_url/api/v1/citizens/getCitizen';
 
 		// Prepare the payload
 		$data = json_encode([
@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <body>
 	<div class="container-fluid ">
-		<div class="container" >
+		<div class="container">
 			<!-- header section -->
 			<?php
 			require "../php/header.php";

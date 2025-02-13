@@ -11,8 +11,9 @@
 </head>
 <?php
 include "../link.php";
+include 'hie_credential.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-	$address_id =1;
+	$address_id = 1;
 	$hc = $_POST["hc"];
 	$fosaid = $_POST["fosaid"];
 	if (empty($address_id) || empty($hc) || empty($fosaid)) {
@@ -57,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 			$limit = $_GET['limit'];
 
 			// API URL with pagination and limit parameter
-			$url = "https://devhie.moh.gov.rw:5000/api/v1/fr?page=1&limit=" . urlencode($limit);
+			$url = "$hie_url/api/v1/fr?page=1&limit=" . urlencode($limit);
 
 			// Initialize cURL session
 			$ch = curl_init($url);

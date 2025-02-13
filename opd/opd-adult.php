@@ -1,7 +1,6 @@
 <?php
 include('../link.php');
-?>
-<?php
+include '../encounters/hie_credential.php';
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -520,7 +519,7 @@ if (isset($_POST['client'])) {
 						}
 						break;
 					}
-					if(!empty($code)){
+					if (!empty($code)) {
 
 						if (strlen($nida) >= 16)
 							$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
@@ -705,6 +704,11 @@ if (isset($_POST['client'])) {
 						<i class="fas fa-eye"></i> Patient History (RHIE)
 					</button>
 				</div>
+				<!-- Button to Open the External Encounter Modal -->
+				<button class="btn btn-warning mt-3" onclick="openExternalPopup()">
+					<i class="fas fa-search"></i> External Patient Encounter
+				</button>
+
 				<!-- header section -->
 				<div class="row">
 
@@ -859,10 +863,11 @@ if (isset($_POST['client'])) {
 
 				function fetchApiData($url)
 				{
+					require '../encounters/hie_credential.php';
 					$ch = curl_init($url);
 					curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 					curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-					curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+					curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
 					curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
 					curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 					curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
@@ -874,11 +879,11 @@ if (isset($_POST['client'])) {
 				}
 
 				// Fetch Patient Details
-				$clientUrl = "https://197.243.24.138:5000/clientregistry/Patient?identifier=" . urlencode($upid);
+				$clientUrl = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
 				$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
 
 				// Fetch Encounters
-				$encountersUrl = "https://197.243.24.138:5000/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=10000";
+				$encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=10000";
 				$encountersData = fetchApiData($encountersUrl);
 				?>
 
@@ -967,7 +972,7 @@ if (isset($_POST['client'])) {
 															$encounterId = $encounter['id'] ?? "N/A";
 															$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
 
-															$observationsUrl = "https://197.243.24.138:5000/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
+															$observationsUrl = "$hie_url/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
 															$observationsData = fetchApiData($observationsUrl);
 															?>
 															<tr>
@@ -1036,6 +1041,75 @@ if (isset($_POST['client'])) {
 				</div>
 			</div>
 
+			<!-- External Patient Encounter Modal -->
+			<div id="externalEncounterPopup" class="modal"
+				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+
+				<div class="modal-content"
+					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 50%; border-radius: 10px;">
+					<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
+						onclick="closeExternalPopup()">&times;</span>
+
+					<h4 class="text-primary">External Patient Encounter Lookup</h4>
+					<p class="text-warning">Enter UPID to fetch data from Rwanda Health Information Exchange (RHIE).</p>
+
+					<form method="POST">
+						<div class="mb-3">
+							<label for="upidInput" class="form-label">Enter UPID:</label>
+							<input type="text" class="form-control" name="upid" id="upidInput" placeholder="Enter UPID..." required>
+						</div>
+						<button type="submit" name="fetch_external_data" class="btn btn-success">
+							<i class="fas fa-search"></i> Fetch Data
+						</button>
+					</form>
+
+					<div class="mt-4">
+						<?php
+						if (isset($_POST['fetch_external_data'])) {
+							$upid = htmlspecialchars($_POST['upid']);
+
+							function fetchExternalApiData($upid)
+							{
+								require '../encounters/hie_credential.php';
+
+								$url = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
+								$username = $hie_username;
+								$password = $hie_password;
+
+								$ch = curl_init();
+								curl_setopt($ch, CURLOPT_URL, $url);
+								curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+								curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+								curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+								curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false); // Bypass SSL host verification
+								curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Bypass SSL certificate verification
+								curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+
+								$response = curl_exec($ch);
+								$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+								curl_close($ch);
+
+								return ($httpCode === 200) ? json_decode($response, true) : [];
+							}
+
+							$externalData = fetchExternalApiData($upid);
+
+							if (!empty($externalData['entry'][0]['resource'])) {
+								$patient = $externalData['entry'][0]['resource'];
+
+								echo "<h5>Patient Details</h5>";
+								echo "<p><strong>Name:</strong> " . htmlspecialchars($patient['name'][0]['family'] ?? 'N/A') . " " . htmlspecialchars($patient['name'][0]['given'][0] ?? 'N/A') . "</p>";
+								echo "<p><strong>Gender:</strong> " . htmlspecialchars($patient['gender'] ?? 'N/A') . "</p>";
+								echo "<p><strong>Date of Birth:</strong> " . htmlspecialchars($patient['birthDate'] ?? 'N/A') . "</p>";
+							} else {
+								echo "<p class='text-danger'>No patient data found for UPID: $upid</p>";
+							}
+						}
+						?>
+					</div>
+				</div>
+			</div>
+
 
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
@@ -1050,7 +1124,7 @@ if (isset($_POST['client'])) {
 							</summary>
 						</details>
 					</section>
-					<br><br><br><?=$date_opd?><br><br><br>
+					<br><br><br><?= $date_opd ?><br><br><br>
 					<iframe
 						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
 						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
@@ -1650,7 +1724,158 @@ if (isset($_POST['client'])) {
 	}
 </script>
 
+<script>
+	function fetchExternalData() {
+		const upid = document.getElementById('upidInput').value.trim();
+		if (!upid) {
+			alert("Please enter a valid UPID.");
+			return;
+		}
 
+		// API URLs
+		const clientUrl = `$hie_url/clientregistry/Patient?identifier=${encodeURIComponent(upid)}`;
+		const encountersUrl = `$hie_url/shr/Encounter?searchSet=ANY&value=${encodeURIComponent(upid)}&page=1&size=10000`;
+
+		// Fetch Patient Data
+		fetch(clientUrl, {
+				headers: {
+					"Authorization": "Basic " + btoa("$hie_username:$hie_password")
+				}
+			})
+			.then(response => response.json())
+			.then(patientData => {
+				if (!patientData.entry || !patientData.entry[0]) {
+					throw new Error("Patient not found.");
+				}
+				const patient = patientData.entry[0].resource;
+				const patientInfo = `
+            <div class="p-2 bg-light rounded">
+                <strong>Client:</strong> ${patient.name[0]?.family ?? 'N/A'} ${patient.name[0]?.given[0] ?? 'N/A'} |
+                <strong>Gender:</strong> ${patient.gender ?? 'N/A'} |
+                <strong>DOB:</strong> ${patient.birthDate ?? 'N/A'}
+            </div>
+        `;
+
+				document.getElementById('externalEncountersList').innerHTML = patientInfo + "<h5>Encounters:</h5>";
+
+				// Fetch Encounters
+				return fetch(encountersUrl, {
+					headers: {
+						"Authorization": "Basic " + btoa("$hie_username:$hie_password")
+					}
+				});
+			})
+			.then(response => response.json())
+			.then(encountersData => {
+				if (!encountersData.entry) {
+					document.getElementById('externalEncountersList').innerHTML += "<p>No Encounters found.</p>";
+					return;
+				}
+
+				let encountersHTML = '<div class="accordion" id="externalEncounterAccordion">';
+				const groupedEncounters = {};
+
+				// Group Encounters by Date & Location
+				encountersData.entry.forEach(entry => {
+					const encounter = entry.resource;
+					const date = encounter.period?.start ? encounter.period.start.split("T")[0] : "Unknown Date";
+					const location = encounter.location?.[0]?.location?.display ?? "Unknown Location";
+
+					if (!groupedEncounters[date]) {
+						groupedEncounters[date] = {};
+					}
+					if (!groupedEncounters[date][location]) {
+						groupedEncounters[date][location] = [];
+					}
+					groupedEncounters[date][location].push(encounter);
+				});
+
+				// Generate HTML for grouped encounters
+				Object.keys(groupedEncounters).sort().reverse().forEach(date => {
+					Object.keys(groupedEncounters[date]).forEach(location => {
+						const encounters = groupedEncounters[date][location];
+						const accordionId = "collapse" + btoa(date + location);
+
+						encountersHTML += `
+                    <div class="card">
+                        <div class="card-header bg-info h3">
+                            <h5 class="mb-0">
+                                <button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#${accordionId}">
+                                    📍 <font size=+1>${location}</font> | 📅 <font size=+1>${date}</font> | 
+                                    <strong>(${encounters.length} Encounter${encounters.length > 1 ? 's' : ''})</strong>
+                                </button>
+                            </h5>
+                        </div>
+                        <div id="${accordionId}" class="collapse" data-parent="#externalEncounterAccordion">
+                            <div class="card-body">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Type</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>`;
+
+						let index = 1;
+						encounters.forEach(encounter => {
+							const encounterId = encounter.id ?? "N/A";
+							const type = encounter.type?.[0]?.coding?.[0]?.display ?? "N/A";
+							const observationsUrl = `$hie_url/shr/Observation?searchSet=encounter&value=${encodeURIComponent(encounterId)}`;
+
+							encountersHTML += `
+                        <tr>
+                            <td>${index++}</td>
+                            <td>${type}</td>
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="fetchObservations('${observationsUrl}', '${encounterId}')">
+                                    <i class="fas fa-eye"></i> View More
+                                </button>
+                            </td>
+                        </tr>
+                        <tr id="details-${encounterId}" style="display: none;">
+                            <td colspan="3">
+                                <div id="obs-${encounterId}">Loading observations...</div>
+                            </td>
+                        </tr>`;
+						});
+
+						encountersHTML += `</tbody></table></div></div></div>`;
+					});
+				});
+
+				encountersHTML += "</div>";
+				document.getElementById('externalEncountersList').innerHTML += encountersHTML;
+			})
+			.catch(error => {
+				document.getElementById('externalEncountersList').innerHTML = `<p class="text-danger">${error.message}</p>`;
+			});
+	}
+
+	function fetchObservations(url, encounterId) {
+		fetch(url, {
+				headers: {
+					"Authorization": "Basic " + btoa("$hie_username:$hie_password")
+				}
+			})
+			.then(response => response.json())
+			.then(data => {
+				const observations = data.entry?.map(entry => `<li>${entry.resource.code?.coding?.[0]?.display ?? "N/A"}: ${entry.resource.valueQuantity?.value ?? "N/A"}</li>`).join("") || "<li>No Observations</li>";
+				document.getElementById(`obs-${encounterId}`).innerHTML = `<ul>${observations}</ul>`;
+				document.getElementById(`details-${encounterId}`).style.display = "table-row";
+			});
+	}
+
+	function closeExternalPopup() {
+		document.getElementById('externalEncounterPopup').style.display = "none";
+	}
+</script>
+<script>
+	function openExternalPopup() {
+		document.getElementById('externalEncounterPopup').style.display = "block";
+	}
+</script>
 
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">

@@ -161,7 +161,7 @@ include('link.php');
 				} else
 					$get_last_id = mysqli_insert_id($link);
 					if(strlen($nida) >= 16)
-					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
+					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number='$nida'");
 					else
 					mysqli_query($link, "UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
 
@@ -189,7 +189,7 @@ include('link.php');
 				} else
 				$get_last_id = mysqli_insert_id($link);
 				if(strlen($nida) >= 16)
-				mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number=$nida");
+				mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number='$nida'");
 				else
 				mysqli_query($link,"UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
 				// $sql =

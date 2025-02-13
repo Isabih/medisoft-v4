@@ -5,7 +5,7 @@ ini_set('max_execution_time', 0);
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT upid FROM upids WHERE status IN (0, 1, 3)");
+    $stmt = $dbh->prepare("SELECT up.upid FROM upids up WHERE up.status IN (0, 1, 3) AND EXISTS ( SELECT 1 FROM encounters e WHERE e.upid = up.upid )");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -150,7 +150,7 @@ try {
         "<script>console.log('Payload for UPID $upid:', " . json_encode($clientData, JSON_PRETTY_PRINT) . ");</script>";
 
         // Send data to the API
-        $url = "http://197.243.24.138:5001/clientregistry/Patient";
+        $url = "$hie_url/clientregistry/Patient";
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
@@ -158,7 +158,7 @@ try {
             'Content-Type: application/json',
             'Accept: application/json'
         ]);
-        curl_setopt($ch, CURLOPT_USERPWD, "medisoft:medisoft@hie2024");
+        curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($clientData));
 
         $response = curl_exec($ch);
@@ -173,7 +173,10 @@ try {
             $updateStmt = $dbh->prepare("UPDATE upids SET status = 2 WHERE upid = :upid");
             $updateStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
             $updateStmt->execute();
-            // "Client with UPID: $upid successfully registered.\n";
+            "Client with UPID: $upid successfully registered.\n";
+            $updateEncounter =  $dbh->prepare("UPDATE encounters SET rhie_status = 1 WHERE type ='encounter' WHERE upid =:upid");
+            $updateEncounter->bindParam(':upid', $upid, PDO::PARAM_STR);
+            $updateEncounter->execute();
         } else {
             // Handle server error messages
             $errorMessage = isset($responseData['message']) ? $responseData['message'] : "Unknown error";

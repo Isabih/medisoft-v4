@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<?php include '../encounters/hie_credential.php'; ?>
 
 <head>
   <meta charset="UTF-8">
@@ -57,12 +58,12 @@
       event.preventDefault();
 
       const identifier = document.getElementById('identifier').value;
-      const url = `https://197.243.24.138:5000/clientregistry/Patient?identifier=${identifier}`;
+      const url = `${hie_url}/clientregistry/Patient?identifier=${identifier}`;
 
       fetch(url, {
           method: 'GET',
           headers: {
-            'Authorization': 'Basic ' + btoa('medisoft:medisoft@hie2024')
+            'Authorization': 'Basic ' + btoa('$hie_username:$hie_password')
           }
         })
         .then(response => response.json())

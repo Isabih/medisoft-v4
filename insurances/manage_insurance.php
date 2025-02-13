@@ -12,10 +12,7 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
   $fosaid = formatNumber($fid);
   ?>
 
-  <input id="famille" type="text" value="<?php if ($nida != 0)
-    echo $nida;
-  else
-    echo ''; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required>
+  <input id="nida" type="text" value="<?php echo $nida;?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required  <?php if (substr($nida, 0, 2) === "TP") echo "readonly"?>>
   <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
     <?php if ($nida != 0): ?>
@@ -80,10 +77,10 @@ function data_from_rhie($link,$ben, $nida, $dob, $sex)
     placeholder="BENEFICIARY NAME" required>
   <?php if ($nida != 0): ?>
     <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
-      placeholder="BENEFICIARY ID" required>
+      placeholder="BENEFICIARY ID" required <?php if (substr($nida, 0, 2) === "TP") echo "readonly"?>>
   <?php else: ?>
     <input id="famille" type="hidden" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
-      placeholder="BENEFICIARY ID" required>
+      placeholder="BENEFICIARY ID" required  <?php if (substr($nida, 0, 2) === "TP") echo "readonly"?>>
   <?php endif; ?>
 
   <input type="hidden" name="section" value="<?= $fosaid ?>">
