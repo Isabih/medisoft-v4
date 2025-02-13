@@ -1,13 +1,30 @@
 <?php
 error_reporting(0);
 include 'link.php'; // Ensure the database connection is included
-include '../encounters/hie_credential.php';
+// include '../encounters/hie_credential.php';
 $datePart = date("ymd");
 $result = $link->query("SELECT MAX(client_id) AS last_id FROM clients");
 $row = $result->fetch_assoc();
 $lastId = $row['last_id'] ?? 0;
 $nextId = $lastId + 1;
 $temp = "TP" . $datePart . formatNumberTemp($nextId);
+$url_for_testing = "http://197.243.24.138:5001";
+// $official_url = "https://devhie.moh.gov.rw:5000";
+
+$password_for_testing = "medisoft@hie2024";
+// $official_password = "Medisoft@hie2025";
+
+$username_for_testing = "medisoft";
+// $official_username = "MRS_MEDISOFT";
+
+$hie_url = $url_for_testing;
+// $hie_url =$official_url;
+
+$hie_password = $password_for_testing;
+// $hie_password =$official_password;
+
+$hie_username = $username_for_testing;
+// $hie_username =$official_username;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
@@ -18,16 +35,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$fid = $result->fetch_assoc()['fosaid'];
 
 		$fosaid = formatNumber($fid);
+
 		// API credentials
-		// API credentials
-		$username = 'medisoft';
-		$password = 'medisoft@hie2024';
+		$username = $hie_username;
+		$password = $hie_password;
 
 		// **Determine which API to use based on document type**
 		if ($documentType === "UPI") {
-			$url = '$hie_url/clientregistry/Patient?identifier=' . urlencode($documentNumber);
+			$url = $hie_url.'/clientregistry/Patient?identifier=' . urlencode($documentNumber);
 		} else {
-			$url = '$hie_url/api/v1/citizens/getCitizen';
+			$url = $hie_url.'/api/v1/citizens/getCitizen';
 			$data = json_encode([
 				"documentType" => $documentType,
 				"documentNumber" => $documentNumber,

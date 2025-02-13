@@ -60,7 +60,7 @@ try {
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
                 "code" => $encount_code,
-                "display" => "Drug Order Encounter"
+                "display" => "Prescription Encounter"
               ]
             ]
           ]

@@ -112,6 +112,8 @@ try {
 
 function uploadToApi($data)
 {
+  include 'hie_credential.php';
+
   $url = "$hie_url/shr/Observation";
   $username = $hie_username;
   $password = $hie_password;

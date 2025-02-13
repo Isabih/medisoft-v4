@@ -3,7 +3,7 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 ?>
 <?php
-error_reporting(1|0);
+error_reporting(1 | 0);
 //============================================================+
 // File name   : example_048.php
 // Begin       : 2009-03-20
@@ -39,7 +39,7 @@ $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8',
 // set document information
 $pdf->SetCreator(PDF_CREATOR);
 $pdf->SetAuthor('Nkubito');
-$pdf->SetTitle('Medisoft');
+$pdf->SetTitle($hie_username);
 $pdf->SetSubject('Register');
 $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 
@@ -47,8 +47,8 @@ $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 $pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE, PDF_HEADER_STRING);
 
 // set header and footer fonts
-$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
+$pdf->setHeaderFont(array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
+$pdf->setFooterFont(array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
 
 // set default monospaced font
 $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
@@ -65,8 +65,8 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
 // set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
+if (@file_exists(dirname(__FILE__) . '/lang/eng.php')) {
+    require_once(dirname(__FILE__) . '/lang/eng.php');
     $pdf->setLanguageArray($l);
 }
 
@@ -84,10 +84,11 @@ $pdf->SetFont('helvetica', '', 6);
 
 // -----------------------------------------------------------------------------
 
-function LoadVerso() {    
+function LoadVerso()
+{
 
-    $i=0;
-    $mon=$_POST['periode'];
+    $i = 0;
+    $mon = $_POST['periode'];
     $output = '';
     $clt = json_decode(file_get_contents('../../database/opd/v_opd_clients.json'));
     $me = json_decode(file_get_contents('../../database/opd/v_opd_med.json'));
@@ -95,21 +96,26 @@ function LoadVerso() {
     $eva = json_decode(file_get_contents('../../database/opd/v_opd.json'));
     $la = json_decode(file_get_contents('../../database/opd/v_opd_labo.json'));
     $district = json_decode(file_get_contents('../../database/sector.json'));
-    $c=0; $m=0; $j=0; $da=0; 
-    foreach($clt as $opd){
-        
+    $c = 0;
+    $m = 0;
+    $j = 0;
+    $da = 0;
+    foreach ($clt as $opd) {
+
         // if($opd->period == $mon){
 
-            $m++;
-            $c++;
-            $j++;
-            $k=0;
-            if($da!=$opd->date){ $j=1;}
-            $da=$opd->date;
-            // if($da==$opd->date){ $j=0;}
-                        
-                if($c==9){
-                    $output.='    <br>
+        $m++;
+        $c++;
+        $j++;
+        $k = 0;
+        if ($da != $opd->date) {
+            $j = 1;
+        }
+        $da = $opd->date;
+        // if($da==$opd->date){ $j=0;}
+
+        if ($c == 9) {
+            $output .= '    <br>
                         <tr bgcolor="#E5E5E5">
                             <td style="text-align:center;width:35px;"><center>N<sup>o</sup> <br> mensuel <br> Month <br> serial <br> number</center></td>
                             <td style="text-align:center;width:50px;">N<sup>o</sup> JOURNALIER Day serial number </td>
@@ -138,279 +144,373 @@ function LoadVerso() {
                             <td style="text-align:center;width:45px;">POIDS <br>WEIGHT<br>(KG) </td>
                             <td style="text-align:center;width:45px;">Taille<br>(height)<br> cm </td>
                             <td style="text-align:center;width:120px;">Plaintes/symptomes et signes    cliniques  presentation/clinical signs  And symptoms </td>
-                        </tr>'; 
-                    $output .='
+                        </tr>';
+            $output .= '
                     <tr bgcolor="#FFF">
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$m.'
+                        <br><br><br><br>' . $m . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$j.'
+                        <br><br><br><br>' . $j . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$opd->date.'
+                        <br><br><br><br>' . $opd->date . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$opd->client_id.'
+                        <br><br><br><br>' . $opd->client_id . '
                         </td>
                         <td style="text-align:center;width:120px;">
-                        <br><br><br><br>'.$opd->beneficiary.'
+                        <br><br><br><br>' . $opd->beneficiary . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$opd->chef.'
+                        <br><br><br><br>' . $opd->chef . '
                         </td>
                         <td style="text-align:center;">';
-                        foreach($district as $dist ){
-                            if($dist->sector_code == 10208){
-                                $output.= '
-                                <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>'.$dist->district.'<br><br></div><br><br>'.$dist->section.'';
-                            }
-                        }
-                        $output.='&nbsp;
+            foreach ($district as $dist) {
+                if ($dist->sector_code == 10208) {
+                    $output .= '
+                                <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>' . $dist->district . '<br><br></div><br><br>' . $dist->section . '';
+                }
+            }
+            $output .= '&nbsp;
                         </td>
                         <td style="text-align:center;">
-                        <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>'.$opd->cellule.'&nbsp;<br><br></div><br><br>'.$opd->village.'
+                        <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>' . $opd->cellule . '&nbsp;<br><br></div><br><br>' . $opd->village . '
                         </td>
                         <td style="text-align:center;"><br><br><br><br><br>&nbsp;&nbsp;';
-                        foreach($eva as $eval ){
-                            if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                if($eval->indicator_id =="1"){
-                                    $output.='<span style="font-family:zapfdingbats;">3</span>';
-                                }
-                            }
-                        }
-                        $output.='</td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == "1") {
+                        $output .= '<span style="font-family:zapfdingbats;">3</span>';
+                    }
+                }
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br>';
-                        if($opd->department_aff =="Z" || $opd->department_aff =="HZ" || $opd->department_aff =="HD" )
-                        {$output.= $opd->department_aff ;}else{$output.= 'Z';}
-                        $output.='</td>
+            if ($opd->department_aff == "Z" || $opd->department_aff == "HZ" || $opd->department_aff == "HD") {
+                $output .= $opd->department_aff;
+            } else {
+                $output .= 'Z';
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br>';
-                        foreach($eva as $nc_ac ){
-                            if( $nc_ac->date == $opd->date && $nc_ac->client_id == $opd->client_id){
-                                if($opd->insurance !="MUSA")
-                                {$output.= 'NC';}
-                                elseif($nc_ac->indicator_id =="2")
-                                {$output.= 'NC';$pid=$nc_ac->indicator_id;$cid=$nc_ac->client_id;}
-                                elseif($nc_ac->indicator_id =="3")
-                                {$output.= 'AC';$pidd=$nc_ac->indicator_id;$cidd=$nc_ac->client_id;}
-                            }
-                        }
-                        if($pid==2 && $cid== $opd->client_id){
-                            $output.="";
-                        }
-                        elseif($pidd==3 && $cidd== $opd->client_id){
-                            $output.="";
-                        }else{
-                            $output.="NC";
-                        }
-                        $output.='</td>
+            foreach ($eva as $nc_ac) {
+                if ($nc_ac->date == $opd->date && $nc_ac->client_id == $opd->client_id) {
+                    if ($opd->insurance != "MUSA") {
+                        $output .= 'NC';
+                    } elseif ($nc_ac->indicator_id == "2") {
+                        $output .= 'NC';
+                        $pid = $nc_ac->indicator_id;
+                        $cid = $nc_ac->client_id;
+                    } elseif ($nc_ac->indicator_id == "3") {
+                        $output .= 'AC';
+                        $pidd = $nc_ac->indicator_id;
+                        $cidd = $nc_ac->client_id;
+                    }
+                }
+            }
+            if ($pid == 2 && $cid == $opd->client_id) {
+                $output .= "";
+            } elseif ($pidd == 3 && $cidd == $opd->client_id) {
+                $output .= "";
+            } else {
+                $output .= "NC";
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br>';
-                        foreach($eva as $eval ){
-                            if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                if($eval->indicator_id =="4"){$output.= '1'; }
-                                elseif($eval->indicator_id =="5"){$output.= '2';}
-                                elseif($eval->indicator_id =="6"){$output.= '3';}
-                            }
-                        }
-                        $output.='</td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == "4") {
+                        $output .= '1';
+                    } elseif ($eval->indicator_id == "5") {
+                        $output .= '2';
+                    } elseif ($eval->indicator_id == "6") {
+                        $output .= '3';
+                    }
+                }
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age <1){$output.= $opd->age;}
-                             $output.='</center></td>
+            if ($opd->age < 1) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=1 && $opd->age <=4){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 1 && $opd->age <= 4) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=5 && $opd->age <=9){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 5 && $opd->age <= 9) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=10 && $opd->age <=14){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 10 && $opd->age <= 14) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=15 && $opd->age <=19){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 15 && $opd->age <= 19) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=20 && $opd->age <=24){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 20 && $opd->age <= 24) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=25 && $opd->age <=29){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 25 && $opd->age <= 29) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=30 && $opd->age <=34){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 30 && $opd->age <= 34) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=35 && $opd->age <=49){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 35 && $opd->age <= 49) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=50 && $opd->age <=70){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 50 && $opd->age <= 70) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >70){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age > 70) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            $output.=$opd->sex; 
-                            $output.='</center></td>
+            $output .= $opd->sex;
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            foreach($eva as $eval ){
-                                if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                    if($eval->indicator_id ==7){$output.= $eval->value;} 
-                                }
-                            }
-                            $output.='</center></td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == 7) {
+                        $output .= $eval->value;
+                    }
+                }
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            foreach($eva as $eval ){
-                                if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                    if($eval->indicator_id ==8){$output.= $eval->value;} 
-                                }
-                            }
-                            $output.='</center></td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == 8) {
+                        $output .= $eval->value;
+                    }
+                }
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;width:120px;" height="105"><br><br><center>';
-                            foreach($eva as $eval ){
-                                if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                    if($eval->indicator_id ==9){
-                                        if(strlen($eval->comment)>150){
-                                            $output.= '<font size="4">- '.strtoupper($eval->comment).'</font>';
-                                        }else{
-                                            $output.= strtoupper($eval->comment);
-                                        }
-                                    }
-                                }
-                            } 
-                        $output.='</center></td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == 9) {
+                        if (strlen($eval->comment) > 150) {
+                            $output .= '<font size="4">- ' . strtoupper($eval->comment) . '</font>';
+                        } else {
+                            $output .= strtoupper($eval->comment);
+                        }
+                    }
+                }
+            }
+            $output .= '</center></td>
         
-                    </tr>';   
-                        $c=1;      
-                }else{
-                    $output .='
+                    </tr>';
+            $c = 1;
+        } else {
+            $output .= '
                     <tr bgcolor="#FFF">
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$m.'
+                        <br><br><br><br>' . $m . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$j.'
+                        <br><br><br><br>' . $j . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$opd->date.'
+                        <br><br><br><br>' . $opd->date . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$opd->client_id.'
+                        <br><br><br><br>' . $opd->client_id . '
                         </td>
                         <td style="text-align:center;width:120px;">
-                        <br><br><br><br>'.$opd->beneficiary.'
+                        <br><br><br><br>' . $opd->beneficiary . '
                         </td>
                         <td style="text-align:center;">
-                        <br><br><br><br>'.$opd->chef.'
+                        <br><br><br><br>' . $opd->chef . '
                         </td>
                         <td style="text-align:center;">';
-                        foreach($district as $dist ){
-                            if($dist->sector_code == 10208){
-                                $output.= '
-                                <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>'.$dist->district.'<br><br></div><br><br>'.$dist->section.'';
-                            }
-                        }
-                        $output.='&nbsp;
+            foreach ($district as $dist) {
+                if ($dist->sector_code == 10208) {
+                    $output .= '
+                                <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>' . $dist->district . '<br><br></div><br><br>' . $dist->section . '';
+                }
+            }
+            $output .= '&nbsp;
                         </td>
                         <td style="text-align:center;">
-                        <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>'.$opd->cellule.'&nbsp;<br><br></div><br><br>'.$opd->village.'
+                        <div style=" border-bottom:1px solid #000;text-align:center;"><br><br>' . $opd->cellule . '&nbsp;<br><br></div><br><br>' . $opd->village . '
                         </td>
                         <td style="text-align:center;"><br><br><br><br><br>&nbsp;&nbsp;';
-                        foreach($eva as $eval ){
-                            if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                if($eval->indicator_id =="1"){
-                                    $output.='<span style="font-family:zapfdingbats;">3</span>';
-                                }
-                            }
-                        }
-                        $output.='</td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == "1") {
+                        $output .= '<span style="font-family:zapfdingbats;">3</span>';
+                    }
+                }
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br>';
-                        if($opd->department_aff =="Z" || $opd->department_aff =="HZ" || $opd->department_aff =="HD" )
-                        {$output.= $opd->department_aff ;}else{$output.= 'Z';}
-                        $output.='</td>
+            if ($opd->department_aff == "Z" || $opd->department_aff == "HZ" || $opd->department_aff == "HD") {
+                $output .= $opd->department_aff;
+            } else {
+                $output .= 'Z';
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br>';
-                        foreach($eva as $nc_ac ){
-                            if( $nc_ac->date == $opd->date && $nc_ac->client_id == $opd->client_id){
-                                if($opd->insurance !="MUSA")
-                                {$output.= 'NC';}
-                                elseif($nc_ac->indicator_id =="2")
-                                {$output.= 'NC';$pid=$nc_ac->indicator_id;$cid=$nc_ac->client_id;}
-                                elseif($nc_ac->indicator_id =="3")
-                                {$output.= 'AC';$pidd=$nc_ac->indicator_id;$cidd=$nc_ac->client_id;}
-                            }
-                        }
-                        if($pid==2 && $cid== $opd->client_id){
-                            $output.="";
-                        }
-                        elseif($pidd==3 && $cidd== $opd->client_id){
-                            $output.="";
-                        }else{
-                            $output.="NC";
-                        }
-                        $output.='</td>
+            foreach ($eva as $nc_ac) {
+                if ($nc_ac->date == $opd->date && $nc_ac->client_id == $opd->client_id) {
+                    if ($opd->insurance != "MUSA") {
+                        $output .= 'NC';
+                    } elseif ($nc_ac->indicator_id == "2") {
+                        $output .= 'NC';
+                        $pid = $nc_ac->indicator_id;
+                        $cid = $nc_ac->client_id;
+                    } elseif ($nc_ac->indicator_id == "3") {
+                        $output .= 'AC';
+                        $pidd = $nc_ac->indicator_id;
+                        $cidd = $nc_ac->client_id;
+                    }
+                }
+            }
+            if ($pid == 2 && $cid == $opd->client_id) {
+                $output .= "";
+            } elseif ($pidd == 3 && $cidd == $opd->client_id) {
+                $output .= "";
+            } else {
+                $output .= "NC";
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br>';
-                        foreach($eva as $eval ){
-                            if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                if($eval->indicator_id =="4"){$output.= '1'; }
-                                elseif($eval->indicator_id =="5"){$output.= '2';}
-                                elseif($eval->indicator_id =="6"){$output.= '3';}
-                            }
-                        }
-                        $output.='</td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == "4") {
+                        $output .= '1';
+                    } elseif ($eval->indicator_id == "5") {
+                        $output .= '2';
+                    } elseif ($eval->indicator_id == "6") {
+                        $output .= '3';
+                    }
+                }
+            }
+            $output .= '</td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age <1){$output.= $opd->age;}
-                             $output.='</center></td>
+            if ($opd->age < 1) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=1 && $opd->age <=4){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 1 && $opd->age <= 4) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=5 && $opd->age <=9){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 5 && $opd->age <= 9) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=10 && $opd->age <=14){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 10 && $opd->age <= 14) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=15 && $opd->age <=19){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 15 && $opd->age <= 19) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=20 && $opd->age <=24){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 20 && $opd->age <= 24) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=25 && $opd->age <=29){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 25 && $opd->age <= 29) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=30 && $opd->age <=34){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 30 && $opd->age <= 34) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=35 && $opd->age <=49){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 35 && $opd->age <= 49) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >=50 && $opd->age <=70){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age >= 50 && $opd->age <= 70) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            if($opd->age >70){$output.= $opd->age;} $output.='</center></td>
+            if ($opd->age > 70) {
+                $output .= $opd->age;
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            $output.=$opd->sex; 
-                            $output.='</center></td>
+            $output .= $opd->sex;
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            foreach($eva as $eval ){
-                                if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                    if($eval->indicator_id ==7){$output.= $eval->value;} 
-                                }
-                            }
-                            $output.='</center></td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == 7) {
+                        $output .= $eval->value;
+                    }
+                }
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;"><br><br><br><br><br><center>';
-                            foreach($eva as $eval ){
-                                if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                    if($eval->indicator_id ==8){$output.= $eval->value;} 
-                                }
-                            }
-                            $output.='</center></td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == 8) {
+                        $output .= $eval->value;
+                    }
+                }
+            }
+            $output .= '</center></td>
                         <td style="text-align:center;width:120px;" height="105"><br><br><center>';
-                            foreach($eva as $eval ){
-                                if( ($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id){
-                                    if($eval->indicator_id ==9){
-                                        if(strlen($eval->comment)>150){
-                                            $output.= '<font size="4">- '.strtoupper($eval->comment).'</font>';
-                                        }else{
-                                            $output.= strtoupper($eval->comment);
-                                        }
-                                    }
-                                }
-                            } 
-                        $output.='</center></td>
+            foreach ($eva as $eval) {
+                if (($eval->period == $opd->period && $eval->date == $opd->date) && $eval->client_id == $opd->client_id) {
+                    if ($eval->indicator_id == 9) {
+                        if (strlen($eval->comment) > 150) {
+                            $output .= '<font size="4">- ' . strtoupper($eval->comment) . '</font>';
+                        } else {
+                            $output .= strtoupper($eval->comment);
+                        }
+                    }
+                }
+            }
+            $output .= '</center></td>
         
-                    </tr>';  
-                }                                                                       
-                // $j=0;
-            // } 
-        
+                    </tr>';
         }
-        return $output;
+        // $j=0;
+        // } 
+
     }
+    return $output;
+}
 
 // }
 
-$content='';
-$content.='
+$content = '';
+$content .= '
 <table border="1">
     <tr bgcolor="#E5E5E5">
         <td style="text-align:center;width:35px;"><center>N<sup>o</sup> <br> mensuel <br> Month <br> serial <br> number</center></td>
@@ -442,8 +542,8 @@ $content.='
         <td style="text-align:center;width:120px;">Plaintes/symptomes et signes    cliniques  presentation/clinical signs  And symptoms </td>
     </tr>';
 
-$content .=LoadVerso();
-$content .='</table>';
+$content .= LoadVerso();
+$content .= '</table>';
 
 $pdf->writeHTML($content);
 // }

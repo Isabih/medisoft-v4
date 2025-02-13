@@ -42,7 +42,7 @@ try {
               [
                 "system" => "http://fhir.openmrs.org/code-system/encounter-type",
                 "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-                "display" => "Lab Test Encounter"
+                "display" => "Lab Result Encounter"
               ]
             ]
           ]
@@ -101,6 +101,8 @@ try {
 
 function uploadToApi($data)
 {
+  include 'hie_credential.php';
+
   $url = "$hie_url/shr/Encounter";
   $username = $hie_username;
   $password = $hie_password;

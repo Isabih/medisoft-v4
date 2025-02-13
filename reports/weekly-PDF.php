@@ -3,7 +3,7 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 ?>
 <?php
-error_reporting(1|0);
+error_reporting(1 | 0);
 
 // Include the main TCPDF library (search for installation path).
 require_once('../register-pdf/config/tcpdf_config_week.php');
@@ -15,7 +15,7 @@ $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8',
 // set document information
 $pdf->SetCreator(PDF_CREATOR);
 $pdf->SetAuthor('Nkubito');
-$pdf->SetTitle('Medisoft');
+$pdf->SetTitle($hie_username);
 $pdf->SetSubject('Register');
 $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 
@@ -23,8 +23,8 @@ $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 $pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE, PDF_HEADER_STRING);
 
 // set header and footer fonts
-$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
+$pdf->setHeaderFont(array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
+$pdf->setFooterFont(array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
 
 // set default monospaced font
 $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
@@ -41,8 +41,8 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
 // set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
+if (@file_exists(dirname(__FILE__) . '/lang/eng.php')) {
+    require_once(dirname(__FILE__) . '/lang/eng.php');
     $pdf->setLanguageArray($l);
 }
 
@@ -58,7 +58,7 @@ $pdf->AddPage();
 $pdf->SetFont('helvetica', '', 6);
 
 // -----------------------------------------------------------------------------
-$content='';
+$content = '';
 
 $pdf->writeHTML($content);
 

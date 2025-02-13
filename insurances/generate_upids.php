@@ -9,7 +9,7 @@ if (!$link) {
 
 $username = $hie_username;
 $password = $hie_password;
-$url = '$hie_url/api/v1/citizens/getCitizen';
+$url = $hie_url . '/api/v1/citizens/getCitizen';
 $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
 $fid = $result->fetch_assoc()['fosaid'];
 

@@ -7,9 +7,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$documentNumber = $_POST['documentNumber'];
 
 		// API credentials and URL
-		$username = 'medisoft';
-		$password = 'medisoft@hie2024';
-		$url = '$hie_url/api/v1/citizens/getCitizen';
+		$username = $hie_username;
+		$password = $hie_password;
+		$url = $hie_url . '/api/v1/citizens/getCitizen';
 
 		// Prepare the payload
 		$data = json_encode([

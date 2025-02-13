@@ -1,5 +1,5 @@
 <?php
-error_reporting(1|0);
+error_reporting(1 | 0);
 // Include the main TCPDF library (search for installation path).
 require_once('config/tcpdf_config.php');
 require_once('tcpdf.php');
@@ -10,7 +10,7 @@ $pdf = new TCPDF('p', 'mm', 'A4', true, 'UTF-8', false);
 // set document information
 $pdf->SetCreator(PDF_CREATOR);
 $pdf->SetAuthor('Nkubito');
-$pdf->SetTitle('Medisoft');
+$pdf->SetTitle($hie_username);
 $pdf->SetSubject('Register');
 $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 
@@ -21,8 +21,8 @@ $pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 // $fpdf->Output();
 
 // set header and footer fonts
-$pdf->setHeaderFont(Array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
-$pdf->setFooterFont(Array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
+$pdf->setHeaderFont(array(PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN));
+$pdf->setFooterFont(array(PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA));
 
 // set default monospaced font
 $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
@@ -39,8 +39,8 @@ $pdf->SetAutoPageBreak(TRUE, PDF_MARGIN_BOTTOM);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
 // set some language-dependent strings (optional)
-if (@file_exists(dirname(__FILE__).'/lang/eng.php')) {
-    require_once(dirname(__FILE__).'/lang/eng.php');
+if (@file_exists(dirname(__FILE__) . '/lang/eng.php')) {
+    require_once(dirname(__FILE__) . '/lang/eng.php');
     $pdf->setLanguageArray($l);
 }
 
@@ -56,35 +56,35 @@ $pdf->SetFont('helvetica', '', 6);
 
 // -----------------------------------------------------------------------------
 
-    // Load table data from database
-    function LoadRecto($page) {
-        $i=0;
-        $output = '';
-        $connect = mysqli_connect("localhost","root","raymond1","muhimalast");
+// Load table data from database
+function LoadRecto($page)
+{
+    $i = 0;
+    $output = '';
+    $connect = mysqli_connect("localhost", "root", "raymond1", "muhimalast");
 
-            $query1 = "SELECT DISTINCT evaluations.client_id,evaluations.date FROM evaluations WHERE evaluations.page=$page ORDER BY evaluations.client_id ASC";
-            $result1 = mysqli_query($connect,$query1);
-            while ($row1 = mysqli_fetch_array($result1)) {
-                $code=$row1['client_id'];
-                $date=$row1['date'];
-                $query2 = "SELECT beneficiary,chef,age,sex FROM clients WHERE client_id=$code";
-                $result2 = mysqli_query($connect,$query2);
-
-            }
-        // }
-        return $output;
+    $query1 = "SELECT DISTINCT evaluations.client_id,evaluations.date FROM evaluations WHERE evaluations.page=$page ORDER BY evaluations.client_id ASC";
+    $result1 = mysqli_query($connect, $query1);
+    while ($row1 = mysqli_fetch_array($result1)) {
+        $code = $row1['client_id'];
+        $date = $row1['date'];
+        $query2 = "SELECT beneficiary,chef,age,sex FROM clients WHERE client_id=$code";
+        $result2 = mysqli_query($connect, $query2);
     }
+    // }
+    return $output;
+}
 
 
 //------------------------------------------------------------------------------
-      $connect = mysqli_connect("localhost","root","raymond1","muhimalast");
-        $query = "SELECT DISTINCT page FROM evaluations ORDER BY page ASC";
-        $result = mysqli_query($connect,$query);
-        while ($row = mysqli_fetch_array($result)) {            
-            $page=$row['page'];
+$connect = mysqli_connect("localhost", "root", "raymond1", "muhimalast");
+$query = "SELECT DISTINCT page FROM evaluations ORDER BY page ASC";
+$result = mysqli_query($connect, $query);
+while ($row = mysqli_fetch_array($result)) {
+    $page = $row['page'];
 
-$content='';
-$content='
+    $content = '';
+    $content = '
 
 <table border="1" width="100%">
     <tr>
@@ -166,12 +166,13 @@ $content='
 
 
 ';
-// </table>';
-$content .=LoadRecto($page);
-$content .='</table>';
-        // }
+    // </table>';
+    $content .= LoadRecto($page);
+    $content .= '</table>';
+    // }
 
-$pdf->writeHTML($content);}
+    $pdf->writeHTML($content);
+}
 // $pdf->writeHTML($content, true, false, false, false, '');
 
 // -----------------------------------------------------------------------------

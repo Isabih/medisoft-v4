@@ -15,7 +15,7 @@ $code = $_REQUEST['codec']; ?>
 		<td colspan="">&nbsp;</td>
 		<?php
 		include 'encounters/hie_credential.php';
-		
+
 		$i = 0;
 		$defper = "SELECT * FROM clients WHERE insurance_code LIKE'%$code%'  ORDER BY client_id DESC LIMIT 1000 ";
 		$retvalper = mysqli_query($link, $defper);
@@ -39,9 +39,9 @@ $code = $_REQUEST['codec']; ?>
 					"fosaid" => "0022"
 				]);
 
-				$apiUrl = '$hie_url/api/v1/citizens/getCitizen';
-				$username = 'medisoft';
-				$password = 'medisoft@hie2024';
+				$apiUrl = $hie_url . '/api/v1/citizens/getCitizen';
+				$username = $hie_username;
+				$password = $hie_password;
 
 				$ch = curl_init($apiUrl);
 				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

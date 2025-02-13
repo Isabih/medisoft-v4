@@ -1,6 +1,5 @@
 <?php
 
-
 $url_for_testing = "http://197.243.24.138:5001";
 // $official_url = "https://devhie.moh.gov.rw:5000";
 
