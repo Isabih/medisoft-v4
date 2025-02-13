@@ -60,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deleteId'])) {
 }
 ?>
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
