@@ -10,9 +10,9 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
   $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
   $fid = $result->fetch_assoc()['fosaid'];
   $fosaid = formatNumber($fid);
-  ?>
+?>
 
-  <input id="nida" type="text" value="<?php echo $nida;?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required  <?php if (substr($nida, 0, 2) === "TP") echo "readonly"?>>
+  <input id="nida" type="text" value="<?php echo $nida; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required <?php if (substr($nida, 0, 2) === "TP") echo "readonly" ?>>
   <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
     <?php if ($nida != 0): ?>
@@ -50,19 +50,19 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
       </select>
     <?php endif; ?>
   </div>
-  <?php if ($nida != 0): ?>
-    <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
-  <?php else: ?>
+  <?php if (substr($nida, 0, 2) === "TP"): ?>
     <select name="sex" id="" class="form-control m-1" required>
       <option value="">Select a Gender</option>
       <option value="M">MALE</option>
       <option value="F">FEMALE</option>
     </select>
+  <?php else: ?>
+    <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
   <?php endif; ?>
 <?php
 }
 
-function data_from_rhie($link,$ben, $nida, $dob, $sex)
+function data_from_rhie($link, $ben, $nida, $dob, $sex)
 {
   // include '../link.php';
   $day = date('d', strtotime($dob));
@@ -72,16 +72,19 @@ function data_from_rhie($link,$ben, $nida, $dob, $sex)
   $fid = $result->fetch_assoc()['fosaid'];
 
   $fosaid = formatNumber($fid);
-  ?>
-  <input id="" type="text" value="<?= $ben ?>" class="form-control bg-light m-1" name="beneficiary"
+?>
+  <input id="" type="text" value="<?php if (substr($nida, 0, 2) === "TP") echo $ben; ?>" class="form-control bg-light m-1" name="beneficiary"
     placeholder="BENEFICIARY NAME" required>
-  <?php if ($nida != 0): ?>
-    <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
-      placeholder="BENEFICIARY ID" required <?php if (substr($nida, 0, 2) === "TP") echo "readonly"?>>
-  <?php else: ?>
-    <input id="famille" type="hidden" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
-      placeholder="BENEFICIARY ID" required  <?php if (substr($nida, 0, 2) === "TP") echo "readonly"?>>
-  <?php endif; ?>
+  <?php //if ($nida != 0): 
+  ?>
+  <input id="famille" type="text" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
+    placeholder="BENEFICIARY ID" required <?php if (substr($nida, 0, 2) === "TP") echo "readonly" ?>>
+  <?php // else: 
+  ?>
+  <!--   <input id="famille" type="hidden" value="<?= $nida ?>" class="form-control bg-light m-1" name="nida"
+     placeholder="BENEFICIARY ID" required  <?php if (substr($nida, 0, 2) === "TP") echo "readonly" ?>> -->
+  <?php //endif; 
+  ?>
 
   <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
@@ -120,21 +123,21 @@ function data_from_rhie($link,$ben, $nida, $dob, $sex)
       </select>
     <?php endif; ?>
   </div>
-  <?php if ($nida != 0): ?>
-    <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
-  <?php else: ?>
+  <?php if (substr($nida, 0, 2) === "TP"): ?>
     <select name="sex" id="" class="form-control m-1" required>
       <option value="">Select a Gender</option>
       <option value="M">MALE</option>
       <option value="F">FEMALE</option>
     </select>
+  <?php else: ?>
+    <input type="text" name="sex" id="" value="<?= $sex ?>" class="form-control bg-light m-1" placeholder="Gender" required>
   <?php endif; ?>
 <?php
 }
 
 function date_location()
 {
-  ?>
+?>
   <input type="date" class="form-control m-1" value="<?php echo date('Y-m-d') ?>" name="date" />
   <div class="d-flex m-1">
     <select id="district" class="form-control m-1" name="district" required>
@@ -153,7 +156,7 @@ function date_location()
     </select>
   </div>
 
-  <?php
+<?php
 }
 
 

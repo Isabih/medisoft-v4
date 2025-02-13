@@ -678,6 +678,20 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 							}
 							break;
 						}
+
+						if (!empty($code)) {
+
+							if (strlen($nida) >= 16)
+								$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+							else
+								$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+							$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+							if ($upid == 0) {
+								echo '<span color=salmon>This Patient has no UPID</span>';
+							} else {
+								$upid = $upid['upid'];
+							}
+						}
 						?>
 						<!--------->
 						<!-------->
@@ -844,6 +858,8 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 
 					function fetchApiData($url)
 					{
+						include '../encounters/hie_credential.php';
+
 						$ch = curl_init($url);
 						curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 						curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
@@ -3952,7 +3968,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 				<html>
 				<head>
 					<title>Print Rwanda Health Information Exchange . History</title>
-					<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+					<link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
 					<style>
 						body { font-family: Arial, sans-serif; margin: 20px; }
 						.table { width: 100%; margin-bottom: 1rem; color: #212529; }
