@@ -496,7 +496,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 			if (documentType === 'TEMPID') {
 				// Hide the input and set its value to 0
 				documentNumberContainer.style.display = 'none';
-				documentNumberInput.value = '0';
+				documentNumberInput.value = '1111111111111111';
 			} else {
 				// Show the input and clear its value
 				documentNumberContainer.style.display = 'block';
