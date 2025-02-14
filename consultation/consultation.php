@@ -4,7 +4,9 @@
 
 <head>
 	<link href="custom.css" rel="stylesheet">
-	<link href="app.css" rel="stylesheet">
+	<script src="../auto/jquery.min.js"></script>
+		<link href="app.css" rel="stylesheet">
+		<script src="../auto/bootstrap.min.js"></script>
 	<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon.ico">
 	<link href="css.css" rel="stylesheet" type="text/css" media="screen" />
 	<link href="consult.css" rel="stylesheet" type="text/css" media="screen" />
@@ -497,7 +499,19 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 									} else {
 										echo '';
 									}
+									if (!empty($code)) {
 
+										if (strlen($nida) >= 16)
+											$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+										else
+											$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $code");
+										$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+										if ($upid == 0) {
+											echo '<span color=salmon>This Patient has no UPID</span>';
+										} else {
+											$upid = $upid['upid'];
+										}
+									}
 
 									?>
 								</div>
@@ -645,7 +659,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 							Ministry of Health system (RHIE).</p>
 						<hr>
 					</div>
-
+				
 					<!-- Client Data -->
 					<?php if ($patientData): ?>
 						<div class="d-flex justify-content-between align-items-center mb-3">
@@ -787,6 +801,8 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 					<?php endif; ?>
 				</div>
 			</div>
+
+			
 			<!-- Iframe containers -->
 			<iframe id="GroupName1Div" class="iframe-content" style="display: none;"
 				src="tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
