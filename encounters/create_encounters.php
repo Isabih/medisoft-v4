@@ -30,9 +30,8 @@ $stmt = $dbh->prepare($sql);
 $stmt->execute([$encount_id, $type_encounter, $upid, $client_id, $item_id, $date]);
 
 
-// if($type_encounter)
-
-echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . htmlspecialchars($upid) . '</span>';
+// if($type_encounter == "encounter")
+// echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . htmlspecialchars($upid) . '</span>';
 
 $query = "SELECT COUNT(upid) AS count FROM encounters WHERE upid = ? AND type = ? AND date = ?";
 $checkStmt = $dbh->prepare($query);

@@ -10,7 +10,7 @@
 	<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon.ico">
 	<link href="css.css" rel="stylesheet" type="text/css" media="screen" />
 	<link href="consult.css" rel="stylesheet" type="text/css" media="screen" />
-	<link href="../dist/css/style.min.css" rel="stylesheet">
+	<link href="../dist/css/style.min.css" rel="stylesheet">	<link href="../accordion.css" rel="stylesheet" type="text/css" media="screen" />
 	<script type="text/javascript" src="highslide/highslide-with-html.js"></script>
 	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
 	<style>
@@ -146,6 +146,8 @@
 </head>
 <!-- plaintes -->
 <?php
+include '../encounters/hie_credential.php';
+
 function plaintes($date, $code, $ind_id, $service)
 {
 	include('../link.php');
@@ -297,6 +299,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						}
 						$time = date('Y-m-d H:i:s');
 					}
+					if($service != 100):
 					?>
 					<label>
 						Zone:
@@ -322,6 +325,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						Transferée par CHW:
 						Oui
 						<?= check_box(1, '', $code, $date, $service); ?>
+						<?php //endif;?>
 						</form>
 					</label>
 					<!-- Address -->
@@ -391,8 +395,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						Dr's Notes
 					</button>&nbsp;
 					<div class="form-popup2" id="note" style="top:6%;left:13%; background-color:none;">
-						<div
-							style="border: 1px solid #069; width:auto; height:300px; overflow:auto; border-radius:10px;background-color:#B7E1F7;">
+						<div style="border: 1px solid #069; width:auto; height:300px; overflow:auto; border-radius:10px;background-color:#B7E1F7;">
 							<button type="button" style="top:126px; background-color:#f00;color:#fff;"
 								onclick="closeNote()">X</button>
 							<div class="container">
@@ -519,7 +522,8 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 							<br><br>
 						</div>
 					</div>
-					<?php if (!empty($code)) { ?>
+					<?php endif;?>
+					<?php if (!empty($code) && $service != 100) { ?>
 						<div style="width:85% !important;">
 							<?= plaintes($date, $code, 9, $service); ?>
 						</div>
@@ -551,7 +555,11 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 				</div>
 				<!---------------------------umwirondoro--------------------------------->
 			</div>
-			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:15%;float:left;">
+			<!---------------------------CONSULTATION-------------------------------->
+
+
+
+			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;"><br>
 				<div class="card-header text-center text-white">
 					<!-- Button -->
 					<button id="rhiHistoryBtn" class="btn btn-info btn-lg"

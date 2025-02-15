@@ -181,3 +181,22 @@ SELECT * FROM `upids` WHERE `upid` LIKE '%-0000-%';
 
 
 DELETE u1 FROM upids u1 JOIN upids u2 ON u1.upid = u2.upid AND u1.upid_id > u2.upid_id;
+
+
+ALTER TABLE orders
+ADD COLUMN discharge INT NOT NULL DEFAULT 0 ;
+
+ALTER TABLE orders
+ADD COLUMN online INT NOT NULL DEFAULT 0 ;
+
+
+1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
+
+2.UPDATE clients SET nida = '0' WHERE clients.nida = '';
+
+3.ALTER TABLE posologie add COLUMN duration INT DEFAULT 0;
+
+4.ALTER TABLE acts add COLUMN code varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'NUM-00';
+
+
+5.ALTER TABLE diags add COLUMN`code` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'NUM-00';
