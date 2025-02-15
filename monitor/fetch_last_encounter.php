@@ -1,7 +1,9 @@
 <?php
 
+include '../link.php';
+
 $query = "
-    SELECT type, date, rhie_uploaded_at 
+    SELECT type, item_id, date, rhie_uploaded_at 
     FROM encounters 
     WHERE rhie_status = 1 
     ORDER BY rhie_uploaded_at DESC 

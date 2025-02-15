@@ -56,7 +56,7 @@ include '../link.php';
       3 => 'bg-warning'
     ];
 
-    $statusQuery = "SELECT rhie_status, COUNT(*) as count FROM encounters GROUP BY rhie_status";
+    $statusQuery = "SELECT rhie_status, COUNT(*) as count FROM encounters WHERE type NOT IN('encounter') GROUP BY rhie_status";
     $statusResult = mysqli_query($link, $statusQuery);
     while ($row = mysqli_fetch_assoc($statusResult)) {
       $status = $row['rhie_status'];

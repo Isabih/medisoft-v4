@@ -32,7 +32,7 @@
                                   <div class="row">
                                     <div class="col-md-4 rounded text-white bg-success">
                                       <h5 class="card-title">Last Uploaded Encounter</h5>
-                                      <p><strong>Type:</strong> ${data.type}</p>
+                                      <p><strong>Type:</strong> ${data.type}  || <strong>Item Id:</strong> ${data.item_id}</p>
                                       <p><strong>Date:</strong> ${data.date}</p>
                                       <p><strong>Uploaded At:</strong> ${data.rhie_uploaded_at}</p>
                                     </div>
