@@ -25,7 +25,7 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_time = htmlspecialchars($row['item_date'] . date('\TH:i:sP'));
+      $item_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['item_time'])));
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = $item_id == 39 ? "ZONE" : htmlspecialchars($row['item_description']);

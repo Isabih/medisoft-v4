@@ -42,8 +42,8 @@ try {
   if ($bundle) {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
-      $encounter_date = date('Y-m-d\TH:i:sP');
-      $upidd = htmlspecialchars($row['upid']);
+      $encounter_date = htmlspecialchars($row['date']);
+      $encounter_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['time'])));
 
       $encounterJson = [
         "resourceType" => "Encounter",
@@ -65,7 +65,7 @@ try {
           ]
         ],
         "period" => [
-          "start" => $encounter_date
+          "start" => $encounter_time
         ],
         "subject" => [
           "reference" => $upid,

@@ -25,28 +25,11 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_time = htmlspecialchars($row['item_date'] . date('\TH:i:sP'));
+      $item_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['item_time'])));
       $item_id = htmlspecialchars($row['service_item_id']);
       $client_id = htmlspecialchars($row['client_id']);
       $item_description = htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['service_encount_id']);
-
-      // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationvital' AND item_id = 9 AND  client_id = :client_id AND item_id = :item_id");
-      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-
-      // // Execute the query
-      // $stmtobser->execute();
-
-      // // Fetch the result
-      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
-      // $stmt->closeCursor();
-
-      // if ($observ) {
-      //   $observation_encount_id = htmlspecialchars($observ['encount_id']);
-      // } else {
-      //   echo "No results found.";
-      // }
 
       $encounterJson = [
         "resourceType" => "Observation",

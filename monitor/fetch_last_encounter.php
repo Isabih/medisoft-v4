@@ -1,9 +1,5 @@
 <?php
-// Database connection (update credentials)
-// $pdo = new PDO("mysql:host=YOUR_HOST;dbname=YOUR_DB;charset=utf8mb4", "YOUR_USER", "YOUR_PASSWORD");
-// $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-include '../link.php';
-// Fetch the last uploaded encounter
+
 $query = "
     SELECT type, date, rhie_uploaded_at 
     FROM encounters 

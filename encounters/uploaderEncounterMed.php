@@ -44,7 +44,6 @@ try {
     foreach ($bundle as $row) {
       $encounter_encount_id = htmlspecialchars($row['encount_id']);
       $encounter_date = htmlspecialchars($row['date']);
-      $upidd = htmlspecialchars($row['upid']);
       $encounter_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['time'])));
 
       $encounterJson = [
