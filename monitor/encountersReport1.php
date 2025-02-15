@@ -8,7 +8,7 @@ include '../link.php';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Encounters</title>    
-  <meta http-equiv="refresh" content="1">
+  <meta http-equiv="refresh" content="3">
 
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -112,17 +112,12 @@ if ($total > 0) {
     // Step 2: Update consultation encounters where rhie_status = 1 and client_id matches
     $updateQuery = "
         UPDATE encounters e1
+        JOIN (SELECT DISTINCT client_id FROM encounters WHERE type IN ('observationpaint', 'diagnostic') AND rhie_status = 2) e2
+        ON e1.client_id = e2.client_id
         SET e1.rhie_status = 2
-        WHERE e1.type = 'consultation'
-        AND e1.rhie_status = 1
-        AND EXISTS (
-            SELECT 1 FROM encounters e2
-            WHERE e2.type IN ('observationpaint', 'diagnostic')
-            AND e2.rhie_status = 2
-            AND e2.client_id = e1.client_id
-        )";
+        WHERE e1.type = 'consultation' AND e1.rhie_status = 1";
 
-    $updateStmt = $pdo->prepare($updateQuery);
+    $updateStmt = $dbh->prepare($updateQuery);
     $updateStmt->execute();
 
     echo "Updated consultation encounters successfully.";
