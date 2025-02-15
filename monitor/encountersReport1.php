@@ -112,12 +112,13 @@ include '../link.php';
           <th>Client ID</th>
           <th>Item ID</th>
           <th>Date</th>
+          <th>Time</th>
           <th>Status</th>
         </tr>
       </thead>
       <tbody>
         <?php
-        $query = "SELECT * FROM encounters ORDER BY date DESC LIMIT 20";
+        $query = "SELECT * FROM encounters WHERE rhie_status = 2 ORDER BY time ASC LIMIT 20";
         $result = mysqli_query($link, $query);
         while ($row = mysqli_fetch_assoc($result)) {
           echo "<tr>
@@ -126,6 +127,7 @@ include '../link.php';
                             <td>" . $row['client_id'] . "</td>
                             <td>" . $row['item_id'] . "</td>
                             <td>" . $row['date'] . "</td>
+                            <td>" . $row['time'] . "</td>
                             <td>" . $statusNames[$row['rhie_status']] . "</td>
                           </tr>";
         }

@@ -184,6 +184,10 @@ DELETE u1 FROM upids u1 JOIN upids u2 ON u1.upid = u2.upid AND u1.upid_id > u2.u
 
 
 DELETE FROM encounters WHERE type = 'encounter';
+
+
+DELETE FROM encounters WHERE item_id = 39 AND type NOT IN ('encountervital');
+
 -- time the encounter uploaded
 ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
 
@@ -193,6 +197,7 @@ ADD COLUMN discharge INT NOT NULL DEFAULT 0 ;
 ALTER TABLE orders
 ADD COLUMN online INT NOT NULL DEFAULT 0 ;
 
+UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encountervital');
 
 1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
