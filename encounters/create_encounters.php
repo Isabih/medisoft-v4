@@ -56,6 +56,11 @@ if ($encountermain) {
         $insertQuery = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
         $insertStmt = $dbh->prepare($insertQuery);
         $insertStmt->execute([$encount_main_id, $encountermain, $upid, $client_id, $item_id, $date]);
+    }else{
+      //update type where client_id = $client_id and date = $date
+      $updateQuery = "UPDATE encounters SET rhie_status = 2 WHERE type =? AND client_id = ? AND date =?";
+      $updateStmt = $dbh->prepare($updateQuery);
+      $updateStmt->execute([$encountermain, $client_id, $date]);
     }
 }
 ?>

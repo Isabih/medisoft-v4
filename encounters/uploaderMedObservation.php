@@ -25,9 +25,8 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_time = htmlspecialchars($row['item_date'] . date('\TH:i:sP'));
+      $item_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['item_time'])));
       $client_id = htmlspecialchars($row['client_id']);
-      $item_status = htmlspecialchars($row['item_status']);
       $poso = htmlspecialchars($row['item_posologie']);
       $duration = htmlspecialchars($row['item_duration']);
       $item_quantity = htmlspecialchars($row['item_quantity']);
@@ -35,7 +34,7 @@ try {
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
       // $duration=2;
-      $away = $item_status == 1 ? "" :  "|| ---Not Taken";
+      // $away = $item_status == 1 ? "" :  "|| ---Not Taken";
 
       $encounterJson = [
         "resourceType" => "Observation",

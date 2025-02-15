@@ -52,6 +52,8 @@ BEGIN
       DISTINCT e.client_id,
       e.upid,
       e.encount_id,
+      e.date,
+      e.time,
       c.beneficiary AS beneficiary
     FROM encounters e
     LEFT JOIN clients c ON e.client_id = c.client_id
