@@ -20,6 +20,7 @@ const currentDir = process.cwd();
 
 // List of PHP files to execute in sequence
 const phpFilesToRun = [
+  "upids_nullClear.php",
   "client_registry_uploader.php",
   "uploaderEncounterVital.php",
   "uploaderVitalObservation.php",

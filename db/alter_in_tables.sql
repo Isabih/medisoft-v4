@@ -199,6 +199,9 @@ ADD COLUMN online INT NOT NULL DEFAULT 0 ;
 
 UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encountervital');
 
+-- update where encounters does not have upid
+UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upid WHERE (e.upid IS NULL OR e.upid = '');
+
 1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
 2.UPDATE clients SET nida = '0' WHERE clients.nida = '';
