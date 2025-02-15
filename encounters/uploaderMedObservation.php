@@ -145,11 +145,14 @@ function uploadToApi($data)
 function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date)
 {
   try {
+    $time = date('Y-m-d H:i:s');
+
     // Update encounters table
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type='medication' AND date = :date";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1,rhie_uploaded_at =:time WHERE encount_id = :encount_id AND type='medication' AND date = :date";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
     $stmt->closeCursor();
 

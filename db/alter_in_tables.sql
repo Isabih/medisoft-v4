@@ -179,9 +179,11 @@ SELECT * FROM `encounters` WHERE `upid` LIKE '230206-0004-7555' ORDER BY `encoun
 
 SELECT * FROM `upids` WHERE `upid` LIKE '%-0000-%';
 
-
+-- Duplicate remove in upids
 DELETE u1 FROM upids u1 JOIN upids u2 ON u1.upid = u2.upid AND u1.upid_id > u2.upid_id;
 
+-- time the encounter uploaded
+ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
 
 ALTER TABLE orders
 ADD COLUMN discharge INT NOT NULL DEFAULT 0 ;

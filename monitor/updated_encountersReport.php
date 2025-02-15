@@ -138,3 +138,34 @@ include 'link.php';
 </body>
 
 </html>
+
+<?php
+// Database connection (adjust credentials as needed)
+$pdo = new PDO("mysql:host=YOUR_HOST;dbname=YOUR_DB;charset=utf8mb4", "YOUR_USER", "YOUR_PASSWORD");
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+// Fetch the last uploaded encounter
+$query = "
+    SELECT type, date, rhie_uploaded_at 
+    FROM encounters 
+    WHERE rhie_status = 1 
+    ORDER BY rhie_uploaded_at DESC 
+    LIMIT 1";
+
+$stmt = $pdo->prepare($query);
+$stmt->execute();
+$lastEncounter = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if ($lastEncounter) {
+    echo '<div class="card">';
+    echo '<div class="card-body">';
+    echo '<h5 class="card-title">Last Uploaded Encounter</h5>';
+    echo '<p><strong>Type:</strong> ' . htmlspecialchars($lastEncounter["type"]) . '</p>';
+    echo '<p><strong>Date:</strong> ' . htmlspecialchars($lastEncounter["date"]) . '</p>';
+    echo '<p><strong>Uploaded At:</strong> ' . htmlspecialchars($lastEncounter["rhie_uploaded_at"]) . '</p>';
+    echo '</div>';
+    echo '</div>';
+} else {
+    echo '<p>No uploaded encounters found.</p>';
+}
+?>
