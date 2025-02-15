@@ -292,24 +292,24 @@
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$value,Null,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
                 if($query){
-                  echo 'Yeah Man 299!'.$name;
+                  echo 'Yeah Man 295!'.$name;
                   $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
                   $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
             
                   if ($upid == 0) {
                     // echo '<script>alert("This Patient has no UPID")</script>';
                   } elseif ($name == "pcmi39") {
-                    $type_encounter = "observationvital";
-                    $id = $client;
-                    $item_id = 39;
-                    include "../encounters/create_encounters.php";
+                    // $type_encounter = "observationvital";
+                    // $id = $client;
+                    // $item_id = 39;
+                    // include "../encounters/create_encounters.php";
                   }
                 }
               }else{
                 $mabxa=$mabx+1;
                 $query=mysqli_query($link,"INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabxa,$value,Null,'','$date',$service,$user_id)");
                 if(!$query){ die('Could Not Insert Data:3 '.mysqli_error($link));}
-                if($query){echo 'Yeah Man line 318!';}
+                if($query){echo 'Yeah Man line 312!';}
               }
               ////////period.
               $qry=mysqli_query($link,"SELECT mensuel,client_id FROM evaluations_old WHERE date LIKE '%$period%' ORDER BY id DESC LIMIT 1");

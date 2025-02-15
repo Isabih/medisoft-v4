@@ -182,6 +182,8 @@ SELECT * FROM `upids` WHERE `upid` LIKE '%-0000-%';
 -- Duplicate remove in upids
 DELETE u1 FROM upids u1 JOIN upids u2 ON u1.upid = u2.upid AND u1.upid_id > u2.upid_id;
 
+
+DELETE FROM encounters WHERE type = 'encounter';
 -- time the encounter uploaded
 ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
 
