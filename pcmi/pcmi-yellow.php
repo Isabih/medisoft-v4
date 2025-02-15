@@ -2,6 +2,8 @@
 <?php
 error_reporting(E_ERROR | E_PARSE);
 session_start();
+include '../encounters/hie_credential.php';
+
 if (!$_SESSION['valid_user']) {
 	header("Location: ../login.php");
 	exit;
@@ -93,6 +95,8 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 	<html xmlns="http://www.w3.org/1999/xhtml">
 
 	<head>
+		<script src="../auto/jquery.min.js"></script>
+		<script src="../auto/bootstrap.min.js"></script>
 		<meta http-equiv="refresh" content="">
 		<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon-16x16.png">
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -801,7 +805,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								Ministry of Health system (RHIE).</p>
 							<hr>
 						</div>
-						<?php echo $upid . 'irahagera'; ?>
+						<?php //echo $upid . 'irahagera'; ?>
 						<!-- Client Data -->
 						<?php if ($patientData): ?>
 							<div class="d-flex justify-content-between align-items-center mb-3">

@@ -2,6 +2,8 @@
 <?php
 error_reporting(E_ERROR | E_PARSE);
 session_start();
+include '../encounters/hie_credential.php';
+
 if (!$_SESSION['valid_user']) {
 	header("Location: login.php");
 	exit;
@@ -93,6 +95,8 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 	<html xmlns="http://www.w3.org/1999/xhtml">
 
 	<head>
+		<script src="../auto/jquery.min.js"></script>
+		<script src="../auto/bootstrap.min.js"></script>
 		<meta http-equiv="refresh" content="">
 		<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon.ico">
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
