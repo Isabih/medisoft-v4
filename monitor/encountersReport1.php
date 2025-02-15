@@ -102,7 +102,35 @@ include '../link.php';
       </select>
     </div>
   </div>
+  <?php 
+$countQuery = "SELECT COUNT(*) AS total FROM encounters WHERE type IN ('observationpaint', 'diagnostic') AND rhie_status = 2";
+$stmt = $dbh->query($countQuery);
+$result = $stmt->fetch(PDO::FETCH_ASSOC);
+$total = $result['total'];
 
+if ($total > 0) {
+    // Step 2: Update consultation encounters where rhie_status = 1 and client_id matches
+    $updateQuery = "
+        UPDATE encounters e1
+        SET e1.rhie_status = 2
+        WHERE e1.type = 'consultation'
+        AND e1.rhie_status = 1
+        AND EXISTS (
+            SELECT 1 FROM encounters e2
+            WHERE e2.type IN ('observationpaint', 'diagnostic')
+            AND e2.rhie_status = 2
+            AND e2.client_id = e1.client_id
+        )";
+
+    $updateStmt = $pdo->prepare($updateQuery);
+    $updateStmt->execute();
+
+    echo "Updated consultation encounters successfully.";
+} else {
+    echo "No matching encounters found.";
+}
+
+  ?>
   <div class="table-responsive">
     <table class="table table-bordered table-striped" id="encounterTable">
       <thead class="table-dark">
