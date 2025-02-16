@@ -135,23 +135,35 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   // echo $encount_id.'....'.$client_id.'....'.$date;
   try {
+    
     // Update encounters table
-    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type ='observationlabo' AND rhie_status = 2 ";
 
-    $stmt = $dbh->prepare($query);
-    $stmt->execute([':client_id' => $client_id]);
-    $result = $stmt->fetch();
+    $time = date('Y-m-d H:i:s');
+
+    $updateEncounter = "UPDATE encounters SET rhie_status = 4,rhie_uploaded_at =:time WHERE client_id = :client_id AND type='encounterlabo' AND date = :date";
+    $stmt = $dbh->prepare($updateEncounter);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+    $stmt->execute();
     $stmt->closeCursor();
 
-    if ($result['total'] == 0) {
-      // Update encounters table
-      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounterlabo')";
-      $stmt = $dbh->prepare($updateEncounter);
-      $stmt->execute([':encount_id' => $encount_id]);
-      $stmt->closeCursor();
-    } else {
-      echo "Client ID $client_id does not meet the specified criteria.";
-    }
+    // $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type ='observationlabo' AND rhie_status = 2 ";
+
+    // $stmt = $dbh->prepare($query);
+    // $stmt->execute([':client_id' => $client_id]);
+    // $result = $stmt->fetch();
+    // $stmt->closeCursor();
+
+    // if ($result['total'] == 0) {
+    //   // Update encounters table
+    //   $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounterlabo')";
+    //   $stmt = $dbh->prepare($updateEncounter);
+    //   $stmt->execute([':encount_id' => $encount_id]);
+    //   $stmt->closeCursor();
+    // } else {
+    //   echo "Client ID $client_id does not meet the specified criteria.";
+    // }
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
