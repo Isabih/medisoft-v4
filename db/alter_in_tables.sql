@@ -1,3 +1,20 @@
+-- ================ orders =========================
+
+-- Add rhie_status column to users table
+ALTER TABLE orders
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Update rhie_status to 0 for all rows in orders table
+UPDATE orders SET rhie_status = 2;
+
+ALTER TABLE orders
+ADD COLUMN discharge INT NOT NULL DEFAULT 0 ;
+
+ALTER TABLE orders
+ADD COLUMN online INT NOT NULL DEFAULT 0 ;
+
+-- ======================= clients =========================
+
 -- Add nida column to clients table
 ALTER TABLE clients
 ADD COLUMN nida VARCHAR(30) NOT NULL DEFAULT '0' AFTER `cellule`;
@@ -19,9 +36,6 @@ UPDATE `clients` SET `nida` = `famille` WHERE `clients`.`nida` = 0 AND `insuranc
 
 UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = ''; 
 
--- Add rhie_status column to users table
-ALTER TABLE orders
-ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
 -- Add rhie_status column to users table
 ALTER TABLE users
@@ -103,7 +117,6 @@ ELSE
     ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 END IF;
 
--- Add rhie_status column to orders table
 
 -- Add rhie_status column to lab_results table
 ALTER TABLE lab_results
@@ -112,10 +125,6 @@ MODIFY COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: upload
 -- Add rhie_status column to diag_client table
 ALTER TABLE diag_client
 MODIFY COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
-
-
--- Update rhie_status to 0 for all rows in orders table
-UPDATE orders SET rhie_status = 2;
 
 -- Update rhie_status to 0 for all rows in users table
 UPDATE users SET rhie_status = 2;
@@ -191,13 +200,10 @@ DELETE FROM encounters WHERE item_id = 39 AND type NOT IN ('encountervital');
 -- time the encounter uploaded
 ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
 
-ALTER TABLE orders
-ADD COLUMN discharge INT NOT NULL DEFAULT 0 ;
-
-ALTER TABLE orders
-ADD COLUMN online INT NOT NULL DEFAULT 0 ;
 
 UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encountervital');
+
+UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
 
 -- update where encounters does not have upid
 UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upid WHERE (e.upid IS NULL OR e.upid = '');

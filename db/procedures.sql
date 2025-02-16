@@ -203,7 +203,11 @@ BEGIN
     WHERE 
       eo.client_id = input_client_id  AND e.rhie_status = 2 AND e.item_id = 9 AND e.date = eo.date
     GROUP BY  
-      eo.id;
+      eo.comment,
+      eo.client_id,
+      eo.indicator_id,
+      eo.date,
+      e.time;
     SELECT * FROM temp_results;
     DROP TEMPORARY TABLE temp_results;
 END$$
@@ -255,7 +259,13 @@ BEGIN
     INNER JOIN acts p ON o.item = p.act_id
     LEFT JOIN encounters e ON e.client_id = o.client_id  AND e.item_id = o.item
     WHERE o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2 AND o.date = e.date
-    GROUP BY p.act, o.rhie_status;
+    GROUP BY 
+        p.code,
+        p.act,
+        o.client_id,
+        o.item,
+        o.date,
+        e.time;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;
@@ -298,7 +308,8 @@ INSERT INTO temp_diags (
     Diagnostics_encount_id,
     upid
   )
-SELECT d.code AS item_code,
+SELECT 
+  d.code AS item_code,
   d.english AS item_description,
   dc.client_id AS client_id,
   dc.diag_id AS service_item_id,
@@ -312,9 +323,13 @@ INNER JOIN diags d ON dc.diag_id = d.id
 LEFT JOIN encounters e ON e.client_id = dc.client_id
 WHERE dc.client_id = input_client_id AND e.rhie_status = 2 AND e.date = dc.date AND e.item_id = dc.diag_id
 GROUP BY
-dc.diag_id,
-e.rhie_status,
-dc.date;
+  d.code,
+  d.english,
+  dc.client_id,
+  dc.diag_id,
+  dc.user,
+  dc.date,
+  e.time;
 SELECT * FROM temp_diags;
 DROP TEMPORARY TABLE temp_diags;
 
@@ -379,7 +394,20 @@ BEGIN
     ON  e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
     LEFT JOIN encounters e_service
     ON e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
-    WHERE o.client_id = input_client_id AND o.date = e_service.date;
+    WHERE o.client_id = input_client_id AND o.date = e_service.date
+    GROUP BY 
+      p.code,
+      p.act,
+      o.client_id,
+      o.date,
+      o.exam_id,
+      o.pos_neg_result,
+      o.comment,
+      e_observation.encount_id,
+      e_service.encount_id,
+      e_service.upid;
+
+
     SELECT * FROM temp_results;
     DROP TEMPORARY TABLE temp_results;
 END$$
@@ -448,11 +476,15 @@ BEGIN
     WHERE 
         o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
     GROUP BY 
-        p.code,
+        p.code ,
         p.full_desc,
-        o.client_id,
+        o.client_id ,
         o.date,
-        e.rhie_status;
+        o.status,
+        o.quantity,
+        po.posologie,
+        po.duration,
+        e.time,u.fullname;
 
     -- Select from the temporary table
     SELECT *
@@ -520,7 +552,10 @@ BEGIN
       a.code,
       a.act,
       o.client_id,
+      o.item,
       o.date,
+      e.time,
+      u.fullname,
       e.rhie_status;
 
     SELECT *
