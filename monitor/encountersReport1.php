@@ -114,7 +114,7 @@ if ($total > 0) {
         UPDATE encounters e1
         JOIN (SELECT DISTINCT client_id FROM encounters WHERE type IN ('observationpaint', 'diagnostic') AND rhie_status = 2) e2
         ON e1.client_id = e2.client_id
-        SET e1.rhie_status = 2
+        SET e1.rhie_status = 4
         WHERE e1.type = 'consultation' AND e1.rhie_status = 1";
 
     $updateStmt = $dbh->prepare($updateQuery);
