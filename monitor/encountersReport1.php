@@ -41,7 +41,7 @@ include '../link.php';
       0 => 'Old Data',
       1 => 'Uploaded',
       2 => 'Not Uploaded',
-      4 => 'Encounter Uploaded'
+      4 => 'Encounter Up'
     ];
     $statusIcons = [
       0 => 'bi-clock-history',

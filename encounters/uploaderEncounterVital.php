@@ -83,7 +83,7 @@ try {
       echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
       if ($response['success']) {
-        echo "<p>Encounter $upid uploaded successfully.</p>";
+        echo "<p>Code:$client_id Encounter $upid on Date:$encounter_date uploaded successfully.</p>";
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
         updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
@@ -134,11 +134,20 @@ function uploadToApi($data)
 function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
   try {
+    $time = date('Y-m-d H:i:s');
 
-    $updateEncounter = "UPDATE encounters SET rhie_status = 4 WHERE encount_id = :encount_id AND type IN('encountervital')";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 4,rhie_uploaded_at =:time WHERE client_id = :client_id AND type='encountervital' AND date = :date";
     $stmt = $dbh->prepare($updateEncounter);
-    $stmt->execute([':encount_id' => $encount_id]);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+    $stmt->execute();
     $stmt->closeCursor();
+
+    // $updateEncounter = "UPDATE encounters SET rhie_status = 4 WHERE client_id = :client_id AND type IN('encountervital')";
+    // $stmt = $dbh->prepare($updateEncounter);
+    // $stmt->execute([':client_id' => $client_id]);
+    // $stmt->closeCursor();
     // $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type ='observationvital' AND rhie_status = 2 ";
 
     // $stmt = $dbh->prepare($query);
