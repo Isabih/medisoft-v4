@@ -3,7 +3,7 @@ include '../link.php';
 include 'hie_credential.php';
 try {
   // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encountervital')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('encountervital')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();

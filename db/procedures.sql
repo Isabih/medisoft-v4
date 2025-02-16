@@ -44,9 +44,9 @@ DELIMITER ;
 -- 1) =========== upid - client id============
 DELIMITER $$
 
-DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
+DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatientForEncouter$$
 
-CREATE PROCEDURE GetClientIDAndUPIDForPatient(IN entryType VARCHAR(30))
+CREATE PROCEDURE GetClientIDAndUPIDForPatientForEncouter(IN entryType VARCHAR(30))
 BEGIN
     SELECT 
       DISTINCT e.client_id,
@@ -58,6 +58,30 @@ BEGIN
     FROM encounters e
     LEFT JOIN clients c ON e.client_id = c.client_id
     WHERE e.rhie_status = 2 
+    AND e.type = entryType;
+END$$
+
+DELIMITER ;
+
+-- =========== End upid - client id============
+
+-- 1) =========== upid - client id============
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatientForObservation$$
+
+CREATE PROCEDURE GetClientIDAndUPIDForPatientForObservation(IN entryType VARCHAR(30))
+BEGIN
+    SELECT 
+      DISTINCT e.client_id,
+      e.upid,
+      e.encount_id,
+      e.date,
+      e.time,
+      c.beneficiary AS beneficiary
+    FROM encounters e
+    LEFT JOIN clients c ON e.client_id = c.client_id
+    WHERE e.rhie_status = 4 
     AND e.type = entryType;
 END$$
 

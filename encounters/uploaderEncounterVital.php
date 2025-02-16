@@ -3,7 +3,7 @@ error_reporting(0);
 include '../link.php';
 include 'hie_credential.php';
 try {
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encountervital')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('encountervital')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();

@@ -20,7 +20,7 @@ function generateUuid()
 $encount_code = generateUuid();
 
 try {
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatient('encountermed')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('encountermed')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();
