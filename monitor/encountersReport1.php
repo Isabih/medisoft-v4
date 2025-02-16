@@ -47,13 +47,13 @@ include '../link.php';
       0 => 'bi-clock-history',
       1 => 'bi-check-circle-fill',
       2 => 'bi-exclamation-circle-fill',
-      3 => 'bi-x-circle-fill'
+      4 => 'bi-x-circle-fill'
     ];
     $statusColors = [
       0 => 'bg-secondary',
       1 => 'bg-success',
       2 => 'bg-danger',
-      3 => 'bg-warning'
+      4 => 'bg-warning'
     ];
 
     $statusQuery = "SELECT rhie_status, COUNT(*) as count FROM encounters WHERE type NOT IN('encounter') GROUP BY rhie_status";
