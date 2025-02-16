@@ -57,7 +57,7 @@ BEGIN
       c.beneficiary AS beneficiary
     FROM encounters e
     LEFT JOIN clients c ON e.client_id = c.client_id
-    WHERE e.rhie_status = 2 
+    WHERE e.rhie_status = 4 
     AND e.type = entryType;
 END$$
 
