@@ -17,7 +17,7 @@ ADD `online` INT  NULL AFTER `disability` DEFAULT '0';
 -- transfert ID to nida
 UPDATE `clients` SET `nida` = `famille` WHERE `clients`.`nida` = 0 AND `insurance` = "MUSA";
 
-UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = '';
+UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = ''; 
 
 -- Add rhie_status column to users table
 ALTER TABLE orders

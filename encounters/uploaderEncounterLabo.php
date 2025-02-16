@@ -136,14 +136,14 @@ function updateRhieStatus($dbh, $encount_id, $client_id, $date)
   // echo $encount_id.'....'.$client_id.'....'.$date;
   try {
     // Update encounters table
-    $query = " SELECT COUNT(*) AS total, SUM(CASE WHEN type = 'encounter' AND rhie_status = 2 THEN 1 ELSE 0 END) AS matching FROM encounters WHERE client_id = :client_id";
+    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type ='observationlabo' AND rhie_status = 2 ";
 
     $stmt = $dbh->prepare($query);
     $stmt->execute([':client_id' => $client_id]);
     $result = $stmt->fetch();
     $stmt->closeCursor();
 
-    if ($result['total'] == $result['matching'] && $result['total'] > 0) {
+    if ($result['total'] == 0) {
       // Update encounters table
       $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounterlabo')";
       $stmt = $dbh->prepare($updateEncounter);
