@@ -1402,8 +1402,16 @@
                       $tma=0;
                     }
                   } 
-                $ttm=$tma+$tm;
-                echo $ttm;            
+                  require 'encounters/hie_credential.php';
+                  if ($percentage) {
+                    $ttm=$gt*0.1;
+                    echo $ttm; 
+
+                  } else {
+
+                    $ttm=$tma+$tm;
+                    echo $ttm;            
+                  }          
                 ?>
                 Rwf</b>
               </center>

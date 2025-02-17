@@ -126,9 +126,13 @@ if (isset($_POST['client'])) {
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
+	<link href="custom.css" rel="stylesheet">
 	<script src="../auto/jquery.min.js"></script>
-	<script src="../auto/bootstrap.min.js"></script>
-	<link href="../css.css" rel="stylesheet" type="text/css" media="screen" />
+		<link href="app.css" rel="stylesheet">
+		<script src="../auto/bootstrap.min.js"></script>
+	<link href="consult.css" rel="stylesheet" type="text/css" media="screen" />
+	<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon.ico">
+	<link href="css.css" rel="stylesheet" type="text/css" media="screen" />
 	<link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
 	<meta http-equiv="refresh" content="">
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />

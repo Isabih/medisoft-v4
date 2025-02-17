@@ -44,44 +44,18 @@ DELIMITER ;
 -- 1) =========== upid - client id============
 DELIMITER $$
 
-DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatientForEncouter$$
+DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatient$$
 
-CREATE PROCEDURE GetClientIDAndUPIDForPatientForEncouter(IN entryType VARCHAR(30))
+CREATE PROCEDURE GetClientIDAndUPIDForPatient(IN entryType VARCHAR(30))
 BEGIN
     SELECT 
       DISTINCT e.client_id,
       e.upid,
       e.encount_id,
-      e.date,
-      e.time,
       c.beneficiary AS beneficiary
     FROM encounters e
     LEFT JOIN clients c ON e.client_id = c.client_id
     WHERE e.rhie_status = 2 
-    AND e.type = entryType;
-END$$
-
-DELIMITER ;
-
--- =========== End upid - client id============
-
--- 1) =========== upid - client id============
-DELIMITER $$
-
-DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatientForObservation$$
-
-CREATE PROCEDURE GetClientIDAndUPIDForPatientForObservation(IN entryType VARCHAR(30))
-BEGIN
-    SELECT 
-      DISTINCT e.client_id,
-      e.upid,
-      e.encount_id,
-      e.date,
-      e.time,
-      c.beneficiary AS beneficiary
-    FROM encounters e
-    LEFT JOIN clients c ON e.client_id = c.client_id
-    WHERE e.rhie_status = 4 
     AND e.type = entryType;
 END$$
 
@@ -203,11 +177,7 @@ BEGIN
     WHERE 
       eo.client_id = input_client_id  AND e.rhie_status = 2 AND e.item_id = 9 AND e.date = eo.date
     GROUP BY  
-      eo.comment,
-      eo.client_id,
-      eo.indicator_id,
-      eo.date,
-      e.time;
+      eo.id;
     SELECT * FROM temp_results;
     DROP TEMPORARY TABLE temp_results;
 END$$
@@ -259,13 +229,7 @@ BEGIN
     INNER JOIN acts p ON o.item = p.act_id
     LEFT JOIN encounters e ON e.client_id = o.client_id  AND e.item_id = o.item
     WHERE o.type = 'laboratoire' AND o.client_id = input_client_id  AND e.rhie_status = 2 AND o.date = e.date
-    GROUP BY 
-        p.code,
-        p.act,
-        o.client_id,
-        o.item,
-        o.date,
-        e.time;
+    GROUP BY p.act, o.rhie_status;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;
@@ -394,20 +358,7 @@ BEGIN
     ON  e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
     LEFT JOIN encounters e_service
     ON e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
-    WHERE o.client_id = input_client_id AND o.date = e_service.date
-    GROUP BY 
-      p.code,
-      p.act,
-      o.client_id,
-      o.date,
-      o.exam_id,
-      o.pos_neg_result,
-      o.comment,
-      e_observation.encount_id,
-      e_service.encount_id,
-      e_service.upid;
-
-
+    WHERE o.client_id = input_client_id AND o.date = e_service.date;
     SELECT * FROM temp_results;
     DROP TEMPORARY TABLE temp_results;
 END$$
@@ -476,15 +427,11 @@ BEGIN
     WHERE 
         o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
     GROUP BY 
-        p.code ,
+        p.code,
         p.full_desc,
-        o.client_id ,
+        o.client_id,
         o.date,
-        o.status,
-        o.quantity,
-        po.posologie,
-        po.duration,
-        e.time,u.fullname;
+        e.rhie_status;
 
     -- Select from the temporary table
     SELECT *
@@ -552,10 +499,7 @@ BEGIN
       a.code,
       a.act,
       o.client_id,
-      o.item,
       o.date,
-      e.time,
-      u.fullname,
       e.rhie_status;
 
     SELECT *
