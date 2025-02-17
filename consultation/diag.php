@@ -210,9 +210,7 @@ switch ($insu1) {
 					</form>
 					<div id="poll"></div>
 					<?php
-				} else {
-					// echo "<p>Age: $agedate, Years: " . $interval->y . ", Months: " . $interval->m . ", Days: " . $interval->d . "</p>";
-	
+				} else {	
 					echo '<font color="red" size="+2"><br><b>Enter the missing info (Poid, T<sup>o</sup>,...) </b></font>';
 				}
 			}

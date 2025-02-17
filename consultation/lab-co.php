@@ -53,9 +53,9 @@ switch ($insu1) {
   case "PRISONER":
     $insu = 14;
     break;
-    case "EDEN CARE":
-			$insu = 15;
-			break;
+  case "EDEN CARE":
+    $insu = 15;
+    break;
   default:
     //echo "No Insurance";
 }
@@ -73,7 +73,7 @@ $today = date('Y-m-d');
   <title>Untitled Document</title>
   <script>
     function getVote(int, insu, id, date, service) {
-      
+      alert(insu);
       if (window.XMLHttpRequest) {
         // code for IE7+, Firefox, Chrome, Opera, Safari
         xmlhttp = new XMLHttpRequest();
@@ -101,7 +101,7 @@ $today = date('Y-m-d');
           <td>
             <!---------------------------------------------------------------------------------------->
             <form action="" method="post">
-              <input type="text" placeholder="Exam name " style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off" name="product" size="30" onKeyUp="getVote(this.value,<?php echo $insu; ?>,<?php echo $id; ?>,<?php echo $date; ?>,<?php echo $service; ?>)" />
+              <input type="text" placeholder="Exam name <?php echo $insu; ?>" style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off" name="product" size="30" onKeyUp="getVote(this.value,<?php echo $insu; ?>,<?php echo $id; ?>,<?php echo $date; ?>,<?php echo $service; ?>)" />
             </form>
             <!---------------------------------------------------------------------------------------->
           </td>
