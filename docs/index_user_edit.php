@@ -67,7 +67,7 @@ $id=$_GET['id'];
       <!--<canvas>-->
       <?php
     $today=date('Y-m-d');
-	  $query="SELECT signature FROM users WHERE id=$id AND date='$today'";
+	  $query="SELECT signature FROM users WHERE id=$id ";
 	  $qry=mysqli_query($link,$query);
 	  if(!$qry){die('Can not Select '.mysqli_error($link));}
 	  while($res=mysqli_fetch_assoc($qry))

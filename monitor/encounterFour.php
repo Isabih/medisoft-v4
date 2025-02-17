@@ -1,8 +1,8 @@
 <?php
 $servername = "localhost";  // Change to your DB server
 $username = "root";         // Change to your DB username
-$password = "";             // Change to your DB password
-$dbname = "your_database";  // Change to your DB name
+$password = "raymond1";             // Change to your DB password
+$dbname = "gihogwe";  // Change to your DB name
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -16,10 +16,11 @@ $upid = isset($_POST['upid']) ? $_POST['upid'] : '';
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_rhie_status'])) {
     $encount_id = $_POST['encount_id'];
     $new_status = $_POST['rhie_status'];
+    $time = date('Y-m-d H:i:s');
     
-    $update_sql = "UPDATE encounters SET rhie_status = ? WHERE encount_id = ?";
+    $update_sql = "UPDATE encounters SET rhie_status = ?,rhie_uploaded_at = ? WHERE encount_id = ?";
     $stmt = $conn->prepare($update_sql);
-    $stmt->bind_param("ii", $new_status, $encount_id);
+    $stmt->bind_param("iss", $new_status, $encount_id,$time);
     $stmt->execute();
 }
 
