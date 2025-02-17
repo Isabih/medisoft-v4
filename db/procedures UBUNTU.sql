@@ -143,7 +143,7 @@ BEGIN
     WHERE 
         eo.client_id = input_client_id  AND e.rhie_status = 2 AND eo.indicator_id NOT IN (9) AND eo.date = e.date
     GROUP BY  
-        po.id;
+        po.id,eo.client_id,eo.value,eo.comment,eo.date,e.time;
 
     -- Select from the temporary table
     SELECT * FROM temp_results;

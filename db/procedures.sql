@@ -427,7 +427,6 @@ BEGIN
     WHERE 
         o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
     GROUP BY 
-        p.code,
         p.full_desc,
         o.client_id,
         o.date,

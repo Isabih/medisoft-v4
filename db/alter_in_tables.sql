@@ -218,3 +218,5 @@ UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upi
 
 
 5.ALTER TABLE diags add COLUMN`code` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'NUM-00';
+
+SELECT COUNT(*) AS total FROM encounters WHERE client_id = 17380 AND type IN ('medication') AND rhie_status = 2
