@@ -373,6 +373,7 @@ include('link.php');
 								if (isset($_POST['code'])) {
 									$code = $_POST['code'];
 									$date = $_POST['date'];
+									$real_date = $_POST['date'];
 								} else {
 									$code = $_GET['code1'];
 									$date = $_GET['date'];
@@ -421,7 +422,7 @@ include('link.php');
 									?>
 									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
-									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date;?></div>
+									<div class="p-2 bd-highlight"><b>DATEeee:</b><?= $date;?></div>
 									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
 									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
@@ -581,7 +582,6 @@ include('link.php');
 			<br /><br /><br />
 			<br />
 			<?php
-			$today = date('Y-m-d');
 			$med = "SELECT * FROM signatures WHERE client_id=$id AND date='$date'";
 			$rtvalmed = mysqli_query($link, $med);
 			if (!$rtvalmed) {
@@ -603,14 +603,17 @@ include('link.php');
 						Click To Update Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
 							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
 				</a>
+
 			<?php } ?>
+
+			<?php echo $real_date; ?>
 			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>"></iframe>
+				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
 
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
 			<iframe
 				style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
-				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
+				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $real_date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
 			<!-- </div> -->
 			<!-- <div
 				style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1130px; top: 95px;">
@@ -628,6 +631,7 @@ include('link.php');
 					<?php
 					echo '<tr bgcolor="#FFFFFF"><td colspan="7"> <font color="#FF0000"><strong><center>TODAY\'S NOT PAID ITEMS</center></strong></font></td></tr>';
 					?>
+					<?php // echo 'ni hano'. $real_date?>
 					<tr bgcolor="#CCCCCC">
 						<td><strong>No</strong></td>
 						<td><strong>CODE</strong></td>
@@ -639,6 +643,7 @@ include('link.php');
 					<tbody id="tableBody">
 						<?php
 						$p1 = date('Y-m-d');
+						// $p1 = $date;
 						$k = insured($link, $code, $date);
 
 						$analy = "SELECT DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date,orders.insured FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1";

@@ -245,7 +245,7 @@
 	<center>
 		<table style="font-size:13px; border-collapse: collapse;border-style:thin; border-color:#F00; font-size:20px;" width="0" border="1" cellspacing="0" cellpadding="0">
 			<tr>
-				<td colspan="3">Assurance et TM <?php //echo $acc ?> </td>
+				<td colspan="3">Assurance et TM <?php // echo $date ?> </td>
 				<th rowspan="2" width="200">TM + autres services non couverts par l'assurance</th>
 				<td rowspan="3">
 					<?php

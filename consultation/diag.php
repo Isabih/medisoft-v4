@@ -127,11 +127,9 @@ switch ($insu1) {
 	<?php
 	if ($id) {
 		if ($service == 1 || $service == 2 || $service == 3 || $service == 4 || $service == 5 || $service == 6 || $service == 7 || $service == 8 || $service == 9 || $service == 10 || $service == 11 || $service == 12) {
-			if ($service != 7) {
+			if ($service == 1) {
 				$select = "SELECT * FROM evaluations_old WHERE client_id='$id' AND date='$date1' AND indicator_id=9";
-			}
-
-			if ($service == 7) {
+			}elseif ($service == 7) {
 				$clients = "SELECT age FROM clients WHERE client_id='$id'";
 				$qry_run = mysqli_query($link, $clients);
 				if (!$qry_run) {
@@ -178,6 +176,8 @@ switch ($insu1) {
 						$select = "SELECT * FROM evaluations WHERE client_id='$id' AND date='$date1' AND pcmid = 215 AND comment != ''";
 					}
 				}
+			}else{
+				$select = "SELECT * FROM orders WHERE client_id='$id' AND date='$date1'";
 			}
 
 			if ($select) {

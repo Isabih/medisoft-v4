@@ -106,6 +106,7 @@
     <div id="tab-container" class='tab-container'>
       <ul class='etabs'>
         <?php
+        // echo $date;
         $med = "SELECT * FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.client_id='$id' AND clients.insurance='$insu' AND orders.date='$date'";
         $rtvalmed = mysqli_query($link, $med);
         if (!$rtvalmed) {
