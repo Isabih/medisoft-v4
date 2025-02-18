@@ -1691,7 +1691,7 @@ if (isset($_POST['client'])) {
 				<html>
 				<head>
 					<title>Print Rwanda Health Information Exchange . History</title>
-					<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+					<link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
 					<style>
 						body { font-family: Arial, sans-serif; margin: 20px; }
 						.table { width: 100%; margin-bottom: 1rem; color: #212529; }

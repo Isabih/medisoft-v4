@@ -220,3 +220,16 @@ UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upi
 5.ALTER TABLE diags add COLUMN`code` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'NUM-00';
 
 SELECT COUNT(*) AS total FROM encounters WHERE client_id = 17380 AND type IN ('medication') AND rhie_status = 2
+
+DELETE FROM clients
+WHERE client_id NOT IN (
+    SELECT client_id FROM (
+        SELECT MIN(client_id) as id FROM clients GROUP BY client_id
+    ) AS temp
+);
+
+SELECT client_id, COUNT(*) as count FROM clients GROUP BY client_id HAVING COUNT(*) > 1; 
+
+UPDATE clients
+SET date = CURDATE()
+WHERE date LIKE '%-00';
