@@ -162,8 +162,8 @@ ADD `unit_label` VARCHAR(30) NOT NULL DEFAULT '0.0-0.0 unit' AFTER `great_unit`;
 
 -- update HC name with it's code
 
-UPDATE `clients` SET `section` = '0212' WHERE `clients`.`section` = 'Gihogwe';
-UPDATE `clients` SET `section` = '0212' WHERE `clients`.`section` = '';
+UPDATE `clients` SET `section` = '0028' WHERE `clients`.`section` = 'rubungo';
+UPDATE `clients` SET `section` = '0028' WHERE `clients`.`section` = '';
 
 -- update District name with it's code
 
@@ -178,7 +178,7 @@ UPDATE upids SET status = 2;
 SELECT * FROM `encounters` WHERE `client_id` = 32 AND `date` = '2025-01-17';
 
 UPDATE encounters SET rhie_status = 5 
-UPDATE encounters SET  rhie_status = 2, upid = '250213-0513-7594' WHERE `client_id` = 17322 AND `date` = '2025-02-12';
+UPDATE encounters SET rhie_status = 2, upid = '250213-0513-7594' WHERE `client_id` = 17322 AND `date` = '2025-02-12';
 UPDATE encounters SET rhie_status = 2 WHERE type != 'encounter' AND  `client_id` = 17228
 
 SELECT COUNT(*) AS encounter_count FROM encounters WHERE status = 1;
