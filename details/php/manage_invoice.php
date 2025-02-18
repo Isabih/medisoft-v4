@@ -1,236 +1,177 @@
 <?php
-
-
-
-function consultation($echo, $id, $date)
-{
-  include('../link.php');
-  global $total;
-  global $cons;
-  $cons = 0;
-  $tot = 0;
-  if (!empty($id)) {
-    $products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='consultation' AND orders.date='$date'";
-    $retval = mysqli_query($link, $products);
-    if (!$retval) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      $cons += $row['unityp'];
-      if ($echo == 'invoice') {
-
-        echo '<div style=" border-bottom:1px solid #000;">' . $row['act'] . '<b>(' . $row['unityp'] . 'Frw)</b><br>';
-        echo '</div>';
+  function tot_invoice($id,$gt,$tm,$insu,$categorie ){
+    if (!empty($id)) // check if client exists and then calculate by percentages paid by the insurance.
+    {
+      $musap = $gt - $tm;
+      if ($insu == 'INDIGENT') {
+      $categorie = 0;
+      }
+      $categorie = $categorie / 100;
+      $assurance = 1 - $categorie;
+      $prime_ass = $gt * $assurance;
+      $mmi_ass = $gt * $assurance;
+      $saham_ass = $gt * $assurance;
+      $rssb_ass = $gt * $assurance;
+      $ur_ass = $gt * $assurance;
+      $ubf_ass = $gt * $assurance;
+      $eden_ass = $gt * $assurance;
+      $comp = $gt;
+      $prive = $gt;
+      $prisoner = $gt;
+      if ($insu == 'MUSA') {
+        echo $musap;
+      } elseif ($insu == 'MEDIPLAN') {
+        if ($categorie == 0) {
+          $mediplanp = $gt;
+          $mediplan_ass = 0;
+        } else {
+          $mediplanp = $gt - ($gt * $categorie);
+          $mediplan_ass = $gt * $categorie;
+        }
+        echo $mediplanp;
+      } elseif ($insu == 'SAHAM') {
+        echo $saham_ass;
+      } elseif ($insu == 'COMPASSION') {
+        echo $comp;
+      } elseif ($insu == 'UR') {
+        echo $ur_ass;
+      } elseif ($insu == 'UBF') {
+        echo $ubf_ass;
+      } elseif ($insu == 'EDEN CARE') {
+        echo $eden_ass;
+      }elseif ($insu == 'PRISONER') {
+        echo $prisoner;
+      } elseif ($insu == 'INDIGENT') {
+        $prive;
+      } elseif ($insu == 'Save the Children') {
+        echo $prive;
+      } elseif ($insu == 'RSSB') {
+        echo $rssb_ass;
+      } elseif ($insu == 'PRIME') {
+        echo $prime_ass;
+      } elseif ($insu == 'MMI') {
+        echo $mmi_ass;
+      } elseif ($insu == 'SANLAM') {
+        if ($categorie == 0) {
+          $corarp = $gt;
+          $corar_ass = 0;
+        } else {
+          $corarp = $gt - ($gt * $categorie);
+          $corar_ass = $gt * $categorie;
+        }
+        echo $corarp;
+      } elseif ($insu == 'RADIANT') {
+        if ($categorie == 0) {
+          $radiantp = $gt;
+          $radiant_ass = 0;
+        } else {
+          $radiantp = $gt - ($gt * $categorie);
+          $radiant_ass = $gt * $categorie;
+        }
+        echo $radiantp;
       }
     }
   }
-}
 
-function examin($echo, $id, $date)
-{
-  include('../link.php');
-  global $total;
-  global $lab;
-  $lab = 0;
-  $lab_not = 0; //lab not covered by the insurance 
-  $i = 0;
-  $total = 0;
-  if (!empty($id)) {
-    $products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$date'";
-    $retval = mysqli_query($link, $products);
-    if (!$retval) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      //   $i++;
-      $actid = $row['act_id'];
-
-      if ($row['insured'] == '1')
-        $lab += $row['unityp']; //calculation for insured services 
-      else
-        $lab_not += $row['unityp']; //calculation for not insured services 				  
-      if ($actid == 10 || $actid == 11 || $actid == 12 || $actid == 113 || $actid == 114 || $actid == 115 || $actid == 110 || $actid == 111 || $actid == 112 || $actid == 127 || $actid == 125 || $actid == 124 || $actid == 126 || $actid == 133 || $actid == 130 || $actid == 131 || $actid == 132) {
-        if ($echo == 'invoice')
-          echo '<div style=" border-bottom:1px solid #000;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;' . $row['act'] . '<b>(' . $row['unityp'] . 'Frw)</b><br>';
-      } else {
-        $i++;
-        if ($echo == 'invoice')
-          echo '<div style=" border-bottom:1px solid #000;"><b>' . $i . ')</b>' . $row['act'] . '<b>(' . $row['unityp'] . 'Frw)</b><br>';
+  function tick_modulator($id,$gt,$tm,$insu,$tot_not,$categorie){
+    if (!empty($id)) //check if client exists
+    {
+      if ($insu == 'INDIGENT') {
+        $categorie = 0;
       }
-      if ($echo == 'invoice')
-        echo '</div>';
-    }
-    $total += $lab;
-  }
-  if ($echo == 'invoice')
-    echo '<strong>TOTAL:' . $total . '</strong>';
-}
+      $categorie = $categorie / 100;
+      $rssb_ass = $gt * $categorie;
+      $mmi_ass = $gt * $categorie;
+      $prisoner_ass= $gt;
+      $prime_ass = $gt * $categorie;
+      $ubf_ass = $gt * $categorie;
+      $eden_ass = $gt * $categorie;
+      $saham_ass = $gt * $categorie;
+      $ur_ass = $gt * $categorie;
+      $corar_ass = $gt * $categorie;
+      $radiant_ass = $gt * $categorie;
 
-function medecine($echo, $id, $date)
-{
-  include('../link.php');
-  global $total;
-  global $med;
-  $i = 0;
-  $tot = 0;
-  $med = 0;
-  $med_not = 0; //not insured medecines 
-  $total = 0;
-  $a = 0;
-  $b = 0;
-  if (!empty($id)) {
-    $products = "SELECT * FROM orders,products WHERE orders.client_id=$id AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$date'";
-    $retval = mysqli_query($link, $products);
-    if (!$retval) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      $tot = $row['quantity'] * $row['unityp'];
-      if ($row['insured'] == '1')
-        $med += $tot;
-      else
-        $med_not += $tot;
-      $i++;
-      if ($echo == 'invoice') {
-
-        echo '<div style=" border-bottom:1px solid #000;">' . $i . '-' . $row['description'] . '<b>(' . $row['quantity'] . '*' . $row['unityp'] . 'Frw=' . $row['unityp'] * $row['quantity'] . 'Frw)</b><br>';
-        echo '</div>';
+      if ($insu == 'MUSA') {
+        echo $tm;
+      } elseif ($insu == 'MEDIPLAN') {
+        // echo $mediplan_ass;
+        // $tot_not = $tot_not + $mediplan_ass;
+      } elseif ($insu == 'SAHAM') {
+        echo $saham_ass;
+      } elseif ($insu == 'COMPASSION') {
+        echo 0;
+      } elseif ($insu == 'UR') {
+        echo $ur_ass;
+      } elseif ($insu == 'UBF') {
+        echo $ubf_ass;
+      } elseif ($insu == 'EDEN CARE') {
+        echo $eden_ass;
+      }elseif ($insu == 'PRISONER') {
+        echo $prisoner_ass;
+      } elseif ($insu == 'PRIME') {
+        echo $prime_ass;
+      } elseif ($insu == 'INDIGENT') {
+        echo 0;
+      } elseif ($insu == 'Save the Children') {
+        echo $tm;
+      } elseif ($insu == 'RSSB') {
+        echo $rssb_ass;
+      } elseif ($insu == 'MMI') {
+        echo $mmi_ass;
+      } elseif ($insu == 'SANLAM') {
+        echo $corar_ass;
+      } elseif ($insu == 'RADIANT') {
+        echo $radiant_ass;
       }
     }
-    $total += $med;
   }
-  if ($echo == 'invoice')
-    echo '<strong>TOTAL:' . $total . '</strong>';
-}
 
-function consommable($echo, $id, $date)
-{
-  include('../link.php');
-  global $total;
-  global $conso;
-  global $conso_not;
-  $i = 0;
-  $tot = 0;
-  $conso = 0;
-  $conso_not = 0;
-  $total = 0;
-  if (!empty($id)) {
-    $products = "SELECT * FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.type='consommable' AND orders.date='$date'";
-    $retval = mysqli_query($link, $products);
-    if (!$retval) {
-      die('Could not get data: ' . mysqli_error($link));
+  function to_be_paid($insu,$gt,$tm,$tot_not,$categorie){
+    if ($insu == 'INDIGENT') {
+      $categorie = 0;
     }
-    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      $tot = $row['quantity'] * $row['unityp'];
-      if ($row['insured'] == '1')
-        $conso += $tot;
-      else
-        $conso_not += $tot;
-      $i++;
-      if ($echo == 'invoice') {
-        echo '<div style=" border-bottom:1px solid #000;">' . $i . '-' . $row['name_consommable'] . '<b>(' . $row['quantity'] . '*' . $row['unityp'] . 'Frw=' . $row['unityp'] * $row['quantity'] . 'Frw)</b><br>';
-        echo '</div>';
-      }
+    $categorie = $categorie / 100;
+    $rssb_ass = $gt * $categorie;
+    $mmi_ass = $gt * $categorie;
+    $prisoner_ass= $gt;
+    $prime_ass = $gt * $categorie;
+    $ubf_ass = $gt * $categorie;
+    $eden_ass = $gt * $categorie;
+    $saham_ass = $gt * $categorie;
+    $ur_ass = $gt * $categorie;
+    $corar_ass = $gt * $categorie;
+    $radiant_ass = $gt * $categorie;
+
+    if ($insu == 'PRIVE') {
+      echo $tot_not + $gt;
+    } elseif ($insu == 'MUSA') {
+      echo $tot_not + $tm;
+    } elseif ($insu == 'INDIGENT') {
+      echo $tot_not + $gt;
+    } elseif ($insu == 'INDIGENT') {
+      echo $tot_not + $gt;
+    } elseif ($insu == 'PRISONER') {
+      echo $tot_not + $prisoner_ass;
+    } elseif ($insu == 'UR') {
+      echo $tot_not + $ur_ass;
+    } elseif ($insu == 'MMI') {
+      echo $tot_not + $mmi_ass;
+    } elseif ($insu == 'RSSB') {
+      echo $tot_not + $rssb_ass ;
+    } elseif ($insu == 'PRIME') {
+      echo $tot_not + $prime_ass ;
+    } elseif ($insu == 'UBF') {
+      echo $tot_not + $ubf_ass;
+    } elseif ($insu == 'EDEN CARE') {
+      echo $tot_not + $eden_ass;
+    }elseif ($insu == 'Save the Children') {
+      echo $tot_not;
+    } else {
+      echo $tot_not + $radiant_ass;
     }
-    $total += $conso;
+    $_SESSION['amount'] = $tot_not; //amount to pay
+    $_SESSION['tm'] = $tm;
+    $_SESSION['gt'] = $gt;
+    $name = 'name';
   }
-  if ($echo == 'invoice')
-    echo '<strong>TOTAL:' . $total . '</strong>';
-}
-
-function actes($echo, $id, $date)
-{
-  include('../link.php');
-  global $total;
-  global $soins;
-  $i = 0;
-  $tot = 0;
-  $soins = 0;
-  $soins_not = 0;
-  $total = 0;
-  $acc = 0;
-  if (!empty($id)) {
-    $products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='soins' AND orders.date='$date'";
-    $retval = mysqli_query($link, $products);
-    if (!$retval) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      $accou = $row['item'];
-      $tot = $row['quantity'] * $row['unityp'];
-      if ($row['insured'] == '1')
-        $soins += $tot;
-      else
-        $soins_not += $tot;
-      $i++;
-      if ($echo == 'invoice') {
-        echo '<div style=" border-bottom:1px solid #000;">' . $i . '-' . $row['act'] . '<b>(' . $row['quantity'] . '*' . $row['unityp'] . 'Frw=' . $row['unityp'] * $row['quantity'] . 'Frw)</b><br>';
-        echo '</div>';
-      }
-    }
-    $total += $soins;
-  }
-  if ($echo == 'invoice')
-    echo '<strong>TOTAL:' . $total . '</strong>';
-}
-
-function hospitalization($echo, $id, $date)
-{
-  include('../link.php');
-  global $total;
-  global $hosp;
-  $i = 0;
-  $tot = 0;
-  $hosp = 0;
-  $hosp_not = 0;
-  $total = 0;
-  if (!empty($id)) {
-    $products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='hospitalisation' AND orders.date='$date'";
-    $retval = mysqli_query($link, $products);
-    if (!$retval) {
-      die('Could not get data: ' . mysqli_error($link));
-    }
-    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-      $tot = $row['quantity'] * $row['unityp'];
-      if ($row['insured'] == '1')
-        $hosp += $tot;
-      else
-        $hosp_not += $tot;
-      $i++;
-      if ($echo == 'invoice') {
-        echo '<div style=" border-bottom:1px solid #000;">' . $i . '-' . $row['act'] . '<b>(' . $row['quantity'] . '*' . $row['unityp'] . 'Frw=' . $row['unityp'] * $row['quantity'] . 'Frw)</b><br>';
-        echo '</div>';
-      }
-    }
-    $total += $hosp;
-  }
-  if ($echo == 'invoice')
-    echo '<strong>TOTAL:' . $total . '</strong>';
-}
-
-function ambulance($echo, $id, $date){
-  include("../link.php");
-  global $amb;
-  global $amb_not;
-  $ambulance = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='ambulance' AND orders.date='$date'";
-  $retval_ambu = mysqli_query($link,$ambulance);
-  if(! $retval_ambu )
-  {
-    die('Could not get data: ' . mysqli_error($link));
-  }                         
-  while($row_ambu = mysqli_fetch_array($retval_ambu, MYSQLI_ASSOC))
-  {
-    $tot=$row_ambu['quantity']*$row_ambu['unityp'];
-    if ($row_ambu['insured']=='1')
-    $amb+=$tot;
-    else
-    $amb_not+=$tot;
-    $i++;
-    echo '<div style=" border-bottom:1px solid #000;">'.$i.'-'.$row_ambu['act'].'<b>('.$row_ambu['quantity'].'*'.$row_ambu['unityp'].'Frw='.$row_ambu['unityp']*$row_ambu['quantity'].'Frw)</b><br>';
-    echo'</div>';
-  }	
-}
-
-function gt_invoice(){
-
-}
+?>
