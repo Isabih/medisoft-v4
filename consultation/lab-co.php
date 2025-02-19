@@ -73,7 +73,7 @@ $today = date('Y-m-d');
   <title>Untitled Document</title>
   <script>
     function getVote(int, insu, id, date, service) {
-      alert(insu);
+      // alert(insu);
       if (window.XMLHttpRequest) {
         // code for IE7+, Firefox, Chrome, Opera, Safari
         xmlhttp = new XMLHttpRequest();
