@@ -53,7 +53,7 @@ try {
       if(empty($medication_from_db)){
         $medication_encount_id=generateUuid();
         echo $medication_encount_id .' --compare-- '.$medication_from_db;
-        $stmt = $dbh->prepare("UPDATE encounters SET encount_id = :item_id WHERE client_id
+        $stmt = $dbh->prepare("UPDATE encounters SET encount_id = :encount_id WHERE client_id
         = :client_id AND item_id = :item_id AND date = :date");
         $stmt->bindParam(':encount_id', $medication_encount_id, PDO::PARAM_STR);
         $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
