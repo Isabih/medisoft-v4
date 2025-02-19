@@ -208,6 +208,8 @@ UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
 -- update where encounters does not have upid
 UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upid WHERE (e.upid IS NULL OR e.upid = '');
 
+UPDATE upids u JOIN encounters e ON u.upid = e.upid SET u.client_id = e.client_id WHERE u.client_id = 0;
+
 1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
 2.UPDATE clients SET nida = '0' WHERE clients.nida = '';

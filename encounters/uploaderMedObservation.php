@@ -1,6 +1,22 @@
 <?php
 include '../link.php';
 include 'hie_credential.php';
+
+function generateUuid()
+{
+  return sprintf(
+    '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0x0fff) | 0x4000,
+    mt_rand(0, 0x3fff) | 0x8000,
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff),
+    mt_rand(0, 0xffff)
+  );
+}
+
 try {
   // Create a PDO instance
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('encountermed')");
@@ -25,6 +41,7 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
+      $item_id = htmlspecialchars($row['item_id']);
       $item_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['item_time'])));
       $client_id = htmlspecialchars($row['client_id']);
       $poso = htmlspecialchars($row['item_posologie']);
@@ -33,7 +50,21 @@ try {
       $item_description = htmlspecialchars($row['item_description']);
       $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
-      // $duration=2;
+      if(empty($medication_encount_id)){
+        $medication_encount_id=generateUuid();
+        //update in encounters encount_id with item_id
+        $stmt = $dbh->prepare("UPDATE encounters SET encount_id = :item_id WHERE client_id
+        = :client_id AND item_id = :item_id AND date = :date");
+        $stmt->bindParam(':encount_id', $medication_encount_id, PDO::PARAM_STR);
+        $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+        $stmt->bindParam(':item_id', $item_id, PDO::PARAM_STR);
+        $stmt->bindParam(':date', $item_date, PDO::PARAM_STR);
+        $stmt->execute();
+        $stmt->closeCursor();
+
+      }else{
+        $medication_encount_id = $medication_encount_id;
+      }
       // $away = $item_status == 1 ? "" :  "|| ---Not Taken";
 
       $encounterJson = [
