@@ -1,22 +1,6 @@
 <?php
 include '../link.php';
 include 'hie_credential.php';
-
-function generateUuid()
-{
-  return sprintf(
-    '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0x0fff) | 0x4000,
-    mt_rand(0, 0x3fff) | 0x8000,
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff)
-  );
-}
-
 try {
   // Create a PDO instance
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('encountermed')");
@@ -41,30 +25,15 @@ try {
     foreach ($results as $row) {
       $item_code = htmlspecialchars($row['item_code']);
       $item_date = htmlspecialchars($row['item_date']);
-      $item_id = htmlspecialchars($row['item_id']);
       $item_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['item_time'])));
       $client_id = htmlspecialchars($row['client_id']);
       $poso = htmlspecialchars($row['item_posologie']);
       $duration = htmlspecialchars($row['item_duration']);
       $item_quantity = htmlspecialchars($row['item_quantity']);
       $item_description = htmlspecialchars($row['item_description']);
-      $medication_from_db = htmlspecialchars($row['medication_encount_id']);
+      $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
-      if(empty($medication_from_db)){
-        $medication_encount_id=generateUuid();
-        echo $medication_encount_id .' --compare-- '.$upid.'``'.$item_id.'  '.$client_id;
-        $stmt = $dbh->prepare("UPDATE encounters SET encount_id = :encount_id WHERE client_id
-        = :client_id AND item_id = :item_id AND date = :date");
-        $stmt->bindParam(':encount_id', $medication_encount_id, PDO::PARAM_STR);
-        $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-        $stmt->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-        $stmt->bindParam(':date', $item_date, PDO::PARAM_STR);
-        $stmt->execute();
-        $stmt->closeCursor();
-
-      }else{
-        $medication_encount_id = $medication_from_db;
-      }
+      // $duration=2;
       // $away = $item_status == 1 ? "" :  "|| ---Not Taken";
 
       $encounterJson = [
@@ -121,7 +90,7 @@ try {
       echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
       if ($response['success']) {
-        echo "<p> Description: $item_description Encounter: $medication_encount_id, UPID:  $upid uploaded successfully.</p>";
+        echo "<p>Main Encounter: $encount_id, Description: $item_description Encounter: $medication_encount_id, UPID:  $upid uploaded successfully.</p>";
 
         echo "<p>Response=>{$response['response']}</p>";
         echo "<p>Information Code=>{$response['info_code']}</p>";
