@@ -20,7 +20,7 @@ echo '<table width="0" border="1" style="font-size:15px; border-collapse: collap
 
 $code = $_POST['client'];
 $i = 0;
-$defper = "SELECT * FROM clients WHERE insurance_code ='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  ORDER BY client_id DESC LIMIT 1000 ";
+$defper = "SELECT * FROM clients WHERE insurance_code ='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  ORDER BY client_id DESC LIMIT 20 ";
 $retvalper = mysqli_query($link, $defper);
 if (!$retvalper) {
 	die('Could not get data: ' . mysqli_error($link));

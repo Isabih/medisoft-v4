@@ -72,7 +72,7 @@ if (isset($_REQUEST['product'])) {
 	if (!empty($sid)) {
 		echo '<table width="0" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0"><tr bgcolor="#CCCCCC" ><td style="width:500px;"><center>EXAMS</center></td>';
 		$i = 0;
-		$defper = "SELECT * FROM acts WHERE type='laboratoire' and  act LIKE'%$code%'  ORDER BY act ASC LIMIT 1000 ";
+		$defper = "SELECT * FROM acts WHERE type='laboratoire' and  act LIKE'%$code%'  ORDER BY act ASC LIMIT 50 ";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));

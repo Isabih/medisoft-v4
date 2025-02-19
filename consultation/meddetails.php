@@ -139,7 +139,7 @@
 				<tr bgcolor="#CCCCCC" >
 				<td style="width:500px;"><center>MEDICINES</center></td>';
 				$i = 0;
-				$defper = "SELECT * FROM products WHERE prod_id ='$code' OR description LIKE'%$code%'  ORDER BY prod_id DESC LIMIT 1000 ";
+				$defper = "SELECT * FROM products WHERE prod_id ='$code' OR description LIKE'%$code%'  ORDER BY prod_id DESC LIMIT 50 ";
 				$retvalper = mysqli_query($link, $defper);
 				if (!$retvalper) {
 					die('Could not get data: ' . mysqli_error($link));

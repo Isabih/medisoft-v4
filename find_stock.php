@@ -19,7 +19,7 @@ $defper = "SELECT * FROM products WHERE description LIKE'%$code%'  LIMIT 1";
                             <tr bgcolor="#CCCCCC" >
                          <td style="width:500px;"><center>MEDECINS</center></td>';
 $i=0;
-$defper = "SELECT * FROM products WHERE description LIKE'%$code%'  ORDER BY description ASC LIMIT 1000 ";
+$defper = "SELECT * FROM products WHERE description LIKE'%$code%'  ORDER BY description ASC LIMIT 50 ";
         $retvalper = mysqli_query($link,$defper);
         if(! $retvalper )
            {

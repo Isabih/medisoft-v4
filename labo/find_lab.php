@@ -57,7 +57,7 @@ if (isset($_REQUEST['product'])) {
 			<tr bgcolor="#CCCCCC" >
 			<td style="width:500px;"><center>EXAMS</center></td>';
 		$i = 0;
-		$defper = "SELECT * FROM acts WHERE type='laboratoire' and  act LIKE'%$code%'  ORDER BY act ASC LIMIT 1000 ";
+		$defper = "SELECT * FROM acts WHERE type='laboratoire' and  act LIKE'%$code%'  ORDER BY act ASC LIMIT 20 ";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));

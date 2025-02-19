@@ -51,7 +51,7 @@
 	// 		<tr bgcolor="#CCCCCC" >
 	// 		<td style="width:500px;"><center>DIAGNOSTICS</center></td>';
 	// 		$i=0;
-	// 		$defper = "SELECT * FROM diagnostic WHERE id ='$code' OR icd='$code' OR diagnostic LIKE'%$code%'  ORDER BY id DESC LIMIT 1000 ";
+	// 		$defper = "SELECT * FROM diagnostic WHERE id ='$code' OR icd='$code' OR diagnostic LIKE'%$code%'  ORDER BY id DESC LIMIT 50 ";
 	// 		$retvalper = mysqli_query($link,$defper);
 	// 		if(! $retvalper )
 	// 		{

@@ -350,7 +350,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										$code = $_POST['client'];
 
 										// **Single Query: Get client details and UPID together**
-										$query = "SELECT clients.client_id,clients.nida,clients.beneficiary,clients.insurance,clients.categorie,clients.chef,clients.age,clients.sex,clients.date,upids.upid FROM clients LEFT JOIN upids ON clients.client_id = upids.client_id WHERE clients.nida = '$code' OR clients.client_id = '$code' OR upids.upid = '$code' OR clients.beneficiary LIKE '%$code%' ORDER BY clients.client_id DESC LIMIT 1000";
+										$query = "SELECT clients.client_id,clients.nida,clients.beneficiary,clients.insurance,clients.categorie,clients.chef,clients.age,clients.sex,clients.date,upids.upid FROM clients LEFT JOIN upids ON clients.client_id = upids.client_id WHERE clients.nida = '$code' OR clients.client_id = '$code' OR upids.upid = '$code' OR clients.beneficiary LIKE '%$code%' ORDER BY clients.client_id DESC LIMIT 20";
 
 										$result = mysqli_query($link, $query);
 										if (!$result) {

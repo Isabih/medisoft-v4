@@ -140,7 +140,7 @@
 				<tr bgcolor="#CCCCCC" >
 				<td style="width:500px;"><center>ACTES</center></td>';
 				$i = 0;
-				$defper = "SELECT * FROM acts WHERE act_id ='$code' OR act LIKE'%$code%'  ORDER BY act_id DESC LIMIT 1000 ";
+				$defper = "SELECT * FROM acts WHERE act_id ='$code' OR act LIKE'%$code%'  ORDER BY act_id DESC LIMIT 50 ";
 				$retvalper = mysqli_query($link, $defper);
 				if (!$retvalper) {
 					die('Could not get data: ' . mysqli_error($link));

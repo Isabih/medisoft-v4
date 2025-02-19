@@ -75,7 +75,7 @@
 		// echo'</table>';
 		// echo'</form>';
 		$i = 0;
-		$defper = "SELECT * FROM consommables WHERE id='$code' OR name_consommable LIKE'%$code%' ORDER BY name_consommable LIMIT 1000";
+		$defper = "SELECT * FROM consommables WHERE id='$code' OR name_consommable LIKE'%$code%' ORDER BY name_consommable LIMIT 50";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
@@ -88,7 +88,7 @@
 					<tr bgcolor="#CCCCCC" >
 					<td style="width:500px;"><center>CONSUMMABLES</center></td>';
 			$i = 0;
-			$defper = "SELECT * FROM consommables WHERE id ='$code' OR name_consommable LIKE'%$code%' ORDER BY name_consommable LIMIT 1000 ";
+			$defper = "SELECT * FROM consommables WHERE id ='$code' OR name_consommable LIKE'%$code%' ORDER BY name_consommable LIMIT 50 ";
 			$retvalper = mysqli_query($link, $defper);
 			if (!$retvalper) {
 				die('Could not get data: ' . mysqli_error($link));

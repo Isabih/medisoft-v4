@@ -79,7 +79,7 @@
 			<tr bgcolor="#CCCCCC" >
 			<td style="width:500px;"><center>DIAGNOSTICS</center></td>';
 			$i=0;
-			$defper = "SELECT * FROM diagnostic WHERE diagnostic LIKE'%$code%'  ORDER BY diagnostic ASC LIMIT 1000 ";
+			$defper = "SELECT * FROM diagnostic WHERE diagnostic LIKE'%$code%'  ORDER BY diagnostic ASC LIMIT 50 ";
 			$retvalper = mysqli_query($link,$defper);
 			if(! $retvalper ){ die('Could not get data: ' . mysqli_error($link)); }                         
 			while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))

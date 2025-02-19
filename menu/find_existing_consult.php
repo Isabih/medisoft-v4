@@ -49,7 +49,7 @@
 				insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector
 				FROM clients 
 				WHERE time>$time AND  insurance_code ='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  
-				ORDER BY client_id DESC LIMIT 1000 ";
+				ORDER BY client_id DESC LIMIT 20 ";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
