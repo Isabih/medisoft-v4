@@ -484,6 +484,7 @@ BEGIN
         o.client_id ,
         o.date,
         o.status,
+        e.item_id,
         o.quantity,
         po.posologie,
         po.duration,

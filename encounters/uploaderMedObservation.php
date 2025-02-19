@@ -48,11 +48,11 @@ try {
       $duration = htmlspecialchars($row['item_duration']);
       $item_quantity = htmlspecialchars($row['item_quantity']);
       $item_description = htmlspecialchars($row['item_description']);
-      $medication_encount_id = htmlspecialchars($row['medication_encount_id']);
+      $medication_from_db = htmlspecialchars($row['medication_encount_id']);
       $Practitioner = htmlspecialchars($row['Practitioner']);
-      if(empty($medication_encount_id)){
+      if(empty($medication_from_db)){
         $medication_encount_id=generateUuid();
-        //update in encounters encount_id with item_id
+        echo $medication_encount_id .' --compare-- '.$medication_from_db;
         $stmt = $dbh->prepare("UPDATE encounters SET encount_id = :item_id WHERE client_id
         = :client_id AND item_id = :item_id AND date = :date");
         $stmt->bindParam(':encount_id', $medication_encount_id, PDO::PARAM_STR);
@@ -63,7 +63,7 @@ try {
         $stmt->closeCursor();
 
       }else{
-        $medication_encount_id = $medication_encount_id;
+        $medication_encount_id = $medication_from_db;
       }
       // $away = $item_status == 1 ? "" :  "|| ---Not Taken";
 
