@@ -47,11 +47,11 @@
 # # *.flv
 # # *.mov
 # # *.wmv
-# encounters/hie_credential.php
+encounters/hie_credential.php
 # traches
-# link.php
-# link1.php
-# link2.php
+link.php
+link1.php
+link2.php
 # rhie
 # insurances2
 # scrape_login/
