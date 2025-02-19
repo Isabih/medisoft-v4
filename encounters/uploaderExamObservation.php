@@ -194,7 +194,7 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
 
     if ($result['total'] == 0) {
       // Update encounters table 
-      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounterlabo')";
+      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('encounterlabo') AND rhie_status = 4";
       $stmt = $dbh->prepare($updateEncounter);
       $stmt->execute([':encount_id' => $encount_main_id]);
     } else {
