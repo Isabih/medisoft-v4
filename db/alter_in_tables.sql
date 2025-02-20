@@ -186,29 +186,18 @@ SELECT COUNT(*) AS encounter_count FROM encounters WHERE status = 1;
 SELECT * FROM `encounters` WHERE `upid` LIKE '230206-0004-7555' ORDER BY `encounters`.`type` ASC
 
 
-SELECT * FROM `upids` WHERE `upid` LIKE '%-0000-%';
-
--- Duplicate remove in upids
-DELETE u1 FROM upids u1 JOIN upids u2 ON u1.upid = u2.upid AND u1.upid_id > u2.upid_id;
 
 
-DELETE FROM encounters WHERE type = 'encounter';
 
 
-DELETE FROM encounters WHERE item_id = 39 AND type NOT IN ('encountervital');
-
--- time the encounter uploaded
-ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
 
 
-UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encountervital');
+
+
 
 UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
 
--- update where encounters does not have upid
-UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upid WHERE (e.upid IS NULL OR e.upid = '');
 
-UPDATE upids u JOIN encounters e ON u.upid = e.upid SET u.client_id = e.client_id WHERE u.client_id = 0;
 
 1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
