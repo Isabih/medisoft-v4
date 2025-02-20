@@ -1,4 +1,7 @@
 
+CREATE TABLE encounters0229 LIKE encounters;
+
+TRUNCATE TABLE `gihogwe`.`encounters`
 
 DELETE FROM encounters WHERE type = 'encounter';
 

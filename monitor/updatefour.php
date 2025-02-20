@@ -122,7 +122,7 @@ include '../link.php';
         <?php
         $maxRetries = 3;
         $retryCount = 0;
-        $query = "SELECT * FROM encounters WHERE rhie_status = 4 AND type NOT IN('consultation') ORDER BY time ASC LIMIT 20";
+        $query = "SELECT * FROM encounters WHERE rhie_status = 4 ORDER BY time ASC LIMIT 20";
         $result1 = mysqli_query($link, $query);
         while ($row = mysqli_fetch_assoc($result1)) {
           $client_id = $row['client_id'];
@@ -135,16 +135,16 @@ include '../link.php';
           $total = $result['total'] ?? 0; // Default to 0 if NULL          
           $stmt->closeCursor();
 
-          echo "<tr>
-                            <td>" . htmlspecialchars($row['encount_id']) . "</td>
-                            <td>" . htmlspecialchars($row['type']) . "</td>
-                            <td>" . htmlspecialchars($row['upid']) . "</td>
-                            <td>" . $row['client_id'] . "</td>
-                            <td>" . $row['item_id'] . "</td>
-                            <td>" . $row['date'] . "</td>
-                            <td>" . $row['time'] . "</td>
-                            <td>" . $statusNames[$row['rhie_status']] . "</td>
-                            <td>";
+          echo "<tr>";
+          echo "<td>" . htmlspecialchars($row['encount_id']) . "</td>";
+          echo "<td>" . htmlspecialchars($row['type']) . "</td>";
+          echo "<td>" . htmlspecialchars($row['upid']) . "</td>";
+          echo "<td>" . $row['client_id'] . "</td>";
+          echo "<td>" . $row['item_id'] . "</td>";
+          echo "<td>" . $row['date'] . "</td>";
+          echo "<td>" . $row['time'] . "</td>";
+          echo "<td>" . $statusNames[$row['rhie_status']] . "</td>";
+          echo "<td>";
           while ($retryCount < $maxRetries) {
             try {
               if ($result['total'] == 0) {

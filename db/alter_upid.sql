@@ -8,3 +8,5 @@ DELETE FROM upids WHERE client_id = 0;
 
 SELECT * FROM `upids` WHERE `upid` LIKE '%-0000-%';
 
+SELECT COUNT(*) AS count_active FROM upids WHERE status = 1;
+
