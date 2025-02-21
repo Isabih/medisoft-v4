@@ -13,7 +13,17 @@ ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRE
 
 UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encountervital');
 
+UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type ='encountervital';
+
+UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
+
 -- update where encounters does not have upid
 UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upid WHERE (e.upid IS NULL OR e.upid = '');
 
 DELETE FROM encounters WHERE upid = '';
+
+DELETE FROM encounters WHERE client_id NOT IN (12712, 10814, 4248);
+
+SELECT COUNT(*) AS encounter_count FROM encounters WHERE rhie_status = 1;
+
+SELECT * FROM encounters WHERE rhie_status = 2 AND type ='medication';

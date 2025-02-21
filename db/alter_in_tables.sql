@@ -181,7 +181,6 @@ UPDATE encounters SET rhie_status = 5
 UPDATE encounters SET rhie_status = 2, upid = '250213-0513-7594' WHERE `client_id` = 17322 AND `date` = '2025-02-12';
 UPDATE encounters SET rhie_status = 2 WHERE type != 'encounter' AND  `client_id` = 17228
 
-SELECT COUNT(*) AS encounter_count FROM encounters WHERE status = 1;
 
 SELECT * FROM `encounters` WHERE `upid` LIKE '230206-0004-7555' ORDER BY `encounters`.`type` ASC
 
@@ -224,3 +223,6 @@ SELECT client_id, COUNT(*) as count FROM clients GROUP BY client_id HAVING COUNT
 UPDATE clients
 SET date = CURDATE()
 WHERE date LIKE '%-00';
+
+
+
