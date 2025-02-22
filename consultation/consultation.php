@@ -238,8 +238,8 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 					if (isset($_GET['code']) || isset($_POST['code'])) {
 
 						$code = $_GET['code'] or $code = $_POST['code'];
-						$date = $_GET['date'] or $date = $_POST['date'];
-						$period = date("F-Y", strtotime($date));
+						$date_consu = $_GET['date'] or $date_consu = $_POST['date'];
+						$period = date("F-Y", strtotime($date_consu));
 						$_SESSION['period'] = $period;
 						$service = $_POST['service'] or $service = $_GET['service'];
 						$last = "SELECT client_id,sex,prisoner,nida,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
@@ -278,7 +278,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 							$insurance = $rowlast['insurance'];
 							$dep = $rowlast['department_aff'];
 
-							client_identity($code, $date);
+							client_identity($code, $date_consu);
 							// echo '<b>&nbsp;<font size="4">' . ucfirst($rowlast['beneficiary']) . '&nbsp;&nbsp;---></b>[' . strtoupper($rowlast['insurance']) . ']';
 					
 							break;
@@ -303,28 +303,28 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 					?>
 					<label>
 						Zone:
-						<?= check_box(39, 40, $code, $date, $service) ?>,
+						<?= check_box(39, 40, $code, $date_consu, $service) ?>,
 						HZ:
-						<?= check_box(40, 39, $code, $date, $service) ?>,
+						<?= check_box(40, 39, $code, $date_consu, $service) ?>,
 						HD:
-						<?= check_box(41, 39, $code, $date, $service) ?>,&nbsp;&nbsp;
+						<?= check_box(41, 39, $code, $date_consu, $service) ?>,&nbsp;&nbsp;
 						Poids:
-						<?= input_box(7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+						<?= input_box(7, $code, $date_consu, 45, $service); ?>, &nbsp;&nbsp;
 						NC:
-						<?= check_box(2, 3, $code, $date, $service) ?>,
+						<?= check_box(2, 3, $code, $date_consu, $service) ?>,
 						AC:
-						<?= check_box(3, 2, $code, $date, $service) ?>,&nbsp;&nbsp;
+						<?= check_box(3, 2, $code, $date_consu, $service) ?>,&nbsp;&nbsp;
 						Taille:
-						<?= input_box(8, $code, $date, 45, $service); ?>,
+						<?= input_box(8, $code, $date_consu, 45, $service); ?>,
 						Temperature:
-						<?= input_box(37, $code, $date, 45, $service); ?> &deg;C,
+						<?= input_box(37, $code, $date_consu, 45, $service); ?> &deg;C,
 						Tension:
-						<?= input_box_depistage(45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); ?>&nbsp;,
+						<?= input_box_depistage(45, $code, $date_consu, 45, $service); //input_box(403, $code, $date_consu, 45, $service); ?>&nbsp;,
 						Oxygen:
-						<?= input_box(38, $code, $date, 45, $service); ?>&nbsp;,
+						<?= input_box(38, $code, $date_consu, 45, $service); ?>&nbsp;,
 						Transferée par CHW:
 						Oui
-						<?= check_box(1, '', $code, $date, $service); ?>
+						<?= check_box(1, '', $code, $date_consu, $service); ?>
 						<?php //endif;?>
 						</form>
 					</label>
@@ -374,7 +374,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						$doctor_id = mysqli_real_escape_string($link, $_POST['doctor_id']);
 						$note = mysqli_real_escape_string($link, $_POST['note']);
 						$date = mysqli_real_escape_string($link, $_POST['date']);
-						$sql = "INSERT INTO doctors_notes (client_id, doctor_id, note, date) VALUES ('$client_id', '$doctor_id', '$note', '$date')";
+						$sql = "INSERT INTO doctors_notes (client_id, doctor_id, note, date) VALUES ('$client_id', '$doctor_id', '$note', '$date_consu')";
 
 						try {
 							$result = mysqli_query($link, $sql);
@@ -525,14 +525,14 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 					<?php endif;?>
 					<?php if (!empty($code) && $service != 100) { ?>
 						<div style="width:85% !important;">
-							<?= plaintes($date, $code, 9, $service); ?>
+							<?= plaintes($date_consu, $code, 9, $service); ?>
 						</div>
 					<?php } ?>
 					<!--------->
 					<!--------->
 					<?php
 					if (isset($code)) {
-						$zid = "SELECT orders.checked FROM orders WHERE orders.client_id='$code' AND orders.date='$date' LIMIT 1";
+						$zid = "SELECT orders.checked FROM orders WHERE orders.client_id='$code' AND orders.date='$date_consu' LIMIT 1";
 						$retvalid = mysqli_query($link, $zid);
 						if (!$retvalid) {
 							die('Error: ' . mysqli_error($link));
@@ -541,8 +541,8 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
 								?>
-					<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?= $id; ?>&date=<?= $date; ?>"
-						onmouseover="getVote(this.value,<?= $id; ?>,<?= date('Ymd', strtotime($date)); ?>,<?= $service; ?>)"
+					<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?= $id; ?>&date=<?= $date_consu; ?>"
+						onmouseover="getVote(this.value,<?= $id; ?>,<?= date('Ymd', strtotime($date_consu)); ?>,<?= $service; ?>)"
 						onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 						<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong>
 					</a>
@@ -711,20 +711,20 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						?>
 
 						<div class="accordion" id="encounterAccordion">
-							<?php foreach ($groupedEncounters as $date => $locations): ?>
+							<?php foreach ($groupedEncounters as $date_consu => $locations): ?>
 								<?php foreach ($locations as $location => $encounters): ?>
 									<div class="card">
 										<div class="card-header bg-info h3">
 											<h5 class="mb-0">
-												<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" style="text-decoration: none;" aria-expanded="true">
+												<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date_consu . $location) ?>" style="text-decoration: none;" aria-expanded="true">
 													📍 <font size=+1><?= htmlspecialchars($location) ?></font> | 📅
-													<font size=+1><?= htmlspecialchars($date) ?></font> | <strong>(<?= count($encounters) ?>
+													<font size=+1><?= htmlspecialchars($date_consu) ?></font> | <strong>(<?= count($encounters) ?>
 														Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
 												</button>
 											</h5>
 										</div>
 
-										<div id="collapse<?= md5($date . $location) ?>" class="collapse" data-parent="#encounterAccordion">
+										<div id="collapse<?= md5($date_consu . $location) ?>" class="collapse" data-parent="#encounterAccordion">
 											<div class="card-body">
 												<table class="table table-bordered">
 													<thead>
@@ -749,12 +749,12 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 																<td><?= htmlspecialchars($type) ?></td>
 																<td>
 																	<button class="btn btn-info btn-sm"
-																		onclick="toggleDetails('details<?= $date . $location . $index ?>')">
+																		onclick="toggleDetails('details<?= $date_consu . $location . $index ?>')">
 																		<i class="fas fa-eye"></i> View More
 																	</button>
 																</td>
 															</tr>
-															<tr id="details<?= $date . $location . $index ?>" style="display: none;">
+															<tr id="details<?= $date_consu . $location . $index ?>" style="display: none;">
 																<td colspan="3">
 																	<?php if (!empty($observationsData['entry'])): ?>
 																		<h6>Observations:</h6>
@@ -813,17 +813,17 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 			
 			<!-- Iframe containers -->
 			<iframe id="GroupName1Div" class="iframe-content" style="display: none;"
-				src="tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
+				src="tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date_consu; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
 
 			<iframe id="GroupName2Div" class="iframe-content" style="display: block;"
-				src="tabs-new-consult.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
+				src="tabs-new-consult.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date_consu; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
 
 		</div>
 	</div>
 
 	<?php
 	////////////////////////////////////////voucher-numbering//////////////////////////////////////////////////   
-	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
+	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date_consu' AND insured=1");
 	if (!$az) {
 		die('Could not Insert data: 8' . mysqli_error($link));
 	}
@@ -832,7 +832,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 	}
 
 	// if ($insu == 'MUSA') {
-	//     echo '<iframe style="position:absolute; border: 1px solid #F00; height: 55px; width: 178px; background-color: #FFF; top:292px; left:1400px;" src="../numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
+	//     echo '<iframe style="position:absolute; border: 1px solid #F00; height: 55px; width: 178px; background-color: #FFF; top:292px; left:1400px;" src="../numbering.php?id=' . $id . '&date=' . $date_consu . '&insu=' . $insu . '"></iframe>';
 	// }
 	
 	////////////////////////////////////////end-of-voucher-numbering//////////////////////////////////////////////////

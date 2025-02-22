@@ -522,7 +522,7 @@ include('link.php');
 
 							<form method="get" action="homex.php" class="ml-3">
 								<button class="btn btn-info" style="width:auto;">
-									<span> SUIVANT/NEXT<?= $real_date ?></span>
+									<span> SUIVANT/NEXT</span>
 								</button>
 							</form>
 						<!-- </div> -->
@@ -601,7 +601,7 @@ include('link.php');
 
 			<?php } ?>
 
-			<?php echo $real_date; ?>
+			<?php // echo $real_date; ?>
 			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
 				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
 
