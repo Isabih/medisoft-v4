@@ -55,14 +55,14 @@ link2.php
 # rhie
 # insurances2
 # scrape_login/
-# # scrape_login01/
-# # scraping_old_folders/
+scrape_login01/
+scraping_old_folders/
 # # *.env_login
 # # scrape_login/login.js
 # # scrape_login/.env_login
 # # scrape_login/browserWSEndpoint.json
-# postman/
-# crosscheck/
+postman/
+crosscheck/
 opd01/
-# kwivuza01/
+kwivuza01/
 
