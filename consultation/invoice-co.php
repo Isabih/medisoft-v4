@@ -38,7 +38,7 @@
 	$date = $_GET['date'];
 	$period = $_GET['period'];
 	$categorie = $_GET['categorie'];
-	// echo $id.'++'.$insu.'=='.$date.'__'.$period.'--'.$categorie;
+	echo $id.'++'.$insu.'=='.$date.'__'.$period.'--'.$categorie;
 	$today = date('Y-m-d');
 	if (isset($_POST['delet'])) {
 		$client_id = $_POST['client_id'];
@@ -94,7 +94,7 @@
 					$cons = 0;
 					$tot = 0;
 					$i = 0;
-					echo $date;
+					// echo $date;
 					if(empty($date)){$date=date('Y-m-d');}
 					if (!empty($id)) {
 						$products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='consultation' AND orders.date='$date'";
