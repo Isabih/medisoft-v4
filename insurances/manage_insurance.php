@@ -12,7 +12,7 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
   $fosaid = formatNumber($fid);
 ?>
   <input id="famille" type="text" class="form-control bg-light m-1" name="famille" placeholder="BENEFICIARY ID" >
-  <input id="nida" type="hidden" value="<?php echo $nida; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required <?php if (substr($nida, 0, 2) === "TP") echo "readonly" ?>>
+  <input id="nida" type="text" value="<?php echo $nida; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required readonly>
   <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
     <?php if ($nida != 0): ?>
