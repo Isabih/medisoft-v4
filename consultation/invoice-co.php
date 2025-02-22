@@ -94,6 +94,7 @@
 					$cons = 0;
 					$tot = 0;
 					$i = 0;
+					echo $date;
 					if(empty($date)){$date=date('Y-m-d');}
 					if (!empty($id)) {
 						$products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='consultation' AND orders.date='$date'";
