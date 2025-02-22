@@ -31,7 +31,6 @@
 	<?php
 	include('../link.php');
 	session_start();
-	include('./php/manage_laboratory.php');
 	error_reporting(E_ERROR | E_PARSE);
 	$id = $_GET['id'];
 	$insu = $_GET['insu'];
@@ -39,6 +38,7 @@
 	$period = $_GET['period'];
 	$categorie = $_GET['categorie'];
 	echo $id.'++'.$insu.'=='.$date.'__'.$period.'--'.$categorie;
+	include('./php/manage_laboratory.php');
 	$today = date('Y-m-d');
 	if (isset($_POST['delet'])) {
 		$client_id = $_POST['client_id'];

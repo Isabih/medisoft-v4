@@ -808,8 +808,8 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 						<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
 					<?php endif; ?>
 				</div>
+				<?= $date_consu;?>
 			</div>
-			<?= $date_consu;?>
 			
 			<!-- Iframe containers -->
 			<iframe id="GroupName1Div" class="iframe-content" style="display: none;"
