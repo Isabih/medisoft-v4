@@ -809,11 +809,11 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 					<?php endif; ?>
 				</div>
 			</div>
-
+			<?= $date_consu;?>
 			
 			<!-- Iframe containers -->
 			<iframe id="GroupName1Div" class="iframe-content" style="display: none;"
-				src="tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date_consu; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
+				src="tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?= $date_consu;?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
 
 			<iframe id="GroupName2Div" class="iframe-content" style="display: block;"
 				src="tabs-new-consult.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date_consu; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></iframe>
