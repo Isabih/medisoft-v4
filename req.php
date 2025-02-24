@@ -154,7 +154,7 @@ $z=mysqli_query($link,"INSERT INTO req_code(req_number,facility_id,prod_id,perio
   ?>
 </head>
 <body>
-<font style="background-color:#CCC;" size="+1" >Requisition No.: <strong><?php echo $code ?></strong> Date: <strong><?php echo $date ?></strong></font>
+<font style="background-color:#CCC;" size="+1" >Requisition Nssso.: <strong><?php echo $code ?></strong> Date: <strong><?php echo $date ?></strong></font>
 <br />
 <form action="req.php" method="POST">
 <table>
@@ -175,7 +175,7 @@ $z=mysqli_query($link,"INSERT INTO req_code(req_number,facility_id,prod_id,perio
    <input type="hidden" value="<?php echo $code; ?>" name="code" />
    <input type="hidden" value="<?php echo $date; ?>" name="date" />   
    <td><input type="text" size="3" placeholder='Qtté' name="qtty" /></td>
-   <td><button class="button" ><span>+</span></button> </td><td><div id="poll"></div></td>
+   <td><button class="button" ><span>++</span></button> </td><td><div id="poll"></div></td>
    </tr>
 </table>
 </form>

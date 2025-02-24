@@ -107,7 +107,7 @@ tr:hover{ border:1px solid #F00;}
   
       <?php 
 	  $i=0;
-	 $per = "SELECT DISTINCT req_number,comment,date,fullname,confirmed,id FROM req_code, internal, users WHERE req_code.facility_id=internal.Service_id AND req_code.user_id=users.id AND req_code.confirm_dist=1 ORDER BY req_code.req_number DESC LIMIT 500";
+	 $per = "SELECT DISTINCT req_number,comment,date,fullname,confirmed,id,req_code.req_number FROM req_code, internal, users WHERE req_code.facility_id=internal.Service_id AND req_code.user_id=users.id AND req_code.confirm_dist=1 ORDER BY req_code.req_number DESC LIMIT 500";
         $retvalper = mysqli_query($link,$per);
         if(! $retvalper )
            {

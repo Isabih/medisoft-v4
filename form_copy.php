@@ -78,7 +78,6 @@
     $famille = $row['famille'];
     $chef = $row['chef'];
     $beneficiary = $row['beneficiary'];
-    $nida = $row['nida'];
     $serie = $row['serie'];
     $adherent = $row['adherent'];
     $department_aff = $row['department_aff'];
@@ -1102,7 +1101,7 @@
             $med_not += $tot;
           $i++;
           echo '<b>&nbsp;' . $i . '-' . $row['description'] . '</b>';
-          $pos = "SELECT posologie FROM posologie WHERE item='$itm' AND client_id='$id' AND date='$date' ";
+          $pos = "SELECT posologie FROM posologie WHERE item='$itm' AND client_id='$id' ";
           $retval1 = mysqli_query($link, $pos);
           if (!$retval1) {
             die('Could not get data: ' . mysqli_error($link));
@@ -1145,7 +1144,7 @@
       <center>
         <?php
         if (!empty($id)) {
-          $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1";
+          $products = "SELECT * FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -1168,7 +1167,7 @@
     <th>
       <center><!--<br/>--><?php
       if (!empty($id)) {
-        $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1";
+        $products = "SELECT * FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));

@@ -78,7 +78,7 @@ $req_code=$_POST['req_code'];
 $i=0;
 
 //find the month
-$med = "SELECT * FROM products, req WHERE products.prod_id=req.prod_id AND req.req_number=$req_code ORDER BY req_id DESC ";
+$med = "SELECT * FROM products, req,req_id WHERE products.prod_id=req.prod_id AND req.req_number=$req_code ORDER BY req_id DESC ";
         $retvalmed = mysqli_query($link,$med);
         if(! $retvalmed )
            {
