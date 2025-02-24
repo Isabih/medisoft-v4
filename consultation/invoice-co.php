@@ -38,7 +38,7 @@
 	$date = date('Y-m-d');// added this line
 	$period = $_GET['period'];
 	$categorie = $_GET['categorie'];
-	echo $id.'++'.$insu.'=='.$date.'__'.$period.'--'.$categorie;
+	// echo $id.'++'.$insu.'=='.$date.'__'.$period.'--'.$categorie;
 	include('./php/manage_laboratory.php');
 	$today = date('Y-m-d');
 	if (isset($_POST['delet'])) {
