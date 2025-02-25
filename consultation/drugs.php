@@ -45,8 +45,9 @@ $service = $_GET['service'];
       });
     });
 
-    function selectCountry(val) {
+    function selectCountry(val,qtty) {
       $("#search-box-drug").val(val);
+      $("#alert-box").html(`<b><span style="color:#058f05;">Available qty: </span>` + qtty + `</b>`);
       $("#suggesstion-box-drug").hide();
     }
   </script>
@@ -196,6 +197,7 @@ $service = $_GET['service'];
                   <div class="row col-md-5 mx-1">
                     <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off"
                       name="consum" placeholder="Medicines" />
+                      <span id="alert-box"></span>
                   </div>
                   <div class="row col-md-1">
                     <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty"
@@ -240,6 +242,7 @@ $service = $_GET['service'];
               <div class="row col-md-5 mx-1">
                 <input class="form-control border border-success" type="text" id="search-box-drug" autocomplete="off"
                   name="consum" placeholder="Medicines" />
+                  <span id="alert-box"></span>
               </div>
               <div class="row col-md-1">
                 <input class="form-control border border-success" type="text" size="3" placeholder='Qtté' name="qtty"

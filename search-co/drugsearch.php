@@ -12,7 +12,7 @@ if(!empty($result)) {
 foreach($result as $country) {
 ?>
 
-<li class="list-group-item-sm list-group-item-action border border-secondary" onClick="selectCountry('<?= $country["description"]; ?>',);"><?= $country["description"]; ?></li>
+<li class="list-group-item-sm list-group-item-action border border-secondary" onClick="selectCountry('<?= $country["description"]; ?>',<?= $country["qtty"]; ?>);"><?= $country["description"]; ?></li>
 <?php } ?>
 </ul>
 <?php } } ?>
