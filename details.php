@@ -104,6 +104,7 @@ include('link.php');
 	if (isset($_POST['nida']) && ($_POST['beneficiary'])) {
 		$insurance = $_POST['insurance'];
 		$date = $_POST['date'];
+		$real_date = $_POST['date'];
 		$district = $_POST['district'];
 		$section = $_POST['section'];
 		if (empty($_POST['section'])) {
@@ -212,9 +213,12 @@ include('link.php');
 				if (isset($_POST['code'])) {
 					$code = $_POST['code'];
 					$date = $_POST['date'];
+					$real_date = $_POST['date'];
 				} else {
 					$code = $_GET['code1'];
 					$date = $_GET['date'];
+					$real_date = $_GET['date'];
+
 				}
 			}
 			if ($loss == 0) {
@@ -423,18 +427,13 @@ include('link.php');
 									?>
 									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
-									<div class="p-2 bd-highlight"><b>DATEeee:</b><?= $date;?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date ;?></div>
 									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
 									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
 									<?php
-									// echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									// echo '<b>AGE:</b><font color=salmon size=+1 ><b>';if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo'</b> </font>' ;// '' . $day . ' ' . $mon . ' ' . $year . ')' ;
-							
-									// echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
-									// echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> 
 									echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
@@ -456,7 +455,7 @@ include('link.php');
 										include "encounters/create_encounters.php";
 									}
 								// }
-
+									// echo $date;
 							} else {
 								$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 								$result = $link->query($sql);
@@ -487,18 +486,13 @@ include('link.php');
 									?>
 									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
-									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date;?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date ;?></div>
 									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
 									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
 									<?php
-									// echo '<b>' . $rowlast['beneficiary'] . '</b>-';
-									// echo '<b>AGE:</b><font color=salmon size=+1 ><b>';if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo'</b> </font>' ;// '' . $day . ' ' . $mon . ' ' . $year . ')' ;
-							
-									// echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . $data['upid'] . '</span>';
-									// echo '(' . $rowlast['insurance'] . ' : ' . $nida . ')----->' . $date . '---&nbsp;<b><i>CODE:</i><font color="#FF0000">' . $id . ' </font>&nbsp;&nbsp;&nbsp;&nbsp;CAT:' . $categorie . '</b> 
 									echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
@@ -607,14 +601,14 @@ include('link.php');
 
 			<?php } ?>
 
-			<?php echo $real_date; ?>
+			<?php // echo $real_date; ?>
 			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>"> </iframe>
+				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
 
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
 			<iframe
 				style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
-				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
+				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $real_date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
 			<!-- </div> -->
 			<!-- <div
 				style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1130px; top: 95px;">

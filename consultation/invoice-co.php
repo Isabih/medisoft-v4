@@ -31,14 +31,15 @@
 	<?php
 	include('../link.php');
 	session_start();
-	include('./php/manage_laboratory.php');
 	error_reporting(E_ERROR | E_PARSE);
 	$id = $_GET['id'];
 	$insu = $_GET['insu'];
-	$date = $_GET['date'];
+	// $date = $_GET['date'];
+	$date = date('Y-m-d');// added this line
 	$period = $_GET['period'];
 	$categorie = $_GET['categorie'];
 	// echo $id.'++'.$insu.'=='.$date.'__'.$period.'--'.$categorie;
+	include('./php/manage_laboratory.php');
 	$today = date('Y-m-d');
 	if (isset($_POST['delet'])) {
 		$client_id = $_POST['client_id'];
@@ -94,6 +95,7 @@
 					$cons = 0;
 					$tot = 0;
 					$i = 0;
+					// echo $date;
 					if(empty($date)){$date=date('Y-m-d');}
 					if (!empty($id)) {
 						$products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='consultation' AND orders.date='$date'";

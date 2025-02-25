@@ -11,8 +11,8 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
   $fid = $result->fetch_assoc()['fosaid'];
   $fosaid = formatNumber($fid);
 ?>
-
-  <input id="nida" type="text" value="<?php echo $nida; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required <?php if (substr($nida, 0, 2) === "TP") echo "readonly" ?>>
+  <input id="famille" type="text" class="form-control bg-light m-1" name="famille" placeholder="BENEFICIARY ID" >
+  <input id="nida" type="text" value="<?php echo $nida; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required readonly>
   <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
     <?php if ($nida != 0): ?>
@@ -20,7 +20,7 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
         required>
       <input type="text" name="m" id="" value="<?= $month ?>" class="form-control bg-light mx-1"
         placeholder="month of birth" required>
-      <input type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth"
+      <input id="benes_age" type="text" name="age" id="" value="<?= $year ?>" class="form-control bg-light" placeholder="year of birth"
         required>
     <?php else: ?>
       <select name="d" id="d" class="bg-light px-3 border border-secondory rounded" required>

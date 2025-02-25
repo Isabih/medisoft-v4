@@ -1,7 +1,5 @@
 			<!-- Modal for history -->
-			<div id="historyPopup" class="modal"
-				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
-
+			<div id="historyPopup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 				<?php
 				// $upid = "250114-0212-2299";
 

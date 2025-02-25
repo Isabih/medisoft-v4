@@ -322,17 +322,13 @@ if (isset($_POST['client'])) {
 	{
 		if (isset($code)) {
 			include('../link.php');
-			// $service=$_GET['service'];
-			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
-                onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
+			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
 			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$checked AND service=$service";
 			$retval_select = mysqli_query($link, $select);
 			if ($retval_select = mysqli_num_rows($retval_select) > 0) {
 				echo 'checked';
 			}
 			echo '>';
-			// <input type="hidden" value="'.$service.'" name="service">
-			// ';
 		}
 	}
 
@@ -375,7 +371,7 @@ if (isset($_POST['client'])) {
 		include('../link.php');
 
 		echo ' <textarea style="position:relative;top:10px;width;100px;" col="20" rows="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" value="' . $ind_id . '" placeholder="Plaintes....." onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',true,' . $service . ')">';
-		$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
+		$select = "SELECT comment FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
 		$retval_select = mysqli_query($link, $select);
 		if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
 			while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
@@ -409,12 +405,16 @@ if (isset($_POST['client'])) {
 						$period = date("F-Y", strtotime($date_opd));
 						$_SESSION['period'] = $period;
 						$service = $_POST['service'] or $service = $_GET['service'];
-						$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+						$last = "SELECT client_id,sex,prisoner,disability,age,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
 						$retval_last = mysqli_query($link, $last);
 						if (!$retval_last) {
 							die('Could not get data: ' . mysqli_error($link));
 						}
 						while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
+							    // Convert age from database (assuming it's stored as DATE)
+							$birthdate = new DateTime($rowlast['age']); // Ensure 'age' is stored as DATE
+							$today = new DateTime(); // Current date
+							$clientage = $birthdate->diff($today)->y; // Calculate age in years
 							$id = $rowlast['client_id'];
 							$categorie = $rowlast['categorie'];
 							$insu = $rowlast['insurance'];
@@ -712,10 +712,6 @@ if (isset($_POST['client'])) {
 						</button>
 					<!-- </form> -->
 				</div>
-				<!-- Button to Open the External Encounter Modal -->
-				<button class="btn btn-warning mt-3" onclick="openExternalPopup()">
-					<i class="fas fa-search"></i> External Patient Encounter
-				</button>
 
 				<!-- header section -->
 				<div class="row">
@@ -1013,23 +1009,7 @@ if (isset($_POST['client'])) {
 				<iframe id="GroupName7Div" class="iframe-container" style="display: block;"
 					src="../consultation/tabs-new-consult.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date_opd; ?>&categorie=<?= $categorie; ?>&service=<?= $service; ?>&uid=<?= $use_id; ?>">
 				</iframe>
-				<?php
-				////////////////////////////////////////Voucher-numbering//////////////////////////////////////////////////   
-				// if (!empty($date_opd)) {
-				// 	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date_opd' AND insured=1");
-				// 	if (!$az) {
-				// 		die('Could not Insert data: 8' . mysqli_error($link));
-				// 	}
-				// 	while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
-				// 		$numb = $rowv['voucher_no'];
-				// 	}
 
-				// 	if ($insu == 'MUSA') {
-				// 		// echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date_opd . '&insu=' . $insu . '"></iframe>';
-				// 	}
-				// }
-				////////////////////////////////////////end-of-voucher-numbering//////////////////////////////////////////////////
-				?>
 				<!-- end div7 -->
 				<!-- div8 -->
 				<DIV class="col-md-11" ID="GroupName8Div"

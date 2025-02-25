@@ -5,6 +5,7 @@ error_reporting(E_ERROR | E_PARSE);
 $id = $_GET['id'];
 $insu = $_GET['insu'];
 $date = $_GET['date'];
+$date_invoice = $_GET['date'];
 $uid = $_GET['uid'];
 $categorie = $_GET['categorie'];
 $service = $_GET['service'];
@@ -213,7 +214,7 @@ if (isset($_GET['diag'])) {
   </div>
   <iframe
     style="position:absolute; overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 338px; width: 98%; height: 275px;"
-    src="invoice-co.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>"></iframe>
+    src="invoice-co.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date_invoice; ?>&period=<?php echo $period; ?>"></iframe>
   <!-----------------clear-consultation-waiting-list--------------------->
 
 
