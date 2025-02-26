@@ -46,20 +46,6 @@ ALTER TABLE encounters
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
 
--- -- ======Script to add RHIE Status and default to ald data
--- ALTER TABLE `lab_results` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
-
--- -- ======Script to add RHIE Status and default to ald data
--- ALTER TABLE `evaluations` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
-
--- -- ======Script to add RHIE Status and default to ald data
--- ALTER TABLE `evaluations_red` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
-
--- -- ======Script to add RHIE Status and default to ald data
--- ALTER TABLE `evaluations_yellow` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
-
--- -- ======Script to add RHIE Status and default to ald data
--- ALTER TABLE `evaluations_old` CHANGE `online` `rhie_status` INT NULL DEFAULT '0';
 
 
 -- For `lab_results` table
@@ -181,22 +167,9 @@ UPDATE encounters SET rhie_status = 5
 UPDATE encounters SET rhie_status = 2, upid = '250213-0513-7594' WHERE `client_id` = 17322 AND `date` = '2025-02-12';
 UPDATE encounters SET rhie_status = 2 WHERE type != 'encounter' AND  `client_id` = 17228
 
-
 SELECT * FROM `encounters` WHERE `upid` LIKE '230206-0004-7555' ORDER BY `encounters`.`type` ASC
 
-
-
-
-
-
-
-
-
-
-
 UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
-
-
 
 1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
@@ -205,7 +178,6 @@ UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
 3.ALTER TABLE posologie add COLUMN duration INT DEFAULT 0;
 
 4.ALTER TABLE acts add COLUMN code varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'NUM-00';
-
 
 5.ALTER TABLE diags add COLUMN`code` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'NUM-00';
 
@@ -223,6 +195,4 @@ SELECT client_id, COUNT(*) as count FROM clients GROUP BY client_id HAVING COUNT
 UPDATE clients
 SET date = CURDATE()
 WHERE date LIKE '%-00';
-
-
 

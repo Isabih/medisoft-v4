@@ -18,4 +18,4 @@ $hie_password =$official_password;
 // $hie_username = $username_for_testing;
 $hie_username =$official_username;
 
-$percentage = "";
+$percentage = "ten";
