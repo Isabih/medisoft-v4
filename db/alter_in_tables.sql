@@ -15,27 +15,6 @@ ADD COLUMN online INT NOT NULL DEFAULT 0 ;
 
 -- ======================= clients =========================
 
--- Add nida column to clients table
-ALTER TABLE clients
-ADD COLUMN nida VARCHAR(30) NOT NULL DEFAULT '0' AFTER `cellule`;
-
--- Add num_affiliation column to clients table
-ALTER TABLE `clients` 
-ADD `num_affiliation` VARCHAR(30) NOT NULL DEFAULT '0' AFTER `insurance_code`;
-
--- Add tel column to clients table
-ALTER TABLE `clients` 
-ADD `tel` VARCHAR(20) NOT NULL AFTER `sex`;
-
--- Add tel column to clients table
-ALTER TABLE `clients` 
-ADD `online` INT  NULL AFTER `disability` DEFAULT '0';
-
--- transfert ID to nida
-UPDATE `clients` SET `nida` = `famille` WHERE `clients`.`nida` = 0 AND `insurance` = "MUSA";
-
-UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = ''; 
-
 
 -- Add rhie_status column to users table
 ALTER TABLE users
@@ -44,9 +23,6 @@ ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded,
 -- Add rhie_status column to encounters table
 ALTER TABLE encounters
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
-
-
-
 
 -- For `lab_results` table
 IF NOT EXISTS (
@@ -139,7 +115,6 @@ UPDATE evaluations_old SET rhie_status = 2;
 -- Add code column to diags table
 ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
 
-UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 ALTER TABLE `acts` ADD `less_unit` FLOAT NOT NULL AFTER `act`, 
 ADD `great_unit` FLOAT NOT NULL AFTER `less_unit`, 
@@ -151,9 +126,7 @@ ADD `unit_label` VARCHAR(30) NOT NULL DEFAULT '0.0-0.0 unit' AFTER `great_unit`;
 UPDATE `clients` SET `section` = '0028' WHERE `clients`.`section` = 'rubungo';
 UPDATE `clients` SET `section` = '0028' WHERE `clients`.`section` = '';
 
--- update District name with it's code
 
-UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 -- checking what's wrong with the patient with ID number
 SELECT * FROM `clients` WHERE `nida` LIKE '1199970043114006';
 
@@ -171,9 +144,7 @@ SELECT * FROM `encounters` WHERE `upid` LIKE '230206-0004-7555' ORDER BY `encoun
 
 UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
 
-1.UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
-2.UPDATE clients SET nida = '0' WHERE clients.nida = '';
 
 3.ALTER TABLE posologie add COLUMN duration INT DEFAULT 0;
 

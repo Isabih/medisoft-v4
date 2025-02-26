@@ -47,6 +47,7 @@
 		include('../link.php');
 		include('php/manage_invoice.php');
 		session_start();
+		$percentage = $_SESSION['percentage'];
 		error_reporting(E_ERROR | E_PARSE);
 		//==============Mustapha====================
 		require('../consultation/consult.class.php');
@@ -249,18 +250,18 @@
 				<th rowspan="2" width="200">TM + autres services non couverts par l'assurance</th>
 				<td rowspan="3">
 					<?php
-						// if ($insu == 'MUSA') {
-						// 	$products = "SELECT * FROM orders WHERE client_id=$id AND date='$date'";
-						// 	$retval = mysqli_query($link, $products);
-						// 	if (!$retval) {
-						// 		die('Could not get data: ' . mysqli_error($link));
-						// 	}
-						// 	while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-						// 		$service = $row['service'];
-						// 	}
-						// 	echo '<iframe style="border:0px solid white; height:100px;" src="ind.php?id=' . $id . '&insurance=' . $insu . '&categorie=' . $categorie . '&date=' . $date . '&period=' . $period . '&service=' . $service . '&uid=' . $uid . '">
-						// 	</iframe><br>';
-						// }
+						if ($insu == 'MUSA' && $percentage == 1) {
+							$products = "SELECT * FROM orders WHERE client_id=$id AND date='$date'";
+							$retval = mysqli_query($link, $products);
+							if (!$retval) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$service = $row['service'];
+							}
+							echo '<iframe style="border:0px solid white; height:100px;" src="ind.php?id=' . $id . '&insurance=' . $insu . '&categorie=' . $categorie . '&date=' . $date . '&period=' . $period . '&service=' . $service . '&uid=' . $uid . '">
+							</iframe><br>';
+						}
 					?>
 					<?php
 						if (!empty($id) && $insu == 'MUSA') {
@@ -271,7 +272,11 @@
 							}
 							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 								$vn = $row['voucher'];
-								echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="form_copy.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><button class="button">PRINT MUSA-FICHE</button></a>';
+								if ($percentage == 1) {
+									echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="../details-ten/form_copy.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><button class="button">PRINT MUSA-FICHE</button></a>';
+								}else{
+									echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="form_copy.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><button class="button">PRINT MUSA-FICHE</button></a>';
+								}
 							}
 						}
 					?>
@@ -378,11 +383,10 @@
 				</td>
 				<th bgcolor="">
 					<?php
-					require '../encounters/hie_credential.php';
 
 					if (!empty($id)) {
 						if ($insu == 'MUSA') {
-							if ($percentage) {
+							if ($percentage == 1) {
 								$gtt = ($gt - $amb) * 0.10;
 								echo $gtt + ($amb * 0.1);
 								$tot_not += $gtt + ($amb * 0.1);

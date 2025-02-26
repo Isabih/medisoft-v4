@@ -12,6 +12,7 @@
 		include('../link.php');
 		error_reporting(1 | 0);
 		session_start();
+		$percentage = $_SESSION['percentage'];
 
 		$id = $_GET['id'];
 		$date = $_GET['date'];
@@ -35,52 +36,7 @@
 			}
 		}
 
-		// ========Mustapha code================
-		require('../consultation/consult.class.php');
-		function tm_json($id,$json_name,$name,$json,$period,$vn,$prod,$categorie,$oid,$date,$cases,$service,$uid){
-			$json_name = json_decode(file_get_contents('../../database/'.$json.'.json'));
-			foreach($json_name as $name):
-				if ($id == 8969){
-					$consult = new Consult('../../database/'.$json.'.json');
-					$time = date('Y-m-d H:i:s');
 
-					if($categorie == 1){
-					
-						$data_veri=[["item_veri_type"=>"TM","item_order_id"=>$oid,"item_u_p"=>0,"item_quantity"=>1,"item"=>"MUSA-TM","date"=>$date,"time"=>$time,"amounted"=>0,"comment"=>""]];
-	
-						$data=[["tm_type"=>"TM","tm_order_id"=>$oid,"tm_u_p"=>0,"tm_quantity"=>1,"tm_item"=>"MUSA-TM","cases"=>$cases,"service"=>$service,"period"=>$period,"date"=>$date,"user"=>$uid]];
-					}
-					
-					if($categorie == 2 || $categorie == 3 || $categorie == 4){
-						
-						$data_veri=[["item_veri_type"=>"TM","item_order_id"=>$oid,"item_u_p"=>200,"item_quantity"=>1,"item"=>"MUSA-TM","date"=>$date,"time"=>$time,"amounted"=>0,"comment"=>""]];
-	
-						$data=[["tm_type"=>"TM","tm_order_id"=>$oid,"tm_u_p"=>200,"tm_quantity"=>1,"tm_item"=>"MUSA-TM","period"=>$period,"date"=>$date,"user"=>$uid]];
-					}				  
-	
-					$consult->updatetm($id,'items',$data,1,1,$period,$vn,$prod);
-	
-					$consult->updateVerif($id,'items','musa_tm',$data_veri);
-				}
-			endforeach;
-
-		}
-		// $reds = json_decode(file_get_contents('../../database/pcmi-red.json'));
-		// $yellows = json_decode(file_get_contents('../../database/pcmi-yellow.json'));
-		// $others = json_decode(file_get_contents('../../database/others.json'));
-		// $pcmis = json_decode(file_get_contents('../../database/pcmi.json'));
-		// foreach($opds as $opd):endforeach;
-		// foreach($pcmis as $pcmi):endforeach;
-		// foreach($reds as $red):endforeach;
-		// foreach($yellows as $yellow):endforeach;
-		// foreach($others as $other):endforeach;
-		// $opd_id=$opd->client_id;
-		// $pcm_id=$pcmi->client_id;
-		// $red_id=$red->client_id;
-		// $yellow_id=$yellow->client_id;
-		// $other_id=$other->client_id;
-	
-		//===============Mustapha====================
 	?>
 	<?php
 		if (isset($_POST['tm'])) {
@@ -124,15 +80,6 @@
 				
 				if ($service == 7)
 					tm_json($id,'ops','opd','opd',$period,$vn,$prod,$categorie,$oid,$date,$cases,$service,$uid);
-					// $consult = new Consult('../../database/opd.json');
-				// elseif ($id == $pcm_id)
-				// 	$consult = new Consult('../../database/pcmi.json');
-				// elseif ($id == $red_id)
-				// 	$consult = new Consult('../../database/pcmi-red.json');
-				// elseif ($id == $yellow_id)
-				// 	$consult = new Consult('../../database/pcmi-yellow.json');
-				// elseif ($id == $other_id)
-				// 	$consult = new Consult('../../database/others.json');
 
 					
 			}

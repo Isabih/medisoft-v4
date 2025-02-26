@@ -75,6 +75,8 @@
   <?php
   include ('link.php');
   session_start();
+  $percentage = $_SESSION['percentage'];
+
   error_reporting(E_ERROR | E_PARSE);
   $date = $_GET['date'];
   $id = $_GET['client_id'];
@@ -1402,8 +1404,7 @@
                       $tma=0;
                     }
                   } 
-                  require 'encounters/hie_credential.php';
-                  if ($percentage) {
+                  if ($percentage==1) {
                     $ttm=$gt*0.1;
                     echo $ttm; 
 
