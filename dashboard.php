@@ -4,8 +4,9 @@ ini_set('max_execution_time', 0);
 error_reporting(E_ERROR | E_PARSE); 
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
+session_start();
 require 'link.php';
-
+$percent = $_SESSION['percentage'];
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -119,6 +120,7 @@ require 'link.php';
             <?php
       require "php/header.php";
       createHeaderDash('home', 'Dashboard', 'Home');
+
       ?>
             <!-- header section end -->
             <!-- form for dates -->

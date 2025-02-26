@@ -21,8 +21,8 @@ if ($username != NULL && $password != NULL) {
 		$user2 = $result['username'];
 		$levels = $result['levels'];
 	}
-
-
+	$query = mysqli_query($link, "SELECT fosaid FROM address");
+	$result = mysqli_fetch_array($query);
 
 	if ($user2 == NULL) {
 		$null = 'yes';
@@ -36,6 +36,7 @@ if ($username != NULL && $password != NULL) {
 		$_SESSION['name'] = $name;
 		$_SESSION['post'] = $post;
 		$_SESSION['levels'] = $levels;
+		$_SESSION['percentage'] = $result['fosaid'];
 
 		if ($_SESSION['post'] == 'Verification') {
 			$_SESSION['veri'] = 'Verification';
