@@ -24,8 +24,7 @@ function createHeaderDash($icon, $heading, $sub_heading)
 
     <div class="header-title col-md-9 d-flex">
       <div class="col-md-2">
-        <div
-          style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+        <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
           <img src="img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
         </div>
       </div>
