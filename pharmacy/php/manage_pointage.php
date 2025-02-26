@@ -93,10 +93,8 @@ function medicaments($link,$id,$date, $insu){
       }
       while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
         $posol = $rowp['posologie'];
-      }
-      
-      
-      echo '<b> (<font color="blue"> ' . $posol . '</font>)</b></td>';
+        echo '<b> (<font color="blue"> ' . $posol . '</font>)</b></td>';
+      }            
       echo '<td><input type="text" class="form-control" value="" id="quantity" name=" quantity" placeholder="qtty" style="width:80%; height:30px; margin-top:2px; margin-bottom:2px; display: inline; border: 1px solid #4CAF50;" required="required">
       <input type="hidden" class="form-control" value="' . $row['client_id'] . '" name="wid" placeholder="qtty">
       <input type="hidden" class="form-control" value="' . $date . '" name="date" placeholder="qtty">
