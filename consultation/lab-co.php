@@ -101,7 +101,7 @@ $today = date('Y-m-d');
           <td>
             <!---------------------------------------------------------------------------------------->
             <form action="" method="post">
-              <input type="text" placeholder="Exam name <?php echo $insu1; ?>" style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off" name="product" size="30" onKeyUp="getVote(this.value,<?php echo $insu; ?>,<?php echo $id; ?>,<?php echo $date; ?>,<?php echo $service; ?>)" />
+              <input type="text" placeholder="Exam name" style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off" name="product" size="30" onKeyUp="getVote(this.value,<?php echo $insu; ?>,<?php echo $id; ?>,<?php echo $date; ?>,<?php echo $service; ?>)" />
             </form>
             <!---------------------------------------------------------------------------------------->
           </td>
