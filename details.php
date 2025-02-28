@@ -1,5 +1,7 @@
 <?php
 session_start();
+$percentage = $_SESSION['percentage'];
+
 if (!$_SESSION['valid_user']) {
 	header("Location: login.php");
 	exit;
@@ -601,9 +603,16 @@ include('link.php');
 
 			<?php } ?>
 
-			<?php // echo $real_date; ?>
+			<?php // echo $real_date; 
+			if ($percentage ==1) {
+			 ?>
+			 <iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
+				src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
+				<?php } else { ?>
+
 			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
 				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
+			<?php }	?>
 
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
 			<iframe

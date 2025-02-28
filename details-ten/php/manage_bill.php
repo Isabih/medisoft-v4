@@ -30,13 +30,14 @@ function tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $date
 		$due_client = 0;
 	}
 	if ($paid == 1) {
-		if ($insu !== 'PRIVE') {
+		if ($insu !== 'PRIVE' ){
+		
 			if ($ticket > 0) {
 				mysqli_query($con, "INSERT INTO orders (client_id,item,type, quantity, unityp, period, date, insured, user) 
-                               VALUES ($client_id, '$item', '$type', '1' , '$ticket', '$period', '$date',0, '$user')");
+                               VALUES ($client_id, '$item', '$type', '1' , '$ticket', '$period', '$date1',0, '$user')");
 			}
 
-			$med1 = "SELECT order_id FROM orders WHERE client_id=$client_id AND type='TM' AND date='$date' ORDER BY order_id DESC LIMIT 1 ";
+			$med1 = "SELECT order_id FROM orders WHERE client_id=$client_id AND type='TM' AND date='$date1' ORDER BY order_id DESC LIMIT 1 ";
 			$retvalmed1 = mysqli_query($con, $med1);
 			if (!$retvalmed1) {
 				die('Could not get data: ' . mysqli_error($con));
@@ -111,7 +112,7 @@ function prive($client_id, $date, $date1, $insu, $no, $client_idd, $name, $user,
 					if ($cat == 1) {
 						echo '';
 					} else {
-						echo 'TM-Ambulance(' . $rowz['quantity'] . 'x' . $rowz['unityp'] . ')*10%=' . ($rowz['unityp'] * $rowz['quantity']) * 0.1 . '<br>';
+						echo 'Ambulance(' . $rowz['quantity'] . 'x' . $rowz['unityp'] . ')=' . ($rowz['unityp'] * $rowz['quantity']) . '<br>';
 					}
 				} else {
 					echo '' . $rowz['act'] . '(' . $rowz['quantity'] . 'x' . $rowz['unityp'] . ')=' . $rowz['unityp'] * $rowz['quantity'] . '<br>';
@@ -188,37 +189,42 @@ function prive($client_id, $date, $date1, $insu, $no, $client_idd, $name, $user,
 		if ($insured == 0) {
 			$total_not += $qtty * $unitp;
 		}
+		if (!$item_exists) {
+			if ($paid == 1) {
+				if ($insu == 'PRIVE' or $insu == 'MUSA') {
+					if ($typ == 'ambulance' && $cat == 1) {
+					} elseif ($typ == 'ambulance' && $cat == 0) {
+						mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name, item, type, unitp, qtty, date, active, user) 
+            VALUES ('$no', '$client_idd', '$name', '$item', '$typ', '$unitp', '$qtty', '$date1', '$order_id', '$user')");
+					} elseif ($typ == 'ambulance' && $cat !== 1) {
+						if ($cat != 100) {
+							$mamba = ($unitp * $qtty) * 0.1;
+							mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name, item, type, unitp, qtty, date, active, user) 
+                VALUES ('$no', '$client_idd', '$name', '$item', 'TM', '$mamba', '1', '$date1', '$order_id', '$user')");
+						} else {
+							$mamba = $unitp * $qtty;
 
-		if ($paid == 1) {
-			if ($insu == 'PRIVE' or $insu == 'MUSA') {
-
-				if ($typ == 'ambulance' && $cat == 1) {
-				} elseif ($typ == 'ambulance' && $cat == 0) {
-					mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user) 
-								VALUES ('$no', '$client_idd', '$name', '$item','$typ' , '$unitp', '$qtty', '$date1',$order_id, '$user')");
-				} elseif ($typ == 'ambulance' && $cat !== 1) {
-					mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user) 
-							VALUES ('$no', '$client_idd', '$name', '$item','TM' , '$unitp', '$qtty', '$date1',$order_id, '$user')");
+							mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name, item, type, unitp, qtty, date, active, user) 
+                VALUES ('$no', '$client_idd', '$name', '$item', 'TM', '$mamba', '1', '$date1', '$order_id', '$user')");
+						}
+					} else {
+						if ($insured == 0 || $insu == 'PRIVE') {
+							mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name, item, type, unitp, qtty, date, active, user) 
+                VALUES ('$no', '$client_idd', '$name', '$item', '$typ', '$unitp', '$qtty', '$date1', '$order_id', '$user')");
+						}
+					}
 				} else {
 					if ($insured == 0) {
-						mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user) 
-								VALUES ('$no', '$client_idd', '$name', '$item','$typ' , '$unitp', '$qtty', '$date1',$order_id, '$user')");
+						mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name, item, type, unitp, qtty, date, active, user) 
+                        VALUES ('$no', '$client_idd', '$name', '$item', '$typ', '$unitp', '$qtty', '$date1', '$order_id', '$user')");
+					} elseif ($typ == 'TM') {
+						mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name, item, type, unitp, qtty, date, active, user) 
+                        VALUES ('$no', '$client_idd', '$name', 'TM', 'TM-AMB', '$tamb', '1', '$date1', '$order_id', '$user')");
 					}
-					if ($insu == 'PRIVE') {
-						mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user) 
-								VALUES ('$no', '$client_idd', '$name', '$item','$typ' , '$unitp', '$qtty', '$date1',$order_id, '$user')");
-					}
-				}
-			} else {
-				if ($insured == 0) {
-					mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user) 
-								VALUES ('$no', '$client_idd', '$name', '$item','$typ' , '$unitp', '$qtty', '$date1',$order_id, '$user')");
-				} elseif ($typ == 'TM') {
-					mysqli_query($con, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user) 
-								VALUES ('$no', '$client_idd', '$name', 'TM-Ambulance','TM-AMB' , '$tamb', '1', '$date1',$order_id, '$user')");
 				}
 			}
 		}
+
 	}
 }
 
@@ -229,7 +235,7 @@ function insert_TM_Musa_orders($client_id, $date, $user_tm, $user, $no, $name, $
 
 
 	if ($gt_invoice > 0) {
-		mysqli_query($link, "INSERT INTO orders (client_id,item,type, quantity, unityp, period, date, insured, user) VALUES ($client_id, 'TM-MUSA', 'TM', '1' , '$gt_invoice', '$period', '$date',0, '$user_tm')");
+		mysqli_query($link, "INSERT INTO orders (client_id,item,type, quantity, unityp, period, date, insured, user) VALUES ($client_id, 'TM-MUSA', 'TM', '1' , '$gt_invoice', '$period', '$date1',0, '$user_tm')");
 	}
 
 	// mysqli_query($link, "INSERT INTO orders (client_id, item, type, quantity, unityp, period, date, insured, user) VALUES ($client_id, 'TM-MUSA', 'TM', '1' , '$gt_invoice', '$period', '$date',0, '$user_tm') ON DUPLICATE KEY UPDATE unityp = VALUES(unityp)");
@@ -245,7 +251,7 @@ function insert_TM_Musa_orders($client_id, $date, $user_tm, $user, $no, $name, $
 
 	if ($gt_invoice > 0) {
 
-		mysqli_query($link, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user)VALUES ('$no', '$client_id', '$name', 'TM-MUSA','TM' , '$gt_invoice', 1, '$date',$order_id, '$user')");
+		mysqli_query($link, "INSERT INTO receipt (receipt_id, client_id, client_name,item,type, unitp, qtty, date,active, user)VALUES ('$no', '$client_id', '$name', 'TM-MUSA','TM' , '$gt_invoice', 1, '$date1',$order_id, '$user')");
 	}
 }
 

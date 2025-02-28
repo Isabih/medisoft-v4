@@ -32,3 +32,5 @@ UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
 UPDATE clients SET nida = '0' WHERE clients.nida = '';
+-- 
+UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save the Children';

@@ -213,7 +213,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										insuranceForm('EDEN CARE', 'insurances/eden.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
 										echo '</div>';
 										echo '<div class="d-flex">';
-										insuranceForm('SAVE THE CHILDREN', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
+										insuranceForm('Save the Children', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
 										echo '</div>';
 									}
 									?>

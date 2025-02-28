@@ -381,6 +381,25 @@
 								}
 								echo $radiantp;
 							}
+							elseif ($insu == 'EDEN CARE') {
+								if ($categorie == 0) {
+									$edenp = $gt;
+									$eden_ass = 0;
+								} else {
+									$edenp = $gt - ($gt * $categorie);
+									$eden_ass = $gt * $categorie;
+								}
+								echo $edenp;
+							}elseif ($insu == 'UBF') {
+								if ($categorie == 0) {
+									$ubfp = $gt;
+									$ubf_ass = 0;
+								} else {
+									$ubfp = $gt - ($gt * $categorie);
+									$ubf_ass = $gt * $categorie;
+								}
+								echo $ubfp;
+							}
 						}
 						?>
 					</center>
@@ -417,6 +436,14 @@
 						} elseif ($insu == 'RADIANT') {
 							echo $radiant_ass;
 							$tot_not = $tot_not + $radiant_ass;
+						}
+						elseif ($insu == 'EDEN CARE') {
+							echo $eden_ass;
+							$tot_not = $tot_not + $eden_ass;
+						}
+						elseif ($insu == 'UBF') {
+							echo $ubfass;
+							$tot_not = $tot_not + $ubfass;
 						}
 					}
 					?>

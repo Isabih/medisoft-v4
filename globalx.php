@@ -150,14 +150,14 @@
 
           <div class="col-lg-6" style="border: 1px solid #09F;">
             <br>
-            <h4 class="text-center">DATA COLLECTION TOOL</h4>            
+            <h4 class="text-center">DATA COLLECTION TOOLs</h4>            
             <?php
               echo'<form action="cashier/cashier.php" method="POST" target="_blank">
               <center><table width="0" bgcolor="#CCC" border="0" style="font-size:15px;">
                 <tr>
                   <td>MONTH:&nbsp;&nbsp;&nbsp;</td>';
                     echo"<td><select name='period' >";                    
-                    $retval = mysqli_query($link,"SELECT DISTINCT period FROM orders ORDER BY date DESC");
+                    $retval = mysqli_query($link,"SELECT DISTINCT period FROM orders ORDER BY period DESC");
                     if(! $retval ){ die('Could not get data: ' . mysqli_error($link)); }    
                     while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
                     { echo'<option value="'.$row['period'].'">'.$row['period'].'</option>'; }

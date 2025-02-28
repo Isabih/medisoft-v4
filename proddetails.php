@@ -8,7 +8,7 @@
 <?php
 session_start();
 include('link.php');
-echo $code =$_REQUEST['product'];
+ $code =$_REQUEST['product'];
 $products = "SELECT  qtty FROM products  WHERE prod_id='$code'";
         $retval = mysqli_query($link,$products);
         if(! $retval )
@@ -17,7 +17,7 @@ $products = "SELECT  qtty FROM products  WHERE prod_id='$code'";
                  {  
 				    echo '<font color="#FF0000">';
 					$prev=$row['qtty'];
-					echo 'Distributionsssss:<strong>'.$row['qtty'].'</strong>&nbsp;&nbsp;&nbsp;';
+					echo 'Distribution:<strong>'.$row['qtty'].'</strong>&nbsp;&nbsp;&nbsp;';
 					//echo 'Stock:<strong>'.$row['stock'].'</strong>';
 					echo'</font>';
 		$pe="SELECT description,balance,stock_id FROM stock,products WHERE stock.prod_id=products.prod_id AND stock.prod_id=$code ORDER BY stock_id DESC LIMIT 1";
@@ -27,7 +27,7 @@ $products = "SELECT  qtty FROM products  WHERE prod_id='$code'";
          while($rowpe = mysqli_fetch_array($retvalpe, MYSQLI_ASSOC))
                  {	
 				 //echo $rowpe['description'].'<font color="#FF0000">----<strong>'.$rowpe['balance'].'</strong></font><br>'; 
-				 echo 'Stock:ed<strong>'.$rowpe['balance'].'</strong>';
+				 echo 'Stock<strong>'.$rowpe['balance'].'</strong>';
 				 }
 				 }
 $_SESSION['prev']=$prev;

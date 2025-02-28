@@ -250,7 +250,7 @@
 				<th rowspan="2" width="200">TM + autres services non couverts par l'assurance</th>
 				<td rowspan="3">
 					<?php
-						if ($insu == 'MUSA' && $percentage == 1) {
+						if ($insu == 'MUSA' && $percentage != 1) {
 							$products = "SELECT * FROM orders WHERE client_id=$id AND date='$date'";
 							$retval = mysqli_query($link, $products);
 							if (!$retval) {
@@ -285,7 +285,7 @@
 						<button class="button">TRANSFER</button>
 					</form> -->
 				</td>
-			</tr>
+			</tr> 
 			<tr bgcolor="#D2E9FF">
 				<th scope="col">TOTAL</th>
 				<th scope="col"><?php if (!empty($id)) echo $insu; ?></th>
@@ -377,6 +377,61 @@
 									}
 									echo $radiantp;
 								}
+								elseif ($insu == 'EDEN CARE') {
+									if ($categorie == 0) {
+										$edenp = $gt;
+										$eden_ass = 0;
+									} else {
+										$edenp = $gt - ($gt * $categorie);
+										$eden_ass = $gt * $categorie;
+									}
+									echo $edenp;
+								} elseif ($insu == 'UBF') {
+									if ($categorie == 0) {
+										$ubfp = $gt;
+										$ubf_ass = 0;
+									} else {
+										$ubfp = $gt - ($gt * $categorie);
+										$ubf_ass = $gt * $categorie;
+									}
+									echo $ubfp;
+								} elseif ($insu == 'UR') {
+									if ($categorie == 0) {
+										$urp = $gt;
+										$ur_ass = 0;
+									} else {
+										$urp = $gt - ($gt * $categorie);
+										$ur_ass = $gt * $categorie;
+									}
+									echo $urp;
+								} elseif ($insu == 'PRISONER') {
+									if ($categorie == 0) {
+										$prisonerp = $gt;
+										$prisoner_ass = 0;
+									} else {
+										$prisonerp = $gt - ($gt * $categorie);
+										$prisoner_ass = $gt * $categorie;
+									} 
+									echo $prisonerp;
+								} elseif ($insu == 'SAVE THE CHILDREN') {
+									if ($categorie == 0) {
+										$savep = $gt;
+										$save_ass = 0;
+									} else {
+										$savep = $gt - ($gt * $categorie);
+										$save_ass = $gt * $categorie;
+									} 
+									echo $savep;
+								} elseif ($insu == 'indigent') {
+									if ($categorie == 0) {
+										$indigentp = $gt;
+										$indigent_ass = 0;
+									} else {
+										$indigentp = $gt - ($gt * $categorie);
+										$indigent_ass = $gt * $categorie;
+									} 
+									echo $indigentp;
+								}
 							}
 						?>
 					</center>
@@ -418,6 +473,24 @@
 						} elseif ($insu == 'RADIANT') {
 							echo $radiant_ass;
 							$tot_not += $radiant_ass;
+						} elseif ($insu == 'EDEN CARE') {
+							echo $eden_ass;
+							$tot_not += $eden_ass;
+						}elseif ($insu == 'UBF') {
+							echo $ubf_ass;
+							$tot_not += $ubf_ass;
+						}elseif ($insu == 'UR') {
+							echo $ur_ass;
+							$tot_not += $ur_ass;
+						}elseif ($insu == 'PRISONER') {
+							echo $prisoner_ass;
+							$tot_not += $prisoner_ass;
+						}elseif ($insu == 'SAVE THE CHILDREN') {
+							echo $save_ass;
+							$tot_not += $save_ass;
+						}elseif ($insu == 'indigent') {
+							echo $indigent_ass;
+							$tot_not += $indigent_ass;
 						} else {
 							echo "Unknown insurance type: " . htmlspecialchars($insu);
 						}
@@ -433,7 +506,7 @@
 							} elseif ($insu == 'INDIGENT') {
 								echo $tot_not + $prive;
 							} else {
-								echo $tot_not;
+								echo round($tot_not,2);
 							}
 							$_SESSION['amount'] = $tot_not; //amount to pay
 							$_SESSION['tm'] = $tm;

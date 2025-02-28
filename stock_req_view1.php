@@ -233,7 +233,7 @@ if (isset($_POST['req_code'])) {
         echo '<form action="stock_req_view1.php" method="post">
         <input type="hidden" value="' . $req_code . '" name="conf" />
         <input type="hidden" name="user_id" value="' . $user_id . '">
-        <button class="button" id="confirming"><span>Confirmss</span></button>
+        <button class="button" id="confirming"><span>Confirm</span></button>
         </form>';
     }
     ?>

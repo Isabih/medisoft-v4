@@ -100,6 +100,9 @@
 				case "EDEN CARE":
 					$tarif = $td;
 					break;
+				case "Save the Children":
+					$tarif = $ta;
+					break;
 
 				default:
 			}

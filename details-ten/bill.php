@@ -1,4 +1,6 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 include('../link.php');
 include('php/invoice_manager.php');
 include('php/manage_bill.php');
@@ -12,11 +14,11 @@ if (isset($_POST['paid'])) {
 }
 //get info about the client 
 $client_id = $_GET['id'];
-$client_idd = $_GET['id'];
-$date = $_GET['date'];
-$date1 = date('y-m-d');
+ $client_idd = $_GET['id'];
+ $date = $_GET['date'];
+ $date1 = date('Y-m-d');
 
-$clientinfo = "SELECT beneficiary, categorie, insurance FROM clients WHERE client_id=$client_id ";
+$clientinfo = "SELECT beneficiary, categorie, insurance FROM clients WHERE client_id=$client_idd ";
 $retvalmed1 = mysqli_query($link, $clientinfo);
 if (!$retvalmed1) {
 	die('Could not get data: ' . mysqli_error($link));
@@ -42,11 +44,11 @@ while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
 consommable('bill', $client_id, $date);
 consultation('bill', $client_id, $date);
 examin('bill', $client_id, $date);
-radio('bill', $client_id, $date);
+// radio('bill', $client_id, $date);
 medecine('bill', $client_id, $date);
 actes('bill', $client_id, $date);
 hospitalization('bill', $client_id, $date);
-ambulance('bill', $client_id, $date);
+$ambulancia=ambulance('bill', $client_id, $date);
 $gt = $cons + $lab + $med + $rad + $conso + $soins + $hosp + $amb;
 $gt_invoice = $gt * 0.1;
 
@@ -140,16 +142,32 @@ $no = $no + 1;
 					// 	if (($stat != null && $insu != 'PRIVE'))
 					// 		echo '<strong>TOTAL: ' . $total + $tm_musa . 'FRW</strong><br>';
 					// } else {
-					echo '<strong>TOTAL: ' . $total . 'FRW</strong><br>';
-					echo 'Total (insured): ' . $total_in . 'FRW<br>';
-					echo 'Total (not insured): ' . $total_not . 'FRW<br>';
+					// echo '<strong>TOTAL: ' . $total . 'FRW</strong><br>';
+					if ($insu == 'PRIVE') {
+					echo '<strong>TOTAL: ' . $gt + $total_not . 'FRW</strong><br>';
+
+					}else {
+					echo '<strong>TOTAL: ' . $gt . 'FRW</strong><br>';
+					}
 					if (($stat != null && $insu != 'PRIVE')) {
+						echo 'Total (insured): ' . $total_in . 'FRW<br>';
+						echo 'Total (not insured): ' . $total_not . 'FRW<br>';
+						if($insu == 'MUSA'){
 						echo 'TM-MUSA = ' . $tm_musa . '<br>';
+						}else {
+							# code...
+							echo 'TM-.' .$insu. '. = ' . $ticket . '<br>';
+						}
+						echo 'TM-Ambulance: ' . round($ambulancia * 0.1,2). 'FRW<br>';
+						if ($insu == 'MUSA'){
+						echo '<strong>TOTAL DUE: ' . $due_client . 'FRW</strong><br>';
+						}else {
+						echo '<strong>TOTAL DUE: ' . $due_client + $total_not. 'FRW</strong><br>';
+
+						}
 					} else {
 						echo 'TM: ' . $ticket . 'FRW<br>';
 					}
-					echo 'TM-Ambulance: ' . $tamb . 'FRW<br>';
-					echo '<strong>TOTAL DUE: ' . $due_client . 'FRW</strong><br>';
 					// }
 					
 					?>
@@ -238,8 +256,6 @@ $no = $no + 1;
 			</form>
 			<?php
 		}
-
-
 		?>
 		<!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
 </body>

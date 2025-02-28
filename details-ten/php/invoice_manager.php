@@ -277,9 +277,16 @@ function ambulance($echo, $id, $date)
     else
       $amb_not += $tot;
     $i++;
-    echo '<div style=" border-bottom:1px solid #000;">' . $i . '-' . $row_ambu['act'] . '<b>(' . $row_ambu['quantity'] . '*' . $row_ambu['unityp'] . 'Frw=' . $row_ambu['unityp'] * $row_ambu['quantity'] . 'Frw)</b><br>';
-    echo '</div>';
+
+    if ($row_ambu['insured'] == '1')
+      $ambula = $amb;
+    else
+      $ambula = $amb_not;
+
+    // echo '<div style=" border-bottom:1px solid #000;">' . $i . '-' . $row_ambu['act'] . '<b>(' . $row_ambu['quantity'] . '*' . $row_ambu['unityp'] . 'Frw=' . $row_ambu['unityp'] * $row_ambu['quantity'] . 'Frw)</b><br>';
+    // echo '</div>';
   }
+  return $ambula ;
 }
 
 function gt_invoice()

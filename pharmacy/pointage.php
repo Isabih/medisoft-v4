@@ -156,7 +156,7 @@
                 <div class="col-md-3 mt-3">
                   <?php
                   if (!empty($code)) {
-                    $products = "SELECT MAX(voucher_no) AS voucher, printed FROM orders WHERE client_id=$code AND date='$date'";
+                    $products = "SELECT MAX(voucher_no) AS voucher, printed FROM orders WHERE client_id=$code AND date='$date' GROUP BY printed";
                     $retval = mysqli_query($link, $products);
                     if (!$retval) {
                       die('Could not get data: ' . mysqli_error($link));

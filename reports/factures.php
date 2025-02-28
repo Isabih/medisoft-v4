@@ -59,7 +59,7 @@
               <th style="border:1px solid #000;">COMPASSION</th>
               <th style="border:1px solid #000;">INDIGENTS</th>
               <th style="border:1px solid #000;">PRIVE</th>
-              <th style="border:1px solid #000;">SAVE THE CHILDREN</th>
+              <th style="border:1px solid #000;">Save the Children</th>
               <th style="border:1px solid #000;">MIS.UR</th>
               <th style="border:1px solid #000;">PRISONER</th>
               <th style="border:1px solid #000;">UBF</th>

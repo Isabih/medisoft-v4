@@ -26,43 +26,22 @@
     if ($insu == 'MUSA') {
       $musa = 1;
     }
+    $qryq = mysqli_query($link, "SELECT * FROM orders WHERE client_id='$id' and date='$date' and item='288'");
+  if (!$qryq) { die('Error: ' . mysqli_error($link));  }
+  if (mysqli_num_rows($qryq) > 0) {
+    $ba = mysqli_query($link, "DELETE FROM orders WHERE client_id='$id' and date='$date' and item='288'");
+    if (!$ba) { die('Could not Insert data: ' . mysqli_error($link)); }
+
     $a = mysqli_query($link, "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, date, status, insured, user) 
                                 VALUES ($id,'$pid', 'consommable', 1, 0, $service, '$period', '$date', 'finished',0, '$uid')");
-    if (!$a) {
-      die('Could not Insert data: ' . mysqli_error($link));
-    }
+    if (!$a) { die('Could not Insert data: ' . mysqli_error($link)); }
+  }else{
+    $a = mysqli_query($link, "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, date, status, insured, user) 
+                                VALUES ($id,'$pid', 'consommable', 1, 0, $service, '$period', '$date', 'finished',0, '$uid')");
+    if (!$a) { die('Could not Insert data: ' . mysqli_error($link)); }
+  }
   }
 
-  // ========Mustapha code================
-  // require('../consultation/consult.class.php');
-  // $defper = "SELECT age	FROM clients WHERE client_id='$id'  ";
-  // $retvalper = mysqli_query($link, $defper);
-  // if (!$retvalper) {
-  //   die('Could not get data: ' . mysqli_error($link));
-  // }
-  // while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-  //   $imyaka = $defrowper['age'];
-  // }
-  // $today=date('Y-m-d');
-  // $amezi = round((strtotime($today) - strtotime($imyaka)) / 60 / 60 / 24 / 30, 0);
-  // $iminsi = round((strtotime($today) - strtotime($imyaka)) / 60 / 60 / 24, 0);
-  // $imyak = round((strtotime($today) - strtotime($imyaka)) / 60 / 60 / 24 / 30 / 12, 0);
-
-  // if ($iminsi <= 7) 
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'pcmi-yellow.json';
-  // elseif ($iminsi >= 7 && $amezi < 2)
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'pcmi-red.json';
-  // elseif ($amezi >= 2 && $imyak < 5)
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'pcmi.json';
-  // elseif ($imyak >= 5 && $service == 1)
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'opd.json';
-  // else
-  // $cashFile ='../../database'.DIRECTORY_SEPARATOR.'others.json';
-
-  // $data = array(); 
-
-  //======================================
-  //======================client info===============================
   $qry = mysqli_query($link, "SELECT client_id,sex,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,
     insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector    
     FROM clients WHERE client_id='$id'");

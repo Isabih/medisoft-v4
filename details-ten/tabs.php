@@ -116,7 +116,7 @@
           $service = $res['service'];
 
           details_li('#conso','../img/icons/conso.png','CONSOMMABLES');
-          // details_li('#trait','../img/icons/act.png','Acte Medical');
+          details_li('#trait','../img/icons/act.png','Acte Medical');
           details_li('#amb','../img/icons/ambulance.png','AMBULANCE');
           if ($insu == 'INDIGENT') {}else{
             details_li('#bill','../img/icons/bill.png','Facture');
@@ -137,7 +137,7 @@
         } else {
           details_tab('conso','consum.php',$id,$insu,$date,$service);
           details_tab('amb','ambu.php',$id,$insu,$date,$service);
-          // details_tab('trait','actes.php',$id,$insu,$date,$service);
+          details_tab('trait','actes.php',$id,$insu,$date,$service);
           if ($insu == 'INDIGENT') {}else{
             details_tab('bill','bill.php',$id,$insu,$date,$service);
           }
