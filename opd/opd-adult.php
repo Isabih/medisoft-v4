@@ -510,7 +510,7 @@ if (isset($_POST['client'])) {
 
 						Zone:
 						<input type="radio" name="zone_selection" id="pcm39" 
-						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" checked />
+						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						HZ:
 						<input type="radio" name="zone_selection" id="pcm40" 
