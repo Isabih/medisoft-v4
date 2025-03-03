@@ -51,7 +51,7 @@
 							<?php
 								$products = "SELECT district_id, district FROM districts_client";
 								echo '<select style="font-size:13px;" class="form-control form-control-sm" name="district" onchange="wipe(this.value)" required>';
-								echo '<option value="'.$district_id.'">' . $distid . '</option>';
+								echo '<option value="'.$distid.'">' . $districtid . '</option>';
 								$retval = mysqli_query($link, $products);
 								if (!$retval) {	die('Could not get data: ' . mysqli_error($link));	}
 								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -85,7 +85,7 @@
 				<tr>
 					<td align="right" style="padding-right:10px;">Cell</td>
 					<td style="padding-right:100px;">
-						<div id="pollza"></div>
+						<!-- <div id="pollza"></div> -->
 						<?php
 							$products = "SELECT cell,cell_id FROM cells_client";
 							echo '<select style="font-size:13px;" class="form-control form-control-sm" name="cell" id="update_cell" required>';

@@ -129,7 +129,7 @@
 			}
 
 			$newq = $prev - $qtty; //new qtty		
-			$b = mysqli_query($link, "UPDATE products SET qtty ='$newq'  WHERE description ='$prod'"); //update the stock qtty
+			$b = mysqli_query($link, "UPDATE products SET qtty ='$newq' WHERE description ='$prod'"); //update the stock qtty
 			if (!$b) {
 				die('Could not Update data: ' . mysqli_error($link));
 			}

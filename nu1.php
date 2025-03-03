@@ -235,10 +235,10 @@
           $qryokk = mysqli_query($link, $selokk);
           $rowksk = mysqli_fetch_array($qryokk);
           $village = $rowksk['village'];
-          $distokk = "SELECT district,district_id FROM districts_client WHERE district='$distid'";
+          $distokk = "SELECT district FROM districts_client WHERE district_id='$distid'";
           $qryokkd = mysqli_query($link, $distokk);
           $rowkskd = mysqli_fetch_array($qryokkd);
-          $districtid = $rowkskd['district_id'];
+          $districtid = $rowkskd['district'];
 
           if ($rowkk['insurance'] == "MUSA") {
             include('update_musa.php');
