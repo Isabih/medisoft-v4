@@ -121,46 +121,6 @@ if (isset($_POST['client'])) {
 	}
 }
 ?>
-
-<?php
-// -----------------------------
-// Retrieve previously saved selections from the database
-// -----------------------------
-
-// Retrieve the saved Zone selection (indicator_id 39, 40, or 41)
-$zoneSelected = "";
-if (isset($code)) {
-    include('../link.php');
-    $zoneQuery = "SELECT indicator_id FROM evaluations_old 
-                  WHERE client_id='$code' 
-                    AND date='$date_opd' 
-                    AND service=$service 
-                    AND indicator_id IN (39,40,41)
-                  LIMIT 1";
-    $resultZone = mysqli_query($link, $zoneQuery);
-    if ($resultZone && mysqli_num_rows($resultZone) > 0) {
-        $row = mysqli_fetch_assoc($resultZone);
-        $zoneSelected = $row['indicator_id'];
-    }
-}
-
-// Retrieve the saved NAC selection (indicator_id 2 or 3)
-$nacSelected = "";
-if (isset($code)) {
-    include('../link.php');
-    $nacQuery = "SELECT indicator_id FROM evaluations_old 
-                 WHERE client_id='$code' 
-                   AND date='$date_opd' 
-                   AND service=$service 
-                   AND indicator_id IN (2,3)
-                 LIMIT 1";
-    $resultNAC = mysqli_query($link, $nacQuery);
-    if ($resultNAC && mysqli_num_rows($resultNAC) > 0) {
-        $row = mysqli_fetch_assoc($resultNAC);
-        $nacSelected = $row['indicator_id'];
-    }
-}
-?>
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -550,18 +510,15 @@ if (isset($code)) {
 
 						Zone:
 						<input type="radio" name="zone_selection" id="pcm39" 
-						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($zoneSelected == 39) ? "checked" : "" ?> />
+						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" checked />
 
 						HZ:
 						<input type="radio" name="zone_selection" id="pcm40" 
-						       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($zoneSelected == 40) ? "checked" : "" ?> />
+						       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						HD:
 						<input type="radio" name="zone_selection" id="pcm41" 
-						       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($zoneSelected == 41) ? "checked" : "" ?> />
+						       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						<!-- 
 						  Explanation:
@@ -573,13 +530,12 @@ if (isset($code)) {
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
 						NC:
 						<input type="radio" name="nac_selection" id="pcm2" 
-						       onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($nacSelected == 2) ? "checked" : "" ?> />
+						       onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						AC:
 						<input type="radio" name="nac_selection" id="pcm3" 
-						       onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($nacSelected == 3) ? "checked" : "" ?> />						,&nbsp;&nbsp;
+						       onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+						,&nbsp;&nbsp;
 						Taille:
 						<?= input_box(8, $code, $date_opd, 45, $service); ?>,
 						Temperature:
