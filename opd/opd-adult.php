@@ -122,19 +122,19 @@ if (isset($_POST['client'])) {
 }
 ?>
 <?php
-  // Retrieve the selected zone (if any) for the current client, date, and user.
-  // Assume $code is the client id and $date_opd holds the date.
-  $selectedZone = '';
-  $qry = mysqli_query($link, "SELECT indicator_id FROM evaluations_old 
+// Retrieve the current zone selection from the evaluations_old table if it exists.
+// Assumes $link, $code (client id), $date_opd, and session (for user_id) are already available.
+$selectedZone = '';
+$query = mysqli_query($link, "SELECT indicator_id FROM evaluations_old 
                                WHERE client_id = $code 
                                  AND date = '$date_opd' 
                                  AND user_id = {$_SESSION['user_id']} 
                                  AND indicator_id IN (39,40,41) 
-                               ORDER BY id DESC LIMIT 1");
-  if($qry && mysqli_num_rows($qry) > 0) {
-      $row = mysqli_fetch_assoc($qry);
-      $selectedZone = $row['indicator_id'];
-  }
+                               LIMIT 1");
+if($query && mysqli_num_rows($query) > 0) {
+    $row = mysqli_fetch_assoc($query);
+    $selectedZone = $row['indicator_id'];
+}
 ?>
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
@@ -250,15 +250,19 @@ if (isset($_POST['client'])) {
 
 		// New JavaScript function to update the zone selection
 		function updateZoneSelection(selectedValue, date, client, service) {
+		    // The "selectedValue" is one of 39, 40, or 41 indicating which option was selected.
+		    // Using AJAX we send the new selection to the server.
 		    $.ajax({
 		        url: "pcmdata_old.php", // Server-side handler
 		        type: "GET",
-		        data: "value=" + selectedValue +
-		              "&date=" + date +
-		              "&group=zone" + // Group flag for zone selection
-		              "&client=" + client +
-		              "&service=" + service +
-		              "&type=radio",
+		        // Pass the selected indicator id (value), the date, client, service,
+		        // and add a group parameter to indicate this is the zone group update.
+		        data: "value=" + selectedValue + 
+		              "&date=" + date + 
+		              "&group=zone" + 
+		              "&client=" + client + 
+		              "&service=" + service + 
+		              "&type=radio", 
 		        success: function(data) {
 		            console.log("Server response: " + data);
 		        },
@@ -495,26 +499,28 @@ if (isset($_POST['client'])) {
 					}
 					?>
 					<label>
-						<!-- Updated radio button inputs for exclusive zone selection -->
-						Zone:
-						<input type="radio" name="zone_selection" id="pcm39" 
-						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($selectedZone == 39) ? 'checked' : '' ?> />
+						<!-- Updated section for Zone, HZ, and HD selection -->
+						<!-- We are now using radio buttons with the same "name" so that only one can be selected -->
 
-						HZ:
-						<input type="radio" name="zone_selection" id="pcm40" 
-						       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($selectedZone == 40) ? 'checked' : '' ?> />
+					Zone:
+					<input type="radio" name="zone_selection" id="pcm39" 
+					       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"
+					       <?= ($selectedZone == 39 ? 'checked' : '') ?> />
 
-						HD:
-						<input type="radio" name="zone_selection" id="pcm41" 
-						       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($selectedZone == 41) ? 'checked' : '' ?> />
+					HZ:
+					<input type="radio" name="zone_selection" id="pcm40" 
+					       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"
+					       <?= ($selectedZone == 40 ? 'checked' : '') ?> />
 
-						<!--
+					HD:
+					<input type="radio" name="zone_selection" id="pcm41" 
+					       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')"
+					       <?= ($selectedZone == 41 ? 'checked' : '') ?> />
+
+						<!-- 
 						  Explanation:
-						  - The PHP snippet retrieves the most recent zone (indicator_id 39, 40, or 41) for the current client.
-						  - Each radio button uses a ternary operator to add the 'checked' attribute if its value matches $selectedZone.
+						  - We use input type "radio" with the same "name" attribute ("zone_selection"). This makes the browser enforce that only one option can be selected at a time.
+						  - The onclick event calls a new JavaScript function "updateZoneSelection" passing the indicator id (39, 40, or 41), the date, client code, and service.
 						-->
 						,&nbsp;&nbsp;
 						Poids:
