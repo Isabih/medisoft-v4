@@ -42,11 +42,23 @@ class Client
   public function search($query)
   {
     $search = "%" . $query . "%";
-    $sql = "SELECT * FROM " . $this->table . " WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? ";
+    $sql = "SELECT * FROM " . $this->table . " WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
     $stmt = $this->link->prepare($sql);
     $stmt->execute([$search, $search, $search, $search]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
+  public function searchClients($search) {
+    $query = "SELECT client_id, beneficiary, sex FROM clients 
+              WHERE beneficiary LIKE :search OR client_id LIKE :search";
+    
+    $stmt = $this->link->prepare($query);
+    $stmt->bindValue(':search', "%$search%", PDO::PARAM_STR);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 
   // Update client record
   public function update($client_id, $data)

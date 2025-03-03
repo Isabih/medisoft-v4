@@ -2,6 +2,7 @@
 <html lang="en">
 <?php
 session_start();
+$service = $_GET['service'];
 ?>
 
 <head>
@@ -11,6 +12,7 @@ session_start();
   <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
   <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
   <title>Medisoft OPD</title>
   <style>
@@ -44,36 +46,71 @@ session_start();
 
           <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
-          <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-          <div class="col-md-12 mt-1 mx-2 bg-white shadow-sm">
+          <div class="col-md-11 m-2 bg-white  ">
+            <div class="row">
+              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if($service == 1) echo substr('MENTAL HEALTH',0,8) . "...";?></div>
+              <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
+              <button class="col-md-2 btn btn-info m-2">Fiche MUSA</button>
+              <button class="col-md-2 btn btn-info m-2">Fiche du Patient</button>
+              <button class="col-md-1 btn btn-info m-2">Dr's Note</button>
+              <button class="col-md-1 btn btn-info m-2">Edit</button>
+              <button class="col-md-2 btn btn-warning m-2">Complete</button>
+            </div>
+          </div>
+          <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
             <div class="d-flex align-items-start">
               <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <button class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Home</button>
-                <button class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Profile</button>
-                <button class="nav-link" id="v-pills-messages-tab" data-bs-toggle="pill" data-bs-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Messages</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
-                <button class="nav-link" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Settings</button>
+                <div class="nav-link mb-1">dddddddddddddd</div>
+                <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+                <button class="nav-link mb-1" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Dépistage TB, TB Screening</button>
+                <button class="nav-link mb-1" id="v-pills-messages-tab" data-bs-toggle="pill" data-bs-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Dépistage VIH /HIV Screening</button>
+                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage OEIL /EYE Screening</button>
+                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage IST,IST SCREENING</button>
+                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Depistage NCDs/Screening NCDs</button>
+                <div class="nav-link mb-1">dddddddddddddd</div>
+                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">
+                  Statut d'enregistrement,Etat Gravidique <br>
+                  Resultat Ex Parasitologique (TDR ou GE)
+                </button>
+                <div class="nav-link mb-1">dddddddddddddd</div>
+
+                <button class="nav-link mb-1 bg-success" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Historique</button>
               </div>
-              <div class="tab-content" id="v-pills-tabContent">
+              <div class="tab-content ml-5" id="v-pills-tabContent">
                 <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
                   <?php
                   require_once __DIR__ . '/sections/tabs-consult.php';
                   ?>
                 </div>
                 <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
-
-
+                  <br><br>
                 </div>
-                <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab">...</div>
+                <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab">hhhhhhhhhhbr <br></div>
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+                <div class="border border-danger mt-3 shadow rounded">
+                  <div class="row">
+                    <div class="col-md-12 text-center text-danger">
+                      <br><br>mmmmmmmmm
+
+                    </div>
+                    <div class="col-md-4 text-center text-danger">
+                      <br><br>aaaaaaaa
+
+                    </div>
+                    <div class="col-md-4 text-center text-danger">
+                      <br><br>sssssssss
+
+                    </div>
+                    <div class="col-md-4 text-center text-danger">
+                      <br><br>dddddddddd
+
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

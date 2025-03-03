@@ -29,10 +29,8 @@
 				$encountersData = fetchApiData($encountersUrl);
 				?>
 
-				<div class="modal-content"
-					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-					<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
-						onclick="closePopup()">&times;</span>
+				<div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+					<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="closePopup()">&times;</span>
 
 					<div>
 						<h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
