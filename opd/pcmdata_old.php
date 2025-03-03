@@ -2,6 +2,54 @@
   error_reporting(1|0);
   include('../link.php');
   session_start();
+  // Check if a group parameter is passed and if it is "zone"
+  if(isset($_REQUEST['group']) && $_REQUEST['group'] == 'zone') {
+      // Retrieve required parameters from the request
+      $selectedValue = $_REQUEST['value'];  // This is one of 39, 40, or 41
+      $client = $_REQUEST['client'];
+      $service = $_REQUEST['service'];
+      $date = $_REQUEST['date'];
+      $date = date('Y-m-d', strtotime($date));
+      $user_id = $_SESSION['user_id'];
+
+      // Query the evaluations_old table to see if there is an existing record for this client,
+      // for the current date and user, in the zone group (indicator_id IN (39,40,41))
+      $qry = mysqli_query($link, "SELECT * FROM evaluations_old 
+                                   WHERE client_id = $client 
+                                     AND date = '$date' 
+                                     AND user_id = $user_id 
+                                     AND indicator_id IN (39,40,41)");
+      if(!$qry){ 
+          die('Could Not Get Data: '.mysqli_error($link));
+      }
+      
+      if(mysqli_num_rows($qry) > 0) {
+          // A record already exists for this group; update the record with the new selection.
+          $update = mysqli_query($link, "UPDATE evaluations_old 
+                                          SET indicator_id = $selectedValue 
+                                          WHERE client_id = $client 
+                                            AND date = '$date' 
+                                            AND user_id = $user_id 
+                                            AND indicator_id IN (39,40,41)");
+          if(!$update){ 
+              die('Could Not UPDATE Data: '.mysqli_error($link));
+          }
+          echo "Updated zone selection to " . $selectedValue;
+      } else {
+          // No record exists for this client and date in the zone group; insert a new record.
+          // For the 'page' column we use 1 (or use your own logic as needed)
+          $insert = mysqli_query($link, "INSERT INTO evaluations_old 
+                                          (client_id, page, indicator_id, value, comment, date, service, user_id)
+                                          VALUES ($client, 1, $selectedValue, NULL, '', '$date', $service, $user_id)");
+          if(!$insert){ 
+              die('Could Not Insert Data: '.mysqli_error($link));
+          }
+          echo "Inserted new zone selection with " . $selectedValue;
+      }
+      // End processing for the zone group update
+      exit;
+  }
+
   if(isset($_REQUEST['value']))
   {
     $value=$_REQUEST['value'];
