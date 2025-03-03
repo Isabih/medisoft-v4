@@ -508,9 +508,13 @@ if (isset($_POST['client'])) {
 						Poids:
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
 						NC:
-						<?= check_box(2, 3, $code, $date_opd, $service) ?>,
+						<input type="radio" name="nac_selection" id="pcm2" 
+						       onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 						AC:
-						<?= check_box(3, 2, $code, $date_opd, $service) ?>,&nbsp;&nbsp;
+						<input type="radio" name="nac_selection" id="pcm3" 
+						       onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+						,&nbsp;&nbsp;
 						Taille:
 						<?= input_box(8, $code, $date_opd, 45, $service); ?>,
 						Temperature:
