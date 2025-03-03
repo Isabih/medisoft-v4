@@ -250,19 +250,15 @@ if (isset($_POST['client'])) {
 
 		// New JavaScript function to update the zone selection
 		function updateZoneSelection(selectedValue, date, client, service) {
-		    // The "selectedValue" is one of 39, 40, or 41 indicating which option was selected.
-		    // Using AJAX we send the new selection to the server.
 		    $.ajax({
 		        url: "pcmdata_old.php", // Server-side handler
 		        type: "GET",
-		        // Pass the selected indicator id (value), the date, client, service,
-		        // and add a group parameter to indicate this is the zone group update.
-		        data: "value=" + selectedValue + 
-		              "&date=" + date + 
-		              "&group=zone" + 
-		              "&client=" + client + 
-		              "&service=" + service + 
-		              "&type=radio", 
+		        data: "value=" + selectedValue +
+		              "&date=" + date +
+		              "&group=zone" + // Group flag for zone selection
+		              "&client=" + client +
+		              "&service=" + service +
+		              "&type=radio",
 		        success: function(data) {
 		            console.log("Server response: " + data);
 		        },
