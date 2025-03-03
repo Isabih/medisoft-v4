@@ -121,18 +121,6 @@ if (isset($_POST['client'])) {
 	}
 }
 ?>
-<?php
-  // Retrieve the current zone selection (if any) from evaluations_old using client id only.
-  $selected_zone = null;
-  $query_zone = mysqli_query($link, "SELECT indicator_id FROM evaluations_old 
-                                      WHERE client_id = $code 
-                                        AND indicator_id IN (39,40,41) 
-                                      ORDER BY id DESC LIMIT 1");
-  if ($query_zone && mysqli_num_rows($query_zone) > 0) {
-      $row_zone = mysqli_fetch_assoc($query_zone);
-      $selected_zone = $row_zone['indicator_id'];
-  }
-?>
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -246,16 +234,20 @@ if (isset($_POST['client'])) {
 		}
 
 		// New JavaScript function to update the zone selection
-		function updateZoneSelection(selectedValue, client, service) {
+		function updateZoneSelection(selectedValue, date, client, service) {
+		    // The "selectedValue" is one of 39, 40, or 41 indicating which option was selected.
+		    // Using AJAX we send the new selection to the server.
 		    $.ajax({
 		        url: "pcmdata_old.php", // Server-side handler
 		        type: "GET",
-		        // Removed date parameter; only client, service, and group flag are sent.
+		        // Pass the selected indicator id (value), the date, client, service,
+		        // and add a group parameter to indicate this is the zone group update.
 		        data: "value=" + selectedValue + 
-		              "&client=" + client +
-		              "&service=" + service + 
+		              "&date=" + date + 
 		              "&group=zone" + 
-		              "&type=radio",
+		              "&client=" + client + 
+		              "&service=" + service + 
+		              "&type=radio", 
 		        success: function(data) {
 		            console.log("Server response: " + data);
 		        },
@@ -497,19 +489,15 @@ if (isset($_POST['client'])) {
 
 						Zone:
 						<input type="radio" name="zone_selection" id="pcm39" 
-						       onclick="updateZoneSelection(39, '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($selected_zone == 39 ? 'checked' : '') ?> />
+						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						HZ:
 						<input type="radio" name="zone_selection" id="pcm40" 
-						       onclick="updateZoneSelection(40, '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($selected_zone == 40 ? 'checked' : '') ?> />
+						       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						HD:
 						<input type="radio" name="zone_selection" id="pcm41" 
-						       onclick="updateZoneSelection(41, '<?= $code ?>', '<?= $service ?>')" 
-						       <?= ($selected_zone == 41 ? 'checked' : '') ?> />
-
+						       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
 						<!-- 
 						  Explanation:
