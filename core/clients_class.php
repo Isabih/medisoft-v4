@@ -16,7 +16,7 @@ class Client
       return "Duplicate record found!";
     }
 
-    $sql = "INSERT INTO " . $this->table . "  ( district, section, sector, cellule, nida, insurance, insurance_code, num_affiliation, categorie, famille, chef, beneficiary, serie, adherent, department_aff, age, sex, tel, police, date, mois, time, user, village, cache, prisoner, disability, online) VALUES ( :district, :section, :sector, :cellule, :nida, :insurance, :insurance_code, :num_affiliation, :categorie, :famille, :chef, :beneficiary, :serie, :adherent, :department_aff, :age, :sex, :tel, :police, :date, :mois, NOW(), :user, :village, :cache, :prisoner, :disability, :online)";
+    $sql = "INSERT INTO " . $this->table . "(district, section, sector, cellule, nida, insurance, insurance_code, num_affiliation, categorie, famille, chef, beneficiary, serie, adherent, department_aff, age, sex, tel, police, date, mois, time, user, village, cache, prisoner, disability, online) VALUES ( :district, :section, :sector, :cellule, :nida, :insurance, :insurance_code, :num_affiliation, :categorie, :famille, :chef, :beneficiary, :serie, :adherent, :department_aff, :age, :sex, :tel, :police, :date, :mois, NOW(), :user, :village, :cache, :prisoner, :disability, :online)";
     $stmt = $this->link->prepare($sql);
     return $stmt->execute($data);
   }

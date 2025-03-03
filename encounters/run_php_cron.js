@@ -20,18 +20,18 @@ const currentDir = process.cwd();
 
 // List of PHP files to execute in sequence
 const phpFilesToRun = [
-  // "upids_nullClear.php",
+  "upids_nullClear.php",
   "client_registry_uploader.php",
-  // "uploaderEncounterVital.php",
-  // "uploaderVitalObservation.php",
-  // "uploaderEncounterConsult.php",
-  // "uploaderDiagObservation.php",
-  // "uploaderPlaintObservation.php",
-  // "uploaderEncounterLabo.php",
-  // "uploaderExamObservation.php",
-  // "uploaderEncounterMed.php",
-  // "uploaderMedObservation.php",
-  //"uploaderEncounter.php",
+  "uploaderEncounterVital.php",
+  "uploaderVitalObservation.php",
+  "uploaderEncounterConsult.php",
+  "uploaderDiagObservation.php",
+  "uploaderPlaintObservation.php",
+  "uploaderEncounterLabo.php",
+  "uploaderExamObservation.php",
+  "uploaderEncounterMed.php",
+  "uploaderMedObservation.php",
+  "uploaderEncounter.php",
 ].map((file) => path.join(currentDir, file)); // Get full paths of the files
 
 console.log("PHP files to execute:", phpFilesToRun);

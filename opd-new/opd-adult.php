@@ -39,7 +39,11 @@ $service = $_GET['service'];
       <div class="card-body">
         <div class="row">
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <div class="bg-white m-2"><br></div>
+            <div class="bg-white m-2 d-flex">
+              <?php
+              require_once __DIR__ . '/sections/patient.php';
+              ?>
+            </div>
             <div class="m-2"><br></div>
             <div class="m-2"><br></div>
           </div>
@@ -48,7 +52,7 @@ $service = $_GET['service'];
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-11 m-2 bg-white  ">
             <div class="row">
-              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if($service == 1) echo substr('MENTAL HEALTH',0,8) . "...";?></div>
+              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 1) echo substr('MENTAL HEALTH', 0, 8) . "..."; ?></div>
               <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
               <button class="col-md-2 btn btn-info m-2">Fiche MUSA</button>
               <button class="col-md-2 btn btn-info m-2">Fiche du Patient</button>
