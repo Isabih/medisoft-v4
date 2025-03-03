@@ -257,6 +257,27 @@ if (isset($_POST['client'])) {
 		    });
 		}
 
+		function updateNACSelection(selectedValue, date, client, service) {
+		    // selectedValue is 2 for NC or 3 for AC.
+		    // We send an AJAX request with a "group" parameter set to "nac" so the server can handle it appropriately.
+		    $.ajax({
+		        url: "pcmdata_old.php", // Backend handler
+		        type: "GET",
+		        data: "value=" + selectedValue +
+		              "&date=" + date +
+		              "&group=nac" +
+		              "&client=" + client +
+		              "&service=" + service +
+		              "&type=radio",
+		        success: function(data) {
+		            console.log("Server response: " + data);
+		        },
+		        error: function(jXHR, textStatus, errorThrown) {
+		            alert("Error: " + errorThrown);
+		        }
+		    });
+		}
+
 		function checkthis(type, date, value, name, client, comment, service) {
 			if (type == 'text' || type == 'textarea' || type == 'date' || type == 'select-one') {
 				$.ajax({
