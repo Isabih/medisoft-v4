@@ -8,7 +8,7 @@ $de=date('d',strtotime($datei));
 $lastde=date('t',strtotime($datei));
 
 //the day to execute the code or to insert
-if($de == 01){
+if($de == 03){
   
   $previous_date = date("Y-m-d", strtotime ( '-1 month' , strtotime ( $datei ) )) ;
   $previous_month = date('m',strtotime($previous_date));
