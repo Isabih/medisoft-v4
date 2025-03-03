@@ -460,12 +460,27 @@ if (isset($_POST['client'])) {
 					}
 					?>
 					<label>
+						<!-- Updated section for Zone, HZ, and HD selection -->
+						<!-- We are now using radio buttons with the same "name" so that only one can be selected -->
+
 						Zone:
-						<?= check_box(39, 40, $code, $date_opd, $service) ?>,
+						<input type="radio" name="zone_selection" id="pcm39" 
+						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 						HZ:
-						<?= check_box(40, 39, $code, $date_opd, $service) ?>,
+						<input type="radio" name="zone_selection" id="pcm40" 
+						       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
 						HD:
-						<?= check_box(41, 39, $code, $date_opd, $service) ?>,&nbsp;&nbsp;
+						<input type="radio" name="zone_selection" id="pcm41" 
+						       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+						<!-- 
+						  Explanation:
+						  - We use input type "radio" with the same "name" attribute ("zone_selection"). This makes the browser enforce that only one option can be selected at a time.
+						  - The onclick event calls a new JavaScript function "updateZoneSelection" passing the indicator id (39, 40, or 41), the date, client code, and service.
+						-->
+						,&nbsp;&nbsp;
 						Poids:
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
 						NC:
