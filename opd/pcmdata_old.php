@@ -50,6 +50,54 @@
       exit;
   }
 
+  // --- NC/AC Group Update Section ---
+  if(isset($_REQUEST['group']) && $_REQUEST['group'] == 'nac') {
+      // Retrieve parameters from the request
+      $selectedValue = $_REQUEST['value'];  // 2 for NC or 3 for AC
+      $client = $_REQUEST['client'];
+      $service = $_REQUEST['service'];
+      $date = $_REQUEST['date'];
+      $date = date('Y-m-d', strtotime($date));
+      $user_id = $_SESSION['user_id'];
+
+      // Check if an evaluation record for this client on the given date already exists
+      // with indicator_id IN (2, 3) which belong to the NC/AC group.
+      $qry = mysqli_query($link, "SELECT * FROM evaluations_old 
+                                   WHERE client_id = $client 
+                                     AND date = '$date' 
+                                     AND user_id = $user_id 
+                                     AND indicator_id IN (2,3)");
+      if(!$qry){
+          die('Could Not Get Data: '.mysqli_error($link));
+      }
+      
+      if(mysqli_num_rows($qry) > 0) {
+          // If a record exists, update its indicator_id with the new selection
+          $update = mysqli_query($link, "UPDATE evaluations_old 
+                                          SET indicator_id = $selectedValue 
+                                          WHERE client_id = $client 
+                                            AND date = '$date' 
+                                            AND user_id = $user_id 
+                                            AND indicator_id IN (2,3)");
+          if(!$update){
+              die('Could Not UPDATE Data: '.mysqli_error($link));
+          }
+          echo "Updated NAC selection to " . $selectedValue;
+      } else {
+          // No record exists; insert a new evaluation record for this NC/AC selection.
+          // (Adjust the 'page' value as needed based on your logic.)
+          $insert = mysqli_query($link, "INSERT INTO evaluations_old 
+                                          (client_id, page, indicator_id, value, comment, date, service, user_id)
+                                          VALUES ($client, 1, $selectedValue, NULL, '', '$date', $service, $user_id)");
+          if(!$insert){
+              die('Could Not Insert Data: '.mysqli_error($link));
+          }
+          echo "Inserted new NAC selection with " . $selectedValue;
+      }
+      // End processing for the NC/AC group update
+      exit;
+  }
+
   if(isset($_REQUEST['value']))
   {
     $value=$_REQUEST['value'];
