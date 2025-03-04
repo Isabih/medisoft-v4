@@ -49,8 +49,7 @@ class Client
   }
 
   public function searchClients($search) {
-    $query = "SELECT client_id, beneficiary, sex FROM clients 
-              WHERE beneficiary LIKE :search OR client_id LIKE :search";
+    $query = "SELECT client_id, beneficiary, sex,nida FROM clients WHERE beneficiary LIKE :search OR client_id LIKE :search";
     
     $stmt = $this->link->prepare($query);
     $stmt->bindValue(':search', "%$search%", PDO::PARAM_STR);

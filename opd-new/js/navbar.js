@@ -62,6 +62,7 @@ $(document).ready(function() {
               output += `<tr>
                 <td>${client.client_id}</td>
                 <td>${client.beneficiary}</td>
+                <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
                 <td><a href='#' class='btn btn-primary go-btn' data-id='${client.client_id}'>Go</a></td>
