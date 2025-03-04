@@ -175,12 +175,9 @@
   function data_stock($prod_id,$table,$id){
     global $link;
 
-    $qry = "SELECT date,from_to,batchno,expdate,received,issued,balance,observation 
-    FROM $table WHERE $id=$prod_id";
+    $qry = "SELECT date,from_to,batchno,expdate,received,issued,balance,observation FROM $table WHERE $id=$prod_id";
     $qry_run = mysqli_query($link, $qry);
-    if (!$qry_run) {
-      die("Could not Select data: " . mysqli_error($link));
-    }
+    if (!$qry_run) { die("Could not Select data: " . mysqli_error($link)); }
     while ($row = mysqli_fetch_assoc($qry_run)) {
       if ($row['from_to'] == 'Distribution') {
         echo '<tr style="color:blue;">';
@@ -199,12 +196,9 @@
       <th>' . $row['received'] . '</th>
       <th>' . $row['issued'] . '</th>
       <th>' . $row['balance'] . '</th>'; 
-      $last = "SELECT YEAR(date) AS year,MONTH(date) AS month,MAX(date) AS last_date,balance
-      FROM $table WHERE $id=$prod_id GROUP BY year, month";
+      $last = "SELECT YEAR(date) AS year,MONTH(date) AS month,MAX(date) AS last_date,balance FROM $table WHERE $id=$prod_id GROUP BY year, month, balance";
       $last_run = mysqli_query($link, $last);
-      if (!$last_run) {
-        die("Could not Select data: " . mysqli_error($link));
-      }
+      if (!$last_run) { die("Could not Select data: " . mysqli_error($link)); }
       
       echo'<th>';
       $mon1=1;
