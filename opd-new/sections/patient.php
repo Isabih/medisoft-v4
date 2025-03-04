@@ -35,17 +35,17 @@ if ($code):
 
     <div class="p-2 bd-highlight"><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
     <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['famille']); ?></div>
-    <div class="p-2 bd-highlight"><b>DATE:</b><br><?= $date; ?></div>
+    <div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
     <div class="p-2 bd-highlight"><b>AGE:</b>
-      <font color=salmon size=+1><?php if (($nowyear - $year) < 1) { echo $mons . ' mons'; } else { echo $years . ' yrs'; }echo ' </font><br>(' . '' . $day . ' ' . $mon . ' ' . $year . ')' ?>&nbsp;
+      <font color=salmon size=+1><?php if (($nowyear - $year) < 1) { echo $mons . ' mons'; } else { echo $years . ' yrs'; }echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')' ?>&nbsp;
     </div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
     <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong><br> (<?= htmlspecialchars($data['insurance'] ). ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
+    <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong> (<?= htmlspecialchars($data['insurance'] ). ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Disabilty:</strong> <?= htmlspecialchars($data['disability'] )?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong><br>
+    <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
       <?php 
           if (!$upid) {
             echo '<span style="color:salmon;">No UPID</span>';
