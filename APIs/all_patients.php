@@ -7,7 +7,7 @@ header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers
 // Initialize our APIs
 include_once('../Controllers/initialize.php');
 
-$database = new Database();
+$database = new Databasee();
 $db = $database->getConnection();
 $client = new Client($db);
 

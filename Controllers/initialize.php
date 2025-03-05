@@ -4,7 +4,7 @@
   defined('SITE_ROOT') ? null : define('SITE_ROOT', realpath(dirname(__DIR__)));;
   // defined('SITE_ROOT') ? null : define('SITE_ROOT', DS.'xampp'.DS.'htdocs'.DS.'medisoft-API');
 
-  defined('CONN_PATH') ? null : define('CONN_PATH', SITE_ROOT.DS.'db_connect');
+  defined('CONN_PATH') ? null : define('CONN_PATH', SITE_ROOT.DS);
   defined('CORE_PATH') ? null : define('CORE_PATH', SITE_ROOT.DS.'Controllers');
 
   //load the link first

@@ -8,7 +8,7 @@ ini_set('display_errors', 1);
 
 include_once('../Controllers/initialize.php');
 
-$database = new Database();
+$database = new Databasee();
 $db = $database->getConnection();
 $client = new Client($db);
 

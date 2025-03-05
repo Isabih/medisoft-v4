@@ -98,22 +98,22 @@ include '../link.php';
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="border border-danger mt-3 shadow rounded">
+                <div class="border border-danger mt-1 shadow rounded">
                   <div class="row">
                     <div class="col-md-12 text-center text-danger">
-                      <br><br>mmmmmmmmm
+                      <br><br>Invoice
 
                     </div>
                     <div class="col-md-4 text-center text-danger">
-                      <br><br>aaaaaaaa
+                      <br><br>1st diagnostics
 
                     </div>
                     <div class="col-md-4 text-center text-danger">
-                      <br><br>sssssssss
+                      <br><br>2nd diagnostics
 
                     </div>
                     <div class="col-md-4 text-center text-danger">
-                      <br><br>dddddddddd
+                      <br><br>Referée
 
                     </div>
                   </div>

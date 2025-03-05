@@ -5,14 +5,14 @@
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('DIAGNOSTICS', 0, 8) . "..."; ?></button>
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('MEDICAMENTS', 0, 8) . "..."; ?></button>
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('CONSUMMABLES', 0, 8) . "..."; ?></button>
-    <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('ACTS MEDICAL', 0, 8) . "..."; ?></button>
+    <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('ACTS MEDICAL', 0, 12) . "..."; ?></button>
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('HOSPITALISATION', 0, 8) . "..."; ?></button>
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('REFERENCE', 0, 8) . "..."; ?></button>
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('2nd DIAG  FOUNDATION', 0, 18) . "..."; ?></button>
   </div>
 </nav>
-<div class="tab-content mx-4" id="nav-tabContent" style="height: 220px;">
-  <div class="tab-pane fade show active mx-2 my-5" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+<div class="tab-content mx-4 rounded border border-light shadow-sm" id="nav-tabContent" style="height: 220px;">
+  <div class="tab-pane fade show active mx-2 m-3" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
     <div class="d-flex">
       <input class="col-5 form-control" type="text" id="searchConsult" placeholder="Search consultation..." autocomplete="off">
       <!-- <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button> -->
