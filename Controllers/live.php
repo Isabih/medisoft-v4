@@ -39,9 +39,11 @@
       // Live Search
       $("#search").on("keyup", function() {
         let query = $(this).val();
+        let type = "consultation";
         if (query.length > 1) {
           $.get("Acts.php", {
-            query: query
+            query: query,
+            type: type
           }, function(data) {
             let results = JSON.parse(data);
             let output = "";

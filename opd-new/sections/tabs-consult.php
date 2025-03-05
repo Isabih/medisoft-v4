@@ -11,8 +11,15 @@
     <button class="nav-link" id="nav-contact-tab" data-bs-toggle="tab" data-bs-target="#nav-contact" type="button" role="tab" aria-controls="nav-contact" aria-selected="false"><?=substr('SECOND DIAG  FOUNDATION', 0, 8) . "..."; ?></button>
   </div>
 </nav>
-<div class="tab-content mx-4" id="nav-tabContent">
-  <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">..1.</div>
+<div class="tab-content mx-4" id="nav-tabContent" style="height: 220px;">
+  <div class="tab-pane fade show active mx-2 my-5" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+    <div class="d-flex">
+      <input class="col-5 form-control" type="text" id="searchConsult" placeholder="Search consultation..." autocomplete="off">
+      <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+    </div>
+    <div id="searchResultsConsult"></div>
+    <input type="hidden" id="client_id" value="<?=$code?>">
+  </div>
   <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">..2.</div>
   <div class="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">3...</div>
   <div class="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">4...</div>

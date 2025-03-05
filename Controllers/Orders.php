@@ -1,5 +1,5 @@
 <?php
-require_once "class.php";
+require_once "consult_class.php";
 
 class Orders extends Database {
     public function __construct() {
