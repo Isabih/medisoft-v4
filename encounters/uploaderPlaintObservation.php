@@ -146,7 +146,8 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
-    $stmt->closeCursor();
+    
+    echo "Rows updated: " . $stmt->rowCount(); // Check if update was successful
   } catch (PDOException $e) {
     echo "❌ Error updating rhie_status: " . htmlspecialchars($e->getMessage());
   }
