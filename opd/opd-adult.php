@@ -960,6 +960,48 @@ if (isset($_POST['client'])) {
 							    <input type="radio" name="tb_selection" id="pcm27" 
 							           onclick="updateTBSelection(27, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update TB screening selection via API.
+							function updateTBSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateTBSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("TB screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating TB screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing TB screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateTBSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='tb_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving TB screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
+
 						</details>
 					</section>
 					<br><br><br><?= $date_opd ?><br><br><br>
