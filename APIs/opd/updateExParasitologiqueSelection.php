@@ -4,17 +4,17 @@
  * 
  * API endpoint to update, insert, or retrieve the Ex Parasitologique result.
  * Selections correspond to indicator IDs:
- *   38: Positif (with comment from the input box)
- *   39: Negatif
- *   40: Non applicable
+ *   46: Positif (with comment from the input box)
+ *   47: Negatif
+ *   48: Non applicable
  * 
  * For update/insert mode (default):
  *   Expected GET parameters:
- *     - value: (int) Selected indicator id (must be one of 38, 39, or 40)
+ *     - value: (int) Selected indicator id (must be one of 46, 47, or 48)
  *     - date: (string) Date (e.g., "2025-03-03")
  *     - client: (int) Client ID
  *     - service: (int) Service ID
- *     - comment: (string) Optional comment (used only for indicator 38)
+ *     - comment: (string) Optional comment (used only for indicator 46)
  * 
  * For retrieval mode:
  *   Expected GET parameters:
@@ -50,7 +50,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
               WHERE client_id = $client 
                 AND date = '$date' 
                 AND user_id = $user_id 
-                AND indicator_id IN (38,39,40)
+                AND indicator_id IN (46,47,48)
               LIMIT 1";
     $qry = mysqli_query($link, $query);
     if (!$qry) {
@@ -78,19 +78,19 @@ if (!$selectedValue) {
 }
 
 // Validate the selected value.
-if (!in_array($selectedValue, [38,39,40])) {
+if (!in_array($selectedValue, [46,47,48])) {
     echo json_encode(['status' => 'error', 'message' => 'Invalid selection for Ex Parasitologique']);
     exit;
 }
 
-// Get comment (only applicable for indicator 38).
+// Get comment (only applicable for indicator 46).
 $comment = isset($_GET['comment']) ? $_GET['comment'] : '';
 
 $query = "SELECT * FROM evaluations_old 
           WHERE client_id = $client 
             AND date = '$date' 
             AND user_id = $user_id 
-            AND indicator_id IN (38,39,40)";
+            AND indicator_id IN (46,47,48)";
 $qry = mysqli_query($link, $query);
 if (!$qry) {
     echo json_encode(['status' => 'error', 'message' => 'Database query error: ' . mysqli_error($link)]);
@@ -99,20 +99,20 @@ if (!$qry) {
 
 if (mysqli_num_rows($qry) > 0) {
     // Update existing record.
-    if ($selectedValue == 38) {
+    if ($selectedValue == 46) {
         $updateQuery = "UPDATE evaluations_old 
                         SET indicator_id = $selectedValue, comment = '" . mysqli_real_escape_string($link, $comment) . "'
                         WHERE client_id = $client 
                           AND date = '$date' 
                           AND user_id = $user_id 
-                          AND indicator_id IN (38,39,40)";
+                          AND indicator_id IN (46,47,48)";
     } else {
         $updateQuery = "UPDATE evaluations_old 
                         SET indicator_id = $selectedValue, comment = ''
                         WHERE client_id = $client 
                           AND date = '$date' 
                           AND user_id = $user_id 
-                          AND indicator_id IN (38,39,40)";
+                          AND indicator_id IN (46,47,48)";
     }
     $update = mysqli_query($link, $updateQuery);
     if (!$update) {
@@ -122,7 +122,7 @@ if (mysqli_num_rows($qry) > 0) {
     echo json_encode(['status' => 'success', 'message' => 'Updated Ex Parasitologique selection to ' . $selectedValue]);
 } else {
     // Insert new record.
-    if ($selectedValue == 38) {
+    if ($selectedValue == 46) {
         $insertQuery = "INSERT INTO evaluations_old 
                         (client_id, page, indicator_id, value, comment, date, service, user_id)
                         VALUES ($client, 1, $selectedValue, NULL, '" . mysqli_real_escape_string($link, $comment) . "', '$date', $service, $user_id)";
