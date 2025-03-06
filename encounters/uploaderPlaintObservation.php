@@ -38,7 +38,7 @@ try {
       "id" => $service_encount_id,
       "text" => [
         "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Chief Complaint</div>"
       ],
       "status" => "final",
       "code" => [
