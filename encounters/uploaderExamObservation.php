@@ -49,23 +49,6 @@ try {
         echo "No results found.";
       }
 
-      // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationlabo' AND  client_id = :client_id AND item_id = :item_id");
-      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-
-      // // Execute the query
-      // $stmtobser->execute();
-
-      // // Fetch the result
-      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
-      // $stmt->closeCursor();
-
-      // if ($observ) {
-      //   $observation_encount_id = htmlspecialchars($observ['encount_id']);
-      // } else {
-      //   echo "No results found.";
-      // }
-
       $encounterJson = [
         "resourceType" => "Observation",
         "id" => $service_encount_id,

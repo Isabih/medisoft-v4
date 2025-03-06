@@ -150,21 +150,15 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
     $stmt->execute();
     $stmt->closeCursor();
 
-    $query = " SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('observationpaint','diagnostic') AND rhie_status = 2 ";
 
-    $stmt = $dbh->prepare($query);
-    $stmt->execute([':client_id' => $client_id]);
-    $result = $stmt->fetch();
-    $stmt->closeCursor();
 
-    if ($result['total'] == 0) {
-      // Update encounters table 
-      $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('consultation') AND rhie_status = 4";
-      $stmt = $dbh->prepare($updateEncounter);
-      $stmt->execute([':encount_id' => $encount_main_id]);
-    } else {
-      echo "Client ID" . $client_id . "does not meet" . $result['total']  . "the specified criteria.";
-    }
+    //   // Update encounters table 
+    //   $updateEncounter = "UPDATE encounters SET rhie_status = 1 WHERE encount_id = :encount_id AND type IN('consultation') AND rhie_status = 4";
+    //   $stmt = $dbh->prepare($updateEncounter);
+    //   $stmt->execute([':encount_id' => $encount_main_id]);
+    // } else {
+    //   echo "Client ID" . $client_id . "does not meet" . $result['total']  . "the specified criteria.";
+    // }
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
   }
