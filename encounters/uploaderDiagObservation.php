@@ -26,7 +26,7 @@ try {
   while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $item_code = htmlspecialchars($row['item_code']);
     $item_date = htmlspecialchars($row['item_date']);
-    $item_time = date('Y-m-d\TH:i:sP', strtotime($row['item_date']));
+    $item_time = date('Y-m-d\TH:i:s', strtotime($row['item_date']));
     $item_id = htmlspecialchars($row['service_item_id']);
     $client_id = htmlspecialchars($row['client_id']);
     $item_description = htmlspecialchars($row['item_description']);
@@ -37,7 +37,7 @@ try {
       "id" => $service_encount_id,
       "text" => [
         "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Diagnostic</div>"
       ],
       "status" => "final",
       "code" => [
