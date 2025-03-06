@@ -1028,18 +1028,63 @@ if (isset($_POST['client'])) {
 				</div>
 
 				<div class="col-md-11"
-					style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
-					<br>
-					<INPUT TYPE="radio" style="visibility:hidden;" NAME="RadioGroupName" ID="GroupName"
-						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
-					<label for="GroupName">Résultats outcome[A
-						<?= check_box(21, '', $code, $date_opd, $service); ?>, H
-						<?= check_box(22, '', $code, $date_opd, $service); ?>, R
-						<?= check_box(23, '', $code, $date_opd, $service); ?>, C
-						<?= check_box(24, '', $code, $date_opd, $service); ?>, D
-						<?= check_box(25, '', $code, $date_opd, $service); ?>]
-					</label>
+				     style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
+				    <br>
+				    <label>Résultats outcome [
+				        A <input type="radio" name="outcome_selection" id="pcm21" 
+				                onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        H <input type="radio" name="outcome_selection" id="pcm22" 
+				                onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        R <input type="radio" name="outcome_selection" id="pcm23" 
+				                onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        C <input type="radio" name="outcome_selection" id="pcm24" 
+				                onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        D <input type="radio" name="outcome_selection" id="pcm25" 
+				                onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				    ]
+				    </label>
 				</div>
+
+				<script>
+				// Function to update outcome selection via API.
+				function updateOutcomeSelection(selectedValue, date, client, service) {
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateOutcomeSelection.php",
+				        type: "GET",
+				        data: "value=" + selectedValue +
+				              "&date=" + date +
+				              "&client=" + client +
+				              "&service=" + service +
+				              "&type=radio",
+				        success: function(response) {
+				            console.log("Outcome selection updated: " + response.message);
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            alert("Error updating outcome selection: " + errorThrown);
+				        }
+				    });
+				}
+
+				// On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
+				$(document).ready(function(){
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateOutcomeSelection.php",
+				        type: "GET",
+				        data: "action=get" +
+				              "&date=" + "<?= $date_opd ?>" +
+				              "&client=" + "<?= $code ?>" +
+				              "&service=" + "<?= $service ?>",
+				        success: function(response) {
+				            if(response.status === 'success' && response.selected !== null) {
+				                $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+				            }
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            console.log("Error retrieving outcome selection: " + errorThrown);
+				        }
+				    });
+				});
+				</script>
 				<div class="col-md-11"
 					style="border:1px solid #a21c1c; border-radius: 0px 20px 0px 20px; margin:2px; background-color:#FFF;">
 					<br>
