@@ -91,7 +91,7 @@ try {
     }
   // }
 
-  $stmt->closeCursor();
+  // $stmt->closeCursor();
 } catch (PDOException $e) {
   echo "❌ Database Error: " . htmlspecialchars($e->getMessage()) . "\n";
 }

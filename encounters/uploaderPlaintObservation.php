@@ -98,7 +98,7 @@ try {
     }
   }
 
-  $stmt->closeCursor();
+  // $stmt->closeCursor();
 } catch (PDOException $e) {
   echo "<div class='text-danger text-center'>❌ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
 }
