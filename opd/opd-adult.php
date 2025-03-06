@@ -278,6 +278,28 @@ if (isset($_POST['client'])) {
 		    });
 		}
 
+		// New JavaScript function to update TB screening selection
+		function updateTBSelection(selectedValue, date, client, service) {
+		    // selectedValue: 26 (Y) or 27 (N)
+		    $.ajax({
+		        url: "pcmdata_old.php", // Server-side handler
+		        type: "GET",
+		        data: "value=" + selectedValue +
+		              "&date=" + date +
+		              "&group=tb" +  // Group flag for TB screening
+		              "&client=" + client +
+		              "&service=" + service +
+		              "&type=radio",
+		        success: function(data) {
+		            console.log("Server response: " + data);
+		        },
+		        error: function(jXHR, textStatus, errorThrown) {
+		            alert("Error: " + errorThrown);
+		        }
+		    });
+		}
+
+
 		function checkthis(type, date, value, name, client, comment, service) {
 			if (type == 'text' || type == 'textarea' || type == 'date' || type == 'select-one') {
 				$.ajax({
@@ -928,10 +950,15 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage TB, TB Screening <br> Y =Presumptive TB
-								<?= check_box(26, '', $code, $date_opd, $service); ?> <br>
-								N = not presumptive
-								<?= check_box(27, '', $code, $date_opd, $service); ?>
+							    Dépistage TB, TB Screening <br>
+							    Y = Presumptive TB
+							    <!-- Radio button for Y selection (indicator id 26) -->
+							    <input type="radio" name="tb_selection" id="pcm26" 
+							           onclick="updateTBSelection(26, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    N = not presumptive
+							    <!-- Radio button for N selection (indicator id 27) -->
+							    <input type="radio" name="tb_selection" id="pcm27" 
+							           onclick="updateTBSelection(27, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
 						</details>
 					</section>

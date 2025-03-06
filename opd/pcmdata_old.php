@@ -98,6 +98,52 @@
       exit;
   }
 
+  // --- TB Screening Group Update Section ---
+  if (isset($_REQUEST['group']) && $_REQUEST['group'] == 'tb') {
+      // Retrieve parameters from the request
+      $selectedValue = $_REQUEST['value'];  // Either 26 (Y) or 27 (N)
+      $client = $_REQUEST['client'];
+      $service = $_REQUEST['service'];
+      $date = $_REQUEST['date'];
+      $date = date('Y-m-d', strtotime($date));
+      $user_id = $_SESSION['user_id'];
+
+      // Check for an existing evaluation record for TB screening (indicator_id IN (26,27))
+      $qry = mysqli_query($link, "SELECT * FROM evaluations_old 
+                                   WHERE client_id = $client 
+                                     AND date = '$date' 
+                                     AND user_id = $user_id 
+                                     AND indicator_id IN (26,27)");
+      if (!$qry) {
+          die('Could Not Get Data: ' . mysqli_error($link));
+      }
+      
+      if (mysqli_num_rows($qry) > 0) {
+          // Update the existing record with the new indicator id
+          $update = mysqli_query($link, "UPDATE evaluations_old 
+                                          SET indicator_id = $selectedValue 
+                                          WHERE client_id = $client 
+                                            AND date = '$date' 
+                                            AND user_id = $user_id 
+                                            AND indicator_id IN (26,27)");
+          if (!$update) {
+              die('Could Not UPDATE Data: ' . mysqli_error($link));
+          }
+          echo "Updated TB screening selection to " . $selectedValue;
+      } else {
+          // Insert a new evaluation record if none exists
+          $insert = mysqli_query($link, "INSERT INTO evaluations_old 
+                                          (client_id, page, indicator_id, value, comment, date, service, user_id)
+                                          VALUES ($client, 1, $selectedValue, NULL, '', '$date', $service, $user_id)");
+          if (!$insert) {
+              die('Could Not Insert Data: ' . mysqli_error($link));
+          }
+          echo "Inserted new TB screening selection with " . $selectedValue;
+      }
+      // End processing for TB screening update
+      exit;
+  }
+
   if(isset($_REQUEST['value']))
   {
     $value=$_REQUEST['value'];
