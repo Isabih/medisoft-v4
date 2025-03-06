@@ -1504,11 +1504,62 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:26%;float:left;">
 							<summary>
-								Statut d'enregistrement: <br>Referée
-								<?= check_box(4, '', $code, $date_opd, $service); ?>
-								<br>Patient habituel <?= check_box(5, '', $code, $date_opd, $service); ?>
-								<br>Contre référe <?= check_box(6, '', $code, $date_opd, $service); ?>
+							    Statut d'enregistrement:<br>
+							    Referée
+							    <input type="radio" name="status_selection" id="pcm4" 
+							           onclick="updateStatusEnregistrement(4, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Patient habituel
+							    <input type="radio" name="status_selection" id="pcm5" 
+							           onclick="updateStatusEnregistrement(5, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Contre référe
+							    <input type="radio" name="status_selection" id="pcm6" 
+							           onclick="updateStatusEnregistrement(6, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update registration status via API.
+							function updateStatusEnregistrement(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateStatusEnregistrement.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("Registration status updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating registration status: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing registration status and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateStatusEnregistrement.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='status_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving registration status: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 						<details style="width:24%;float:left;">
 							<summary>
