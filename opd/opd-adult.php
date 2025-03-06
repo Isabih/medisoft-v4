@@ -550,13 +550,57 @@ if (isset($_POST['client'])) {
 						,&nbsp;&nbsp;
 						Poids:
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
-						NC:
-						<input type="radio" name="nac_selection" id="pcm2" 
-						       onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+						<summary>
+						    NC:
+						    <input type="radio" name="nac_selection" id="pcm2" 
+						           onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-						AC:
-						<input type="radio" name="nac_selection" id="pcm3" 
-						       onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+						    AC:
+						    <input type="radio" name="nac_selection" id="pcm3" 
+						           onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+						</summary>
+
+						<script>
+						// Function to update NAC selection via API.
+						function updateNACSelection(selectedValue, date, client, service) {
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+						        type: "GET",
+						        data: "value=" + selectedValue +
+						              "&date=" + date +
+						              "&client=" + client +
+						              "&service=" + service +
+						              "&type=radio",
+						        success: function(response) {
+						            console.log("NAC selection updated: " + response.message);
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            alert("Error updating NAC selection: " + errorThrown);
+						        }
+						    });
+						}
+
+						// On page load, retrieve the existing NAC selection and pre-check the radio button.
+						$(document).ready(function(){
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+						        type: "GET",
+						        data: "action=get" +
+						              "&date=" + "<?= $date_opd ?>" +
+						              "&client=" + "<?= $code ?>" +
+						              "&service=" + "<?= $service ?>",
+						        success: function(response) {
+						            if(response.status === 'success' && response.selected !== null) {
+						                $("input[name='nac_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+						            }
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            console.log("Error retrieving NAC selection: " + errorThrown);
+						        }
+						    });
+						});
+						</script>
+
 						,&nbsp;&nbsp;
 						Taille:
 						<?= input_box(8, $code, $date_opd, 45, $service); ?>,
