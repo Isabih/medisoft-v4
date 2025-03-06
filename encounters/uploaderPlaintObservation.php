@@ -10,99 +10,99 @@ try {
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  $stmt->closeCursor(); // ✅ Close cursor to prevent pending results
+  $stmt->closeCursor(); // ✅ Ensures the first stored procedure is fully processed
 
   foreach ($bundle as $row) {
     echo "UPID: " . htmlspecialchars($row['upid']) . "\n";
-    $client_id = (int) $row['client_id']; // ✅ Use int type if it's a number
+    $client_id = (int) $row['client_id'];
     $upid = htmlspecialchars($row['upid']);
     $encount_id = htmlspecialchars($row['encount_id']);
-  }
 
-  // Step 2: Fetch Item Details
-  $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id)");
-  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
-  $stmt->execute();
+    // Step 2: Fetch Item Details (Using Stored Procedure)
+    $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id)");
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    $stmt->execute();
 
-  // Stream results to avoid memory overload
-  while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $item_code = htmlspecialchars($row['item_code']);
-    $item_date = htmlspecialchars($row['item_date']);
-    $item_time = date('Y-m-d\TH:i:s', strtotime($row['item_time'])); // ✅ No need for htmlspecialchars()
-    $item_id = htmlspecialchars($row['service_item_id']);
-    $client_id = (int) $row['client_id']; // ✅ Ensuring it's an integer
-    $item_description = htmlspecialchars($row['item_description']);
-    $service_encount_id = htmlspecialchars($row['service_encount_id']);
+    // Stream results to avoid memory overload
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+      $item_code = htmlspecialchars($row['item_code']);
+      $item_date = htmlspecialchars($row['item_date']);
+      $item_time = date('Y-m-d\TH:i:s', strtotime($row['item_time']));
+      $item_id = htmlspecialchars($row['service_item_id']);
+      $client_id = (int) $row['client_id'];
+      $item_description = htmlspecialchars($row['item_description']);
+      $service_encount_id = htmlspecialchars($row['service_encount_id']);
 
-    // Prepare Encounter JSON
-    $encounterJson = [
-      "resourceType" => "Observation",
-      "id" => $service_encount_id,
-      "text" => [
-        "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Chief Complaint</div>"
-      ],
-      "status" => "final",
-      "code" => [
-        "coding" => [
-          [
-            "system" => "http://loinc.org",
-            "code" => $item_code,
-            "display" => "Chief Complaint"
+      // Prepare Encounter JSON
+      $encounterJson = [
+        "resourceType" => "Observation",
+        "id" => $service_encount_id,
+        "text" => [
+          "status" => "generated",
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Chief Complaint</div>"
+        ],
+        "status" => "final",
+        "code" => [
+          "coding" => [
+            [
+              "system" => "http://loinc.org",
+              "code" => $item_code,
+              "display" => "Chief Complaint"
+            ]
           ]
-        ]
-      ],
-      "subject" => [
-        "reference" => "Patient/" . $upid,
-        "identifier" => [
-          "type" => [
-            "coding" => [["display" => "UPI"]],
-            "text" => "UPID"
-          ],
-          "value" => $upid
-        ]
-      ],
-      "encounter" => [
-        "reference" => "Encounter/" . $encount_id
-      ],
-      "effectiveDateTime" => $item_time,
-      "valueCodeableConcept" => [
-        "coding" => [
-          [
-            "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-            "display" => $item_description
+        ],
+        "subject" => [
+          "reference" => "Patient/" . $upid,
+          "identifier" => [
+            "type" => [
+              "coding" => [["display" => "UPI"]],
+              "text" => "UPID"
+            ],
+            "value" => $upid
           ]
-        ]
-      ],
-      "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
-    ];
+        ],
+        "encounter" => [
+          "reference" => "Encounter/" . $encount_id
+        ],
+        "effectiveDateTime" => $item_time,
+        "valueCodeableConcept" => [
+          "coding" => [
+            [
+              "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
+              "display" => $item_description
+            ]
+          ]
+        ],
+        "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
+      ];
 
-    // Upload Encounter
-    $response = uploadToApi($encounterJson);
+      // Upload Encounter
+      $response = uploadToApi($encounterJson);
 
-    // Debugging Output
-    echo "<pre>Payload for UPID {$upid}: " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "</pre>";
+      // Debugging Output
+      echo "<pre>Payload for UPID {$upid}: " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "</pre>";
 
-    if ($response['success']) {
-      echo "<p>✅ UPID: $upid, Description: $item_description, Encounter: $service_encount_id uploaded successfully.</p>";
-      echo "<p>Response: {$response['response']}</p>";
-      echo "<p>HTTP Code: {$response['info_code']}</p>";
+      if ($response['success']) {
+        echo "<p>✅ UPID: $upid, Description: $item_description, Encounter: $service_encount_id uploaded successfully.</p>";
+        echo "<p>Response: {$response['response']}</p>";
+        echo "<p>HTTP Code: {$response['info_code']}</p>";
 
-      updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
-    } else {
-      echo "<p>❌ Failed to upload encounter for UPID: $upid.</p>";
-      echo "<p>Response: {$response['response']}</p>";
+        $stmt->closeCursor(); // ✅ Close before calling updateRhieStatus()
+        updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
+      } else {
+        echo "<p>❌ Failed to upload encounter for UPID: $upid.</p>";
+        echo "<p>Response: {$response['response']}</p>";
+      }
+
+      // Flush output buffer safely
+      if (ob_get_level() > 0) {
+        ob_flush();
+        flush();
+      }
     }
 
-    // Flush output buffer safely
-    if (ob_get_level() > 0) {
-      ob_flush();
-      flush();
-    }
+    $stmt->closeCursor(); // ✅ Close after loop
   }
-
-  $stmt->closeCursor(); // ✅ Ensure all result sets are closed
-
 } catch (PDOException $e) {
   echo "<div class='text-danger text-center'>❌ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
 }
@@ -146,13 +146,16 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
     $time = date('Y-m-d H:i:s');
     $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type='observationpaint' AND date = :date";
 
+    while ($dbh->nextRowset()) { /* ✅ Close any pending result sets */
+    }
+
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
 
-    echo "✅ Rows updated: " . $stmt->rowCount(); // Check if update was successful
+    echo "✅ Rows updated: " . $stmt->rowCount(); // Debugging output
   } catch (PDOException $e) {
     echo "❌ Error updating rhie_status: " . htmlspecialchars($e->getMessage());
   }
