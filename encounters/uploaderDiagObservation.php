@@ -1,141 +1,146 @@
 <?php
+// Start output buffering at the top of the script
+ob_start();
+
 include '../link.php';
 include 'hie_credential.php';
 
 try {
-  // Create a PDO instance
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation')");
-  $stmt->execute();
-  $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  $stmt->closeCursor();
+    // Create a PDO instance
+    $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation')");
+    $stmt->execute();
+    $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $stmt->closeCursor();
 
-  foreach ($bundle as $row) {
-    $client_id = $row['client_id'];
-    $upid = $row['upid'];
-    $encount_id = $row['encount_id'];
-  }
-
-  $stmt = $dbh->prepare("CALL GetItemDetailsDiagnosticWithEncounters(:client_id)");
-  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-  $stmt->execute();
-
-  // Stream results instead of storing in memory
-  while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-    $item_code = htmlspecialchars($row['item_code']);
-    $item_date = htmlspecialchars($row['item_date']);
-    $item_time = date('Y-m-d\TH:i:sP', strtotime($row['item_date']));
-    $item_id = htmlspecialchars($row['service_item_id']);
-    $client_id = htmlspecialchars($row['client_id']);
-    $item_description = htmlspecialchars($row['item_description']);
-    $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
-
-    $encounterJson = [
-      "resourceType" => "Observation",
-      "id" => $service_encount_id,
-      "text" => [
-        "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
-      ],
-      "status" => "final",
-      "code" => [
-        "coding" => [
-          [
-            "system" => "http://loinc.org",
-            "code" => $item_code,
-            "display" => "Diagnostic"
-          ]
-        ]
-      ],
-      "subject" => [
-        "reference" => "Patient/" . $upid,
-        "identifier" => [
-          "type" => [
-            "coding" => [["display" => "UPI"]],
-            "text" => "UPID"
-          ],
-          "value" => $upid
-        ]
-      ],
-      "encounter" => [
-        "reference" => "Encounter/" . $encount_id
-      ],
-      "effectiveDateTime" => $item_time,
-      "valueCodeableConcept" => [
-        "coding" => [
-          [
-            "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-            "display" => $item_description
-          ]
-        ]
-      ],
-      "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
-    ];
-
-    $response = uploadToApi($encounterJson);
-
-    // Minimized echo to prevent buffer overflow
-    if ($response['success']) {
-      echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
-      updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
-    } else {
-      echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
+    foreach ($bundle as $row) {
+        $client_id = $row['client_id'];
+        $upid = $row['upid'];
+        $encount_id = $row['encount_id'];
     }
 
-    // Flush output buffer to prevent memory overflow
-    ob_flush();
-    flush();
-  }
+    $stmt = $dbh->prepare("CALL GetItemDetailsDiagnosticWithEncounters(:client_id)");
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+    $stmt->execute();
+    
+    // Stream results instead of storing in memory
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $item_code = htmlspecialchars($row['item_code']);
+        $item_date = htmlspecialchars($row['item_date']);
+        $item_time = date('Y-m-d\TH:i:sP', strtotime($row['item_date']));
+        $item_id = htmlspecialchars($row['service_item_id']);
+        $client_id = htmlspecialchars($row['client_id']);
+        $item_description = htmlspecialchars($row['item_description']);
+        $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
 
-  $stmt->closeCursor();
+        $encounterJson = [
+            "resourceType" => "Observation",
+            "id" => $service_encount_id,
+            "text" => [
+                "status" => "generated",
+                "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"
+            ],
+            "status" => "final",
+            "code" => [
+                "coding" => [
+                    [
+                        "system" => "http://loinc.org",
+                        "code" => $item_code,
+                        "display" => "Diagnostic"
+                    ]
+                ]
+            ],
+            "subject" => [
+                "reference" => "Patient/" . $upid,
+                "identifier" => [
+                    "type" => [
+                        "coding" => [["display" => "UPI"]],
+                        "text" => "UPID"
+                    ],
+                    "value" => $upid
+                ]
+            ],
+            "encounter" => [
+                "reference" => "Encounter/" . $encount_id
+            ],
+            "effectiveDateTime" => $item_time,
+            "valueCodeableConcept" => [
+                "coding" => [
+                    [
+                        "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
+                        "display" => $item_description
+                    ]
+                ]
+            ],
+            "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
+        ];
+
+        $response = uploadToApi($encounterJson);
+
+        // Minimized echo to prevent buffer overflow
+        if ($response['success']) {
+            echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
+            updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
+        } else {
+            echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
+        }
+
+        // Flush output buffer to prevent memory overflow
+        if (ob_get_level() > 0) {
+            ob_flush();
+            flush();
+        }
+    }
+
+    $stmt->closeCursor();
 } catch (PDOException $e) {
-  echo "❌ Database Error: " . htmlspecialchars($e->getMessage()) . "\n";
+    echo "❌ Database Error: " . htmlspecialchars($e->getMessage()) . "\n";
 }
 
 // Upload function
 function uploadToApi($data)
 {
-  include 'hie_credential.php';
+    include 'hie_credential.php';
 
-  $url = "$hie_url/shr/Observation";
-  $username = $hie_username;
-  $password = $hie_password;
+    $url = "$hie_url/shr/Observation";
+    $username = $hie_username;
+    $password = $hie_password;
 
-  $ch = curl_init($url);
-  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-  curl_setopt($ch, CURLOPT_POST, true);
-  curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Content-Type: application/json',
-    'Accept: application/json'
-  ]);
-  curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-  curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-  curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'Accept: application/json'
+    ]);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
 
-  $response = curl_exec($ch);
-  $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-  return [
-    'success' => $httpCode == 201,
-    'response' => $response,
-    'info_code' => $httpCode
-  ];
+    return [
+        'success' => $httpCode == 201,
+        'response' => $response,
+        'info_code' => $httpCode
+    ];
 }
 
 // Update function
 function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date)
 {
-  try {
-    $time = date('Y-m-d H:i:s');
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE encount_id = :encount_id AND type='diagnostic' AND date = :date";
-    $stmt = $dbh->prepare($updateEncounter);
-    $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
-    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
-    $stmt->execute();
-    $stmt->closeCursor();
-  } catch (PDOException $e) {
-    echo "❌ Error updating rhie_status: " . $e->getMessage() . "\n";
-  }
+    try {
+        $time = date('Y-m-d H:i:s');
+        $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE encount_id = :encount_id AND type='diagnostic' AND date = :date";
+        $stmt = $dbh->prepare($updateEncounter);
+        $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
+        $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+        $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+        $stmt->execute();
+        $stmt->closeCursor();
+    } catch (PDOException $e) {
+        echo "❌ Error updating rhie_status: " . $e->getMessage() . "\n";
+    }
 }
