@@ -1623,17 +1623,17 @@ if (isset($_POST['client'])) {
 							    <input type="text" id="ex_paras_comment" placeholder="Type details" style="width:140px;"
 							           onblur="if(this.value.trim() != '') {
 							                        $('#pcm38').prop('checked', true);
-							                        updateExParasitologiqueSelection(38, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                        updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
 							                    }" />
-							    <input type="radio" name="ex_parasitologique" id="pcm38" 
-							           onclick="updateExParasitologiqueSelection(38, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
+							    <input type="radio" name="ex_parasitologique" id="pcm46" 
+							           onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
 							    )<br>
 							    Negatif 
-							    <input type="radio" name="ex_parasitologique" id="pcm39" 
-							           onclick="updateExParasitologiqueSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    <input type="radio" name="ex_parasitologique" id="pcm47" 
+							           onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
 							    Non applicable 
-							    <input type="radio" name="ex_parasitologique" id="pcm40" 
-							           onclick="updateExParasitologiqueSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+							    <input type="radio" name="ex_parasitologique" id="pcm48" 
+							           onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
 
 							<script>
