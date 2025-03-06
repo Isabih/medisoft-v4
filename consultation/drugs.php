@@ -57,7 +57,7 @@ $service = $_GET['service'];
   <?php
   if (isset($_POST['qtty'])) {
     $act = $_POST['consum'];
-    $price = "SELECT prod_id,insured,type,unit_price,description,qtty FROM products WHERE description LIKE '%$act%' LIMIT 1";
+    $price = "SELECT prod_id,insured,type,unit_price,description,qtty FROM products WHERE description = '$act' LIMIT 1";
     $retvalprice = mysqli_query($link, $price);
     if (!$retvalprice) {
       die('Could not get data: ' . mysqli_error($link));
