@@ -19,4 +19,5 @@ WHERE u.status IN (0, 1, 3) ORDER BY u.upid ASC;
 
 UPDATE upids u JOIN clients c ON u.document_number = c.nida SET u.client_id = c.client_id WHERE u.client_id = 0 AND u.document_number IS NOT NULL AND u.document_number <> '0';
 
+SELECT * FROM `upids` WHERE `client_id` = 0
 SELECT * FROM `upids` WHERE `document_type` LIKE 'TEMPID' AND `client_id` = 0

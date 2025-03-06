@@ -77,11 +77,9 @@ BEGIN
       e.upid,
       e.encount_id,
       e.date,
-      e.time,
-      c.beneficiary AS beneficiary
+      e.time
     FROM encounters e
-    LEFT JOIN clients c ON e.client_id = c.client_id
-    WHERE e.rhie_status = 4 
+    WHERE e.rhie_status = 1 
     AND e.type = entryType;
 END$$
 
@@ -283,59 +281,41 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT) BEGIN 
+CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT)
+BEGIN 
 
-CREATE TEMPORARY TABLE IF NOT EXISTS temp_diags (
-  item_code VARCHAR(50),
-  item_description TEXT,
-  client_id INT,
-  service_item_id INT,
-  Practitioner VARCHAR(50),
-  item_date DATE,
-  item_time TIMESTAMP,
-  Diagnostics_encount_id VARCHAR(250),
-  upid VARCHAR(30)
-);
-
-INSERT INTO temp_diags (
-    item_code,
-    item_description,
-    client_id,
-    service_item_id,
-    Practitioner,
-    item_date,
-    item_time ,
-    Diagnostics_encount_id,
-    upid
-  )
-SELECT 
-  d.code AS item_code,
-  d.english AS item_description,
-  dc.client_id AS client_id,
-  dc.diag_id AS service_item_id,
-  dc.user AS Practitioner,
-  dc.date AS item_date,
-  e.time AS item_time,
-  MAX(CASE WHEN e.type = 'diagnostic' THEN e.encount_id END) AS Diagnostics_encount_id,
-  MAX(e.upid) AS upid
-FROM diag_client dc
-INNER JOIN diags d ON dc.diag_id = d.id
-LEFT JOIN encounters e ON e.client_id = dc.client_id
-WHERE dc.client_id = input_client_id AND e.rhie_status = 2 AND e.date = dc.date AND e.item_id = dc.diag_id
-GROUP BY
-  d.code,
-  d.english,
-  dc.client_id,
-  dc.diag_id,
-  dc.user,
-  dc.date,
-  e.time;
-SELECT * FROM temp_diags;
-DROP TEMPORARY TABLE temp_diags;
+  SELECT 
+    d.code AS item_code,
+    d.english AS item_description,
+    dc.client_id,
+    dc.diag_id AS service_item_id,
+    dc.user AS Practitioner,
+    dc.date AS item_date,
+    e.time AS item_time,
+    enc.Diagnostics_encount_id,
+    COALESCE(enc.upid, '') AS upid
+  FROM diag_client dc
+  INNER JOIN diags d ON dc.diag_id = d.id
+  LEFT JOIN encounters e 
+    ON e.client_id = dc.client_id 
+    AND e.date = dc.date
+    AND e.item_id = dc.diag_id
+    AND e.rhie_status = 2
+  LEFT JOIN (
+    SELECT 
+      client_id, 
+      encount_id AS Diagnostics_encount_id, 
+      upid 
+    FROM encounters 
+    WHERE type = 'diagnostic'
+  ) AS enc 
+    ON enc.client_id = dc.client_id
+  WHERE dc.client_id = input_client_id;
 
 END $$ 
 
 DELIMITER ;
+
 -- =========== End Diagnostics========
 
 
