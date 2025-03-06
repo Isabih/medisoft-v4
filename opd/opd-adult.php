@@ -527,26 +527,58 @@ if (isset($_POST['client'])) {
 					}
 					?>
 					<label>
-						<!-- Updated section for Zone, HZ, and HD selection -->
-						<!-- We are now using radio buttons with the same "name" so that only one can be selected -->
+					    Zone:
+					    <input type="radio" name="zone_selection" id="pcm39" 
+					           onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-						Zone:
-						<input type="radio" name="zone_selection" id="pcm39" 
-						       onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+					    HZ:
+					    <input type="radio" name="zone_selection" id="pcm40" 
+					           onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-						HZ:
-						<input type="radio" name="zone_selection" id="pcm40" 
-						       onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+					    HD:
+					    <input type="radio" name="zone_selection" id="pcm41" 
+						           onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-						HD:
-						<input type="radio" name="zone_selection" id="pcm41" 
-						       onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+						<script>
+						// Function to update zone selection via API.
+						function updateZoneSelection(selectedValue, date, client, service) {
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+						        type: "GET",
+						        data: "value=" + selectedValue +
+						              "&date=" + date +
+						              "&client=" + client +
+						              "&service=" + service +
+						              "&type=radio",
+						        success: function(response) {
+						            console.log("Zone selection updated: " + response.message);
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            alert("Error updating zone selection: " + errorThrown);
+						        }
+						    });
+						}
 
-						<!-- 
-						  Explanation:
-						  - We use input type "radio" with the same "name" attribute ("zone_selection"). This makes the browser enforce that only one option can be selected at a time.
-						  - The onclick event calls a new JavaScript function "updateZoneSelection" passing the indicator id (39, 40, or 41), the date, client code, and service.
-						-->
+						// On page load, retrieve the existing zone selection and pre-check the radio button.
+						$(document).ready(function(){
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+						        type: "GET",
+						        data: "action=get" +
+						              "&date=" + "<?= $date_opd ?>" +
+						              "&client=" + "<?= $code ?>" +
+						              "&service=" + "<?= $service ?>",
+						        success: function(response) {
+						            if(response.status === 'success' && response.selected !== null) {
+						                $("input[name='zone_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+						            }
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            console.log("Error retrieving zone selection: " + errorThrown);
+						        }
+						    });
+						});
+						</script>
 						,&nbsp;&nbsp;
 						Poids:
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
