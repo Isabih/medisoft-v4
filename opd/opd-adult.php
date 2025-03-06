@@ -974,11 +974,42 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage VIH /HIV Screening:<br> Positif
-								<?= check_box(28, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(29, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(30, '', $code, $date_opd, $service); ?>
+							    Dépistage VIH /HIV Screening:<br>
+							    <!-- Option for Positif (indicator id 28) -->
+							    Positif
+							    <input type="radio" name="hiv_selection" id="pcm28" 
+							           onclick="updateHIVSelection(28, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+							    <br>
+							    <!-- Option for Négatif (indicator id 29) -->
+							    Négatif
+							    <input type="radio" name="hiv_selection" id="pcm29" 
+							           onclick="updateHIVSelection(29, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+							    <br>
+							    <!-- Option for Pas fait (indicator id 30) -->
+							    Pas fait
+							    <input type="radio" name="hiv_selection" id="pcm30" 
+							           onclick="updateHIVSelection(30, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+							<script>
+								// JavaScript function to update the HIV screening selection via API.
+								function updateHIVSelection(selectedValue, date, client, service) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php", // API endpoint URL
+								        type: "GET",
+								        data: "value=" + selectedValue +
+								              "&date=" + date +
+								              "&client=" + client +
+								              "&service=" + service +
+								              "&type=radio",
+								        success: function(response) {
+								            console.log("HIV selection updated: " + response);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating HIV selection: " + errorThrown);
+								        }
+								    });
+								}
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
