@@ -6,7 +6,7 @@ include 'hie_credential.php';
 try {
     $date = date('Y-m-d');
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT up.upid FROM upids up WHERE up.client_id !=0 AND up.status IN (0, 1, 3) AND EXISTS ( SELECT 1 FROM encounters e WHERE e.upid = up.upid )");
+    $stmt = $dbh->prepare("SELECT DISTINCT u.upid FROM upids u JOIN orders o ON u.client_id = o.client_id WHERE u.status IN (0, 1, 3) ORDER BY u.upid ASC");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -184,7 +184,7 @@ try {
             $updateStmt = $dbh->prepare("UPDATE upids SET status = 2 WHERE upid = :upid");
             $updateStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
             $updateStmt->execute();
-            "Client with UPID: $upid successfully registered.\n";
+            echo "Client with UPID: $upid successfully registered.\n";
             $updateEncounter =  $dbh->prepare("UPDATE encounters SET rhie_status = 1 WHERE type ='encounter' AND upid =:upid");
             $updateEncounter->bindParam(':upid', $upid, PDO::PARAM_STR);
             $updateEncounter->execute();
