@@ -1162,11 +1162,58 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage OEIL /EYE Screening:<br> YES
-								<?= check_box(42, '', $code, $date_opd, $service); ?>
-								<br>NO <?= check_box(43, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(44, '', $code, $date_opd, $service); ?>
+							    Dépistage OEIL / EYE Screening:<br>
+							    YES
+							    <input type="radio" name="eye_selection" id="pcm42" 
+							           onclick="updateEyeSelection(42, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    NO
+							    <input type="radio" name="eye_selection" id="pcm43" 
+							           onclick="updateEyeSelection(43, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait
+							    <input type="radio" name="eye_selection" id="pcm44" 
+							           onclick="updateEyeSelection(44, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Eye screening selection via API.
+							function updateEyeSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateEyeSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("Eye screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Eye screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Eye screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateEyeSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='eye_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Eye screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
