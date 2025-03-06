@@ -990,25 +990,47 @@ if (isset($_POST['client'])) {
 							    <input type="radio" name="hiv_selection" id="pcm30" 
 							           onclick="updateHIVSelection(30, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
 							<script>
-								// JavaScript function to update the HIV screening selection via API.
-								function updateHIVSelection(selectedValue, date, client, service) {
-								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php", // API endpoint URL
-								        type: "GET",
-								        data: "value=" + selectedValue +
-								              "&date=" + date +
-								              "&client=" + client +
-								              "&service=" + service +
-								              "&type=radio",
-								        success: function(response) {
-								            console.log("HIV selection updated: " + response);
-								        },
-								        error: function(jXHR, textStatus, errorThrown) {
-								            alert("Error updating HIV selection: " + errorThrown);
-								        }
-								    });
-								}
+							// Function to update HIV selection via API.
+							function updateHIVSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("HIV selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating HIV selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing HIV screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                // Pre-check the radio button corresponding to the selected indicator.
+							                $("input[name='hiv_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving HIV selection: " + errorThrown);
+							        }
+							    });
+							});
 							</script>
 						</details>
 					</section>
