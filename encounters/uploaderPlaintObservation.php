@@ -6,33 +6,35 @@ include '../link.php';
 include 'hie_credential.php';
 
 try {
-  // Create a PDO instance
+  // Step 1: Fetch Client ID and UPID
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation')");
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  $stmt->closeCursor();
+  $stmt->closeCursor(); // ✅ Close cursor to prevent pending results
 
   foreach ($bundle as $row) {
     echo "UPID: " . htmlspecialchars($row['upid']) . "\n";
-    $client_id = htmlspecialchars($row['client_id']);
+    $client_id = (int) $row['client_id']; // ✅ Use int type if it's a number
     $upid = htmlspecialchars($row['upid']);
     $encount_id = htmlspecialchars($row['encount_id']);
   }
 
+  // Step 2: Fetch Item Details
   $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id)");
-  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
   $stmt->execute();
 
-  // Stream results instead of storing in memory
+  // Stream results to avoid memory overload
   while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     $item_code = htmlspecialchars($row['item_code']);
     $item_date = htmlspecialchars($row['item_date']);
-    $item_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['item_time'])));
+    $item_time = date('Y-m-d\TH:i:s', strtotime($row['item_time'])); // ✅ No need for htmlspecialchars()
     $item_id = htmlspecialchars($row['service_item_id']);
-    $client_id = htmlspecialchars($row['client_id']);
+    $client_id = (int) $row['client_id']; // ✅ Ensuring it's an integer
     $item_description = htmlspecialchars($row['item_description']);
     $service_encount_id = htmlspecialchars($row['service_encount_id']);
 
+    // Prepare Encounter JSON
     $encounterJson = [
       "resourceType" => "Observation",
       "id" => $service_encount_id,
@@ -75,19 +77,20 @@ try {
       "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
     ];
 
+    // Upload Encounter
     $response = uploadToApi($encounterJson);
 
-    // Console logging for debugging
-    echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+    // Debugging Output
+    echo "<pre>Payload for UPID {$upid}: " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "</pre>";
 
-    // Process response
     if ($response['success']) {
-      echo "<p>✅ Description: $item_description, Encounter: $service_encount_id, UPID:  $upid uploaded successfully.</p>";
+      echo "<p>✅ UPID: $upid, Description: $item_description, Encounter: $service_encount_id uploaded successfully.</p>";
       echo "<p>Response: {$response['response']}</p>";
-      echo "<p>Information Code: {$response['info_code']}</p>";
+      echo "<p>HTTP Code: {$response['info_code']}</p>";
+
       updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
     } else {
-      echo "<p>❌ Failed to upload encounter $upid.</p>";
+      echo "<p>❌ Failed to upload encounter for UPID: $upid.</p>";
       echo "<p>Response: {$response['response']}</p>";
     }
 
@@ -98,7 +101,8 @@ try {
     }
   }
 
-  // $stmt->closeCursor();
+  $stmt->closeCursor(); // ✅ Ensure all result sets are closed
+
 } catch (PDOException $e) {
   echo "<div class='text-danger text-center'>❌ Error: " . htmlspecialchars($e->getMessage()) . "</div>";
 }
@@ -141,13 +145,14 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
   try {
     $time = date('Y-m-d H:i:s');
     $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type='observationpaint' AND date = :date";
+
     $stmt = $dbh->prepare($updateEncounter);
-    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
-    
-    echo "Rows updated: " . $stmt->rowCount(); // Check if update was successful
+
+    echo "✅ Rows updated: " . $stmt->rowCount(); // Check if update was successful
   } catch (PDOException $e) {
     echo "❌ Error updating rhie_status: " . htmlspecialchars($e->getMessage());
   }
