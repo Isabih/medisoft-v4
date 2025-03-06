@@ -1302,12 +1302,65 @@ if (isset($_POST['client'])) {
 						</details>
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage Nutrition :<br> Positif
-								<?= check_box(17, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(18, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(19, '', $code, $date_opd, $service); ?>
-								<br>Pas Applicable <?= check_box(20, '', $code, $date_opd, $service); ?>
+							    Dépistage Nutrition :<br>
+							    Positif
+							    <input type="radio" name="nutrition_selection" id="pcm17" 
+							           onclick="updateNutritionSelection(17, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Négatif
+							    <input type="radio" name="nutrition_selection" id="pcm18" 
+							           onclick="updateNutritionSelection(18, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait
+							    <input type="radio" name="nutrition_selection" id="pcm19" 
+							           onclick="updateNutritionSelection(19, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas Applicable
+							    <input type="radio" name="nutrition_selection" id="pcm20" 
+							           onclick="updateNutritionSelection(20, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Nutrition screening selection via API.
+							function updateNutritionSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNutritionSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("Nutrition screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Nutrition screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNutritionSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='nutrition_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Nutrition screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
