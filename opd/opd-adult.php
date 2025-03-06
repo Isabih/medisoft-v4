@@ -962,16 +962,61 @@ if (isset($_POST['client'])) {
 						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
 					<label for="GroupName5">Depistage NCDs/Screening NCDs</label>
 				</div>
-				<div class="col-md-11"
-					style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
-					<br>
-					<INPUT TYPE="radio" style="visibility:hidden;" NAME="RadioGroupName" ID="GroupName"
-						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
-					<label for="GroupName"> History of fever within 48hours <br>
-						O= Oui <?= check_box(35, '', $code, $date_opd, $service); ?> <br>
-						N= Non <?= check_box(36, '', $code, $date_opd, $service); ?>
-					</label>
+				<div class="col-md-11" style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
+				    <br>
+				    History of fever within 48 hours <br>
+				    O = Oui 
+				    <input type="radio" name="fever_history" id="pcm35" 
+				           onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+				    N = Non 
+				    <input type="radio" name="fever_history" id="pcm36" 
+				           onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 				</div>
+
+				<script>
+				// Function to update fever history selection via API.
+				function updateFeverHistorySelection(selectedValue, date, client, service) {
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateFeverHistorySelection.php",
+				        type: "GET",
+				        data: {
+				            value: selectedValue,
+				            date: date,
+				            client: client,
+				            service: service,
+				            type: "radio"
+				        },
+				        success: function(response) {
+				            console.log("Fever history updated: " + response.message);
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            alert("Error updating fever history: " + errorThrown);
+				        }
+				    });
+				}
+
+				// On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
+				$(document).ready(function(){
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateFeverHistorySelection.php",
+				        type: "GET",
+				        data: {
+				            action: "get",
+				            date: "<?= $date_opd ?>",
+				            client: "<?= $code ?>",
+				            service: "<?= $service ?>"
+				        },
+				        success: function(response) {
+				            if(response.status === 'success' && response.selected !== null) {
+				                $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
+				            }
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            console.log("Error retrieving fever history selection: " + errorThrown);
+				        }
+				    });
+				});
+				</script>
 				<div class="col-md-11"
 					style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
 					<br>
