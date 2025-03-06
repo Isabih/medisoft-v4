@@ -169,41 +169,44 @@ DELIMITER ;
 -- =========== End Vital Sign========
 
 -- 3) =========== Request plaint ====
-DELIMITER $$
+DELIMITER $$ 
 
-DROP PROCEDURE IF EXISTS GetItemDetailsServicePlaintWithEncounters$$
+DROP PROCEDURE IF EXISTS GetItemDetailsServicePlaintWithEncounters$$ 
 
-CREATE PROCEDURE GetItemDetailsServicePlaintWithEncounters(IN input_client_id INT)
-BEGIN
-  SELECT
-    'V-0000' AS item_code,
-    eo.comment AS item_description,
-    eo.client_id,
-    eo.indicator_id AS service_item_id,
-    eo.date AS item_date,
-    enc.time AS item_time,
-    enc.service_encount_id,
-    COALESCE(enc.upid, '') AS upid
-  FROM evaluations_old eo
-    LEFT JOIN (
-    SELECT
-      client_id,
-      encount_id AS service_encount_id,
-      upid,
-      date,
-      time
-    FROM encounters
-    WHERE type = 'observationpaint'
-      AND item_id = 9
-      AND rhie_status = 2
-    ORDER BY date DESC, time DESC
-    LIMIT 1
-    ) AS enc 
-        ON enc.client_id = eo.client_id
-    WHERE eo.client_id = input_client_id ;
+CREATE PROCEDURE GetItemDetailsServicePlaintWithEncounters(IN input_client_id INT) 
+BEGIN 
+  SELECT 
+    'V-0000' AS item_code, 
+    eo.comment AS item_description, 
+    eo.client_id, 
+    eo.indicator_id AS service_item_id, 
+    eo.date AS item_date, 
+    enc.time AS item_time, 
+    enc.service_encount_id, 
+    COALESCE(enc.upid, '') AS upid 
+  FROM evaluations_old eo 
+  LEFT JOIN ( 
+    SELECT 
+      client_id, 
+      encount_id AS service_encount_id, 
+      upid, 
+      date, 
+      time 
+    FROM encounters 
+    WHERE type = 'observationpaint' 
+      AND item_id = 9 
+      AND rhie_status = 2 
+      AND client_id = input_client_id  -- Use parameter instead of binding in PHP
+    ORDER BY date DESC, time DESC 
+    LIMIT 1 
+  ) AS enc 
+  ON enc.client_id = eo.client_id 
+  WHERE eo.client_id = input_client_id  
+    AND LENGTH(eo.comment) > 5  -- Ensure at least 5 characters 
+  ORDER BY LENGTH(eo.comment) DESC  -- Prefer longer comments 
+  LIMIT 1;  -- Pick only the longest one
 
-END
-$$
+END $$ 
 
 DELIMITER ;
 
@@ -287,7 +290,6 @@ DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
 
 CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT)
 BEGIN
-
   SELECT
     d.code AS item_code,
     d.english AS item_description,
@@ -299,20 +301,22 @@ BEGIN
     enc.Diagnostics_encount_id,
     COALESCE(enc.upid, '') AS upid
   FROM diag_client dc
-    INNER JOIN diags d ON dc.diag_id = d.id
-    LEFT JOIN encounters e
+  INNER JOIN diags d 
+    ON dc.diag_id = d.id
+  LEFT JOIN encounters e
     ON e.client_id = dc.client_id
-      AND e.date = dc.date
-      AND e.item_id = dc.diag_id
-      AND e.rhie_status = 2
-    LEFT JOIN (
+    AND e.date = dc.date  -- Ensuring correct join on date
+    AND e.item_id = dc.diag_id
+    AND e.rhie_status = 2
+  LEFT JOIN (
     SELECT
       client_id,
       encount_id AS Diagnostics_encount_id,
       upid
     FROM encounters
     WHERE type = 'diagnostic'
-    AND rhie_status = 2
+      AND rhie_status = 2
+      AND client_id = input_client_id  -- Ensuring it matches the requested client
     ORDER BY date DESC, time DESC
     LIMIT 1
   ) AS enc
@@ -323,7 +327,6 @@ END
 $$ 
 
 DELIMITER ;
-
 -- =========== End Diagnostics========
 
 

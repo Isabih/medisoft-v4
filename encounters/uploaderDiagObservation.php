@@ -31,7 +31,7 @@ try {
     $client_id = htmlspecialchars($row['client_id']);
     $item_description = htmlspecialchars($row['item_description']);
     $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
-
+  }
     $encounterJson = [
       "resourceType" => "Observation",
       "id" => $service_encount_id,
@@ -89,7 +89,7 @@ try {
       ob_flush();
       flush();
     }
-  }
+  // }
 
   $stmt->closeCursor();
 } catch (PDOException $e) {

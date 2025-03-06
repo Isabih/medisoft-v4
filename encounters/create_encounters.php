@@ -26,24 +26,15 @@ $client_id = empty($id) ? $lastId : $id;
 $encount_id = generateUuid();
 try {
 
-  // Validate input
-  // if (empty($encount_id) || empty($type_encounter) || empty($upid) || empty($client_id) || empty($item_id) || empty($date)) {
-  //   die("Error: Missing required fields.");
-  // }
   if ($type_encounter != "encounter") {
     $sql = "INSERT INTO encounters (encount_id, type, upid, client_id, item_id, date) VALUES (?, ?, ?, ?, ?, ?)";
     $stmt = $dbh->prepare($sql);
     $stmt->execute([$encount_id, $type_encounter, $upid, $client_id, $item_id, $date]);
 
-
-    // if($type_encounter == "encounter")
-    // echo '<span class="bg-light mx-2 p-2 shadow-sm"> UPID:' . htmlspecialchars($upid) . '</span>';
-
     $query = "SELECT COUNT(upid) AS count FROM encounters WHERE upid = ? AND type = ? AND date = ?";
     $checkStmt = $dbh->prepare($query);
     $type_mapping = [
       'observationvital' => 'encountervital',
-      // 'encounter' => 'encounter',
       'observationpaint' => 'consultation',
       'observationlabo' => 'encounterlabo',
       'diagnostic' => 'consultation',
