@@ -1563,11 +1563,58 @@ if (isset($_POST['client'])) {
 						</details>
 						<details style="width:24%;float:left;">
 							<summary>
-								Etat Gravidique:<br>Enceinte
-								<?= check_box(10, '', $code, $date_opd, $service); ?>
-								<br>Non Enceinte <?= check_box(11, '', $code, $date_opd, $service); ?>
-								<br>Non applicable <?= check_box(12, '', $code, $date_opd, $service); ?>
+							    Etat Gravidique:<br>
+							    Enceinte
+							    <input type="radio" name="gravidique_selection" id="pcm10" 
+							           onclick="updateGravidiqueSelection(10, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Non Enceinte
+							    <input type="radio" name="gravidique_selection" id="pcm11" 
+							           onclick="updateGravidiqueSelection(11, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Non applicable
+							    <input type="radio" name="gravidique_selection" id="pcm12" 
+							           onclick="updateGravidiqueSelection(12, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Gravidique selection via API.
+							function updateGravidiqueSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateGravidiqueSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("Gravidique selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Gravidique selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Gravidique selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateGravidiqueSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='gravidique_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Gravidique selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 						<details style="width:43%;float:left;">
 							<summary>
