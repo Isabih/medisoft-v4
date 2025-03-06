@@ -8,7 +8,7 @@
   defined('CORE_PATH') ? null : define('CORE_PATH', SITE_ROOT.DS.'Controllers');
 
   //load the link first
-  require_once(CONN_PATH.DS.'link.php');
+  require_once(CONN_PATH.DS.'link2.php');
 
   //core classes
   require_once(CORE_PATH.DS.'clients_class.php');
