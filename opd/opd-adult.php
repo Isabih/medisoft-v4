@@ -550,15 +550,13 @@ if (isset($_POST['client'])) {
 						,&nbsp;&nbsp;
 						Poids:
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
-						<summary>
-						    NC:
-						    <input type="radio" name="nac_selection" id="pcm2" 
-						           onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+					    NC:
+					    <input type="radio" name="nac_selection" id="pcm2" 
+					           onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-						    AC:
-						    <input type="radio" name="nac_selection" id="pcm3" 
+					    AC:
+					    <input type="radio" name="nac_selection" id="pcm3" 
 						           onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-						</summary>
 
 						<script>
 						// Function to update NAC selection via API.
