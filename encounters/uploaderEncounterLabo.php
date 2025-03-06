@@ -133,20 +133,29 @@ function uploadToApi($data)
 
 function updateRhieStatus($dbh, $encount_id, $client_id, $date)
 {
-  // echo $encount_id.'....'.$client_id.'....'.$date;
   try {
     
     // Update encounters table
 
     $time = date('Y-m-d H:i:s');
 
-    $updateEncounter = "UPDATE encounters SET rhie_status = 4,rhie_uploaded_at =:time WHERE client_id = :client_id AND type='encounterlabo' AND date = :date";
-    $stmt = $dbh->prepare($updateEncounter);
-    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
-    $stmt->execute();
+    $query = "SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('observationpaint','diagnostic') AND rhie_status = 2 ";
+
+    $stmt = $dbh->prepare($query);
+    $stmt->execute([':client_id' => $client_id]);
+    $result = $stmt->fetch();
     $stmt->closeCursor();
+    if ($result['total'] >= 1) {
+
+      $updateEncounter = "UPDATE encounters SET rhie_status = 1,rhie_uploaded_at =:time WHERE client_id = :client_id AND type='encounterlabo' AND date = :date AND encount_id = :encount_id";
+      $stmt = $dbh->prepare($updateEncounter);
+      $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+      $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+      $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
+      $stmt->execute();
+      $stmt->closeCursor();
+    }
 
   } catch (PDOException $e) {
     echo "Error updating rhie_status=>" . $e->getMessage();
