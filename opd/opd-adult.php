@@ -1229,13 +1229,76 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage IST :<br>Positif(PRESISE IST &nbsp;
-								<?= input_box_depistage(13, $code, $date_opd, 140, $service); ?>)
-								<?= check_box(13, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(14, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(15, '', $code, $date_opd, $service); ?>
-								<br>Pas Applicable <?= check_box(16, '', $code, $date_opd, $service); ?>
+							    Dépistage IST :<br>
+							    Positif (PRESISE IST &nbsp;
+							    <input type="text" id="ist_comment" placeholder="Type IST details" style="width:140px;"
+							           onblur="if(this.value.trim() != '') {
+							                        $('#pcm13').prop('checked', true);
+							                        updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                    }" />
+							    <input type="radio" name="ist_selection" id="pcm13" 
+							           onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
+							    )<br>
+							    Négatif 
+							    <input type="radio" name="ist_selection" id="pcm14" 
+							           onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait 
+							    <input type="radio" name="ist_selection" id="pcm15" 
+							           onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas Applicable 
+							    <input type="radio" name="ist_selection" id="pcm16" 
+							           onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update IST screening selection via API.
+							function updateISTSelection(selectedValue, date, client, service, comment="") {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateISTSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            comment: comment,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("IST screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating IST screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing IST screening selection and pre-check the radio button.
+							// If indicator 13 is selected and a comment exists, populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateISTSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='ist_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 13 && response.comment) {
+							                    $("#ist_comment").val(response.comment);
+							                }
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving IST screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 						<details style="width:40%;float:left;">
 							<summary>
