@@ -21,6 +21,7 @@ const currentDir = process.cwd();
 // List of PHP files to execute in sequence
 const phpFilesToRun = [
   "client_registry_uploader.php",
+  "uploaderEncounterConsult.php"
 ].map((file) => path.join(currentDir, file)); // Get full paths of the files
 
 console.log("PHP files to execute:", phpFilesToRun);

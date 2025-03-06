@@ -31,18 +31,6 @@ try {
       $item_description = htmlspecialchars($row['item_description']);
       $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
 
-      // $stmtobser = $dbh->prepare("SELECT encount_id FROM encounters WHERE type = 'observationdiag' AND  client_id = :client_id AND item_id = :item_id");
-      // $stmtobser->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      // $stmtobser->bindParam(':item_id', $item_id, PDO::PARAM_STR);
-      // $stmtobser->execute();
-      // $observ = $stmtobser->fetch(PDO::FETCH_ASSOC);
-      // if ($observ) {
-      //   $observation_encount_id = htmlspecialchars($observ['encount_id']);
-      // } else {
-      //   echo "No results found.";
-      // }
-      // $stmtobser->closeCursor();
-
       $encounterJson = [
         "resourceType" => "Observation",
         "id" => $service_encount_id,
