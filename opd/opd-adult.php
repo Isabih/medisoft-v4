@@ -1618,13 +1618,73 @@ if (isset($_POST['client'])) {
 						</details>
 						<details style="width:43%;float:left;">
 							<summary>
-								Resultat Ex Parasitologique (TDR ou GE) :
-								<?= input_box_depistage(38, $code, $date_opd, 140, $service); ?>
-								<br>Positif
-								<?= check_box(38, '', $code, $date_opd, $service); ?>
-								<br>Negatif <?= check_box(39, '', $code, $date_opd, $service); ?>
-								<br>Non applicable <?= check_box(40, '', $code, $date_opd, $service); ?>
+							    Resultat Ex Parasitologique (TDR ou GE):<br>
+							    Positif (with details &nbsp;
+							    <input type="text" id="ex_paras_comment" placeholder="Type details" style="width:140px;"
+							           onblur="if(this.value.trim() != '') {
+							                        $('#pcm38').prop('checked', true);
+							                        updateExParasitologiqueSelection(38, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                    }" />
+							    <input type="radio" name="ex_parasitologique" id="pcm38" 
+							           onclick="updateExParasitologiqueSelection(38, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
+							    )<br>
+							    Negatif 
+							    <input type="radio" name="ex_parasitologique" id="pcm39" 
+							           onclick="updateExParasitologiqueSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Non applicable 
+							    <input type="radio" name="ex_parasitologique" id="pcm40" 
+							           onclick="updateExParasitologiqueSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Ex Parasitologique selection via API.
+							function updateExParasitologiqueSelection(selectedValue, date, client, service, comment="") {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateExParasitologiqueSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            comment: comment,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("Ex Parasitologique selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Ex Parasitologique selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Ex Parasitologique selection and pre-check the radio button.
+							// If indicator 38 is selected and a comment exists, populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateExParasitologiqueSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='ex_parasitologique'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 38 && response.comment) {
+							                    $("#ex_paras_comment").val(response.comment);
+							                }
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Ex Parasitologique selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
