@@ -1259,14 +1259,76 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Depistage NCDs/Screening NCDs:<br>
-								Positif(préciser NCD &nbsp;
-								<?= input_box_depistage(31, $code, $date_opd, 140, $service); ?>)
-								<?= check_box(31, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(32, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(33, '', $code, $date_opd, $service); ?>
-								<br>Pas Applicable <?= check_box(34, '', $code, $date_opd, $service); ?>
+							    Depistage NCDs/Screening NCDs:<br>
+							    Positif (préciser NCD &nbsp;
+							    <input type="text" id="ncd_comment" placeholder="Type NCD details" style="width:140px;" 
+							           onblur="if(this.value.trim()!=''){ 
+							                        $('#pcm31').prop('checked', true); 
+							                        updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                    }" />
+							    <input type="radio" name="ncd_selection" id="pcm31" 
+							           onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
+							    )<br>
+							    Négatif
+							    <input type="radio" name="ncd_selection" id="pcm32" 
+							           onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait
+							    <input type="radio" name="ncd_selection" id="pcm33" 
+							           onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas Applicable
+							    <input type="radio" name="ncd_selection" id="pcm34" 
+							           onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update NCDs screening selection via API.
+							function updateNCDsSelection(selectedValue, date, client, service, comment="") {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNCDsSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            comment: comment,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("NCDs selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating NCDs selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing NCDs screening selection and pre-check the radio button,
+							// and if the selection is 31, fill the input box with the stored comment.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNCDsSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='ncd_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 31 && response.comment) {
+							                    $("#ncd_comment").val(response.comment);
+							                }
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving NCDs selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
