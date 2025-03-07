@@ -80,6 +80,7 @@ try {
 
   // Step 4: Upload Encounter
   $response = uploadToApi($encounterJson);
+  echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
   if ($response['success']) {
     echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
