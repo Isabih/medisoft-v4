@@ -83,7 +83,7 @@ try {
     $stmt->closeCursor(); // ✅ Close after loop
   }
 } catch (PDOException $e) {
-  file_put_contents("log.txt", "❌ DB Error: " . $e->getMessage() . "\n", FILE_APPEND);
+  file_put_contents("plaint_log.txt", "❌ DB Error: " . $e->getMessage() . "\n", FILE_APPEND);
 }
 
 // Upload function
@@ -131,8 +131,8 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
 
-    // file_put_contents("log.txt", "✅ Rows updated: " . $stmt->rowCount() . "\n", FILE_APPEND);
+    file_put_contents("plaint_log.txt", "✅ Rows updated: " . $stmt->rowCount() . "\n", FILE_APPEND);
   } catch (PDOException $e) {
-    file_put_contents("log.txt", "❌ Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
+    file_put_contents("plaint_log.txt", "❌ Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
   }
 }
