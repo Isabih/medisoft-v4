@@ -83,7 +83,8 @@ try {
 
     // Step 4: Upload Encounter
     $response = uploadToApi($encounterJson);
-    echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+    // echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+    file_put_contents("diag_log.txt", "UPID: $upid, Response: " . json_encode($response, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
 
     if ($response['success']) {
       echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";

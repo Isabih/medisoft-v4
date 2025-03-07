@@ -26,6 +26,9 @@ UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 -- update District name with it's code
 UPDATE clients SET section = 1306;
 
+UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
+
+
 -- remove underscoll national ID 
 UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
