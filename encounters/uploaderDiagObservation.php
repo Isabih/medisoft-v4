@@ -16,6 +16,7 @@ try {
     $client_id = $row['client_id'];
     $upid = $row['upid'];
     $encount_id = $row['encount_id'];
+    $item_time = date('Y-m-d\TH:i:s', strtotime($row['time']));
   }
 
   // Step 2: Get Item Details Diagnostic
@@ -28,17 +29,17 @@ try {
   foreach ($rows as $row) {
     $item_code = htmlspecialchars($row['item_code']);
     $item_date = htmlspecialchars($row['item_date']);
-    $item_time = date('Y-m-d\TH:i:s', strtotime($row['item_date']));
+    // $item_time = date('Y-m-d\TH:i:s', strtotime($row['item_date']));
     $item_id = htmlspecialchars($row['service_item_id']);
     $client_id = htmlspecialchars($row['client_id']);
     $item_description = htmlspecialchars($row['item_description']);
-    $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
+    $Diagnostics_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
     // }
 
     // Step 3: Prepare the Encounter JSON Payload
     $encounterJson = [
       "resourceType" => "Observation",
-      "id" => $service_encount_id,
+      "id" => $Diagnostics_encount_id,
       "text" => [
         "status" => "generated",
         "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Diagnostic</div>"
@@ -86,7 +87,7 @@ try {
       echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
 
       // Step 5: Update rhie_status
-      updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
+      updateRhieStatus($dbh, $Diagnostics_encount_id, $encount_id, $client_id, $item_date);
     } else {
       echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
     }

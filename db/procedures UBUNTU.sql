@@ -213,12 +213,12 @@ DELIMITER ;
 
 -- =========== End plaint ========
 
--- 5) ===========Request Diagnostics============
+-- 4) ===========Request Diagnostics============
 DELIMITER $$
 
-DROP PROCEDURE IF EXISTS GetLongestItemDescription$$
+DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
 
-CREATE PROCEDURE GetLongestItemDescription(IN input_client_id INT)
+CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT)
 BEGIN
   SELECT 
       d.code AS item_code,
