@@ -20,7 +20,7 @@ try {
     $item_date = htmlspecialchars($row['date']);
 
     // Step 2: Fetch Item Details (Using Stored Procedure)
-    $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id,:date) LIMIT 10"); // ✅ Limit rows to prevent memory issues
+    $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id,:date)"); // ✅ Limit rows to prevent memory issues
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->execute();
