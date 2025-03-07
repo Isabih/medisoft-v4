@@ -33,64 +33,64 @@ try {
     $client_id = htmlspecialchars($row['client_id']);
     $item_description = htmlspecialchars($row['item_description']);
     $service_encount_id = htmlspecialchars($row['Diagnostics_encount_id']);
-  }
+    // }
 
-  // Step 3: Prepare the Encounter JSON Payload
-  $encounterJson = [
-    "resourceType" => "Observation",
-    "id" => $service_encount_id,
-    "text" => [
-      "status" => "generated",
-      "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Diagnostic</div>"
-    ],
-    "status" => "final",
-    "code" => [
-      "coding" => [
-        [
-          "system" => "http://loinc.org",
-          "code" => $item_code,
-          "display" => "Diagnostic"
+    // Step 3: Prepare the Encounter JSON Payload
+    $encounterJson = [
+      "resourceType" => "Observation",
+      "id" => $service_encount_id,
+      "text" => [
+        "status" => "generated",
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Diagnostic</div>"
+      ],
+      "status" => "final",
+      "code" => [
+        "coding" => [
+          [
+            "system" => "http://loinc.org",
+            "code" => $item_code,
+            "display" => "Diagnostic"
+          ]
         ]
-      ]
-    ],
-    "subject" => [
-      "reference" => "Patient/" . $upid,
-      "identifier" => [
-        "type" => [
-          "coding" => [["display" => "UPI"]],
-          "text" => "UPID"
-        ],
-        "value" => $upid
-      ]
-    ],
-    "encounter" => [
-      "reference" => "Encounter/" . $encount_id
-    ],
-    "effectiveDateTime" => $item_time,
-    "valueCodeableConcept" => [
-      "coding" => [
-        [
-          "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-          "display" => $item_description
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $upid,
+        "identifier" => [
+          "type" => [
+            "coding" => [["display" => "UPI"]],
+            "text" => "UPID"
+          ],
+          "value" => $upid
         ]
-      ]
-    ],
-    "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
-  ];
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $encount_id
+      ],
+      "effectiveDateTime" => $item_time,
+      "valueCodeableConcept" => [
+        "coding" => [
+          [
+            "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
+            "display" => $item_description
+          ]
+        ]
+      ],
+      "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
+    ];
 
-  // Step 4: Upload Encounter
-  $response = uploadToApi($encounterJson);
-  echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+    // Step 4: Upload Encounter
+    $response = uploadToApi($encounterJson);
+    echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
 
-  if ($response['success']) {
-    echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
+    if ($response['success']) {
+      echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
 
-    // Step 5: Update rhie_status
-    updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
-  } else {
-    echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
+      // Step 5: Update rhie_status
+      updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
+    } else {
+      echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
+    }
   }
-
   // Flush output buffer to prevent memory overflow
   if (ob_get_level() > 0) {
     ob_flush();

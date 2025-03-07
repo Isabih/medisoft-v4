@@ -213,7 +213,55 @@ DELIMITER ;
 
 -- =========== End plaint ========
 
--- 4) =========== Laboratoire============
+-- 5) ===========Request Diagnostics============
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetLongestItemDescription$$
+
+CREATE PROCEDURE GetLongestItemDescription(IN input_client_id INT)
+BEGIN
+  SELECT 
+      d.code AS item_code,
+      d.english AS item_description,
+      dc.client_id,
+      dc.diag_id AS service_item_id,
+      dc.user AS Practitioner,
+      dc.date AS item_date,
+      e.time AS item_time,
+      enc.Diagnostics_encount_id,
+      COALESCE(enc.upid, '') AS upid
+  FROM diag_client dc
+  INNER JOIN diags d 
+      ON dc.diag_id = d.id
+  LEFT JOIN encounters e
+      ON e.client_id = dc.client_id
+      AND e.date = dc.date
+      AND e.item_id = dc.diag_id
+      AND e.rhie_status = 2
+  LEFT JOIN (
+      SELECT 
+          client_id,
+          encount_id AS Diagnostics_encount_id,
+          upid
+      FROM encounters
+      WHERE type = 'diagnostic'
+          AND rhie_status = 2
+          AND client_id = input_client_id
+      ORDER BY date DESC, time DESC
+      LIMIT 1
+  ) AS enc
+      ON enc.client_id = dc.client_id
+  WHERE dc.client_id = input_client_id
+  ORDER BY LENGTH(d.english) DESC  -- Get the longest description
+  LIMIT 1;
+  
+END$$
+
+DELIMITER ;
+
+-- =========== End Diagnostics========
+
+-- 5) =========== Laboratoire============
 
 DELIMITER $$
 
@@ -282,54 +330,6 @@ END$$
 DELIMITER ;
 
 -- =========== End Laboratoire========
-
--- 5) ===========Request Diagnostics============
-DELIMITER $$ 
-
-DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
-
-CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT)
-BEGIN
-  SELECT
-    d.code AS item_code,
-    d.english AS item_description,
-    dc.client_id,
-    dc.diag_id AS service_item_id,
-    dc.user AS Practitioner,
-    dc.date AS item_date,
-    e.time AS item_time,
-    enc.Diagnostics_encount_id,
-    COALESCE(enc.upid, '') AS upid
-  FROM diag_client dc
-  INNER JOIN diags d 
-    ON dc.diag_id = d.id
-  LEFT JOIN encounters e
-    ON e.client_id = dc.client_id
-    AND e.date = dc.date  -- Ensuring correct join on date
-    AND e.item_id = dc.diag_id
-    AND e.rhie_status = 2
-  LEFT JOIN (
-    SELECT
-      client_id,
-      encount_id AS Diagnostics_encount_id,
-      upid
-    FROM encounters
-    WHERE type = 'diagnostic'
-      AND rhie_status = 2
-      AND client_id = input_client_id  -- Ensuring it matches the requested client
-    ORDER BY date DESC, time DESC
-    LIMIT 1
-  ) AS enc
-    ON enc.client_id = dc.client_id
-  WHERE dc.client_id = input_client_id;
-
-END
-$$ 
-
-DELIMITER ;
--- =========== End Diagnostics========
-
-
 
 -- 6) =========== Lab_result============
 DELIMITER $$
