@@ -3,7 +3,7 @@
 ob_start();
 
 include '../link.php';
-include 'hie_credential.php';
+// include 'hie_credential.php';
 
 try {
   // Step 1: Fetch Client ID and UPID

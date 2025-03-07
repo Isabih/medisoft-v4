@@ -16,12 +16,14 @@ try {
     $client_id = $row['client_id'];
     $upid = $row['upid'];
     $encount_id = $row['encount_id'];
+    $date = $row['date'];
     $item_time = date('Y-m-d\TH:i:s', strtotime($row['time']));
   }
 
   // Step 2: Get Item Details Diagnostic
-  $stmt = $dbh->prepare("CALL GetItemDetailsDiagnosticWithEncounters(:client_id)");
+  $stmt = $dbh->prepare("CALL GetItemDetailsDiagnosticWithEncounters(:client_id,:date)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+  $stmt->bindParam(':date', $date, PDO::PARAM_STR);
   $stmt->execute();
   $rows = $stmt->fetchAll(PDO::FETCH_ASSOC); // ✅ Fetch all results at once
   $stmt->closeCursor(); // ✅ Ensure there are no pending result sets

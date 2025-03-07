@@ -218,8 +218,20 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT)
+CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
+  -- Skip client_id if they have any encounter with rhie_status = 1 on or before the given date
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND rhie_status = 1 
+        AND type = 'diagnostic'
+        AND date <= input_date
+  ) THEN
+    LEAVE GetItemDetailsDiagnosticWithEncounters; -- Exit procedure without returning results
+  END IF;
+
+  -- Fetch the longest item description for eligible client_id on the given date
   SELECT 
       d.code AS item_code,
       d.english AS item_description,
@@ -245,19 +257,22 @@ BEGIN
           upid
       FROM encounters
       WHERE type = 'diagnostic'
-          AND rhie_status = 2
+          AND rhie_status <> 1  -- Exclude rhie_status = 1
           AND client_id = input_client_id
+          AND date <= input_date  -- Consider only encounters on or before input_date
       ORDER BY date DESC, time DESC
       LIMIT 1
   ) AS enc
       ON enc.client_id = dc.client_id
   WHERE dc.client_id = input_client_id
+    AND dc.date = input_date  -- Filter by input date
   ORDER BY LENGTH(d.english) DESC  -- Get the longest description
   LIMIT 1;
   
 END$$
 
 DELIMITER ;
+
 
 -- =========== End Diagnostics========
 
