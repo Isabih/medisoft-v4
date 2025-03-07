@@ -43,7 +43,7 @@
             tabline('#clients_service', 'Clients\' Services PCIME');
             tabline('#update_diag', 'Diagnostics\' Update');
             tabline('#pcme_opd', 'PCME & OPD Display');
-            tabline('#diag_plaint', 'Diagnostics & Plaintes');
+            // tabline('#diag_plaint', 'Diagnostics & Plaintes');
             tabline('#hmis', 'HMIS Report');
             tabline('#hospital', 'Hospitalisation Report');
             tabline('#diag', 'Diagnostics\' Report');
