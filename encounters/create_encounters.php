@@ -55,9 +55,9 @@ try {
         $insertStmt->execute([$encount_main_id, $encountermain, $upid, $client_id, $item_id, $date]);
       } else {
         //update type where client_id = $client_id and date = $date
-        $updateQuery = "UPDATE encounters SET rhie_status = 2 WHERE type =? AND client_id = ? AND date =?";
-        $updateStmt = $dbh->prepare($updateQuery);
-        $updateStmt->execute([$encountermain, $client_id, $date]);
+        // $updateQuery = "UPDATE encounters SET rhie_status = 2 WHERE type =? AND client_id = ? AND date =?";
+        // $updateStmt = $dbh->prepare($updateQuery);
+        // $updateStmt->execute([$encountermain, $client_id, $date]);
       }
     }
   } else {
