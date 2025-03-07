@@ -228,7 +228,8 @@ BEGIN
         AND type = 'diagnostic'
         AND date <= input_date
   ) THEN
-    LEAVE GetItemDetailsDiagnosticWithEncounters; -- Exit procedure without returning results
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
   END IF;
 
   -- Fetch the longest item description for eligible client_id on the given date
@@ -272,7 +273,6 @@ BEGIN
 END$$
 
 DELIMITER ;
-
 
 -- =========== End Diagnostics========
 
