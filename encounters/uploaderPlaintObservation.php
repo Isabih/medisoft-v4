@@ -67,7 +67,7 @@ try {
 
       // ✅ Log response to a file instead of outputting directly
       // echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
-      file_put_contents("palint_log.txt", "UPID: $upid, Response: " . json_encode($response, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
+      file_put_contents("plaint_log.txt", "UPID: $upid, Response: " . json_encode($response, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
 
       if ($response['success']) {
         updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
