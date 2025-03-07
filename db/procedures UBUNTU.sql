@@ -173,8 +173,25 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsServicePlaintWithEncounters$$ 
 
-CREATE PROCEDURE GetItemDetailsServicePlaintWithEncounters(IN input_client_id INT) 
+CREATE PROCEDURE GetItemDetailsServicePlaintWithEncounters(IN input_client_id INT, IN input_date DATE) 
 BEGIN 
+  -- If the client has a observationpaint encounter with rhie_status = 1 on or before input_date, exit procedure
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND type = 'observationpaint' 
+        AND rhie_status = 1
+        AND date <= input_date
+  )THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+  
+  --  THEN
+  --   RETURN; -- Exit procedure immediately
+  -- END IF;
+
+  -- Fetch item details while excluding 'observationpaint' encounters with rhie_status = 1
   SELECT 
     'V-0000' AS item_code, 
     eo.comment AS item_description, 
@@ -197,11 +214,19 @@ BEGIN
       AND item_id = 9 
       AND rhie_status = 2 
       AND client_id = input_client_id  -- Use parameter instead of binding in PHP
+      AND date <= input_date  -- Ensure encounters are on or before input_date
+      AND client_id NOT IN ( 
+          SELECT client_id FROM encounters 
+          WHERE type = 'observationpaint' 
+            AND rhie_status = 1 
+            AND date <= input_date
+      ) -- Exclude clients with observationpaint rhie_status = 1 before input_date
     ORDER BY date DESC, time DESC 
     LIMIT 1 
   ) AS enc 
   ON enc.client_id = eo.client_id 
   WHERE eo.client_id = input_client_id  
+    AND eo.date <= input_date  -- Ensure evaluations are on or before input_date
     AND LENGTH(eo.comment) > 5  -- Ensure at least 5 characters 
   ORDER BY LENGTH(eo.comment) DESC  -- Prefer longer comments 
   LIMIT 1;  -- Pick only the longest one
@@ -209,7 +234,6 @@ BEGIN
 END $$ 
 
 DELIMITER ;
-
 
 -- =========== End plaint ========
 

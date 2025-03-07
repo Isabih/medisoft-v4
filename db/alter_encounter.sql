@@ -18,7 +18,9 @@ UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type ='encountervit
 
 UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
 
--- update where encounters does not have upid
+UPDATE encounters SET rhie_status = 2, upid = '250307-0025-2250' WHERE type = 12881;
+
+-- update where encounters does not have upid 
 UPDATE encounters e JOIN upids u
 ON e.client_id = u.client_id
 SET e
