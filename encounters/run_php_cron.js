@@ -24,7 +24,8 @@ const phpFilesToRun = [
   "uploaderEncounterConsult.php",
   "uploaderDiagObservation.php",
   "uploaderPlaintObservation.php",
-  "uploaderEncounterVital.php"
+  "uploaderEncounterVital.php",
+  "uploaderVitalObservation.php"
 ].map((file) => path.join(currentDir, file)); // Get full paths of the files
 
 console.log("PHP files to execute:", phpFilesToRun);
