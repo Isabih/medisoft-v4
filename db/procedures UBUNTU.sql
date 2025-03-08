@@ -415,8 +415,6 @@ GROUP BY
       e_observation.encount_id,
       e_service.encount_id,
       e_service.upid;
-
-
 SELECT *
 FROM temp_results;
 DROP TEMPORARY TABLE temp_results;
