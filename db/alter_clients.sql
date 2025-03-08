@@ -19,15 +19,17 @@ UPDATE `clients` SET `nida` = `famille` WHERE `clients`.`nida` = 0 AND `insuranc
 
 UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = ''; 
 
--- update District name with it's code
 
+
+-- update District name with it's code
 UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code
-UPDATE clients SET section = 1306;
+UPDATE clients SET section = 552;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
+SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
 UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';

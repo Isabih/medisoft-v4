@@ -7,7 +7,7 @@ include '../link.php';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Encounters</title>    
+  <title>Encounters</title>
   <meta http-equiv="refresh" content="3">
 
   <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -102,30 +102,7 @@ include '../link.php';
       </select>
     </div>
   </div>
-  <?php 
-$countQuery = "SELECT COUNT(*) AS total FROM encounters WHERE type IN ('observationpaint', 'diagnostic') AND rhie_status = 2";
-$stmt = $dbh->query($countQuery);
-$result = $stmt->fetch(PDO::FETCH_ASSOC);
-$total = $result['total'];
 
-if ($total > 0) {
-    // Step 2: Update consultation encounters where rhie_status = 1 and client_id matches
-    $updateQuery = "
-        UPDATE encounters e1
-        JOIN (SELECT DISTINCT client_id FROM encounters WHERE type IN ('observationpaint', 'diagnostic') AND rhie_status = 2) e2
-        ON e1.client_id = e2.client_id
-        SET e1.rhie_status = 4
-        WHERE e1.type = 'consultation' AND e1.rhie_status = 1";
-
-    $updateStmt = $dbh->prepare($updateQuery);
-    $updateStmt->execute();
-
-    echo "Updated consultation encounters successfully.";
-} else {
-    echo "No matching encounters found.";
-}
-
-  ?>
   <div class="table-responsive">
     <table class="table table-bordered table-striped" id="encounterTable">
       <thead class="table-dark">
@@ -145,14 +122,14 @@ if ($total > 0) {
         $result = mysqli_query($link, $query);
         while ($row = mysqli_fetch_assoc($result)) {
           echo "<tr>
-                            <td>" . htmlspecialchars($row['type']) . "</td>
-                            <td>" . htmlspecialchars($row['upid']) . "</td>
-                            <td>" . $row['client_id'] . "</td>
-                            <td>" . $row['item_id'] . "</td>
-                            <td>" . $row['date'] . "</td>
-                            <td>" . $row['time'] . "</td>
-                            <td>" . $statusNames[$row['rhie_status']] . "</td>
-                          </tr>";
+            <td>" . htmlspecialchars($row['type']) . "</td>
+            <td>" . htmlspecialchars($row['upid']) . "</td>
+            <td>" . $row['client_id'] . "</td>
+            <td>" . $row['item_id'] . "</td>
+            <td>" . $row['date'] . "</td>
+            <td>" . $row['time'] . "</td>
+            <td>" . $statusNames[$row['rhie_status']] . "</td>
+          </tr>";
         }
         ?>
       </tbody>
