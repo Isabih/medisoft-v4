@@ -105,9 +105,7 @@ BEGIN
   -- Temporary table to hold results
   CREATE TEMPORARY TABLE
   IF NOT EXISTS temp_results
-  (
-        item_code VARCHAR
-  (50),
+  ( item_code VARCHAR (50),
         item_description TEXT,
         client_id INT,
         service_item_id INT,
