@@ -40,3 +40,6 @@ WHERE rhie_status = 1;
 SELECT *
 FROM encounters
 WHERE rhie_status = 2 AND type ='medication';
+
+SELECT * FROM encounters WHERE rhie_status = 2;
+SELECT * FROM encounters WHERE rhie_status = 2;
