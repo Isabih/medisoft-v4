@@ -1,7 +1,6 @@
 -- =========== encounter============
 
-DELIMITER $
-$
+DELIMITER $$
 DROP PROCEDURE IF EXISTS GetClientUpidDataByUpid$$
 
 CREATE PROCEDURE GetClientUpidDataByUpid(IN input_upid VARCHAR
