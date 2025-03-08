@@ -39,7 +39,10 @@
 # # *.app
 # # *.exe
 # # *.war
-
+vs_db/
+settings.json
+diag_log.txt
+encounter_log.txt
 # # # Large media files
 # # *.mp4
 # # *.tiff
