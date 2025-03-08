@@ -18,6 +18,8 @@ UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type ='encountervit
 
 UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
 
+UPDATE encounters SET rhie_status = 2 WHERE rhie_status = 4;
+
 UPDATE encounters SET rhie_status = 2, upid = '250307-0025-2250' WHERE type = 12881;
 
 -- update where encounters does not have upid 

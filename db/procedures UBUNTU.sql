@@ -100,66 +100,39 @@ DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsServiceVitalWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsServiceVitalWithEncounters(IN input_client_id INT)
+CREATE PROCEDURE GetItemDetailsServiceVitalWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
-  -- Temporary table to hold results
-  CREATE TEMPORARY TABLE
-  IF NOT EXISTS temp_results
-  ( item_code VARCHAR (50),
-        item_description TEXT,
-        client_id INT,
-        service_item_id INT,
-        service_item_value FLOAT,
-        service_item_comment TEXT,
-        item_date DATE,
-        item_time TIMESTAMP,
-        service_encount_id VARCHAR
-  (250),
-        upid VARCHAR
-  (30)
-    );
-
--- Insert data into the temporary table
-INSERT INTO temp_results
-  (
-  item_code,
-  item_description,
-  client_id,
-  service_item_id,
-  service_item_value,
-  service_item_comment,
-  item_date ,
-  item_time ,
-  service_encount_id,
-  upid
-  )
-SELECT
-  'V-0000' AS item_code,
-  po.indicators AS item_description,
-  eo.client_id AS client_id,
-  eo.indicator_id AS service_item_id,
-  eo.value AS service_item_value,
-  eo.comment AS service_item_comment,
-  eo.date AS item_date,
-  e.time AS item_time,
-  MAX(CASE WHEN e.type = 'observationvital' THEN e.encount_id END) AS service_encount_id,
-  MAX(e.upid) AS upid
-FROM evaluations_old eo
-  INNER JOIN pcm_old po
-  ON eo.indicator_id = po.id
-  LEFT JOIN encounters e
-  ON e.client_id = eo.client_id AND e.item_id = eo.indicator_id
-WHERE 
-        eo.client_id = input_client_id AND e.rhie_status = 2 AND eo.indicator_id NOT IN (9) AND eo.date = e.date
-GROUP BY  
-        po.id,eo.client_id,eo.value,eo.comment,eo.date,e.time;
-
--- Select from the temporary table
-SELECT *
-FROM temp_results;
-
--- Drop the temporary table
-DROP TEMPORARY TABLE temp_results;
+    -- Fetch valid service vital records directly
+    SELECT
+        'V-0000' AS item_code,
+        po.indicators AS item_description,
+        eo.client_id,
+        eo.indicator_id AS service_item_id,
+        eo.value AS service_item_value,
+        eo.comment AS service_item_comment,
+        eo.date AS item_date,
+        e.time AS item_time,
+        e.encount_id AS service_encount_id,
+        e.upid
+    FROM evaluations_old eo
+    INNER JOIN pcm_old po 
+        ON eo.indicator_id = po.id
+    INNER JOIN encounters e 
+        ON e.client_id = eo.client_id 
+        AND e.item_id = eo.indicator_id
+        AND e.date = eo.date
+        AND e.rhie_status = 2
+        AND e.type = 'observationvital'
+    WHERE eo.client_id = input_client_id
+    AND eo.date = input_date  -- ✅ Select by client_id and date
+    AND eo.indicator_id IN (7, 8, 37, 45, 38)  
+    AND NOT EXISTS (  -- ✅ Skip encounters where rhie_status = 1
+        SELECT 1 
+        FROM encounters e2 
+        WHERE e2.encount_id = e.encount_id 
+        AND e2.rhie_status = 1
+    )
+    ORDER BY eo.date DESC, e.time DESC;
 END$$
 
 DELIMITER ;
