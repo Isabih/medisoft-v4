@@ -44,6 +44,7 @@ settings.json
 diag_log.txt
 encounter_log.txt
 client_registry_log.txt
+plaint_log.txt
 # # # Large media files
 # # *.mp4
 # # *.tiff

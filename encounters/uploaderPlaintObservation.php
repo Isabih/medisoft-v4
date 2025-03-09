@@ -1,95 +1,111 @@
 <?php
-// Start output buffering with a smaller size
-ob_start(null, 4096); // 4KB buffer to prevent overflow
+// Start output buffering at the top of the script
+ob_start();
 
-include '../link.php'; // Database connection
+include '../link.php';
+include 'hie_credential.php';
 if ($argc < 2) {
   die("Client ID is required!\n");
 }
 
 $clientID = $argv[1];
 echo "Processing Client ID: $clientID\n";
-
 try {
-  // Step 1: Fetch Client ID and UPID
+  // Step 1: Get Client ID and UPID
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation',:client_id)");
   $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
-  $stmt->closeCursor(); // ✅ Ensures the first stored procedure is fully processed
+  $stmt->closeCursor(); // ✅ Close cursor to prevent pending results
 
   foreach ($bundle as $row) {
-    $client_id = (int) $row['client_id'];
-    $upid = htmlspecialchars($row['upid']);
-    $encount_id = htmlspecialchars($row['encount_id']);
+    $client_id = $row['client_id'];
+    $upid = $row['upid'];
+    $encount_id = $row['encount_id'];
+    $date = $row['date'];
     $item_time = date('Y-m-d\TH:i:s', strtotime($row['time']));
-    $item_date = htmlspecialchars($row['date']);
+  }
 
-    // Step 2: Fetch Item Details (Using Stored Procedure)
-    $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id,:date)"); // ✅ Limit rows to prevent memory issues
-    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
-    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-    $stmt->execute();
+  // Step 2: Get Item Details Plaint
+  $stmt = $dbh->prepare("CALL GetItemDetailsServicePlaintWithEncounters(:client_id,:date)");
+  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+  $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+  $stmt->execute();
+  $rows = $stmt->fetchAll(PDO::FETCH_ASSOC); // ✅ Fetch all results at once
+  $stmt->closeCursor(); // ✅ Ensure there are no pending result sets
 
-    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-      $item_code = htmlspecialchars($row['item_code']);
-      $item_id = htmlspecialchars($row['service_item_id']);
-      $item_description = htmlspecialchars($row['item_description']);
-      $service_encount_id = htmlspecialchars($row['service_encount_id']);
+  foreach ($rows as $row) {
+    $item_code = htmlspecialchars($row['item_code']);
+    $item_date = htmlspecialchars($row['item_date']);
+    $item_id = htmlspecialchars($row['service_item_id']);
+    $client_id = htmlspecialchars($row['client_id']);
+    $item_description = htmlspecialchars($row['item_description']);
+    $service_encount_id = htmlspecialchars($row['service_encount_id']);
+    // }
 
-      // Prepare Encounter JSON
-      $encounterJson = [
-        "resourceType" => "Observation",
-        "id" => $service_encount_id,
-        "status" => "final",
-        "code" => [
-          "coding" => [
-            [
-              "system" => "http://loinc.org",
-              "code" => $item_code,
-              "display" => "Chief Complaint"
-            ]
-          ]
-        ],
-        "subject" => [
-          "reference" => "Patient/" . $upid
-        ],
-        "encounter" => [
-          "reference" => "Encounter/" . $encount_id
-        ],
-        "effectiveDateTime" => $item_time,
-        "valueCodeableConcept" => [
-          "coding" => [
-            [
-              "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => $item_description
-            ]
+    // Step 3: Prepare the Encounter JSON Payload
+    $encounterJson = [
+      "resourceType" => "Observation",
+      "id" => $service_encount_id,
+      "text" => [
+        "status" => "generated",
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Chief Complaint</div>"
+      ],
+      "status" => "final",
+      "code" => [
+        "coding" => [
+          [
+            "system" => "http://loinc.org",
+            "code" => $item_code,
+            "display" => "Chief Complaint"
           ]
         ]
-      ];
+      ],
+      "subject" => [
+        "reference" => "Patient/" . $upid,
+        "identifier" => [
+          "type" => [
+            "coding" => [["display" => "UPI"]],
+            "text" => "UPID"
+          ],
+          "value" => $upid
+        ]
+      ],
+      "encounter" => [
+        "reference" => "Encounter/" . $encount_id
+      ],
+      "effectiveDateTime" => $item_time,
+      "valueCodeableConcept" => [
+        "coding" => [
+          [
+            "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
+            "display" => $item_description
+          ]
+        ]
+      ],
+      "basedOn" => [["reference" => "ServiceRequest/" . $encount_id]]
+    ];
 
-      // Upload Encounter
-      $response = uploadToApi($encounterJson);
+    // Step 4: Upload Encounter
+    $response = uploadToApi($encounterJson);
+    file_put_contents("plaint_log.txt", "UPID: $upid, Response: " . json_encode($response, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
 
-      // ✅ Log response to a file instead of outputting directly
-      // echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
-      file_put_contents("plaint_log.txt", "UPID: $upid, Response: " . json_encode($response, JSON_PRETTY_PRINT) . "\n", FILE_APPEND);
+    if ($response['success']) {
+      echo "✅ Encounter Uploaded: UPID: $upid, Description: $item_description\n";
 
-      if ($response['success']) {
-        updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
-      }
-
-      // ✅ Flush output buffer to free memory
-      if (ob_get_level() > 0) {
-        ob_flush();
-        flush();
-      }
+      // Step 5: Update rhie_status
+      updateRhieStatus($dbh, $service_encount_id, $encount_id, $client_id, $item_date);
+    } else {
+      echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
     }
-
-    $stmt->closeCursor(); // ✅ Close after loop
+  }
+  // Flush output buffer to prevent memory overflow
+  if (ob_get_level() > 0) {
+    ob_flush();
+    flush();
   }
 } catch (PDOException $e) {
-  file_put_contents("plaint_log.txt", "❌ DB Error: " . $e->getMessage() . "\n", FILE_APPEND);
+  echo "❌ Database Error: " . htmlspecialchars($e->getMessage()) . "\n";
 }
 
 // Upload function
@@ -137,8 +153,9 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
 
-    file_put_contents("plaint_log.txt", "✅ Rows updated: " . $stmt->rowCount() . "\n", FILE_APPEND);
+    echo "✅ Rows updated: " . $stmt->rowCount() . "\n"; // Check if update was successful
+
   } catch (PDOException $e) {
-    file_put_contents("plaint_log.txt", "❌ Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
+    echo "❌ Error updating rhie_status: " . $e->getMessage() . "\n";
   }
 }

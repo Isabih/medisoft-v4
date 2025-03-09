@@ -41,19 +41,19 @@ include '../link.php';
       0 => 'Old Data',
       1 => 'Uploaded',
       2 => 'Not Uploaded',
-      4 => 'Encounter Up'
+      3 => 'Processing'
     ];
     $statusIcons = [
       0 => 'bi-clock-history',
       1 => 'bi-check-circle-fill',
       2 => 'bi-exclamation-circle-fill',
-      4 => 'bi-x-circle-fill'
+      3 => 'bi-x-circle-fill'
     ];
     $statusColors = [
       0 => 'bg-secondary',
       1 => 'bg-success',
       2 => 'bg-danger',
-      4 => 'bg-warning'
+      3 => 'bg-warning'
     ];
 
     $statusQuery = "SELECT rhie_status, COUNT(*) as count FROM encounters WHERE type NOT IN('encounter') GROUP BY rhie_status";
@@ -141,6 +141,7 @@ include '../link.php';
           <th>Type</th>
           <th>Total</th>
           <th>Uploaded</th>
+          <th>Processing</th>
           <th>Not Uploaded</th>
         </tr>
       </thead>
@@ -149,54 +150,63 @@ include '../link.php';
           <td>Consultation</td>
           <td><?php echo tot($link,'consultation')?></td>
           <td><?php echo uploaded($link,'consultation')?></td>
+          <td><?php echo processing($link,'consultation')?></td>
           <td><?php echo notuploaded($link,'consultation')?></td>
         </tr>
         <tr>
           <td>Plaint</td>
           <td><?php echo tot($link,'observationpaint')?></td>
           <td><?php echo uploaded($link,'observationpaint')?></td>
+          <td><?php echo processing($link,'observationpaint')?></td>
           <td><?php echo notuploaded($link,'observationpaint')?></td>
         </tr>
         <tr>
           <td>Diagnostics</td>
           <td><?php echo tot($link,'diagnostic')?></td>
           <td><?php echo uploaded($link,'diagnostic')?></td>
+          <td><?php echo processing($link,'diagnostic')?></td>
           <td><?php echo notuploaded($link,'diagnostic')?></td>
         </tr>
         <tr>
           <td>Encounter Med</td>
           <td><?php echo tot($link,'encountermed')?></td>
           <td><?php echo uploaded($link,'encountermed')?></td>
+          <td><?php echo processing($link,'encountermed')?></td>
           <td><?php echo notuploaded($link,'encountermed')?></td>
         </tr>
         <tr>
           <td>Med</td>
           <td><?php echo tot($link,'medication')?></td>
           <td><?php echo uploaded($link,'medication')?></td>
+          <td><?php echo processing($link,'medication')?></td>
           <td><?php echo notuploaded($link,'medication')?></td>
         </tr>
         <tr>
           <td>Encounter Vital</td>
           <td><?php echo tot($link,'encountervital')?></td>
           <td><?php echo uploaded($link,'encountervital')?></td>
+          <td><?php echo processing($link,'encountervital')?></td>
           <td><?php echo notuploaded($link,'encountervital')?></td>
         </tr>
         <tr>
           <td>Vital</td>
           <td><?php echo tot($link,'observationvital')?></td>
           <td><?php echo uploaded($link,'observationvital')?></td>
+          <td><?php echo processing($link,'observationvital')?></td>
           <td><?php echo notuploaded($link,'observationvital')?></td>
         </tr>
         <tr>
           <td>Encounter Lab</td>
           <td><?php echo tot($link,'encounterlabo')?></td>
           <td><?php echo uploaded($link,'encounterlabo')?></td>
+          <td><?php echo processing($link,'encounterlabo')?></td>
           <td><?php echo notuploaded($link,'encounterlabo')?></td>
         </tr>
         <tr>
           <td>Lab Test</td>
           <td><?php echo tot($link,'observationlabo')?></td>
           <td><?php echo uploaded($link,'observationlabo')?></td>
+          <td><?php echo processing($link,'observationlabo')?></td>
           <td><?php echo notuploaded($link,'observationlabo')?></td>
         </tr>
       </tbody>
@@ -219,6 +229,13 @@ include '../link.php';
     }
     function notuploaded($link,$ty){
       $statusQuery = "SELECT COUNT(*) as count FROM encounters WHERE type ='$ty' AND rhie_status = 2";
+      $statusResult = mysqli_query($link, $statusQuery);
+      while ($row = mysqli_fetch_assoc($statusResult)) {
+        return $row['count'];
+      }
+    }
+    function processing($link,$ty){
+      $statusQuery = "SELECT COUNT(*) as count FROM encounters WHERE type ='$ty' AND rhie_status = 3";
       $statusResult = mysqli_query($link, $statusQuery);
       while ($row = mysqli_fetch_assoc($statusResult)) {
         return $row['count'];

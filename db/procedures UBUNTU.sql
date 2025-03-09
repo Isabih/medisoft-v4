@@ -85,7 +85,7 @@ BEGIN
     e.date,
     e.time
   FROM encounters e
-  WHERE e.rhie_status = 4
+  WHERE e.rhie_status = 1
     AND e.type = entryType
     AND e.client_id = input_client_id;
   END$$
@@ -122,7 +122,7 @@ BEGIN
         ON e.client_id = eo.client_id 
         AND e.item_id = eo.indicator_id
         AND e.date = eo.date
-        AND e.rhie_status = 2
+        AND e.rhie_status = 3
         AND e.type = 'observationvital'
     WHERE eo.client_id = input_client_id
     AND eo.date = input_date  -- ✅ Select by client_id and date
@@ -184,7 +184,7 @@ BEGIN
     FROM encounters 
     WHERE type = 'observationpaint' 
       AND item_id = 9 
-      AND rhie_status = 2 
+      AND rhie_status = 3 
       AND client_id = input_client_id  -- Use parameter instead of binding in PHP
       AND date <= input_date  -- Ensure encounters are on or before input_date
       AND client_id NOT IN ( 
@@ -246,7 +246,7 @@ BEGIN
       ON e.client_id = dc.client_id
       AND e.date = dc.date
       AND e.item_id = dc.diag_id
-      AND e.rhie_status = 2
+      AND e.rhie_status = 3
   LEFT JOIN (
       SELECT 
           client_id,
