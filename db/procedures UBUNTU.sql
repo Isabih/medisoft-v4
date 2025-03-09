@@ -95,7 +95,7 @@ DELIMITER
 
 -- =========== End upid - client id============
 
--- 2) =========== Vital Sign============
+-- 3) =========== Vital Sign============
 
 DELIMITER $$
 
@@ -103,6 +103,18 @@ DROP PROCEDURE IF EXISTS GetItemDetailsServiceVitalWithEncounters$$
 
 CREATE PROCEDURE GetItemDetailsServiceVitalWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
+
+  -- If the client has a observationpaint encounter with rhie_status = 1 on or before input_date, exit procedure
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND type = 'observationvital' 
+        AND rhie_status = 1
+        AND date <= input_date
+  )THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying observation';
+  END IF;
     -- Fetch valid service vital records directly
     SELECT
         'V-0000' AS item_code,
@@ -140,7 +152,7 @@ DELIMITER ;
 
 -- =========== End Vital Sign========
 
--- 3) =========== Request plaint ====
+-- 4) =========== Request plaint ====
 DELIMITER $$ 
 
 DROP PROCEDURE IF EXISTS GetItemDetailsServicePlaintWithEncounters$$ 
@@ -165,7 +177,7 @@ BEGIN
 
   -- Fetch item details while excluding 'observationpaint' encounters with rhie_status = 1
   SELECT 
-    'V-0000' AS item_code, 
+    'P-0000' AS item_code, 
     eo.comment AS item_description, 
     eo.client_id, 
     eo.indicator_id AS service_item_id, 
@@ -209,7 +221,7 @@ DELIMITER ;
 
 -- =========== End plaint ========
 
--- 4) ===========Request Diagnostics============
+-- 5) ===========Request Diagnostics============
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
@@ -272,77 +284,133 @@ DELIMITER ;
 
 -- =========== End Diagnostics========
 
--- 5) =========== Laboratoire============
+-- 6) =========== Laboratoire============
 
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsServiceLaboWithEncounters$$
 
-CREATE PROCEDURE GetItemDetailsServiceLaboWithEncounters(IN input_client_id INT)
+CREATE PROCEDURE GetItemDetailsServiceLaboWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
-  -- Temporary table to hold results
-  CREATE TEMPORARY TABLE
-  IF NOT EXISTS temp_results
-  (
-        item_code VARCHAR
-  (50),
-        item_description TEXT,
-        client_id INT,
-        service_item_id INT,
-        item_date DATE,
-        item_time TIMESTAMP,
-        service_encount_id VARCHAR
-  (250),
-        upid VARCHAR
-  (30)
-    );
+  -- Check if the client has disqualifying encounters
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND rhie_status = 1 
+        AND type = 'observationlabo'
+        AND date <= input_date
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
 
--- Insert data into the temporary table
-INSERT INTO temp_results
-  (
-  item_code,
-  item_description,
-  client_id,
-  service_item_id,
-  item_date ,
-  item_time ,
-  service_encount_id,
-  upid
-  )
-SELECT
-  p.code AS item_code,
-  p.act AS item_description,
-  o.client_id AS client_id,
-  o.item AS service_item_id,
-  o.date AS item_date,
-  e.time AS item_time,
-  MAX(CASE WHEN e.type = 'observationlabo' THEN e.encount_id END) AS service_encount_id,
-  MAX(e.upid) AS upid
-FROM orders o
+  -- Fetch the required details directly
+  SELECT 
+      p.code AS item_code,
+      p.act AS item_description,
+      o.client_id AS client_id,
+      o.item AS service_item_id,
+      o.date AS item_date,
+      e.time AS item_time,
+      MAX(CASE WHEN e.type = 'observationlabo' THEN e.encount_id END) AS service_encount_id,
+      MAX(e.upid) AS upid
+  FROM orders o
   INNER JOIN acts p ON o.item = p.act_id
-  LEFT JOIN encounters e ON e.client_id = o.client_id AND e.item_id = o.item
-WHERE o.type = 'laboratoire' AND o.client_id = input_client_id AND e.rhie_status = 2 AND o.date = e.date
-GROUP BY 
-        p.code,
-        p.act,
-        o.client_id,
-        o.item,
-        o.date,
-        e.time;
+  LEFT JOIN encounters e 
+    ON e.client_id = o.client_id 
+    AND e.item_id = o.item
+    AND e.rhie_status = 3
+    AND o.date = e.date
+  WHERE o.type = 'laboratoire' 
+    AND o.client_id = input_client_id
+    AND o.date = input_date
+  GROUP BY 
+      p.code,
+      p.act,
+      o.client_id,
+      o.item,
+      o.date,
+      e.time;
 
--- Select from the temporary table
-SELECT *
-FROM temp_results;
-
--- Drop the temporary table
-DROP TEMPORARY TABLE temp_results;
 END$$
 
 DELIMITER ;
 
 -- =========== End Laboratoire========
 
--- 6) =========== Lab_result============
+
+-- 6) =========== Medication============
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT, IN input_date DATE)
+BEGIN
+
+  -- Check if the client has disqualifying encounters
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND rhie_status = 1 
+        AND type = 'medication'
+        AND date <= input_date
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+
+  -- Fetch required data directly without using a temporary table
+  SELECT
+      p.code AS item_code,
+      p.full_desc AS item_description,
+      o.client_id AS client_id,
+      o.date AS item_date,
+      o.status AS item_status,
+      o.quantity AS item_quantity,
+      po.posologie AS item_posologie,
+      po.duration AS item_duration,
+      e.item_id AS item_id,
+      e.time AS item_time,
+      MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
+      MAX(e.upid) AS upid,
+      u.fullname AS Practitioner
+  FROM orders o
+  INNER JOIN products p ON o.item = p.prod_id
+  LEFT JOIN encounters e 
+    ON e.client_id = o.client_id
+    AND e.item_id = o.item
+    AND e.rhie_status = 3
+    AND o.date = e.date
+  LEFT JOIN users u ON o.user = u.id
+  LEFT JOIN posologie po 
+    ON po.client_id = o.client_id
+    AND po.prod_id = e.item_id
+    AND po.date = e.date
+  WHERE 
+      o.type = 'med' 
+      AND o.client_id = input_client_id 
+      AND o.date = input_date 
+  GROUP BY 
+      p.code,
+      p.full_desc,
+      o.client_id,
+      o.date,
+      o.status,
+      e.item_id,
+      o.quantity,
+      po.posologie,
+      po.duration,
+      e.time,
+      u.fullname;
+
+END $$
+
+DELIMITER ;
+
+
+-- =========== End Medication========
+
+-- 7) =========== Lab_result============
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsObservationWithEncounters$$
@@ -425,102 +493,6 @@ END$$
 DELIMITER ;
 
 -- =========== End Lab_result=========
-
--- 7) =========== Medication============
-DELIMITER $$
-
-DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
-
-CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT)
-BEGIN
-  -- Temporary table to hold results
-  CREATE TEMPORARY TABLE
-  IF NOT EXISTS temp_results
-  (
-        item_code VARCHAR
-  (50),
-        item_description TEXT,
-        client_id INT,
-        item_date DATE,
-        item_status VARCHAR
-  (10),
-        item_quantity INT,
-        item_posologie VARCHAR
-  (30),
-        item_duration VARCHAR
-  (30),
-        item_id INT,
-        item_time TIMESTAMP,
-        medication_encount_id VARCHAR
-  (250),
-        upid VARCHAR
-  (30),
-        Practitioner VARCHAR
-  (40)
-    );
-
--- Insert data into the temporary table
-INSERT INTO temp_results
-  (
-  item_code,
-  item_description,
-  client_id,
-  item_date,
-  item_status,
-  item_quantity,
-  item_posologie,
-  item_duration,
-  item_id ,
-  item_time ,
-  medication_encount_id,
-  upid,
-  Practitioner
-  )
-SELECT
-  p.code AS item_code,
-  p.full_desc AS item_description,
-  o.client_id AS client_id,
-  o.date AS item_date,
-  o.status AS item_status,
-  o.quantity AS item_quantity,
-  po.posologie AS item_posologie,
-  po.duration AS item_duration,
-  e.item_id AS item_id,
-  e.time AS item_time,
-  MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
-  MAX(e.upid) AS upid,
-  u.fullname AS Practitioner
-FROM
-  orders o
-  INNER JOIN products p ON o.item = p.prod_id
-  LEFT JOIN encounters e ON e.client_id = o.client_id
-  LEFT JOIN users u ON o.user = u.id
-  LEFT JOIN posologie po ON po.client_id = o.client_id
-WHERE 
-        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
-GROUP BY 
-        p.code ,
-        p.full_desc,
-        o.client_id ,
-        o.date,
-        o.status,
-        e.item_id,
-        o.quantity,
-        po.posologie,
-        po.duration,
-        e.time,u.fullname;
-
--- Select from the temporary table
-SELECT *
-FROM temp_results;
-
--- Drop the temporary table
-DROP TEMPORARY TABLE temp_results;
-END $$
-
-DELIMITER ;
-
--- =========== End Medication========
 
 -- 8) =========== Consultation============
 

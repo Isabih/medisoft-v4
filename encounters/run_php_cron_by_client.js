@@ -104,13 +104,15 @@ function executeScriptsWithClient(clientID, encounterIDs, files, callback) {
 // Function to return PHP files to execute
 function getPhpFilesToRun() {
   return [
-    "uploaderEncounterLabo.php",
-    "uploaderEncounterMed.php",
+    "uploaderEncounterVital.php",
+    "uploaderVitalObservation.php",
     "uploaderEncounterConsult.php",
     "uploaderDiagObservation.php",
     "uploaderPlaintObservation.php",
-    "uploaderEncounterVital.php",
-    "uploaderVitalObservation.php"
+    "uploaderEncounterLabo.php",
+    "uploaderExamObservation.php",
+    "uploaderEncounterMed.php",
+    "uploaderMedObservation.php",
     // Add other scripts if needed
   ].map((file) => path.join(process.cwd(), file));
 }
