@@ -2,32 +2,37 @@
 error_reporting(0);
 include '../link.php';
 include 'hie_credential.php';
+if ($argc < 2) {
+  die("Client ID is required!\n");
+}
+
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 try {
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('encounterlabo')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('encounterlabo',:client_id)");
+  $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();
-  $i = 1;
-  foreach ($bundle as $row) {
-    echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "\n";
-    $client_id = $row['client_id'];
-    $upid = $row['upid'];
-    $encount_id = $row['encount_id'];
-    $beneficiary = $row['beneficiary'];
-    $i++;
-  }
-  $result = $link->query("SELECT hc FROM address WHERE address_id = 1");
-  $hc = $result->fetch_assoc()['hc'];
-  $fos = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
-  $fid = $result->fetch_assoc()['fosaid'];
 
-  $fosaid = formatNumber($fid);
+  $logFile = 'encounter_log.txt';
+  file_put_contents($logFile, "Processing encounters...\n", FILE_APPEND);
+
   if ($bundle) {
     foreach ($bundle as $row) {
-      $encounter_encount_id = htmlspecialchars($row['encount_id']);
-      $encounter_date = htmlspecialchars($row['date']);
+      $client_id = $row['client_id'];
+      $upid = $row['upid'];
+      $encount_id = $row['encount_id'];
+      $beneficiary = $row['beneficiary'];
       $encounter_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['time'])));
 
+      // Fetch location data
+      $result = $link->query("SELECT hc, fosaid FROM address WHERE address_id = 1");
+      $locationData = $result->fetch_assoc();
+      $hc = $locationData['hc'];
+      $fosaid = formatNumber($locationData['fosaid']);
+
+      // Prepare Encounter JSON
       $encounterJson = [
         "resourceType" => "Encounter",
         "id" => $encount_id,
@@ -54,11 +59,7 @@ try {
           "reference" => $upid,
           "identifier" => [
             "type" => [
-              "coding" => [
-                [
-                  "display" => "UPI"
-                ]
-              ],
+              "coding" => [["display" => "UPI"]],
               "text" => "UPID"
             ],
             "value" => $upid
@@ -70,34 +71,32 @@ try {
             "location" => [
               "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
               "type" => "Location",
-              "identifier" => [
-                "value" => "FOSAID: " . $fosaid . " TYPE: Health Center"
-              ],
+              "identifier" => ["value" => "FOSAID: $fosaid TYPE: Health Center"],
               "display" => $hc
             ]
           ]
         ]
       ];
 
+      // Upload to API
       $response = uploadToApi($encounterJson);
-      echo "<script>console.log('Payload for ENCOUNTER $upid:', " . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . ");</script>";
+
+      // Log API response instead of echoing
+      file_put_contents($logFile, "UPID: $upid - API Response: " . json_encode($response) . "\n", FILE_APPEND);
 
       if ($response['success']) {
-        echo "<p>Encounter $upid uploaded successfully.</p>";
-        echo "<p>Response=>{$response['response']}</p>";
-        echo "<p>Information Code=>{$response['info_code']}</p>";
-        updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
-      } else {
-        echo "<p>Failed to upload encounter $upid.</p>";
-        echo "<p>Response=>{$response['response']}</p>";
+        updateRhieStatus($dbh, $encount_id, $client_id);
       }
     }
   } else {
-    echo "<div class='text-center'>No data found</div>";
+    file_put_contents($logFile, "No data found\n", FILE_APPEND);
   }
 } catch (PDOException $e) {
-  echo "<div class='text-danger text-center'>Error=>" . htmlspecialchars($e->getMessage()) . "</div>";
+  file_put_contents('error_log.txt', "Database Error: " . $e->getMessage() . "\n", FILE_APPEND);
 }
+
+// End buffering and clean output
+ob_end_clean();
 
 function uploadToApi($data)
 {
@@ -116,7 +115,6 @@ function uploadToApi($data)
   ]);
   curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
   curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-
   curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
   curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
 
@@ -127,52 +125,28 @@ function uploadToApi($data)
   return [
     'success' => $httpCode == 201,
     'response' => $response,
-    'info_code' => $httpCode // Example=>HTTP code as Information Code
+    'info_code' => $httpCode
   ];
 }
 
-function updateRhieStatus($dbh, $encount_id, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $client_id)
 {
   try {
-    
-    // Update encounters table
-
     $time = date('Y-m-d H:i:s');
-
-    $query = "SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('observationpaint','diagnostic') AND rhie_status = 2 ";
-
-    $stmt = $dbh->prepare($query);
-    $stmt->execute([':client_id' => $client_id]);
-    $result = $stmt->fetch();
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type = 'encounterlabo' AND encount_id = :encount_id";
+    $stmt = $dbh->prepare($updateEncounter);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+    $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
+    $stmt->execute();
     $stmt->closeCursor();
-    if ($result['total'] >= 1) {
-
-      $updateEncounter = "UPDATE encounters SET rhie_status = 1,rhie_uploaded_at =:time WHERE client_id = :client_id AND type='encounterlabo' AND date = :date AND encount_id = :encount_id";
-      $stmt = $dbh->prepare($updateEncounter);
-      $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-      $stmt->bindParam(':time', $time, PDO::PARAM_STR);
-      $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
-      $stmt->execute();
-      $stmt->closeCursor();
-    }
-
+    
   } catch (PDOException $e) {
-    echo "Error updating rhie_status=>" . $e->getMessage();
+    file_put_contents('error_log.txt', "Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
   }
 }
 
 function formatNumber($num)
 {
-  $num = (int)$num;
-  $numStr = (string)$num;
-  if (strlen($numStr) == 1) {
-    return "000" . $numStr;
-  } elseif (strlen($numStr) == 2) {
-    return "00" . $numStr;
-  } elseif (strlen($numStr) == 3) {
-    return "0" . $numStr;
-  } else {
-    return $numStr;
-  }
+  return str_pad($num, 4, "0", STR_PAD_LEFT);
 }

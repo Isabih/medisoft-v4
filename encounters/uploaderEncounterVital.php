@@ -3,117 +3,101 @@ error_reporting(0);
 ob_start(); // Ensure output buffering is started
 include '../link.php';
 include 'hie_credential.php';
+if ($argc < 2) {
+  die("Client ID is required!\n");
+}
 
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 try {
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('encountervital')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('encountervital',:client_id)");
+  $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();
 
-  if (!$bundle) {
-    echo "<div class='text-center'>No data found</div>";
-    ob_end_flush();
-    exit();
-  }
+  $logFile = 'encounter_log.txt';
+  file_put_contents($logFile, "Processing encounters...\n", FILE_APPEND);
 
-  $i = 1;
-  foreach ($bundle as $row) {
-    echo $i . "-<b> " . $row['client_id'] . "</b> UPID:" . $row['upid'] . "<br>";
-    flush(); // Flush output to prevent buffer overflow
-    $client_id = $row['client_id'];
-    $upid = $row['upid'];
-    $encount_id = $row['encount_id'];
-    $beneficiary = $row['beneficiary'];
-    $i++;
-  }
+  if ($bundle) {
+    foreach ($bundle as $row) {
+      $client_id = $row['client_id'];
+      $upid = $row['upid'];
+      $encount_id = $row['encount_id'];
+      $beneficiary = $row['beneficiary'];
+      $encounter_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['time'])));
 
-  // Fetch location data
-  $result = $link->query("SELECT hc, fosaid FROM address WHERE address_id = 1");
-  $locationData = $result->fetch_assoc();
-  $hc = $locationData['hc'];
-  $fosaid = formatNumber($locationData['fosaid']);
+      // Fetch location data
+      $result = $link->query("SELECT hc, fosaid FROM address WHERE address_id = 1");
+      $locationData = $result->fetch_assoc();
+      $hc = $locationData['hc'];
+      $fosaid = formatNumber($locationData['fosaid']);
 
-  foreach ($bundle as $row) {
-    $encounter_encount_id = htmlspecialchars($row['encount_id']);
-    $encounter_date = htmlspecialchars($row['date']);
-    $encounter_time = date('Y-m-d\TH:i:s', strtotime(htmlspecialchars($row['time'])));
-
-    // Skip if important fields are missing
-    if (empty($encounter_encount_id) || empty($upid) || empty($encount_id) || empty($beneficiary)) {
-      echo "<p>❌ Skipping: Missing required fields.</p>";
-      continue;
-    }
-
-    $encounterJson = [
-      "resourceType" => "Encounter",
-      "id" => $encount_id,
-      "text" => [
-        "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Vital Sign Encounter</div>"
-      ],
-      "status" => "finished",
-      "type" => [
-        [
-          "coding" => [
-            [
-              "system" => "http://fhir.openmrs.org/code-system/encounter-type",
-              "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-              "display" => "Vital Sign Encounter"
+      // Prepare Encounter JSON
+      $encounterJson = [
+        "resourceType" => "Encounter",
+        "id" => $encount_id,
+        "text" => [
+          "status" => "generated",
+          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Vital Sign Encounter</div>"
+        ],
+        "status" => "finished",
+        "type" => [
+          [
+            "coding" => [
+              [
+                "system" => "http://fhir.openmrs.org/code-system/encounter-type",
+                "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
+                "display" => "Vital Sign Encounter"
+              ]
+            ]
+          ]
+        ],
+        "period" => [
+          "start" => $encounter_time
+        ],
+        "subject" => [
+          "reference" => $upid,
+          "identifier" => [
+            "type" => [
+              "coding" => [["display" => "UPI"]],
+              "text" => "UPID"
+            ],
+            "value" => $upid
+          ],
+          "display" => $beneficiary
+        ],
+        "location" => [
+          [
+            "location" => [
+              "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
+              "type" => "Location",
+              "identifier" => ["value" => "FOSAID: $fosaid TYPE: Health Center"],
+              "display" => $hc
             ]
           ]
         ]
-      ],
-      "period" => [
-        "start" => $encounter_time
-      ],
-      "subject" => [
-        "reference" => "Patient/" . $upid,
-        "identifier" => [
-          "type" => [
-            "coding" => [
-              [
-                "display" => "UPI"
-              ]
-            ],
-            "text" => "UPID"
-          ],
-          "value" => $upid
-        ],
-        "display" => $beneficiary
-      ],
-      "location" => [
-        [
-          "location" => [
-            "reference" => "Location/00ec961c-e95c-469e-b9f6-386bd59f8700",
-            "type" => "Location",
-            "identifier" => [
-              "value" => "FOSAID: " . $fosaid . " TYPE: Health Center"
-            ],
-            "display" => $hc
-          ]
-        ]
-      ]
-    ];
+      ];
 
-    // Debug: Print payload before sending
-    echo "<pre>" . json_encode($encounterJson, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "</pre>";
-    flush(); // Ensure output is sent to prevent buffer overflow
+      // Upload to API
+      $response = uploadToApi($encounterJson);
 
-    $response = uploadToApi($encounterJson);
+      // Log API response instead of echoing
+      file_put_contents($logFile, "UPID: $upid - API Response: " . json_encode($response) . "\n", FILE_APPEND);
 
-    if ($response['success']) {
-      echo "<p>✅ Encounter $upid on Date: $encounter_date uploaded successfully.</p>";
-      updateRhieStatus($dbh, $upid, $client_id, $encounter_date);
-    } else {
-      echo "<p>❌ Failed to upload encounter $upid. Response: {$response['response']}</p>";
+      if ($response['success']) {
+        updateRhieStatus($dbh, $encount_id, $client_id);
+      }
     }
-    flush();
+  } else {
+    file_put_contents($logFile, "No data found\n", FILE_APPEND);
   }
 } catch (PDOException $e) {
-  echo "<div class='text-danger text-center'>Error: " . htmlspecialchars($e->getMessage()) . "</div>";
-} finally {
-  ob_end_flush(); // Ensure buffer is cleared at the end
+  file_put_contents('error_log.txt', "Database Error: " . $e->getMessage() . "\n", FILE_APPEND);
 }
+
+// End buffering and clean output
+ob_end_clean();
 
 function uploadToApi($data)
 {
@@ -146,24 +130,24 @@ function uploadToApi($data)
   ];
 }
 
-function updateRhieStatus($dbh, $encount_id, $client_id, $date)
+function updateRhieStatus($dbh, $encount_id, $client_id)
 {
   try {
     $time = date('Y-m-d H:i:s');
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type='encountervital' AND date = :date";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type = 'encountervital' AND encount_id = :encount_id";
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+    $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
     $stmt->execute();
     $stmt->closeCursor();
+    
   } catch (PDOException $e) {
-    echo "<p>❌ Error updating rhie_status: " . $e->getMessage() . "</p>";
+    file_put_contents('error_log.txt', "Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
   }
 }
 
 function formatNumber($num)
 {
-  $num = (int)$num;
   return str_pad($num, 4, "0", STR_PAD_LEFT);
 }

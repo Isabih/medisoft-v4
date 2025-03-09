@@ -4,11 +4,16 @@ ob_start();
 
 include '../link.php';
 include 'hie_credential.php';
+if ($argc < 2) {
+  die("Client ID is required!\n");
+}
 
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 try {
   // Step 1: Get Client ID and UPID
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation',:client_id)");
-  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+  $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor(); // ✅ Close cursor to prevent pending results

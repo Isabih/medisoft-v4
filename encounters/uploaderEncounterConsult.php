@@ -2,8 +2,15 @@
 error_reporting(0);
 include '../link.php';
 include 'hie_credential.php';
+if ($argc < 2) {
+  die("Client ID is required!\n");
+}
+
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 try {
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('consultation')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForEncouter('consultation',:client_id)");
+  $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();
@@ -126,22 +133,14 @@ function updateRhieStatus($dbh, $encount_id, $client_id)
 {
   try {
     $time = date('Y-m-d H:i:s');
-
-    $query = "SELECT COUNT(*) AS total FROM encounters WHERE client_id = :client_id AND type IN ('observationpaint','diagnostic') AND rhie_status = 2";
-    $stmt = $dbh->prepare($query);
-    $stmt->execute([':client_id' => $client_id]);
-    $result = $stmt->fetch();
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type = 'consultation' AND encount_id = :encount_id";
+    $stmt = $dbh->prepare($updateEncounter);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
+    $stmt->bindParam(':time', $time, PDO::PARAM_STR);
+    $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
+    $stmt->execute();
     $stmt->closeCursor();
-
-    if ($result['total'] >= 1) {
-      $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type = 'consultation' AND encount_id = :encount_id";
-      $stmt = $dbh->prepare($updateEncounter);
-      $stmt->bindParam(':client_id', $client_id, PDO::PARAM_STR);
-      $stmt->bindParam(':time', $time, PDO::PARAM_STR);
-      $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
-      $stmt->execute();
-      $stmt->closeCursor();
-    }
+    
   } catch (PDOException $e) {
     file_put_contents('error_log.txt', "Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
   }

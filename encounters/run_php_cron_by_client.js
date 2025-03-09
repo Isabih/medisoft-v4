@@ -6,17 +6,16 @@ const mysql = require("mysql2");
 
 // MySQL Connection Setup
 const db = mysql.createConnection({
-  host: "127.0.0.1",  // Same as DB_HOST
-  user: "root",       // Same as DB_USER
-  password: "raymond1",  // Same as DB_PASS
-  database: "gihogwe"    // Same as DB_NAME
+  host: "127.0.0.1", // Same as DB_HOST
+  user: "root", // Same as DB_USER
+  password: "raymond1", // Same as DB_PASS
+  database: "gihogwe", // Same as DB_NAME
 });
 
 // Function to check internet connection
 function checkInternetConnection(callback) {
   console.log("Checking internet connection...");
   const pingCommand = os.platform() === "win32" ? "ping -n 4 google.com" : "ping -c 4 google.com";
-
   exec(pingCommand, (error) => {
     if (error) {
       console.error("No internet connection. Skipping execution.");
@@ -28,87 +27,67 @@ function checkInternetConnection(callback) {
   });
 }
 
-// Function to get internet speed (optional)
-function getInternetSpeed(callback) {
-  console.log("Checking internet speed...");
-  exec("speedtest-cli --simple", (error, stdout) => {
-    if (error) {
-      console.error("Could not check internet speed:", error.message);
-      callback(null);
-    } else {
-      const match = stdout.match(/Download:\s(\d+\.\d+)/);
-      if (match) {
-        const speedMbps = parseFloat(match[1]);
-        console.log(`Internet speed: ${speedMbps} Mbps`);
-        callback(speedMbps);
-      } else {
-        console.log("Could not determine internet speed.");
-        callback(null);
-      }
-    }
-  });
-}
-
-// Function to get the next available client ID
-function getNextClientID(callback) {
-  db.query("SELECT DISTINCT e.client_id FROM encounters e WHERE e.rhie_status = 2 LIMIT 1", (err, results) => {
-    if (err) {
-      console.error("Error fetching client ID:", err);
-      callback(null);
-      return;
-    }
-
-    if (results.length === 0) {
-      console.log("No pending client IDs found.");
-      callback(null);
-      return;
-    }
-
-    const clientID = results[0].client_id;
-
-    // Mark as "processing" to avoid duplicate execution
-    db.query("UPDATE encounters SET rhie_status = 4 WHERE client_id = ?", [clientID], (err) => {
+// Function to get the next available client ID and its encounters
+function getNextClientEncounters(callback) {
+  db.query(
+    "SELECT e.client_id, e.encount_id FROM encounters e WHERE e.rhie_status = 2 ORDER BY e.time ASC LIMIT 10",
+    (err, results) => {
       if (err) {
-        console.error("Error updating client ID status:", err);
-        callback(null);
-      } else {
-        callback(clientID);
+        console.error("Error fetching encounters:", err);
+        callback(null, []);
+        return;
       }
-    });
-  });
-}
 
-// Function to mark client ID as completed
-function markClientAsCompleted(clientID) {
-  db.query("UPDATE encounters SET rhie_status = 1 WHERE client_id = ?", [clientID], (err) => {
-    if (err) {
-      console.error("Error marking client ID as completed:", err);
-    } else {
-      console.log(`Client ID ${clientID} marked as completed.`);
+      if (results.length === 0) {
+        console.log("No pending encounters found.");
+        callback(null, []);
+        return;
+      }
+
+      const encountersByClient = {};
+      results.forEach(({ client_id, encount_id }) => {
+        if (!encountersByClient[client_id]) {
+          encountersByClient[client_id] = [];
+        }
+        encountersByClient[client_id].push(encount_id);
+      });
+
+      const clientID = Object.keys(encountersByClient)[0];
+      const encounterIDs = encountersByClient[clientID];
+
+      db.query("UPDATE encounters SET rhie_status = 3 WHERE client_id = ? AND rhie_status = 2", [clientID], (err) => {
+        if (err) {
+          console.error("Error updating encounter statuses:", err);
+          callback(null, []);
+        } else {
+          callback(clientID, encounterIDs);
+        }
+      });
     }
-  });
+  );
 }
 
-// Function to execute PHP scripts in sequence with client ID
-function executeScriptsWithClientID(clientID, files, callback) {
-  if (!clientID) {
-    console.log("No client ID available. Skipping execution.");
+// Function to execute PHP scripts for each encounter separately
+function executeScriptsWithClient(clientID, encounterIDs, files, callback) {
+  if (!clientID || encounterIDs.length === 0) {
+    console.log("No encounters available. Skipping execution.");
     callback();
     return;
   }
 
+  const encounterID = encounterIDs.shift(); // Get the first encounter ID
+
   if (files.length === 0) {
-    console.log("All scripts executed.");
-    markClientAsCompleted(clientID); // Mark client as completed
-    callback();
+    console.log(`All scripts executed for Encounter ${encounterID}.`);
+    executeScriptsWithClient(clientID, encounterIDs, getPhpFilesToRun(), callback);
     return;
   }
 
   const filePath = files.shift();
   const phpCommand = os.platform() === "win32" ? "php.exe" : "php";
-  console.log(`Executing: ${filePath} with Client ID: ${clientID}`);
+  console.log(`Executing: ${filePath} for Client ID: ${clientID}, Encounter ID: ${encounterID}`);
 
-  exec(`${phpCommand} "${filePath}" ${clientID}`, (error, stdout, stderr) => {
+  exec(`${phpCommand} "${filePath}" ${clientID} ${encounterID}`, (error, stdout, stderr) => {
     if (error) {
       console.error(`Error running ${path.basename(filePath)}: ${error.message}`);
     } else if (stderr) {
@@ -116,7 +95,32 @@ function executeScriptsWithClientID(clientID, files, callback) {
     } else {
       console.log(`Output for ${path.basename(filePath)}:\n${stdout}`);
     }
-    executeScriptsWithClientID(clientID, files, callback);
+
+    // Recursively execute remaining scripts
+    executeScriptsWithClient(clientID, encounterIDs, files, callback);
+  });
+}
+
+// Function to return PHP files to execute
+function getPhpFilesToRun() {
+  return [
+    "uploaderEncounterConsult.php",
+    "uploaderEncounterVital.php",
+    "uploaderEncounterLabo.php",
+    "uploaderEncounterMed.php",
+
+    // Add other scripts if needed
+  ].map((file) => path.join(process.cwd(), file));
+}
+
+// Function to mark a single encounter as completed
+function markEncounterAsCompleted(encounterID) {
+  db.query("UPDATE encounters SET rhie_status = 1 WHERE encount_id = ?", [encounterID], (err) => {
+    if (err) {
+      console.error("Error marking encounter as completed:", err);
+    } else {
+      console.log(`Encounter ID ${encounterID} marked as completed.`);
+    }
   });
 }
 
@@ -124,35 +128,17 @@ function executeScriptsWithClientID(clientID, files, callback) {
 cron.schedule("*/1 * * * *", () => {
   console.log("Running scheduled task...");
 
-  // Step 1: Check internet connection
   checkInternetConnection((isConnected) => {
     if (!isConnected) {
       console.log("Skipping script execution due to no internet.");
       return;
     }
 
-    // Step 2: Check internet speed (optional)
-    getInternetSpeed((speed) => {
-      if (speed !== null) {
-        console.log(`Proceeding with script execution (Speed: ${speed} Mbps)...`);
-      }
+    getNextClientEncounters((clientID, encounterIDs) => {
+      if (!clientID || encounterIDs.length === 0) return;
 
-      // Step 3: Get the next client ID
-      getNextClientID((clientID) => {
-        if (!clientID) return;
-
-        const phpFilesToRun = [
-          "uploaderEncounterConsult.php",
-          "uploaderDiagObservation.php",
-          "uploaderPlaintObservation.php",
-          "uploaderEncounterVital.php",
-          "uploaderVitalObservation.php"
-        ].map((file) => path.join(process.cwd(), file));
-
-        // Step 4: Execute scripts for the client
-        executeScriptsWithClientID(clientID, [...phpFilesToRun], () => {
-          console.log("All scripts for client executed.");
-        });
+      executeScriptsWithClient(clientID, encounterIDs, getPhpFilesToRun(), () => {
+        console.log(`All scripts for Client ${clientID} completed.`);
       });
     });
   });

@@ -3,11 +3,17 @@
 ob_start(null, 4096); // 4KB buffer to prevent overflow
 
 include '../link.php'; // Database connection
-// include 'hie_credential.php';
+if ($argc < 2) {
+  die("Client ID is required!\n");
+}
+
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 
 try {
   // Step 1: Fetch Client ID and UPID
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation',:client_id)");
+  $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor(); // ✅ Ensures the first stored procedure is fully processed

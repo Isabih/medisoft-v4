@@ -5,9 +5,15 @@ ini_set('implicit_flush', 1);
 ob_implicit_flush(1);
 
 include '../link.php';
+if ($argc < 2) {
+  die("Client ID is required!\n");
+}
 
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 try {
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('encountervital')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('encountervital',:client_id)");
+  $stmt->bindParam(':client_id', $clientID, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor();

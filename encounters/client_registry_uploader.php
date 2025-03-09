@@ -4,6 +4,13 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 include 'hie_credential.php';
 
+if ($argc < 2) {
+    die("Client ID is required!\n");
+}
+
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
+
 // Define log file
 $logFile = 'client_registry_log.txt';
 
@@ -18,7 +25,7 @@ try {
     $date = date('Y-m-d');
 
     // Fetch UPIDs with status 0, 1, or 3
-    $stmt = $dbh->prepare("SELECT DISTINCT u.upid FROM upids u JOIN orders o ON u.client_id = o.client_id WHERE u.status IN (0, 1, 3) ORDER BY u.upid ASC");
+    $stmt = $dbh->prepare("SELECT DISTINCT u.upid FROM upids u JOIN orders o ON u.client_id = o.client_id WHERE u.status IN (0, 1, 3) AND u.client_id = $clientID ORDER BY u.upid ASC");
     $stmt->execute();
     $upids = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
