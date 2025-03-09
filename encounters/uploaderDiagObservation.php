@@ -7,7 +7,8 @@ include 'hie_credential.php';
 
 try {
   // Step 1: Get Client ID and UPID
-  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation')");
+  $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('consultation',:client_id)");
+  $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
   $stmt->execute();
   $bundle = $stmt->fetchAll(PDO::FETCH_ASSOC);
   $stmt->closeCursor(); // ✅ Close cursor to prevent pending results

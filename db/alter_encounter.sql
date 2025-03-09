@@ -42,4 +42,9 @@ FROM encounters
 WHERE rhie_status = 2 AND type ='medication';
 
 SELECT * FROM encounters WHERE rhie_status = 2;
-SELECT * FROM encounters WHERE rhie_status = 2;
+
+
+SELECT * FROM encounters WHERE type = 'observationpaint' AND (upid, client_id, date) IN ( SELECT upid, client_id, date FROM encounters WHERE type = 'observationpaint' GROUP BY upid, client_id, date HAVING COUNT(*) > 1 );
+
+DELETE e1 FROM encounters212 e1 JOIN ( SELECT upid, client_id, date FROM encounters212 WHERE type = 'observationpaint' GROUP BY upid, client_id, date HAVING COUNT(*) > 1 ) e2 ON e1.upid = e2.upid AND e1.client_id = e2.client_id AND e1.date = e2.date WHERE e1.type = 'observationpaint';
+

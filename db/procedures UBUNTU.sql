@@ -75,7 +75,7 @@ DELIMITER $$
 DROP PROCEDURE IF EXISTS GetClientIDAndUPIDForPatientForObservation$$
 
 CREATE PROCEDURE GetClientIDAndUPIDForPatientForObservation(IN entryType VARCHAR
-(30))
+(30),IN input_client_id INT)
 BEGIN
   SELECT
     DISTINCT e.client_id,
@@ -84,7 +84,7 @@ BEGIN
     e.date,
     e.time
   FROM encounters e
-  WHERE e.rhie_status = 1
+  WHERE e.rhie_status = 4
     AND e.type = entryType;
   END$$
 
