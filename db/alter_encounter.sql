@@ -17,6 +17,10 @@ UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encou
 UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type ='encountervital';
 
 UPDATE encounters SET rhie_status = 2 WHERE type ='observationlabo' AND rhie_status = 3;
+UPDATE encounters SET rhie_status = 2 WHERE type ='medication' AND rhie_status = 3;
+UPDATE encounters SET rhie_status = 2 WHERE type ='observationvital' AND rhie_status = 3;
+UPDATE encounters SET rhie_status = 2 WHERE type ='observationpaint' AND rhie_status = 3;
+UPDATE encounters SET rhie_status = 2 WHERE type ='diagnostic' AND rhie_status = 3;
 
 UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
 
