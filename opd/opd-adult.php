@@ -857,7 +857,7 @@ if (isset($_POST['client'])) {
 				</div>
 				<br>
 			</div>
-			<?php include 'sections/modal.php'?>
+			<?php //include 'sections/modal.php'?>
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
