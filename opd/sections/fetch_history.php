@@ -2,13 +2,13 @@
 require '../../encounters/hie_credential.php';
 
 // $upid = '250213-0513-6359';
-// $upid = $_GET['upid'];
+$upid = $_GET['upid'];
 // Get current page from request (default: 1)
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 $perPage = 10; // Number of encounters per page
 $startIndex = ($page - 1) * $perPage;
 
-$upid = "250221-0513-7058";
+// $upid = "250221-0513-7058";
 function fetchApiData($url)
 {
     global $hie_username, $hie_password;

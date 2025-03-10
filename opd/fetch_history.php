@@ -1,7 +1,8 @@
 <?php
 require '../encounters/hie_credential.php';
 
-$upid = "250221-0513-7058";
+// $upid = "250221-0513-7058";
+$upid = $_GET['upid'];
 
 // Get current page from request (default: 1)
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
