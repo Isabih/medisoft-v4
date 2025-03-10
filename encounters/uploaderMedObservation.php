@@ -4,12 +4,14 @@ ob_start();
 
 include '../link.php';
 include 'hie_credential.php';
-if ($argc < 2) {
-  die("Client ID is required!\n");
-}
+$clientID=13;
 
-$clientID = $argv[1];
-echo "Processing Client ID: $clientID\n";
+// if ($argc < 2) {
+//   die("Client ID is required!\n");
+// }
+
+// $clientID = $argv[1];
+// echo "Processing Client ID: $clientID\n";
 try {
   // Step 1: Get Client ID and UPID
   $stmt = $dbh->prepare("CALL GetClientIDAndUPIDForPatientForObservation('encountermed',:client_id)");
@@ -26,7 +28,7 @@ try {
     $item_time = date('Y-m-d\TH:i:s', strtotime($row['time']));
   }
 
-  // Step 2: Get Item Details Diagnostic
+  // Step 2: Get Item Details Medication
   $stmt = $dbh->prepare("CALL GetItemDetailsMedicationWithEncounters(:client_id,:date)");
   $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
   $stmt->bindParam(':date', $date, PDO::PARAM_STR);
@@ -156,16 +158,14 @@ function updateRhieStatus($dbh, $encount_id, $encount_main_id, $client_id, $date
 {
   try {
     $time = date('Y-m-d H:i:s');
-    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type='diagnostic' AND date = :date";
+    $updateEncounter = "UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = :time WHERE client_id = :client_id AND type='medication' AND date = :date";
 
     $stmt = $dbh->prepare($updateEncounter);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     $stmt->bindParam(':time', $time, PDO::PARAM_STR);
     $stmt->execute();
-
     echo "✅ Rows updated: " . $stmt->rowCount() . "\n"; // Check if update was successful
-
   } catch (PDOException $e) {
     echo "❌ Error updating rhie_status: " . $e->getMessage() . "\n";
   }

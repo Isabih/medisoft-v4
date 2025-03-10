@@ -350,7 +350,6 @@ DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
 
 CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
-
   -- Check if the client has disqualifying encounters
   IF EXISTS (
       SELECT 1 FROM encounters 
@@ -363,21 +362,21 @@ BEGIN
     SET MESSAGE_TEXT = 'Client has disqualifying encounters';
   END IF;
 
-  -- Fetch required data directly without using a temporary table
+  -- Fetch required data
   SELECT
       p.code AS item_code,
       p.full_desc AS item_description,
-      o.client_id AS client_id,
+      o.client_id,
       o.date AS item_date,
       o.status AS item_status,
-      o.quantity AS item_quantity,
-      po.posologie AS item_posologie,
-      po.duration AS item_duration,
-      e.item_id AS item_id,
+      COALESCE(o.quantity, 0) AS item_quantity,
+      COALESCE(po.posologie, '') AS item_posologie,
+      COALESCE(po.duration, '') AS item_duration,
+      e.item_id,
       e.time AS item_time,
       MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
       MAX(e.upid) AS upid,
-      u.fullname AS Practitioner
+      COALESCE(u.fullname, 'Unknown') AS Practitioner
   FROM orders o
   INNER JOIN products p ON o.item = p.prod_id
   LEFT JOIN encounters e 
@@ -388,8 +387,8 @@ BEGIN
   LEFT JOIN users u ON o.user = u.id
   LEFT JOIN posologie po 
     ON po.client_id = o.client_id
-    AND po.prod_id = e.item_id
-    AND po.date = e.date
+    AND po.prod_id = o.item
+    AND po.date = o.date
   WHERE 
       o.type = 'med' 
       AND o.client_id = input_client_id 
@@ -401,9 +400,6 @@ BEGIN
       o.date,
       o.status,
       e.item_id,
-      o.quantity,
-      po.posologie,
-      po.duration,
       e.time,
       u.fullname;
 

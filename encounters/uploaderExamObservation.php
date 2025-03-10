@@ -4,13 +4,12 @@ ob_start();
 
 include '../link.php';
 include 'hie_credential.php';
-$clientID=13;
-// if ($argc < 2) {
-//   die("❌ Client ID is required!\n");
-// }
+if ($argc < 2) {
+  die("❌ Client ID is required!\n");
+}
 
-// $clientID = $argv[1];
-// echo "Processing Client ID: $clientID\n";
+$clientID = $argv[1];
+echo "Processing Client ID: $clientID\n";
 
 try {
   // Step 1: Get Client ID and UPID
