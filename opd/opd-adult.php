@@ -707,7 +707,7 @@ if (isset($_POST['client'])) {
 					<!-- <form action="" method="post"> -->
 						<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
 							style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
-							onclick="showRhiHistory()">
+							onclick="openPopup()">
 							<i class="fas fa-eye"></i> Patient History (RHIE)
 						</button>
 					<!-- </form> -->
@@ -857,7 +857,7 @@ if (isset($_POST['client'])) {
 				</div>
 				<br>
 			</div>
-			<?php //include 'sections/modal.php'?>
+			<?php include 'sections/history_popup.php'?>
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
@@ -1324,6 +1324,5 @@ if (isset($_POST['client'])) {
 <link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
 <script src="../auto/jquery-ui.min.js"></script>
 <script src="../auto/bootstrap-tokenfield.js"></script>
-<script src="js/hie_modal.js"></script>
 
 <link rel="stylesheet" href="../css/all.min.css">

@@ -564,7 +564,7 @@ function input_box_depistage($ind_id, $code, $date, $width, $service)
 					<!-- Button -->
 					<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
 						style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
-						onclick="showRhiHistory()">
+						onclick="openPopup()">
 						<i class="fas fa-eye"></i> Patient History (RHIE)
 					</button>
 				</div>

@@ -733,7 +733,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 						<!-- Button -->
 						<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
 							style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
-							onclick="showRhiHistory()">
+							onclick="openPopup()">
 							<i class="fas fa-eye"></i> Patient History (RHIE)
 						</button>
 					</div>
@@ -850,7 +850,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 					</FORM>
 					<!---------------------------REGISTRE D'ENFANT DIV Entry-------------------------------->
 				</div>
-				<?php //include 'sections/modal.php'?>
+				<?php include 'sections/modal.php'?>
 
 				<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:72%;left:2%; ">
 					<div class="card-header" style="font-size:16px;background-color:#6be3e9;border:1px solid #a21c1c;">
@@ -3693,6 +3693,5 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 	<link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
 	<script src="../auto/jquery-ui.min.js"></script>
 	<script src="../auto/bootstrap-tokenfield.js"></script>
-	<script src="js/hie_modal.js"></script>
 
 <link rel="stylesheet" href="../css/all.min.css">
