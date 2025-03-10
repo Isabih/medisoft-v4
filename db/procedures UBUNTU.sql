@@ -292,19 +292,23 @@ DROP PROCEDURE IF EXISTS GetItemDetailsServiceLaboWithEncounters$$
 
 CREATE PROCEDURE GetItemDetailsServiceLaboWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
+  DECLARE disqualifying_encounter INT;
+
   -- Check if the client has disqualifying encounters
-  IF EXISTS (
-      SELECT 1 FROM encounters 
-      WHERE client_id = input_client_id 
-        AND rhie_status = 1 
-        AND type = 'observationlabo'
-        AND date <= input_date
-  ) THEN
+  SELECT COUNT(*) INTO disqualifying_encounter
+  FROM encounters 
+  WHERE client_id = input_client_id 
+    AND rhie_status = 1 
+    AND type = 'observationlabo'
+    AND date <= input_date;
+
+  -- If a disqualifying encounter exists, raise an error
+  IF disqualifying_encounter > 0 THEN
     SIGNAL SQLSTATE '45000'
     SET MESSAGE_TEXT = 'Client has disqualifying encounters';
   END IF;
 
-  -- Fetch the required details directly
+  -- Fetch the required details
   SELECT 
       p.code AS item_code,
       p.act AS item_description,
