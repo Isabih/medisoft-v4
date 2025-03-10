@@ -1199,50 +1199,123 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								</script>
 							</details>
 							<details style="width:35%;float:left;">
-								<summary>Diarrhée</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_input_box($date, $code, 240, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Oui&nbsp;</label>
-											<?= red_check_box($date, $code, 240, '') ?>
-											<label for="Signes3"> No</label> <br><br>
-											<?php red_input_box($date, $code, 241); ?>/>Jours <br><br>
-											<!-- Respirations: &nbsp;<input type="text" size="3" />/Minute <br> -->
-											<?= red_input_box($date, $code, 242, '') ?>
-											<label for="Signes2"> Diarhée durant 14 jours ou plus</label><br>
-											<?= red_check_box($date, $code, 243, '') ?>
-											<label for="Signes3"> Sang dans les selles</label><br>
-											<?= red_check_box($date, $code, 244, '') ?>
-											<label for="Signes4"> Léthargique ou inconsient</label><br>
-											<?= red_check_box($date, $code, 245, '') ?>
-											<label for="Signes4"> Agité et irritable</label><br>
-											<?= red_check_box($date, $code, 246, '') ?>
-											<label for="Signes4"> Les yeux enfoncés</label><br>
-											<?= red_check_box($date, $code, 247, '') ?>
-											<label for="Signes4"> Boit avidement Pli cutane s'efface</label><br>
-											<?= red_check_box($date, $code, 248, '') ?>
-											<label for="Signes4"> Très lentement</label><br>
-											<?= red_check_box($date, $code, 249, '') ?>
-											<label for="Signes4"> Lentement</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 250, '') ?>
-											<label for="Signes4"> Déshydratation Sévère</label><br>
-											<?= red_check_box($date, $code, 251, '') ?>
-											<label for="Signes4"> Signes Evident de Déshydratation </label><br>
-											<?= red_check_box($date, $code, 252, '') ?>
-											<label for="Signes4"> Pas de Déshydratation</label><br>
-											<?= red_check_box($date, $code, 253, '') ?>
-											<label for="Signes4"> Diarhée Persistante Grave</label><br>
-											<?= red_check_box($date, $code, 254, '') ?>
-											<label for="Signes4"> Diarhée Sanglante</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Diarrhée</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <?= red_input_box($date, $code, 240, '') ?>
+							                <label for="Signes3" style="float:left;margin-left:5px;"> Oui&nbsp;</label>
+							                <!-- Checkbox for indicator 240 -->
+							                <input type="checkbox" id="pcm240" name="pcm240" value="240"
+							                       onchange="toggleDiarrheeCheckbox(240, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes3"> No</label> <br><br>
+							                <?php red_input_box($date, $code, 241); ?>/>Jours <br><br>
+							                <?= red_input_box($date, $code, 242, '') ?>
+							                <label for="Signes2"> Diarhée durant 14 jours ou plus</label><br>
+							                <!-- Checkbox for indicator 243 -->
+							                <input type="checkbox" id="pcm243" name="pcm243" value="243"
+							                       onchange="toggleDiarrheeCheckbox(243, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes3"> Sang dans les selles</label><br>
+							                <!-- Checkbox for indicator 244 -->
+							                <input type="checkbox" id="pcm244" name="pcm244" value="244"
+							                       onchange="toggleDiarrheeCheckbox(244, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Léthargique ou inconsient</label><br>
+							                <!-- Checkbox for indicator 245 -->
+							                <input type="checkbox" id="pcm245" name="pcm245" value="245"
+							                       onchange="toggleDiarrheeCheckbox(245, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Agité et irritable</label><br>
+							                <!-- Checkbox for indicator 246 -->
+							                <input type="checkbox" id="pcm246" name="pcm246" value="246"
+							                       onchange="toggleDiarrheeCheckbox(246, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Les yeux enfoncés</label><br>
+							                <!-- Checkbox for indicator 247 -->
+							                <input type="checkbox" id="pcm247" name="pcm247" value="247"
+							                       onchange="toggleDiarrheeCheckbox(247, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Boit avidement Pli cutane s'efface</label><br>
+							                <!-- Checkbox for indicator 248 -->
+							                <input type="checkbox" id="pcm248" name="pcm248" value="248"
+							                       onchange="toggleDiarrheeCheckbox(248, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Très lentement</label><br>
+							                <!-- Checkbox for indicator 249 -->
+							                <input type="checkbox" id="pcm249" name="pcm249" value="249"
+							                       onchange="toggleDiarrheeCheckbox(249, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Lentement</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <!-- Checkbox for indicator 250 -->
+							                <input type="checkbox" id="pcm250" name="pcm250" value="250"
+							                       onchange="toggleDiarrheeCheckbox(250, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Déshydratation Sévère</label><br>
+							                <!-- Checkbox for indicator 251 -->
+							                <input type="checkbox" id="pcm251" name="pcm251" value="251"
+							                       onchange="toggleDiarrheeCheckbox(251, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Signes Evident de Déshydratation </label><br>
+							                <!-- Checkbox for indicator 252 -->
+							                <input type="checkbox" id="pcm252" name="pcm252" value="252"
+							                       onchange="toggleDiarrheeCheckbox(252, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Pas de Déshydratation</label><br>
+							                <!-- Checkbox for indicator 253 -->
+							                <input type="checkbox" id="pcm253" name="pcm253" value="253"
+							                       onchange="toggleDiarrheeCheckbox(253, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Diarhée Persistante Grave</label><br>
+							                <!-- Checkbox for indicator 254 -->
+							                <input type="checkbox" id="pcm254" name="pcm254" value="254"
+							                       onchange="toggleDiarrheeCheckbox(254, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Diarhée Sanglante</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update Diarrhée checkboxes via API.
+							function toggleDiarrheeCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Diarrhée checkbox (" + indicatorId + ") update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Diarrhée checkbox: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all checked Diarrhée indicator IDs and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Diarrhée selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
+
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName2Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
