@@ -1076,48 +1076,127 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							<details style="width:60%;float:left;">
 								<summary>Possibilité d'infection Bactérienne ou maladie grave</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col"><?= red_check_box($date, $code, 223, '') ?>
-											<label for="Signes1"> Incapacité de se nourrir</label><br>
-											<?= red_check_box($date, $code, 224, '') ?>
-											<label for="Signes2"> Convulsion</label><br>
-											*Fréquence respiratoire: &nbsp;<?= red_input_box($date, $code, 225); ?>/Minute <br>
-											<?= red_check_box($date, $code, 226, '') ?>
-											<label for="Signes3"> Respiration rapide</label><br>
-											NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
-											<label for="Signes4"> Tirage sous-costal grave</label><br>
-											<?= red_check_box($date, $code, 228, '') ?>
-											<label for="Signes5"> Battements des ailles du nez</label><br>
-											<?= red_check_box($date, $code, 229, '') ?>
-											<label for="Signes5"> Geignements</label><br>
-											<?= red_check_box($date, $code, 230, '') ?>
-											<label for="Signes5"> Fontanelle bombée</label><br>
-											<?= red_check_box($date, $code, 231, '') ?>
-											<label for="Signes5"> Ecoulement du pus de l'oreille</label><br>
-											<?= red_check_box($date, $code, 232, '') ?>
-											<label for="Signes5"> Rougeur omblicale s'étendants a la peau</label><br>
-											<?= red_check_box($date, $code, 233, '') ?>
-											<label for="Signes5"> Temp ≥ 37,5°C ou < 35,5°C</label><br>
-													<?= red_check_box($date, $code, 234, '') ?>
-													<label for="Signes5"> Pustule cutanees nombreuse ou severes</label><br>
-													<?= red_check_box($date, $code, 235, '') ?>
-													<label for="Signes5"> Léthargique ou inconsient</label><br>
-													<?= red_check_box($date, $code, 236, '') ?>
-													<label for="Signes5"> Movement Inferieurs à la normale</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 237, '') ?>
-											<label for="Signes5"> Possibilité d'infection bactérienne <br> grave ou maladie grave</label><br>
-											<?= red_check_box($date, $code, 238, '') ?>
-											<label for="Signes5"> Infection bactérienne locale</label><br>
-											<?= red_check_box($date, $code, 239, '') ?>
-											<label for="Signes5"> Infection bactérienne peu probable</label><br>
-											<br>
-										</td>
-									</tr>
+								    <tr bgcolor="#FFF">
+								        <td scope="col">
+								            <!-- Checkbox for indicator 223 -->
+								            <input type="checkbox" id="pcm223" name="pcm223" value="223" 
+								                   onchange="toggleBactCheckbox(223, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm223"> Incapacité de se nourrir</label><br>
+								            
+								            <!-- Checkbox for indicator 224 -->
+								            <input type="checkbox" id="pcm224" name="pcm224" value="224" 
+								                   onchange="toggleBactCheckbox(224, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm224"> Convulsion</label><br>
+								            
+								            *Fréquence respiratoire: &nbsp;<?= red_input_box($date, $code, 225); ?>/Minute <br>
+								            
+								            <!-- Checkbox for indicator 226 -->
+								            <input type="checkbox" id="pcm226" name="pcm226" value="226" 
+								                   onchange="toggleBactCheckbox(226, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm226"> Respiration rapide</label><br>
+								            
+								            NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
+								            <label for="pcm228"> Tirage sous-costal grave</label><br>
+								            <input type="checkbox" id="pcm228" name="pcm228" value="228" 
+								                   onchange="toggleBactCheckbox(228, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm228"> Battements des ailles du nez</label><br>
+								            
+								            <input type="checkbox" id="pcm229" name="pcm229" value="229" 
+								                   onchange="toggleBactCheckbox(229, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm229"> Geignements</label><br>
+								            
+								            <input type="checkbox" id="pcm230" name="pcm230" value="230" 
+								                   onchange="toggleBactCheckbox(230, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm230"> Fontanelle bombée</label><br>
+								            
+								            <input type="checkbox" id="pcm231" name="pcm231" value="231" 
+								                   onchange="toggleBactCheckbox(231, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm231"> Ecoulement du pus de l'oreille</label><br>
+								            
+								            <input type="checkbox" id="pcm232" name="pcm232" value="232" 
+								                   onchange="toggleBactCheckbox(232, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm232"> Rougeur omblicale s'étendants a la peau</label><br>
+								            
+								            <input type="checkbox" id="pcm233" name="pcm233" value="233" 
+								                   onchange="toggleBactCheckbox(233, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm233"> Temp ≥ 37,5°C ou < 35,5°C</label><br>
+								            
+								            <input type="checkbox" id="pcm234" name="pcm234" value="234" 
+								                   onchange="toggleBactCheckbox(234, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm234"> Pustule cutanees nombreuse ou severes</label><br>
+								            
+								            <input type="checkbox" id="pcm235" name="pcm235" value="235" 
+								                   onchange="toggleBactCheckbox(235, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm235"> Léthargique ou inconsient</label><br>
+								            
+								            <input type="checkbox" id="pcm236" name="pcm236" value="236" 
+								                   onchange="toggleBactCheckbox(236, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm236"> Movement Inferieurs à la normale</label><br>
+								        </td>
+								    </tr>
+								    <tr bgcolor="#FEFEFE">
+								        <td scope="col">
+								            <input type="checkbox" id="pcm237" name="pcm237" value="237" 
+								                   onchange="toggleBactCheckbox(237, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm237"> Possibilité d'infection bactérienne <br> grave ou maladie grave</label><br>
+								            
+								            <input type="checkbox" id="pcm238" name="pcm238" value="238" 
+								                   onchange="toggleBactCheckbox(238, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm238"> Infection bactérienne locale</label><br>
+								            
+								            <input type="checkbox" id="pcm239" name="pcm239" value="239" 
+								                   onchange="toggleBactCheckbox(239, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm239"> Infection bactérienne peu probable</label><br>
+								        </td>
+								    </tr>
 								</table>
+
+								<script>
+								// Function to update bacterial infection checkboxes via API.
+								function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateBact.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Bacterial infection checkbox (" + indicatorId + ") update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating bacterial infection checkbox: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all checked bacterial infection indicator IDs and mark the corresponding checkboxes as checked.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateBact.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving bacterial infection selections: " + errorThrown);
+								        }
+								    });
+								});
+								</script>
 							</details>
 							<details style="width:35%;float:left;">
 								<summary>Diarrhée</summary>
