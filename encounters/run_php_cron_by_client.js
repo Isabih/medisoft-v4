@@ -104,6 +104,7 @@ function executeScriptsWithClient(clientID, encounterIDs, files, callback) {
 // Function to return PHP files to execute
 function getPhpFilesToRun() {
   return [
+    "client_registry_uploader.php",
     "uploaderEncounterVital.php",
     "uploaderVitalObservation.php",
     "uploaderEncounterConsult.php",

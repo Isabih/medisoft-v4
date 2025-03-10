@@ -48,6 +48,7 @@ plaint_log.txt
 labo_log.txt
 vital_log.txt
 med_log.txt
+error_log.txt
 # # # Large media files
 # # *.mp4
 # # *.tiff
