@@ -960,8 +960,55 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								,Sexe:
 								<?php echo $sex; ?>
 								, Poids: <?= red_input_box($date, $code, 218); ?>
-								, NC: <?= red_check_box($date, $code, 220, 221) ?>
-								, AC: <?= red_check_box($date, $code, 221, 220) ?>
+
+							    NC: <input type="radio" name="ncac_selection" id="pcm220" 
+							               onclick="updateNCACSelection(220, '<?= $date ?>', '<?= $code ?>')" />
+							    , AC: <input type="radio" name="ncac_selection" id="pcm221" 
+								               onclick="updateNCACSelection(221, '<?= $date ?>', '<?= $code ?>')" />
+
+								<script>
+								// Function to update NC/AC selection via API.
+								function updateNCACSelection(selectedValue, date, client) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateNCACSelection.php",
+								        type: "GET",
+								        data: {
+								            value: selectedValue,
+								            date: date,
+								            client: client,
+								            type: "radio"
+								        },
+								        success: function(response) {
+								            console.log("NC/AC selection updated: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating NC/AC selection: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve the existing NC/AC selection and pre-check the appropriate radio button.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateNCACSelection.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected !== null) {
+								                $("input[name='ncac_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving NC/AC selection: " + errorThrown);
+								        }
+								    });
+								});
+								</script>
+
 
 								, Temperature: <?= red_input_box($date, $code, 219); ?> &deg;C
 								, Tension:<?= red_input_box($date, $code, 403); ?>
