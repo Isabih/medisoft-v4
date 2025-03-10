@@ -1,6 +1,7 @@
 <?php
 include('../link.php');
 include '../encounters/hie_credential.php';
+include 'history_popup.php';
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -66,7 +67,7 @@ if ($_SESSION['nurse'] == 'nurse' || $_SESSION['phar'] == 'pharmacist' || $_SESS
 			$service1 = 'PHYSIOTHERAPY';
 			break;
 		default:
-			//echo "No Insurance";
+		//echo "No Insurance";
 	}
 	if (isset($_POST["noted"])) {
 		// Retrieve data from the form
@@ -126,13 +127,9 @@ if (isset($_POST['client'])) {
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<link href="custom.css" rel="stylesheet">
 	<script src="../auto/jquery.min.js"></script>
-		<link href="app.css" rel="stylesheet">
-		<script src="../auto/bootstrap.min.js"></script>
-	<link href="consult.css" rel="stylesheet" type="text/css" media="screen" />
-	<link rel="icon" type="image/png" sizes="16x16" href="../img/favicon.ico">
-	<link href="css.css" rel="stylesheet" type="text/css" media="screen" />
+	<script src="../auto/bootstrap.min.js"></script>
+	<link href="../css.css" rel="stylesheet" type="text/css" media="screen" />
 	<link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
 	<meta http-equiv="refresh" content="">
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -187,7 +184,7 @@ if (isset($_POST['client'])) {
 			} else { // code for IE6, IE5
 				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 			}
-			xmlhttp.onreadystatechange = function() {
+			xmlhttp.onreadystatechange = function () {
 				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 					document.getElementById("poll").innerHTML = xmlhttp.responseText;
 				}
@@ -203,7 +200,7 @@ if (isset($_POST['client'])) {
 			} else { // code for IE6, IE5
 				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 			}
-			xmlhttp.onreadystatechange = function() {
+			xmlhttp.onreadystatechange = function () {
 				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 					document.getElementById("poll1").innerHTML = xmlhttp.responseText;
 				}
@@ -219,11 +216,11 @@ if (isset($_POST['client'])) {
 				url: "co-waiting-list.php",
 				type: "GET",
 				data: "service=" + service,
-				success: function(data) {
+				success: function (data) {
 					$("#form_output").html(data);
 					console.log(data);
 				},
-				error: function(jXHR, textStatus, errorThrown) {
+				error: function (jXHR, textStatus, errorThrown) {
 					alert(errorThrown);
 				}
 			}); // AJAX Get Jquery statment   
@@ -240,10 +237,10 @@ if (isset($_POST['client'])) {
 					type: "GET",
 					data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client + "&service=" +
 						service + "&type=" + type + "&comment=" + comment,
-					success: function(data) {
+					success: function (data) {
 						console.log(data);
 					},
-					error: function(jXHR, textStatus, errorThrown) {
+					error: function (jXHR, textStatus, errorThrown) {
 						alert(errorThrown);
 					}
 				});
@@ -257,10 +254,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function(data) {
+							success: function (data) {
 								console.log(data);
 							},
-							error: function(jXHR, textStatus, errorThrown) {
+							error: function (jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -272,10 +269,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function(data) {
+							success: function (data) {
 								console.log(data);
 							},
-							error: function(jXHR, textStatus, errorThrown) {
+							error: function (jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -290,10 +287,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function(data) {
+							success: function (data) {
 								console.log(data);
 							},
-							error: function(jXHR, textStatus, errorThrown) {
+							error: function (jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -305,10 +302,10 @@ if (isset($_POST['client'])) {
 							type: "GET",
 							data: "value=" + value + "&date=" + date + "&name=" + name + "&client=" + client +
 								"&service=" + service + "&type=" + y + "&comment=" + comment + "&action=" + x,
-							success: function(data) {
+							success: function (data) {
 								console.log(data);
 							},
-							error: function(jXHR, textStatus, errorThrown) {
+							error: function (jXHR, textStatus, errorThrown) {
 								alert(errorThrown);
 							}
 						});
@@ -322,13 +319,17 @@ if (isset($_POST['client'])) {
 	{
 		if (isset($code)) {
 			include('../link.php');
-			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
+			// $service=$_GET['service'];
+			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
+                onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
 			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$checked AND service=$service";
 			$retval_select = mysqli_query($link, $select);
 			if ($retval_select = mysqli_num_rows($retval_select) > 0) {
 				echo 'checked';
 			}
 			echo '>';
+			// <input type="hidden" value="'.$service.'" name="service">
+			// ';
 		}
 	}
 
@@ -371,7 +372,7 @@ if (isset($_POST['client'])) {
 		include('../link.php');
 
 		echo ' <textarea style="position:relative;top:10px;width;100px;" col="20" rows="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" value="' . $ind_id . '" placeholder="Plaintes....." onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',true,' . $service . ')">';
-		$select = "SELECT comment FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
+		$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
 		$retval_select = mysqli_query($link, $select);
 		if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
 			while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
@@ -405,16 +406,12 @@ if (isset($_POST['client'])) {
 						$period = date("F-Y", strtotime($date_opd));
 						$_SESSION['period'] = $period;
 						$service = $_POST['service'] or $service = $_GET['service'];
-						$last = "SELECT client_id,sex,prisoner,disability,age,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+						$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
 						$retval_last = mysqli_query($link, $last);
 						if (!$retval_last) {
 							die('Could not get data: ' . mysqli_error($link));
 						}
 						while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-							    // Convert age from database (assuming it's stored as DATE)
-							$birthdate = new DateTime($rowlast['age']); // Ensure 'age' is stored as DATE
-							$today = new DateTime(); // Current date
-							$clientage = $birthdate->diff($today)->y; // Calculate age in years
 							$id = $rowlast['client_id'];
 							$categorie = $rowlast['categorie'];
 							$insu = $rowlast['insurance'];
@@ -447,7 +444,7 @@ if (isset($_POST['client'])) {
 
 							client_identity($code, $date_opd);
 							// echo '<b>&nbsp;<font size="4">' . ucfirst($rowlast['beneficiary']) . '&nbsp;&nbsp;---></b>[' . strtoupper($rowlast['insurance']) . ']';
-
+					
 							break;
 						}
 
@@ -559,7 +556,7 @@ if (isset($_POST['client'])) {
 											$code = $_GET['code'] or $code = $_POST['code'];
 
 											// $code = htmlspecialchars($_GET['code']);
-
+										
 
 										} else {
 											echo "<p>Choose Client First</p>";
@@ -589,10 +586,8 @@ if (isset($_POST['client'])) {
 														value="<?= htmlspecialchars($date_opd12); ?>">
 													<input type="hidden" value="<?= htmlspecialchars($code); ?>"
 														name="code" />
-														<input type="hidden" value="<?= htmlspecialchars($service); ?>"
+													<input type="hidden" value="<?= htmlspecialchars($service); ?>"
 														name="service" />
-														<input type="text" value="<?=$date1; ?>"
-														name="date" />
 													<button class="btn btn-primary" type="submit"
 														name="noted">Submit</button>
 												</div>
@@ -609,13 +604,13 @@ if (isset($_POST['client'])) {
 
 									<!-- <label for="date">Date:</label> -->
 									<!-- <input type="hidden" name="insu" value="<? //= $insu; 
-																																?>"> -->
+									?>"> -->
 								</div>
 								<div class="column">
 									<h2>Client's Notes</h2>
 									<?php
 									// Fetch and display notes for a particular client_id and date
-									if (isset($code) && isset($date12)) {
+									if (isset($code) && isset($date_opd12)) {
 										$i = 0;
 										$sql = "SELECT id, note, date FROM doctors_notes WHERE client_id = '$code'";
 										$result = mysqli_query($link, $sql);
@@ -677,12 +672,13 @@ if (isset($_POST['client'])) {
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-					?>
-								<a style="color:green; float:right;" href="../orderdelete-co.php?id=<?= $id; ?>&date=<?= $date_opd; ?>"
-									onmouseover="getVote(this.value,<?= $id; ?>,<?= date('Ymd', strtotime($date_opd)); ?>,<?= $service; ?>)"
-									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
-									<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong>
-								</a>
+								?>
+					<a style="color:green; float:right;"
+						href="../orderdelete-co.php?id=<?= $id; ?>&date=<?= $date_opd; ?>"
+						onmouseover="getVote(this.value,<?= $id; ?>,<?= date('Ymd', strtotime($date_opd)); ?>,<?= $service; ?>)"
+						onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+						<img src="../img/edit1.png" width="20" height="20" /><strong>Edit</strong>
+					</a>
 					<?php }
 						}
 					}
@@ -690,9 +686,9 @@ if (isset($_POST['client'])) {
 					<!--------->
 					<div id="poll-no-need"></div>
 					<?php if (!empty($code)) { ?>
-						<div style="width:85% !important;">
-							<?= plaintes($date_opd, $code, 9, $service); ?>
-						</div>
+					<div style="width:85% !important;">
+						<?= plaintes($date_opd, $code, 9, $service); ?>
+					</div>
 					<?php } ?>
 				</div>
 				<!---------------------------umwirondoro--------------------------------->
@@ -704,14 +700,17 @@ if (isset($_POST['client'])) {
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;"><br>
 				<div class="card-header text-center text-white">
 					<!-- Button -->
-					<!-- <form action="" method="post"> -->
-						<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
-							style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
-							onclick="showRhiHistory()">
-							<i class="fas fa-eye"></i> Patient History (RHIE)
-						</button>
-					<!-- </form> -->
+
+					<button class="btn btn-info btn-lg"
+						style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
+						onclick="openPopup()">
+						<i class="fas fa-eye"></i> Patient History (RHIE)
+					</button>
 				</div>
+				<!-- Button to Open the External Encounter Modal -->
+				<button class="btn btn-warning mt-3" onclick="openExternalPopup()">
+					<i class="fas fa-search"></i> External Patient Encounter
+				</button>
 
 				<!-- header section -->
 				<div class="row">
@@ -848,7 +847,7 @@ if (isset($_POST['client'])) {
 					<?php
 
 					echo
-					'<td>
+						'<td>
 				  <a href="../new.php?client=' . $code . '" target="_blank">
 				  <span class="badge badge-success" style="height:15px;padding:5%; width:50%; display:inline-block; font-size: 15px;">Historique</span>
 				  </a>
@@ -857,7 +856,80 @@ if (isset($_POST['client'])) {
 				</div>
 				<br>
 			</div>
-			<?php //include 'sections/modal.php'?>
+
+
+			<!-- External Patient Encounter Modal -->
+			<div id="externalEncounterPopup" class="modal"
+				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+
+				<div class="modal-content"
+					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 50%; border-radius: 10px;">
+					<span class="close"
+						style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
+						onclick="closeExternalPopup()">&times;</span>
+
+					<h4 class="text-primary">External Patient Encounter Lookup</h4>
+					<p class="text-warning">Enter UPID to fetch data from Rwanda Health Information Exchange (RHIE).</p>
+
+					<form method="POST">
+						<div class="mb-3">
+							<label for="upidInput" class="form-label">Enter UPID:</label>
+							<input type="text" class="form-control" name="upid" id="upidInput"
+								placeholder="Enter UPID..." required>
+						</div>
+						<button type="submit" name="fetch_external_data" class="btn btn-success">
+							<i class="fas fa-search"></i> Fetch Data
+						</button>
+					</form>
+
+					<div class="mt-4">
+						<?php
+						if (isset($_POST['fetch_external_data'])) {
+							$upid = htmlspecialchars($_POST['upid']);
+
+							function fetchExternalApiData($upid)
+							{
+								require '../encounters/hie_credential.php';
+
+								$url = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
+								$username = $hie_username;
+								$password = $hie_password;
+
+								$ch = curl_init();
+								curl_setopt($ch, CURLOPT_URL, $url);
+								curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+								curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+								curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+								curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false); // Bypass SSL host verification
+								curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Bypass SSL certificate verification
+								curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
+
+								$response = curl_exec($ch);
+								$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+								curl_close($ch);
+
+								return ($httpCode === 200) ? json_decode($response, true) : [];
+							}
+
+							$externalData = fetchExternalApiData($upid);
+
+							if (!empty($externalData['entry'][0]['resource'])) {
+								$patient = $externalData['entry'][0]['resource'];
+
+								echo "<h5>Patient Details</h5>";
+								echo "<p><strong>Name:</strong> " . htmlspecialchars($patient['name'][0]['family'] ?? 'N/A') . " " . htmlspecialchars($patient['name'][0]['given'][0] ?? 'N/A') . "</p>";
+								echo "<p><strong>Gender:</strong> " . htmlspecialchars($patient['gender'] ?? 'N/A') . "</p>";
+								echo "<p><strong>Date of Birth:</strong> " . htmlspecialchars($patient['birthDate'] ?? 'N/A') . "</p>";
+							} else {
+								echo "<p class='text-danger'>No patient data found for UPID: $upid</p>";
+							}
+						}
+						?>
+					</div>
+				</div>
+			</div>
+
+
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
@@ -1009,7 +1081,23 @@ if (isset($_POST['client'])) {
 				<iframe id="GroupName7Div" class="iframe-container" style="display: block;"
 					src="../consultation/tabs-new-consult.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date_opd; ?>&categorie=<?= $categorie; ?>&service=<?= $service; ?>&uid=<?= $use_id; ?>">
 				</iframe>
-
+				<?php
+				////////////////////////////////////////Voucher-numbering//////////////////////////////////////////////////   
+				// if (!empty($date_opd)) {
+				// 	$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date_opd' AND insured=1");
+				// 	if (!$az) {
+				// 		die('Could not Insert data: 8' . mysqli_error($link));
+				// 	}
+				// 	while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
+				// 		$numb = $rowv['voucher_no'];
+				// 	}
+				
+				// 	if ($insu == 'MUSA') {
+				// 		// echo '<iframe style="position:absolute; border: 0px solid #F00; height: 0px; width: 0px; background-color: #FFF; top:292px; left:500px;" src="../numbering.php?id=' . $id . '&date=' . $date_opd . '&insu=' . $insu . '"></iframe>';
+				// 	}
+				// }
+				////////////////////////////////////////end-of-voucher-numbering//////////////////////////////////////////////////
+				?>
 				<!-- end div7 -->
 				<!-- div8 -->
 				<DIV class="col-md-11" ID="GroupName8Div"
@@ -1252,14 +1340,14 @@ if (isset($_POST['client'])) {
 </html>
 
 <script>
-	$(document).ready(function() {
+	$(document).ready(function () {
 
 		$('textarea').tokenfield({
 			autocomplete: {
-				source: function(request, response) {
+				source: function (request, response) {
 					jQuery.get('fetch.php', {
 						query: request.term
-					}, function(data) {
+					}, function (data) {
 						data = JSON.parse(data);
 						response(data);
 					});
@@ -1268,7 +1356,7 @@ if (isset($_POST['client'])) {
 			}
 		});
 
-		$('#search').click(function() {
+		$('#search').click(function () {
 			$('#country_name').text($('#search_data').val());
 		});
 
@@ -1324,6 +1412,8 @@ if (isset($_POST['client'])) {
 <link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
 <script src="../auto/jquery-ui.min.js"></script>
 <script src="../auto/bootstrap-tokenfield.js"></script>
-<script src="js/hie_modal.js"></script>
+
+
+
 
 <link rel="stylesheet" href="../css/all.min.css">
