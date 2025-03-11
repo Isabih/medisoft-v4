@@ -118,4 +118,13 @@ if ($checked === "true") {
                     WHERE client_id = $client 
                       AND date = '$date'
                       AND pcmid = $selectedValue";
-    $delete = mysqli_qu
+    $delete = mysqli_query($link, $deleteQuery);
+    if (!$delete) {
+        echo json_encode(['status' => 'error', 'message' => 'Database delete error: ' . mysqli_error($link)]);
+        exit;
+    }
+    echo json_encode(['status' => 'success', 'message' => 'Deleted checkbox for indicator ' . $selectedValue]);
+} else {
+    echo json_encode(['status' => 'error', 'message' => 'Invalid checked parameter']);
+}
+?>
