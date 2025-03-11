@@ -20,12 +20,37 @@ UPDATE `clients` SET `nida` = `famille` WHERE `clients`.`nida` = 0 AND `insuranc
 UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = ''; 
 
 
+-- update District name with it's code
+SELECT client_id, village, district FROM clients LIMIT 10;
+
+UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id;
+
+UPDATE `clients` SET `village` = '1110201' WHERE `clients`.`village` = '';
+
+ALTER TABLE clients MODIFY COLUMN sector VARCHAR(50);
+ALTER TABLE clients MODIFY COLUMN sector INTEGER;
+
+UPDATE clients 
+SET sector = CASE 
+    WHEN LENGTH(CAST(cellule AS CHAR)) = 4 THEN LEFT(CAST(cellule AS CHAR), 3)
+    WHEN LENGTH(CAST(cellule AS CHAR)) = 5 THEN LEFT(CAST(cellule AS CHAR), 4)
+    WHEN LENGTH(CAST(cellule AS CHAR)) = 6 THEN LEFT(CAST(cellule AS CHAR), 4)
+END;
+
+-- remove two last number
+UPDATE clients 
+SET cellule = LEFT(CAST(village AS CHAR), LENGTH(CAST(village AS CHAR)) - 2);
+
+UPDATE clients 
+SET cellule = CASE 
+    WHEN LENGTH(CAST(village AS CHAR)) = 6 THEN LEFT(CAST(village AS CHAR), 4)
+    WHEN LENGTH(CAST(village AS CHAR)) = 7 THEN LEFT(CAST(village AS CHAR), 5)
+END;
+
+UPDATE clients SET district = LEFT(CAST(village AS CHAR), 2);
 
 -- update District name with it's code
-UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
-
--- update District name with it's code
-UPDATE clients SET section = 552;
+UPDATE clients SET section = 23;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
