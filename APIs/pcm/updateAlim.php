@@ -19,10 +19,10 @@
  *    for this section.
  *
  * Expected GET parameters for update/insert/delete:
- *    - value: (int) The indicator ID (e.g., 255, 256, 257, …, 272, etc.)
+ *    - value: (int) The indicator ID (e.g., 255, 256, 257, …, 272)
  *    - date: (string) Date in a parseable format (e.g., "2025-03-03")
  *    - client: (int) Client ID
- *    - service: (int) Service ID (if applicable)
+ *    - service: (int) Service ID (if applicable; not used in this table)
  *    - type: (string) "text" or "checkbox"
  *    - For type="text": parameter "data" contains the input text.
  *    - For type="checkbox": parameter "checked" equals "true" or "false".
@@ -48,8 +48,7 @@ $user_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 0;
 // Retrieve required parameters.
 $date = isset($_GET['date']) ? $_GET['date'] : null;
 $client = isset($_GET['client']) ? intval($_GET['client']) : null;
-$service = isset($_GET['service']) ? intval($_GET['service']) : 0;
-
+$service = isset($_GET['service']) ? intval($_GET['service']) : 0; // Not used
 if (!$date || !$client) {
     echo json_encode(['status' => 'error', 'message' => 'Missing required parameters: date or client']);
     exit;
@@ -75,7 +74,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
     while ($row = mysqli_fetch_assoc($qry)) {
         $records[] = [
             'pcmid' => intval($row['pcmid']),
-            'value' => $row['value'] // For input boxes; for checkboxes, this might be null or empty.
+            'value' => $row['value']
         ];
     }
     echo json_encode(['status' => 'success', 'records' => $records]);
@@ -124,10 +123,10 @@ if ($type === "text") {
         }
         echo json_encode(['status' => 'success', 'message' => 'Updated input box for indicator ' . $selectedIndicator]);
     } else {
-        // Insert a new record.
+        // Insert a new record (removed service column).
         $insertQuery = "INSERT INTO evaluations_red 
-                        (client_id, page, pcmid, value, comment, date, service, user_id)
-                        VALUES ($client, 1, $selectedIndicator, '" . mysqli_real_escape_string($link, $data) . "', '', '$date', $service, $user_id)";
+                        (client_id, page, pcmid, value, comment, date, user_id)
+                        VALUES ($client, 1, $selectedIndicator, '" . mysqli_real_escape_string($link, $data) . "', '', '$date', $user_id)";
         $insert = mysqli_query($link, $insertQuery);
         if (!$insert) {
             echo json_encode(['status' => 'error', 'message' => 'Database insert error: ' . mysqli_error($link)]);
@@ -155,8 +154,8 @@ if ($type === "text") {
         }
         if (mysqli_num_rows($qry) == 0) {
             $insertQuery = "INSERT INTO evaluations_red 
-                            (client_id, page, pcmid, value, comment, date, service, user_id)
-                            VALUES ($client, 1, $selectedIndicator, NULL, '', '$date', $service, $user_id)";
+                            (client_id, page, pcmid, value, comment, date, user_id)
+                            VALUES ($client, 1, $selectedIndicator, NULL, '', '$date', $user_id)";
             $insert = mysqli_query($link, $insertQuery);
             if (!$insert) {
                 echo json_encode(['status' => 'error', 'message' => 'Database insert error: ' . mysqli_error($link)]);
