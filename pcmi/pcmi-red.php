@@ -1227,7 +1227,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							// Function to update alimentation checkboxes via API.
 							function toggleAlimCheckbox(indicatorId, date, client, service, isChecked) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/pcm/updateAlimCheck.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimCheck.php",
 							        type: "GET",
 							        data: {
 							            value: indicatorId,
@@ -1249,7 +1249,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							// Function to update alimentation input boxes via API.
 							function updateAlimInput(indicator, date, client, service, inputValue) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/pcm/updateAlimInput.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimInput.php",
 							        type: "GET",
 							        data: {
 							            value: inputValue,
@@ -1271,7 +1271,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							// On page load, retrieve checked alimentation checkboxes.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/pcm/updateAlimCheck.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimCheck.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
@@ -1293,7 +1293,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							    // Retrieve input values for indicators 255 and 256.
 							    [255, 256].forEach(function(indicator) {
 							        $.ajax({
-							            url: "http://localhost/RHIE-medisoft/pcm/updateAlimInput.php",
+							            url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimInput.php",
 							            type: "GET",
 							            data: {
 							                action: "get",
