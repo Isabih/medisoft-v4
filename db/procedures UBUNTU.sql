@@ -401,6 +401,9 @@ BEGIN
       o.status,
       e.item_id,
       e.time,
+      o.quantity,
+      po.posologie,
+      po.duration,
       u.fullname;
 
 END $$
