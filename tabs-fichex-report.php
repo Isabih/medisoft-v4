@@ -43,7 +43,7 @@
             tabline('#clients_service', 'Clients\' Services PCIME');
             tabline('#update_diag', 'Diagnostics\' Update');
             tabline('#pcme_opd', 'PCME & OPD Display');
-            tabline('#diag_plaint', 'Diagnostics & Plaintes');
+            // tabline('#diag_plaint', 'Diagnostics & Plaintes');
             tabline('#hmis', 'HMIS Report');
             tabline('#hospital', 'Hospitalisation Report');
             tabline('#diag', 'Diagnostics\' Report');
@@ -60,7 +60,7 @@
             register_iframe('clients_service', 'client_services_pcmi.php');
             register_iframe('update_diag', 'hmis/diag_display.php');
             register_iframe('pcme_opd', 'global_reports.php');
-            register_iframe('diag_plaint', 'client_services_diag2.php');
+            // register_iframe('diag_plaint', 'client_services_diag2.php');
             register_iframe('hmis', 'hmis/hmis_period.php');
             register_iframe('hospital', 'hospitalisation_report.php');
             register_iframe('diag', 'hmis/hmis_report.php');

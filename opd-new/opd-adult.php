@@ -3,8 +3,10 @@
 <?php
 session_start();
 $service = $_GET['service'];
+$date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
+include '../link.php';
 ?>
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +15,7 @@ $service = $_GET['service'];
   <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
+  <link rel="stylesheet" href="css/style.css">
   <title>Medisoft OPD</title>
   <style>
     body {
@@ -39,7 +41,8 @@ $service = $_GET['service'];
       <div class="card-body">
         <div class="row">
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <div class="bg-white m-2 d-flex">
+            <div class="row h5 bg-light m-2 border border-light p-2 rounded">
+            <!-- <div class="bg-white m-2 d-flex"> -->
               <?php
               require_once __DIR__ . '/sections/patient.php';
               ?>
@@ -52,7 +55,7 @@ $service = $_GET['service'];
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-11 m-2 bg-white  ">
             <div class="row">
-              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 1) echo substr('MENTAL HEALTH', 0, 8) . "..."; ?></div>
+              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 1) echo substr('OPD', 0, 8) . "..."; ?></div>
               <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
               <button class="col-md-2 btn btn-info m-2">Fiche MUSA</button>
               <button class="col-md-2 btn btn-info m-2">Fiche du Patient</button>
@@ -95,22 +98,22 @@ $service = $_GET['service'];
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="border border-danger mt-3 shadow rounded">
+                <div class="border border-danger mt-1 shadow rounded">
                   <div class="row">
                     <div class="col-md-12 text-center text-danger">
-                      <br><br>mmmmmmmmm
+                      <br><br>Invoice
 
                     </div>
                     <div class="col-md-4 text-center text-danger">
-                      <br><br>aaaaaaaa
+                      <br><br>1st diagnostics
 
                     </div>
                     <div class="col-md-4 text-center text-danger">
-                      <br><br>sssssssss
+                      <br><br>2nd diagnostics
 
                     </div>
                     <div class="col-md-4 text-center text-danger">
-                      <br><br>dddddddddd
+                      <br><br>Referée
 
                     </div>
                   </div>
@@ -124,5 +127,6 @@ $service = $_GET['service'];
   </div>
 </body>
 <script src="js/navbar.js"></script>
+<script src="js/consultation.js"></script>
 
 </html>

@@ -505,6 +505,8 @@
 								echo $tot_not + $prive;
 							} elseif ($insu == 'INDIGENT') {
 								echo $tot_not + $prive;
+							} elseif ($insu == 'MUSA') {
+								echo $tot_not + $tm;
 							} else {
 								echo round($tot_not,2);
 							}

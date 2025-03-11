@@ -6,9 +6,9 @@ header("Content-Type: application/json; charset=UTF-8");
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-include_once('../core/initialize.php');
+include_once('../Controllers/initialize.php');
 
-$database = new Database();
+$database = new Databasee();
 $db = $database->getConnection();
 $client = new Client($db);
 
