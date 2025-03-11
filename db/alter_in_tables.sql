@@ -166,4 +166,3 @@ SELECT client_id, COUNT(*) as count FROM clients GROUP BY client_id HAVING COUNT
 UPDATE clients
 SET date = CURDATE()
 WHERE date LIKE '%-00';
-
