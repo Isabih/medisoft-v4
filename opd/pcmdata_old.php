@@ -2,6 +2,148 @@
   error_reporting(1|0);
   include('../link.php');
   session_start();
+  // Check if a group parameter is passed and if it is "zone"
+  if(isset($_REQUEST['group']) && $_REQUEST['group'] == 'zone') {
+      // Retrieve required parameters from the request
+      $selectedValue = $_REQUEST['value'];  // This is one of 39, 40, or 41
+      $client = $_REQUEST['client'];
+      $service = $_REQUEST['service'];
+      $date = $_REQUEST['date'];
+      $date = date('Y-m-d', strtotime($date));
+      $user_id = $_SESSION['user_id'];
+
+      // Query the evaluations_old table to see if there is an existing record for this client,
+      // for the current date and user, in the zone group (indicator_id IN (39,40,41))
+      $qry = mysqli_query($link, "SELECT * FROM evaluations_old 
+                                   WHERE client_id = $client 
+                                     AND date = '$date' 
+                                     AND user_id = $user_id 
+                                     AND indicator_id IN (39,40,41)");
+      if(!$qry){ 
+          die('Could Not Get Data: '.mysqli_error($link));
+      }
+      
+      if(mysqli_num_rows($qry) > 0) {
+          // A record already exists for this group; update the record with the new selection.
+          $update = mysqli_query($link, "UPDATE evaluations_old 
+                                          SET indicator_id = $selectedValue 
+                                          WHERE client_id = $client 
+                                            AND date = '$date' 
+                                            AND user_id = $user_id 
+                                            AND indicator_id IN (39,40,41)");
+          if(!$update){ 
+              die('Could Not UPDATE Data: '.mysqli_error($link));
+          }
+          echo "Updated zone selection to " . $selectedValue;
+      } else {
+          // No record exists for this client and date in the zone group; insert a new record.
+          // For the 'page' column we use 1 (or use your own logic as needed)
+          $insert = mysqli_query($link, "INSERT INTO evaluations_old 
+                                          (client_id, page, indicator_id, value, comment, date, service, user_id)
+                                          VALUES ($client, 1, $selectedValue, NULL, '', '$date', $service, $user_id)");
+          if(!$insert){ 
+              die('Could Not Insert Data: '.mysqli_error($link));
+          }
+          echo "Inserted new zone selection with " . $selectedValue;
+      }
+      // End processing for the zone group update
+      exit;
+  }
+
+  // --- NC/AC Group Update Section ---
+  if(isset($_REQUEST['group']) && $_REQUEST['group'] == 'nac') {
+      // Retrieve parameters from the request
+      $selectedValue = $_REQUEST['value'];  // 2 for NC or 3 for AC
+      $client = $_REQUEST['client'];
+      $service = $_REQUEST['service'];
+      $date = $_REQUEST['date'];
+      $date = date('Y-m-d', strtotime($date));
+      $user_id = $_SESSION['user_id'];
+
+      // Check if an evaluation record for this client on the given date already exists
+      // with indicator_id IN (2, 3) which belong to the NC/AC group.
+      $qry = mysqli_query($link, "SELECT * FROM evaluations_old 
+                                   WHERE client_id = $client 
+                                     AND date = '$date' 
+                                     AND user_id = $user_id 
+                                     AND indicator_id IN (2,3)");
+      if(!$qry){
+          die('Could Not Get Data: '.mysqli_error($link));
+      }
+      
+      if(mysqli_num_rows($qry) > 0) {
+          // If a record exists, update its indicator_id with the new selection
+          $update = mysqli_query($link, "UPDATE evaluations_old 
+                                          SET indicator_id = $selectedValue 
+                                          WHERE client_id = $client 
+                                            AND date = '$date' 
+                                            AND user_id = $user_id 
+                                            AND indicator_id IN (2,3)");
+          if(!$update){
+              die('Could Not UPDATE Data: '.mysqli_error($link));
+          }
+          echo "Updated NAC selection to " . $selectedValue;
+      } else {
+          // No record exists; insert a new evaluation record for this NC/AC selection.
+          // (Adjust the 'page' value as needed based on your logic.)
+          $insert = mysqli_query($link, "INSERT INTO evaluations_old 
+                                          (client_id, page, indicator_id, value, comment, date, service, user_id)
+                                          VALUES ($client, 1, $selectedValue, NULL, '', '$date', $service, $user_id)");
+          if(!$insert){
+              die('Could Not Insert Data: '.mysqli_error($link));
+          }
+          echo "Inserted new NAC selection with " . $selectedValue;
+      }
+      // End processing for the NC/AC group update
+      exit;
+  }
+
+  // --- TB Screening Group Update Section ---
+  if (isset($_REQUEST['group']) && $_REQUEST['group'] == 'tb') {
+      // Retrieve parameters from the request
+      $selectedValue = $_REQUEST['value'];  // Either 26 (Y) or 27 (N)
+      $client = $_REQUEST['client'];
+      $service = $_REQUEST['service'];
+      $date = $_REQUEST['date'];
+      $date = date('Y-m-d', strtotime($date));
+      $user_id = $_SESSION['user_id'];
+
+      // Check for an existing evaluation record for TB screening (indicator_id IN (26,27))
+      $qry = mysqli_query($link, "SELECT * FROM evaluations_old 
+                                   WHERE client_id = $client 
+                                     AND date = '$date' 
+                                     AND user_id = $user_id 
+                                     AND indicator_id IN (26,27)");
+      if (!$qry) {
+          die('Could Not Get Data: ' . mysqli_error($link));
+      }
+      
+      if (mysqli_num_rows($qry) > 0) {
+          // Update the existing record with the new indicator id
+          $update = mysqli_query($link, "UPDATE evaluations_old 
+                                          SET indicator_id = $selectedValue 
+                                          WHERE client_id = $client 
+                                            AND date = '$date' 
+                                            AND user_id = $user_id 
+                                            AND indicator_id IN (26,27)");
+          if (!$update) {
+              die('Could Not UPDATE Data: ' . mysqli_error($link));
+          }
+          echo "Updated TB screening selection to " . $selectedValue;
+      } else {
+          // Insert a new evaluation record if none exists
+          $insert = mysqli_query($link, "INSERT INTO evaluations_old 
+                                          (client_id, page, indicator_id, value, comment, date, service, user_id)
+                                          VALUES ($client, 1, $selectedValue, NULL, '', '$date', $service, $user_id)");
+          if (!$insert) {
+              die('Could Not Insert Data: ' . mysqli_error($link));
+          }
+          echo "Inserted new TB screening selection with " . $selectedValue;
+      }
+      // End processing for TB screening update
+      exit;
+  }
+
   if(isset($_REQUEST['value']))
   {
     $value=$_REQUEST['value'];

@@ -230,6 +230,73 @@ if (isset($_POST['client'])) {
 			window.location = "consultation.php?service=" + service + "&code=" + id + "&date=" + date;
 		}
 
+		// New JavaScript function to update the zone selection
+		function updateZoneSelection(selectedValue, date, client, service) {
+		    // The "selectedValue" is one of 39, 40, or 41 indicating which option was selected.
+		    // Using AJAX we send the new selection to the server.
+		    $.ajax({
+		        url: "pcmdata_old.php", // Server-side handler
+		        type: "GET",
+		        // Pass the selected indicator id (value), the date, client, service,
+		        // and add a group parameter to indicate this is the zone group update.
+		        data: "value=" + selectedValue + 
+		              "&date=" + date + 
+		              "&group=zone" + 
+		              "&client=" + client + 
+		              "&service=" + service + 
+		              "&type=radio", 
+		        success: function(data) {
+		            console.log("Server response: " + data);
+		        },
+		        error: function(jXHR, textStatus, errorThrown) {
+		            alert("Error: " + errorThrown);
+		        }
+		    });
+		}
+
+		function updateNACSelection(selectedValue, date, client, service) {
+		    // selectedValue is 2 for NC or 3 for AC.
+		    // We send an AJAX request with a "group" parameter set to "nac" so the server can handle it appropriately.
+		    $.ajax({
+		        url: "pcmdata_old.php", // Backend handler
+		        type: "GET",
+		        data: "value=" + selectedValue +
+		              "&date=" + date +
+		              "&group=nac" +
+		              "&client=" + client +
+		              "&service=" + service +
+		              "&type=radio",
+		        success: function(data) {
+		            console.log("Server response: " + data);
+		        },
+		        error: function(jXHR, textStatus, errorThrown) {
+		            alert("Error: " + errorThrown);
+		        }
+		    });
+		}
+
+		// New JavaScript function to update TB screening selection
+		function updateTBSelection(selectedValue, date, client, service) {
+		    // selectedValue: 26 (Y) or 27 (N)
+		    $.ajax({
+		        url: "pcmdata_old.php", // Server-side handler
+		        type: "GET",
+		        data: "value=" + selectedValue +
+		              "&date=" + date +
+		              "&group=tb" +  // Group flag for TB screening
+		              "&client=" + client +
+		              "&service=" + service +
+		              "&type=radio",
+		        success: function(data) {
+		            console.log("Server response: " + data);
+		        },
+		        error: function(jXHR, textStatus, errorThrown) {
+		            alert("Error: " + errorThrown);
+		        }
+		    });
+		}
+
+
 		function checkthis(type, date, value, name, client, comment, service) {
 			if (type == 'text' || type == 'textarea' || type == 'date' || type == 'select-one') {
 				$.ajax({
@@ -457,18 +524,111 @@ if (isset($_POST['client'])) {
 					}
 					?>
 					<label>
-						Zone:
-						<?= check_box(39, 40, $code, $date_opd, $service) ?>,
-						HZ:
-						<?= check_box(40, 39, $code, $date_opd, $service) ?>,
-						HD:
-						<?= check_box(41, 39, $code, $date_opd, $service) ?>,&nbsp;&nbsp;
+					    Zone:
+					    <input type="radio" name="zone_selection" id="pcm39" 
+					           onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+					    HZ:
+					    <input type="radio" name="zone_selection" id="pcm40" 
+					           onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+					    HD:
+					    <input type="radio" name="zone_selection" id="pcm41" 
+						           onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+						<script>
+						// Function to update zone selection via API.
+						function updateZoneSelection(selectedValue, date, client, service) {
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+						        type: "GET",
+						        data: "value=" + selectedValue +
+						              "&date=" + date +
+						              "&client=" + client +
+						              "&service=" + service +
+						              "&type=radio",
+						        success: function(response) {
+						            console.log("Zone selection updated: " + response.message);
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            alert("Error updating zone selection: " + errorThrown);
+						        }
+						    });
+						}
+
+						// On page load, retrieve the existing zone selection and pre-check the radio button.
+						$(document).ready(function(){
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+						        type: "GET",
+						        data: "action=get" +
+						              "&date=" + "<?= $date_opd ?>" +
+						              "&client=" + "<?= $code ?>" +
+						              "&service=" + "<?= $service ?>",
+						        success: function(response) {
+						            if(response.status === 'success' && response.selected !== null) {
+						                $("input[name='zone_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+						            }
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            console.log("Error retrieving zone selection: " + errorThrown);
+						        }
+						    });
+						});
+						</script>
+						,&nbsp;&nbsp;
 						Poids:
 						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
-						NC:
-						<?= check_box(2, 3, $code, $date_opd, $service) ?>,
-						AC:
-						<?= check_box(3, 2, $code, $date_opd, $service) ?>,&nbsp;&nbsp;
+					    NC:
+					    <input type="radio" name="nac_selection" id="pcm2" 
+					           onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+					    AC:
+					    <input type="radio" name="nac_selection" id="pcm3" 
+						           onclick="updateNACSelection(3, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+
+						<script>
+						// Function to update NAC selection via API.
+						function updateNACSelection(selectedValue, date, client, service) {
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+						        type: "GET",
+						        data: "value=" + selectedValue +
+						              "&date=" + date +
+						              "&client=" + client +
+						              "&service=" + service +
+						              "&type=radio",
+						        success: function(response) {
+						            console.log("NAC selection updated: " + response.message);
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            alert("Error updating NAC selection: " + errorThrown);
+						        }
+						    });
+						}
+
+						// On page load, retrieve the existing NAC selection and pre-check the radio button.
+						$(document).ready(function(){
+						    $.ajax({
+						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+						        type: "GET",
+						        data: "action=get" +
+						              "&date=" + "<?= $date_opd ?>" +
+						              "&client=" + "<?= $code ?>" +
+						              "&service=" + "<?= $service ?>",
+						        success: function(response) {
+						            if(response.status === 'success' && response.selected !== null) {
+						                $("input[name='nac_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+						            }
+						        },
+						        error: function(jXHR, textStatus, errorThrown) {
+						            console.log("Error retrieving NAC selection: " + errorThrown);
+						        }
+						    });
+						});
+						</script>
+
+						,&nbsp;&nbsp;
 						Taille:
 						<?= input_box(8, $code, $date_opd, 45, $service); ?>,
 						Temperature:
@@ -700,12 +860,13 @@ if (isset($_POST['client'])) {
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:25%;float:left;"><br>
 				<div class="card-header text-center text-white">
 					<!-- Button -->
-
-					<button class="btn btn-info btn-lg"
-						style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
-						onclick="openPopup()">
-						<i class="fas fa-eye"></i> Patient History (RHIE)
-					</button>
+					<!-- <form action="" method="post"> -->
+						<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
+							style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
+							onclick="openPopup()">
+							<i class="fas fa-eye"></i> Patient History (RHIE)
+						</button>
+					<!-- </form> -->
 				</div>
 				<!-- Button to Open the External Encounter Modal -->
 				<button class="btn btn-warning mt-3" onclick="openExternalPopup()">
@@ -801,16 +962,61 @@ if (isset($_POST['client'])) {
 						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
 					<label for="GroupName5">Depistage NCDs/Screening NCDs</label>
 				</div>
-				<div class="col-md-11"
-					style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
-					<br>
-					<INPUT TYPE="radio" style="visibility:hidden;" NAME="RadioGroupName" ID="GroupName"
-						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
-					<label for="GroupName"> History of fever within 48hours <br>
-						O= Oui <?= check_box(35, '', $code, $date_opd, $service); ?> <br>
-						N= Non <?= check_box(36, '', $code, $date_opd, $service); ?>
-					</label>
+				<div class="col-md-11" style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
+				    <br>
+				    History of fever within 48 hours <br>
+				    O = Oui 
+				    <input type="radio" name="fever_history" id="pcm35" 
+				           onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+				    N = Non 
+				    <input type="radio" name="fever_history" id="pcm36" 
+				           onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 				</div>
+
+				<script>
+				// Function to update fever history selection via API.
+				function updateFeverHistorySelection(selectedValue, date, client, service) {
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateFeverHistorySelection.php",
+				        type: "GET",
+				        data: {
+				            value: selectedValue,
+				            date: date,
+				            client: client,
+				            service: service,
+				            type: "radio"
+				        },
+				        success: function(response) {
+				            console.log("Fever history updated: " + response.message);
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            alert("Error updating fever history: " + errorThrown);
+				        }
+				    });
+				}
+
+				// On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
+				$(document).ready(function(){
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateFeverHistorySelection.php",
+				        type: "GET",
+				        data: {
+				            action: "get",
+				            date: "<?= $date_opd ?>",
+				            client: "<?= $code ?>",
+				            service: "<?= $service ?>"
+				        },
+				        success: function(response) {
+				            if(response.status === 'success' && response.selected !== null) {
+				                $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
+				            }
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            console.log("Error retrieving fever history selection: " + errorThrown);
+				        }
+				    });
+				});
+				</script>
 				<div class="col-md-11"
 					style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
 					<br>
@@ -822,18 +1028,63 @@ if (isset($_POST['client'])) {
 				</div>
 
 				<div class="col-md-11"
-					style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
-					<br>
-					<INPUT TYPE="radio" style="visibility:hidden;" NAME="RadioGroupName" ID="GroupName"
-						ONCLICK="ShowRadioButtonDiv('GroupName', 12)" />
-					<label for="GroupName">Résultats outcome[A
-						<?= check_box(21, '', $code, $date_opd, $service); ?>, H
-						<?= check_box(22, '', $code, $date_opd, $service); ?>, R
-						<?= check_box(23, '', $code, $date_opd, $service); ?>, C
-						<?= check_box(24, '', $code, $date_opd, $service); ?>, D
-						<?= check_box(25, '', $code, $date_opd, $service); ?>]
-					</label>
+				     style="border:1px solid #a21c1c; margin:2px; border-radius: 0px 20px 0px 20px; background-color:#EFEFEF;">
+				    <br>
+				    <label>Résultats outcome [
+				        A <input type="radio" name="outcome_selection" id="pcm21" 
+				                onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        H <input type="radio" name="outcome_selection" id="pcm22" 
+				                onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        R <input type="radio" name="outcome_selection" id="pcm23" 
+				                onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        C <input type="radio" name="outcome_selection" id="pcm24" 
+				                onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				        D <input type="radio" name="outcome_selection" id="pcm25" 
+				                onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+				    ]
+				    </label>
 				</div>
+
+				<script>
+				// Function to update outcome selection via API.
+				function updateOutcomeSelection(selectedValue, date, client, service) {
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateOutcomeSelection.php",
+				        type: "GET",
+				        data: "value=" + selectedValue +
+				              "&date=" + date +
+				              "&client=" + client +
+				              "&service=" + service +
+				              "&type=radio",
+				        success: function(response) {
+				            console.log("Outcome selection updated: " + response.message);
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            alert("Error updating outcome selection: " + errorThrown);
+				        }
+				    });
+				}
+
+				// On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
+				$(document).ready(function(){
+				    $.ajax({
+				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateOutcomeSelection.php",
+				        type: "GET",
+				        data: "action=get" +
+				              "&date=" + "<?= $date_opd ?>" +
+				              "&client=" + "<?= $code ?>" +
+				              "&service=" + "<?= $service ?>",
+				        success: function(response) {
+				            if(response.status === 'success' && response.selected !== null) {
+				                $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+				            }
+				        },
+				        error: function(jXHR, textStatus, errorThrown) {
+				            console.log("Error retrieving outcome selection: " + errorThrown);
+				        }
+				    });
+				});
+				</script>
 				<div class="col-md-11"
 					style="border:1px solid #a21c1c; border-radius: 0px 20px 0px 20px; margin:2px; background-color:#FFF;">
 					<br>
@@ -856,91 +1107,65 @@ if (isset($_POST['client'])) {
 				</div>
 				<br>
 			</div>
-
-
-			<!-- External Patient Encounter Modal -->
-			<div id="externalEncounterPopup" class="modal"
-				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
-
-				<div class="modal-content"
-					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 50%; border-radius: 10px;">
-					<span class="close"
-						style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
-						onclick="closeExternalPopup()">&times;</span>
-
-					<h4 class="text-primary">External Patient Encounter Lookup</h4>
-					<p class="text-warning">Enter UPID to fetch data from Rwanda Health Information Exchange (RHIE).</p>
-
-					<form method="POST">
-						<div class="mb-3">
-							<label for="upidInput" class="form-label">Enter UPID:</label>
-							<input type="text" class="form-control" name="upid" id="upidInput"
-								placeholder="Enter UPID..." required>
-						</div>
-						<button type="submit" name="fetch_external_data" class="btn btn-success">
-							<i class="fas fa-search"></i> Fetch Data
-						</button>
-					</form>
-
-					<div class="mt-4">
-						<?php
-						if (isset($_POST['fetch_external_data'])) {
-							$upid = htmlspecialchars($_POST['upid']);
-
-							function fetchExternalApiData($upid)
-							{
-								require '../encounters/hie_credential.php';
-
-								$url = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
-								$username = $hie_username;
-								$password = $hie_password;
-
-								$ch = curl_init();
-								curl_setopt($ch, CURLOPT_URL, $url);
-								curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-								curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-								curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-								curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false); // Bypass SSL host verification
-								curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Bypass SSL certificate verification
-								curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
-
-								$response = curl_exec($ch);
-								$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-								curl_close($ch);
-
-								return ($httpCode === 200) ? json_decode($response, true) : [];
-							}
-
-							$externalData = fetchExternalApiData($upid);
-
-							if (!empty($externalData['entry'][0]['resource'])) {
-								$patient = $externalData['entry'][0]['resource'];
-
-								echo "<h5>Patient Details</h5>";
-								echo "<p><strong>Name:</strong> " . htmlspecialchars($patient['name'][0]['family'] ?? 'N/A') . " " . htmlspecialchars($patient['name'][0]['given'][0] ?? 'N/A') . "</p>";
-								echo "<p><strong>Gender:</strong> " . htmlspecialchars($patient['gender'] ?? 'N/A') . "</p>";
-								echo "<p><strong>Date of Birth:</strong> " . htmlspecialchars($patient['birthDate'] ?? 'N/A') . "</p>";
-							} else {
-								echo "<p class='text-danger'>No patient data found for UPID: $upid</p>";
-							}
-						}
-						?>
-					</div>
-				</div>
-			</div>
-
-
+			<?php include 'sections/history_popup.php'?>
 			<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:70%;left:2%; ">
 				<DIV class="col-md-11" ID="GroupName1Div"
 					STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage TB, TB Screening <br> Y =Presumptive TB
-								<?= check_box(26, '', $code, $date_opd, $service); ?> <br>
-								N = not presumptive
-								<?= check_box(27, '', $code, $date_opd, $service); ?>
+							    Dépistage TB, TB Screening <br>
+							    Y = Presumptive TB
+							    <!-- Radio button for Y selection (indicator id 26) -->
+							    <input type="radio" name="tb_selection" id="pcm26" 
+							           onclick="updateTBSelection(26, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    N = not presumptive
+							    <!-- Radio button for N selection (indicator id 27) -->
+							    <input type="radio" name="tb_selection" id="pcm27" 
+							           onclick="updateTBSelection(27, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update TB screening selection via API.
+							function updateTBSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateTBSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("TB screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating TB screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing TB screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateTBSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='tb_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving TB screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
+
 						</details>
 					</section>
 					<br><br><br><?= $date_opd ?><br><br><br>
@@ -955,11 +1180,64 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage VIH /HIV Screening:<br> Positif
-								<?= check_box(28, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(29, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(30, '', $code, $date_opd, $service); ?>
+							    Dépistage VIH /HIV Screening:<br>
+							    <!-- Option for Positif (indicator id 28) -->
+							    Positif
+							    <input type="radio" name="hiv_selection" id="pcm28" 
+							           onclick="updateHIVSelection(28, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+							    <br>
+							    <!-- Option for Négatif (indicator id 29) -->
+							    Négatif
+							    <input type="radio" name="hiv_selection" id="pcm29" 
+							           onclick="updateHIVSelection(29, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+							    <br>
+							    <!-- Option for Pas fait (indicator id 30) -->
+							    Pas fait
+							    <input type="radio" name="hiv_selection" id="pcm30" 
+							           onclick="updateHIVSelection(30, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update HIV selection via API.
+							function updateHIVSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("HIV selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating HIV selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing HIV screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                // Pre-check the radio button corresponding to the selected indicator.
+							                $("input[name='hiv_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving HIV selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
@@ -974,11 +1252,58 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage OEIL /EYE Screening:<br> YES
-								<?= check_box(42, '', $code, $date_opd, $service); ?>
-								<br>NO <?= check_box(43, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(44, '', $code, $date_opd, $service); ?>
+							    Dépistage OEIL / EYE Screening:<br>
+							    YES
+							    <input type="radio" name="eye_selection" id="pcm42" 
+							           onclick="updateEyeSelection(42, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    NO
+							    <input type="radio" name="eye_selection" id="pcm43" 
+							           onclick="updateEyeSelection(43, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait
+							    <input type="radio" name="eye_selection" id="pcm44" 
+							           onclick="updateEyeSelection(44, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Eye screening selection via API.
+							function updateEyeSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateEyeSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("Eye screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Eye screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Eye screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateEyeSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='eye_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Eye screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
@@ -994,22 +1319,138 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage IST :<br>Positif(PRESISE IST &nbsp;
-								<?= input_box_depistage(13, $code, $date_opd, 140, $service); ?>)
-								<?= check_box(13, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(14, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(15, '', $code, $date_opd, $service); ?>
-								<br>Pas Applicable <?= check_box(16, '', $code, $date_opd, $service); ?>
+							    Dépistage IST :<br>
+							    Positif (PRESISE IST &nbsp;
+							    <input type="text" id="ist_comment" placeholder="Type IST details" style="width:140px;"
+							           onblur="if(this.value.trim() != '') {
+							                        $('#pcm13').prop('checked', true);
+							                        updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                    }" />
+							    <input type="radio" name="ist_selection" id="pcm13" 
+							           onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
+							    )<br>
+							    Négatif 
+							    <input type="radio" name="ist_selection" id="pcm14" 
+							           onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait 
+							    <input type="radio" name="ist_selection" id="pcm15" 
+							           onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas Applicable 
+							    <input type="radio" name="ist_selection" id="pcm16" 
+							           onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update IST screening selection via API.
+							function updateISTSelection(selectedValue, date, client, service, comment="") {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateISTSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            comment: comment,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("IST screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating IST screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing IST screening selection and pre-check the radio button.
+							// If indicator 13 is selected and a comment exists, populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateISTSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='ist_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 13 && response.comment) {
+							                    $("#ist_comment").val(response.comment);
+							                }
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving IST screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 						<details style="width:40%;float:left;">
 							<summary>
-								Dépistage Nutrition :<br> Positif
-								<?= check_box(17, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(18, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(19, '', $code, $date_opd, $service); ?>
-								<br>Pas Applicable <?= check_box(20, '', $code, $date_opd, $service); ?>
+							    Dépistage Nutrition :<br>
+							    Positif
+							    <input type="radio" name="nutrition_selection" id="pcm17" 
+							           onclick="updateNutritionSelection(17, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Négatif
+							    <input type="radio" name="nutrition_selection" id="pcm18" 
+							           onclick="updateNutritionSelection(18, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait
+							    <input type="radio" name="nutrition_selection" id="pcm19" 
+							           onclick="updateNutritionSelection(19, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas Applicable
+							    <input type="radio" name="nutrition_selection" id="pcm20" 
+							           onclick="updateNutritionSelection(20, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Nutrition screening selection via API.
+							function updateNutritionSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNutritionSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("Nutrition screening updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Nutrition screening: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNutritionSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='nutrition_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Nutrition screening selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
@@ -1024,14 +1465,76 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:40%;float:left;">
 							<summary>
-								Depistage NCDs/Screening NCDs:<br>
-								Positif(préciser NCD &nbsp;
-								<?= input_box_depistage(31, $code, $date_opd, 140, $service); ?>)
-								<?= check_box(31, '', $code, $date_opd, $service); ?>
-								<br>Négatif <?= check_box(32, '', $code, $date_opd, $service); ?>
-								<br>Pas fait <?= check_box(33, '', $code, $date_opd, $service); ?>
-								<br>Pas Applicable <?= check_box(34, '', $code, $date_opd, $service); ?>
+							    Depistage NCDs/Screening NCDs:<br>
+							    Positif (préciser NCD &nbsp;
+							    <input type="text" id="ncd_comment" placeholder="Type NCD details" style="width:140px;" 
+							           onblur="if(this.value.trim()!=''){ 
+							                        $('#pcm31').prop('checked', true); 
+							                        updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                    }" />
+							    <input type="radio" name="ncd_selection" id="pcm31" 
+							           onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
+							    )<br>
+							    Négatif
+							    <input type="radio" name="ncd_selection" id="pcm32" 
+							           onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas fait
+							    <input type="radio" name="ncd_selection" id="pcm33" 
+							           onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Pas Applicable
+							    <input type="radio" name="ncd_selection" id="pcm34" 
+							           onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update NCDs screening selection via API.
+							function updateNCDsSelection(selectedValue, date, client, service, comment="") {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNCDsSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            comment: comment,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("NCDs selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating NCDs selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing NCDs screening selection and pre-check the radio button,
+							// and if the selection is 31, fill the input box with the stored comment.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNCDsSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='ncd_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 31 && response.comment) {
+							                    $("#ncd_comment").val(response.comment);
+							                }
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving NCDs selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
@@ -1046,29 +1549,187 @@ if (isset($_POST['client'])) {
 					<section class="questions">
 						<details style="width:26%;float:left;">
 							<summary>
-								Statut d'enregistrement: <br>Referée
-								<?= check_box(4, '', $code, $date_opd, $service); ?>
-								<br>Patient habituel <?= check_box(5, '', $code, $date_opd, $service); ?>
-								<br>Contre référe <?= check_box(6, '', $code, $date_opd, $service); ?>
+							    Statut d'enregistrement:<br>
+							    Referée
+							    <input type="radio" name="status_selection" id="pcm4" 
+							           onclick="updateStatusEnregistrement(4, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Patient habituel
+							    <input type="radio" name="status_selection" id="pcm5" 
+							           onclick="updateStatusEnregistrement(5, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Contre référe
+							    <input type="radio" name="status_selection" id="pcm6" 
+							           onclick="updateStatusEnregistrement(6, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update registration status via API.
+							function updateStatusEnregistrement(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateStatusEnregistrement.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("Registration status updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating registration status: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing registration status and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateStatusEnregistrement.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='status_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving registration status: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 						<details style="width:24%;float:left;">
 							<summary>
-								Etat Gravidique:<br>Enceinte
-								<?= check_box(10, '', $code, $date_opd, $service); ?>
-								<br>Non Enceinte <?= check_box(11, '', $code, $date_opd, $service); ?>
-								<br>Non applicable <?= check_box(12, '', $code, $date_opd, $service); ?>
+							    Etat Gravidique:<br>
+							    Enceinte
+							    <input type="radio" name="gravidique_selection" id="pcm10" 
+							           onclick="updateGravidiqueSelection(10, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Non Enceinte
+							    <input type="radio" name="gravidique_selection" id="pcm11" 
+							           onclick="updateGravidiqueSelection(11, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Non applicable
+							    <input type="radio" name="gravidique_selection" id="pcm12" 
+							           onclick="updateGravidiqueSelection(12, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Gravidique selection via API.
+							function updateGravidiqueSelection(selectedValue, date, client, service) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateGravidiqueSelection.php",
+							        type: "GET",
+							        data: "value=" + selectedValue +
+							              "&date=" + date +
+							              "&client=" + client +
+							              "&service=" + service +
+							              "&type=radio",
+							        success: function(response) {
+							            console.log("Gravidique selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Gravidique selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Gravidique selection and pre-check the radio button.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateGravidiqueSelection.php",
+							        type: "GET",
+							        data: "action=get" +
+							              "&date=" + "<?= $date_opd ?>" +
+							              "&client=" + "<?= $code ?>" +
+							              "&service=" + "<?= $service ?>",
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='gravidique_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Gravidique selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 						<details style="width:43%;float:left;">
 							<summary>
-								Resultat Ex Parasitologique (TDR ou GE) :
-								<?= input_box_depistage(38, $code, $date_opd, 140, $service); ?>
-								<br>Positif
-								<?= check_box(38, '', $code, $date_opd, $service); ?>
-								<br>Negatif <?= check_box(39, '', $code, $date_opd, $service); ?>
-								<br>Non applicable <?= check_box(40, '', $code, $date_opd, $service); ?>
+							    Resultat Ex Parasitologique (TDR ou GE):<br>
+							    Positif (with details &nbsp;
+							    <input type="text" id="ex_paras_comment" placeholder="Type details" style="width:140px;"
+							           onblur="if(this.value.trim() != '') {
+							                        $('#pcm38').prop('checked', true);
+							                        updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
+							                    }" />
+							    <input type="radio" name="ex_parasitologique" id="pcm46" 
+							           onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
+							    )<br>
+							    Negatif 
+							    <input type="radio" name="ex_parasitologique" id="pcm47" 
+							           onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+							    Non applicable 
+							    <input type="radio" name="ex_parasitologique" id="pcm48" 
+							           onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 							</summary>
+
+							<script>
+							// Function to update Ex Parasitologique selection via API.
+							function updateExParasitologiqueSelection(selectedValue, date, client, service, comment="") {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateExParasitologiqueSelection.php",
+							        type: "GET",
+							        data: {
+							            value: selectedValue,
+							            date: date,
+							            client: client,
+							            service: service,
+							            comment: comment,
+							            type: "radio"
+							        },
+							        success: function(response) {
+							            console.log("Ex Parasitologique selection updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Ex Parasitologique selection: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the existing Ex Parasitologique selection and pre-check the radio button.
+							// If indicator 38 is selected and a comment exists, populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateExParasitologiqueSelection.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date_opd ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='ex_parasitologique'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 38 && response.comment) {
+							                    $("#ex_paras_comment").val(response.comment);
+							                }
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Ex Parasitologique selection: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</details>
 					</section>
 					<br><br><br><br><br><br>
@@ -1412,8 +2073,5 @@ if (isset($_POST['client'])) {
 <link rel="stylesheet" type="text/css" href="../auto/bootstrap-tokenfield.min.css">
 <script src="../auto/jquery-ui.min.js"></script>
 <script src="../auto/bootstrap-tokenfield.js"></script>
-
-
-
 
 <link rel="stylesheet" href="../css/all.min.css">

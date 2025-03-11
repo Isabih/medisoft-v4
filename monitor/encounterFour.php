@@ -1,14 +1,6 @@
 <?php
-$servername = "localhost";  // Change to your DB server
-$username = "root";         // Change to your DB username
-$password = "raymond1";             // Change to your DB password
-$dbname = "gihogwenew";  // Change to your DB name
 
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
-}
+include '../link.php';
 
 $upid = isset($_POST['upid']) ? $_POST['upid'] : '';
 
@@ -18,15 +10,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_rhie_status']))
     $new_status = $_POST['rhie_status'];
     $time = date('Y-m-d H:i:s');
 
-    $update_sql = "UPDATE encounters SET rhie_status = ?,rhie_uploaded_at = ? WHERE encount_id = ?";
-    $stmt = $conn->prepare($update_sql);
-    $stmt->bind_param("iss", $new_status, $encount_id, $time);
-    $stmt->execute();
+    // $update_sql = "UPDATE encounters SET rhie_status = ?,rhie_uploaded_at = ? WHERE encount_id = ?";
+    // $stmt = $link->prepare($update_sql);
+    // $stmt->bind_param("iss", $new_status, $encount_id, $time);
+    // $stmt->execute();
 }
 
 // Fetch encounters based on UPID
 $sql = "SELECT * FROM encounters WHERE type IN ('encountermed', 'medication') AND upid LIKE ?";
-$stmt = $conn->prepare($sql);
+$stmt = $link->prepare($sql);
 $searchTerm = "%" . $upid . "%";
 $stmt->bind_param("s", $searchTerm);
 $stmt->execute();
@@ -34,9 +26,9 @@ $result = $stmt->get_result();
 
 // Fetch filtered records where medication = 1 OR encountermed = 4
 $filtered_sql = "SELECT * FROM encounters WHERE (type = 'medication' AND rhie_status = 1) OR (type = 'encountermed' AND rhie_status = 4)";
-$filtered_result = $conn->query($filtered_sql);
+$filtered_result = $link->query($filtered_sql);
 
-$conn->close();
+$link->close();
 ?>
 
 <!DOCTYPE html>

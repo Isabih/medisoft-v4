@@ -1,7 +1,8 @@
 <?php
 require '../encounters/hie_credential.php';
 
-$upid = "250221-0513-7058";
+// $upid = "250221-0513-7058";
+$upid = $_GET['upid'];
 
 // Get current page from request (default: 1)
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -41,7 +42,7 @@ $encounters = array_slice($encountersData['entry'] ?? [], $startIndex, $perPage)
 
 <!-- Patient Information -->
 <?php if ($patientData): ?>
-    <div class="p-2 bg-light rounded">
+    <div class="p-2 bg-light rounded h2">
         <strong>Client:</strong> <?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
         <?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
         <strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
@@ -65,8 +66,10 @@ $encounters = array_slice($encountersData['entry'] ?? [], $startIndex, $perPage)
                 <div class="card-header bg-info">
                     <h5 class="mb-0">
                         <button class="btn btn-link text-white" type="button" data-toggle="collapse"
-                                data-target="#collapse<?= $encounterId ?>" aria-expanded="true">
+                            data-target="#collapse<?= $encounterId ?>" aria-expanded="true">
                             📍 <?= htmlspecialchars($location) ?> | 📅 <?= htmlspecialchars($date) ?>
+                            <strong>(<?= count($encounters) ?>
+                                Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
                         </button>
                     </h5>
                 </div>

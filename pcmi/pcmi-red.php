@@ -691,7 +691,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 						<!-- Button -->
 						<button id="rhiHistoryBtn" class="btn btn-info btn-lg"
 							style="width: 80%; box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); border-radius: 8px;"
-							onclick="showRhiHistory()">
+							onclick="openPopup()">
 							<i class="fas fa-eye"></i> Patient History (RHIE)
 						</button>
 					</div>
@@ -755,192 +755,8 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					</FORM>
 					<!---------------------------REGISTRE D'ENFANT DIV Entry-------------------------------->
 				</div>
-				<div id="historyPopup" class="modal"
-					style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+				<?php include 'sections/modal.php'?>
 
-					<?php
-					// $upid = "250114-0212-2299";
-
-					function fetchApiData($url)
-					{
-						include '../encounters/hie_credential.php';
-
-						$ch = curl_init($url);
-						curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-						curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-						curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
-						curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-						curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-						curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
-						$response = curl_exec($ch);
-						$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-						curl_close($ch);
-
-						return ($httpCode === 200) ? json_decode($response, true) : [];
-					}
-
-					// Fetch Patient Details
-					$clientUrl = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
-					$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
-
-					// Fetch Encounters
-					$encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=10000";
-					$view_encounter = fetchApiData($encountersUrl);
-					?>
-
-					<div class="modal-content"
-						style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-						<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
-							onclick="closePopup()">&times;</span>
-
-						<div>
-							<h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
-							<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
-								Ministry of Health system (RHIE).</p>
-							<hr>
-						</div>
-
-						<!-- Client Data -->
-						<?php if ($patientData): ?>
-							<div class="d-flex justify-content-between align-items-center mb-3">
-								<div class="p-2 bg-light rounded">
-									<strong>Client: </strong>
-									<?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
-									<?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
-									<strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
-									<strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
-								</div>
-								<div>
-									<input type="text" id="searchInput" class="form-control d-inline-block w-auto"
-										placeholder="Search..." onkeyup="searchTable()">
-									<input type="date" id="fromDate" class="form-control d-inline-block w-auto">
-									<input type="date" id="toDate" class="form-control d-inline-block w-auto">
-									<button class="btn btn-primary btn-sm" onclick="applyFilter()">Filter</button>
-									<button class="btn btn-secondary btn-sm" onclick="resetFilter()">Reset</button>
-									<button class="btn btn-success btn-sm" onclick="printPopupContent()"><i class="fa fa-print"></i>
-										Print</button>
-								</div>
-							</div>
-						<?php endif; ?>
-
-						<!-- Encounters Grouped by Date and Location -->
-						<h5>Encounters</h5>
-						<?php if (!empty($encountersData['entry'])): ?>
-							<?php
-							$groupedEncounters = [];
-
-							// Group encounters by date and location
-							foreach ($encountersData['entry'] as $entry) {
-								$encounter = $entry['resource'];
-								$startDate = isset($encounter['period']['start']) ? date('Y-m-d', strtotime($encounter['period']['start'])) : "Unknown Date";
-								$location = $encounter['location'][0]['location']['display'] ?? "Unknown Location";
-
-								$groupedEncounters[$startDate][$location][] = $encounter;
-							}
-
-							// Sort encounters by date (Descending Order)
-							krsort($groupedEncounters);
-							?>
-
-							<div class="accordion" id="encounterAccordion">
-								<?php foreach ($groupedEncounters as $date => $locations): ?>
-									<?php foreach ($locations as $location => $encounters): ?>
-										<div class="card">
-											<div class="card-header bg-info h3">
-												<h5 class="mb-0">
-													<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" style="text-decoration: none;" aria-expanded="true">
-														📍 <font size=+1><?= htmlspecialchars($location) ?></font> | 📅
-														<font size=+1><?= htmlspecialchars($date) ?></font> | <strong>(<?= count($encounters) ?>
-															Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
-													</button>
-												</h5>
-											</div>
-
-											<div id="collapse<?= md5($date . $location) ?>" class="collapse" data-parent="#encounterAccordion">
-												<div class="card-body">
-													<table class="table table-bordered">
-														<thead>
-															<tr>
-																<th>#</th>
-																<th>Type</th>
-																<th>Actions</th>
-															</tr>
-														</thead>
-														<tbody>
-															<?php $i = 1;
-															foreach ($encounters as $index => $encounter): ?>
-																<?php
-																$encounterId = $encounter['id'] ?? "N/A";
-																$type = $encounter['type'][0]['coding'][0]['display'] ?? "N/A";
-
-																$observationsUrl = "$hie_url/shr/Observation?searchSet=encounter&value=" . urlencode($encounterId);
-																$observationsData = fetchApiData($observationsUrl);
-																?>
-																<tr>
-																	<td><?= $i++ ?></td>
-																	<td><?= htmlspecialchars($type) ?></td>
-																	<td>
-																		<button class="btn btn-info btn-sm"
-																			onclick="toggleDetails('details<?= $date . $location . $index ?>')">
-																			<i class="fas fa-eye"></i> View More
-																		</button>
-																	</td>
-																</tr>
-																<tr id="details<?= $date . $location . $index ?>" style="display: none;">
-																	<td colspan="3">
-																		<?php if (!empty($observationsData['entry'])): ?>
-																			<h6>Observations:</h6>
-																			<table class="table table-sm table-bordered">
-																				<thead>
-																					<tr>
-																						<th>#</th>
-																						<th>Code</th>
-																						<th>Result</th>
-																						<th>Effective Date & Time</th>
-																					</tr>
-																				</thead>
-																				<tbody>
-																					<?php $j = 1;
-																					foreach ($observationsData['entry'] as $obsEntry): ?>
-																						<?php $observation = $obsEntry['resource']; ?>
-																						<tr>
-																							<td><?= $j++ ?></td>
-																							<td><?= htmlspecialchars($observation['code']['coding'][0]['display'] ?? "N/A") ?>
-																							</td>
-																							<td><?php
-																									if ($observation['valueCodeableConcept']) {
-																										echo $observation['valueCodeableConcept']['coding'][0]['display'];
-																									} else {
-																										echo $observation['valueQuantity']['value'];
-																									}
-																									//htmlspecialchars($observation['valueCodeableConcept']['coding'][0]['display']||['object']['valueQuantity']['value'] ?? "N/A") 
-																									?>
-																							</td>
-																							<td><?= htmlspecialchars($observation['effectiveDateTime'] ?? "N/A") ?>
-																							</td>
-																						</tr>
-																					<?php endforeach; ?>
-																				</tbody>
-																			</table>
-																		<?php else: ?>
-																			<p>No Observations found for this encounter.</p>
-																		<?php endif; ?>
-																	</td>
-																</tr>
-															<?php endforeach; ?>
-														</tbody>
-													</table>
-												</div>
-											</div>
-										</div>
-									<?php endforeach; ?>
-								<?php endforeach; ?>
-							</div>
-						<?php else: ?>
-							<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
-						<?php endif; ?>
-					</div>
-				</div>
 				<div class="card" style="box-shadow:#999 0px 2px 2px 0px; width:72%;left:2%; ">
 					<div class="card-header" style="font-size:16px;background-color:#6be3e9;border:1px solid #a21c1c;">
 						<form>
@@ -960,8 +776,55 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								,Sexe:
 								<?php echo $sex; ?>
 								, Poids: <?= red_input_box($date, $code, 218); ?>
-								, NC: <?= red_check_box($date, $code, 220, 221) ?>
-								, AC: <?= red_check_box($date, $code, 221, 220) ?>
+
+							    NC: <input type="radio" name="ncac_selection" id="pcm220" 
+							               onclick="updateNCACSelection(220, '<?= $date ?>', '<?= $code ?>')" />
+							    , AC: <input type="radio" name="ncac_selection" id="pcm221" 
+								               onclick="updateNCACSelection(221, '<?= $date ?>', '<?= $code ?>')" />
+
+								<script>
+								// Function to update NC/AC selection via API.
+								function updateNCACSelection(selectedValue, date, client) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateNCACSelection.php",
+								        type: "GET",
+								        data: {
+								            value: selectedValue,
+								            date: date,
+								            client: client,
+								            type: "radio"
+								        },
+								        success: function(response) {
+								            console.log("NC/AC selection updated: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating NC/AC selection: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve the existing NC/AC selection and pre-check the appropriate radio button.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateNCACSelection.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected !== null) {
+								                $("input[name='ncac_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving NC/AC selection: " + errorThrown);
+								        }
+								    });
+								});
+								</script>
+
 
 								, Temperature: <?= red_input_box($date, $code, 219); ?> &deg;C
 								, Tension:<?= red_input_box($date, $code, 403); ?>
@@ -1029,94 +892,246 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							<details style="width:60%;float:left;">
 								<summary>Possibilité d'infection Bactérienne ou maladie grave</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col"><?= red_check_box($date, $code, 223, '') ?>
-											<label for="Signes1"> Incapacité de se nourrir</label><br>
-											<?= red_check_box($date, $code, 224, '') ?>
-											<label for="Signes2"> Convulsion</label><br>
-											*Fréquence respiratoire: &nbsp;<?= red_input_box($date, $code, 225); ?>/Minute <br>
-											<?= red_check_box($date, $code, 226, '') ?>
-											<label for="Signes3"> Respiration rapide</label><br>
-											NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
-											<label for="Signes4"> Tirage sous-costal grave</label><br>
-											<?= red_check_box($date, $code, 228, '') ?>
-											<label for="Signes5"> Battements des ailles du nez</label><br>
-											<?= red_check_box($date, $code, 229, '') ?>
-											<label for="Signes5"> Geignements</label><br>
-											<?= red_check_box($date, $code, 230, '') ?>
-											<label for="Signes5"> Fontanelle bombée</label><br>
-											<?= red_check_box($date, $code, 231, '') ?>
-											<label for="Signes5"> Ecoulement du pus de l'oreille</label><br>
-											<?= red_check_box($date, $code, 232, '') ?>
-											<label for="Signes5"> Rougeur omblicale s'étendants a la peau</label><br>
-											<?= red_check_box($date, $code, 233, '') ?>
-											<label for="Signes5"> Temp ≥ 37,5°C ou < 35,5°C</label><br>
-													<?= red_check_box($date, $code, 234, '') ?>
-													<label for="Signes5"> Pustule cutanees nombreuse ou severes</label><br>
-													<?= red_check_box($date, $code, 235, '') ?>
-													<label for="Signes5"> Léthargique ou inconsient</label><br>
-													<?= red_check_box($date, $code, 236, '') ?>
-													<label for="Signes5"> Movement Inferieurs à la normale</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 237, '') ?>
-											<label for="Signes5"> Possibilité d'infection bactérienne <br> grave ou maladie grave</label><br>
-											<?= red_check_box($date, $code, 238, '') ?>
-											<label for="Signes5"> Infection bactérienne locale</label><br>
-											<?= red_check_box($date, $code, 239, '') ?>
-											<label for="Signes5"> Infection bactérienne peu probable</label><br>
-											<br>
-										</td>
-									</tr>
+								    <tr bgcolor="#FFF">
+								        <td scope="col">
+								            <!-- Checkbox for indicator 223 -->
+								            <input type="checkbox" id="pcm223" name="pcm223" value="223" 
+								                   onchange="toggleBactCheckbox(223, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm223"> Incapacité de se nourrir</label><br>
+								            
+								            <!-- Checkbox for indicator 224 -->
+								            <input type="checkbox" id="pcm224" name="pcm224" value="224" 
+								                   onchange="toggleBactCheckbox(224, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm224"> Convulsion</label><br>
+								            
+								            *Fréquence respiratoire: &nbsp;<?= red_input_box($date, $code, 225); ?>/Minute <br>
+								            
+								            <!-- Checkbox for indicator 226 -->
+								            <input type="checkbox" id="pcm226" name="pcm226" value="226" 
+								                   onchange="toggleBactCheckbox(226, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm226"> Respiration rapide</label><br>
+								            
+								            NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
+								            <label for="pcm228"> Tirage sous-costal grave</label><br>
+								            <input type="checkbox" id="pcm228" name="pcm228" value="228" 
+								                   onchange="toggleBactCheckbox(228, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm228"> Battements des ailles du nez</label><br>
+								            
+								            <input type="checkbox" id="pcm229" name="pcm229" value="229" 
+								                   onchange="toggleBactCheckbox(229, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm229"> Geignements</label><br>
+								            
+								            <input type="checkbox" id="pcm230" name="pcm230" value="230" 
+								                   onchange="toggleBactCheckbox(230, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm230"> Fontanelle bombée</label><br>
+								            
+								            <input type="checkbox" id="pcm231" name="pcm231" value="231" 
+								                   onchange="toggleBactCheckbox(231, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm231"> Ecoulement du pus de l'oreille</label><br>
+								            
+								            <input type="checkbox" id="pcm232" name="pcm232" value="232" 
+								                   onchange="toggleBactCheckbox(232, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm232"> Rougeur omblicale s'étendants a la peau</label><br>
+								            
+								            <input type="checkbox" id="pcm233" name="pcm233" value="233" 
+								                   onchange="toggleBactCheckbox(233, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm233"> Temp ≥ 37,5°C ou < 35,5°C</label><br>
+								            
+								            <input type="checkbox" id="pcm234" name="pcm234" value="234" 
+								                   onchange="toggleBactCheckbox(234, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm234"> Pustule cutanees nombreuse ou severes</label><br>
+								            
+								            <input type="checkbox" id="pcm235" name="pcm235" value="235" 
+								                   onchange="toggleBactCheckbox(235, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm235"> Léthargique ou inconsient</label><br>
+								            
+								            <input type="checkbox" id="pcm236" name="pcm236" value="236" 
+								                   onchange="toggleBactCheckbox(236, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm236"> Movement Inferieurs à la normale</label><br>
+								        </td>
+								    </tr>
+								    <tr bgcolor="#FEFEFE">
+								        <td scope="col">
+								            <input type="checkbox" id="pcm237" name="pcm237" value="237" 
+								                   onchange="toggleBactCheckbox(237, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm237"> Possibilité d'infection bactérienne <br> grave ou maladie grave</label><br>
+								            
+								            <input type="checkbox" id="pcm238" name="pcm238" value="238" 
+								                   onchange="toggleBactCheckbox(238, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm238"> Infection bactérienne locale</label><br>
+								            
+								            <input type="checkbox" id="pcm239" name="pcm239" value="239" 
+								                   onchange="toggleBactCheckbox(239, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+								            <label for="pcm239"> Infection bactérienne peu probable</label><br>
+								        </td>
+								    </tr>
 								</table>
+
+								<script>
+								// Function to update bacterial infection checkboxes via API.
+								function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateBact.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Bacterial infection checkbox (" + indicatorId + ") update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating bacterial infection checkbox: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all checked bacterial infection indicator IDs and mark the corresponding checkboxes as checked.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateBact.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving bacterial infection selections: " + errorThrown);
+								        }
+								    });
+								});
+								</script>
 							</details>
 							<details style="width:35%;float:left;">
-								<summary>Diarrhée</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_input_box($date, $code, 240, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Oui&nbsp;</label>
-											<?= red_check_box($date, $code, 240, '') ?>
-											<label for="Signes3"> No</label> <br><br>
-											<?php red_input_box($date, $code, 241); ?>/>Jours <br><br>
-											<!-- Respirations: &nbsp;<input type="text" size="3" />/Minute <br> -->
-											<?= red_input_box($date, $code, 242, '') ?>
-											<label for="Signes2"> Diarhée durant 14 jours ou plus</label><br>
-											<?= red_check_box($date, $code, 243, '') ?>
-											<label for="Signes3"> Sang dans les selles</label><br>
-											<?= red_check_box($date, $code, 244, '') ?>
-											<label for="Signes4"> Léthargique ou inconsient</label><br>
-											<?= red_check_box($date, $code, 245, '') ?>
-											<label for="Signes4"> Agité et irritable</label><br>
-											<?= red_check_box($date, $code, 246, '') ?>
-											<label for="Signes4"> Les yeux enfoncés</label><br>
-											<?= red_check_box($date, $code, 247, '') ?>
-											<label for="Signes4"> Boit avidement Pli cutane s'efface</label><br>
-											<?= red_check_box($date, $code, 248, '') ?>
-											<label for="Signes4"> Très lentement</label><br>
-											<?= red_check_box($date, $code, 249, '') ?>
-											<label for="Signes4"> Lentement</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 250, '') ?>
-											<label for="Signes4"> Déshydratation Sévère</label><br>
-											<?= red_check_box($date, $code, 251, '') ?>
-											<label for="Signes4"> Signes Evident de Déshydratation </label><br>
-											<?= red_check_box($date, $code, 252, '') ?>
-											<label for="Signes4"> Pas de Déshydratation</label><br>
-											<?= red_check_box($date, $code, 253, '') ?>
-											<label for="Signes4"> Diarhée Persistante Grave</label><br>
-											<?= red_check_box($date, $code, 254, '') ?>
-											<label for="Signes4"> Diarhée Sanglante</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Diarrhée</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <?= red_input_box($date, $code, 240, '') ?>
+							                <label for="Signes3" style="float:left;margin-left:5px;"> Oui&nbsp;</label>
+							                <!-- Checkbox for indicator 240 -->
+							                <input type="checkbox" id="pcm240" name="pcm240" value="240"
+							                       onchange="toggleDiarrheeCheckbox(240, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes3"> No</label> <br><br>
+							                <?php red_input_box($date, $code, 241); ?>/>Jours <br><br>
+							                <?= red_input_box($date, $code, 242, '') ?>
+							                <label for="Signes2"> Diarhée durant 14 jours ou plus</label><br>
+							                <!-- Checkbox for indicator 243 -->
+							                <input type="checkbox" id="pcm243" name="pcm243" value="243"
+							                       onchange="toggleDiarrheeCheckbox(243, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes3"> Sang dans les selles</label><br>
+							                <!-- Checkbox for indicator 244 -->
+							                <input type="checkbox" id="pcm244" name="pcm244" value="244"
+							                       onchange="toggleDiarrheeCheckbox(244, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Léthargique ou inconsient</label><br>
+							                <!-- Checkbox for indicator 245 -->
+							                <input type="checkbox" id="pcm245" name="pcm245" value="245"
+							                       onchange="toggleDiarrheeCheckbox(245, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Agité et irritable</label><br>
+							                <!-- Checkbox for indicator 246 -->
+							                <input type="checkbox" id="pcm246" name="pcm246" value="246"
+							                       onchange="toggleDiarrheeCheckbox(246, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Les yeux enfoncés</label><br>
+							                <!-- Checkbox for indicator 247 -->
+							                <input type="checkbox" id="pcm247" name="pcm247" value="247"
+							                       onchange="toggleDiarrheeCheckbox(247, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Boit avidement Pli cutane s'efface</label><br>
+							                <!-- Checkbox for indicator 248 -->
+							                <input type="checkbox" id="pcm248" name="pcm248" value="248"
+							                       onchange="toggleDiarrheeCheckbox(248, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Très lentement</label><br>
+							                <!-- Checkbox for indicator 249 -->
+							                <input type="checkbox" id="pcm249" name="pcm249" value="249"
+							                       onchange="toggleDiarrheeCheckbox(249, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Lentement</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <!-- Checkbox for indicator 250 -->
+							                <input type="checkbox" id="pcm250" name="pcm250" value="250"
+							                       onchange="toggleDiarrheeCheckbox(250, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Déshydratation Sévère</label><br>
+							                <!-- Checkbox for indicator 251 -->
+							                <input type="checkbox" id="pcm251" name="pcm251" value="251"
+							                       onchange="toggleDiarrheeCheckbox(251, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Signes Evident de Déshydratation </label><br>
+							                <!-- Checkbox for indicator 252 -->
+							                <input type="checkbox" id="pcm252" name="pcm252" value="252"
+							                       onchange="toggleDiarrheeCheckbox(252, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Pas de Déshydratation</label><br>
+							                <!-- Checkbox for indicator 253 -->
+							                <input type="checkbox" id="pcm253" name="pcm253" value="253"
+							                       onchange="toggleDiarrheeCheckbox(253, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Diarhée Persistante Grave</label><br>
+							                <!-- Checkbox for indicator 254 -->
+							                <input type="checkbox" id="pcm254" name="pcm254" value="254"
+							                       onchange="toggleDiarrheeCheckbox(254, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="Signes4"> Diarhée Sanglante</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update Diarrhée checkboxes via API.
+							function toggleDiarrheeCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Diarrhée checkbox (" + indicatorId + ") update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Diarrhée checkbox: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all checked Diarrhée indicator IDs and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Diarrhée selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
+
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName2Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
@@ -1669,291 +1684,4 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 	<script src="../auto/jquery-ui.min.js"></script>
 	<script src="../auto/bootstrap-tokenfield.js"></script>
 
-	<script>
-	function showRhiHistory() {
-		const popup = document.getElementById('historyPopup');
-		if (popup) {
-			popup.style.display = 'block'; // Show the modal
-		} else {
-			alert('History popup is not found. Please check your modal setup.');
-		}
-	}
-
-	function closePopup() {
-		const popup = document.getElementById('historyPopup');
-		if (popup) {
-			popup.style.display = 'none'; // Hide the modal
-		}
-	}
-</script>
-
-<script>
-	// Function to apply date filter
-	function applyFilter() {
-		const fromDate = document.getElementById('fromDate').value;
-		const toDate = document.getElementById('toDate').value;
-		const tables = ['encountersTable', 'medicationsTable'];
-
-		tables.forEach(tableId => {
-			const table = document.getElementById(tableId);
-			if (table) {
-				Array.from(table.rows).slice(1).forEach(row => {
-					const dateCell = row.cells[1];
-					if (dateCell) {
-						const rowDate = new Date(dateCell.textContent.trim());
-						const from = fromDate ? new Date(fromDate) : null;
-						const to = toDate ? new Date(toDate) : null;
-						row.style.display = (from && rowDate < from) || (to && rowDate > to) ? 'none' : '';
-					}
-				});
-			}
-		});
-	}
-
-	function resetFilter() {
-		document.getElementById('fromDate').value = '';
-		document.getElementById('toDate').value = '';
-		applyFilter(); // Show all rows
-	}
-
-	// Function to search the table data
-	function searchTable() {
-		const query = document.getElementById('searchInput').value.toLowerCase();
-		const tables = ['encountersTable', 'medicationsTable'];
-
-		tables.forEach(tableId => {
-			const table = document.getElementById(tableId);
-			if (table) {
-				const rows = table.getElementsByTagName('tr');
-				for (let i = 1; i < rows.length; i++) {
-					const cells = rows[i].getElementsByTagName('td');
-					let match = false;
-
-					// Check if any cell in the row matches the search query
-					for (let j = 0; j < cells.length; j++) {
-						if (cells[j].textContent.toLowerCase().includes(query)) {
-							match = true;
-							break;
-						}
-					}
-
-					rows[i].style.display = match ? '' : 'none'; // Show/hide rows based on match
-				}
-			}
-		});
-	}
-
-	// Function to close the popup
-	function closePopup() {
-		document.getElementById('historyPopup').style.display = 'none';
-	}
-</script>
-
-<script>
-	function printPopupContent() {
-		const popupContent = document.querySelector('#historyPopup .modal-content');
-		if (popupContent) {
-			// Create a new window for printing
-			const printWindow = window.open('', '_blank', 'width=800,height=600');
-			printWindow.document.write(`
-				<html>
-				<head>
-					<title>Print Rwanda Health Information Exchange . History</title>
-					<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-					<style>
-						body { font-family: Arial, sans-serif; margin: 20px; }
-						.table { width: 100%; margin-bottom: 1rem; color: #212529; }
-						.table-bordered { border: 1px solid #dee2e6; }
-						.table thead th { vertical-align: bottom; border-bottom: 2px solid #dee2e6; }
-						.table-bordered th, .table-bordered td { border: 1px solid #dee2e6; }
-					</style>
-				</head>
-				<body>
-					${popupContent.innerHTML} <!-- Include only the content inside the modal -->
-				</body>
-				</html>
-			`);
-			printWindow.document.close(); // Close the document
-			printWindow.focus(); // Focus on the new window
-			printWindow.print(); // Trigger the print dialog
-			printWindow.close(); // Close the print window after printing
-		} else {
-			alert('Popup content not found!');
-		}
-	}
-</script>
-
-<!-- <script>
-	function toggleDetails(rowId) {
-		document.querySelectorAll("[id^=details]").forEach(el => el.style.display = "none");
-		const row = document.getElementById(rowId);
-		row.style.display = row.style.display === 'none' ? '' : 'none';
-	}
-</script> -->
-<script>
-	function toggleDetails(rowId) {
-		document.querySelectorAll("[id^=details]").forEach(el => el.style.display = "none");
-		const row = document.getElementById(rowId);
-		row.style.display = row.style.display === 'none' ? '' : 'none';
-	}
-</script>
-
-<script>
-	function fetchExternalData() {
-		const upid = document.getElementById('upidInput').value.trim();
-		if (!upid) {
-			alert("Please enter a valid UPID.");
-			return;
-		}
-
-		// API URLs
-		const clientUrl = `$hie_url/clientregistry/Patient?identifier=${encodeURIComponent(upid)}`;
-		const encountersUrl = `$hie_url/shr/Encounter?searchSet=ANY&value=${encodeURIComponent(upid)}&page=1&size=10000`;
-
-		// Fetch Patient Data
-		fetch(clientUrl, {
-				headers: {
-					"Authorization": "Basic " + btoa("$hie_username:$hie_password")
-				}
-			})
-			.then(response => response.json())
-			.then(patientData => {
-				if (!patientData.entry || !patientData.entry[0]) {
-					throw new Error("Patient not found.");
-				}
-				const patient = patientData.entry[0].resource;
-				const patientInfo = `
-            <div class="p-2 bg-light rounded">
-                <strong>Client:</strong> ${patient.name[0]?.family ?? 'N/A'} ${patient.name[0]?.given[0] ?? 'N/A'} |
-                <strong>Gender:</strong> ${patient.gender ?? 'N/A'} |
-                <strong>DOB:</strong> ${patient.birthDate ?? 'N/A'}
-            </div>
-        `;
-
-				document.getElementById('externalEncountersList').innerHTML = patientInfo + "<h5>Encounters:</h5>";
-
-				// Fetch Encounters
-				return fetch(encountersUrl, {
-					headers: {
-						"Authorization": "Basic " + btoa("$hie_username:$hie_password")
-					}
-				});
-			})
-			.then(response => response.json())
-			.then(encountersData => {
-				if (!encountersData.entry) {
-					document.getElementById('externalEncountersList').innerHTML += "<p>No Encounters found.</p>";
-					return;
-				}
-
-				let encountersHTML = '<div class="accordion" id="externalEncounterAccordion">';
-				const groupedEncounters = {};
-
-				// Group Encounters by Date & Location
-				encountersData.entry.forEach(entry => {
-					const encounter = entry.resource;
-					const date = encounter.period?.start ? encounter.period.start.split("T")[0] : "Unknown Date";
-					const location = encounter.location?.[0]?.location?.display ?? "Unknown Location";
-
-					if (!groupedEncounters[date]) {
-						groupedEncounters[date] = {};
-					}
-					if (!groupedEncounters[date][location]) {
-						groupedEncounters[date][location] = [];
-					}
-					groupedEncounters[date][location].push(encounter);
-				});
-
-				// Generate HTML for grouped encounters
-				Object.keys(groupedEncounters).sort().reverse().forEach(date => {
-					Object.keys(groupedEncounters[date]).forEach(location => {
-						const encounters = groupedEncounters[date][location];
-						const accordionId = "collapse" + btoa(date + location);
-
-						encountersHTML += `
-                    <div class="card">
-                        <div class="card-header bg-info h3">
-                            <h5 class="mb-0">
-                                <button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#${accordionId}">
-                                    📍 <font size=+1>${location}</font> | 📅 <font size=+1>${date}</font> | 
-                                    <strong>(${encounters.length} Encounter${encounters.length > 1 ? 's' : ''})</strong>
-                                </button>
-                            </h5>
-                        </div>
-                        <div id="${accordionId}" class="collapse" data-parent="#externalEncounterAccordion">
-                            <div class="card-body">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Type</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>`;
-
-						let index = 1;
-						encounters.forEach(encounter => {
-							const encounterId = encounter.id ?? "N/A";
-							const type = encounter.type?.[0]?.coding?.[0]?.display ?? "N/A";
-							const observationsUrl = `$hie_url/shr/Observation?searchSet=encounter&value=${encodeURIComponent(encounterId)}`;
-
-							encountersHTML += `
-                        <tr>
-                            <td>${index++}</td>
-                            <td>${type}</td>
-                            <td>
-                                <button class="btn btn-info btn-sm" onclick="fetchObservations('${observationsUrl}', '${encounterId}')">
-                                    <i class="fas fa-eye"></i> View More
-                                </button>
-                            </td>
-                        </tr>
-                        <tr id="details-${encounterId}" style="display: none;">
-                            <td colspan="3">
-                                <div id="obs-${encounterId}">Loading observations...</div>
-                            </td>
-                        </tr>`;
-						});
-
-						encountersHTML += `</tbody></table></div></div></div>`;
-					});
-				});
-
-				encountersHTML += "</div>";
-				document.getElementById('externalEncountersList').innerHTML += encountersHTML;
-			})
-			.catch(error => {
-				document.getElementById('externalEncountersList').innerHTML = `<p class="text-danger">${error.message}</p>`;
-			});
-	}
-
-	function fetchObservations(url, encounterId) {
-		fetch(url, {
-				headers: {
-					"Authorization": "Basic " + btoa("$hie_username:$hie_password")
-				}
-			})
-			.then(response => response.json())
-			.then(data => {
-				const observations = data.entry?.map(entry => `<li>${entry.resource.code?.coding?.[0]?.display ?? "N/A"}: ${entry.resource.valueQuantity?.value ?? "N/A"}</li>`).join("") || "<li>No Observations</li>";
-				document.getElementById(`obs-${encounterId}`).innerHTML = `<ul>${observations}</ul>`;
-				document.getElementById(`details-${encounterId}`).style.display = "table-row";
-			});
-	}
-
-	function closeExternalPopup() {
-		document.getElementById('externalEncounterPopup').style.display = "none";
-	}
-</script>
-<script>
-	function openExternalPopup() {
-		document.getElementById('externalEncounterPopup').style.display = "block";
-	}
-</script>
-
-
-<link rel="stylesheet" href="../css/all.min.css">
-	</body>
-
-	</html>
-	<!-- here is where it starts -->
+	

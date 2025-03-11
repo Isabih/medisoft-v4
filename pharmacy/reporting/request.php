@@ -66,14 +66,14 @@ if(isset($_POST['reqid']))
   <tr bgcolor="#CCCCCC">
     <td><b>No</b></td>
     <td><b>DESIGNATION</b></td>
-    <td><b>QTT PRECEDENT</b></td>
+    <td><b>QTT PRECEDENT2</b></td>
     <td colspan=""><b>QTTE COMDE</b></td>
      <td colspan=""><b>ANNULER</b></td>   
   </tr>  
   <?php 
 $i=0;
 //find the month
-$retvalmed = mysqli_query($link,"SELECT DISTINCT req.prod_id,prev_qtty,order_qtty  FROM  req,req_code WHERE req_code.req_number=req.req_number AND  req_code.user_id=req.user_id AND req.req_number='$code' AND req_code.user_id='$user_id' AND req_code.confirm_dist=0 ORDER BY req_id DESC");
+$retvalmed = mysqli_query($link,"SELECT DISTINCT req.prod_id,prev_qtty,order_qtty ,req_id FROM  req,req_code WHERE req_code.req_number=req.req_number AND  req_code.user_id=req.user_id AND req.req_number='$code' AND req_code.user_id='$user_id' AND req_code.confirm_dist=0 ORDER BY req_id DESC");
         if(! $retvalmed ){ die('Could not get data: ' . mysqli_error($link)); }                         
          while($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC))
                  {										 
