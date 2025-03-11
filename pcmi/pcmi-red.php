@@ -1141,82 +1141,74 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
 							        <tr bgcolor="#FFF">
 							            <td scope="col">
-							                <label><b>RECHERCHE LES DIFFICULTES A SE NOURRIR</b></label><br>
-							                <label>Combien de tetees en 24h:
-							                    <!-- Input for indicator 255 -->
-							                    <input type="text" id="alim_input_255" style="width:140px;" 
-							                           onblur="updateAlimInput(255, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							                <label><b>RECHERCHE LES DIFFUCULTES A SE NOURRIR</b></label><br>
+							                <label>Combien de tetees en 24h: 
+							                    <!-- Input box for indicator 255 -->
+							                    <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
+							                           id="pcm255" name="255" 
+							                           onchange="updateAlim(255, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
 							                </label><br><br>
-							                <!-- Input for indicator 256 -->
-							                <input type="text" id="alim_input_256" 
-							                       onblur="updateAlimInput(256, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							                <!-- Input box for indicator 256 -->
+							                <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
+							                       id="pcm256" name="256" 
+							                       onchange="updateAlim(256, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
 							                <label> Allaitement au sein moins de 8 fois/ jours</label><br>
-							                <!-- Checkbox for indicator 257 -->
 							                <input type="checkbox" id="pcm257" value="257" 
-							                       onchange="toggleAlimCheckbox(257, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(257, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Reçoit d'autres aliments ou liquides</label><br>
-							                <!-- Checkbox for indicator 258 -->
 							                <input type="checkbox" id="pcm258" value="258" 
-							                       onchange="toggleAlimCheckbox(258, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(258, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Poids faible pour l'Âge</label><br><br>
-							                <!-- Checkbox for indicator 259 -->
 							                <input type="checkbox" id="pcm259" value="259" 
-							                       onchange="toggleAlimCheckbox(259, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(259, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Lésions buccales (Muguet)</label><br><br>
 							            </td>
 							            <td>
-							                <!-- Checkbox for indicator 263 -->
 							                <input type="checkbox" id="pcm263" value="263" 
-							                       onchange="toggleAlimCheckbox(263, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(263, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Menton touche le sein </label><br>
-							                <!-- Checkbox for indicator 264 -->
 							                <input type="checkbox" id="pcm264" value="264" 
-							                       onchange="toggleAlimCheckbox(264, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(264, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Bouche gradement ouverte</label><br>
-							                <!-- Checkbox for indicator 265 -->
 							                <input type="checkbox" id="pcm265" value="265" 
-							                       onchange="toggleAlimCheckbox(265, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(265, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Lèvre inferieur éversé</label><br><br>
 							                <label> vers l'exterieur</label><br><br>
-							                <!-- Checkbox for indicator 266 -->
 							                <input type="checkbox" id="pcm266" value="266" 
-							                       onchange="toggleAlimCheckbox(266, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(266, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> L'aréole plus visible au dessus</label><br>
 							                <label>- <b>Prise de sein:</b></label><br>
-							                <!-- Checkbox for indicators 267, 268, 269 -->
 							                <input type="checkbox" id="pcm267" value="267" 
-							                       onchange="toggleAlimCheckbox(267, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label> Bonne</label>&nbsp;
+							                       onchange="updateAlim(267, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Bonne</label>
 							                <input type="checkbox" id="pcm268" value="268" 
-							                       onchange="toggleAlimCheckbox(268, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(268, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Mauvaise</label>
 							                <input type="checkbox" id="pcm269" value="269" 
-							                       onchange="toggleAlimCheckbox(269, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(269, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Pas du tout</label><br><br>
 							                <label>- <b>Succion</b></label><br>
-							                <!-- Checkbox for indicators 270, 271, 272 -->
 							                <input type="checkbox" id="pcm270" value="270" 
-							                       onchange="toggleAlimCheckbox(270, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label> Efficace</label>&nbsp;
+							                       onchange="updateAlim(270, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Efficace</label>
 							                <input type="checkbox" id="pcm271" value="271" 
-							                       onchange="toggleAlimCheckbox(271, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(271, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Non-Efficace</label>
 							                <input type="checkbox" id="pcm272" value="272" 
-							                       onchange="toggleAlimCheckbox(272, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(272, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Pas du tout</label><br><br>
 							            </td>
 							        </tr>
 							        <tr bgcolor="#FEFEFE">
 							            <td scope="col" colspan="2">
-							                <!-- Checkbox for indicators 260, 261, 262 -->
 							                <input type="checkbox" id="pcm260" value="260" 
-							                       onchange="toggleAlimCheckbox(260, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(260, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Possibilité d'infection bactérienne grave ou maladie grave</label><br>
 							                <input type="checkbox" id="pcm261" value="261" 
-							                       onchange="toggleAlimCheckbox(261, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(261, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Problème d'alimentation et du poids faible pour l'Âge</label><br>
 							                <input type="checkbox" id="pcm262" value="262" 
-							                       onchange="toggleAlimCheckbox(262, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                       onchange="updateAlim(262, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
 							                <label> Pas de probléme d'alimentation et pas de poids faible pour l'Âge</label><br>
 							            </td>
 							        </tr>
@@ -1224,93 +1216,63 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							</details>
 
 							<script>
-							// Function to update alimentation checkboxes via API.
-							function toggleAlimCheckbox(indicatorId, date, client, service, isChecked) {
+							// Function to update alimentation section via API.
+							function updateAlim(indicatorId, date, client, service, type, data) {
+							    // For text inputs, data is the input value.
+							    // For checkboxes, data is a boolean; we send "true" or "false".
+							    var params = {
+							        value: indicatorId,
+							        date: date,
+							        client: client,
+							        service: service,
+							        type: type
+							    };
+							    if (type === "text") {
+							        params.data = data;
+							    } else if (type === "checkbox") {
+							        params.checked = data ? "true" : "false";
+							    }
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimCheck.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlim.php",
 							        type: "GET",
-							        data: {
-							            value: indicatorId,
-							            date: date,
-							            client: client,
-							            service: service,
-							            checked: isChecked ? "true" : "false",
-							            type: "checkbox"
-							        },
+							        data: params,
 							        success: function(response) {
-							            console.log("Alimentation checkbox (" + indicatorId + ") update: " + response.message);
+							            console.log("Indicator " + indicatorId + " update: " + response.message);
 							        },
 							        error: function(jXHR, textStatus, errorThrown) {
-							            alert("Error updating alimentation checkbox: " + errorThrown);
+							            alert("Error updating indicator " + indicatorId + ": " + errorThrown);
 							        }
 							    });
 							}
 
-							// Function to update alimentation input boxes via API.
-							function updateAlimInput(indicator, date, client, service, inputValue) {
-							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimInput.php",
-							        type: "GET",
-							        data: {
-							            value: inputValue,
-							            indicator: indicator,
-							            date: date,
-							            client: client,
-							            service: service,
-							            type: "input"
-							        },
-							        success: function(response) {
-							            console.log("Alimentation input (" + indicator + ") updated: " + response.message);
-							        },
-							        error: function(jXHR, textStatus, errorThrown) {
-							            alert("Error updating alimentation input: " + errorThrown);
-							        }
-							    });
-							}
-
-							// On page load, retrieve checked alimentation checkboxes.
+							// On page load, retrieve all saved alimentation records and pre-populate the controls.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimCheck.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlim.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
 							            date: "<?= $date ?>",
-							            client: "<?= $code ?>"
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
 							        },
 							        success: function(response) {
-							            if(response.status === 'success' && response.selected) {
-							                response.selected.forEach(function(indicatorId) {
-							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							            if(response.status === 'success' && response.records) {
+							                response.records.forEach(function(rec){
+							                    var el = $("#pcm" + rec.pcmid);
+							                    if(el.length) {
+							                        if(el.attr("type") === "text") {
+							                            el.val(rec.value);
+							                        } else if(el.attr("type") === "checkbox") {
+							                            el.prop("checked", true);
+							                        }
+							                    }
 							                });
 							            }
 							        },
 							        error: function(jXHR, textStatus, errorThrown) {
-							            console.log("Error retrieving alimentation checkboxes: " + errorThrown);
+							            console.log("Error retrieving alimentation records: " + errorThrown);
 							        }
-							    });
-							    
-							    // Retrieve input values for indicators 255 and 256.
-							    [255, 256].forEach(function(indicator) {
-							        $.ajax({
-							            url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlimInput.php",
-							            type: "GET",
-							            data: {
-							                action: "get",
-							                indicator: indicator,
-							                date: "<?= $date ?>",
-							                client: "<?= $code ?>",
-							                service: "<?= $service ?>"
-							            },
-							            success: function(response) {
-							                if(response.status === 'success') {
-							                    $("#alim_input_" + indicator).val(response.value);
-							                }
-							            },
-							            error: function(jXHR, textStatus, errorThrown) {
-							                console.log("Error retrieving alimentation input " + indicator + ": " + errorThrown);
-							            }
-							        });
 							    });
 							});
 							</script>
