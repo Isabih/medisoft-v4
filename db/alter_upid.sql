@@ -8,5 +8,21 @@ DELETE FROM upids WHERE client_id = 0;
 
 SELECT * FROM `upids` WHERE `upid` LIKE '%-0000-%';
 
+SELECT * FROM `upids` WHERE `upid` = '250308-0022-6210';
+
 SELECT COUNT(*) AS count_active FROM upids WHERE status = 1;
 
+SELECT DISTINCT client_id FROM `upids` ORDER BY `upids`.`client_id` ASC
+
+SELECT DISTINCT u.upid FROM upids u
+JOIN orders o ON u.client_id = o.client_id
+WHERE u.status IN (0, 1, 3) ORDER BY u.upid ASC;
+
+
+UPDATE upids u JOIN clients c ON u.document_number = c.nida SET u.client_id = c.client_id WHERE u.client_id = 0 AND u.document_number IS NOT NULL AND u.document_number <> '0';
+
+SELECT * FROM `upids` WHERE `client_id` = 0
+
+SELECT * FROM `upids` WHERE `rhie_status` = 4;
+
+SELECT * FROM `upids` WHERE `document_type` LIKE 'TEMPID' AND `client_id` = 0;

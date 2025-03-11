@@ -22,6 +22,7 @@
         <tr>
           <th>Code</th>
           <th>Name</th>
+          <th>NIDA</th>
           <th>Sex</th>
           <th>Date</th>
           <th>Action</th>
