@@ -1273,36 +1273,92 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							});
 							</script>
 							<details style="width:32%;float:left;">
-								<summary>VIH/SIDA</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 273, '') ?>
-											<label for="Signes2">PCR de confirmation positive</label><br>
-											<?= red_check_box($date, $code, 274, '') ?>
-											<label for="Signes3"> Sérologie VIH de la mere et/ou du pere positive</label><br>
-											<?= red_check_box($date, $code, 275, '') ?>
-											<label for="Signes4"> PCR ou Serologie du nourrison positive</label><br>
-											<?= red_check_box($date, $code, 276, '') ?>
-											<label for="Signes5"> Sérologie des parents inconue</label><br>
-											<?= red_check_box($date, $code, 277, '') ?>
-											<label for="Signes5"> Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 278, '') ?>
-											<label for="Signes1"> Inféction VIH Confirmée</label><br>
-											<?= red_check_box($date, $code, 279, '') ?>
-											<label for="Signes2"> Inféction VIH Possible</label><br>
-											<?= red_check_box($date, $code, 280, '') ?>
-											<label for="Signes3"> Inféction VIH Probable</label><br>
-											<?= red_check_box($date, $code, 281, '') ?>
-											<label for="Signes4"> Inféction VIH peu Probable</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>VIH/SIDA</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm273" name="pcmi273" value="273" 
+							                       onchange="toggleVIHSidaCheckbox(273, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm273">PCR de confirmation positive</label><br>
+							                <input type="checkbox" id="pcm274" name="pcmi274" value="274" 
+							                       onchange="toggleVIHSidaCheckbox(274, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm274">Sérologie VIH de la mere et/ou du pere positive</label><br>
+							                <input type="checkbox" id="pcm275" name="pcmi275" value="275" 
+							                       onchange="toggleVIHSidaCheckbox(275, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm275">PCR ou Serologie du nourrison positive</label><br>
+							                <input type="checkbox" id="pcm276" name="pcmi276" value="276" 
+							                       onchange="toggleVIHSidaCheckbox(276, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm276">Sérologie des parents inconue</label><br>
+							                <input type="checkbox" id="pcm277" name="pcmi277" value="277" 
+							                       onchange="toggleVIHSidaCheckbox(277, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm277">Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm278" name="pcmi278" value="278" 
+							                       onchange="toggleVIHSidaCheckbox(278, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm278">Inféction VIH Confirmée</label><br>
+							                <input type="checkbox" id="pcm279" name="pcmi279" value="279" 
+							                       onchange="toggleVIHSidaCheckbox(279, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm279">Inféction VIH Possible</label><br>
+							                <input type="checkbox" id="pcm280" name="pcmi280" value="280" 
+							                       onchange="toggleVIHSidaCheckbox(280, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm280">Inféction VIH Probable</label><br>
+							                <input type="checkbox" id="pcm281" name="pcmi281" value="281" 
+							                       onchange="toggleVIHSidaCheckbox(281, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm281">Inféction VIH peu Probable</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update VIH/SIDA checkbox via API.
+							function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVIHSida.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("VIH/SIDA indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating VIH/SIDA indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved VIH/SIDA records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVIHSida.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving VIH/SIDA selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName3Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
