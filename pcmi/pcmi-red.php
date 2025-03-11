@@ -1137,73 +1137,183 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName2Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:65%;float:left;">
-								<summary>Problème d'alimentation et d'insuffisance pondérale</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<label for="Signes1"><b>RECHERCHE LES DIFFUCULTES A SE NOURRIR</b></label><br>
-											<label for="Signes3"> Combien de tetees en 24h: <?= red_input_box($date, $code, 255, '') ?></label><br> <br>
-											<?= red_input_box($date, $code, 256) ?>
-											<label for="Signes1"> Allaitement au sein moins de 8 fois/ jours</label><br>
-											<?= red_check_box($date, $code, 257, '') ?>
-											<label for="Signes2"> Reçoit d'autres aliments ou liquides</label><br>
-											<?= red_check_box($date, $code, 258, '') ?>
-											<label for="Signes3"> Poids faible pour l'Âge</label><br> <br>
-											<?= red_check_box($date, $code, 259, '') ?>
-											<label for="Signes3"> Lésions buccales (Muguet)</label><br> <br>
-										</td>
-										<td>
-											<?= red_check_box($date, $code, 263, '') ?>
-											<label for="Signes1"> Menton touche le sein </label><br>
-											<?= red_check_box($date, $code, 264, '') ?>
-											<label for="Signes1"> Bouche gradement ouverte</label><br>
-											<?= red_check_box($date, $code, 265, '') ?>
-											<label for="Signes3"> Lèvre inferieur éversé</label><br> <br>
-											<label for="Signes1"> vers l'exterieur</label><br><br>
-											<?= red_check_box($date, $code, 266, '') ?>
-											<label for="Signes1"> L'aréole plus visible au dessus</label><br>
-											<label for="Signes2"> - <b>Prise de sein:</b></label><br>
-											<!-- <span for="Signes3" style="float:left;margin-left:5px;">  -->
-											<?= red_check_box($date, $code, 267, '') ?>
-											Bonne &nbsp;
-											<!-- </span>  -->
-											<?= red_check_box($date, $code, 268, '') ?>
-											Mauvaise
-											<!-- <span for="Signes3" style="float:left;margin-left:5px;">  -->
-											<!-- </span> -->
-											<?= red_check_box($date, $code, 269, '') ?>
-											Pas du tout
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											<!-- </label>  -->
-											<br> <br>
-											<label for="Signes2">- <b>Succion</b></label><br>
-											<?= red_check_box($date, $code, 270, '') ?>
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											Efficace&nbsp;
-											<!-- </label>  -->
-											<?= red_check_box($date, $code, 271, '') ?>
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											Non-Efficace
-											<!-- </label> -->
-											<?= red_check_box($date, $code, 272, '') ?>
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											Pas du tout
-											<!-- </label>  -->
-											<br> <br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col" colspan="2">
-											<?= red_check_box($date, $code, 260, '') ?>
-											<label for="Signes1"> Possibilité d'infection bactérienne grave ou maladie grave</label><br>
-											<?= red_check_box($date, $code, 261, '') ?>
-											<label for="Signes2"> Problème d'alimentation et du poids faible pour l'Âge</label><br>
-											<?= red_check_box($date, $code, 262, '') ?>
-											<label for="Signes3"> Pas de probléme d'alimentation et pas de pois faible pour l'Âge</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Problème d'alimentation et d'insuffisance pondérale</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <label><b>RECHERCHE LES DIFFICULTES A SE NOURRIR</b></label><br>
+							                <label>Combien de tetees en 24h:
+							                    <!-- Input for indicator 255 -->
+							                    <input type="text" id="alim_input_255" style="width:140px;" 
+							                           onblur="updateAlimInput(255, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							                </label><br><br>
+							                <!-- Input for indicator 256 -->
+							                <input type="text" id="alim_input_256" 
+							                       onblur="updateAlimInput(256, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							                <label> Allaitement au sein moins de 8 fois/ jours</label><br>
+							                <!-- Checkbox for indicator 257 -->
+							                <input type="checkbox" id="pcm257" value="257" 
+							                       onchange="toggleAlimCheckbox(257, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Reçoit d'autres aliments ou liquides</label><br>
+							                <!-- Checkbox for indicator 258 -->
+							                <input type="checkbox" id="pcm258" value="258" 
+							                       onchange="toggleAlimCheckbox(258, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Poids faible pour l'Âge</label><br><br>
+							                <!-- Checkbox for indicator 259 -->
+							                <input type="checkbox" id="pcm259" value="259" 
+							                       onchange="toggleAlimCheckbox(259, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Lésions buccales (Muguet)</label><br><br>
+							            </td>
+							            <td>
+							                <!-- Checkbox for indicator 263 -->
+							                <input type="checkbox" id="pcm263" value="263" 
+							                       onchange="toggleAlimCheckbox(263, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Menton touche le sein </label><br>
+							                <!-- Checkbox for indicator 264 -->
+							                <input type="checkbox" id="pcm264" value="264" 
+							                       onchange="toggleAlimCheckbox(264, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Bouche gradement ouverte</label><br>
+							                <!-- Checkbox for indicator 265 -->
+							                <input type="checkbox" id="pcm265" value="265" 
+							                       onchange="toggleAlimCheckbox(265, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Lèvre inferieur éversé</label><br><br>
+							                <label> vers l'exterieur</label><br><br>
+							                <!-- Checkbox for indicator 266 -->
+							                <input type="checkbox" id="pcm266" value="266" 
+							                       onchange="toggleAlimCheckbox(266, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> L'aréole plus visible au dessus</label><br>
+							                <label>- <b>Prise de sein:</b></label><br>
+							                <!-- Checkbox for indicators 267, 268, 269 -->
+							                <input type="checkbox" id="pcm267" value="267" 
+							                       onchange="toggleAlimCheckbox(267, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Bonne</label>&nbsp;
+							                <input type="checkbox" id="pcm268" value="268" 
+							                       onchange="toggleAlimCheckbox(268, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Mauvaise</label>
+							                <input type="checkbox" id="pcm269" value="269" 
+							                       onchange="toggleAlimCheckbox(269, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Pas du tout</label><br><br>
+							                <label>- <b>Succion</b></label><br>
+							                <!-- Checkbox for indicators 270, 271, 272 -->
+							                <input type="checkbox" id="pcm270" value="270" 
+							                       onchange="toggleAlimCheckbox(270, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Efficace</label>&nbsp;
+							                <input type="checkbox" id="pcm271" value="271" 
+							                       onchange="toggleAlimCheckbox(271, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Non-Efficace</label>
+							                <input type="checkbox" id="pcm272" value="272" 
+							                       onchange="toggleAlimCheckbox(272, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Pas du tout</label><br><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col" colspan="2">
+							                <!-- Checkbox for indicators 260, 261, 262 -->
+							                <input type="checkbox" id="pcm260" value="260" 
+							                       onchange="toggleAlimCheckbox(260, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Possibilité d'infection bactérienne grave ou maladie grave</label><br>
+							                <input type="checkbox" id="pcm261" value="261" 
+							                       onchange="toggleAlimCheckbox(261, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Problème d'alimentation et du poids faible pour l'Âge</label><br>
+							                <input type="checkbox" id="pcm262" value="262" 
+							                       onchange="toggleAlimCheckbox(262, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label> Pas de probléme d'alimentation et pas de poids faible pour l'Âge</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update alimentation checkboxes via API.
+							function toggleAlimCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/pcm/updateAlimCheck.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Alimentation checkbox (" + indicatorId + ") update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating alimentation checkbox: " + errorThrown);
+							        }
+							    });
+							}
+
+							// Function to update alimentation input boxes via API.
+							function updateAlimInput(indicator, date, client, service, inputValue) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/pcm/updateAlimInput.php",
+							        type: "GET",
+							        data: {
+							            value: inputValue,
+							            indicator: indicator,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "input"
+							        },
+							        success: function(response) {
+							            console.log("Alimentation input (" + indicator + ") updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating alimentation input: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve checked alimentation checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/pcm/updateAlimCheck.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving alimentation checkboxes: " + errorThrown);
+							        }
+							    });
+							    
+							    // Retrieve input values for indicators 255 and 256.
+							    [255, 256].forEach(function(indicator) {
+							        $.ajax({
+							            url: "http://localhost/RHIE-medisoft/pcm/updateAlimInput.php",
+							            type: "GET",
+							            data: {
+							                action: "get",
+							                indicator: indicator,
+							                date: "<?= $date ?>",
+							                client: "<?= $code ?>",
+							                service: "<?= $service ?>"
+							            },
+							            success: function(response) {
+							                if(response.status === 'success') {
+							                    $("#alim_input_" + indicator).val(response.value);
+							                }
+							            },
+							            error: function(jXHR, textStatus, errorThrown) {
+							                console.log("Error retrieving alimentation input " + indicator + ": " + errorThrown);
+							            }
+							        });
+							    });
+							});
+							</script>
 							<details style="width:32%;float:left;">
 								<summary>VIH/SIDA</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
