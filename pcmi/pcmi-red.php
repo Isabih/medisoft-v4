@@ -1143,12 +1143,10 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							            <td scope="col">
 							                <label><b>RECHERCHE LES DIFFUCULTES A SE NOURRIR</b></label><br>
 							                <label>Combien de tetees en 24h: 
-							                    <!-- Input box for indicator 255 -->
 							                    <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
 							                           id="pcm255" name="255" 
 							                           onchange="updateAlim(255, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
 							                </label><br><br>
-							                <!-- Input box for indicator 256 -->
 							                <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
 							                       id="pcm256" name="256" 
 							                       onchange="updateAlim(256, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
@@ -1218,8 +1216,6 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							<script>
 							// Function to update alimentation section via API.
 							function updateAlim(indicatorId, date, client, service, type, data) {
-							    // For text inputs, data is the input value.
-							    // For checkboxes, data is a boolean; we send "true" or "false".
 							    var params = {
 							        value: indicatorId,
 							        date: date,
