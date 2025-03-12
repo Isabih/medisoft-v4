@@ -303,146 +303,91 @@ DELIMITER ;
 -- =========== End Diagnostics========
 
 
-
--- 6) =========== Lab_result============
+-- 7) =========== Lab_result============
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS GetItemDetailsObservationWithEncounters$$
 
 CREATE PROCEDURE GetItemDetailsObservationWithEncounters(IN input_client_id INT)
 BEGIN
-    -- Temporary table to hold results
-    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
-      item_code VARCHAR(50),
+  -- Temporary table to hold results
+  CREATE TEMPORARY TABLE
+  IF NOT EXISTS temp_results
+  (
+      item_code VARCHAR
+  (50),
       item_description TEXT,
       client_id INT,
       item_date DATE,
       item_time TIMESTAMP,
       item_id INT,
-      result_id VARCHAR(25),
-      observ_result VARCHAR(250),
-      observation_encount_id VARCHAR(250),
-      service_encount_id VARCHAR(250),
-      upid VARCHAR(30)
+      result_id VARCHAR
+  (25),
+      observ_result VARCHAR
+  (250),
+      observation_encount_id VARCHAR
+  (250),
+      service_encount_id VARCHAR
+  (250),
+      upid VARCHAR
+  (30)
     );
 
-    -- Insert data into the temporary table
-    INSERT INTO temp_results (
-      item_code, 
-      item_description, 
-      client_id, 
-      item_date,
-      item_time ,
-      item_id,
-      result_id,
-      observ_result,
-      observation_encount_id,
-      service_encount_id,
-      upid
-    )
-    SELECT 
-      p.code AS item_code,
-      p.act AS item_description,
-      o.client_id AS client_id,
-      o.date AS item_date,
-      o.exam_id AS item_id,
-      o.pos_neg_result AS result_id,
-      o.comment AS observ_result,
-      e_observation.encount_id AS observation_encount_id,
-      e_service.encount_id AS service_encount_id,
-      e_service.upid AS upid
-    FROM lab_results o
-    INNER JOIN acts p
-    ON o.exam_id = p.act_id
-    LEFT JOIN encounters e_observation
-    ON  e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
-    LEFT JOIN encounters e_service
-    ON e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
-    WHERE o.client_id = input_client_id AND o.date = e_service.date;
-    SELECT * FROM temp_results;
-    DROP TEMPORARY TABLE temp_results;
+-- Insert data into the temporary table
+INSERT INTO temp_results
+  (
+  item_code,
+  item_description,
+  client_id,
+  item_date,
+  item_time ,
+  item_id,
+  result_id,
+  observ_result,
+  observation_encount_id,
+  service_encount_id,
+  upid
+  )
+SELECT
+  p.code AS item_code,
+  p.act AS item_description,
+  o.client_id AS client_id,
+  o.date AS item_date,
+  o.exam_id AS item_id,
+  o.pos_neg_result AS result_id,
+  o.comment AS observ_result,
+  e_observation.encount_id AS observation_encount_id,
+  e_service.encount_id AS service_encount_id,
+  e_service.upid AS upid
+FROM lab_results o
+  INNER JOIN acts p
+  ON o.exam_id = p.act_id
+  LEFT JOIN encounters e_observation
+  ON  e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
+  LEFT JOIN encounters e_service
+  ON e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
+WHERE o.client_id = input_client_id AND o.date = e_service.date
+GROUP BY 
+      p.code,
+      p.act,
+      o.client_id,
+      o.date,
+      o.exam_id,
+      o.pos_neg_result,
+      o.comment,
+      e_observation.encount_id,
+      e_service.encount_id,
+      e_service.upid,
+      
+      e_service.upid;
+SELECT *
+FROM temp_results;
+DROP TEMPORARY TABLE temp_results;
 END$$
 
 DELIMITER ;
 
 -- =========== End Lab_result=========
-
--- 7) =========== Medication============
-DELIMITER $$
-
-DROP PROCEDURE IF EXISTS GetItemDetailsMedicationWithEncounters$$
-
-CREATE PROCEDURE GetItemDetailsMedicationWithEncounters(IN input_client_id INT)
-BEGIN
-    -- Temporary table to hold results
-    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
-        item_code VARCHAR(50),
-        item_description TEXT,
-        client_id INT,
-        item_date DATE,
-        item_status VARCHAR(10),
-        item_quantity INT,
-        item_posologie VARCHAR(30),
-        item_duration VARCHAR(30),
-        item_time TIMESTAMP,
-        medication_encount_id VARCHAR(250),
-        upid VARCHAR(30),
-        Practitioner VARCHAR(40)
-    );
-
-    -- Insert data into the temporary table
-    INSERT INTO temp_results (
-        item_code,
-        item_description,
-        client_id,
-        item_date,
-        item_status,
-        item_quantity,
-        item_posologie,
-        item_duration,
-        item_time ,
-        medication_encount_id,
-        upid,
-        Practitioner
-    )
-    SELECT 
-        p.code AS item_code,
-        p.full_desc AS item_description,
-        o.client_id AS client_id,
-        o.date AS item_date,
-        o.status AS item_status,
-        o.quantity AS item_quantity,
-        po.posologie AS item_posologie,
-        po.duration AS item_duration,
-        e.time AS item_time,
-        MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
-        MAX(e.upid) AS upid,
-        u.fullname AS Practitioner
-    FROM 
-        orders o
-        INNER JOIN products p ON o.item = p.prod_id
-        LEFT JOIN encounters e ON e.client_id = o.client_id
-        LEFT JOIN users u ON o.user = u.id
-        LEFT JOIN posologie po ON po.client_id = o.client_id
-    WHERE 
-        o.type = 'med' AND e.rhie_status = 2 AND o.date = e.date AND o.item = e.item_id AND po.prod_id = e.item_id AND po.date = e.date
-    GROUP BY 
-        p.full_desc,
-        o.client_id,
-        o.date,
-        e.rhie_status;
-
-    -- Select from the temporary table
-    SELECT *
-    FROM temp_results;
-
-    -- Drop the temporary table
-    DROP TEMPORARY TABLE temp_results;
-END $$
-
-DELIMITER ;
-
--- =========== End Medication========
 
 -- 8) =========== Consultation============
 
@@ -452,59 +397,70 @@ DROP PROCEDURE IF EXISTS GetItemDetailsConsultationWithEncounters$$
 
 CREATE PROCEDURE GetItemDetailsConsultationWithEncounters(IN input_client_id INT)
 BEGIN
-    -- Temporary table to hold results
-    CREATE TEMPORARY TABLE IF NOT EXISTS temp_results (
-      item_code VARCHAR(50),
+  -- Temporary table to hold results
+  CREATE TEMPORARY TABLE
+  IF NOT EXISTS temp_results
+  (
+      item_code VARCHAR
+  (50),
       item_description TEXT,
       client_id INT,
-      item_id VARCHAR(50),
+      item_id VARCHAR
+  (50),
       item_date DATE,
       item_time TIMESTAMP,
-      consultation_encount_id VARCHAR(250),
-      upid VARCHAR(30),
-      Practitioner VARCHAR(40)
+      consultation_encount_id VARCHAR
+  (250),
+      upid VARCHAR
+  (30),
+      Practitioner VARCHAR
+  (40)
     );
 
-    -- Insert data into the temporary table
-    INSERT INTO temp_results (
-      item_code,
-      item_description,
-      client_id,
-      item_id,
-      item_date,
-      item_time ,
-      consultation_encount_id,
-      upid,
-      Practitioner
-    )
-    SELECT 
-      a.code AS item_code,
-      a.act AS item_description,
-      o.client_id AS client_id,
-      o.item AS item_id,
-      o.date AS item_date,
-      e.time AS item_time,
-      MAX(CASE WHEN e.type = 'consultation' THEN e.encount_id END) AS consultation_encount_id,
-      MAX(e.upid) AS upid,
-      u.fullname AS Practitioner
-    FROM 
-      orders o
-      INNER JOIN acts a ON o.item = a.act_id
-      LEFT JOIN encounters e ON e.client_id = o.client_id
-      LEFT JOIN users u ON o.user = u.id
-    WHERE 
+-- Insert data into the temporary table
+INSERT INTO temp_results
+  (
+  item_code,
+  item_description,
+  client_id,
+  item_id,
+  item_date,
+  item_time ,
+  consultation_encount_id,
+  upid,
+  Practitioner
+  )
+SELECT
+  a.code AS item_code,
+  a.act AS item_description,
+  o.client_id AS client_id,
+  o.item AS item_id,
+  o.date AS item_date,
+  e.time AS item_time,
+  MAX(CASE WHEN e.type = 'consultation' THEN e.encount_id END) AS consultation_encount_id,
+  MAX(e.upid) AS upid,
+  u.fullname AS Practitioner
+FROM
+  orders o
+  INNER JOIN acts a ON o.item = a.act_id
+  LEFT JOIN encounters e ON e.client_id = o.client_id
+  LEFT JOIN users u ON o.user = u.id
+WHERE 
       o.type = 'consultation' AND e.rhie_status = 2 AND o.date = e.date
-    GROUP BY 
+GROUP BY 
       a.code,
       a.act,
       o.client_id,
+      o.item,
       o.date,
+      e.time,
+      u.fullname,
       e.rhie_status;
 
-    SELECT *
-    FROM temp_results;
+SELECT *
+FROM temp_results;
 
-    DROP TEMPORARY TABLE temp_results;
+DROP TEMPORARY TABLE temp_results;
 END $$
 
 DELIMITER ;
