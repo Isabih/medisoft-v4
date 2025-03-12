@@ -1660,11 +1660,63 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName5Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:27%;float:left;">
-								<summary>Réfère à</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<?= red_input_box($date, $code, 299) ?>
-								</table>
+							    <summary>Réfère à</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr>
+							            <td>
+							                <input type="text" id="pcm299" name="299" 
+							                       style="width:90%; padding:2px; border-radius:5px; border:1px solid #ccc;"
+							                       placeholder="Entrez le texte ici"
+							                       onchange="updateRefer('<?= $date ?>','<?= $code ?>','<?= $service ?>', this.value)" />
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							function updateRefer(date, client, service, value) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRefer.php",
+							        type: "GET",
+							        data: {
+							            value: 299,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "text",
+							            data: value
+							        },
+							        success: function(response) {
+							            console.log("Réfère à updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Réfère à: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the saved value for "Réfère à" and populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRefer.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.value !== null) {
+							                $("#pcm299").val(response.value);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Réfère à: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:30%;float:left;">
 								<summary>Visite de suivi (date)</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
