@@ -1718,16 +1718,62 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							});
 							</script>
 							<details style="width:30%;float:left;">
-								<summary>Visite de suivi (date)</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<?= red_input_box($date, $code, 300) ?>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-
-									</tr>
-								</table>
+							    <summary>Visite de suivi (date)</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td>
+							                <input type="text" id="pcm300" name="300" style="width:100px; padding:2px; border-radius:5px; border:1px solid #ccc;"
+							                       onchange="updateVisite(300, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update Visite de suivi via API.
+							function updateVisite(indicatorId, date, client, service, data) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVisite.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "text",
+							            data: data
+							        },
+							        success: function(response) {
+							            console.log("Visite de suivi update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Visite de suivi: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the saved Visite de suivi value and pre-populate the input.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVisite.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.record) {
+							                $("#pcm300").val(response.record.value);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Visite de suivi: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:40%;float:left;">
 								<summary>Fait le (date): <?= red_check_box($date, $code, 301, '') ?>
 									resultats</summary>
