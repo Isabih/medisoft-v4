@@ -1512,22 +1512,74 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:30%;float:left;">
-								<summary>Conseilller la mère</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 290, '') ?>
-											<label for="Signes2"> Allaitement</label><br>
-											<?= red_check_box($date, $code, 291, '') ?>
-											<label for="Signes3"> Chauffer l'enfant</label><br>
-											<?= red_check_box($date, $code, 296, '') ?>
-											<label for="Signes3"> Espacement des naissances</label><br>
-											<?= red_check_box($date, $code, 292, '') ?>
-											<label for="Signes4"> Conseil sur l'alimentation, position du sein et du traitement à domicile</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Conseiller la mère</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm290" name="pcmi290" value="290" 
+							                       onchange="toggleConseilMereCheckbox(290, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm290"> Allaitement</label><br>
+							                <input type="checkbox" id="pcm291" name="pcmi291" value="291" 
+							                       onchange="toggleConseilMereCheckbox(291, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm291"> Chauffer l'enfant</label><br>
+							                <input type="checkbox" id="pcm296" name="pcmi296" value="296" 
+							                       onchange="toggleConseilMereCheckbox(296, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm296"> Espacement des naissances</label><br>
+							                <input type="checkbox" id="pcm292" name="pcmi292" value="292" 
+							                       onchange="toggleConseilMereCheckbox(292, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm292"> Conseil sur l'alimentation, position du sein et du traitement à domicile</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Conseiller la mère" checkboxes via API.
+							function toggleConseilMereCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateConseilMere.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Conseiller la mère indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved "Conseiller la mère" records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateConseilMere.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving 'Conseiller la mère' records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:35%;float:left;">
 								<summary>Quand revenir Immédiatement</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
