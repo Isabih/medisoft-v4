@@ -141,7 +141,7 @@
 				}
 			}
 			
-			if ($typ == 'med ') {
+			if ($typ == 'med' or $typ == 'med ') {
 				$defpe = "SELECT * FROM orders,products WHERE orders.client_id=$id AND orders.item=products.prod_id AND orders.item='$it' AND orders.date='$date' AND orders.order_id='$oid' ORDER BY orders.time DESC ";
 				$retvalpe = mysqli_query($link, $defpe);
 				if (! $retvalpe) {

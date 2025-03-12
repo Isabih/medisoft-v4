@@ -97,6 +97,32 @@ if($de == 01){
         }
       }
  
+	  // consummables here
+	  $qry_con="SELECT DISTINCT consum_id FROM stock_consum";
+	  $qry_con_run=mysqli_query($link,$qry_con);
+	  if(!$qry_con_run){die("Could not Select data: ".mysqli_error($link));}	
+		 while($row=mysqli_fetch_assoc($qry_con_run))
+		 {		
+			$conid=$row['consum_id'];
+			$qrc="SELECT * FROM stock_consum WHERE consum_id=$conid ORDER BY stock_id DESC LIMIT 1";
+			$qrc_run=mysqli_query($link,$qrc);
+			if(!$qrc_run){die("Could not Select data: ".mysqli_error($link));}				
+			while($rw=mysqli_fetch_assoc($qrc_run))
+			{		
+			$bchn=$rw['batchno'];
+			$exdt=$rw['expdate'];
+			$balan=$rw['balance'];
+			
+			$qc="SELECT * FROM stock_consum WHERE consum_id=$conid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
+			$qcr=mysqli_query($link,$qc);
+			if(!$qcr){die("Could not Select data: ".mysqli_error($link));}
+			if(mysqli_num_rows($qcr)>0)
+			{}else{
+			$izc=mysqli_query($link,"INSERT INTO stock_consum(consum_id,date,from_to,batchno,expdate,balance,user) VALUES ($conid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
+			if(! $izc ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
+			}
+			}
+		  }  
    
 }
 
