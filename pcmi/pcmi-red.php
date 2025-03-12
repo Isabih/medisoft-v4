@@ -1464,23 +1464,64 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
-							<details style="width:30%;float:left;">
-								<summary>Conseilller la mère</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 290, '') ?>
-											<label for="Signes2"> Allaitement</label><br>
-											<?= red_check_box($date, $code, 291, '') ?>
-											<label for="Signes3"> Chauffer l'enfant</label><br>
-											<?= red_check_box($date, $code, 296, '') ?>
-											<label for="Signes3"> Espacement des naissances</label><br>
-											<?= red_check_box($date, $code, 292, '') ?>
-											<label for="Signes4"> Conseil sur l'alimentation, position du sein et du traitement à domicile</label><br>
-										</td>
-									</tr>
-								</table>
+							<details style="width:40%;float:left;">
+							    <summary>Autres problèmes</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <!-- Text input for "Autres problèmes" (indicator 289) -->
+							                <input type="text" id="pcm289" name="289" style="width:95%; padding:2px; border-radius:5px; border:1px solid #ccc;" 
+							                       onchange="updateAutresProblemes(289, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Autres problèmes" text input via API.
+							function updateAutresProblemes(indicatorId, date, client, service, text) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAutresProblemes.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "text",
+							            data: text
+							        },
+							        success: function(response) {
+							            console.log("Autres problèmes update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Autres problèmes: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the saved "Autres problèmes" record and populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAutresProblemes.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.record !== null) {
+							                $("#pcm289").val(response.record.value);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Autres problèmes record: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:35%;float:left;">
 								<summary>Quand revenir Immédiatement</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
