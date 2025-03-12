@@ -1364,41 +1364,91 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName3Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:40%;float:left;">
-								<summary>Etat vaccinal à jour</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 282, '') ?>
-											<label for="Signes1"> BCG</label><br>
-											<label for="Signes1">Polio:</label><br>
-											0
-											<?= red_check_box($date, $code, 283, '') ?>
-											<!-- <label for="Signes2" style="float:left;margin-left:5px;">  -->
-											<!-- </label> -->
-											1
-											<?= red_check_box($date, $code, 284, '') ?>
-											<!-- <label for="Signes2" style="float:left;margin-left:5px;">  -->
-											<!-- </label> -->
-											<br><br>
-											<label for="Signes2"> Pentavalent:</label><br>
-											<?= red_check_box($date, $code, 285, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> 1</label> <br><br>
-											<label for="Signes2"> PCV:</label><br>
-											<?= red_check_box($date, $code, 286, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> 1</label><br><br>
-											<label for="Signes2"> Rotavirus:</label><br>
-											<?= red_check_box($date, $code, 287, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> 1</label>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 288, '') ?>
-											<label for="Signes1"> Vaccination pas à jour</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Etat vaccinal à jour</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <!-- BCG -->
+							                <input type="checkbox" id="pcm282" name="pcmi282" value="282" 
+							                       onchange="toggleVaccStatusCheckbox(282, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm282"> BCG</label><br>
+							                <!-- Polio: 0 and 1 -->
+							                <label>Polio:</label><br>
+							                0 <input type="checkbox" id="pcm283" name="pcmi283" value="283" 
+							                       onchange="toggleVaccStatusCheckbox(283, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                1 <input type="checkbox" id="pcm284" name="pcmi284" value="284" 
+							                       onchange="toggleVaccStatusCheckbox(284, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" /><br><br>
+							                <label>Pentavalent:</label><br>
+							                <input type="checkbox" id="pcm285" name="pcmi285" value="285" 
+							                       onchange="toggleVaccStatusCheckbox(285, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label style="float:left;margin-left:5px;"> 1</label><br><br>
+							                <label>PCV:</label><br>
+							                <input type="checkbox" id="pcm286" name="pcmi286" value="286" 
+							                       onchange="toggleVaccStatusCheckbox(286, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label style="float:left;margin-left:5px;"> 1</label><br><br>
+							                <label>Rotavirus:</label><br>
+							                <input type="checkbox" id="pcm287" name="pcmi287" value="287" 
+							                       onchange="toggleVaccStatusCheckbox(287, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label style="float:left;margin-left:5px;"> 1</label>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm288" name="pcmi288" value="288" 
+							                       onchange="toggleVaccStatusCheckbox(288, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm288"> Vaccination pas à jour</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update vaccination status checkbox via API.
+							function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVaccStatus.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Vaccination indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating vaccination indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved vaccination status records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVaccStatus.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving vaccination status records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:40%;float:left;">
 								<summary>Autres problèmes</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
