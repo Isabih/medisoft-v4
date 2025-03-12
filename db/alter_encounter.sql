@@ -24,7 +24,7 @@ UPDATE encounters SET rhie_status = 2 WHERE type ='diagnostic' AND rhie_status =
 
 UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
 
-UPDATE encounters SET rhie_status = 2 WHERE rhie_status = 4;
+UPDATE encounters SET rhie_status = 2 WHERE rhie_status = 3;
 
 UPDATE encounters SET rhie_status = 2;
 

@@ -26,3 +26,17 @@ SELECT * FROM `upids` WHERE `client_id` = 0
 SELECT * FROM `upids` WHERE `rhie_status` = 4;
 
 SELECT * FROM `upids` WHERE `document_type` LIKE 'TEMPID' AND `client_id` = 0;
+
+SELECT e.client_id,e.upid FROM encounters e WHERE EXISTS (SELECT 1 FROM upids u WHERE u.client_id = e.client_id) AND e.rhie_status = 3;
+
+
+UPDATE encounters e SET e.upid = (SELECT u.upid FROM upids u               WHERE u.client_id = e.client_id
+              AND u.upid IS NOT NULL
+              LIMIT 1)  -- Assuming you want to update the first matching upid from upids
+WHERE e.upid IS NULL  -- Optional: Only update where the upid is currently NULL in encounters
+AND EXISTS (
+    SELECT 1 
+    FROM upids u 
+    WHERE u.client_id = e.client_id 
+    AND u.upid != e.upid
+) ;
