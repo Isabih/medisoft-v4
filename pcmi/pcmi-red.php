@@ -1581,26 +1581,80 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							});
 							</script>
 							<details style="width:35%;float:left;">
-								<summary>Quand revenir Immédiatement</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 293, '') ?>
-											<label for="Signes2"> Ne s'alimente pas bien </label><br>
-											<?= red_check_box($date, $code, 294, '') ?>
-											<label for="Signes3"> De vient plus malade</label><br>
-											<?= red_check_box($date, $code, 295, '') ?>
-											<label for="Signes3"> Développe de la fièvre</label><br>
-											<?= red_check_box($date, $code, 296, '') ?>
-											<label for="Signes3"> Respire rapidement</label><br>
-											<?= red_check_box($date, $code, 297, '') ?>
-											<label for="Signes3"> Respire Difficilement</label><br>
-											<?= red_check_box($date, $code, 298, '') ?>
-											<label for="Signes4"> Sang dans les selles</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Quand revenir Immédiatement</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm293" name="pcmi293" value="293" 
+							                       onchange="toggleRevenirCheckbox(293, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm293"> Ne s'alimente pas bien</label><br>
+							                <input type="checkbox" id="pcm294" name="pcmi294" value="294" 
+							                       onchange="toggleRevenirCheckbox(294, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm294"> De vient plus malade</label><br>
+							                <input type="checkbox" id="pcm295" name="pcmi295" value="295" 
+							                       onchange="toggleRevenirCheckbox(295, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm295"> Développe de la fièvre</label><br>
+							                <input type="checkbox" id="pcm296" name="pcmi296" value="296" 
+							                       onchange="toggleRevenirCheckbox(296, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm296"> Respire rapidement</label><br>
+							                <input type="checkbox" id="pcm297" name="pcmi297" value="297" 
+							                       onchange="toggleRevenirCheckbox(297, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm297"> Respire difficilement</label><br>
+							                <input type="checkbox" id="pcm298" name="pcmi298" value="298" 
+							                       onchange="toggleRevenirCheckbox(298, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm298"> Sang dans les selles</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Quand revenir Immédiatement" checkbox via API.
+							function toggleRevenirCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRevenirImmediatement.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Revenir Immédiatement indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved "Quand revenir Immédiatement" records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRevenirImmediatement.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving 'Quand revenir Immédiatement' records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName5Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
