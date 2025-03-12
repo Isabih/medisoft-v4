@@ -1450,21 +1450,6 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							});
 							</script>
 							<details style="width:40%;float:left;">
-								<summary>Autres problèmes</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<?= red_input_box($date, $code, 289, '') ?>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-
-									</tr>
-								</table>
-							</details>
-						</section>
-					</DIV>
-					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
-						<section class="questions">
-							<details style="width:40%;float:left;">
 							    <summary>Autres problèmes</summary>
 							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
 							        <tr bgcolor="#FFF">
@@ -1522,6 +1507,27 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							    });
 							});
 							</script>
+						</section>
+					</DIV>
+					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
+						<section class="questions">
+							<details style="width:30%;float:left;">
+								<summary>Conseilller la mère</summary>
+								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+									<tr bgcolor="#FFF">
+										<td scope="col">
+											<?= red_check_box($date, $code, 290, '') ?>
+											<label for="Signes2"> Allaitement</label><br>
+											<?= red_check_box($date, $code, 291, '') ?>
+											<label for="Signes3"> Chauffer l'enfant</label><br>
+											<?= red_check_box($date, $code, 296, '') ?>
+											<label for="Signes3"> Espacement des naissances</label><br>
+											<?= red_check_box($date, $code, 292, '') ?>
+											<label for="Signes4"> Conseil sur l'alimentation, position du sein et du traitement à domicile</label><br>
+										</td>
+									</tr>
+								</table>
+							</details>
 							<details style="width:35%;float:left;">
 								<summary>Quand revenir Immédiatement</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
