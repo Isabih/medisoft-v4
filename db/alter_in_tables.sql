@@ -113,7 +113,11 @@ UPDATE evaluations_yellow SET rhie_status = 2;
 UPDATE evaluations_old SET rhie_status = 2;
 
 -- Add code column to diags table
-ALTER TABLE `diags` ADD `code` VARCHAR(30) NOT NULL DEFAULT 'NUM-00' AFTER `id`;
+ALTER TABLE diags add COLUMN`code` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'DIAG-00';
+
+ALTER TABLE posologie add COLUMN duration INT DEFAULT 0;
+
+ALTER TABLE acts add COLUMN code varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'LAB-00';
 
 
 ALTER TABLE `acts` ADD `less_unit` FLOAT NOT NULL AFTER `act`, 
@@ -146,11 +150,6 @@ UPDATE encounters SET rhie_status = 2 WHERE type = 'medication';
 
 
 
-3.ALTER TABLE posologie add COLUMN duration INT DEFAULT 0;
-
-4.ALTER TABLE acts add COLUMN code varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'NUM-00';
-
-5.ALTER TABLE diags add COLUMN`code` varchar(30) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL DEFAULT 'NUM-00';
 
 SELECT COUNT(*) AS total FROM encounters WHERE client_id = 17380 AND type IN ('medication') AND rhie_status = 2
 
@@ -166,4 +165,3 @@ SELECT client_id, COUNT(*) as count FROM clients GROUP BY client_id HAVING COUNT
 UPDATE clients
 SET date = CURDATE()
 WHERE date LIKE '%-00';
-
