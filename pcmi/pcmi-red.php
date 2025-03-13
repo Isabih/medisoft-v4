@@ -1137,238 +1137,720 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName2Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:65%;float:left;">
-								<summary>Problème d'alimentation et d'insuffisance pondérale</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<label for="Signes1"><b>RECHERCHE LES DIFFUCULTES A SE NOURRIR</b></label><br>
-											<label for="Signes3"> Combien de tetees en 24h: <?= red_input_box($date, $code, 255, '') ?></label><br> <br>
-											<?= red_input_box($date, $code, 256) ?>
-											<label for="Signes1"> Allaitement au sein moins de 8 fois/ jours</label><br>
-											<?= red_check_box($date, $code, 257, '') ?>
-											<label for="Signes2"> Reçoit d'autres aliments ou liquides</label><br>
-											<?= red_check_box($date, $code, 258, '') ?>
-											<label for="Signes3"> Poids faible pour l'Âge</label><br> <br>
-											<?= red_check_box($date, $code, 259, '') ?>
-											<label for="Signes3"> Lésions buccales (Muguet)</label><br> <br>
-										</td>
-										<td>
-											<?= red_check_box($date, $code, 263, '') ?>
-											<label for="Signes1"> Menton touche le sein </label><br>
-											<?= red_check_box($date, $code, 264, '') ?>
-											<label for="Signes1"> Bouche gradement ouverte</label><br>
-											<?= red_check_box($date, $code, 265, '') ?>
-											<label for="Signes3"> Lèvre inferieur éversé</label><br> <br>
-											<label for="Signes1"> vers l'exterieur</label><br><br>
-											<?= red_check_box($date, $code, 266, '') ?>
-											<label for="Signes1"> L'aréole plus visible au dessus</label><br>
-											<label for="Signes2"> - <b>Prise de sein:</b></label><br>
-											<!-- <span for="Signes3" style="float:left;margin-left:5px;">  -->
-											<?= red_check_box($date, $code, 267, '') ?>
-											Bonne &nbsp;
-											<!-- </span>  -->
-											<?= red_check_box($date, $code, 268, '') ?>
-											Mauvaise
-											<!-- <span for="Signes3" style="float:left;margin-left:5px;">  -->
-											<!-- </span> -->
-											<?= red_check_box($date, $code, 269, '') ?>
-											Pas du tout
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											<!-- </label>  -->
-											<br> <br>
-											<label for="Signes2">- <b>Succion</b></label><br>
-											<?= red_check_box($date, $code, 270, '') ?>
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											Efficace&nbsp;
-											<!-- </label>  -->
-											<?= red_check_box($date, $code, 271, '') ?>
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											Non-Efficace
-											<!-- </label> -->
-											<?= red_check_box($date, $code, 272, '') ?>
-											<!-- <label for="Signes3" style="float:left;margin-left:5px;">  -->
-											Pas du tout
-											<!-- </label>  -->
-											<br> <br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col" colspan="2">
-											<?= red_check_box($date, $code, 260, '') ?>
-											<label for="Signes1"> Possibilité d'infection bactérienne grave ou maladie grave</label><br>
-											<?= red_check_box($date, $code, 261, '') ?>
-											<label for="Signes2"> Problème d'alimentation et du poids faible pour l'Âge</label><br>
-											<?= red_check_box($date, $code, 262, '') ?>
-											<label for="Signes3"> Pas de probléme d'alimentation et pas de pois faible pour l'Âge</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Problème d'alimentation et d'insuffisance pondérale</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <label><b>RECHERCHE LES DIFFUCULTES A SE NOURRIR</b></label><br>
+							                <label>Combien de tetees en 24h: 
+							                    <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
+							                           id="pcm255" name="255" 
+							                           onchange="updateAlim(255, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
+							                </label><br><br>
+							                <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
+							                       id="pcm256" name="256" 
+							                       onchange="updateAlim(256, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
+							                <label> Allaitement au sein moins de 8 fois/ jours</label><br>
+							                <input type="checkbox" id="pcm257" value="257" 
+							                       onchange="updateAlim(257, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Reçoit d'autres aliments ou liquides</label><br>
+							                <input type="checkbox" id="pcm258" value="258" 
+							                       onchange="updateAlim(258, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Poids faible pour l'Âge</label><br><br>
+							                <input type="checkbox" id="pcm259" value="259" 
+							                       onchange="updateAlim(259, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Lésions buccales (Muguet)</label><br><br>
+							            </td>
+							            <td>
+							                <input type="checkbox" id="pcm263" value="263" 
+							                       onchange="updateAlim(263, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Menton touche le sein </label><br>
+							                <input type="checkbox" id="pcm264" value="264" 
+							                       onchange="updateAlim(264, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Bouche gradement ouverte</label><br>
+							                <input type="checkbox" id="pcm265" value="265" 
+							                       onchange="updateAlim(265, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Lèvre inferieur éversé</label><br><br>
+							                <label> vers l'exterieur</label><br><br>
+							                <input type="checkbox" id="pcm266" value="266" 
+							                       onchange="updateAlim(266, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> L'aréole plus visible au dessus</label><br>
+							                <label>- <b>Prise de sein:</b></label><br>
+							                <input type="checkbox" id="pcm267" value="267" 
+							                       onchange="updateAlim(267, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Bonne</label>
+							                <input type="checkbox" id="pcm268" value="268" 
+							                       onchange="updateAlim(268, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Mauvaise</label>
+							                <input type="checkbox" id="pcm269" value="269" 
+							                       onchange="updateAlim(269, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Pas du tout</label><br><br>
+							                <label>- <b>Succion</b></label><br>
+							                <input type="checkbox" id="pcm270" value="270" 
+							                       onchange="updateAlim(270, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Efficace</label>
+							                <input type="checkbox" id="pcm271" value="271" 
+							                       onchange="updateAlim(271, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Non-Efficace</label>
+							                <input type="checkbox" id="pcm272" value="272" 
+							                       onchange="updateAlim(272, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Pas du tout</label><br><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col" colspan="2">
+							                <input type="checkbox" id="pcm260" value="260" 
+							                       onchange="updateAlim(260, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Possibilité d'infection bactérienne grave ou maladie grave</label><br>
+							                <input type="checkbox" id="pcm261" value="261" 
+							                       onchange="updateAlim(261, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Problème d'alimentation et du poids faible pour l'Âge</label><br>
+							                <input type="checkbox" id="pcm262" value="262" 
+							                       onchange="updateAlim(262, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+							                <label> Pas de probléme d'alimentation et pas de poids faible pour l'Âge</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update alimentation section via API.
+							function updateAlim(indicatorId, date, client, service, type, data) {
+							    var params = {
+							        value: indicatorId,
+							        date: date,
+							        client: client,
+							        service: service,
+							        type: type
+							    };
+							    if (type === "text") {
+							        params.data = data;
+							    } else if (type === "checkbox") {
+							        params.checked = data ? "true" : "false";
+							    }
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlim.php",
+							        type: "GET",
+							        data: params,
+							        success: function(response) {
+							            console.log("Indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved alimentation records and pre-populate the controls.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAlim.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.records) {
+							                response.records.forEach(function(rec){
+							                    var el = $("#pcm" + rec.pcmid);
+							                    if(el.length) {
+							                        if(el.attr("type") === "text") {
+							                            el.val(rec.value);
+							                        } else if(el.attr("type") === "checkbox") {
+							                            el.prop("checked", true);
+							                        }
+							                    }
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving alimentation records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:32%;float:left;">
-								<summary>VIH/SIDA</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 273, '') ?>
-											<label for="Signes2">PCR de confirmation positive</label><br>
-											<?= red_check_box($date, $code, 274, '') ?>
-											<label for="Signes3"> Sérologie VIH de la mere et/ou du pere positive</label><br>
-											<?= red_check_box($date, $code, 275, '') ?>
-											<label for="Signes4"> PCR ou Serologie du nourrison positive</label><br>
-											<?= red_check_box($date, $code, 276, '') ?>
-											<label for="Signes5"> Sérologie des parents inconue</label><br>
-											<?= red_check_box($date, $code, 277, '') ?>
-											<label for="Signes5"> Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 278, '') ?>
-											<label for="Signes1"> Inféction VIH Confirmée</label><br>
-											<?= red_check_box($date, $code, 279, '') ?>
-											<label for="Signes2"> Inféction VIH Possible</label><br>
-											<?= red_check_box($date, $code, 280, '') ?>
-											<label for="Signes3"> Inféction VIH Probable</label><br>
-											<?= red_check_box($date, $code, 281, '') ?>
-											<label for="Signes4"> Inféction VIH peu Probable</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>VIH/SIDA</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm273" name="pcmi273" value="273" 
+							                       onchange="toggleVIHSidaCheckbox(273, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm273">PCR de confirmation positive</label><br>
+							                <input type="checkbox" id="pcm274" name="pcmi274" value="274" 
+							                       onchange="toggleVIHSidaCheckbox(274, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm274">Sérologie VIH de la mere et/ou du pere positive</label><br>
+							                <input type="checkbox" id="pcm275" name="pcmi275" value="275" 
+							                       onchange="toggleVIHSidaCheckbox(275, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm275">PCR ou Serologie du nourrison positive</label><br>
+							                <input type="checkbox" id="pcm276" name="pcmi276" value="276" 
+							                       onchange="toggleVIHSidaCheckbox(276, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm276">Sérologie des parents inconue</label><br>
+							                <input type="checkbox" id="pcm277" name="pcmi277" value="277" 
+							                       onchange="toggleVIHSidaCheckbox(277, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm277">Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm278" name="pcmi278" value="278" 
+							                       onchange="toggleVIHSidaCheckbox(278, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm278">Inféction VIH Confirmée</label><br>
+							                <input type="checkbox" id="pcm279" name="pcmi279" value="279" 
+							                       onchange="toggleVIHSidaCheckbox(279, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm279">Inféction VIH Possible</label><br>
+							                <input type="checkbox" id="pcm280" name="pcmi280" value="280" 
+							                       onchange="toggleVIHSidaCheckbox(280, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm280">Inféction VIH Probable</label><br>
+							                <input type="checkbox" id="pcm281" name="pcmi281" value="281" 
+							                       onchange="toggleVIHSidaCheckbox(281, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm281">Inféction VIH peu Probable</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update VIH/SIDA checkbox via API.
+							function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVIHSida.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("VIH/SIDA indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating VIH/SIDA indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved VIH/SIDA records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVIHSida.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving VIH/SIDA selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName3Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:40%;float:left;">
-								<summary>Etat vaccinal à jour</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 282, '') ?>
-											<label for="Signes1"> BCG</label><br>
-											<label for="Signes1">Polio:</label><br>
-											0
-											<?= red_check_box($date, $code, 283, '') ?>
-											<!-- <label for="Signes2" style="float:left;margin-left:5px;">  -->
-											<!-- </label> -->
-											1
-											<?= red_check_box($date, $code, 284, '') ?>
-											<!-- <label for="Signes2" style="float:left;margin-left:5px;">  -->
-											<!-- </label> -->
-											<br><br>
-											<label for="Signes2"> Pentavalent:</label><br>
-											<?= red_check_box($date, $code, 285, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> 1</label> <br><br>
-											<label for="Signes2"> PCV:</label><br>
-											<?= red_check_box($date, $code, 286, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> 1</label><br><br>
-											<label for="Signes2"> Rotavirus:</label><br>
-											<?= red_check_box($date, $code, 287, '') ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> 1</label>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= red_check_box($date, $code, 288, '') ?>
-											<label for="Signes1"> Vaccination pas à jour</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Etat vaccinal à jour</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <!-- BCG -->
+							                <input type="checkbox" id="pcm282" name="pcmi282" value="282" 
+							                       onchange="toggleVaccStatusCheckbox(282, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm282"> BCG</label><br>
+							                <!-- Polio: 0 and 1 -->
+							                <label>Polio:</label><br>
+							                0 <input type="checkbox" id="pcm283" name="pcmi283" value="283" 
+							                       onchange="toggleVaccStatusCheckbox(283, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                1 <input type="checkbox" id="pcm284" name="pcmi284" value="284" 
+							                       onchange="toggleVaccStatusCheckbox(284, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" /><br><br>
+							                <label>Pentavalent:</label><br>
+							                <input type="checkbox" id="pcm285" name="pcmi285" value="285" 
+							                       onchange="toggleVaccStatusCheckbox(285, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label style="float:left;margin-left:5px;"> 1</label><br><br>
+							                <label>PCV:</label><br>
+							                <input type="checkbox" id="pcm286" name="pcmi286" value="286" 
+							                       onchange="toggleVaccStatusCheckbox(286, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label style="float:left;margin-left:5px;"> 1</label><br><br>
+							                <label>Rotavirus:</label><br>
+							                <input type="checkbox" id="pcm287" name="pcmi287" value="287" 
+							                       onchange="toggleVaccStatusCheckbox(287, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label style="float:left;margin-left:5px;"> 1</label>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm288" name="pcmi288" value="288" 
+							                       onchange="toggleVaccStatusCheckbox(288, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm288"> Vaccination pas à jour</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
-							<details style="width:40%;float:left;">
-								<summary>Autres problèmes</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<?= red_input_box($date, $code, 289, '') ?>
-									</tr>
-									<tr bgcolor="#FEFEFE">
 
-									</tr>
-								</table>
+							<script>
+							// Function to update vaccination status checkbox via API.
+							function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVaccStatus.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Vaccination indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating vaccination indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved vaccination status records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVaccStatus.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving vaccination status records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
+							<details style="width:40%;float:left;">
+							    <summary>Autres problèmes</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <!-- Text input for "Autres problèmes" (indicator 289) -->
+							                <input type="text" id="pcm289" name="289" style="width:95%; padding:2px; border-radius:5px; border:1px solid #ccc;" 
+							                       onchange="updateAutresProblemes(289, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Autres problèmes" text input via API.
+							function updateAutresProblemes(indicatorId, date, client, service, text) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAutresProblemes.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "text",
+							            data: text
+							        },
+							        success: function(response) {
+							            console.log("Autres problèmes update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Autres problèmes: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the saved "Autres problèmes" record and populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateAutresProblemes.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.record !== null) {
+							                $("#pcm289").val(response.record.value);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Autres problèmes record: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:30%;float:left;">
-								<summary>Conseilller la mère</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 290, '') ?>
-											<label for="Signes2"> Allaitement</label><br>
-											<?= red_check_box($date, $code, 291, '') ?>
-											<label for="Signes3"> Chauffer l'enfant</label><br>
-											<?= red_check_box($date, $code, 296, '') ?>
-											<label for="Signes3"> Espacement des naissances</label><br>
-											<?= red_check_box($date, $code, 292, '') ?>
-											<label for="Signes4"> Conseil sur l'alimentation, position du sein et du traitement à domicile</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Conseiller la mère</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm290" name="pcmi290" value="290" 
+							                       onchange="toggleConseilMereCheckbox(290, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm290"> Allaitement</label><br>
+							                <input type="checkbox" id="pcm291" name="pcmi291" value="291" 
+							                       onchange="toggleConseilMereCheckbox(291, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm291"> Chauffer l'enfant</label><br>
+							                <input type="checkbox" id="pcm296" name="pcmi296" value="296" 
+							                       onchange="toggleConseilMereCheckbox(296, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm296"> Espacement des naissances</label><br>
+							                <input type="checkbox" id="pcm292" name="pcmi292" value="292" 
+							                       onchange="toggleConseilMereCheckbox(292, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm292"> Conseil sur l'alimentation, position du sein et du traitement à domicile</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Conseiller la mère" checkboxes via API.
+							function toggleConseilMereCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateConseilMere.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Conseiller la mère indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved "Conseiller la mère" records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateConseilMere.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving 'Conseiller la mère' records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:35%;float:left;">
-								<summary>Quand revenir Immédiatement</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 293, '') ?>
-											<label for="Signes2"> Ne s'alimente pas bien </label><br>
-											<?= red_check_box($date, $code, 294, '') ?>
-											<label for="Signes3"> De vient plus malade</label><br>
-											<?= red_check_box($date, $code, 295, '') ?>
-											<label for="Signes3"> Développe de la fièvre</label><br>
-											<?= red_check_box($date, $code, 296, '') ?>
-											<label for="Signes3"> Respire rapidement</label><br>
-											<?= red_check_box($date, $code, 297, '') ?>
-											<label for="Signes3"> Respire Difficilement</label><br>
-											<?= red_check_box($date, $code, 298, '') ?>
-											<label for="Signes4"> Sang dans les selles</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Quand revenir Immédiatement</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm293" name="pcmi293" value="293" 
+							                       onchange="toggleRevenirCheckbox(293, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm293"> Ne s'alimente pas bien</label><br>
+							                <input type="checkbox" id="pcm294" name="pcmi294" value="294" 
+							                       onchange="toggleRevenirCheckbox(294, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm294"> De vient plus malade</label><br>
+							                <input type="checkbox" id="pcm295" name="pcmi295" value="295" 
+							                       onchange="toggleRevenirCheckbox(295, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm295"> Développe de la fièvre</label><br>
+							                <input type="checkbox" id="pcm296" name="pcmi296" value="296" 
+							                       onchange="toggleRevenirCheckbox(296, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm296"> Respire rapidement</label><br>
+							                <input type="checkbox" id="pcm297" name="pcmi297" value="297" 
+							                       onchange="toggleRevenirCheckbox(297, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm297"> Respire difficilement</label><br>
+							                <input type="checkbox" id="pcm298" name="pcmi298" value="298" 
+							                       onchange="toggleRevenirCheckbox(298, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm298"> Sang dans les selles</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Quand revenir Immédiatement" checkbox via API.
+							function toggleRevenirCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRevenirImmediatement.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Revenir Immédiatement indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved "Quand revenir Immédiatement" records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRevenirImmediatement.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving 'Quand revenir Immédiatement' records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName5Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:27%;float:left;">
-								<summary>Réfère à</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<?= red_input_box($date, $code, 299) ?>
-								</table>
+							    <summary>Réfère à</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr>
+							            <td>
+							                <input type="text" id="pcm299" name="299" 
+							                       style="width:90%; padding:2px; border-radius:5px; border:1px solid #ccc;"
+							                       placeholder="Entrez le texte ici"
+							                       onchange="updateRefer('<?= $date ?>','<?= $code ?>','<?= $service ?>', this.value)" />
+							            </td>
+							        </tr>
+							    </table>
 							</details>
-							<details style="width:30%;float:left;">
-								<summary>Visite de suivi (date)</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<?= red_input_box($date, $code, 300) ?>
-									</tr>
-									<tr bgcolor="#FEFEFE">
 
-									</tr>
-								</table>
+							<script>
+							function updateRefer(date, client, service, value) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRefer.php",
+							        type: "GET",
+							        data: {
+							            value: 299,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "text",
+							            data: value
+							        },
+							        success: function(response) {
+							            console.log("Réfère à updated: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Réfère à: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the saved value for "Réfère à" and populate the input box.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateRefer.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.value !== null) {
+							                $("#pcm299").val(response.value);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Réfère à: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
+							<details style="width:30%;float:left;">
+							    <summary>Visite de suivi (date)</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td>
+							                <input type="text" id="pcm300" name="300" style="width:100px; padding:2px; border-radius:5px; border:1px solid #ccc;"
+							                       onchange="updateVisite(300, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update Visite de suivi via API.
+							function updateVisite(indicatorId, date, client, service, data) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVisite.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            type: "text",
+							            data: data
+							        },
+							        success: function(response) {
+							            console.log("Visite de suivi update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Visite de suivi: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve the saved Visite de suivi value and pre-populate the input.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateVisite.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.record) {
+							                $("#pcm300").val(response.record.value);
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Visite de suivi: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:40%;float:left;">
-								<summary>Fait le (date): <?= red_check_box($date, $code, 301, '') ?>
-									resultats</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= red_check_box($date, $code, 302, '') ?>
-											<label for="Signes2">Amélioré </label><br>
-											<?= red_check_box($date, $code, 303, '') ?>
-											<label for="Signes3"> Détélioré</label><br>
-											<?= red_check_box($date, $code, 304, '') ?>
-											<label for="Signes3"> Stationaire</label><br>
-											<?= red_check_box($date, $code, 305, '') ?>
-											<label for="Signes3"> Non documenté</label><br>
-											<?= red_check_box($date, $code, 306, '') ?>
-											<label for="Signes3"> Décédé</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>
+							        Fait le (date): 
+							        <input type="checkbox" id="pcm301" name="pcm301" value="301" 
+							               onchange="toggleFaitLeCheckbox(301, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							        resultats
+							    </summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm302" name="pcm302" value="302" 
+							                       onchange="toggleFaitLeCheckbox(302, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm302">Amélioré</label><br>
+							                <input type="checkbox" id="pcm303" name="pcm303" value="303" 
+							                       onchange="toggleFaitLeCheckbox(303, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm303">Détélioré</label><br>
+							                <input type="checkbox" id="pcm304" name="pcm304" value="304" 
+							                       onchange="toggleFaitLeCheckbox(304, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm304">Stationnaire</label><br>
+							                <input type="checkbox" id="pcm305" name="pcm305" value="305" 
+							                       onchange="toggleFaitLeCheckbox(305, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm305">Non documenté</label><br>
+							                <input type="checkbox" id="pcm306" name="pcm306" value="306" 
+							                       onchange="toggleFaitLeCheckbox(306, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm306">Décédé</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Fait le" checkboxes via API.
+							function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateFaitLe.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Fait le indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Fait le indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved "Fait le" records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateFaitLe.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Fait le records: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName6Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
