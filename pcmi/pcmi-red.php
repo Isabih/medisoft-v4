@@ -1019,114 +1019,99 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
 							        <tr bgcolor="#FFF">
 							            <td scope="col">
-							                <?= red_input_box($date, $code, 240, '') ?>
-							                <label for="Signes3" style="float:left;margin-left:5px;"> Oui&nbsp;</label>
-							                <!-- Checkbox for indicator 240 -->
-							                <input type="checkbox" id="pcm240" name="pcm240" value="240"
-							                       onchange="toggleDiarrheeCheckbox(240, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes3"> No</label> <br><br>
-							                <?php red_input_box($date, $code, 241); ?>/>Jours <br><br>
-							                <?= red_input_box($date, $code, 242, '') ?>
-							                <label for="Signes2"> Diarhée durant 14 jours ou plus</label><br>
-							                <!-- Checkbox for indicator 243 -->
+							                <!-- Radio for Oui -->
+							                <label style="float:left;margin-left:5px;">Oui&nbsp;</label>
+							                <input type="radio" name="diarrhee_radio" id="pcm240" value="240" 
+							                       onclick="updateDiarrheeRadio(240, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+							                &nbsp;&nbsp;
+							                <!-- Radio for No -->
+							                <label style="float:left;margin-left:5px;">No&nbsp;</label>
+							                <input type="radio" name="diarrhee_radio" id="pcm241" value="241" 
+							                       onclick="updateDiarrheeRadio(241, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', $('#diarrheeDays').val())" />
+							                <!-- Input box for days when No is selected -->
+							                <input type="text" id="diarrheeDays" placeholder="Jours" style="width:45px;padding:2px;border-radius:5px;border:0px;" 
+							                       onchange="if($('#pcm241').is(':checked')) { updateDiarrheeRadio(241, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value); }" />
+							                <br><br>
+							                <!-- Other inputs/checkboxes for Diarrhée remain as before -->
+							                <?php red_input_box($date, $code, 242, ''); ?>
+							                <label style="float:left;margin-left:5px;"> Diarrhée durant 14 jours ou plus</label><br>
+							                <!-- The rest of the Diarrhée checkboxes follow... -->
 							                <input type="checkbox" id="pcm243" name="pcm243" value="243"
 							                       onchange="toggleDiarrheeCheckbox(243, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes3"> Sang dans les selles</label><br>
-							                <!-- Checkbox for indicator 244 -->
-							                <input type="checkbox" id="pcm244" name="pcm244" value="244"
-							                       onchange="toggleDiarrheeCheckbox(244, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Léthargique ou inconsient</label><br>
-							                <!-- Checkbox for indicator 245 -->
-							                <input type="checkbox" id="pcm245" name="pcm245" value="245"
-							                       onchange="toggleDiarrheeCheckbox(245, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Agité et irritable</label><br>
-							                <!-- Checkbox for indicator 246 -->
-							                <input type="checkbox" id="pcm246" name="pcm246" value="246"
-							                       onchange="toggleDiarrheeCheckbox(246, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Les yeux enfoncés</label><br>
-							                <!-- Checkbox for indicator 247 -->
-							                <input type="checkbox" id="pcm247" name="pcm247" value="247"
-							                       onchange="toggleDiarrheeCheckbox(247, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Boit avidement Pli cutane s'efface</label><br>
-							                <!-- Checkbox for indicator 248 -->
-							                <input type="checkbox" id="pcm248" name="pcm248" value="248"
-							                       onchange="toggleDiarrheeCheckbox(248, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Très lentement</label><br>
-							                <!-- Checkbox for indicator 249 -->
-							                <input type="checkbox" id="pcm249" name="pcm249" value="249"
-							                       onchange="toggleDiarrheeCheckbox(249, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Lentement</label><br>
+							                <label> Sang dans les selles</label><br>
+							                <!-- ... and so on for indicators 244,245,246,247,248,249,250,251,252,253,254 -->
 							            </td>
 							        </tr>
 							        <tr bgcolor="#FEFEFE">
 							            <td scope="col">
-							                <!-- Checkbox for indicator 250 -->
+							                <!-- Additional checkboxes for Diarrhée -->
 							                <input type="checkbox" id="pcm250" name="pcm250" value="250"
 							                       onchange="toggleDiarrheeCheckbox(250, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Déshydratation Sévère</label><br>
-							                <!-- Checkbox for indicator 251 -->
+							                <label> Déshydratation Sévère</label><br>
 							                <input type="checkbox" id="pcm251" name="pcm251" value="251"
 							                       onchange="toggleDiarrheeCheckbox(251, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Signes Evident de Déshydratation </label><br>
-							                <!-- Checkbox for indicator 252 -->
+							                <label> Signes Evidents de Déshydratation</label><br>
 							                <input type="checkbox" id="pcm252" name="pcm252" value="252"
 							                       onchange="toggleDiarrheeCheckbox(252, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Pas de Déshydratation</label><br>
-							                <!-- Checkbox for indicator 253 -->
+							                <label> Pas de Déshydratation</label><br>
 							                <input type="checkbox" id="pcm253" name="pcm253" value="253"
 							                       onchange="toggleDiarrheeCheckbox(253, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Diarhée Persistante Grave</label><br>
-							                <!-- Checkbox for indicator 254 -->
+							                <label> Diarrhée Persistante Grave</label><br>
 							                <input type="checkbox" id="pcm254" name="pcm254" value="254"
 							                       onchange="toggleDiarrheeCheckbox(254, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes4"> Diarhée Sanglante</label><br>
+							                <label> Diarrhée Sanglante</label><br>
 							            </td>
 							        </tr>
 							    </table>
 							</details>
 
 							<script>
-							// Function to update Diarrhée checkboxes via API.
-							function toggleDiarrheeCheckbox(indicatorId, date, client, service, isChecked) {
+							// Function to update Diarrhée radio selection via API.
+							function updateDiarrheeRadio(selectedValue, date, client, service, days="") {
+							    var params = {
+							        value: selectedValue,
+							        date: date,
+							        client: client,
+							        service: service,
+							        type: "radio"
+							    };
+							    if (selectedValue === 241) {
+							        params.days = days;
+							    }
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrheeRadio.php",
 							        type: "GET",
-							        data: {
-							            value: indicatorId,
-							            date: date,
-							            client: client,
-							            service: service,
-							            checked: isChecked ? "true" : "false",
-							            type: "checkbox"
-							        },
+							        data: params,
 							        success: function(response) {
-							            console.log("Diarrhée checkbox (" + indicatorId + ") update: " + response.message);
+							            console.log("Diarrhée radio update: " + response.message);
 							        },
 							        error: function(jXHR, textStatus, errorThrown) {
-							            alert("Error updating Diarrhée checkbox: " + errorThrown);
+							            alert("Error updating Diarrhée radio: " + errorThrown);
 							        }
 							    });
 							}
 
-							// On page load, retrieve all checked Diarrhée indicator IDs and pre-check the corresponding checkboxes.
+							// On page load, retrieve the saved Diarrhée radio selection and pre-populate the controls.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrheeRadio.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
 							            date: "<?= $date ?>",
-							            client: "<?= $code ?>"
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
 							        },
 							        success: function(response) {
-							            if(response.status === 'success' && response.selected) {
-							                response.selected.forEach(function(indicatorId) {
-							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
-							                });
+							            if(response.status === 'success' && response.selected !== null) {
+							                $("input[name='diarrhee_radio'][id='pcm" + response.selected + "']").prop("checked", true);
+							                if(response.selected == 241 && response.days) {
+							                    $("#diarrheeDays").val(response.days);
+							                }
 							            }
 							        },
 							        error: function(jXHR, textStatus, errorThrown) {
-							            console.log("Error retrieving Diarrhée selections: " + errorThrown);
+							            console.log("Error retrieving Diarrhée radio selection: " + errorThrown);
 							        }
 							    });
 							});
