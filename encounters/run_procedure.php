@@ -209,6 +209,8 @@ END
 DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters",
       "CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
+  DECLARE selected_encounter_id INT;
+  
   -- Skip client_id if they have any encounter with rhie_status = 1 on or before the given date
   IF EXISTS (
       SELECT 1 FROM encounters 
@@ -223,15 +225,8 @@ BEGIN
 
   -- Fetch the longest item description for eligible client_id on the given date
   SELECT 
-      d.code AS item_code,
-      d.english AS item_description,
-      dc.client_id,
-      dc.diag_id AS service_item_id,
-      dc.user AS Practitioner,
-      dc.date AS item_date,
-      e.time AS item_time,
-      enc.Diagnostics_encount_id,
-      COALESCE(enc.upid, '') AS upid
+      enc.Diagnostics_encount_id
+  INTO selected_encounter_id
   FROM diag_client dc
   INNER JOIN diags d 
       ON dc.diag_id = d.id
@@ -255,10 +250,17 @@ BEGIN
   ) AS enc
       ON enc.client_id = dc.client_id
   WHERE dc.client_id = input_client_id
-    AND dc.date = input_date  -- Filter by input date
-  ORDER BY LENGTH(d.english) DESC  -- Get the longest description
+    AND dc.date = input_date
+  ORDER BY LENGTH(d.english) DESC
   LIMIT 1;
-  
+
+  -- Delete all other encounters for the client on that date except the selected one
+  DELETE FROM encounters
+  WHERE client_id = input_client_id
+    AND date = input_date
+    AND type = 'diagnostic'
+    AND (selected_encounter_id IS NULL OR encount_id <> selected_encounter_id);
+
 END
 -- =========== End Diagnostics========",
       "-- 6) =========== Laboratoire============

@@ -9,8 +9,7 @@ DELETE FROM encounters WHERE type = 'encounter';
 DELETE FROM encounters WHERE item_id = 39 AND type NOT IN ('encountervital');
 
 -- time the encounter uploaded
-ALTER TABLE `encounters`
-ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
+ALTER TABLE `encounters` ADD `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `rhie_status`;
 
 UPDATE encounters SET rhie_status = 1 WHERE item_id = 39 AND type NOT IN ('encountervital');
 
@@ -21,6 +20,7 @@ UPDATE encounters SET rhie_status = 2 WHERE type ='medication' AND rhie_status =
 UPDATE encounters SET rhie_status = 2 WHERE type ='observationvital' AND rhie_status = 3;
 UPDATE encounters SET rhie_status = 2 WHERE type ='observationpaint' AND rhie_status = 3;
 UPDATE encounters SET rhie_status = 2 WHERE type ='diagnostic' AND rhie_status = 3;
+UPDATE encounters SET rhie_status = 2 WHERE type ='encountervital' AND rhie_status = 3;
 
 UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
 
