@@ -1,6 +1,7 @@
 -- Duplicate remove in upids
 
-DELETE u1 FROM upids u1 JOIN upids u2 ON u1.upid = u2.upid AND u1.upid_id > u2.upid_id;
+DELETE u1 FROM upids u1 JOIN upids u2 ON u1.document_number = u2.document_number AND u1.upid_id > u2.upid_id;
+SELECT * FROM upids u1 JOIN upids u2 ON u1.document_number = u2.document_number AND u1.upid_id > u2.upid_id;
 
 UPDATE upids u JOIN encounters e ON u.upid = e.upid SET u.client_id = e.client_id WHERE u.client_id = 0;
 
@@ -30,13 +31,11 @@ SELECT * FROM `upids` WHERE `document_type` LIKE 'TEMPID' AND `client_id` = 0;
 SELECT e.client_id,e.upid FROM encounters e WHERE EXISTS (SELECT 1 FROM upids u WHERE u.client_id = e.client_id) AND e.rhie_status = 3;
 
 
-UPDATE encounters e SET e.upid = (SELECT u.upid FROM upids u               WHERE u.client_id = e.client_id
-              AND u.upid IS NOT NULL
-              LIMIT 1)  -- Assuming you want to update the first matching upid from upids
-WHERE e.upid IS NULL  -- Optional: Only update where the upid is currently NULL in encounters
-AND EXISTS (
-    SELECT 1 
-    FROM upids u 
-    WHERE u.client_id = e.client_id 
-    AND u.upid != e.upid
-) ;
+-- Assuming you want to update the first matching upid from upids
+-- Optional: Only update where the upid is currently NULL in encounters
+UPDATE encounters e SET e.upid = (SELECT u.upid FROM upids u WHERE u.client_id = e.client_id AND u.upid IS NOT NULL LIMIT 1) 
+WHERE e.upid IS NULL AND EXISTS ( SELECT 1 FROM upids u WHERE u.client_id = e.client_id AND u.upid != e.upid );
+
+ 
+
+SELECT client_id, document_number, upid_id, document_type FROM upids WHERE upid = '' AND document_number IS NOT NULL AND document_number NOT LIKE 'TP%';
