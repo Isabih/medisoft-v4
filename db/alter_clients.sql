@@ -49,7 +49,7 @@ END;
 
 UPDATE clients SET district = LEFT(CAST(village AS CHAR), 2);
 
--- update District name with it's code
+-- update District name with it's code 
 UPDATE clients SET section = 23;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
