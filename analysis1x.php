@@ -101,7 +101,7 @@
 						act_item($rw,$usr);
 						elseif($insu=='UBF')
 						act_item($rw,$usr);
-						elseif($insu=='EDEN CARE')
+						elseif($insu=='GBV')
 						act_item($rw,$usr);
 						elseif($insu=='PRIVE')
 						act_item($rw,$usr);
@@ -131,8 +131,8 @@
 					med_item($rw,$usr);
 					elseif($insu=='UBF')
 					med_item($rw,$usr);
-					elseif($insu=='EDEN CARE')
-					act_item($rw,$usr);
+					elseif($insu=='GBV')
+					med_item($rw,$usr);
 					elseif($insu=='PRIVE')
 					med_item($rw,$usr);
 					elseif($insu=='RSSB')
@@ -160,8 +160,8 @@
 					conso_item($rw,$usr);
 					elseif($insu=='UBF')
 					conso_item($rw,$usr);
-					elseif($insu=='EDEN CARE')
-					act_item($rw,$usr);
+					elseif($insu=='GBV')
+					conso_item($rw,$usr);
 					elseif($insu=='PRIVE')
 					conso_item($rw,$usr);
 					elseif($insu=='RSSB')
@@ -190,7 +190,11 @@
 				$due = $tot_not_insured + $tot_insured;
 		} elseif ($insu == 'PRIVE') {
 			$due = $tot;
-		} elseif ($insu == 'Save the Children') {
+		}elseif ($insu == 'RSSB') {
+			$due = $tot;
+		} elseif ($insu == 'MMI') {
+			$due = $tot;
+		}elseif ($insu == 'Save the Children') {
 			$due = $tot_not_insured;
 		} elseif ($insu == 'PRISONER') {
 			$due = $tot_not_insured;
@@ -263,7 +267,7 @@
 			// 	$code=$row_order["client_id"];
 			/*AND item NOT IN(288)*/ 
 				$i = 0;
-				$analy = "SELECT  DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.time DESC";
+				$analy = "SELECT  DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.date DESC";
 				$retvalanaly = mysqli_query($link, $analy);
 				if (!$retvalanaly) {
 					die('Could not get data: ' . mysqli_error($link));
@@ -285,7 +289,7 @@
 					echo '<td>'; //items				
 					gaby($insu, $code, $date, $cat);
 					echo '</td>';
-					echo '<td>' . round($due,1). '</td>';
+					echo '<td>' . round($due,1). 'FRW'.'</td>';
 
 					if ($_SESSION['acc'] == 'accountant' || $_SESSION['titu'] == 'titulaire' || $_SESSION['adm'] == 'admin') {
 						echo '<td>					  
@@ -308,7 +312,7 @@
 		</table>
 	</div><br />
 	<?php if ($tdue >= 1) ?>
-	<h4>MANQUANT(LOSS):<font color="#FF0000"><?php echo round($tdue,1); ?> FRW</font>
+	<h4>MANQUANT(LOSSes):<font color="#FF0000"><?php echo round($tdue,1); ?> FRW</font>
 	</h4>
 	<?php
 		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
