@@ -18,13 +18,13 @@ $official_password = "Medisoft@hie2025";
 $official_username = "MRS_MEDISOFT";
 
 // $hie_url = $url_for_testing;
-$hie_url =$official_url;
+$hie_url = $official_url;
 
 // $hie_password = $password_for_testing;
-$hie_password =$official_password;
+$hie_password = $official_password;
 
 // $hie_username = $username_for_testing;
-$hie_username =$official_username;
+$hie_username = $official_username;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
@@ -42,9 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 		// **Determine which API to use based on document type**
 		if ($documentType === "UPI") {
-			$url = $hie_url.'/clientregistry/Patient?identifier=' . urlencode($documentNumber);
+			$url = $hie_url . '/clientregistry/Patient?identifier=' . urlencode($documentNumber);
 		} else {
-			$url = $hie_url.'/api/v1/citizens/getCitizen';
+			$url = $hie_url . '/api/v1/citizens/getCitizen';
 			$data = json_encode([
 				"documentType" => $documentType,
 				"documentNumber" => $documentNumber,
@@ -110,6 +110,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					$sex = htmlspecialchars($citizen['sex']);
 					$dob = htmlspecialchars($citizen['dateOfBirth']);
 					$place = htmlspecialchars($citizen['placeOfBirth']);
+
+					$dob = !empty($apiData['dateOfBirth']) ? date("Y-m-d", strtotime($apiData['dateOfBirth'])) : '';
+
+					echo json_encode([
+						'status' => 'ok',
+						'nida' => $apiData['documentNumber'],
+						'name' => $apiData['surName'] . ' ' . $apiData['postNames'],
+						'full_name' => $apiData['surName'] . ' ' . $apiData['postNames'],
+						'district' => $apiData['domicileDistrict'],
+						'sector' => $apiData['domicileSector'],
+						'cell' => $apiData['domicileCell'],
+						'insurance' => '',
+						'chef' => $apiData['fatherName'],
+						'dob' => $dob,
+						'upid' => $apiData['upi']
+					]);
+					exit;
 				} else {
 					$error = "Check your ID and try again.";
 				}

@@ -67,6 +67,9 @@ $encounters = array_slice($encountersData['entry'] ?? [], $startIndex, $perPage)
                         <button class="btn btn-link text-white" type="button" data-toggle="collapse"
                                 data-target="#collapse<?= $encounterId ?>" aria-expanded="true">
                             📍 <?= htmlspecialchars($location) ?> | 📅 <?= htmlspecialchars($date) ?>
+                            <strong>(<?= count($encounters) ?>
+														Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
+
                         </button>
                     </h5>
                 </div>
