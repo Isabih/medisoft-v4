@@ -1,133 +1,254 @@
 <?php
-// include('head.php');
-// include 'lib/library.php';
 session_start();
 if (!$_SESSION['name']) {
 	header("Location: login.php");
 	exit;
 }
 include 'link.php';
+include 'encounters/hie_credential.php';
 
-include 'insurances/create_upids.php';
-
-// Handle AJAX request for suggestions
-if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
-	include 'link.php'; // Ensure database connection
-
+if (isset($_GET['action'])) {
+	$action = $_GET['action'];
 	$query = trim(mysqli_real_escape_string($link, $_GET['q'] ?? ''));
-	$sql = "SELECT nida, CONCAT(beneficiary, ' ', chef) AS name 
-            FROM clients 
-            WHERE nida LIKE '%$query%' LIMIT 10";
 
-	$result = mysqli_query($link, $sql);
-	$suggestions = [];
-	if ($result) {
-		while ($row = mysqli_fetch_assoc($result)) {
-			$suggestions[] = ['nida' => $row['nida'], 'name' => $row['name']];
+	// 🔹 Fetch from database
+	if ($action === 'fetch_suggestions') {
+		$sql = "SELECT c.nida, c.district, c.section AS sector, c.cellule AS cell,c.insurance, c.chef AS family_head, c.beneficiary,u.upid, c.age, c.tel, c.client_id FROM clients c LEFT JOIN upids u ON u.client_id = c.client_id WHERE c.nida LIKE '%$query%' OR c.beneficiary LIKE '%$query%' LIMIT 10";
+		$result = mysqli_query($link, $sql);
+		$suggestions = [];
+		
+		if ($result && mysqli_num_rows($result) > 0) {
+			while ($row = mysqli_fetch_assoc($result)) {
+				$dob = !empty($row['age']) ? date("Y-m-d", strtotime($row['age'])) : '';
+				$suggestions[] = [
+					'nida' => $row['nida'],
+					'name' => $row['beneficiary'] . ' ' . $row['family_head'],
+					'full_name' => $row['beneficiary'],
+					'district' => $row['district'],
+					'sector' => $row['sector'],
+					'cell' => $row['cell'],
+					'insurance' => $row['insurance'],
+					'chef' => $row['family_head'],
+					'dob' => $dob,
+					'upid' => $row['upid'],
+					'tel' => $row['tel'],
+					'code' => $row['client_id'],
+					'status' => 'found'
+				];
+			}
+		}
+
+		echo json_encode($suggestions);
+		exit;
+	}
+
+	// 🔹 Fetch from API if not found in DB
+	if ($action === 'fetch_from_api') {
+		include 'link.php';
+		$result = $link->query("SELECT MAX(client_id) AS last_id FROM clients");
+		$row = $result->fetch_assoc();
+		$lastId = $row['last_id'] ?? 0;
+		$nextId = $lastId + 1;
+		$temp = "TP" . $datePart . formatNumberTemp($nextId);
+		// $url_for_testing = "http://197.243.24.138:5001";
+		$official_url = "https://devhie.moh.gov.rw:5000";
+
+		// $password_for_testing = "medisoft@hie2024";
+		$official_password = "Medisoft@hie2025";
+
+		// $username_for_testing = "medisoft";
+		$official_username = "MRS_MEDISOFT";
+
+		// $hie_url = $url_for_testing;
+		$hie_url = $official_url;
+
+		// $hie_password = $password_for_testing;
+		$hie_password = $official_password;
+
+		// $hie_username = $username_for_testing;
+		$hie_username = $official_username;
+
+		$username = $hie_username;
+		$password = $hie_password;
+		$url = $hie_url . '/api/v1/citizens/getCitizen';
+
+		$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+		$fid = $result->fetch_assoc()['fosaid'];
+		$fosaid = formatNumber($fid);
+		$documentType = (strlen($query) == 16) ? "NID" : "TEMP";
+
+		$data = json_encode([
+			"documentType" => $documentType,
+			"documentNumber" => $query,
+			"fosaid" => $fosaid
+		]);
+
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+		curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			'Content-Type: application/json',
+			'Content-Length: ' . strlen($data)
+		]);
+
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlError = curl_error($ch);
+		curl_close($ch);
+
+		// 🔹 Debugging API Response
+		file_put_contents("api_debug.log", "API Response: " . $response . "\n", FILE_APPEND);
+
+		// Handle API errors
+		if ($httpCode != 200 || empty($response)) {
+			echo json_encode([
+				'status' => 'error',
+				'message' => "API Request Failed: HTTP Code $httpCode. Error: $curlError",
+				'raw_response' => htmlentities($response)
+			]);
+			exit;
+		}
+
+		$apiResult = json_decode($response, true);
+		if (!$apiResult || json_last_error() !== JSON_ERROR_NONE) {
+			echo json_encode([
+				'status' => 'error',
+				'message' => 'Invalid JSON response: ' . json_last_error_msg(),
+				'raw_response' => htmlentities($response)
+			]);
+			exit;
+		}
+
+		if ($apiResult['status'] === 'ok') {
+			$apiData = $apiResult['data'];
+			$dob = !empty($apiData['dateOfBirth']) ? date("Y-m-d", strtotime($apiData['dateOfBirth'])) : '';
+
+			echo json_encode([
+				'status' => 'ok',
+				'nida' => $apiData['documentNumber'],
+				'name' => $apiData['surName'] . ' ' . $apiData['postNames'],
+				'full_name' => $apiData['surName'] . ' ' . $apiData['postNames'],
+				'district' => $apiData['domicileDistrict'],
+				'sector' => $apiData['domicileSector'],
+				'cell' => $apiData['domicileCell'],
+				'insurance' => '',
+				'chef' => $apiData['fatherName'],
+				'dob' => $dob,
+				'upid' => $apiData['upi']
+			]);
+			exit;
 		}
 	}
-	echo json_encode($suggestions);
-	exit;
 }
 
-$usr=$_SESSION['name'];
+$usr = $_SESSION['name'];
 $select_query = "SELECT * FROM users WHERE fullname='$usr'";
-$select_query_run = mysqli_query($link,$select_query);		
-		if($select_query_run)
-		{
-			if(mysqli_num_rows($select_query_run) > 0)
-			{
-				$row = mysqli_fetch_array($select_query_run,MYSQLI_ASSOC);				
-				$use_id=$row['id'];
-				$fullname=$row['fullname'];
-				$post=$row['post'];
-				$username=$row['username'];
-				$password=$row['password'];
-				$levels=$row['levels'];
-			}
-			else
-			{ die('Error in the SELECT query' . mysqli_error($link));	}
-		}
+$select_query_run = mysqli_query($link, $select_query);
+if ($select_query_run) {
+	if (mysqli_num_rows($select_query_run) > 0) {
+		$row = mysqli_fetch_array($select_query_run, MYSQLI_ASSOC);
+		$use_id = $row['id'];
+		$fullname = $row['fullname'];
+		$post = $row['post'];
+		$username = $row['username'];
+		$password = $row['password'];
+		$levels = $row['levels'];
+	} else {
+		die('Error in the SELECT query' . mysqli_error($link));
+	}
+}
 
 //////////////////////////////////////Inventory////////////////////////////////////////////////////
-$user=$use_id;
-$datei=date('Y-m-d');
-$mf=date('m',strtotime($datei));
-$de=date('d',strtotime($datei));
-$lastde=date('t',strtotime($datei));
+$user = $use_id;
+$datei = date('Y-m-d');
+$mf = date('m', strtotime($datei));
+$de = date('d', strtotime($datei));
+$lastde = date('t', strtotime($datei));
 
 //the day to execute the code or to insert
-if($de == 01){
-  
-  $previous_date = date("Y-m-d", strtotime ( '-1 month' , strtotime ( $datei ) )) ;
-  $previous_month = date('m',strtotime($previous_date));
-  $previous_year = date('Y',strtotime($previous_date));
-  $previous_days=cal_days_in_month(CAL_GREGORIAN,$previous_month,$previous_year);
-  $my_desire_date = date(''.$previous_year.'-'.$previous_month.'-'.$previous_days.'');
+if ($de == 01) {
 
-  //date adjustment test
-  // echo "date of :".$datei."\n its previous_date :".$previous_date."\n my_desired_date:".$my_desire_date; 
+	$previous_date = date("Y-m-d", strtotime('-1 month', strtotime($datei)));
+	$previous_month = date('m', strtotime($previous_date));
+	$previous_year = date('Y', strtotime($previous_date));
+	$previous_days = cal_days_in_month(CAL_GREGORIAN, $previous_month, $previous_year);
+	$my_desire_date = date('' . $previous_year . '-' . $previous_month . '-' . $previous_days . '');
 
-  // inserting here
-  $qry="SELECT DISTINCT prod_id FROM stock";
-  $qry_run=mysqli_query($link,$qry);
-  if(!$qry_run){die("Could not Select data: ".mysqli_error($link));}	
-     while($row=mysqli_fetch_assoc($qry_run))
-     {		
-        $prid=$row['prod_id'];
-        $qr="SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
-        $qr_run=mysqli_query($link,$qr);
-        if(!$qr_run){die("Could not Select data: ".mysqli_error($link));}				
-        while($rw=mysqli_fetch_assoc($qr_run))
-        {		
-        $bchn=$rw['batchno'];
-        $exdt=$rw['expdate'];
-        $balan=$rw['balance'];
-        
-        $q="SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
-        $qr=mysqli_query($link,$q);
-        if(!$qr){die("Could not Select data: ".mysqli_error($link));}
-        if(mysqli_num_rows($qr)>0)
-        {}else{
-        $iz=mysqli_query($link,"INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
-        if(! $iz ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
-        }
+	//date adjustment test
+	// echo "date of :".$datei."\n its previous_date :".$previous_date."\n my_desired_date:".$my_desire_date; 
 
+	// inserting here
+	$qry = "SELECT DISTINCT prod_id FROM stock";
+	$qry_run = mysqli_query($link, $qry);
+	if (!$qry_run) {
+		die("Could not Select data: " . mysqli_error($link));
+	}
+	while ($row = mysqli_fetch_assoc($qry_run)) {
+		$prid = $row['prod_id'];
+		$qr = "SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
+		$qr_run = mysqli_query($link, $qr);
+		if (!$qr_run) {
+			die("Could not Select data: " . mysqli_error($link));
+		}
+		while ($rw = mysqli_fetch_assoc($qr_run)) {
+			$bchn = $rw['batchno'];
+			$exdt = $rw['expdate'];
+			$balan = $rw['balance'];
 
-        }
-      }
- 
-	  // consummables here
-	  $qry_con="SELECT DISTINCT consum_id FROM stock_consum";
-	  $qry_con_run=mysqli_query($link,$qry_con);
-	  if(!$qry_con_run){die("Could not Select data: ".mysqli_error($link));}	
-		 while($row=mysqli_fetch_assoc($qry_con_run))
-		 {		
-			$conid=$row['consum_id'];
-			$qrc="SELECT * FROM stock_consum WHERE consum_id=$conid ORDER BY stock_id DESC LIMIT 1";
-			$qrc_run=mysqli_query($link,$qrc);
-			if(!$qrc_run){die("Could not Select data: ".mysqli_error($link));}				
-			while($rw=mysqli_fetch_assoc($qrc_run))
-			{		
-			$bchn=$rw['batchno'];
-			$exdt=$rw['expdate'];
-			$balan=$rw['balance'];
-			
-			$qc="SELECT * FROM stock_consum WHERE consum_id=$conid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
-			$qcr=mysqli_query($link,$qc);
-			if(!$qcr){die("Could not Select data: ".mysqli_error($link));}
-			if(mysqli_num_rows($qcr)>0)
-			{}else{
-			$izc=mysqli_query($link,"INSERT INTO stock_consum(consum_id,date,from_to,batchno,expdate,balance,user) VALUES ($conid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
-			if(! $izc ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
+			$q = "SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
+			$qr = mysqli_query($link, $q);
+			if (!$qr) {
+				die("Could not Select data: " . mysqli_error($link));
 			}
+			if (mysqli_num_rows($qr) > 0) {
+			} else {
+				$iz = mysqli_query($link, "INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)");
+				if (! $iz) {
+					die('Could not Insert data1: ' . mysqli_error($link));
+				}
 			}
-		  }  
-   
+		}
+	}
+
+	// consummables here
+	$qry_con = "SELECT DISTINCT consum_id FROM stock_consum";
+	$qry_con_run = mysqli_query($link, $qry_con);
+	if (!$qry_con_run) {
+		die("Could not Select data: " . mysqli_error($link));
+	}
+	while ($row = mysqli_fetch_assoc($qry_con_run)) {
+		$conid = $row['consum_id'];
+		$qrc = "SELECT * FROM stock_consum WHERE consum_id=$conid ORDER BY stock_id DESC LIMIT 1";
+		$qrc_run = mysqli_query($link, $qrc);
+		if (!$qrc_run) {
+			die("Could not Select data: " . mysqli_error($link));
+		}
+		while ($rw = mysqli_fetch_assoc($qrc_run)) {
+			$bchn = $rw['batchno'];
+			$exdt = $rw['expdate'];
+			$balan = $rw['balance'];
+
+			$qc = "SELECT * FROM stock_consum WHERE consum_id=$conid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
+			$qcr = mysqli_query($link, $qc);
+			if (!$qcr) {
+				die("Could not Select data: " . mysqli_error($link));
+			}
+			if (mysqli_num_rows($qcr) > 0) {
+			} else {
+				$izc = mysqli_query($link, "INSERT INTO stock_consum(consum_id,date,from_to,batchno,expdate,balance,user) VALUES ($conid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)");
+				if (! $izc) {
+					die('Could not Insert data1: ' . mysqli_error($link));
+				}
+			}
+		}
+	}
 }
 
 /////////////////////////////////////End-Inventory/////////////////////////////////////////////////
 ?>
+
 
 <head>
 	<meta charset="utf-8">
@@ -190,12 +311,12 @@ if($de == 01){
 		<div class="container">
 			<!-- header section -->
 			<?php
-			require 'link.php';
+			// require 'link.php';
 			require "php/header.php";
 			createHeaderHome('home', 'Home', 'Insurance & UPID generate');
 			?>
 			<!-- header section end -->
-			<div class="card border border-white" style="height: 740px; overflow:hidden;">
+			<div class="card border border-white" style=" overflow:hidden;">
 				<div class="card-body">
 					<div class="row">
 						<div class="col-4">
@@ -213,14 +334,15 @@ if($de == 01){
 							<?php if (isset($_POST['search_upid'])): ?>
 								<form action="" method="post">
 									<input type="hidden" name="client2" value="">
-									<button class="btn btn-info"><span>Generate UPID </span></button>
+									<button class="btn btn-info"><span>New Patient </span></button>
 								</form>
 							<?php endif; ?>
 						</div>
 						<div class="col-5">
 							<form action="details.php" method="post" onsubmit="ale(event)" id="formabc"
 								class="input-group mb-3 shadow-sm rounded">
-								<input type="text" size="50" name="code" id="" class="form-control border border-secondary rounded mr-1"
+								<input type="text" size="50" name="code" id=""
+									class="form-control border border-secondary rounded mr-1"
 									placeholder="Old case (code:567)">
 								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>"
 									class="form-control border border-secondary ml-1">
@@ -234,112 +356,272 @@ if($de == 01){
 					<div class="row m-1 p-3">
 						<?php if (!isset($_POST['search_upid'])): ?>
 							<div class="col">
-								<?php if (!isset($upid) || !isset($_POST['skip_to_insurance'])): ?>
-									<form method="POST" action="" class="" name="form1"
-										onsubmit="return stringlength(document.form1.documentNumber,16,16)">
-										<h6>Generate UPID for New Patient</h6>
-										<!-- Select Document Type: -->
-										<label for="documentType"></label>
-										<select name="documentType" id="documentType" class="form-control" required
-											onchange="handleDocumentTypeChange()">
-											<option value="">-- Select Document Type --</option>
-											<?php if (isset($_POST['existing'])): ?>
-												<option value="NID">National ID</option>
-												<option value="TEMPID">No Document</option>
-											<?php else: ?>
-												<option value="NID">National ID</option>
-												<option value="UPI">UPID</option>
-												<option value="NID_APP_NO">NID Application Number</option>
-												<option value="NIN">NIN</option>
-												<option value="Passport">Passport</option>
-												<option value="ForeignerID">Foreigner ID</option>
-												<option value="TEMPID">No Document</option>
-											<?php endif; ?>
-										</select>
-										<!-- Enter Document Number: -->
-										<label for="documentNumber"></label>
-										<?php if (isset($_POST['existing'])): ?>
-											<?php if (strlen($_POST['nida']) >= 16): ?>
-												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-													value="<?= $_POST['nida'] ?>" placeholder="e.g., 1193000000000" required>
-											<?php else: ?>
-												<div id="documentNumberContainer" class="position-relative mt-3">
-													<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-														placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
-													<ul id="suggestionsList" class="list-group position-absolute w-100"
-														style="z-index: 1000; display: none;"></ul>
-												</div>
-											<?php endif; ?>
-											<input type="hidden" name="code" value="<?= $_POST['code'] ?>">
-											<input type="hidden" name="date" value="<?= $_POST['date'] ?>">
-										<?php else: ?>
-											<div id="documentNumberContainer" class="position-relative mt-3">
-												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-													placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
-												<ul id="suggestionsList" class="list-group position-absolute w-100"
-													style="z-index: 1000; display: none;"></ul>
-											</div>
-										<?php endif; ?>
-										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
+								<div class="mb-3">
+									<form action="" method="post">
+										<label for="documentNumber" class="form-label">National ID
+											(NID)</label>
+										<div class="position-relative">
+											<input type="hidden" name="documentType" id="documentType" value="NID" />
+											<input class="form-control" type="text" name="documentNumber"
+												id="documentNumber" placeholder="e.g., 1193000000000" maxlength="16"
+												required oninput="fetchSuggestions(this.value)">
+											<ul id="suggestionsList" class="list-group position-absolute w-100"
+												style="z-index: 1000; display: none;"></ul>
+										</div>
+										<button id="fetchApiButton" type="submit" class="btn btn-warning mt-2"
+											style="display: none;">
+											Fetch from API
+										</button>
 									</form>
-								<?php endif; ?>
-								<?php if (isset($upid) || isset($_POST['skip_to_insurance'])): ?>
-									<?php if (!empty($_POST['code'])) {
-										echo "Patient Exist as Code " . $_POST['code'] . "";
-										insuranceForm('Details', 'details.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-									} else {
-										echo '<div class="d-flex">';
-										insuranceForm('MUTUELLE(CBHI)', 'insurances/musa.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('RSSB(RAMA)', 'insurances/rssb.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('MMI', 'insurances/mmi.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('PRIME', 'insurances/prime.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('PRIVE', 'insurances/prive.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('RADIANT', 'insurances/radiant.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('SANLAM', 'insurances/sanlam.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('INDIGENTS', 'insurances/indigents.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('PRISONER', 'insurances/prisoner.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('UR', 'insurances/ur.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('UBF', 'insurances/ubf.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										insuranceForm('EDEN CARE', 'insurances/eden.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-										echo '<div class="d-flex">';
-										insuranceForm('Save the Children', 'insurances/children.php', $upid, $documentType, $documentNumber, $name, $sex, $dob, $place);
-										echo '</div>';
-									}
-									?>
-								<?php endif; ?>
+
+								</div>
+								<form method="POST" action="" name="form1" class="container mt-4">
+									<h6 class="text-center mb-4">New Patient Registration</h6>
+									<div class="card p-4 border border-secondary">
+										<div class="row">
+											<!-- Left Column -->
+											<div class="col-md-6">
+
+
+
+												<!-- National ID (NID) -->
+
+
+												<!-- Insurance Dropdown -->
+												<div class="mb-3">
+													<label class="form-label">Insurance</label>
+													<select class="form-control" name="insurance" id="insurance" required
+														onchange="toggleFamilyHead()">
+														<option value="">Select Insurance</option>
+														<?php
+														// include 'link.php';
+														$query = "SELECT id, used_name, name FROM insurance";
+														$result = mysqli_query($link, $query);
+														while ($row = mysqli_fetch_assoc($result)) {
+															echo "<option value='" . $row['used_name'] . "'>" . $row['name'] . "</option>";
+														}
+														?>
+													</select>
+												</div>
+
+												<!-- Family Head NID (Visible only for MUTUELLE(CBHI)/MUSA) -->
+												<div class="mb-3" id="familyHeadContainer" style="display: none;">
+													<label for="familyHeadNID" class="form-label">Family Head NID</label>
+													<input class="form-control" type="text" name="familyHeadNID"
+														id="familyHeadNID" placeholder="Enter Family Head NID">
+												</div>
+												<!-- Category -->
+												<div class="mb-3">
+													<label for="category" class="form-label">Category</label>
+													<input class="form-control" type="text" name="category" id="category"
+														placeholder="Enter category" required>
+												</div>
+
+												<!-- Date (Default to Today) -->
+												<div class="mb-3">
+													<label for="date" class="form-label">Date</label>
+													<input class="form-control" type="date" name="date" id="date"
+														value="<?php echo date('Y-m-d'); ?>" required>
+												</div>
+
+
+
+
+												<!-- Date of Birth (DOB) -->
+												<div class="mb-3">
+													<label class="form-label">Date of Birth</label>
+													<div class="d-flex gap-2">
+														<select class="form-control" name="dob_day" id="dob_day" required>
+															<option value="">Day</option>
+															<?php for ($i = 1; $i <= 31; $i++)
+																echo "<option value='$i'>$i</option>"; ?>
+														</select>
+														<select class="form-control" name="dob_month" id="dob_month"
+															required>
+															<option value="">Month</option>
+															<?php for ($i = 1; $i <= 12; $i++)
+																echo "<option value='$i'>$i</option>"; ?>
+														</select>
+														<select class="form-control" name="dob_year" id="dob_year" required>
+															<option value="">Year</option>
+															<?php for ($i = date('Y'); $i >= 1900; $i--)
+																echo "<option value='$i'>$i</option>"; ?>
+														</select>
+													</div>
+												</div>
+
+												<!-- Phone Number -->
+												<div class="mb-3">
+													<label for="phone" class="form-label">Phone Number</label>
+													<input class="form-control" type="text" name="phone" id="phone"
+														placeholder="Enter phone number" required>
+												</div>
+											</div>
+
+											<!-- Right Column -->
+											<div class="col-md-6">
+
+
+												<!-- Full Name Field -->
+												<div class="mb-3">
+													<label class="form-label">Full Name</label>
+													<input class="form-control" type="text" name="fullName" id="fullName"
+														placeholder="Enter Full Name" required>
+												</div>
+
+												<!-- Prisoner -->
+												<div class="mb-3">
+													<label class="form-label">Prisoner</label>
+													<select class="form-control" name="prisoner" id="prisoner" required>
+														<option value="No">No</option>
+														<option value="Yes">Yes</option>
+													</select>
+												</div>
+
+												<!-- Gender -->
+												<div class="mb-3">
+													<label class="form-label">Gender</label>
+													<select class="form-control" name="gender" id="gender" required>
+														<option value="Male">Male</option>
+														<option value="Female">Female</option>
+														<option value="Other">Other</option>
+													</select>
+												</div>
+
+												<!-- Disability -->
+												<div class="mb-3">
+													<label class="form-label">Disability</label>
+													<select class="form-control" name="disability" id="disability" required>
+														<option value="No">No</option>
+														<option value="Yes">Yes</option>
+													</select>
+												</div>
+
+												<!-- Client Code -->
+												<div class="mb-3">
+													<label for="code" class="form-label">Beneficiary ID</label>
+													<input class="form-control" type="text" name="code" id="code"
+														placeholder="Get patient Code" readonly>
+												</div>
+
+												<!-- upid -->
+												<div class="mb-3">
+													<label for="beneficiaryID" class="form-label">UPID</label>
+													<input class="form-control" type="text" name="upid" id="upid"
+														placeholder="Grobal patient ID" readonly>
+												</div>
+											</div>
+										</div>
+
+										<!-- Location Fields -->
+										<div class="mb-3">
+											<label class="form-label">Location</label>
+											<div class="row">
+												<div class="col-md-3">
+													<input class="form-control" type="text" name="district" id="district"
+														placeholder="Enter District" required>
+												</div>
+												<div class="col-md-3">
+													<input class="form-control" type="text" name="sector" id="sector"
+														placeholder="Enter Sector" required>
+												</div>
+												<div class="col-md-3">
+													<input class="form-control" type="text" name="cell" id="cell"
+														placeholder="Enter Cell" required>
+												</div>
+												<div class="col-md-3">
+													<input class="form-control" type="text" name="village" id="village"
+														placeholder="Enter Village" required>
+												</div>
+											</div>
+										</div>
+
+										<!-- Auto-fill Fields from Database with Suggestions -->
+										<script>
+											function fetchSuggestions(value) {
+												if (value.length = 0) {
+													document.getElementById('suggestionsList').style.display = 'none';
+													document.getElementById('fetchApiButton').style.display = 'none';
+													return;
+												}
+
+												fetch(`homex.php?action=fetch_suggestions&q=${value}`)
+													.then(response => response.json())
+													.then(data => {
+														let suggestionsList = document.getElementById('suggestionsList');
+														suggestionsList.innerHTML = "";
+
+														if (data.length > 0 && data[0].status === "found") {
+															suggestionsList.style.display = 'block';
+															document.getElementById('fetchApiButton').style.display = 'none';
+
+															data.forEach(client => {
+																let li = document.createElement('li');
+																li.classList.add('list-group-item', 'list-group-item-action');
+																li.textContent = `${client.nida} - ${client.name}`;
+
+																li.onclick = function() {
+																	fillForm(client);
+																	suggestionsList.style.display = 'none';
+																};
+
+																suggestionsList.appendChild(li);
+															});
+														} else {
+															suggestionsList.style.display = 'none';
+															document.getElementById('fetchApiButton').style.display = 'block';
+														}
+													})
+													.catch(error => console.error('Error fetching suggestions:', error));
+											}
+
+											function fetchFromAPI() {
+												let nida = document.getElementById('documentNumber').value;
+
+												fetch(`homex.php?action=fetch_from_api&q=${nida}`)
+													.then(response => response.json())
+													.then(client => {
+														if (client.status === "ok") {
+															fillForm(client);
+														} else {
+															alert("No data found in API.");
+														}
+													})
+													.catch(error => console.error('Error fetching from API:', error));
+											}
+
+											function fillForm(client) {
+												document.getElementById('fullName').value = client.full_name;
+												document.getElementById('district').value = client.district;
+												document.getElementById('sector').value = client.sector;
+												document.getElementById('cell').value = client.cell;
+												document.getElementById('insurance').value = client.insurance;
+												document.getElementById('familyHeadNID').value = client.chef;
+												document.getElementById('upid').value = client.upid;
+
+												let dob = new Date(client.dob);
+												document.getElementById('dob_day').value = dob.getDate();
+												document.getElementById('dob_month').value = dob.getMonth() + 1;
+												document.getElementById('dob_year').value = dob.getFullYear();
+											}
+										</script>
+
+
+										<div class="text-center">
+											<button type="submit" class="mt-3 btn btn-primary">Register Patient</button>
+										</div>
+									</div>
+								</form>
 
 							</div>
-							<fieldset class="col mx-4 rounded">
-								<?php if (isset($upid)): ?>
-									<legend>UPID Generated</legend>
-									<p><strong>UPID:</strong><?= $upid ?></p>
-									<p><strong><?= $documentType ?>:</strong> <?= $documentNumber ?></p>
-									<p><strong>Name:</strong> <?= $name ?></p>
-									<p><strong>Sex:</strong> <?= $sex ?></p>
-									<p><strong>Date and Place of Birth: <br></strong> <?= $dob . ' - ' . $place ?></p>
-								<?php else: ?>
-									<legend>Search or Generate UPID</legend>
-								<?php endif; ?>
-								<?php if (isset($error)): ?>
-									<div class="alert alert-danger mt-3"><?= $error ?></div>
-									<!-- <button type="submit" class="btn btn-primary" id="continueBtn">Continue</button> -->
-								<?php endif; ?>
-							</fieldset>
+							<!-- Todays no paid patient section  -->
 							<fieldset class="col-5 shadow-sm rounded" style="overflow-y: scroll; height: 340px;">
 								<legend>
 									<font color=salmon>TODAY'S NOT PAID CLIENTS</font>
 								</legend>
 								<div class="col-md-12 form-group d-flex mt-2">
-									<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+									<input type="text" class="form-control border border-warning" placeholder="Search "
+										id="searchInput">
 								</div>
 								<table class="table">
 									<tr>
@@ -423,7 +705,9 @@ if($de == 01){
 									</tbody>
 								</table>
 							</fieldset>
+
 						<?php else: ?>
+							<!-- Searched patient table display -->
 							<div class="col mx-1 bg-light" style="height: 720px; overflow-y:scroll;">
 
 								<table class="table table-striped-columns" id="existingTable" class="display">
@@ -500,58 +784,6 @@ if($de == 01){
 			</div>
 		</div>
 	</div>
-	<?php
-	function insuranceForm($btname, $action, $upid, $documentType, $documentNumber, $name, $sex, $dob, $place)
-	{
-	?>
-		<form method="POST" action="<?= $action ?>" id="insuranceForm" class="m-1" target="_parent">
-			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown" value="<?= $action ?>">
-			<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
-			<?php // if ($documentType == 'TEMPID'): 
-			?>
-			<!-- <input class="form-control m-1" type="text" name="name_rhie" value="" placeholder="BENEFICIARY NAME" required>
-				<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
-					<option value="">-- Select Sex --</option>
-					<option value="M">Male</option>
-					<option value="F">Female</option>
-				</select>
-				<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
-				<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>"> -->
-			<?php //else: 
-			?>
-			<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>">
-			<input class="form-control m-1" type="hidden" name="date" value="<?= $_POST['date'] ?>">
-			<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
-			<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
-			<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
-			<?php //endif 
-			?>
-			<input class="form-control m-1" type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
-			<input class="form-control m-1" type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
-			<input class="form-control m-1" type="hidden" name="place_rhie" value="<?= $place ?>">
-			<button type="submit" class="btn btn-primary"><?= $btname ?></button>
-		</form>
-	<?php
-	}
-	?>
-
-	<script>
-		const insuranceForm = document.getElementById('insuranceForm');
-		const insuranceDropdown = document.getElementById('insuranceDropdown');
-
-		document.getElementById('insuranceForm').addEventListener('submit', function(e) {
-			e.preventDefault();
-			const selectedLink = document.getElementById('insuranceDropdown').value;
-			if (selectedLink) {
-				this.action = selectedLink;
-				// alert(this.action);
-				this.method = "POST";
-				this.submit();
-			} else {
-				alert('Please select an insurance option.');
-			}
-		});
-	</script>
 
 	<script>
 		const searchInput = document.getElementById('searchInput');
@@ -586,76 +818,19 @@ if($de == 01){
 	</script>
 
 	<script>
-		function handleDocumentTypeChange() {
-			const documentType = document.getElementById('documentType').value;
-			const documentNumberContainer = document.getElementById('documentNumberContainer');
-			const documentNumberInput = document.getElementById('documentNumber');
+		function toggleFamilyHead() {
+			let insurance = document.getElementById("insurance").value;
+			let familyHeadContainer = document.getElementById("familyHeadContainer");
 
-			if (documentType === 'TEMPID') {
-				// Hide the input and set its value to 0
-				documentNumberContainer.style.display = 'none';
-				documentNumberInput.value = '1111111111111111';
+			if (insurance === "MUSA") {
+				familyHeadContainer.style.display = "block";
 			} else {
-				// Show the input and clear its value
-				documentNumberContainer.style.display = 'block';
-				documentNumberInput.value = '';
+				familyHeadContainer.style.display = "none";
 			}
-		}
-
-		function validateForm() {
-			const documentType = document.getElementById('documentType').value;
-			const documentNumberInput = document.getElementById('documentNumber');
-
-			// Skip validation if 'No Document' is selected
-			if (documentType === 'TEMPID') {
-				return true;
-			}
-
-			// Ensure document number is 16 characters
-			if (documentNumberInput.value.length !== 16) {
-				alert("Document Number must be exactly 16 characters.");
-				return false;
-			}
-
-			return true;
-		}
-
-		// Fetch suggestions as the user types in the document number field
-		function fetchSuggestions(query) {
-			const suggestionsList = document.getElementById('suggestionsList');
-			suggestionsList.innerHTML = '';
-			suggestionsList.style.display = 'none';
-
-			if (query.length < 3) return; // Fetch suggestions only after 3 characters
-
-			fetch(`?action=fetch_suggestions&q=${encodeURIComponent(query)}`)
-				.then(response => response.json())
-				.then(data => {
-					if (data.length > 0) {
-						suggestionsList.style.display = 'block';
-						data.forEach(item => {
-							const li = document.createElement('li');
-							li.className = 'list-group-item list-group-item-action';
-							li.textContent = `${item.nida} (${item.name})`;
-							li.onclick = () => selectSuggestion(item.nida);
-							suggestionsList.appendChild(li);
-						});
-					} else {
-						const li = document.createElement('li');
-						li.className = 'list-group-item text-danger';
-						li.textContent = 'No client found';
-						suggestionsList.appendChild(li);
-						suggestionsList.style.display = 'block';
-					}
-				})
-				.catch(err => console.error('Error fetching suggestions:', err));
-		}
-
-		// Set the selected suggestion in the Document Number field
-		function selectSuggestion(nida) {
-			document.getElementById('documentNumber').value = nida;
-			document.getElementById('suggestionsList').style.display = 'none';
 		}
 	</script>
+
+
+
 
 	<?php include('foot.php'); ?>
