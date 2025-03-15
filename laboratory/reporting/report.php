@@ -2,8 +2,10 @@
 session_start();
 include('../../link.php');
 ini_set('memory_limit', '500M');
-ini_set('max_execution_time', 0);
-error_reporting(E_ERROR | E_PARSE);
+// ini_set('max_execution_time', 0);
+// error_reporting(E_ERROR | E_PARSE);
+error_reporting(E_ALL); // Report all types of errors
+ini_set('display_errors', 1);
 // chosen period
 if (isset($_POST['periode'])) {
   $period = $_POST['periode'];

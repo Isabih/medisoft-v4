@@ -144,7 +144,7 @@ $no = $no + 1;
 					// } else {
 					// echo '<strong>TOTAL: ' . $total . 'FRW</strong><br>';
 					if ($insu == 'PRIVE') {
-					echo '<strong>TOTAL: ' . $gt + $total_not . 'FRW</strong><br>';
+						echo '<strong>TOTAL' . $gt + $total_not . 'FRW</strong><br>';
 
 					}else {
 					echo '<strong>TOTAL: ' . $gt . 'FRW</strong><br>';
@@ -159,10 +159,10 @@ $no = $no + 1;
 							echo 'TM-.' .$insu. '. = ' . $ticket . '<br>';
 						}
 						echo 'TM-Ambulance: ' . round($ambulancia * 0.1,2). 'FRW<br>';
-						if ($insu == 'MUSA'){
+						if ($insu == 'MUSA' && $insu=='RSSB'){
 						echo '<strong>TOTAL DUE: ' . $due_client . 'FRW</strong><br>';
 						}else {
-						echo '<strong>TOTAL DUE: ' . $due_client + $total_not. 'FRW</strong><br>';
+						echo '<strong>TOTAL DUE: ' . $due_client + $tot_not. 'FRW</strong><br>';
 
 						}
 					} else {

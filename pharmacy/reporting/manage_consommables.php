@@ -132,28 +132,31 @@ session_start();
 						</thead>
 						<tbody>
 							<?php
-							if (isset($_POST['p1']) && isset($_POST['p2'])) {
-								$i = 0;
-								$firstprev = 0;
-								$tot = 0;
-								$totstock = 0;
-								$med = "SELECT DISTINCT item, description FROM orders, products WHERE orders.item=products.prod_id AND orders.date BETWEEN '$p1' AND '$p2' AND orders.type='med' ORDER BY description ASC";
-								$retvalmed = mysqli_query($link, $med);
-								if (!$retvalmed) {
-									die('Could not get data: ' . mysqli_error($link));
-								}
-								while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-									$i++;
-									$rowClass = ($i % 2 == 0) ? 'table-success' : '';
-									echo '<tr class="' . $rowClass . '">';
-									$med = $rowmed['item'];
-									$pod = $rowmed['description'];
-									echo '<td>' . $i . '</td>';
-									echo '<td>' . htmlspecialchars($pod) . '</td>';
-									$med1 = "SELECT SUM(orders.quantity) as total_qty, orders.unityp, products.prod_id, products.qtty FROM orders, products WHERE orders.type='med' AND orders.item='$med' AND orders.date BETWEEN '$p1' AND '$p2' AND products.description='$pod'";
+							  {
+								$i=0;
+								$firstprev=0;
+								//find the month
+								$tot=0;
+								$totstock=0;
+								$med = "SELECT DISTINCT item,description FROM orders,products WHERE orders.item=products.prod_id AND orders.date BETWEEN '$p1' AND '$p2' AND orders.type='med' ORDER BY description ASC";
+										$retvalmed = mysqli_query($link,$med);
+										if(! $retvalmed )
+										   {  die('Could not get data: 1' . mysqli_error($link));   }                         
+										 while($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC))
+												 {
+													 $i++;
+													 if ($i%2==0)
+													   echo'<tr bgcolor="#D9FFD9">';					
+													 else
+													  echo'<tr>';					  
+													 $med=$rowmed['item'];
+													 $pod=$rowmed['description'];
+													 echo '<td>'.$i.'</td>';					 
+													 echo'<td>'.$pod.'</td>';	
+									$med1 = "SELECT SUM(orders.quantity), orders.unityp,products.prod_id, products.qtty  FROM orders, products WHERE orders.type='med' AND orders.item='$med' AND orders.date BETWEEN '$p1' AND '$p2' AND products.description='$pod' GROUP BY products.prod_id, orders.unityp,products.qtty";
 									$retvalmed1 = mysqli_query($link, $med1);
 									if (!$retvalmed1) {
-										die('Could not get data: ' . mysqli_error($link));
+										die('Could not get data: 2' . mysqli_error($link));
 									}
 									while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
 										$pro_id = $rowmed1['prod_id'];
@@ -163,19 +166,19 @@ session_start();
 										echo '<td>' . number_format($medcost, 2) . '</td>';
 
 										// Get the quantity remaining for products
-										$section = "SELECT SUM(order_qtty) AS totalreq FROM req, req_code WHERE req.prod_id='$pro_id' AND req_code.date BETWEEN '$p1' AND '$p2'";
+										$section = "SELECT SUM(order_qtty) AS totalreq FROM req, req_code WHERE req.prod_id='$pro_id' AND req_code.date BETWEEN '$p1' AND '$p2' ";
 										$retval = mysqli_query($link, $section);
 										if (!$retval) {
-											die('Could not get data: ' . mysqli_error($link));
+											die('Could not get data: 3' . mysqli_error($link));
 										}
 										$totalreq = 0;
 										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 											$totalreq = $row['totalreq'];
 										}
-										$section = "SELECT prev_qtty FROM req, req_code WHERE req.prod_id='$pro_id' AND req_code.date BETWEEN '$p1' AND '$p2' ORDER BY req_code.time DESC LIMIT 1";
+										$section ="SELECT prev_qtty FROM req, req_code WHERE req.prod_id='$pro_id' AND req_code.date BETWEEN '$p1' AND '$p2' ORDER BY req_code.time DESC LIMIT 1  ";
 										$retval = mysqli_query($link, $section);
 										if (!$retval) {
-											die('Could not get data: ' . mysqli_error($link));
+											die('Could not get data: 4' . mysqli_error($link));
 										}
 										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 											$firstprev = $row['prev_qtty'];

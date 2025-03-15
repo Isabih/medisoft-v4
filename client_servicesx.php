@@ -567,7 +567,7 @@ $date = $_GET['date'];
 
       </tbody>
       <tr bgcolor="#CCCCCC">
-        <th colspan="5">&nbsp;</th>
+        <th colspan="7">&nbsp;</th>
         <th colspan="0">
           <?php
           $m = counting_sex($link, 'client_id', 'M', $service, $p1, $p2);
@@ -587,7 +587,7 @@ $date = $_GET['date'];
           Z:<?= $z ?> <br> HZ:<?= $hz ?> <br> HD:<?= $hd ?> <br> n-Z:<?= $oz ?>
         </th>
 
-        <th colspan="13">&nbsp;</th>
+        <th colspan="16">&nbsp;</th>
       </tr>
     </table>
     <?php //} 

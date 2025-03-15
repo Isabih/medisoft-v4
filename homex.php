@@ -151,6 +151,104 @@ $hie_username = $official_username;
 		}
 	}
 }
+
+$usr=$_SESSION['name'];
+$select_query = "SELECT * FROM users WHERE fullname='$usr'";
+$select_query_run = mysqli_query($link,$select_query);		
+		if($select_query_run)
+		{
+			if(mysqli_num_rows($select_query_run) > 0)
+			{
+				$row = mysqli_fetch_array($select_query_run,MYSQLI_ASSOC);				
+				$use_id=$row['id'];
+				$fullname=$row['fullname'];
+				$post=$row['post'];
+				$username=$row['username'];
+				$password=$row['password'];
+				$levels=$row['levels'];
+			}
+			else
+			{ die('Error in the SELECT query' . mysqli_error($link));	}
+		}
+
+//////////////////////////////////////Inventory////////////////////////////////////////////////////
+$user=$use_id;
+$datei=date('Y-m-d');
+$mf=date('m',strtotime($datei));
+$de=date('d',strtotime($datei));
+$lastde=date('t',strtotime($datei));
+
+//the day to execute the code or to insert
+if($de == 01){
+  
+  $previous_date = date("Y-m-d", strtotime ( '-1 month' , strtotime ( $datei ) )) ;
+  $previous_month = date('m',strtotime($previous_date));
+  $previous_year = date('Y',strtotime($previous_date));
+  $previous_days=cal_days_in_month(CAL_GREGORIAN,$previous_month,$previous_year);
+  $my_desire_date = date(''.$previous_year.'-'.$previous_month.'-'.$previous_days.'');
+
+  //date adjustment test
+  // echo "date of :".$datei."\n its previous_date :".$previous_date."\n my_desired_date:".$my_desire_date; 
+
+  // inserting here
+  $qry="SELECT DISTINCT prod_id FROM stock";
+  $qry_run=mysqli_query($link,$qry);
+  if(!$qry_run){die("Could not Select data: ".mysqli_error($link));}	
+     while($row=mysqli_fetch_assoc($qry_run))
+     {		
+        $prid=$row['prod_id'];
+        $qr="SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
+        $qr_run=mysqli_query($link,$qr);
+        if(!$qr_run){die("Could not Select data: ".mysqli_error($link));}				
+        while($rw=mysqli_fetch_assoc($qr_run))
+        {		
+        $bchn=$rw['batchno'];
+        $exdt=$rw['expdate'];
+        $balan=$rw['balance'];
+        
+        $q="SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
+        $qr=mysqli_query($link,$q);
+        if(!$qr){die("Could not Select data: ".mysqli_error($link));}
+        if(mysqli_num_rows($qr)>0)
+        {}else{
+        $iz=mysqli_query($link,"INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
+        if(! $iz ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
+        }
+
+
+        }
+      }
+ 
+	  // consummables here
+	  $qry_con="SELECT DISTINCT consum_id FROM stock_consum";
+	  $qry_con_run=mysqli_query($link,$qry_con);
+	  if(!$qry_con_run){die("Could not Select data: ".mysqli_error($link));}	
+		 while($row=mysqli_fetch_assoc($qry_con_run))
+		 {		
+			$conid=$row['consum_id'];
+			$qrc="SELECT * FROM stock_consum WHERE consum_id=$conid ORDER BY stock_id DESC LIMIT 1";
+			$qrc_run=mysqli_query($link,$qrc);
+			if(!$qrc_run){die("Could not Select data: ".mysqli_error($link));}				
+			while($rw=mysqli_fetch_assoc($qrc_run))
+			{		
+			$bchn=$rw['batchno'];
+			$exdt=$rw['expdate'];
+			$balan=$rw['balance'];
+			
+			$qc="SELECT * FROM stock_consum WHERE consum_id=$conid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
+			$qcr=mysqli_query($link,$qc);
+			if(!$qcr){die("Could not Select data: ".mysqli_error($link));}
+			if(mysqli_num_rows($qcr)>0)
+			{}else{
+			$izc=mysqli_query($link,"INSERT INTO stock_consum(consum_id,date,from_to,batchno,expdate,balance,user) VALUES ($conid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
+			if(! $izc ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
+			}
+			}
+		  }  
+   
+}
+
+/////////////////////////////////////End-Inventory/////////////////////////////////////////////////
 ?>
 
 

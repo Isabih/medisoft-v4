@@ -39,7 +39,17 @@
 # # *.app
 # # *.exe
 # # *.war
-
+vs_db/
+settings.json
+diag_log.txt
+encounter_log.txt
+client_registry_log.txt
+plaint_log.txt
+labo_log.txt
+vital_log.txt
+med_log.txt
+error_log.txt
+run_php_cron_by_client.js
 # # # Large media files
 # # *.mp4
 # # *.tiff

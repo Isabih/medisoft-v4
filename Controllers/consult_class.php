@@ -1,5 +1,5 @@
 <?php
-require_once "../link.php"; 
+require_once "../link2.php"; 
 
 class Database {
     protected $conn;

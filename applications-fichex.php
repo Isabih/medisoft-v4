@@ -1,4 +1,8 @@
-<?php include('head.php'); ?>
+
+<?php 
+      session_start();
+$percentage = $_SESSION['percentage'];
+include('head.php'); ?>
 <title>.::PHARMACY::.</title>
 <?php include('navbar.php'); ?>
 
@@ -40,7 +44,11 @@
           }
 
           card('registre/export.php', 'img/json.png', 'Generate JSON');
+          if ( $percentage == 1 )
+          card('fiche-ten/fiche-musax.php', 'img/report.jpg', 'FORMS');
+          else {
           card('fiche/fiche-musax.php', 'img/report.jpg', 'FORMS');
+          }
           card('fiche-musa-pdf.php', 'img/pdf1.png', 'PDF DOWNLOADS');
           card('reports_musa.php', 'img/report3.png', 'REPORTS');
           card('user_service_display.php', 'img/report3.png', 'PATIENTS SERVICES');
