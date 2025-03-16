@@ -139,6 +139,47 @@ function fetchClientByUPID(query) {
   }
 }
 
+function fetchClientByCode(query) {
+  let suggestionsClientByCode = document.getElementById("suggestionsClientByCode");
+  suggestionsClientByCode.innerHTML = "";
+  suggestionsClientByCode.style.display = "none";
+
+  // Only fetch suggestions if input length is 3 or more
+  if (query.length >= 0) {
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/get_client_by_client_id.php",
+      method: "GET",
+      data: { code: query },
+      dataType: "json",
+      success: function (response) {
+        console.log("Response received:", response);
+        // alert(response.data[0].nida.length);
+        if (response && response.status === "success") {
+          suggestionsClientByCode.style.display = "block";
+
+          response.data.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item list-group-item-action';
+            li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.Code}]`;
+            li.onclick = () => selectSuggestionCode(item.client_id);
+            suggestionsClientByCode.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.className = "list-group-item text-danger";
+          li.textContent = "No client found";
+          suggestionsClientByCode.appendChild(li);
+          suggestionsClientByCode.style.display = "block";
+        }
+      },
+      error: function (xhr, status, error) {
+        console.error("AJAX Error:", error);
+        alert("Error: " + error + "\nResponse: " + xhr.responseText);
+      },
+    });
+  }
+}
+
 // Set the selected suggestion in the Document Number field
 function selectSuggestionNida(nida) {
   document.getElementById("documentNumber").value = nida;

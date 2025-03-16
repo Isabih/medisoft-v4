@@ -8,7 +8,7 @@ header('Content-Type: application/json');
 
 if ($_SERVER["REQUEST_METHOD"] === "GET") {
   if (!isset($_GET['upid']) || empty(trim($_GET['upid']))) {
-    echo json_encode(["status" => "error", "message" => "NAME is required"]);
+    echo json_encode(["status" => "error", "message" => "UPID is required"]);
     exit;
   }
 
