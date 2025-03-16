@@ -164,7 +164,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 										<?php if (isset($_POST['existing'])): ?>
 											<?php if (strlen($_POST['nida']) >= 16): ?>
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-													value="<?= $_POST['nida'] ?>" placeholder="e.g., 1193000000000" required>
+													value="<?= $_POST['nida'] ?>" placeholder="e.g., 1193100000000" required>
 											<?php else: ?>
 												<div id="documentNumberContainer" class="position-relative mt-3">
 													<input class="form-control" type="text" name="documentNumber" id="documentNumber"

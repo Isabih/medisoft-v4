@@ -4,6 +4,7 @@
 	<link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link href="bootstrap/css/jquery.dataTables.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script src="bootstrap/js/bootstrap.min.js"></script>
 	<link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
 	<link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
