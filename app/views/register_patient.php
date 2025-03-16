@@ -1,21 +1,20 @@
 <form method="POST" action="/register">
   <div class="row g-3 mx-1 rounded">
     <div id="documentNumberContainer" class="position-relative col-md-3">
-      <label class="form-label h4"></label>
-      <input type="text" name="documentNumber" id="search" oninput="fetchSuggestions(this.value)" placeholder="e.g., 1193000000000" maxlength="16" class="form-control border border-secondary mb-2" required>
-      <ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
+      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByNida(this.value)" placeholder="e.g., 1193000000000" maxlength="16" class="form-control border border-secondary mb-2" required>
+      <ul id="suggestionsClientByNida" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
     <div class="col-md-3">
-      <label class="form-label h4"></label>
-      <input type="text" name="nida" class="form-control border border-secondary mb-2" placeholder="name / fullname" required>
+      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByName(this.value)" placeholder="search by name or fullname" class="form-control border border-secondary mb-2" required>
+      <ul id="suggestionsClientByName" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
     <div class="col-md-2">
-      <label class="form-label h4"></label>
-      <input type="text" name="upid" class="form-control border border-secondary mb-2" placeholder="UPID" required>
+      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByUPID(this.value)" placeholder="e.g., 240113-0022-9088" class="form-control border border-secondary mb-2" required>
+      <ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
     <div class="col-md-2">
-      <label class="form-label h4"></label>
-      <input type="text" name="upid" class="form-control border border-secondary mb-2" placeholder="Old case">
+      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByCode(this.value)" placeholder="e.g., 453" class="form-control border border-secondary mb-2" required>
+      <ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
   </div>
   <div class="col-md-4">

@@ -15,10 +15,10 @@ $(document).ready(function () {
 });
 
 // Fetch suggestions as the user types in the document number field
-function fetchSuggestions(query) {
-  let suggestionsList = document.getElementById("suggestionsList");
-  suggestionsList.innerHTML = "";
-  suggestionsList.style.display = "none";
+function fetchClientByNida(query) {
+  let suggestionsClientByNida = document.getElementById("suggestionsClientByNida");
+  suggestionsClientByNida.innerHTML = "";
+  suggestionsClientByNida.style.display = "none";
 
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 3) {
@@ -29,23 +29,65 @@ function fetchSuggestions(query) {
       dataType: "json",
       success: function (response) {
         console.log("Response received:", response);
-
-        if (response && response.status === "success" && response.data.nida.length == 16) {
-          suggestionsList.style.display = "block";
+        // alert(response.data[0].nida.length);
+        if (response && response.status === "success" && response.data[0].nida.length == 16) {
+          suggestionsClientByNida.style.display = "block";
 
           response.data.forEach(item => {
             const li = document.createElement('li');
             li.className = 'list-group-item list-group-item-action';
-            li.textContent = `${item.nida} (${item.name})`;
+            li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
             li.onclick = () => selectSuggestion(item.nida);
-            suggestionsList.appendChild(li);
+            suggestionsClientByNida.appendChild(li);
           });
         } else {
           const li = document.createElement("li");
           li.className = "list-group-item text-danger";
           li.textContent = "No client found";
-          suggestionsList.appendChild(li);
-          suggestionsList.style.display = "block";
+          suggestionsClientByNida.appendChild(li);
+          suggestionsClientByNida.style.display = "block";
+        }
+      },
+      error: function (xhr, status, error) {
+        console.error("AJAX Error:", error);
+        alert("Error: " + error + "\nResponse: " + xhr.responseText);
+      },
+    });
+  }
+}
+
+
+function fetchClientByName(query) {
+  let suggestionsClientByName = document.getElementById("suggestionsClientByName");
+  suggestionsClientByName.innerHTML = "";
+  suggestionsClientByName.style.display = "none";
+
+  // Only fetch suggestions if input length is 3 or more
+  if (query.length >= 3) {
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/get_client_by_name.php",
+      method: "GET",
+      data: { bene: query },
+      dataType: "json",
+      success: function (response) {
+        console.log("Response received:", response);
+        // alert(response.data[0].nida.length);
+        if (response && response.status === "success") {
+          suggestionsClientByName.style.display = "block";
+
+          response.data.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item list-group-item-action';
+            li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
+            li.onclick = () => selectSuggestion(item.nida);
+            suggestionsClientByName.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.className = "list-group-item text-danger";
+          li.textContent = "No client found";
+          suggestionsClientByName.appendChild(li);
+          suggestionsClientByName.style.display = "block";
         }
       },
       error: function (xhr, status, error) {
@@ -59,6 +101,6 @@ function fetchSuggestions(query) {
 // Set the selected suggestion in the Document Number field
 function selectSuggestion(nida) {
   document.getElementById("documentNumber").value = nida;
-  document.getElementById("suggestionsList").style.display = "none";
+  document.getElementById("suggestionsClientByNida").style.display = "none";
 }
 
