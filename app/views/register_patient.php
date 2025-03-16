@@ -5,15 +5,15 @@
       <ul id="suggestionsClientByNida" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
     <div class="col-md-3">
-      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByName(this.value)" placeholder="search by name or fullname" class="form-control border border-secondary mb-2" required>
+      <input type="text" name="bene" id="bene" oninput="fetchClientByName(this.value)" placeholder="search by name or fullname" class="form-control border border-secondary mb-2" required>
       <ul id="suggestionsClientByName" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
     <div class="col-md-2">
-      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByUPID(this.value)" placeholder="e.g., 240113-0022-9088" class="form-control border border-secondary mb-2" required>
-      <ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
+      <input type="text" name="upid" id="upid" oninput="fetchClientByUPID(this.value)" placeholder="e.g., 240113-0022-9088" class="form-control border border-secondary mb-2" required>
+      <ul id="suggestionsClientByUPID" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
     <div class="col-md-2">
-      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByCode(this.value)" placeholder="e.g., 453" class="form-control border border-secondary mb-2" required>
+      <input type="text" name="code" id="code" oninput="fetchClientByCode(this.value)" placeholder="e.g., 453" class="form-control border border-secondary mb-2" required>
       <ul id="suggestionsList" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
     </div>
   </div>

@@ -37,7 +37,7 @@ function fetchClientByNida(query) {
             const li = document.createElement('li');
             li.className = 'list-group-item list-group-item-action';
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
-            li.onclick = () => selectSuggestion(item.nida);
+            li.onclick = () => selectSuggestionNida(item.client_id);
             suggestionsClientByNida.appendChild(li);
           });
         } else {
@@ -79,7 +79,7 @@ function fetchClientByName(query) {
             const li = document.createElement('li');
             li.className = 'list-group-item list-group-item-action';
             li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
-            li.onclick = () => selectSuggestion(item.nida);
+            li.onclick = () => selectSuggestionName(item.client_id);
             suggestionsClientByName.appendChild(li);
           });
         } else {
@@ -98,8 +98,61 @@ function fetchClientByName(query) {
   }
 }
 
+function fetchClientByUPID(query) {
+  let suggestionsClientByUPID = document.getElementById("suggestionsClientByUPID");
+  suggestionsClientByUPID.innerHTML = "";
+  suggestionsClientByUPID.style.display = "none";
+
+  // Only fetch suggestions if input length is 3 or more
+  if (query.length >= 3) {
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/get_client_by_upid.php",
+      method: "GET",
+      data: { upid: query },
+      dataType: "json",
+      success: function (response) {
+        console.log("Response received:", response);
+        // alert(response.data[0].nida.length);
+        if (response && response.status === "success") {
+          suggestionsClientByUPID.style.display = "block";
+
+          response.data.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item list-group-item-action';
+            li.textContent = `${item.client_id}-${item.nida} (${item.beneficiary}) [${item.upid}]`;
+            li.onclick = () => selectSuggestionUPID(item.client_id);
+            suggestionsClientByUPID.appendChild(li);
+          });
+        } else {
+          const li = document.createElement("li");
+          li.className = "list-group-item text-danger";
+          li.textContent = "No client found";
+          suggestionsClientByUPID.appendChild(li);
+          suggestionsClientByUPID.style.display = "block";
+        }
+      },
+      error: function (xhr, status, error) {
+        console.error("AJAX Error:", error);
+        alert("Error: " + error + "\nResponse: " + xhr.responseText);
+      },
+    });
+  }
+}
+
 // Set the selected suggestion in the Document Number field
-function selectSuggestion(nida) {
+function selectSuggestionNida(nida) {
+  document.getElementById("documentNumber").value = nida;
+  document.getElementById("suggestionsClientByNida").style.display = "none";
+}
+function selectSuggestionName(nida) {
+  document.getElementById("documentNumber").value = nida;
+  document.getElementById("suggestionsClientByNida").style.display = "none";
+}
+function selectSuggestionUPID(nida) {
+  document.getElementById("documentNumber").value = nida;
+  document.getElementById("suggestionsClientByNida").style.display = "none";
+}
+function selectSuggestionCode(nida) {
   document.getElementById("documentNumber").value = nida;
   document.getElementById("suggestionsClientByNida").style.display = "none";
 }
