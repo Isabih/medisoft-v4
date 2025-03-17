@@ -13,13 +13,17 @@ ALTER TABLE patients DROP FOREIGN KEY fk_patient_insurance;
 ALTER TABLE clientts DROP COLUMN insurance_id;
 
 
-
-
-
-
-
 ALTER TABLE patients 
 ADD CONSTRAINT fk_insurance_patients_patient 
 FOREIGN KEY (insurance_id) 
 REFERENCES insurance_patients(id) 
 ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+
+-- 1. Disable Foreign Key Checks (Temporary)
+DELETE FROM patients;
+
+ALTER TABLE patients AUTO_INCREMENT = 1;
+
+
