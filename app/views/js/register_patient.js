@@ -5,17 +5,111 @@ $(document).ready(function () {
     if (selectedValue == "1") {
       $("#musa").show();
       $("#rssb").hide();
+      $("#prive").hide();
       $("#mmi").hide();
+      $("#indigents").hide();
+      $("#prime").hide();
+      $("#ubf").hide();
+      $("#eden").hide();
+      $("#ur").hide();
       $("#upidField").hide();
       $("#upidField").hide();
     } else if (selectedValue == "2") {
       $("#rssb").show();
       $("#musa").hide();
+      $("#prive").hide();
       $("#mmi").hide();
+      $("#indigents").hide();
+      $("#prime").hide();
+      $("#ubf").hide();
+      $("#eden").hide();
+      $("#ur").hide();
       $("#nidaField").hide();
       $("#nidaField").hide();
-    } else {
-      $("#musa,#rssb,#mmi, #upidField").hide();
+    } else if (selectedValue == "3") {
+      $("#prive").show();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#mmi").hide();
+      $("#indigents").hide();
+      $("#prime").hide();
+      $("#ubf").hide();
+      $("#eden").hide();
+      $("#ur").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else if (selectedValue == "4") {
+      $("#mmi").show();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#prive").hide();
+      $("#indigents").hide();
+      $("#prime").hide();
+      $("#ubf").hide();
+      $("#eden").hide();
+      $("#ur").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else if (selectedValue == "5") {
+      $("#indigents").show();
+      $("#mmi").hide();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#prive").hide();
+      $("#prime").hide();
+      $("#ubf").hide();
+      $("#eden").hide();
+      $("#ur").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else if (selectedValue == "6") {
+      $("#prime").show();
+      $("#indigents").hide();
+      $("#mmi").hide();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#prive").hide();
+      $("#eden").hide();
+      $("#ur").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else if (selectedValue == "7") {
+      $("#ubf").show();
+      $("#prime").hide();
+      $("#indigents").hide();
+      $("#mmi").hide();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#prive").hide();
+      $("#ur").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else if (selectedValue == "8") {
+      $("#eden").show();
+      $("#ubf").hide();
+      $("#prime").hide();
+      $("#indigents").hide();
+      $("#mmi").hide();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#prive").hide();
+      $("#ur").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else if (selectedValue == "9") {
+      $("#ur").show();
+      $("#eden").hide();
+      $("#ubf").hide();
+      $("#prime").hide();
+      $("#indigents").hide();
+      $("#mmi").hide();
+      $("#rssb").hide();
+      $("#musa").hide();
+      $("#prive").hide();
+      $("#nidaField").hide();
+      $("#nidaField").hide();
+    }else {
+      $("#musa,#rssb,#prive,#mmi,#indigents,#prime,#ubf,#eden,#ur, #upidField").hide();
     }
   });
 });
