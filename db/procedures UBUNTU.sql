@@ -104,7 +104,7 @@ DROP PROCEDURE IF EXISTS GetItemDetailsServiceVitalWithEncounters$$
 CREATE PROCEDURE GetItemDetailsServiceVitalWithEncounters(IN input_client_id INT, IN input_date DATE)
 BEGIN
 
-  -- If the client has a observationpaint encounter with rhie_status = 1 on or before input_date, exit procedure
+  -- If the client has a observationVital encounter with rhie_status = 1 on or before input_date, exit procedure
   IF EXISTS (
       SELECT 1 FROM encounters 
       WHERE client_id = input_client_id 
@@ -150,7 +150,7 @@ END$$
 
 DELIMITER ;
 
--- =========== End Vital Sign========
+-- =========== End Vital Sign ========
 
 -- 4) =========== Request plaint ====
 DELIMITER $$ 

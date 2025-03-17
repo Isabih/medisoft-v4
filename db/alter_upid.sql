@@ -35,7 +35,8 @@ SELECT e.client_id,e.upid FROM encounters e WHERE EXISTS (SELECT 1 FROM upids u 
 -- Optional: Only update where the upid is currently NULL in encounters
 UPDATE encounters e SET e.upid = (SELECT u.upid FROM upids u WHERE u.client_id = e.client_id AND u.upid IS NOT NULL LIMIT 1) 
 WHERE e.upid IS NULL AND EXISTS ( SELECT 1 FROM upids u WHERE u.client_id = e.client_id AND u.upid != e.upid );
-
  
 
 SELECT client_id, document_number, upid_id, document_type FROM upids WHERE upid = '' AND document_number IS NOT NULL AND document_number NOT LIKE 'TP%';
+
+SELECT u.client_id, u.status AS upids_status, u.upid AS upids_upid, e.rhie_status AS encounters_rhie_status, e.upid AS encounters_upid, u.created_at AS upid_date,e.date AS encounter_date FROM upids u JOIN encounters e ON u.client_id = e.client_id;
