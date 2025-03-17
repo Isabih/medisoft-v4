@@ -20,13 +20,13 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $conn = $db->connect(); // Using PDO connection method
 
     // Prepare and execute the SQL statement with pattern matching
-    $sql = "SELECT c.client_id, p.nida, p.beneficiary, p.age, p.sex, p.tel, i.insurance,u.upid
+    $sql = "SELECT c.client_id, p.nida,p.patient_id, p.beneficiary, p.age, p.sex, p.tel, i.insurance,u.upid
                 FROM clientts c
                 LEFT JOIN patients p ON c.patient_id = p.patient_id
                 LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
                 LEFT JOIN insurances i ON ip.insu_id = i.id
                 JOIN upids u ON c.client_id = u.client_id
-                WHERE c.client_id LIKE :code
+                WHERE p.patient_id LIKE :code
                 LIMIT 5";
 
     $stmt = $conn->prepare($sql);

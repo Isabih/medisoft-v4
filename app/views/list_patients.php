@@ -16,7 +16,20 @@
             displayPatients(data.data);
           } else {
             document.getElementById("patientsTableBody").innerHTML =
-              `<tr><td colspan="7" class="text-danger text-center">${data.message}</td></tr>`;
+              `<tr><td colspan="8" class="text-danger text-center">${data.message}</td></tr>`;
+          }
+        })
+        .catch(error => console.error("Error fetching patients:", error));
+    }
+    function fetchPatientsCode(query = "") {
+      fetch(`http://localhost/medisoft/app/api/get_client_by_client_id.php?code=${query}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.status === "success") {
+            displayPatients(data.data);
+          } else {
+            document.getElementById("patientsTableBody").innerHTML =
+              `<tr><td colspan="8" class="text-danger text-center">${data.message}</td></tr>`;
           }
         })
         .catch(error => console.error("Error fetching patients:", error));
@@ -31,6 +44,7 @@
         let row = `
                     <tr>
                         <td>${patient.client_id}</td>
+                        <td>${patient.patient_id}</td>
                         <td>${patient.nida}</td>
                         <td>${patient.beneficiary}</td>
                         <td>${patient.age}</td>
@@ -61,6 +75,9 @@
       document.getElementById("searchInput").addEventListener("keyup", function() {
         fetchPatients(this.value.trim());
       });
+      document.getElementById("searchInputCode").addEventListener("keyup", function() {
+        fetchPatientsCode(this.value.trim());
+      });
     });
   </script>
 </head>
@@ -71,8 +88,9 @@
     <h2 class="text-center mb-4">Patient List</h2>
 
     <!-- Live Search -->
-    <div class="mb-3">
-      <input type="text" id="searchInput" class="form-control" placeholder="Search by NIDA, UPID, or Name...">
+    <div class="mb-3 d-flex">
+      <input type="text" id="searchInput" class="form-control mr-2" placeholder="Search by NIDA, UPID, or Name...">
+      <input type="text" id="searchInputCode" class="form-control mx-2" placeholder="Search by CODE...">
     </div>
 
     <!-- Patient Table -->
@@ -80,7 +98,8 @@
       <table class="table table-bordered table-striped">
         <thead class="table-dark">
           <tr>
-            <th>ID</th>
+            <th>Cl.ID</th>
+            <th>Code</th>
             <th>NIDA</th>
             <th>Beneficiary</th>
             <th>Age</th>
@@ -91,7 +110,7 @@
         </thead>
         <tbody id="patientsTableBody">
           <tr>
-            <td colspan="7" class="text-center">Loading...</td>
+            <td colspan="8" class="text-center">Loading...</td>
           </tr>
         </tbody>
       </table>

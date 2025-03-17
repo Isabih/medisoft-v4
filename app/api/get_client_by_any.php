@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
 
   // Get pagination parameters
   $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 5;
+  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
   $offset = ($page - 1) * $limit; // Calculate offset for pagination
 
   try {
@@ -25,14 +25,14 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $conn = $db->connect(); // Using PDO connection method
 
     // Prepare and execute the SQL statement with pattern matching & pagination
-    $sql = "SELECT c.client_id, p.nida, p.beneficiary, p.age, p.sex, p.tel, i.insurance, u.upid
+    $sql = "SELECT c.client_id, c.patient_id, p.nida, p.beneficiary, p.age, p.sex, p.tel, i.insurance, u.upid
                 FROM clientts c
                 LEFT JOIN patients p ON c.patient_id = p.patient_id
                 LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
                 LEFT JOIN insurances i ON ip.insu_id = i.id
                 JOIN upids u ON c.client_id = u.client_id
                 WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
-                OR c.client_id LIKE :any ORDER BY c.client_id DESC
+                ORDER BY c.client_id DESC
                 LIMIT :limit OFFSET :offset ";
 
     $stmt = $conn->prepare($sql);
@@ -52,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
                      LEFT JOIN insurances i ON ip.insu_id = i.id
                      JOIN upids u ON c.client_id = u.client_id
                      WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
-                     OR c.client_id LIKE :any";
+                     OR p.patient_id LIKE :any";
     $countStmt = $conn->prepare($countSql);
     $countStmt->bindParam(':any', $searchTerm, PDO::PARAM_STR);
     $countStmt->execute();
@@ -70,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
         ]
       ]);
     } else {
-      echo json_encode(["status" => "error", "message" => "No clients found"]);
+      echo json_encode(["status" => "error", "message" => "No clients found : use NIDA / UPID or NAME..."]);
     }
   } catch (PDOException $e) {
     echo json_encode(["status" => "error", "message" => "Database error: " . $e->getMessage()]);
