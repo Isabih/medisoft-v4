@@ -5,12 +5,12 @@ include '../../link.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $data = json_decode(file_get_contents("php://input"), true);
 
-  if (!isset($data['documentNumber']) || !preg_match("/^\d{16}$/", $data['documentNumber'])) {
+  if (!isset($data['documentNumberNida']) || !preg_match("/^\d{16}$/", $data['documentNumberNida'])) {
     echo json_encode(["error" => "Invalid NID format"]);
     exit;
   }
 
-  $documentNumber = $data['documentNumber'];
+  $documentNumberNida = $data['documentNumberNida'];
   $documentType = "NID";
 
   $username = "MRS_MEDISOFT";
@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $url = $hie_url . '/api/v1/citizens/getCitizen';
   $payload = json_encode([
     "documentType" => $documentType,
-    "documentNumber" => $documentNumber
+    "documentNumberNida" => $documentNumberNida
   ]);
 
   $ch = curl_init($url);

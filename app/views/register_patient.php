@@ -1,23 +1,24 @@
-<form method="POST" action="/register">
+<!-- <form method="POST" action="/register"> -->
   <div class="row g-3 mx-1 rounded mb-2">
     <div id="documentNumberContainer" class="position-relative col-md-3">
-      <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA or UPID " maxlength="16" class="form-control border border-secondary mb-2" required>
+      <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA" maxlength="16" class="form-control border border-secondary mb-2" required>
     </div>
     <div id="documentNumberContainer" class="position-relative col-md-3">
-      <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA or UPID " maxlength="16" class="form-control border border-secondary mb-2" required>
-    </div>
-  </div>
-  <div class="row g-3 mx-1 rounded">
-    <div class="col-md-3">
-      <input type="date" name="date" value="<?= date('Y-m-d'); ?>" class="form-control border border-secondary mb-2">
-    </div>
-    <div class="col-md-3">
       <select id="insuranceSelect" name="insurance_id" class="form-control border border-secondary mb-2">
         <option value="">Select Insurance</option>
         <?php foreach ($insurances as $insurance): ?>
           <option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
         <?php endforeach; ?>
       </select>
+      <!-- <input type="text" id="documentNumberUipd" name="documentNumber" placeholder="search by UPID " maxlength="16" class="form-control border border-secondary mb-2" required> -->
+    </div>
+  </div>
+  <div class="row g-3 mx-1 rounded">
+    <div class="col-md-3">
+      <!-- <input type="date" name="date" value="<?= date('Y-m-d'); ?>" class="form-control border border-secondary mb-2"> -->
+    </div>
+    <div class="col-md-3">
+
     </div>
 
   </div>
@@ -119,10 +120,14 @@
       </div>
       <div class="col-12">
         <input type="hidden" name="insurance" value="MUSA" />
-        <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
+        <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
       </div>
     </div>
 
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
 
   <!-- RSSB -->
@@ -219,10 +224,15 @@
       </div>
       <div class="col-12">
         <input type="hidden" name="insurance" value="RSSB" />
-        <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
+        <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- PRIVE -->
 
   <fieldset id="prive" class="row g-3 mx-1 rounded" style="display: none;">
@@ -232,8 +242,6 @@
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -311,17 +319,20 @@
         <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- MMI -->
+
   <fieldset id="mmi" class="row g-3 mx-1 rounded" style="display: none;">
     <legend>MMI</legend>
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -362,7 +373,6 @@
     </div>
 
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
       </div>
@@ -412,17 +422,20 @@
         <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- INDIGENTS -->
+
   <fieldset id="indigents" class="row g-3 mx-1 rounded" style="display: none;">
     <legend>INDIGENTS</legend>
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -449,17 +462,13 @@
 
 
     </div>
-
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
       </div>
       <div class="col-md-12">
         <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
       </div>
-
-
       <div class="col-md-12">
         <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
           <option value="" selected> Day</option>
@@ -497,17 +506,20 @@
         <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- PRIME -->
+
   <fieldset id="prime" class="row g-3 mx-1 rounded" style="display: none;">
     <legend>PRIME</legend>
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -542,7 +554,6 @@
     </div>
 
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
       </div>
@@ -592,17 +603,20 @@
         <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- UBF -->
+
   <fieldset id="ubf" class="row g-3 mx-1 rounded" style="display: none;">
     <legend>UBF</legend>
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -631,9 +645,7 @@
         <input type="text" name="card" id="" class="form-control border border-secondary mb-2" placeholder="Card no	" required>
       </div>
     </div>
-
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
       </div>
@@ -683,7 +695,12 @@
         <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- EDEN CARE -->
 
   <fieldset id="eden" class="row g-3 mx-1 rounded" style="display: none;">
@@ -780,12 +797,9 @@
   <fieldset id="ur" class="row g-3 mx-1 rounded" style="display: none;">
     <legend>UR</legend>
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -814,9 +828,7 @@
         <input type="text" name="card" id="" class="form-control border border-secondary mb-2" placeholder="Card no	" required>
       </div>
     </div>
-
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
       </div>
@@ -859,24 +871,25 @@
       <div class="col-md-12">
         <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
       </div>
-
-
       <div class="col-12">
         <input type="hidden" name="insurance" value="UR" />
-        <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
+        <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
+
   <!-- PRISONER -->
+
   <fieldset id="prisoner" class="row g-3 mx-1 rounded" style="display: none;">
     <legend>PRISONER</legend>
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -905,7 +918,6 @@
     </div>
 
     <div class="col-md-6">
-
       <div class="col-md-12">
         <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
       </div>
@@ -948,14 +960,15 @@
       <div class="col-md-12">
         <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
       </div>
-
-
       <div class="col-12">
         <input type="hidden" name="insurance" value="PRISONER" />
-        <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
+        <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
       </div>
     </div>
+    <div class="col-md-12">
+      <button type="submit" class="btn btn-success">Save</button>
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
   </fieldset>
-  <button type="submit" class="btn btn-success">Save</button>
-  <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-</form>
+
+<!-- </form> -->

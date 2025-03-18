@@ -48,11 +48,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
             </div>
           </div>
         </div>
-        <div class="card-body border border-primary">
+        <div class="card-body border border-primary" style="height:550px;">
           <div class="row mt-3" id="patientList">
             <?php include 'app/views/list_patients.php'; ?>
           </div>
-          <div class="mt-3 d-none" id="addPatientForm">
+          <div class="mt-3 d-none" id="addPatientForm" style="height:550px;">
             <?php include 'app/views/register_patient.php';?>
           </div>
         </div>

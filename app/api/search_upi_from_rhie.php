@@ -2,11 +2,11 @@
 error_reporting(0);
 include '../../link.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
-  $documentNumber = $_GET['documentNumber'];
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumberUipd'])) {
+  $documentNumberUipd = $_GET['documentNumberUipd'];
 
   // Validate UPI format
-  if (!preg_match("/^\d{6}-\d{4}-\d{4}$/", $documentNumber)) {
+  if (!preg_match("/^\d{6}-\d{4}-\d{4}$/", $documentNumberUipd)) {
     echo json_encode(["error" => "Invalid UPI format"]);
     exit;
   }
@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $password = "Medisoft@hie2025";
   $hie_url = "https://devhie.moh.gov.rw:5000";
 
-  $url = $hie_url . '/clientregistry/Patient?identifier=' . urlencode($documentNumber);
+  $url = $hie_url . '/clientregistry/Patient?identifier=' . urlencode($documentNumberUipd);
 
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
