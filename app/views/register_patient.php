@@ -1,8 +1,10 @@
 <form method="POST" action="/register">
   <div class="row g-3 mx-1 rounded mb-2">
-    <div id="documentNumberContainer" class="position-relative col-md-5">
-      <input type="text" name="documentNumber" id="documentNumber" oninput="fetchClientByAny(this.value)" placeholder="search by Code / NIDA / UPID / Fullname" maxlength="16" class="form-control border border-secondary mb-2" required>
-      <ul id="suggestionsClientByNida" class="list-group position-absolute w-100" style="z-index: 1000; display: none;"></ul>
+    <div id="documentNumberContainer" class="position-relative col-md-3">
+      <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA or UPID " maxlength="16" class="form-control border border-secondary mb-2" required>
+    </div>
+    <div id="documentNumberContainer" class="position-relative col-md-3">
+      <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA or UPID " maxlength="16" class="form-control border border-secondary mb-2" required>
     </div>
   </div>
   <div class="row g-3 mx-1 rounded">
@@ -23,7 +25,7 @@
   <!-- Mutuel de Sante (CBHI) -->
 
   <fieldset id="musa" class="row g-6 mx-1 rounded" style="display: none;">
-    <legend>Mutuel de Sante (CBHIddd)</legend>
+    <legend>Mutuel de Sante (CBHI)</legend>
     <div class="col-md-4">
       <div class="col-md-12">
         <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="ID">
@@ -58,13 +60,19 @@
         <input type="text" name="nida2" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
       </div>
       <div class="col-md-12">
-        <input type="text" name="nida2" class="form-control border border-secondary mb-2" placeholder="CATEGORY">
+        <input type="text" id="dob" name="nida2" class="form-control border border-secondary mb-2" placeholder="CATEGORY">
       </div>
     </div>
 
     <div class="col-md-4">
       <div class="col-md-12">
-        <input type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
+        <input type="text" id="name" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
+      </div>
+      <div class="col-md-12">
+        <input type="text" id="nida" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
+      </div>
+      <div class="col-md-12">
+        <input type="text" id="upid" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
       </div>
 
       <div class="col-md-12">
@@ -100,7 +108,7 @@
         </select>
       </div>
       <div class="col-md-12">
-        <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
+        <input type="text" id="gender" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
       </div>
       <div class="col-md-12">
         <select name="disability" id="" class="form-control border border-secondary mb-2" required>

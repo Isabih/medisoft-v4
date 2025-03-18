@@ -10,9 +10,6 @@ if (!isset($_GET['sector_id'])) {
 $countryId = $_GET['sector_id'];
 
 try {
-    // $pdo = new PDO("mysql:host=localhost;dbname=your_database", "your_username", "your_password");
-    // $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
     $stmt = $dbh->prepare("SELECT cell_id, cell FROM cells_client WHERE sector_id = :sector_id");
     $stmt->bindParam(':sector_id', $countryId, PDO::PARAM_INT);
     $stmt->execute();

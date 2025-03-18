@@ -167,3 +167,115 @@ function fetchClientByAny(query) {
     });
   }
 }
+
+document.getElementById('documentNumber').addEventListener('blur', function() {  
+  let docNumber = this.value.trim();
+  if (docNumber.length < 6) return; // Avoid unnecessary API calls for short input
+
+  fetch(`app/views/layouts/search_patient.php?documentNumber=${docNumber}`)
+  .then(response => response.json())
+  .then(data => {
+    let nidaInput = document.getElementById('nida');
+    let upidInput = document.getElementById('upid');
+    let nameInput = document.getElementById('name');
+    let genderInput = document.getElementById('gender');
+    let dobInput = document.getElementById('dob');
+
+    if (data.error) {
+      nidaInput.value = "";
+      upidInput.value = "";
+      nameInput.value = "";
+      genderInput.value = "";
+      dobInput.value = "";
+    } else {
+      let nida = data.entry ? data.entry[0]?.resource?.gender : data.data?.nid;
+      let upid = data.entry ? data.entry[0]?.resource?.birthDate : data.data?.upi;
+      let name = data.entry ? 
+        (data.entry[0]?.resource?.name[0]?.family + " " + data.entry[0]?.resource?.name[0]?.given[0]) : 
+        (data.data?.postNames + " " + data.data?.surName);
+      let gender = data.entry ? data.entry[0]?.resource?.gender : data.data?.sex;
+      let dob = data.entry ? data.entry[0]?.resource?.birthDate : data.data?.dateOfBirth;
+      // Assign values to input fields
+      nidaInput.value = nida || "";
+      upidInput.value = upid || "";
+      nameInput.value = name || "";
+      genderInput.value = gender || "";
+      dobInput.value = dob || "";
+    }
+  })
+  .catch(error => console.error('Error fetching data:', error));
+});
+
+
+document.getElementById('documentNumberUipd').addEventListener('blur', function () {
+  let docNumber = this.value.trim();
+  if (!/^\d{6}-\d{4}-\d{4}$/.test(docNumber)) return; // Validate UPI format
+
+  fetch(`app/views/layouts/search_upi_from_rhie.php?documentNumberUipd=${docNumber}`)
+    .then(response => response.json())
+    .then(data => {
+      let upidInput = document.getElementById('upid');
+      let nameInput = document.getElementById('name');
+      let genderInput = document.getElementById('gender');
+      let dobInput = document.getElementById('dob');
+
+      if (data.error) {
+        upidInput.value = "";
+        nameInput.value = "";
+        genderInput.value = "";
+        dobInput.value = "";
+      } else {
+        let upid = docNumber;
+        let name = data.entry
+          ? data.entry[0]?.resource?.name[0]?.family + " " + data.entry[0]?.resource?.name[0]?.given[0]
+          : data.data?.postNames + " " + data.data?.surName;
+        let gender = data.entry ? data.entry[0]?.resource?.gender : data.data?.sex;
+        let dob = data.entry ? data.entry[0]?.resource?.birthDate : data.data?.dateOfBirth;
+
+        upidInput.value = upid || "";
+        nameInput.value = name || "";
+        genderInput.value = gender || "";
+        dobInput.value = dob || "";
+      }
+    })
+    .catch(error => console.error('Error fetching UPI data:', error));
+});
+
+
+document.getElementById('documentNumber').addEventListener('blur', function () {
+  let docNumber = this.value.trim();
+  if (!/^\d{16}$/.test(docNumber)) return; // Validate NID format
+
+  fetch('app/views/layouts/search_nid.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ documentNumber: docNumber })
+  })
+    .then(response => response.json())
+    .then(data => {
+      let nidaInput = document.getElementById('nida');
+      let nameInput = document.getElementById('name');
+      let genderInput = document.getElementById('gender');
+      let dobInput = document.getElementById('dob');
+
+      if (data.error) {
+        nidaInput.value = "";
+        nameInput.value = "";
+        genderInput.value = "";
+        dobInput.value = "";
+      } else {
+        let nida = docNumber;
+        let name = data.entry
+          ? data.entry[0]?.resource?.name[0]?.family + " " + data.entry[0]?.resource?.name[0]?.given[0]
+          : data.data?.postNames + " " + data.data?.surName;
+        let gender = data.entry ? data.entry[0]?.resource?.gender : data.data?.sex;
+        let dob = data.entry ? data.entry[0]?.resource?.birthDate : data.data?.dateOfBirth;
+
+        nidaInput.value = nida || "";
+        nameInput.value = name || "";
+        genderInput.value = gender || "";
+        dobInput.value = dob || "";
+      }
+    })
+    .catch(error => console.error('Error fetching NID data:', error));
+});

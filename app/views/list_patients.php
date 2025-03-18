@@ -17,6 +17,7 @@
         <th>Code</th>
         <th>NIDA</th>
         <th>Beneficiary</th>
+        <th>UPID</th>
         <th>Age</th>
         <th>Sex</th>
         <th>Insurance</th>
