@@ -1,6 +1,6 @@
 <?php
 // Database connection
-$conn = new mysqli("localhost", "root", "raymond1", "gihogwenew");
+$conn = new mysqli("localhost", "root", "Hadassah", "gihogwenew");
 
 if ($conn->connect_error) {
   die("Connection failed: " . $conn->connect_error);
