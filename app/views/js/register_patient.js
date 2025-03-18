@@ -24,7 +24,7 @@ $(document).ready(function () {
       $("#ubf").hide();
       $("#eden").hide();
       $("#ur").hide();
-      $("#upidField").hide();
+      $("#address").show();
       $("#upidField").hide();
     } else if (selectedValue == "2") {
       $("#rssb").show();
@@ -36,7 +36,7 @@ $(document).ready(function () {
       $("#ubf").hide();
       $("#eden").hide();
       $("#ur").hide();
-      $("#nidaField").hide();
+      $("#address").show();
       $("#nidaField").hide();
     } else if (selectedValue == "3") {
       $("#prive").show();
@@ -121,7 +121,7 @@ $(document).ready(function () {
       $("#nidaField").hide();
       $("#nidaField").hide();
     }else {
-      $("#musa,#rssb,#prive,#mmi,#indigents,#prime,#ubf,#eden,#ur, #upidField").hide();
+      $("#musa,#rssb,#prive,#mmi,#indigents,#prime,#ubf,#eden,#ur, #address").hide();
     }
   });
 });

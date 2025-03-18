@@ -34,6 +34,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Default values
     $service_id = 1;
+    // $nida = 1198770007270085;
+    // $tel= 0782967092;
     $user_id = 1;
     $section = 23;
     $prisoner = isset($_POST["prisoner"]) ? (int) $_POST["prisoner"] : 0;
@@ -78,13 +80,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?)");
         $stmt->bind_param("iiiiiiiii", $patient_id, $service_id, $district, $sector, $cellule, $village, $prisoner, $disability, $user_id);
         $stmt->execute();
-        $stmt->close();
+        // $stmt->close();
 
         $conn->commit();
         echo "<div class='alert alert-success'>Data successfully inserted!</div>";
     } catch (Exception $e) {
         $conn->rollback();
-        echo "<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>";
+        echo "<div class='alert alert-danger'>Error In Clientts: " . $e->getMessage() . "</div>";
     }
 }
 ?>
