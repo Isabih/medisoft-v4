@@ -1,44 +1,194 @@
+{
+  "status": "ok",
+  "data": {
+    "documentType": "NID",
+    "documentNumber": "1196580000582096",
+    "issueNumber": "1",
+    "dateOfIssue": "08/04/2008",
+    "dateOfExpiry": "08/04/2107",
+    "placeOfIssue": "Kimisagara / Nyarugenge",
+    "applicationNumber": "02352000",
+    "nin": "",
+    "nid": "1196580000582096",
+    "upi": "240119-0022-9402",
+    "surName": "NZEYIMANA",
+    "postNames": "Jean",
+    "fatherName": "Semana Marc",
+    "motherName": "Mukamudenge Bernadette",
+    "sex": "MALE",
+    "dateOfBirth": "25/09/1965",
+    "placeOfBirth": "Huye",
+    "countryOfBirth": "RW",
+    "birthCountry": "Rwanda",
+    "villageId": "0101040316",
+    "domicileCountry": "Rwanda",
+    "domicileDistrict": "Nyarugenge",
+    "domicileProvince": "Umujyi wa Kigali",
+    "domicileSector": "Kimisagara",
+    "domicileCell": "Kimisagara",
+    "domicileVillage": "Nyabugogo",
+    "civilStatus": "M",
+    "maritalStatus": "MARRIED",
+    "spouse": "MUKAMPUNGA Epiphanie",
+    "photo": "/users/NID_1196580000582096.jpg",
+    "citizenStatus": "0",
+    "nationality": "RW",
+    "applicantType": "1",
+    "fosaid": "SITE"
+  }
+}
 
 
-SELECT
-  'P-0000' AS item_code,
-  eo.comment AS item_description,
-  eo.client_id,
-  eo.indicator_id AS service_item_id,
-  eo.date AS item_date,
-  enc.time AS item_time,
-  enc.service_encount_id,
-  COALESCE(enc.upid, '') AS upid
-FROM evaluations_old eo
-  LEFT JOIN ( 
-    SELECT
-    client_id,
-    encount_id AS service_encount_id,
-    upid,
-    date,
-    time
-  FROM encounters
-  WHERE type = 'observationpaint'
-    AND item_id = 9
-    AND rhie_status = 3
-    AND client_id = 41107 -- Use parameter instead of binding in PHP
-    AND date <= '2025-03-16' -- Ensure encounters are on or before input date
-    AND client_id NOT IN ( 
-          SELECT client_id
-    FROM encounters
-    WHERE type = 'observationpaint'
-      AND rhie_status = 1
-      AND date <= '2025-03-16'
-      )
-  -- Exclude clients with observationpaint rhie_status = 1 before input date
-  ORDER BY date DESC, time DESC 
-    LIMIT 1 
-  ) AS enc 
-  ON enc.client_id = eo.client_id 
-  WHERE eo.client_id = 41107  
-    AND eo.date <= '2025-03-16'  -- Ensure evaluations are on or before input date
-    AND LENGTH (eo.comment) > 5
--- Ensure at least 5 characters 
-ORDER BY LENGTH(eo.comment) DESC
--- Prefer longer comments 
-LIMIT 1;  -- Pick only the longest one
+
+{
+  "resourceType": "Bundle",
+  "id": "68a3e33d-7182-44a9-848c-68a483c96c98",
+  "meta": {
+    "lastUpdated": "2025-03-18T09:29:41.386+00:00"
+  },
+  "type": "searchset",
+  "total": 1,
+  "link": [
+    {
+      "relation": "self",
+      "url": "http://rhies-client-registry-service/clientregistry/Patient?identifier=240119-0022-9402"
+    }
+  ],
+  "entry": [
+    {
+      "fullUrl": "http://rhies-client-registry-service/clientregistry/Patient/240119-0022-9402",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "240119-0022-9402",
+        "meta": {
+          "versionId": "1"
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/patient-nationality",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "NATIONALITY",
+                  "code": "RW"
+                },
+                {
+                  "system": "EDUCATIONAL_LEVEL"
+                },
+                {
+                  "system": "PROFESSION"
+                },
+                {
+                  "system": "RELIGION"
+                },
+                {
+                  "system": "FACILITY",
+                  "code": "kibagabaga DH"
+                },
+                {
+                  "system": "REGISTERED_ON",
+                  "code": "2024-01-19"
+                }
+              ]
+            }
+          }
+        ],
+        "identifier": [
+          {
+            "system": "NID",
+            "value": "1196580000582096"
+          },
+          {
+            "system": "UPI",
+            "value": "240119-0022-9402"
+          },
+          {
+            "system": "NIN"
+          },
+          {
+            "system": "NID_APPLICATION_NUMBER",
+            "value": "02352000"
+          },
+          {
+            "system": "PASSPORT"
+          }
+        ],
+        "name": [
+          {
+            "family": "NZEYIMANA",
+            "given": [
+              "Jean"
+            ]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+250788594159",
+            "use": "mobile"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1965-09-25",
+        "deceasedBoolean": false,
+        "address": [
+          {
+            "type": "physical",
+            "line": [
+              "Kimisagara|Kimisagara|postal"
+            ],
+            "city": "Nyabugogo",
+            "district": "Nyarugenge",
+            "state": "Umujyi wa Kigali",
+            "country": "Rwanda"
+          },
+          {
+            "type": "physical",
+            "line": [
+              "Jabana|Kabuye|RESIDENTIAL"
+            ],
+            "city": "Buliza",
+            "district": "Gasabo",
+            "state": "Kigali Province",
+            "country": "Rwanda"
+          }
+        ],
+        "maritalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
+              "code": "MARRIED",
+              "display": "MARRIED"
+            }
+          ]
+        },
+        "contact": [
+          {
+            "name": {
+              "family": "FATHER NAME",
+              "given": [
+                "Semana Marc"
+              ]
+            },
+            "gender": "male"
+          },
+          {
+            "name": {
+              "family": "MOTHER NAME",
+              "given": [
+                "Mukamudenge Bernadette"
+              ]
+            },
+            "gender": "female"
+          },
+          {
+            "name": {
+              "family": "SPOUSE NAME"
+            },
+            "gender": "male"
+          }
+        ]
+      }
+    }
+  ]
+}

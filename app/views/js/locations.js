@@ -3,7 +3,7 @@ const sectorSelect = document.getElementById("sector");
 const cellSelect = document.getElementById("cell");
 const villageSelect = document.getElementById("village");
 
-fetch("app/views/layouts/fetch_districts.php")
+fetch("insurances/php/fetch_districts.php")
   .then((response) => response.json())
   .then((data) => {
     if (data.error) {
@@ -23,7 +23,7 @@ districtSelect.addEventListener("change", () => {
   const districtId = districtSelect.value;
   sectorSelect.innerHTML =
     '<option value="" disabled selected>Select a sector</option>';
-  fetch(`app/views/layouts/fetch_sectors.php?district_id=${districtId}`)
+  fetch(`insurances/php/fetch_sectors.php?district_id=${districtId}`)
     .then((response) => response.json())
     .then((data) => {
       if (data.error) {
@@ -44,7 +44,7 @@ sectorSelect.addEventListener("change", () => {
   const sectorId = sectorSelect.value;
   cellSelect.innerHTML =
     '<option value="" disabled selected>Select a cell</option>';
-  fetch(`app/views/layouts/fetch_cells.php?sector_id=${sectorId}`)
+  fetch(`insurances/php/fetch_cells.php?sector_id=${sectorId}`)
     .then((response) => response.json())
     .then((data) => {
       if (data.error) {
@@ -65,7 +65,7 @@ cellSelect.addEventListener("change", () => {
   const cellId = cellSelect.value;
   villageSelect.innerHTML =
     '<option value="" disabled selected>Select a village</option>';
-  fetch(`app/views/layouts/fetch_villages.php?cell_id=${cellId}`)
+  fetch(`insurances/php/fetch_villages.php?cell_id=${cellId}`)
     .then((response) => response.json())
     .then((data) => {
       if (data.error) {

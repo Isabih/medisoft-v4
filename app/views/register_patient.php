@@ -39,20 +39,20 @@
       </div>
       <div class="col-md-12">
         <div class="d-flex m-1">
-          <select id="district" class="form-control border border-secondary mb-2" name="district" required>
+          <select id="district1" class="form-control border border-secondary mb-2" name="district" required>
             <option value="" disabled selected>Select a district</option>
           </select>
-          <select id="sector" class="form-control border border-secondary mb-2" name="sector" required>
+          <select id="sector1" class="form-control border border-secondary mb-2" name="sector" required>
             <option value="" disabled selected>Select a sector</option>
           </select>
         </div>
       </div>
       <div class="col-md-12">
         <div class="d-flex m-1">
-          <select id="cell" class="form-control border border-secondary mb-2" name="cell" required>
+          <select id="cell1" class="form-control border border-secondary mb-2" name="cell" required>
             <option value="" disabled selected>Select a cell</option>
           </select>
-          <select id="village" class="form-control border border-secondary mb-2" name="village" required>
+          <select id="village1" class="form-control border border-secondary mb-2" name="village" required>
             <option value="" disabled selected>Select a village</option>
           </select>
         </div>
