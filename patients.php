@@ -2,6 +2,7 @@
 $title = "Register Patient";
 include 'app/views/layouts/header.php';
 include 'link.php';
+session_start();
 
 $insurances = $link->query("SELECT id, insurance FROM insurances"); 
 $services = $link->query("SELECT id, service FROM services");
@@ -11,9 +12,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	include 'link.php'; // Ensure database connection
 
 	$query = trim(mysqli_real_escape_string($link, $_GET['q'] ?? ''));
-	$sql = "SELECT nida, CONCAT(beneficiary, ' ', chef) AS name 
-            FROM clients 
-            WHERE nida LIKE '%$query%' LIMIT 10";
+	$sql = "SELECT nida, CONCAT(beneficiary, ' ', chef) AS name FROM clients WHERE nida LIKE '%$query%' LIMIT 10";
 
 	$result = mysqli_query($link, $sql);
 	$suggestions = [];
@@ -38,15 +37,27 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
       <!-- header section end -->
       <div class="card" style=" overflow:hidden;">
         <div class="card-header border border-primary">
-          <h3 class="text-left mx-5 text-primary">Register Patient</h3>
+          <div class="row">
+            <div class="col-md-3">
+              <h3 class="text-left mx-5 text-primary">Register Patient</h3>
+            </div>
+            <div class="col-md-7"></div>
+            <div class="col-md-2">
+              <button id="addPatientBtn" class="btn btn-primary float-right">+ ADD New Patient</button>
+            </div>
+          </div>
         </div>
         <div class="card-body border border-primary">
-          <?php include 'app/views/register_patient.php'; ?>
+          <div class="row mt-3" id="patientList">
+            <?php include 'app/views/list_patients.php'; ?>
+          </div>
+          <div class="mt-3 d-none" id="addPatientForm">
+            <?php include 'app/views/register_patient.php'; ?>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  <script src="app/views/js/register_patient.js"></script>
   <?php include 'app/views/layouts/footer.php'; ?>
 
 

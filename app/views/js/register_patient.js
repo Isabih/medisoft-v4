@@ -1,3 +1,15 @@
+$(document).ready(function(){
+  $("#addPatientBtn").click(function(){
+      $("#patientList").addClass("d-none");  // Hide existing patients
+      $("#addPatientForm").removeClass("d-none");  // Show the form
+  });
+
+  $("#cancelBtn").click(function(){
+      $("#addPatientForm").addClass("d-none");  // Hide form
+      $("#patientList").removeClass("d-none");  // Show existing patients
+  });
+});
+
 $(document).ready(function () {
   $("#insuranceSelect").change(function () {
     let selectedValue = $(this).val();

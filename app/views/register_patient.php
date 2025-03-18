@@ -24,8 +24,7 @@
 
   <fieldset id="musa" class="row g-6 mx-1 rounded" style="display: none;">
     <legend>Mutuel de Sante (CBHIddd)</legend>
-
-    <div class="col-md-6">
+    <div class="col-md-4">
       <div class="col-md-12">
         <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="ID">
       </div>
@@ -35,8 +34,6 @@
       <div class="col-md-12">
         <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
       </div>
-
-
       <div class="col-md-12">
         <div class="d-flex m-1">
           <select id="district" class="form-control border border-secondary mb-2" name="district" required>
@@ -65,7 +62,7 @@
       </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-4">
       <div class="col-md-12">
         <input type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
       </div>
@@ -119,7 +116,6 @@
     </div>
 
   </fieldset>
-
 
   <!-- RSSB -->
 
@@ -952,4 +948,6 @@
       </div>
     </div>
   </fieldset>
+  <button type="submit" class="btn btn-success">Save</button>
+  <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
 </form>

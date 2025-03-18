@@ -11,6 +11,7 @@
 	<link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
 	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
 	<link rel="stylesheet" href="css/home.css">
+  <script src="app/views/js/list_patient.js"></script>
 
 	<style>
 		body {
