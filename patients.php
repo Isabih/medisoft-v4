@@ -1,12 +1,16 @@
 <?php
 $title = "Register Patient";
 include 'app/views/layouts/header.php';
-include 'link.php';
 session_start();
+include 'link.php';
 include 'encounters/hie_credential.php';
 
 $insurances = $link->query("SELECT id, insurance FROM insurances");
 $services = $link->query("SELECT id, service FROM services");
+$sections = $link->query("SELECT fosaid FROM address");
+$section = $sections->fetch_assoc();
+$users = $_SESSION['user_id'] ?? '';
+
 
 // Handle AJAX request for suggestions
 if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
@@ -34,6 +38,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
       <?php
       require "php/header.php";
       createHeaderHome('home', 'Home', 'Insurance & UPID generate');
+      
       ?>
       <!-- header section end -->
       <div class="card" style=" overflow:hidden;">

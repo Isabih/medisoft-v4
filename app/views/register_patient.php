@@ -1,681 +1,79 @@
-<!-- <form method="POST" action="/register"> -->
 <?php require 'manage_adress.php' ?>
-<div class="row g-3 mx-1 rounded mb-2">
-  <div id="documentNumberContainer" class="position-relative col-md-3">
-    <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA" maxlength="16" class="form-control border border-secondary mb-2" required>
+<form method="POST" action="app/controllers/PatientController.php" class="row g-6 mx-1 rounded">
+
+  <div class="col-md-12 d-flex rounded mb-2">
+    <div id="documentNumberContainer" class="position-relative col-md-3">
+      <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA" maxlength="16" class="form-control border border-secondary mb-2" required>
+    </div>
+    <!-- select insurance  -->
+    <div id="documentNumberContainer" class="position-relative col-md-3">
+      <select id="insurance_id" name="insurance_id" onchange="toggleInsurance()" class="form-control border border-secondary mb-2">
+        <option value="">Select Insurance</option>
+        <?php foreach ($insurances as $insurance): ?>
+          <option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
   </div>
-  <div id="documentNumberContainer" class="position-relative col-md-3">
-    <select id="insuranceSelect" name="insurance_id" class="form-control border border-secondary mb-2">
-      <option value="">Select Insurance</option>
-      <?php foreach ($insurances as $insurance): ?>
-        <option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
+
+  <div class="col-md-4">
+    <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
+    <div id="musa" style="display: none;">
+      <input type="text" id="chefId" name="chefid" class="form-control border border-secondary mb-2" placeholder="ID">
+      <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+    </div>
+    <?php location(); ?>
+    <input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
+    <input type="hidden" name="user_id" value="<?= $user ?>" id="">
+    <input type="hidden" name="service_id" value="1" id="">
+    <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
+    <!-- insurance musa  -->
+
+    <?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
+    <select id="categorie" name="insu_client_id" onchange="toggleInsurance()" class="form-control border border-secondary mb-2" style="display: none;">
+      <option value="">Select categorie</option>
+      <?php foreach ($categorie as $categorie): ?>
+        <option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
       <?php endforeach; ?>
     </select>
-    <!-- <input type="text" id="documentNumberUipd" name="documentNumber" placeholder="search by UPID " maxlength="16" class="form-control border border-secondary mb-2" required> -->
+    <!-- insurance musa  -->
+
+    <?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2"); ?>
+    <select id="rssb_percentages" name="percentage" onchange="toggleInsurance()" class="form-control border border-secondary mb-2" style="display: none;">
+      <option value="">Select Insurance</option>
+      <?php foreach ($rssb_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select>
+    <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;" required>
+      <option value="">Select a Disability</option>
+      <option value="1">YES</option>
+      <option value="0">NO</option>
+    </select>
+    <div id="prisoner" style="display: none;">
+      <span class="bg-light mr-5">Prisoner</span>
+      Yes<input type="checkbox" value="yes" name="prisoner" class="mx-2">&emsp;&emsp;&emsp;
+      No<input type="checkbox" value="no" name="prisoner" class="mx-2">
+    </div>
   </div>
-</div>
-<div class="row g-3 mx-1 rounded">
-  <div class="col-md-3">
-    <!-- <input type="date" name="date" value="<?= date('Y-m-d'); ?>" class="form-control border border-secondary mb-2"> -->
+  <fieldset class="col-md-4 mx-1 rounded">
+    <legend id="leg_musa" style="display: none;">Mutuel de Sante (CBHI)</legend>
+    <legend id="leg_rssb" style="display: none;">RSSB</legend>
+    <input type="text" id="chef" name="chef" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
+    <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID">
+    <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NIDA ID">
+    <input id="upid" type="text" name="upid" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY UPID">
+    <div class="d-flex">
+      <input type="text" id="dob" name="age" class="form-control border border-secondary " placeholder="Day">
+      <input type="text" id="m" name="m" class="form-control border border-secondary mx-2" placeholder="Month">
+      <input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year">
+
+    </div>
+    <input type="text" id="gender" name="sex" class="form-control border border-secondary my-2" placeholder="GENDER">
+
+  </fieldset>
+  <div class="col-md-12">
+    <button type="submit" class="btn btn-success">Save</button>
+    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
   </div>
-  <div class="col-md-3">
-
-  </div>
-
-</div>
-
-<!-- Mutuel de Sante (CBHI) -->
-
-<fieldset id="musa" class="row g-6 mx-1 rounded" style="display: none;">
-  <form action="app/controllers/FormController.php">
-    <legend>Mutuel de Sante (CBHI)</legend>
-    <div class="col-md-4">
-      <div class="col-md-12">
-        <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="ID">
-      </div>
-      <div class="col-md-12">
-        <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
-      </div>
-      <div class="col-md-12">
-        <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-      </div>
-      <?php location(); ?>
-
-      <div class="col-md-12">
-        <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-      </div>
-      <div class="col-md-12">
-        <input type="text" id="dob" name="tel" class="form-control border border-secondary mb-2" placeholder="CATEGORY">
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <div class="col-md-12">
-        <input type="text" id="name" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
-      </div>
-      <div class="col-md-12">
-        <input type="text" id="nida" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
-      </div>
-      <div class="col-md-12">
-        <input type="text" id="upid" name="famille" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE">
-      </div>
-
-      <div class="col-md-12">
-        <span class="bg-light mr-5">Prisoner</span>
-        Yes<input type="checkbox" value="yes" name="prisoner" class="mx-2">&emsp;&emsp;&emsp;
-        No<input type="checkbox" value="no" name="prisoner" class="mx-2">
-      </div>
-      <div class="col-md-12">
-        <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-          <option value="" selected> Day</option>
-          <?php
-          for ($day = 1; $day <= 31; $day++) {
-            echo "<option value='$day'>$day</option>";
-          }
-          ?>
-        </select>
-        <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-          <option value="" selected> Month</option>
-          <?php
-          for ($mon = 1; $mon <= 12; $mon++) {
-            echo "<option value='$mon'>$mon</option>";
-          }
-          ?>
-        </select>
-        <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-          <option value="" selected> Year</option>
-          <?php
-          $y = date('Y');
-          for ($yrs = $y; $yrs >= 1900; $yrs--) {
-            echo "<option value='$yrs'>$yrs</option>";
-          }
-          ?>
-        </select>
-      </div>
-      <div class="col-md-12">
-        <input type="text" id="gender" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-      </div>
-      <div class="col-md-12">
-        <select name="disability" id="" class="form-control border border-secondary mb-2" required>
-          <option value="">Select a Disability</option>
-          <option value="YES">YES</option>
-          <option value="NO">NO</option>
-        </select>
-      </div>
-      <div class="col-12">
-        <input type="hidden" name="insurance" value="MUSA" />
-        <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
-      </div>
-    </div>
-
-    <div class="col-md-12">
-      <button type="submit" class="btn btn-success">Save</button>
-      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-    </div>
-  </form>
-</fieldset>
-
-<!-- RSSB Form -->
-<fieldset id="rssb" class="col-md-4" style="display: none;">
-  <form action="app/controllers/FormController.php" method="POST" class="row g-3 mx-1 rounded">
-    <legend>RSSB</legend>
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <div class="col-md-12">
-      <?php location(); ?>
-
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="serie" class="form-control border border-secondary mb-2" placeholder="Serie No." required>
-      <input type="text" name="num_affiliation" class="form-control border border-secondary mb-2" placeholder="No. d'affiliation" required>
-    </div>
-    <input type="text" name="adherent" class="form-control border border-secondary mb-2" placeholder="Noms de l'adherant" required>
-  </form>
-</fieldset>
-<!-- PRIVE Form -->
-<fieldset id="prive" class="col-md-4" style="display: none;">
-  <form action="app/controllers/FormController.php" method="POST" class="row g-3 mx-1 rounded">
-
-    <legend>PRIVE</legend>
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-</fieldset>
-
-<!-- Submit Buttons -->
-<div class="col-md-12">
-  <button type="submit" class="btn btn-success">Save</button>
-  <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-</div>
 </form>
-
-
-
-<!-- MMI -->
-
-<fieldset id="mmi" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>MMI</legend>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-    <div class="col-md-12">
-      <div class="d-flex m-1">
-        <input type="text" name="no" id="" class="form-control border border-secondary mb-2" placeholder="No de feuille	" required>
-
-        <input type="text" name="num_affiliation" id="" class="form-control border border-secondary mb-2" placeholder="No. d'affiliation	" required>
-      </div>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="adherent" id="" class="form-control border border-secondary mb-2" placeholder="Adherant	" required>
-
-
-
-    </div>
-  </div>
-
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select style="font-size:13px;" class="form-control border border-secondary mb-2" style="font-size:16px;" name="categorie" required>
-        <option value="15">15%</option>
-      </select>
-    </div>
-
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-
-
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="MMI" />
-      <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
-    </div>
-  </div>
-  <div class="col-md-12">
-    <button type="submit" class="btn btn-success">Save</button>
-    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-  </div>
-</fieldset>
-
-<!-- INDIGENTS -->
-
-<fieldset id="indigents" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>INDIGENTS</legend>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-
-  </div>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-
-
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="MMI" />
-      <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
-    </div>
-  </div>
-  <div class="col-md-12">
-    <button type="submit" class="btn btn-success">Save</button>
-    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-  </div>
-</fieldset>
-
-<!-- PRIME -->
-
-<fieldset id="prime" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>PRIME</legend>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-
-    <div class="col-md-12">
-      <input type="text" name="scheme" id="" class="form-control border border-secondary mb-2" placeholder="Scheme Name	" required>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="card" id="" class="form-control border border-secondary mb-2" placeholder="Card no	" required>
-    </div>
-  </div>
-
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select style="font-size:13px;" class="form-control border border-secondary mb-2" style="font-size:16px;" name="categorie" required>
-        <option value="15">15%</option>
-      </select>
-    </div>
-
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-
-
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="PRIME" />
-      <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
-    </div>
-  </div>
-  <div class="col-md-12">
-    <button type="submit" class="btn btn-success">Save</button>
-    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-  </div>
-</fieldset>
-
-<!-- UBF -->
-
-<fieldset id="ubf" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>UBF</legend>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-    <div class="col-md-12">
-      <input type="text" name="card" id="" class="form-control border border-secondary mb-2" placeholder="Card no	" required>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select style="font-size:13px;" class="form-control border border-secondary mb-2" style="font-size:16px;" name="categorie" required>
-        <option value="15">15%</option>
-      </select>
-    </div>
-
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-
-
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="UBF" />
-      <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
-    </div>
-  </div>
-  <div class="col-md-12">
-    <button type="submit" class="btn btn-success">Save</button>
-    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-  </div>
-</fieldset>
-
-<!-- EDEN CARE -->
-
-<fieldset id="eden" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>EDEN CARE</legend>
-  <div class="col-md-4">
-
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-
-
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-    <div class="col-md-12">
-      <input type="text" name="card" id="" class="form-control border border-secondary mb-2" placeholder="Card no	" required>
-    </div>
-  </div>
-
-  <div class="col-md-4">
-
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select style="font-size:13px;" class="form-control border border-secondary mb-2" style="font-size:16px;" name="categorie" required>
-        <option value="15">15%</option>
-      </select>
-    </div>
-
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-
-
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="EDEN CARE" />
-      <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
-    </div>
-  </div>
-</fieldset>
-<!-- UR -->
-<fieldset id="ur" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>UR</legend>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-    <div class="col-md-12">
-      <input type="text" name="card" id="" class="form-control border border-secondary mb-2" placeholder="Card no	" required>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select style="font-size:13px;" class="form-control border border-secondary mb-2" style="font-size:16px;" name="categorie" required>
-        <option value="15">15%</option>
-      </select>
-    </div>
-
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="UR" />
-      <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
-    </div>
-  </div>
-  <div class="col-md-12">
-    <button type="submit" class="btn btn-success">Save</button>
-    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-  </div>
-</fieldset>
-
-<!-- PRISONER -->
-
-<fieldset id="prisoner" class="row g-3 mx-1 rounded" style="display: none;">
-  <legend>PRISONER</legend>
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
-    </div>
-    <?php location(); ?>
-
-    <div class="col-md-12">
-      <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
-    </div>
-
-
-  </div>
-
-  <div class="col-md-4">
-    <div class="col-md-12">
-      <input type="text" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME">
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="id" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY ID">
-    </div>
-    <div class="col-md-12">
-      <select style="font-size:13px;" class="form-control border border-secondary mb-2" style="font-size:16px;" name="categorie" required>
-        <option value="15">15%</option>
-      </select>
-    </div>
-
-    <div class="col-md-12">
-      <select name="d" id="d" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Day</option>
-        <?php
-        for ($day = 1; $day <= 31; $day++) {
-          echo "<option value='$day'>$day</option>";
-        }
-        ?>
-      </select>
-      <select name="m" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Month</option>
-        <?php
-        for ($mon = 1; $mon <= 12; $mon++) {
-          echo "<option value='$mon'>$mon</option>";
-        }
-        ?>
-      </select>
-      <select name="age" class="bg-light px-4 border border-secondory py-2 rounded" required>
-        <option value="" selected> Year</option>
-        <?php
-        $y = date('Y');
-        for ($yrs = $y; $yrs >= 1900; $yrs--) {
-          echo "<option value='$yrs'>$yrs</option>";
-        }
-        ?>
-      </select>
-    </div>
-    <div class="col-md-12">
-      <input type="text" name="sex" class="form-control border border-secondary mb-2" placeholder="GENDER">
-    </div>
-    <div class="col-12">
-      <input type="hidden" name="insurance" value="PRISONER" />
-      <!-- <button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button> -->
-    </div>
-  </div>
-  <div class="col-md-12">
-    <button type="submit" class="btn btn-success">Save</button>
-    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-  </div>
-</fieldset>
-
-<!-- </form> -->

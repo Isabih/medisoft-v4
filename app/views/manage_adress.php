@@ -11,7 +11,7 @@ function location()
     </select>
   </div>
   <div class="d-flex m-1">
-    <select id="cell" class="form-control m-1" name="cell" required>
+    <select id="cell" class="form-control m-1" name="cellule" required>
       <option value="" disabled selected>Select a cell</option>
     </select>
     <select id="village" class="form-control m-1" name="village" required>

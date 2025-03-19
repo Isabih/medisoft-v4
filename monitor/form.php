@@ -1,6 +1,6 @@
 <?php
 // Database connection
-$conn = new mysqli("localhost", "root", "Hadassah", "gihogwenew");
+$conn = new mysqli("localhost", "root", "raymond1", "gihogwenew");
 
 if ($conn->connect_error) {
   die("Connection failed: " . $conn->connect_error);
@@ -73,6 +73,40 @@ $conn->close();
 </head>
 
 <body class="container mt-4">
+<select id="visibilitySelect" onchange="toggleElements()">
+    <option value="show135">Show 1, 3, 5 & Hide 2, 4</option>
+    <option value="show24">Show 2, 4 & Hide 1, 3, 5</option>
+    <option value="showAll">Show All</option>
+</select>
+
+<div id="element1">Element 1</div>
+<div id="element2">Element 2</div>
+<div id="element3">Element 3</div>
+<div id="element4">Element 4</div>
+<div id="element5">Element 5</div>
+
+<script>
+function toggleElements() {
+    let selectValue = document.getElementById("visibilitySelect").value;
+
+    // Define element groups
+    let group135 = ["element1", "element3", "element5"];
+    let group24 = ["element2", "element4"];
+
+    if (selectValue === "show135") {
+        group135.forEach(id => document.getElementById(id).style.display = "block");
+        group24.forEach(id => document.getElementById(id).style.display = "none");
+    } 
+    else if (selectValue === "show24") {
+        group24.forEach(id => document.getElementById(id).style.display = "block");
+        group135.forEach(id => document.getElementById(id).style.display = "none");
+    } 
+    else if (selectValue === "showAll") {
+        [...group135, ...group24].forEach(id => document.getElementById(id).style.display = "block");
+    }
+}
+</script>
+
 
   <h2 class="mb-4">Register Patient</h2>
 
