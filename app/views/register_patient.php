@@ -19,8 +19,9 @@
   <div class="col-md-4">
     <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
     <div id="musa" style="display: none;">
-      <input type="text" id="chefId" name="chefid" class="form-control border border-secondary mb-2" placeholder="ID">
+      <input type="text" id="insurance_code" name="insurance_code" class="form-control border border-secondary mb-2" placeholder="ID">
       <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+      <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
     </div>
     <?php location(); ?>
     <input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">

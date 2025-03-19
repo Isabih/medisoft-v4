@@ -48,19 +48,23 @@ class Patient
       $stmt->execute();
       $patient_id = $stmt->insert_id;
 
-      // Insert into clientts
-      $stmt = $this->db->prepare("INSERT INTO clientts (patient_id, service_id, token, time, user_id) VALUES (?, ?, ?, NOW(), ?)");
-      if (!$stmt) {
-        die("Prepare failed: " . $this->db->error);
+      // Insert into upids
+      if(!empty($data['upid'])){
+        $status = 1;
+        $stmt = $this->db->prepare("INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, ?, ?)");
+        if (!$stmt) {
+          die("Prepare failed: " . $this->db->error);
+        }
+        $stmt->bind_param(
+          "sssii",
+          $data['upid'],
+          $data['doctype'],
+          $data['nida'],
+          $patient_id,
+          $status
+        );
+        $stmt->execute();
       }
-      $stmt->bind_param(
-        "iiii",
-        $patient_id,
-        $data['service_id'],
-        $data['service_id'],
-        $data['user_id']
-      );
-      $stmt->execute();
 
       $this->db->commit();
       return $patient_id;

@@ -13,7 +13,7 @@ $(document).ready(function () {
 function toggleInsurance() {
   let selectValue = document.getElementById("insurance_id").value;
   // Define element groups
-  let musa = ["musa","leg_musa","categorie","disability","prisoner","chef"];
+  let musa = ["musa","leg_musa","categorie","disability","prisoner","chef","insurance_code"];
   let rssb = [ "leg_rssb","rssb_percentages"];
   if (selectValue == 1) {
     musa.forEach((id) => (document.getElementById(id).style.display = "block"));
@@ -85,6 +85,7 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
     .then((data) => {
       let nidaInput = document.getElementById("nida");
       let upidInput = document.getElementById("upid");
+      let typeInput = document.getElementById("doctype");
       let nameInput = document.getElementById("bene");
       let genderInput = document.getElementById("gender");
       let dobInput = document.getElementById("dob");
@@ -92,6 +93,7 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
       if (data.error) {
         nidaInput.value = "";
         upidInput.value = "";
+        typeInput.value = "";
         nameInput.value = "";
         genderInput.value = "";
         dobInput.value = "";
@@ -100,8 +102,11 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
           ? data.entry[0]?.resource?.gender
           : data.data?.nid;
         let upid = data.entry
-          ? data.entry[0]?.resource?.birthDate
+          ? data.entry[0]?.resource?.id
           : data.data?.upi;
+        let doctype = data.entry
+          ? data.entry[0]?.resource?.identifier[0]?.system
+          : data.data?.documentType;
         let name = data.entry
           ? data.entry[0]?.resource?.name[0]?.family +
             " " +
@@ -116,6 +121,7 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
         // Assign values to input fields
         nidaInput.value = nida || "";
         upidInput.value = upid || "";
+        typeInput.value = doctype || "";
         nameInput.value = name || "";
         genderInput.value = gender || "";
         dobInput.value = dob || "";

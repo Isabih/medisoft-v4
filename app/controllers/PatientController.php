@@ -14,35 +14,36 @@ class PatientController
   {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
       $data = [
-        'insurance_id' => (int) $_POST["insurance_id"], //1.
-        'date' => (int) $_POST["date"], //2.
-        'chefid' => (int) $_POST["chefid"], // 3.
-        'beneficiary' => htmlspecialchars($_POST["beneficiary"]), //4.
-        'section' => (int) $_POST["section"], //5.
-        'user_id' => (int) $_POST["user_id"], //6.
-        'tel' => htmlspecialchars($_POST["tel"]), //7.
-        'percentage' => (int) $_POST["percentage"], //8.
-        'disability' => (int) $_POST["disability"],//9.
-        'prisoner' => (int) $_POST["prisoner"], //10.
-        'chef' => (int) $_POST["chef"], // 11.
-        'nida' => htmlspecialchars($_POST["nida"]), //12.
-        'famille' => htmlspecialchars($_POST["famille"]), //13.
-        'upid' => (int) $_POST["upid"], //14.
-        'age' => (int) $_POST["age"], //15.
-        'sex' => (int) $_POST["sex"], //16.
-        'district' => (int) $_POST["district"], //17
-        'sector' => (int) $_POST["sector"], //18
-        'cellule' => (int) $_POST["cellule"], //19
-        'village' => (int) $_POST["village"], //20
-        'service_id' => (int) $_POST["service_id"], //21.
-        'insu_client_id' => htmlspecialchars($_POST["insu_client_id"]),
+        'district' => (int) $_POST["district"], //1
+        'section' => (int) $_POST["section"], //2
+        'sector' => (int) $_POST["sector"], //3
+        'cellule' => (int) $_POST["cellule"], //4
+        'village' => (int) $_POST["village"], //5
+        'nida' => htmlspecialchars($_POST["nida"]), //6
+        'famille' => htmlspecialchars($_POST["famille"]), //7.
+        'insurance_code' => (int) $_POST["insurance_code"], // 8.
+        'insurance_id' => (int) $_POST["insurance_id"], //9.
+        'department_aff' => htmlspecialchars($_POST["department_aff"]), //10.
+        'beneficiary' => htmlspecialchars($_POST["beneficiary"]), //11.
+        'chef' =>htmlspecialchars($_POST["chef"]), // 12.
+        'age' =>htmlspecialchars($_POST["age"]), // 13.
+        'sex' =>htmlspecialchars($_POST["sex"]), // 14.
+        'tel' => htmlspecialchars($_POST["tel"]), //15.
+        'num_affiliation' => htmlspecialchars($_POST["num_affiliation"]), //16.
+        'serie' => htmlspecialchars($_POST["serie"]), //17.
+        'adherent' => htmlspecialchars($_POST["adherent"]), //18.
+        'disability' => (int) $_POST["disability"],//19.
+        'prisoner' => (int) $_POST["prisoner"], //20.
+        'user_id' => (int) $_POST["user_id"], //22.
+        'doctype' => htmlspecialchars($_POST["doctype"]), //18.
+        'upid' => (int) $_POST["upid"], //23.
       ];
 
       $patient_id = $this->patientModel->insertPatient($data);
 
       if ($patient_id) {
         $date = date("Y-m-d");
-        header("Location: details.php?patient_id=$patient_id&date=$date");
+        header("Location: ../../details.php?patient_id=$patient_id&date=$date");
         exit();
       } else {
         echo "<div class='alert alert-danger'>Error inserting data!</div>";
