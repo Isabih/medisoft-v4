@@ -8,7 +8,7 @@ function fetchPatients(query = "") {
       } else {
         document.getElementById("patientsTableBody").innerHTML = `
         <tr>
-        <td colspan="9" class="text-danger text-center">
+        <td colspan="10" class="text-danger text-center">
         <span class="py-2 px-4">Click the + ADD New Patient button on your right</span>
         </td>
         </tr>
@@ -28,7 +28,7 @@ function fetchPatientsCode(query = "") {
       } else {
         document.getElementById("patientsTableBody").innerHTML = `
         <tr>
-        <td colspan="9" class="text-danger text-center">
+        <td colspan="10" class="text-danger text-center">
         <span class="py-2 px-4">Click the + ADD New Patient button on your right</span>
         </td>
         </tr>
@@ -47,7 +47,6 @@ function displayPatients(patients) {
     let today = new Date().toISOString().split("T")[0];
     let row = `
     <tr>
-    <td>${patient.client_id}</td>
     <td>${patient.patient_id}</td>
     <td>${patient.nida}</td>
     <td>${patient.beneficiary}</td>

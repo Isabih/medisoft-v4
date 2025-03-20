@@ -13,7 +13,6 @@
   <table class="table table-bordered table-striped">
     <thead class="table-light">
       <tr>
-        <th>Cl.ID</th>
         <th>Code</th>
         <th>NIDA</th>
         <th>Beneficiary</th>
@@ -27,7 +26,7 @@
     </thead>
     <tbody id="patientsTableBody">
       <tr>
-        <td colspan="8" class="text-center">Loading...</td>
+        <td colspan="10" class="text-center">Loading...</td>
       </tr>
     </tbody>
   </table>

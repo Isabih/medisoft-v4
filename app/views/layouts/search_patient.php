@@ -1,10 +1,13 @@
 <?php
 error_reporting(0);
-include '../../link.php';
+include '../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $documentNumber = $_GET['documentNumber'];
+  // $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  // $fid = $result->fetch_assoc()['fosaid'];
 
+  $fosaid = formatNumber(513);
   // Determine document type dynamically
   if (preg_match("/^\d{6}-\d{4}-\d{4}$/", $documentNumber)) {
     $documentType = "UPI";
@@ -23,10 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
     $url = $hie_url . '/clientregistry/Patient?identifier=' . urlencode($documentNumber);
   } else {
     $url = $hie_url . '/api/v1/citizens/getCitizen';
-    $data = json_encode([
+    $data = [
       "documentType" => $documentType,
-      "documentNumber" => $documentNumber
-    ]);
+      "documentNumber" => $documentNumber,
+      "fosaid" => "0513"
+    ];
+    $data_string = json_encode($data);
   }
 
   $ch = curl_init($url);
@@ -35,8 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
 
   if ($documentType !== "UPI") {
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Content-Type: application/json',
+      'Content-Length: ' . strlen($data_string)
+    ]);
   }
 
   $response = curl_exec($ch);
@@ -44,3 +52,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
 
   echo $response;
 }
+
+function formatNumber($num)
+{
+	$num = (int) $num;
+	$numStr = (string) $num;
+	if (strlen($numStr) == 1) {
+		return "000" . $numStr;
+	} elseif (strlen($numStr) == 2) {
+		return "00" . $numStr;
+	} elseif (strlen($numStr) == 3) {
+		return "0" . $numStr;
+	} else {
+		return $numStr;
+	}
+}
+
+?>
