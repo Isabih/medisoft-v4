@@ -55,7 +55,7 @@
       <?php foreach ($rssb_percentages as $percentage): ?>
         <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
       <?php endforeach; ?>
-    </select>
+    </select> 
     <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;">
       <option value="">Select a Disability</option>
       <option value="1">YES</option>
