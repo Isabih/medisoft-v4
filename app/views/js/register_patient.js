@@ -27,6 +27,7 @@ function toggleInsurance() {
     musa.forEach((id) => (document.getElementById(id).style.display = "block"));
     rssb.forEach((id) => (document.getElementById(id).style.display = "none"));
     prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+
   } else if (selectValue == 2) {
     rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
     musa.forEach((id) => (document.getElementById(id).style.display = "none"));
@@ -40,9 +41,9 @@ function toggleInsurance() {
     musa.forEach((id) => (document.getElementById(id).style.display = "none"));
     prive.forEach((id) => (document.getElementById(id).style.display = "none"));
   } else if (selectValue == 5) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+    [...musa, ...rssb, ...prive, ...mmi,].forEach(
+      (id) => (document.getElementById(id).style.display = "none")
+    );
   } else if (selectValue == 6) {
     rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
     musa.forEach((id) => (document.getElementById(id).style.display = "none"));

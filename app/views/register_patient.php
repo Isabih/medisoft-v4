@@ -41,22 +41,22 @@
     <!-- serie and affiliation -->
 
      <div class="d-flex">
-     <input id="serie_rssb" type="text" name="age" class="form-control border border-secondary mr-2" placeholder="Day">
-     <input id="affiliation_rssb" type="text" name="age" class="form-control border border-secondary ml-2" placeholder="Day">
+     <input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie">
+     <input id="affiliation_rssb" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation">
      </div>
-     <input type="text" id="rssb_adherent" name="chef" class="form-control border border-secondary mt-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
-     <input type="text" id="departement_rssb" name="chef" class="form-control border border-secondary mt-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
+     <input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
+     <input type="text" id="departement_rssb" name="department_aff" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
 
     <!-- insurance rssb  -->
 
     <?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2"); ?>
-    <select id="rssb_percentages" name="percentage" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+    <select id="rssb_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
       <option value="">Select Insurance</option>
       <?php foreach ($rssb_percentages as $percentage): ?>
         <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
       <?php endforeach; ?>
     </select>
-    <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;" required>
+    <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;">
       <option value="">Select a Disability</option>
       <option value="1">YES</option>
       <option value="0">NO</option>
