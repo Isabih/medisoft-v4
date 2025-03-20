@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $conn = $db->connect(); // Using PDO connection method
 
     // Prepare and execute the SQL statement with pattern matching & pagination
-    $sql = "SELECT c.mouvement_id, p.patient_id, p.nida, p.beneficiary, p.age, p.sex, p.tel, i.insurance, u.upid
+    $sql = "SELECT c.mouvement_id, p.patient_id, p.nida, p.beneficiary, p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance, u.upid
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
@@ -41,7 +41,6 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $stmt->bindParam(':limit', $limit, PDO::PARAM_INT);
     $stmt->bindParam(':offset', $offset, PDO::PARAM_INT);
     $stmt->execute();
-
     // Fetch results
     $client_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

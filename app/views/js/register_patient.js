@@ -13,16 +13,54 @@ $(document).ready(function () {
 function toggleInsurance() {
   let selectValue = document.getElementById("insurance_id").value;
   // Define element groups
-  let musa = ["musa","leg_musa","categorie","disability","prisoner","chef","insurance_code"];
-  let rssb = [ "leg_rssb","rssb_percentages"];
+  let musa = ["musa","leg_musa","categorie","disability","prisoner","chef","insurance_code","famille"];
+  let rssb = [ "leg_rssb","rssb_percentages","affiliation_rssb","serie_rssb","rssb_adherent","departement_rssb"];
+  let prive = [""];
+  let mmi = [""];
+  let indigent = [""];
+  let prime = [""];
+  let ubf = [""];
+  let eden = [""];
+  let ur = [""];
+  // let prive = [""];
   if (selectValue == 1) {
     musa.forEach((id) => (document.getElementById(id).style.display = "block"));
     rssb.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
   } else if (selectValue == 2) {
     rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
     musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  } else if (selectValue == 3) {
+    [...musa, ...rssb, ...prive].forEach(
+      (id) => (document.getElementById(id).style.display = "none")
+    );
+  } else if (selectValue == 4) {
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  } else if (selectValue == 5) {
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  } else if (selectValue == 6) {
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  } else if (selectValue == 7) {
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  } else if (selectValue == 8) {
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  } else if (selectValue == 9) {
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
+    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
   } else if (selectValue === "showAll") {
-    [...musa, ...rssb].forEach(
+    [...musa, ...rssb, ...prive].forEach(
       (id) => (document.getElementById(id).style.display = "block")
     );
   }

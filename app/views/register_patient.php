@@ -20,7 +20,7 @@
     <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
     <div id="musa" style="display: none;">
       <input type="text" id="insurance_code" name="insurance_code" class="form-control border border-secondary mb-2" placeholder="ID">
-      <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+      <input type="text" id="" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
       <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
     </div>
     <?php location(); ?>
@@ -37,10 +37,20 @@
         <option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
       <?php endforeach; ?>
     </select>
-    <!-- insurance musa  -->
+
+    <!-- serie and affiliation -->
+
+     <div class="d-flex">
+     <input id="serie_rssb" type="text" name="age" class="form-control border border-secondary mr-2" placeholder="Day">
+     <input id="affiliation_rssb" type="text" name="age" class="form-control border border-secondary ml-2" placeholder="Day">
+     </div>
+     <input type="text" id="rssb_adherent" name="chef" class="form-control border border-secondary mt-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
+     <input type="text" id="departement_rssb" name="chef" class="form-control border border-secondary mt-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
+
+    <!-- insurance rssb  -->
 
     <?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2"); ?>
-    <select id="rssb_percentages" name="percentage" onchange="toggleInsurance()" class="form-control border border-secondary mb-2" style="display: none;">
+    <select id="rssb_percentages" name="percentage" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
       <option value="">Select Insurance</option>
       <?php foreach ($rssb_percentages as $percentage): ?>
         <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
@@ -60,8 +70,9 @@
   <fieldset class="col-md-4 mx-1 rounded">
     <legend id="leg_musa" style="display: none;">Mutuel de Sante (CBHI)</legend>
     <legend id="leg_rssb" style="display: none;">RSSB</legend>
+    <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
     <input type="text" id="chef" name="chef" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
-    <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID">
+    <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" style="display: none;">
     <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NIDA ID">
     <input id="upid" type="text" name="upid" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY UPID">
     <div class="d-flex">
