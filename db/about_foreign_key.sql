@@ -26,4 +26,8 @@ DELETE FROM patients;
 
 ALTER TABLE patients AUTO_INCREMENT = 1;
 
+DELETE FROM clientts;
+
+ALTER TABLE clientts AUTO_INCREMENT = 1;
+
 
