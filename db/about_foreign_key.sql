@@ -33,3 +33,7 @@ ALTER TABLE clientts AUTO_INCREMENT = 1;
 DELETE FROM services;
 
 ALTER TABLE services AUTO_INCREMENT = 1;
+
+DELETE FROM insurance_patients;
+
+ALTER TABLE insurance_patients AUTO_INCREMENT = 1;
