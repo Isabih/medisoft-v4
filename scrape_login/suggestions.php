@@ -36,8 +36,8 @@
   function showSuggestions($action) {
     $text = $_GET["text"];
 
-    $musas = json_decode(file_get_contents('../scrape_login/assets/familyMembers.json'));
-    $infos = json_decode(file_get_contents('../scrape_login/assets/familyInfo.json'));
+    $musas = json_decode(file_get_contents('scrape_login/assets/familyMembers.json'));
+    $infos = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
     $chef = $musas[0]->names;
 
     foreach($musas as $musa){	   
@@ -61,8 +61,8 @@
   }
 
   function getValue($action, $column) {
-    $musas = json_decode(file_get_contents('../scrape_login/assets/familyMembers.json'));
-    $infos = json_decode(file_get_contents('../scrape_login/assets/familyInfo.json'));
+    $musas = json_decode(file_get_contents('scrape_login/assets/familyMembers.json'));
+    $infos = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
     $name = $_GET['name'];
     foreach($musas as $musa){
       $beneficiary = $musa->names;

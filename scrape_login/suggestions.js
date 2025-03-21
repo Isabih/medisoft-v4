@@ -5,7 +5,7 @@ function showSuggestions(text, action) {
     if(xhttp.readyState = 4 && xhttp.status == 200)
       document.getElementById(action + "_suggestions").innerHTML = xhttp.responseText;
   };
-  xhttp.open("GET", "../scrape_login/suggestions.php?action=" + action + "&text=" + text, true);
+  xhttp.open("GET", "scrape_login/suggestions.php?action=" + action + "&text=" + text, true);
   xhttp.send();
 }
 
@@ -52,7 +52,7 @@ function getBeneDetail(id, name, district, sector, cell, village, code_id) {
         }
       }
   };
-  xhttp.open("GET", "../scrape_login/suggestions.php?action=" + id + "&name=" + name, true);
+  xhttp.open("GET", "scrape_login/suggestions.php?action=" + id + "&name=" + name, true);
   xhttp.send();
 }
 

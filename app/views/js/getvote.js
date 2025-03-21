@@ -95,7 +95,7 @@ function getVote2(int) {
       getVote5(int);
     }
   }
-  xmlhttp.open("GET", "../clid.php?codec=" + int, true);
+  xmlhttp.open("GET", "clid.php?codec=" + int, true);
   xmlhttp.send();
 }
 
