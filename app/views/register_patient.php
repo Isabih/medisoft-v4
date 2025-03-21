@@ -20,8 +20,24 @@
   <div class="col-md-4">
     <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
     <div id="musa" style="display: none;">
-      <input type="text" id="insurance_code" name="insurance_code" class="form-control border border-secondary mb-2" placeholder="ID">
-      <input type="text" id="" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+      <?php
+      if (file_exists($file)):
+      ?>
+      <?php
+        $id = $familyInfo[0]->id;
+        if (empty($id))
+          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
+        else
+          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
+      else:
+      ?>
+        <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text"
+          size="50" name="insurance_code" onKeyup="getVote2(this.value)"
+          placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
+      <?php endif; ?>
+      <input id="benes_name" type="text" size="50" class="form-control m-1" placeholder="Select a Name" name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>
+      <div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
+      <!-- <input type="text" id="" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME"> -->
       <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
     </div>
     <?php location(); ?>

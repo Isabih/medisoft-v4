@@ -38,7 +38,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
       <?php
       require "php/header.php";
       createHeaderHome('home', 'Home', 'Insurance & UPID generate');
-      
+      $file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
+			$familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
       ?>
       <!-- header section end -->
       <div class="card" style=" overflow:hidden;">

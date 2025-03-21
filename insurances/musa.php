@@ -113,10 +113,8 @@ error_reporting(0);
 							size="50" name="insurance_code" onKeyup="getVote2(this.value)"
 							placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
 					<?php endif; ?>
-					<input id="benes_name" type="text" size="50" class="form-control m-1" placeholder="Select a Name"
-						name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>
-					<div id="bene_suggestions" class="list-group position-fixed"
-						style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
+					<input id="benes_name" type="text" size="50" class="form-control m-1" placeholder="Select a Name" name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>
+					<div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
 					<?php date_location(); ?>
 					<div class="d-flex m-1">
 						<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
