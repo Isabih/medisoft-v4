@@ -42,8 +42,8 @@
     <!-- serie and affiliation rssb-->
 
      <div class="d-flex">
-     <input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie">
-     <input id="affiliation_rssb" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation">
+     <input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie" style="display: none;">
+     <input id="affiliation_rssb" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation" style="display: none;">
      </div>
      <input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
      <input type="text" id="departement_rssb" name="department_aff" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
@@ -60,8 +60,8 @@
      <!-- serie and affiliation MMI-->
 
      <div class="d-flex">
-     <input id="serie_mmi" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie">
-     <input id="affiliation_mmi" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation">
+     <input id="serie_mmi" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie" style="display: none;">
+     <input id="affiliation_mmi" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation" style="display: none;">
      </div>
      <input type="text" id="mmi_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
     
@@ -77,8 +77,8 @@
     <!-- serie and affiliation PRIME-->
 
      <div class="d-flex">
-     <input id="scheme_prime" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Scheme Name">
-     <input id="card_prime" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+     <input id="scheme_prime" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Scheme Name" style="display: none;">
+     <input id="card_prime" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no" style="display: none;">
      </div>
      <!-- insurance PRIME  -->
 
@@ -90,7 +90,7 @@
       <?php endforeach; ?>
     </select> 
     <!-- card no UBF -->
-     <input id="card_ubf" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+     <input id="card_ubf" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no" style="display: none;">
 
      <!-- insurance UBF  -->
 
@@ -102,7 +102,7 @@
       <?php endforeach; ?>
     </select> 
      <!-- card no EDEN -->
-     <input id="card_eden" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+     <input id="card_eden" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no" style="display: none;">
 
      <!-- insurance EDEN  -->
 
@@ -114,7 +114,7 @@
       <?php endforeach; ?>
     </select> 
     <!-- card no UR -->
-     <input id="card_ur" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+     <input id="card_ur" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no" style="display: none;">
 
      <!-- insurance UR  -->
 
