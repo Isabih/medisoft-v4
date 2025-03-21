@@ -41,7 +41,7 @@
 		}
 	</style>
 	<script>
-		var filePath = '../../../scrape_login/assets/familyInfo.json';
+		var filePath = 'scrape_login/assets/familyInfo.json';
 		var previousModifiedTime = null;
 
 		// Function to check if file is updated
@@ -62,19 +62,5 @@
 			xhr.send();
 		}
 
-		function senddata(event) {
-			event.preventDefault();
-			let username = event.target.username.value;
-			let password = event.target.pswd.value;
-			// let loginBtn = getElementById('login_btn');    
-			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function() {
-				if (xhttp.readyState = 4 && xhttp.status == 200) {
-					console.log(xhttp.responseText);
-				}
-			};
-			xhttp.open("GET", "scrape_login/sending.php?username=" + username + "&password=" + password, true);
-			xhttp.send();
-		}
 	</script>
 </head>

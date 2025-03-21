@@ -10,7 +10,7 @@ function getVote(int) {
       document.getElementById("poll").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../sec.php?district=" + int, true);
+  xmlhttp.open("GET", "sec.php?district=" + int, true);
   xmlhttp.send();
 }
 
@@ -26,7 +26,7 @@ function getVotep(int) {
       document.getElementById("pollz").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../sec.php?districtp=" + int, true);
+  xmlhttp.open("GET", "sec.php?districtp=" + int, true);
   xmlhttp.send();
 }
 
@@ -42,7 +42,7 @@ function getVotepa(int) {
       document.getElementById("pollza").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../sec.php?sectorp=" + int, true);
+  xmlhttp.open("GET", "sec.php?sectorp=" + int, true);
   xmlhttp.send();
 }
 
@@ -58,7 +58,7 @@ function getVotepad(int) {
       document.getElementById("pollzad").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../sec.php?cellp=" + int, true);
+  xmlhttp.open("GET", "sec.php?cellp=" + int, true);
   xmlhttp.send();
 }
 
@@ -74,7 +74,7 @@ function getVote1(int) {
       document.getElementById("poll1").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../datedetails.php?date=" + int, true);
+  xmlhttp.open("GET", "datedetails.php?date=" + int, true);
   xmlhttp.send();
 }
 
@@ -111,7 +111,7 @@ function getVote3(int) {
       document.getElementById("poll3").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../districs.php?codec=" + int, true);
+  xmlhttp.open("GET", "districs.php?codec=" + int, true);
   xmlhttp.send();
 }
 
@@ -127,7 +127,7 @@ function getVote4(int) {
       document.getElementById("poll4").innerHTML = xmlhttp.responseText;
     }
   }
-  xmlhttp.open("GET", "../ages.php?age=" + int, true);
+  xmlhttp.open("GET", "ages.php?age=" + int, true);
   xmlhttp.send();
 }
 
@@ -169,7 +169,7 @@ function getVote5(int) {
       console.log(xmlhttp.responseText);
     }
   }
-  xmlhttp.open("GET", "../scrape_login/sending.php?idx=" + int, true);
+  xmlhttp.open("GET", "scrape_login/sending.php?idx=" + int, true);
   xmlhttp.send();
 }
 
@@ -205,6 +205,6 @@ function senddata(event) {
       console.log(xhttp.responseText);
     }
   };
-  xhttp.open("GET", "../scrape_login/sending.php?username=" + username + "&password=" + password, true);
+  xhttp.open("GET", "scrape_login/sending.php?username=" + username + "&password=" + password, true);
   xhttp.send();
 }
