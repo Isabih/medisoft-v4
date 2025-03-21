@@ -1,4 +1,5 @@
 <?php require 'manage_adress.php' ?>
+
 <form method="POST" action="app/controllers/PatientController.php" class="row g-6 mx-1 rounded">
 
   <div class="col-md-12 d-flex rounded mb-2">
@@ -38,7 +39,7 @@
       <?php endforeach; ?>
     </select>
 
-    <!-- serie and affiliation -->
+    <!-- serie and affiliation rssb-->
 
      <div class="d-flex">
      <input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie">
@@ -56,6 +57,74 @@
         <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
       <?php endforeach; ?>
     </select> 
+     <!-- serie and affiliation MMI-->
+
+     <div class="d-flex">
+     <input id="serie_mmi" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie">
+     <input id="affiliation_mmi" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation">
+     </div>
+     <input type="text" id="mmi_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
+    
+    <!-- insurance MMI  -->
+
+    <?php $mmi_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 4"); ?>
+    <select id="mmi_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($mmi_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select> 
+    <!-- serie and affiliation PRIME-->
+
+     <div class="d-flex">
+     <input id="scheme_prime" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Scheme Name">
+     <input id="card_prime" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+     </div>
+     <!-- insurance PRIME  -->
+
+    <?php $prime_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 6"); ?>
+    <select id="prime_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($prime_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select> 
+    <!-- card no UBF -->
+     <input id="card_ubf" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+
+     <!-- insurance UBF  -->
+
+    <?php $ubf_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 7"); ?>
+    <select id="ubf_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($ubf_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select> 
+     <!-- card no EDEN -->
+     <input id="card_eden" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+
+     <!-- insurance EDEN  -->
+
+    <?php $eden_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 8"); ?>
+    <select id="eden_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($eden_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select> 
+    <!-- card no UR -->
+     <input id="card_ur" type="text" name="insurance_code" class="form-control border border-secondary ml-2" placeholder="Card no">
+
+     <!-- insurance UR  -->
+
+    <?php $ur_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 9"); ?>
+    <select id="ur_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($ur_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select> 
     <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;">
       <option value="">Select a Disability</option>
       <option value="1">YES</option>
@@ -70,7 +139,18 @@
   <fieldset class="col-md-4 mx-1 rounded">
     <legend id="leg_musa" style="display: none;">Mutuel de Sante (CBHI)</legend>
     <legend id="leg_rssb" style="display: none;">RSSB</legend>
-    <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+    <legend id="prive" style="display: none;">PRIVE</legend>
+    <legend id="mmi" style="display: none;">MMI</legend>
+    <legend id="leg_indigent" style="display: none;">INDIGENTS</legend>
+    <legend id="prime" style="display: none;">PRIME</legend>
+    <legend id="ubf" style="display: none;">UBF</legend>
+    <legend id="eden" style="display: none;">EDEN</legend>
+    <legend id="ur" style="display: none;">UR</legend>
+   
+   <input type="text" id="bene" name="beneficiary" onclick="showSuggestions(this.value, 'bene');"  class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+
+    <div id="suggestions" class="suggestions"></div>
+
     <input type="text" id="chef" name="chef" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
     <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" style="display: none;">
     <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NIDA ID">

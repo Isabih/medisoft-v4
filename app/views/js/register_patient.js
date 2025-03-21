@@ -11,61 +11,38 @@ $(document).ready(function () {
 });
 
 function toggleInsurance() {
-  let selectValue = document.getElementById("insurance_id").value;
-  // Define element groups
-  let musa = ["musa","leg_musa","categorie","disability","prisoner","chef","insurance_code","famille"];
-  let rssb = [ "leg_rssb","rssb_percentages","affiliation_rssb","serie_rssb","rssb_adherent","departement_rssb"];
-  let prive = [""];
-  let mmi = [""];
-  let indigent = [""];
-  let prime = [""];
-  let ubf = [""];
-  let eden = [""];
-  let ur = [""];
-  // let prive = [""];
-  if (selectValue == 1) {
-    musa.forEach((id) => (document.getElementById(id).style.display = "block"));
-    rssb.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
+  let selectValue = parseInt(document.getElementById("insurance_id").value, 10);
 
-  } else if (selectValue == 2) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
-  } else if (selectValue == 3) {
-    [...musa, ...rssb, ...prive].forEach(
-      (id) => (document.getElementById(id).style.display = "none")
-    );
-  } else if (selectValue == 4) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
-  } else if (selectValue == 5) {
-    [...musa, ...rssb, ...prive, ...mmi,].forEach(
-      (id) => (document.getElementById(id).style.display = "none")
-    );
-  } else if (selectValue == 6) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
-  } else if (selectValue == 7) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
-  } else if (selectValue == 8) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
-  } else if (selectValue == 9) {
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-    musa.forEach((id) => (document.getElementById(id).style.display = "none"));
-    prive.forEach((id) => (document.getElementById(id).style.display = "none"));
-  } else if (selectValue === "showAll") {
-    [...musa, ...rssb, ...prive].forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  }
+  // Define all insurance elements
+  let musa = ["musa", "leg_musa", "categorie", "disability", "prisoner", "chef", "insurance_code", "famille"];
+  let rssb = ["leg_rssb", "rssb_percentages", "affiliation_rssb", "serie_rssb", "rssb_adherent", "departement_rssb"];
+  let prive = ["prive", "prive_percentages"];
+  let mmi = ["mmi", "mmi_percentages", "affiliation_mmi", "serie_mmi", "mmi_adherent"];
+  let indigent = ["leg_indigent"];
+  let prime = ["prime", "prime_percentages", "scheme_prime", "card_prime"];
+  let ubf = ["ubf", "ubf_percentages", "card_ubf"];
+  let eden = ["eden", "eden_percentages", "card_eden"];
+  let ur = ["ur", "ur_percentages", "card_ur"];
+
+  let allElements = [...musa, ...rssb, ...prive, ...mmi, ...indigent, ...prime, ...ubf, ...eden, ...ur];
+
+  // Hide all fields initially
+  allElements.forEach((id) => {
+    let el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+
+  if (selectValue === 1) musa.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 2) rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 3) prive.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 4) mmi.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 5) indigent.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 6) prime.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 7) ubf.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 8) eden.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 9) ur.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
+
 
 // Fetch suggestions as the user types in the document number field
 function fetchClientByAny(query) {
@@ -168,3 +145,8 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
     })
     .catch((error) => console.error("Error fetching data:", error));
 });
+
+
+ 
+
+
