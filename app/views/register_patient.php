@@ -66,13 +66,13 @@
     <!-- insurance rssb  -->
 
     <?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2"); ?>
-    <select id="rssb_percentages" name="percentage" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
+    <select id="rssb_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2" style="display: none;">
       <option value="">Select Insurance</option>
       <?php foreach ($rssb_percentages as $percentage): ?>
         <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
       <?php endforeach; ?>
-    </select>
-    <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;" required>
+    </select> 
+    <select name="disability" id="disability" class="form-control border border-secondary mb-2" style="display: none;">
       <option value="">Select a Disability</option>
       <option value="1">YES</option>
       <option value="0">NO</option>
