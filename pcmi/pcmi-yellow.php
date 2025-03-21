@@ -1028,49 +1028,111 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName1Div" STYLE="display:none; background-color:#FFF; top: 9%; width: 98%; height: 642px;">
 						<section class="questions">
 							<details style="width:50%;float:left;">
-								<summary>Rechercher une maladie grave</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 310, ''); ?>
-											<label for="Signes1"> Convulsion</label><br>
-											<?= yellow_check_box($date, $code, 311, ''); ?>
-											<label for="Signes2"> Incapable de s'alimenter</label><br>
-											<?= yellow_check_box($date, $code, 312, ''); ?>
-											<label for="Signes3"> Respiration rapide (≥ 60 resp/min)</label><br>
-											<?= yellow_check_box($date, $code, 313, ''); ?>
-											<label for="Signes4"> Tirage sous-costal grave</label><br>
-											<?= yellow_check_box($date, $code, 314, ''); ?>
-											<label for="Signes5"> Geignement expiratoire</label><br>
-											<?= yellow_check_box($date, $code, 315, ''); ?>
-											<label for="Signes5"> Movement si stimulation </label><br>
-											<?= yellow_check_box($date, $code, 316, ''); ?>
-											<label for="Signes5"> Pas de mouvement même à la stimulation </label><br>
-											<?= yellow_check_box($date, $code, 317, ''); ?>
-											<label for="Signes5"> Température ≥ 37,5 °C</label><br>
-											<?= yellow_check_box($date, $code, 318, ''); ?>
-											<label for="Signes5"> Température < 35,5 °C</label><br>
-													<?= yellow_check_box($date, $code, 319, ''); ?>
-													<label for="Signes5"> Rougeur omblical s'étendants à la peau</label><br>
-													<?= yellow_check_box($date, $code, 320, ''); ?>
-													<label for="Signes5"> pustules cutanées</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 321, ''); ?>
-											<label for="Signes5"> Infection bactérienne grave ou maladie grave</label><br>
-											<?= yellow_check_box($date, $code, 322, ''); ?>
-											<label for="Signes5"> Infection bactérienne locale</label><br>
-											<?= yellow_check_box($date, $code, 323, ''); ?>
-											<label for="Signes5"> Hypothermie modérée</label><br>
-											<?= yellow_check_box($date, $code, 324, ''); ?>
-											<label for="Signes5"> Infection bactérienne peu probable et pas d'hypothérmie</label><br>
-											<br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Rechercher une maladie grave</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm310" name="pcmi310" value="310" 
+							                       onchange="toggleMaladieGraveCheckbox(310, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm310"> Convulsion</label><br>
+							                <input type="checkbox" id="pcm311" name="pcmi311" value="311" 
+							                       onchange="toggleMaladieGraveCheckbox(311, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm311"> Incapable de s'alimenter</label><br>
+							                <input type="checkbox" id="pcm312" name="pcmi312" value="312" 
+							                       onchange="toggleMaladieGraveCheckbox(312, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm312"> Respiration rapide (≥ 60 resp/min)</label><br>
+							                <input type="checkbox" id="pcm313" name="pcmi313" value="313" 
+							                       onchange="toggleMaladieGraveCheckbox(313, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm313"> Tirage sous-costal grave</label><br>
+							                <input type="checkbox" id="pcm314" name="pcmi314" value="314" 
+							                       onchange="toggleMaladieGraveCheckbox(314, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm314"> Geignement expiratoire</label><br>
+							                <input type="checkbox" id="pcm315" name="pcmi315" value="315" 
+							                       onchange="toggleMaladieGraveCheckbox(315, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm315"> Movement si stimulation </label><br>
+							                <input type="checkbox" id="pcm316" name="pcmi316" value="316" 
+							                       onchange="toggleMaladieGraveCheckbox(316, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm316"> Pas de mouvement même à la stimulation </label><br>
+							                <input type="checkbox" id="pcm317" name="pcmi317" value="317" 
+							                       onchange="toggleMaladieGraveCheckbox(317, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm317"> Température ≥ 37,5 °C</label><br>
+							                <input type="checkbox" id="pcm318" name="pcmi318" value="318" 
+							                       onchange="toggleMaladieGraveCheckbox(318, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm318"> Température < 35,5 °C</label><br>
+							                <input type="checkbox" id="pcm319" name="pcmi319" value="319" 
+							                       onchange="toggleMaladieGraveCheckbox(319, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm319"> Rougeur omblical s'étendants à la peau</label><br>
+							                <input type="checkbox" id="pcm320" name="pcmi320" value="320" 
+							                       onchange="toggleMaladieGraveCheckbox(320, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm320"> pustules cutanées</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm321" name="pcmi321" value="321" 
+							                       onchange="toggleMaladieGraveCheckbox(321, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm321"> Infection bactérienne grave ou maladie grave</label><br>
+							                <input type="checkbox" id="pcm322" name="pcmi322" value="322" 
+							                       onchange="toggleMaladieGraveCheckbox(322, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm322"> Infection bactérienne locale</label><br>
+							                <input type="checkbox" id="pcm323" name="pcmi323" value="323" 
+							                       onchange="toggleMaladieGraveCheckbox(323, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm323"> Hypothermie modérée</label><br>
+							                <input type="checkbox" id="pcm324" name="pcmi324" value="324" 
+							                       onchange="toggleMaladieGraveCheckbox(324, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm324"> Infection bactérienne peu probable et pas d'hypothérmie</label><br>
+							                <br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update Maladie Grave checkboxes via API.
+							function toggleMaladieGraveCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Maladie grave checkbox (" + indicatorId + ") update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Maladie grave checkbox: " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved Maladie Grave records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Maladie grave selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:35%;float:left;">
 								<summary>Recherche d'une petit poids</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
