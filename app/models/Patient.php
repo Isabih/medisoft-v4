@@ -25,7 +25,7 @@ class Patient
       $stmt->bindParam(':section', $data['section'], PDO::PARAM_INT);
       $stmt->bindParam(':sector', $data['sector'], PDO::PARAM_INT);
       $stmt->bindParam(':cellule', $data['cellule'], PDO::PARAM_INT);
-      $stmt->bindParam(':village', $data['village'], PDO::PARAM_STR);
+      $stmt->bindParam(':village', $data['village'], PDO::PARAM_INT);
       $stmt->bindParam(':nida', $data['nida'], PDO::PARAM_STR);
       $stmt->bindParam(':famille', $data['famille'], PDO::PARAM_STR);
       $stmt->bindParam(':insurance_code', $data['insurance_code'], PDO::PARAM_STR);
@@ -34,7 +34,7 @@ class Patient
       $stmt->bindParam(':beneficiary', $data['beneficiary'], PDO::PARAM_STR);
       $stmt->bindParam(':chef', $data['chef'], PDO::PARAM_STR);
       $stmt->bindParam(':age', $data['age'], PDO::PARAM_STR);
-      $stmt->bindParam(':sex', $data['sex'], PDO::PARAM_STR);
+      $stmt->bindParam(':sex', $data['sex'], PDO::PARAM_INT);
       $stmt->bindParam(':tel', $data['tel'], PDO::PARAM_STR);
       $stmt->bindParam(':num_affiliation', $data['num_affiliation'], PDO::PARAM_STR);
       $stmt->bindParam(':serie', $data['serie'], PDO::PARAM_STR);

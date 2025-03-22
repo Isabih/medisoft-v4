@@ -128,8 +128,7 @@ error_reporting(0);
 					</div>
 				</div>
 				<div class="col-3">
-					<div id="benes_eligibility" class="form-control mb-4"
-						style="background: none;border:none;color:green;height:20px;"></div>
+					<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;"></div>
 					<input id="benes_chef" type="text" class="form-control bg-light m-1" name="chef"
 						placeholder="NOM DU CHEF DE MENAGE" required>
 					<?php data_from_rhie_musa($link,$name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>

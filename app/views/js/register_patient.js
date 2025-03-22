@@ -10,21 +10,87 @@ $(document).ready(function () {
   });
 });
 
+document.getElementById("famille").addEventListener("input", compareInputs);
+document.getElementById("nida").addEventListener("input", compareInputs);
+
+function compareInputs() {
+  var insuranceValue = document.getElementById("insurance_id").value;
+  
+  if (insuranceValue === "1") { // Ensure it's a string comparison
+    var familleValue = document.getElementById("famille").value;
+    var nidaValue = document.getElementById("nida").value;
+
+    // Check if the values match or not
+    if (familleValue !== nidaValue) {
+      document.getElementById("famille").classList.add("border-danger");
+      document.getElementById("famille").classList.remove("border-secondary");
+      document.getElementById("nida").classList.add("border-danger");
+      document.getElementById("nida").classList.remove("border-secondary");
+    } else {
+      document.getElementById("famille").classList.add("border-secondary");
+      document.getElementById("famille").classList.remove("border-danger");
+      document.getElementById("nida").classList.add("border-secondary");
+      document.getElementById("nida").classList.remove("border-danger");
+    }
+  }
+}
+
+
 function toggleInsurance() {
   let selectValue = parseInt(document.getElementById("insurance_id").value, 10);
 
   // Define all insurance elements
-  let musa = ["musa", "leg_musa", "categorie", "disability", "prisoner", "chef", "insurance_code", "famille"];
-  let rssb = ["leg_rssb", "rssb_percentages", "affiliation_rssb", "serie_rssb", "rssb_adherent", "departement_rssb"];
-  let prive = ["prive", "prive_percentages"];
-  let mmi = ["mmi", "mmi_percentages", "affiliation_mmi", "serie_mmi", "mmi_adherent"];
-  let indigent = ["leg_indigent"];
-  let prime = ["prime", "prime_percentages", "scheme_prime", "card_prime"];
-  let ubf = ["ubf", "ubf_percentages", "card_ubf"];
-  let eden = ["eden", "eden_percentages", "card_eden"];
-  let ur = ["ur", "ur_percentages", "card_ur"];
+  let musa = [
+    "musa",
+    "leg_musa",
+    "benes_eligibility",
+    "categorie",
+    "disability",
+    "prisoner",
+    "benes_chef",
+    "insurance_code",
+  ];
+  let rssb = [
+    "leg_rssb",
+    "rssb_percentages",
+    "bene_other_insu",
+    "affiliation_rssb",
+    "serie_rssb",
+    "rssb_adherent",
+    "departement_rssb",
+  ];
+  let prive = ["prive", "bene_other_insu", "prive_percentages"];
+  let mmi = [
+    "mmi",
+    "bene_other_insu",
+    "mmi_percentages",
+    "affiliation_mmi",
+    "serie_mmi",
+    "mmi_adherent",
+  ];
+  let indigent = ["bene_other_insu", "leg_indigent"];
+  let prime = [
+    "prime",
+    "bene_other_insu",
+    "prime_percentages",
+    "scheme_prime",
+    "card_prime",
+  ];
+  let ubf = ["ubf", "bene_other_insu", "ubf_percentages", "card_ubf"];
+  let eden = ["eden", "bene_other_insu", "eden_percentages", "card_eden"];
+  let ur = ["ur", "bene_other_insu", "ur_percentages", "card_ur"];
 
-  let allElements = [...musa, ...rssb, ...prive, ...mmi, ...indigent, ...prime, ...ubf, ...eden, ...ur];
+  let allElements = [
+    ...musa,
+    ...rssb,
+    ...prive,
+    ...mmi,
+    ...indigent,
+    ...prime,
+    ...ubf,
+    ...eden,
+    ...ur
+  ];
 
   // Hide all fields initially
   allElements.forEach((id) => {
@@ -32,17 +98,31 @@ function toggleInsurance() {
     if (el) el.style.display = "none";
   });
 
-  if (selectValue === 1) musa.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 2) rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 3) prive.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 4) mmi.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 5) indigent.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 6) prime.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 7) ubf.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 8) eden.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 9) ur.forEach((id) => (document.getElementById(id).style.display = "block"));
+  if (selectValue === 1)
+    musa.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 2)
+    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 3)
+    prive.forEach(
+      (id) => (document.getElementById(id).style.display = "block")
+    );
+  else if (selectValue === 4)
+    mmi.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 5)
+    indigent.forEach(
+      (id) => (document.getElementById(id).style.display = "block")
+    );
+  else if (selectValue === 6)
+    prime.forEach(
+      (id) => (document.getElementById(id).style.display = "block")
+    );
+  else if (selectValue === 7)
+    ubf.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 8)
+    eden.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 9)
+    ur.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
-
 
 // Fetch suggestions as the user types in the document number field
 function fetchClientByAny(query) {
@@ -104,7 +184,9 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
       let typeInput = document.getElementById("doctype");
       let nameInput = document.getElementById("bene");
       let genderInput = document.getElementById("gender");
-      let dobInput = document.getElementById("dob");
+      let dayInput = document.getElementById("d");
+      let monthInput = document.getElementById("m");
+      let yearInput = document.getElementById("y");
 
       if (data.error) {
         nidaInput.value = "";
@@ -112,14 +194,14 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
         typeInput.value = "";
         nameInput.value = "";
         genderInput.value = "";
-        dobInput.value = "";
+        dayInput.value = "";
+        monthInput.value = "";
+        yearInput.value = "";
       } else {
         let nida = data.entry
           ? data.entry[0]?.resource?.gender
           : data.data?.nid;
-        let upid = data.entry
-          ? data.entry[0]?.resource?.id
-          : data.data?.upi;
+        let upid = data.entry ? data.entry[0]?.resource?.id : data.data?.upi;
         let doctype = data.entry
           ? data.entry[0]?.resource?.identifier[0]?.system
           : data.data?.documentType;
@@ -134,19 +216,50 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
         let dob = data.entry
           ? data.entry[0]?.resource?.birthDate
           : data.data?.dateOfBirth;
-        // Assign values to input fields
+
+        // Separate the DOB (date of birth) into day, month, and year, handling both formats
+        if (dob) {
+          let dobParts;
+
+          // Check if the date is in DD/MM/YYYY or DD-MM-YYYY format
+          if (dob.includes("/")) {
+            dobParts = dob.split("/"); // For DD/MM/YYYY
+          } else if (dob.includes("-")) {
+            dobParts = dob.split("-"); // For DD-MM-YYYY
+          }
+
+          if (dobParts && dobParts.length === 3) {
+            let day = dobParts[0];
+            let month = dobParts[1];
+            let year = dobParts[2];
+
+            // Assign separated DOB values to input fields
+            dayInput.value = day || ""; // Set the day
+            monthInput.value = month || ""; // Set the month
+            yearInput.value = year || ""; // Set the year
+          }
+        }
+
+        // Handle gender: 1 for male, 2 for female, and update the gender dropdown
+        let genderValue = gender === "male" ? 1 : gender === "female" ? 2 : "";
+
+        // Set the gender value in the input field
+        genderInput.value = genderValue;
+
+        // Set the gender option based on the gender value
+        if (genderValue === 1) {
+          genderInput.querySelector('option[value="1"]').selected = true;
+        } else if (genderValue === 2) {
+          genderInput.querySelector('option[value="2"]').selected = true;
+        }
+
+        // Assign values to other input fields
         nidaInput.value = nida || "";
         upidInput.value = upid || "";
         typeInput.value = doctype || "";
         nameInput.value = name || "";
-        genderInput.value = gender || "";
-        dobInput.value = dob || "";
       }
     })
+
     .catch((error) => console.error("Error fetching data:", error));
 });
-
-
- 
-
-

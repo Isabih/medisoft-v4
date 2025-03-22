@@ -21,13 +21,13 @@ class PatientController
         'village' => (int) $_POST["village"], //5
         'nida' => htmlspecialchars($_POST["nida"]), //6
         'famille' => htmlspecialchars($_POST["famille"])??'', //7.
-        'insurance_code' => (int) $_POST["insurance_code"]??'', // 8.
+        'insurance_code' => htmlspecialchars($_POST["insurance_code"])??'', // 8.
         'insurance_id' => (int) $_POST["insurance_id"]??0, //9.
         'department_aff' => htmlspecialchars($_POST["department_aff"])??'', //10.
         'beneficiary' => htmlspecialchars($_POST["beneficiary"]), //11.
         'chef' =>htmlspecialchars($_POST["chef"])??'', // 12.
-        'age' =>htmlspecialchars($_POST["age"]), // 13.
-        'sex' =>htmlspecialchars($_POST["sex"]), // 14.
+        'age' =>htmlspecialchars($_POST["y"]."-".$_POST["m"]."-".$_POST["d"]), // 13.
+        'sex' => (int) $_POST["sex"], // 14.
         'tel' => htmlspecialchars($_POST["tel"]), //15.
         'num_affiliation' => htmlspecialchars($_POST["num_affiliation"])??'', //16.
         'serie' => htmlspecialchars($_POST["serie"])??'', //17.
