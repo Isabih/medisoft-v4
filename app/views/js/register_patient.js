@@ -42,6 +42,7 @@ function toggleInsurance() {
   // Define all insurance elements
   let musa = [
     "musa",
+    "bene",
     "leg_musa",
     "benes_eligibility",
     "categorie",
@@ -53,32 +54,32 @@ function toggleInsurance() {
   let rssb = [
     "leg_rssb",
     "rssb_percentages",
-    "bene_other_insu",
+    "bene",
     "affiliation_rssb",
     "serie_rssb",
     "rssb_adherent",
     "departement_rssb",
   ];
-  let prive = ["prive", "bene_other_insu", "prive_percentages"];
+  let prive = ["prive", "bene", "prive_percentages"];
   let mmi = [
     "mmi",
-    "bene_other_insu",
+    "bene",
     "mmi_percentages",
     "affiliation_mmi",
     "serie_mmi",
     "mmi_adherent",
   ];
-  let indigent = ["bene_other_insu", "leg_indigent"];
+  let indigent = ["bene", "leg_indigent"];
   let prime = [
     "prime",
-    "bene_other_insu",
+    "bene",
     "prime_percentages",
     "scheme_prime",
     "card_prime",
   ];
-  let ubf = ["ubf", "bene_other_insu", "ubf_percentages", "card_ubf"];
-  let eden = ["eden", "bene_other_insu", "eden_percentages", "card_eden"];
-  let ur = ["ur", "bene_other_insu", "ur_percentages", "card_ur"];
+  let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
+  let eden = ["eden", "bene", "eden_percentages", "card_eden"];
+  let ur = ["ur", "bene", "ur_percentages", "card_ur"];
 
   let allElements = [
     ...musa,

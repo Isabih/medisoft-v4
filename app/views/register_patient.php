@@ -26,14 +26,14 @@
       <?php
         $id = $familyInfo[0]->id;
         if (empty($id))
-          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
+          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
         else
-          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
+          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
       else:
       ?>
-        <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
+        <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
       <?php endif; ?>
-      <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2" placeholder="Select a Name" name="beneficiary" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" required>
+      <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2" placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" >
       <div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
       <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
       <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
@@ -162,17 +162,17 @@
     <legend id="ur" style="display: none;">UR</legend>
     <div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
 
-    <input type="text" id="bene_other_insu" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;">
+    <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
 
     <div id="suggestions" class="suggestions"></div>
 
     <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
-    <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NIDA ID">
-    <input id="upid" type="text" name="upid" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY UPID">
+    <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NIDA ID" required>
+    <input id="upid" type="text" name="upid" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY UPID" required>
     <div class="d-flex">
-      <input type="text" id="d" name="d" class="form-control border border-secondary " placeholder="Day">
-      <input type="text" id="m" name="m" class="form-control border border-secondary mx-2" placeholder="Month">
-      <input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year">
+      <input type="text" id="d" name="d" class="form-control border border-secondary " placeholder="Day" required>
+      <input type="text" id="m" name="m" class="form-control border border-secondary mx-2" placeholder="Month" required>
+      <input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year" required>
 
     </div>
     <!-- <input type="text" id="gender" name="sex" class="form-control border border-secondary my-2" placeholder="GENDER"> -->
