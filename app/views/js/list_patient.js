@@ -70,7 +70,7 @@ $(document).on("click", ".go-btn", function (e) {
   e.preventDefault();
   let client_id = $(this).data("id");
   let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-  window.location.href = `details.php?code=${client_id}&date=${date}`;
+  window.location.href = `details.php?code1=${client_id}&date=${date}`;
 });
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {
