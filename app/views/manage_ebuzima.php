@@ -35,10 +35,10 @@
       <?php endif; ?>
       <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2" placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off" >
       <div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
-      <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+      <input type="hidden" id="doctype" name="first_name" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
       <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
     </div>
-    <input type="text" name="Main_Insured" class="form-control border border-secondary mb-2" placeholder="Main Insured Insurance Number">
+    <input type="text" name="main_insured_id_number" class="form-control border border-secondary mb-2" placeholder="Main Insured Insurance Number">
     <input type="text" name="insurance_number" class="form-control border border-secondary mb-2" placeholder="Insurance Number">
     <input type="text" name="main_insured" class="form-control border border-secondary mb-2" placeholder="Main Insured">
     <select style="font-size:13px;" class="form-control border border-secondary my-2 mr-2" name="orientation" required>
@@ -73,16 +73,9 @@
     <input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
     <input type="hidden" name="user_id" value="<?= $user ?>" id="">
     <input type="hidden" name="service_id" value="1" id="">
-    <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
     <!-- insurance musa  -->
     <div class="d-flex">
-      <?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
-      <select id="categorie" name="insu_client_id" onchange="toggleInsurance()" class="form-control border border-secondary my-2 mr-2">
-        <option value="">Select categorie</option>
-        <?php foreach ($categorie as $categorie): ?>
-          <option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
-        <?php endforeach; ?>
-      </select>
+
       <!-- <select name="disability" id="disability" class="form-control border border-secondary my-2">
         <option value="">Select a Disability</option>
         <option value="1">YES</option>
@@ -193,7 +186,7 @@
     <legend id="ur" style="display: none;">UR</legend>
     <div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
 
-    <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
+    <input type="text" id="bene" name="last_name" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
 
     <div id="suggestions" class="suggestions"></div>
 
@@ -207,10 +200,18 @@
 
     </div>
     <!-- <input type="text" id="gender" name="sex" class="form-control border border-secondary my-2" placeholder="GENDER"> -->
-    <select id="gender" name="sex" class="form-control border border-secondary my-2" required>
+    <select id="gender" name="gender" class="form-control border border-secondary my-2" required>
       <option value="1">Male</option>
       <option value="2">Female</option>
     </select>
+    <input type="text" name="primary_phone_number" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
+    <?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
+      <select id="categorie" name="insu_client_id" onchange="toggleInsurance()" class="form-control border border-secondary my-2 mr-2">
+        <option value="">Select categorie</option>
+        <?php foreach ($categorie as $categorie): ?>
+          <option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
+        <?php endforeach; ?>
+      </select>
   </fieldset>
   <div class="col-md-12">
     <button type="submit" class="btn btn-success">Save</button>
