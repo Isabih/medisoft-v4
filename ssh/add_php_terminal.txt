@@ -81,6 +81,6 @@ Step 10: Remove the Test File (Security Best Practice)
 
 Once confirmed, remove the test file:
 
-sudo rm /var/www/html/info.php
+sudo rm /var/www/html/info.php 
 
 

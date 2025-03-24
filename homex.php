@@ -29,104 +29,6 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
 	echo json_encode($suggestions);
 	exit;
 }
-
-$usr=$_SESSION['name'];
-$select_query = "SELECT * FROM users WHERE fullname='$usr'";
-$select_query_run = mysqli_query($link,$select_query);		
-		if($select_query_run)
-		{
-			if(mysqli_num_rows($select_query_run) > 0)
-			{
-				$row = mysqli_fetch_array($select_query_run,MYSQLI_ASSOC);				
-				$use_id=$row['id'];
-				$fullname=$row['fullname'];
-				$post=$row['post'];
-				$username=$row['username'];
-				$password=$row['password'];
-				$levels=$row['levels'];
-			}
-			else
-			{ die('Error in the SELECT query' . mysqli_error($link));	}
-		}
-
-//////////////////////////////////////Inventory////////////////////////////////////////////////////
-$user=$use_id;
-$datei=date('Y-m-d');
-$mf=date('m',strtotime($datei));
-$de=date('d',strtotime($datei));
-$lastde=date('t',strtotime($datei));
-
-//the day to execute the code or to insert
-if($de == 01){
-  
-  $previous_date = date("Y-m-d", strtotime ( '-1 month' , strtotime ( $datei ) )) ;
-  $previous_month = date('m',strtotime($previous_date));
-  $previous_year = date('Y',strtotime($previous_date));
-  $previous_days=cal_days_in_month(CAL_GREGORIAN,$previous_month,$previous_year);
-  $my_desire_date = date(''.$previous_year.'-'.$previous_month.'-'.$previous_days.'');
-
-  //date adjustment test
-  // echo "date of :".$datei."\n its previous_date :".$previous_date."\n my_desired_date:".$my_desire_date; 
-
-  // inserting here
-  $qry="SELECT DISTINCT prod_id FROM stock";
-  $qry_run=mysqli_query($link,$qry);
-  if(!$qry_run){die("Could not Select data: ".mysqli_error($link));}	
-     while($row=mysqli_fetch_assoc($qry_run))
-     {		
-        $prid=$row['prod_id'];
-        $qr="SELECT * FROM stock WHERE prod_id=$prid ORDER BY stock_id DESC LIMIT 1";
-        $qr_run=mysqli_query($link,$qr);
-        if(!$qr_run){die("Could not Select data: ".mysqli_error($link));}				
-        while($rw=mysqli_fetch_assoc($qr_run))
-        {		
-        $bchn=$rw['batchno'];
-        $exdt=$rw['expdate'];
-        $balan=$rw['balance'];
-        
-        $q="SELECT * FROM stock WHERE prod_id=$prid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
-        $qr=mysqli_query($link,$q);
-        if(!$qr){die("Could not Select data: ".mysqli_error($link));}
-        if(mysqli_num_rows($qr)>0)
-        {}else{
-        $iz=mysqli_query($link,"INSERT INTO stock(prod_id,date,from_to,batchno,expdate,balance,user) VALUES ($prid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
-        if(! $iz ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
-        }
-
-
-        }
-      }
- 
-	  // consummables here
-	  $qry_con="SELECT DISTINCT consum_id FROM stock_consum";
-	  $qry_con_run=mysqli_query($link,$qry_con);
-	  if(!$qry_con_run){die("Could not Select data: ".mysqli_error($link));}	
-		 while($row=mysqli_fetch_assoc($qry_con_run))
-		 {		
-			$conid=$row['consum_id'];
-			$qrc="SELECT * FROM stock_consum WHERE consum_id=$conid ORDER BY stock_id DESC LIMIT 1";
-			$qrc_run=mysqli_query($link,$qrc);
-			if(!$qrc_run){die("Could not Select data: ".mysqli_error($link));}				
-			while($rw=mysqli_fetch_assoc($qrc_run))
-			{		
-			$bchn=$rw['batchno'];
-			$exdt=$rw['expdate'];
-			$balan=$rw['balance'];
-			
-			$qc="SELECT * FROM stock_consum WHERE consum_id=$conid AND date='$my_desire_date' AND from_to='Inventory' ORDER BY stock_id DESC";
-			$qcr=mysqli_query($link,$qc);
-			if(!$qcr){die("Could not Select data: ".mysqli_error($link));}
-			if(mysqli_num_rows($qcr)>0)
-			{}else{
-			$izc=mysqli_query($link,"INSERT INTO stock_consum(consum_id,date,from_to,batchno,expdate,balance,user) VALUES ($conid,'$my_desire_date','Inventory','$bchn','$exdt',$balan,$user)"); 
-			if(! $izc ){  die('Could not Insert data1: ' . mysqli_error($link)); }   	
-			}
-			}
-		  }  
-   
-}
-
-/////////////////////////////////////End-Inventory/////////////////////////////////////////////////
 ?>
 
 <head>
@@ -174,7 +76,7 @@ if($de == 01){
 			let password = event.target.pswd.value;
 			// let loginBtn = getElementById('login_btn');    
 			var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function() {
+			xhttp.onreadystatechange = function () {
 				if (xhttp.readyState = 4 && xhttp.status == 200) {
 					console.log(xhttp.responseText);
 				}
@@ -213,14 +115,15 @@ if($de == 01){
 							<?php if (isset($_POST['search_upid'])): ?>
 								<form action="" method="post">
 									<input type="hidden" name="client2" value="">
-									<button class="btn btn-info"><span>Generate UPID </span></button>
+									<button class="btn btn-info"><span>New Patient </span></button>
 								</form>
 							<?php endif; ?>
 						</div>
 						<div class="col-5">
 							<form action="details.php" method="post" onsubmit="ale(event)" id="formabc"
 								class="input-group mb-3 shadow-sm rounded">
-								<input type="text" size="50" name="code" id="" class="form-control border border-secondary rounded mr-1"
+								<input type="text" size="50" name="code" id=""
+									class="form-control border border-secondary rounded mr-1"
 									placeholder="Old case (code:567)">
 								<input type="date" name="date" id="" value="<?php echo date('Y-m-d') ?>"
 									class="form-control border border-secondary ml-1">
@@ -261,11 +164,12 @@ if($de == 01){
 										<?php if (isset($_POST['existing'])): ?>
 											<?php if (strlen($_POST['nida']) >= 16): ?>
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-													value="<?= $_POST['nida'] ?>" placeholder="e.g., 1193000000000" required>
+													value="<?= $_POST['nida'] ?>" placeholder="e.g., 1193100000000" required>
 											<?php else: ?>
 												<div id="documentNumberContainer" class="position-relative mt-3">
 													<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-														placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
+														placeholder="e.g., 1193000000000" maxlength="16" required
+														oninput="fetchSuggestions(this.value)">
 													<ul id="suggestionsList" class="list-group position-absolute w-100"
 														style="z-index: 1000; display: none;"></ul>
 												</div>
@@ -275,12 +179,13 @@ if($de == 01){
 										<?php else: ?>
 											<div id="documentNumberContainer" class="position-relative mt-3">
 												<input class="form-control" type="text" name="documentNumber" id="documentNumber"
-													placeholder="e.g., 1193000000000" maxlength="16" required oninput="fetchSuggestions(this.value)">
+													placeholder="e.g., 1193000000000" maxlength="16" required
+													oninput="fetchSuggestions(this.value)">
 												<ul id="suggestionsList" class="list-group position-absolute w-100"
 													style="z-index: 1000; display: none;"></ul>
 											</div>
 										<?php endif; ?>
-										<button type="submit" class="mt-5 btn btn-primary">Generate UPID</button>
+										<button type="submit" class="mt-5 btn btn-primary">New Patient</button>
 									</form>
 								<?php endif; ?>
 								<?php if (isset($upid) || isset($_POST['skip_to_insurance'])): ?>
@@ -339,7 +244,8 @@ if($de == 01){
 									<font color=salmon>TODAY'S NOT PAID CLIENTS</font>
 								</legend>
 								<div class="col-md-12 form-group d-flex mt-2">
-									<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+									<input type="text" class="form-control border border-warning" placeholder="Search "
+										id="searchInput">
 								</div>
 								<table class="table">
 									<tr>
@@ -503,12 +409,13 @@ if($de == 01){
 	<?php
 	function insuranceForm($btname, $action, $upid, $documentType, $documentNumber, $name, $sex, $dob, $place)
 	{
-	?>
+		?>
 		<form method="POST" action="<?= $action ?>" id="insuranceForm" class="m-1" target="_parent">
-			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown" value="<?= $action ?>">
+			<input class="form-control m-1" type="hidden" name="insuranceOption" id="insuranceDropdown"
+				value="<?= $action ?>">
 			<input class="form-control m-1" type="hidden" name="upid_rhie" value="<?= $upid ?>">
 			<?php // if ($documentType == 'TEMPID'): 
-			?>
+				?>
 			<!-- <input class="form-control m-1" type="text" name="name_rhie" value="" placeholder="BENEFICIARY NAME" required>
 				<select class="form-control m-1" name="sex_rhie" id="sex_rhie" required>
 					<option value="">-- Select Sex --</option>
@@ -518,20 +425,20 @@ if($de == 01){
 				<input class="form-control m-1" type="date" name="dob_rhie" value="" placeholder="Date of birth" required>
 				<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>"> -->
 			<?php //else: 
-			?>
+				?>
 			<input class="form-control m-1" type="hidden" name="code" value="<?= $_POST['code'] ?>">
 			<input class="form-control m-1" type="hidden" name="date" value="<?= $_POST['date'] ?>">
 			<input class="form-control m-1" type="hidden" name="name_rhie" value="<?= $name ?>">
 			<input class="form-control m-1" type="hidden" name="sex_rhie" value="<?= $sex ?>">
 			<input class="form-control m-1" type="hidden" name="dob_rhie" value="<?= $dob ?>">
 			<?php //endif 
-			?>
+				?>
 			<input class="form-control m-1" type="hidden" name="id_rhie" value="<?= $documentNumber ?>">
 			<input class="form-control m-1" type="hidden" name="doc_type_rhie" value="<?= $documentType ?>">
 			<input class="form-control m-1" type="hidden" name="place_rhie" value="<?= $place ?>">
 			<button type="submit" class="btn btn-primary"><?= $btname ?></button>
 		</form>
-	<?php
+		<?php
 	}
 	?>
 
@@ -539,7 +446,7 @@ if($de == 01){
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
-		document.getElementById('insuranceForm').addEventListener('submit', function(e) {
+		document.getElementById('insuranceForm').addEventListener('submit', function (e) {
 			e.preventDefault();
 			const selectedLink = document.getElementById('insuranceDropdown').value;
 			if (selectedLink) {
@@ -556,7 +463,7 @@ if($de == 01){
 	<script>
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
-		searchInput.addEventListener('input', function() {
+		searchInput.addEventListener('input', function () {
 			const searchValue = this.value.toLowerCase();
 
 			// Loop through each row in the table body
