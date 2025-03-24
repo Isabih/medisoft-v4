@@ -1579,25 +1579,37 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							        </tr>
 							        <tr bgcolor="#FEFEFE">
 							            <td>
-							                <label for="Signes2"> Prise de sein </label><br>
-							                <input type="checkbox" id="pcm365" name="pcmi365" value="365" 
+							                <div style="display: flex;">
+							                	<label for="Signes2"> Prise de sein </label><br>
+							                	<input type="checkbox" id="pcm365" name="pcmi365" value="365" 
 							                       onchange="toggleAllaitementCheckbox(365, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="pcm365" style="float:left;margin-left:5px;"> Bonne </label>
-							                <input type="checkbox" id="pcm366" name="pcmi366" value="366" 
+							                </div>
+							                <div style="display: flex;">
+							                	<label for="pcm365" style="float:left;margin-left:5px;"> Bonne </label>
+							                	<input type="checkbox" id="pcm366" name="pcmi366" value="366" 
 							                       onchange="toggleAllaitementCheckbox(366, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="pcm366" style="float:left;margin-left:5px;"> Mauvaise </label>
-							                <input type="checkbox" id="pcm367" name="pcmi367" value="367" 
+							                </div>
+							                <div style="display: flex;">
+							                	<label for="pcm366" style="float:left;margin-left:5px;"> Mauvaise </label>
+							                	<input type="checkbox" id="pcm367" name="pcmi367" value="367" 
 							                       onchange="toggleAllaitementCheckbox(367, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                </div>
 							                <label for="pcm367" style="float:left;margin-left:5px;"> Pas du tout</label> <br> <br>
-							                <label for="Signes2">Succion </label><br>
-							                <input type="checkbox" id="pcm368" name="pcmi368" value="368" 
+							                <div style="display: flex;">
+							                	<label for="Signes2">Succion </label><br>
+							                	<input type="checkbox" id="pcm368" name="pcmi368" value="368" 
 							                       onchange="toggleAllaitementCheckbox(368, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="pcm368" style="float:left;margin-left:5px;"> Efficace </label>
-							                <input type="checkbox" id="pcm369" name="pcmi369" value="369" 
+							                </div>
+							                <div style="display: flex;">
+							                	<label for="pcm368" style="float:left;margin-left:5px;"> Efficace </label>
+							                	<input type="checkbox" id="pcm369" name="pcmi369" value="369" 
 							                       onchange="toggleAllaitementCheckbox(369, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="pcm369" style="float:left;margin-left:5px;"> Non-Efficace </label>
-							                <input type="checkbox" id="pcm370" name="pcmi370" value="370" 
+							                </div>
+							                <div style="display: flex;">
+							                	<label for="pcm369" style="float:left;margin-left:5px;"> Non-Efficace </label>
+							                	<input type="checkbox" id="pcm370" name="pcmi370" value="370" 
 							                       onchange="toggleAllaitementCheckbox(370, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                </div>
 							                <label for="pcm370" style="float:left;margin-left:5px;"> Pas du tout</label> <br> <br>
 							            </td>
 							        </tr>
