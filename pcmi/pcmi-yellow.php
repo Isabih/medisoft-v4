@@ -1379,32 +1379,87 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					<DIV class="col-md-11" ID="GroupName3Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
 							<details style="width:40%;float:left;">
-								<summary>VIH/SIDA</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 343, ''); ?>
-											<label for="Signes2"> Mère et/ou Père séropositif</label><br>
-											<?= yellow_check_box($date, $code, 344, ''); ?>
-											<label for="Signes2"> Sérologie des 2 parents inconue</label><br>
-											<?= yellow_check_box($date, $code, 345, ''); ?>
-											<label for="Signes3">Un parent séronégatif, l'autre Inconnu</label><br>
-											<?= yellow_check_box($date, $code, 346, ''); ?>
-											<label for="Signes3">Sérologie des 2 parents négative</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 347, ''); ?>
-											<label for="Signes1"> Transmission VIH Possible </label><br>
-											<?= yellow_check_box($date, $code, 348, ''); ?>
-											<label for="Signes2"> Transmisssion VIH Probable</label><br>
-											<?= yellow_check_box($date, $code, 349, ''); ?>
-											<label for="Signes3"> Transmission VIH Peu Probable</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>VIH/SIDA</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm343" name="pcmi343" value="343" 
+							                       onchange="toggleVIHSidaCheckbox(343, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm343"> Mère et/ou Père séropositif</label><br>
+							                <input type="checkbox" id="pcm344" name="pcmi344" value="344" 
+							                       onchange="toggleVIHSidaCheckbox(344, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm344"> Sérologie des 2 parents inconue</label><br>
+							                <input type="checkbox" id="pcm345" name="pcmi345" value="345" 
+							                       onchange="toggleVIHSidaCheckbox(345, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm345">Un parent séronégatif, l'autre Inconnu</label><br>
+							                <input type="checkbox" id="pcm346" name="pcmi346" value="346" 
+							                       onchange="toggleVIHSidaCheckbox(346, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm346">Sérologie des 2 parents négative</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm347" name="pcmi347" value="347" 
+							                       onchange="toggleVIHSidaCheckbox(347, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm347"> Transmission VIH Possible </label><br>
+							                <input type="checkbox" id="pcm348" name="pcmi348" value="348" 
+							                       onchange="toggleVIHSidaCheckbox(348, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm348"> Transmisssion VIH Probable</label><br>
+							                <input type="checkbox" id="pcm349" name="pcmi349" value="349" 
+							                       onchange="toggleVIHSidaCheckbox(349, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm349"> Transmission VIH Peu Probable</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update VIH/SIDA checkboxes via API.
+							function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("VIH/SIDA indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating VIH/SIDA indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved VIH/SIDA records and pre-check corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving VIH/SIDA selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 							<details style="width:45%;float:left;">
 								<summary>Diffucltès d'alimentation </summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
