@@ -1667,25 +1667,76 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName5Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
-							<details style="width:32%;float:left;">
-								<summary>Etat vaccinal à jour </summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col" colspan="2">
-											<?= yellow_check_box($date, $code, 371, ''); ?>
-											<label for="Signes1"> BCG</label><br>
-											<?= yellow_check_box($date, $code, 372, ''); ?>
-											<label for="Signes2"> Polio 0 </label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 373, ''); ?>
-											<label for="Signes1"> Vaccination pas à jour</label><br>
-										</td>
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Etat vaccinal à jour </summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col" colspan="2">
+							                <input type="checkbox" id="pcm371" name="pcmi371" value="371" 
+							                       onchange="toggleEtatVaccinalCheckbox(371, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm371"> BCG</label><br>
+							                <input type="checkbox" id="pcm372" name="pcmi372" value="372" 
+							                       onchange="toggleEtatVaccinalCheckbox(372, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm372"> Polio 0 </label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm373" name="pcmi373" value="373" 
+							                       onchange="toggleEtatVaccinalCheckbox(373, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm373"> Vaccination pas à jour</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update Etat Vaccinal checkboxes via API.
+								function toggleEtatVaccinalCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Etat Vaccinal indicator " + indicatorId + " update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Etat Vaccinal indicator " + indicatorId + ": " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Etat Vaccinal records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Etat Vaccinal selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 							<details style="width:32%;float:left;">
 								<summary>Autres problèmes</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
