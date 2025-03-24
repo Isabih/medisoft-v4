@@ -1605,54 +1605,52 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							</details>
 
 							<script>
-								// Function to update Evaluer l'allaitement checkboxes via API.
-								function toggleAllaitementCheckbox(indicatorId, date, client, service, isChecked) {
-								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
-								        type: "GET",
-								        data: {
-								            value: indicatorId,
-								            date: date,
-								            client: client,
-								            service: service,
-								            checked: isChecked ? "true" : "false",
-								            type: "checkbox"
-								        },
-								        success: function(response) {
-								            console.log("Allaitement indicator " + indicatorId + " update: " + response.message);
-								        },
-								        error: function(jXHR, textStatus, errorThrown) {
-								            alert("Error updating Allaitement indicator " + indicatorId + ": " + errorThrown);
-								        }
-								    });
-								}
+							// Function to update Allaitement checkboxes via API.
+							function toggleAllaitementCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Allaitement indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Allaitement indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
 
-								// On page load, retrieve all saved Allaitement records and pre-check the corresponding checkboxes.
-								$(document).ready(function(){
-								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
-								        type: "GET",
-								        data: {
-								            action: "get",
-								            date: "<?= $date ?>",
-								            client: "<?= $code ?>",
-								            service: "<?= $service ?>"
-								        },
-								        success: function(response) {
-								            if(response.status === 'success' && response.selected) {
-								                // Pre-check the checkboxes based on the selected indicator IDs.
-								                response.selected.forEach(function(indicatorId) {
-								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
-								                });
-								            }
-								        },
-								        error: function(jXHR, textStatus, errorThrown) {
-								            console.log("Error retrieving Allaitement selections: " + errorThrown);
-								        }
-								    });
-								});
+							// On page load, retrieve all saved Allaitement records and pre-check the corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Allaitement selections: " + errorThrown);
+							        }
+							    });
+							});
 							</script>
-
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName5Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
