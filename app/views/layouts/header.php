@@ -6,6 +6,7 @@
 	<link href="bootstrap/css/jquery.dataTables.min.css">
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script src="bootstrap/js/bootstrap.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 	<link href="dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
 	<link href="dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
 	<link href="dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
