@@ -1134,32 +1134,84 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								});
 							</script>
 							<details style="width:35%;float:left;">
-								<summary>Recherche d'une petit poids</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<label for="Signes2"> Poids actuel</label><br>
-											<?= yellow_check_box($date, $code, 325, ''); ?>
-											<label for="Signes2">
-												< 1500g</label><br>
-													<?= yellow_check_box($date, $code, 326, ''); ?>
-													<label for="Signes3"> entre 1500g et 2500g</label><br>
-													<?= yellow_check_box($date, $code, 327, ''); ?>
-													<label for="Signes4"> ≥ 2500g</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 328, ''); ?>
-											<label for="Signes1"> Trés Petit Poids</label><br>
-											<?= yellow_check_box($date, $code, 329, ''); ?>
-											<label for="Signes2"> Petit Poids</label><br>
-											<?= yellow_check_box($date, $code, 330, ''); ?>
-											<label for="Signes3"> Pas de Petit Poids</label><br>
-										</td>
-									</tr>
-								</table>
+							    <summary>Recherche d'une petit poids</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm325" name="pcmi325" value="325"
+							                       onchange="togglePetitPoidsCheckbox(325, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm325"> Poids actuel: < 1500g</label><br>
+							                <input type="checkbox" id="pcm326" name="pcmi326" value="326"
+							                       onchange="togglePetitPoidsCheckbox(326, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm326"> entre 1500g et 2500g</label><br>
+							                <input type="checkbox" id="pcm327" name="pcmi327" value="327"
+							                       onchange="togglePetitPoidsCheckbox(327, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm327"> ≥ 2500g</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm328" name="pcmi328" value="328"
+							                       onchange="togglePetitPoidsCheckbox(328, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm328"> Trés Petit Poids</label><br>
+							                <input type="checkbox" id="pcm329" name="pcmi329" value="329"
+							                       onchange="togglePetitPoidsCheckbox(329, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm329"> Petit Poids</label><br>
+							                <input type="checkbox" id="pcm330" name="pcmi330" value="330"
+							                       onchange="togglePetitPoidsCheckbox(330, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm330"> Pas de Petit Poids</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+							// Function to update "Recherche d'une petit poids" checkboxes via API.
+							function togglePetitPoidsCheckbox(indicatorId, date, client, service, isChecked) {
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updatePetitPoids.php",
+							        type: "GET",
+							        data: {
+							            value: indicatorId,
+							            date: date,
+							            client: client,
+							            service: service,
+							            checked: isChecked ? "true" : "false",
+							            type: "checkbox"
+							        },
+							        success: function(response) {
+							            console.log("Petit Poids indicator " + indicatorId + " update: " + response.message);
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            alert("Error updating Petit Poids indicator " + indicatorId + ": " + errorThrown);
+							        }
+							    });
+							}
+
+							// On page load, retrieve all saved Petit Poids records and pre-check corresponding checkboxes.
+							$(document).ready(function(){
+							    $.ajax({
+							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updatePetitPoids.php",
+							        type: "GET",
+							        data: {
+							            action: "get",
+							            date: "<?= $date ?>",
+							            client: "<?= $code ?>",
+							            service: "<?= $service ?>"
+							        },
+							        success: function(response) {
+							            if(response.status === 'success' && response.selected) {
+							                response.selected.forEach(function(indicatorId) {
+							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+							                });
+							            }
+							        },
+							        error: function(jXHR, textStatus, errorThrown) {
+							            console.log("Error retrieving Petit Poids selections: " + errorThrown);
+							        }
+							    });
+							});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName2Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
