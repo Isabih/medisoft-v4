@@ -1753,28 +1753,79 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName6Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
-							<details style="width:32%;float:left;">
-								<summary>Conseils à la mère ou tuteur</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col" rowspan="2">
-											<?= yellow_check_box($date, $code, 375, ''); ?>
-											<label for="Signes1"> Allaitement</label><br>
-											<?= yellow_check_box($date, $code, 376, ''); ?>
-											<label for="Signes2"> Garde le nouveau-é à</label><br>
-											<?= yellow_check_box($date, $code, 377, ''); ?>
-											<label for="Signes3"> Espacement des naissances </label><br>
-											<?= yellow_check_box($date, $code, 378, ''); ?>
-											<label for="Signes4"> Soins du nouveau-né à domicile</label><br>
-											<?= yellow_check_box($date, $code, 379, ''); ?>
-											<label for="Signes5"> Quand revenir</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Conseils à la mère ou tuteur</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col" rowspan="2">
+							                <input type="checkbox" id="pcm375" name="pcmi375" value="375"
+							                       onchange="toggleConseilsCheckbox(375, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm375"> Allaitement</label><br>
+							                <input type="checkbox" id="pcm376" name="pcmi376" value="376"
+							                       onchange="toggleConseilsCheckbox(376, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm376"> Garde le nouveau-é à</label><br>
+							                <input type="checkbox" id="pcm377" name="pcmi377" value="377"
+							                       onchange="toggleConseilsCheckbox(377, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm377"> Espacement des naissances </label><br>
+							                <input type="checkbox" id="pcm378" name="pcmi378" value="378"
+							                       onchange="toggleConseilsCheckbox(378, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm378"> Soins du nouveau-né à domicile</label><br>
+							                <input type="checkbox" id="pcm379" name="pcmi379" value="379"
+							                       onchange="toggleConseilsCheckbox(379, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm379"> Quand revenir</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update Conseils à la mère ou tuteur checkboxes via API.
+								function toggleConseilsCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateConseils.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Conseils checkbox (" + indicatorId + ") update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Conseils checkbox: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Conseils records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateConseils.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Conseils selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 							<details style="width:32%;float:left;">
 								<summary>Quand revenir immédiatement</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
