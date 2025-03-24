@@ -27,30 +27,25 @@ $services = $link->query("SELECT id, service FROM services");
             <div class="col-md-3 d-flex">
 
             </div>
-            <div class="col-md-5"></div>
+            <div class="col-md-7"></div>
             <div class="col-md-2">
-              <!-- <button id="addPatientBtn" class="btn btn-primary float-right">+ ADD New Patient</button> -->
+              <a href="patients.php" id="addPatientBtn" class="btn btn-primary float-right">Go to register</a>
             </div>
           </div>
         </div>
-        <div class="card-body border border-primary" style="height:550px;">
-          <div class="mt-3 row" id="addPatientForm" style="height:550px;" onmousemove="compareInputs()">
-
-            <div class="col-md-6 d-flex"></div>
-            <form class="col-md-6 d-flex">
-              <input type="text" id="y" name="code" class="form-control border border-secondary m-2" placeholder="Code" required>
-              <select name="service" class="form-control border border-secondary m-2">
-                <option value="">Select Percentage</option>
-                <?php foreach ($services as $service): ?>
-                  <option value="<?= $service['id']; ?>"><?= $service['service']; ?></option>
-                  <?php endforeach; ?>
-                </select>
-                <input type="date" name="date" class="form-control border border-secondary m-2" value="<?php echo date('Y-m-d') ?>">
-                <button class="form-control btn btn-primary m-2 float-right">+ ADD Service</button>
-            </div>
+        <div class="card-body border border-primary" style="height:650px;">
+          <div class="mt-3" style="height:650px;" onmousemove="compareInputs()">
+            <?php include 'app/views/manage_reception.php'; ?>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <?php include 'app/views/layouts/footer.php'; ?>
+  </div>
+  </div>
+  <script src="app/views/js/manage_reception.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+</body>
+
+</html>
