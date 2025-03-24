@@ -1925,28 +1925,78 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								</table>
 							</details>
 							<details style="width:40%;float:left;">
-								<summary>Fait le (date): <?= yellow_check_box($date, $code, 389, ''); ?>
-									resultats</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col" rowspan="2">
-											<?= yellow_check_box($date, $code, 390, ''); ?>
-											<label for="Signes1"> Amélioré</label><br>
-											<?= yellow_check_box($date, $code, 391, ''); ?>
-											<label for="Signes2"> Détélioré</label><br>
-											<?= yellow_check_box($date, $code, 392, ''); ?>
-											<label for="Signes3"> Stationaire </label><br>
-											<?= yellow_check_box($date, $code, 393, ''); ?>
-											<label for="Signes4"> Non documenté</label><br>
-											<?= yellow_check_box($date, $code, 394, ''); ?>
-											<label for="Signes5"> Décédé</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-
-									</tr>
-								</table>
+							    <summary>Fait le (date): <?= yellow_check_box($date, $code, 389, ''); ?> resultats</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col" rowspan="2">
+							                <input type="checkbox" id="pcm390" name="pcmi390" value="390"
+							                       onchange="toggleFaitLeCheckbox(390, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm390"> Amélioré</label><br>
+							                <input type="checkbox" id="pcm391" name="pcmi391" value="391"
+							                       onchange="toggleFaitLeCheckbox(391, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm391"> Détélioré</label><br>
+							                <input type="checkbox" id="pcm392" name="pcmi392" value="392"
+							                       onchange="toggleFaitLeCheckbox(392, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm392"> Stationaire </label><br>
+							                <input type="checkbox" id="pcm393" name="pcmi393" value="393"
+							                       onchange="toggleFaitLeCheckbox(393, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm393"> Non documenté</label><br>
+							                <input type="checkbox" id="pcm394" name="pcmi394" value="394"
+							                       onchange="toggleFaitLeCheckbox(394, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm394"> Décédé</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update Fait le (date) checkboxes via API.
+								function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Fait le checkbox (" + indicatorId + ") update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Fait le checkbox: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Fait le (date) records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Fait le selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 						</section>
 					</DIV>
 					<IFRAME ID="GroupName10Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px;" onmouseover="autoRefresh(<?php echo $service; ?>)" src="../consultation/tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></IFRAME>
