@@ -5,7 +5,7 @@ ini_set('display_errors', 1);
 
 header('Content-Type: application/json');
 
-include('../../link.php'); // Adjust path if needed.
+include('../../../link.php'); // Adjust path if needed.
 
 session_start();
 
