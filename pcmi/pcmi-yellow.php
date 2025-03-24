@@ -1558,41 +1558,101 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
-							<details style="width:42%;float:left;">
-								<summary>Evaluer l'allaitement</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col" colspan="2">
-											<?= yellow_check_box($date, $code, 361, ''); ?>
-											<label for="Signes1"> Le menton touche le sein</label><br>
-											<?= yellow_check_box($date, $code, 362, ''); ?>
-											<label for="Signes2"> La bouche grandement ouverte </label><br>
-											<?= yellow_check_box($date, $code, 363, ''); ?>
-											<label for="Signes3"> lèvre inférieur éversée vers l'exterieur</label><br>
-											<?= yellow_check_box($date, $code, 364, ''); ?>
-											<label for="Signes4"> L'aréole plus visible au dessus qu'au dessous</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td>
-											<label for="Signes2"> Prise de sein </label><br>
-											<?= yellow_check_box($date, $code, 365, ''); ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Bonne </label>
-											<?= yellow_check_box($date, $code, 366, ''); ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Mauvaise </label>
-											<?= yellow_check_box($date, $code, 367, ''); ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Pas du tout</label> <br> <br>
-											<label for="Signes2">Succion </label><br>
-											<?= yellow_check_box($date, $code, 368, ''); ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Efficace </label>
-											<?= yellow_check_box($date, $code, 369, ''); ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Non-Efficace </label>
-											<?= yellow_check_box($date, $code, 370, ''); ?>
-											<label for="Signes3" style="float:left;margin-left:5px;"> Pas du tout</label> <br> <br>
-										</td>
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Evaluer l'allaitement</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col" colspan="2">
+							                <input type="checkbox" id="pcm361" name="pcmi361" value="361" 
+							                       onchange="toggleAllaitementCheckbox(361, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm361"> Le menton touche le sein</label><br>
+							                <input type="checkbox" id="pcm362" name="pcmi362" value="362" 
+							                       onchange="toggleAllaitementCheckbox(362, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm362"> La bouche grandement ouverte </label><br>
+							                <input type="checkbox" id="pcm363" name="pcmi363" value="363" 
+							                       onchange="toggleAllaitementCheckbox(363, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm363"> lèvre inférieur éversée vers l'exterieur</label><br>
+							                <input type="checkbox" id="pcm364" name="pcmi364" value="364" 
+							                       onchange="toggleAllaitementCheckbox(364, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm364"> L'aréole plus visible au dessus qu'au dessous</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td>
+							                <label for="Signes2"> Prise de sein </label><br>
+							                <input type="checkbox" id="pcm365" name="pcmi365" value="365" 
+							                       onchange="toggleAllaitementCheckbox(365, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm365" style="float:left;margin-left:5px;"> Bonne </label>
+							                <input type="checkbox" id="pcm366" name="pcmi366" value="366" 
+							                       onchange="toggleAllaitementCheckbox(366, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm366" style="float:left;margin-left:5px;"> Mauvaise </label>
+							                <input type="checkbox" id="pcm367" name="pcmi367" value="367" 
+							                       onchange="toggleAllaitementCheckbox(367, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm367" style="float:left;margin-left:5px;"> Pas du tout</label> <br> <br>
+							                <label for="Signes2">Succion </label><br>
+							                <input type="checkbox" id="pcm368" name="pcmi368" value="368" 
+							                       onchange="toggleAllaitementCheckbox(368, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm368" style="float:left;margin-left:5px;"> Efficace </label>
+							                <input type="checkbox" id="pcm369" name="pcmi369" value="369" 
+							                       onchange="toggleAllaitementCheckbox(369, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm369" style="float:left;margin-left:5px;"> Non-Efficace </label>
+							                <input type="checkbox" id="pcm370" name="pcmi370" value="370" 
+							                       onchange="toggleAllaitementCheckbox(370, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm370" style="float:left;margin-left:5px;"> Pas du tout</label> <br> <br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update Evaluer l'allaitement checkboxes via API.
+								function toggleAllaitementCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Allaitement indicator " + indicatorId + " update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Allaitement indicator " + indicatorId + ": " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Allaitement records and pre-check the corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                // Pre-check the checkboxes based on the selected indicator IDs.
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Allaitement selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
+
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName5Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
