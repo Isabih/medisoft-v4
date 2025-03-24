@@ -1826,33 +1826,83 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								    });
 								});
 							</script>
-							<details style="width:32%;float:left;">
-								<summary>Quand revenir immédiatement</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col" rowspan="2">
-											<?= yellow_check_box($date, $code, 380, ''); ?>
-											<label for="Signes1">S'alimente difficilement </label><br>
-											<?= yellow_check_box($date, $code, 381, ''); ?>
-											<label for="Signes2"> Devient plus malade</label><br>
-											<?= yellow_check_box($date, $code, 382, ''); ?>
-											<label for="Signes3"> Dèveloppe de la fièvre</label><br>
-											<?= yellow_check_box($date, $code, 383, ''); ?>
-											<label for="Signes4"> Respire rapidement</label><br>
-											<?= yellow_check_box($date, $code, 384, ''); ?>
-											<label for="Signes4"> Respire Léthargique</label><br>
-											<?= yellow_check_box($date, $code, 385, ''); ?>
-											<label for="Signes5"> Respiration difficile</label><br>
-											<?= yellow_check_box($date, $code, 386, ''); ?>
-											<label for="Signes5"> L'abdomen semble froid</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Quand revenir immédiatement</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col" rowspan="2">
+							                <input type="checkbox" id="pcm380" name="pcmi380" value="380"
+							                       onchange="toggleQuandRevenirCheckbox(380, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm380"> S'alimente difficilement </label><br>
+							                <input type="checkbox" id="pcm381" name="pcmi381" value="381"
+							                       onchange="toggleQuandRevenirCheckbox(381, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm381"> Devient plus malade</label><br>
+							                <input type="checkbox" id="pcm382" name="pcmi382" value="382"
+							                       onchange="toggleQuandRevenirCheckbox(382, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm382"> Dèveloppe de la fièvre</label><br>
+							                <input type="checkbox" id="pcm383" name="pcmi383" value="383"
+							                       onchange="toggleQuandRevenirCheckbox(383, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm383"> Respire rapidement</label><br>
+							                <input type="checkbox" id="pcm384" name="pcmi384" value="384"
+							                       onchange="toggleQuandRevenirCheckbox(384, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm384"> Respire Léthargique</label><br>
+							                <input type="checkbox" id="pcm385" name="pcmi385" value="385"
+							                       onchange="toggleQuandRevenirCheckbox(385, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm385"> Respiration difficile</label><br>
+							                <input type="checkbox" id="pcm386" name="pcmi386" value="386"
+							                       onchange="toggleQuandRevenirCheckbox(386, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm386"> L'abdomen semble froid</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
 
+							<script>
+								// Function to update Quand Revenir checkbox via API.
+								function toggleQuandRevenirCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Quand revenir checkbox (" + indicatorId + ") update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Quand revenir checkbox: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Quand Revenir records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Quand revenir selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName7Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
