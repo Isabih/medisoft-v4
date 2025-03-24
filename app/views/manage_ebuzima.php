@@ -82,14 +82,6 @@
         <option value="0">NO</option>
       </select> -->
     </div>
-    <!-- serie and affiliation rssb-->
-
-    <div class="d-flex">
-      <input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie" style="display: none;">
-      <input id="affiliation_rssb" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation" style="display: none;">
-    </div>
-    <input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
-    <input type="text" id="departement_rssb" name="department_aff" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
 
     <!-- insurance rssb  -->
 

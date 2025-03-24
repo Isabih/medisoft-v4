@@ -31,8 +31,8 @@ if ($code):
   $upid = $data['upid'];
 ?>
 
-  <div class="p-2 bd-highlight shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; "><?= strtoupper(htmlspecialchars($data['service'])); ?>:</div>
-  <div class="p-2 bd-highlight"><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
+
+  <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
   <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
   <div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
   <div class="p-2 bd-highlight"><b>AGE:</b>
