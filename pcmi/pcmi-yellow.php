@@ -1414,51 +1414,51 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							</details>
 
 							<script>
-							// Function to update VIH/SIDA checkboxes via API.
-							function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
-							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
-							        type: "GET",
-							        data: {
-							            value: indicatorId,
-							            date: date,
-							            client: client,
-							            service: service,
-							            checked: isChecked ? "true" : "false",
-							            type: "checkbox"
-							        },
-							        success: function(response) {
-							            console.log("VIH/SIDA indicator " + indicatorId + " update: " + response.message);
-							        },
-							        error: function(jXHR, textStatus, errorThrown) {
-							            alert("Error updating VIH/SIDA indicator " + indicatorId + ": " + errorThrown);
-							        }
-							    });
-							}
+								// Function to update VIH/SIDA checkboxes via API.
+								function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("VIH/SIDA indicator " + indicatorId + " update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating VIH/SIDA indicator " + indicatorId + ": " + errorThrown);
+								        }
+								    });
+								}
 
-							// On page load, retrieve all saved VIH/SIDA records and pre-check corresponding checkboxes.
-							$(document).ready(function(){
-							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
-							        type: "GET",
-							        data: {
-							            action: "get",
-							            date: "<?= $date ?>",
-							            client: "<?= $code ?>",
-							            service: "<?= $service ?>"
-							        },
-							        success: function(response) {
-							            if(response.status === 'success' && response.selected) {
-							                response.selected.forEach(function(indicatorId) {
-							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
-							                });
-							            }
-							        },
-							        error: function(jXHR, textStatus, errorThrown) {
-							            console.log("Error retrieving VIH/SIDA selections: " + errorThrown);
-							        }
-							    });
-							});
+								// On page load, retrieve all saved VIH/SIDA records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving VIH/SIDA selections: " + errorThrown);
+								        }
+								    });
+								});
 							</script>
 							<details style="width:45%;float:left;">
 								<summary>Diffucltès d'alimentation </summary>
