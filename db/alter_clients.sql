@@ -42,6 +42,12 @@ UPDATE clients
 SET cellule = LEFT(CAST(village AS CHAR), LENGTH(CAST(village AS CHAR)) - 2);
 
 UPDATE clients 
+SET cellule = CONCAT(CAST(sector AS CHAR), '01'),
+    village = CONCAT(CAST(sector AS CHAR), '0101');
+
+
+
+UPDATE clients 
 SET cellule = CASE 
     WHEN LENGTH(CAST(village AS CHAR)) = 6 THEN LEFT(CAST(village AS CHAR), 4)
     WHEN LENGTH(CAST(village AS CHAR)) = 7 THEN LEFT(CAST(village AS CHAR), 5)
@@ -57,7 +63,7 @@ UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clie
 SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
-UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
+UPDATE clients SET nida = REPLACE(nida, '_', '') WHERE nida LIKE '%_%';
 
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 

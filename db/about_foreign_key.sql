@@ -22,13 +22,17 @@ ON DELETE CASCADE ON UPDATE CASCADE;
 
 
 -- 1. Disable Foreign Key Checks (Temporary)
-DELETE FROM patients;
+DELETE FROM services;
 
-ALTER TABLE patients AUTO_INCREMENT = 1;
+ALTER TABLE services AUTO_INCREMENT = 1;
 
-DELETE FROM clientts;
+DELETE FROM insurance_patients;
 
-ALTER TABLE clientts AUTO_INCREMENT = 1;
+ALTER TABLE insurance_patients AUTO_INCREMENT = 1;
+
+DELETE FROM insurances;
+
+ALTER TABLE insurances AUTO_INCREMENT = 1;
 
 
 
