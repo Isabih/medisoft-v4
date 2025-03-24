@@ -1295,33 +1295,85 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								    });
 								});
 							</script>
-							<details style="width:32%;float:left;">
-								<summary>Rechercher l'ictère néonatal</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<label for="Signes2"> Quand la jaunisse a-t-elle apparu?</label><br>
-											<?= yellow_check_box($date, $code, 337, ''); ?>
-											<label for="Signes2">
-												< 24h de vie</label><br>
-													<?= yellow_check_box($date, $code, 338, ''); ?>
-													<label for="Signes3"> > 24 h de vie</label><br>
-													<?= yellow_check_box($date, $code, 339, ''); ?>
-													<label for="Signes3">mains & pieds</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 340, ''); ?>
-											<label for="Signes1"> Ictère grave </label><br>
-											<?= yellow_check_box($date, $code, 341, ''); ?>
-											<label for="Signes2"> Ictère</label><br>
-											<?= yellow_check_box($date, $code, 342, ''); ?>
-											<label for="Signes3"> Pas d'Ictère</label><br>
-										</td>
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Rechercher l'ictère néonatal</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm337" name="pcmi337" value="337" 
+							                       onchange="toggleIctereNeonatalCheckbox(337, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm337"> Quand la jaunisse a-t-elle apparu? < 24h de vie</label><br>
+							                <input type="checkbox" id="pcm338" name="pcmi338" value="338" 
+							                       onchange="toggleIctereNeonatalCheckbox(338, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm338"> > 24 h de vie</label><br>
+							                <input type="checkbox" id="pcm339" name="pcmi339" value="339" 
+							                       onchange="toggleIctereNeonatalCheckbox(339, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm339"> mains & pieds</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm340" name="pcmi340" value="340" 
+							                       onchange="toggleIctereNeonatalCheckbox(340, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm340"> Ictère grave </label><br>
+							                <input type="checkbox" id="pcm341" name="pcmi341" value="341" 
+							                       onchange="toggleIctereNeonatalCheckbox(341, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm341"> Ictère</label><br>
+							                <input type="checkbox" id="pcm342" name="pcmi342" value="342" 
+							                       onchange="toggleIctereNeonatalCheckbox(342, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm342"> Pas d'Ictère</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update Ictère Néonatal checkboxes via API.
+								function toggleIctereNeonatalCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateIctereNeonatal.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Ictère Néonatal indicator " + indicatorId + " update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Ictère Néonatal indicator " + indicatorId + ": " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Ictère Néonatal records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateIctereNeonatal.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Ictère Néonatal selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName3Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
