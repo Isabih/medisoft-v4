@@ -143,7 +143,35 @@
         <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
       <?php endforeach; ?>
     </select>
+     <!-- serie and affiliation SANLAM-->
 
+    <div class="d-flex">
+      <input id="serie_san" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie" style="display: none;">
+      <input id="affiliation_san" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation" style="display: none;">
+    </div>
+     <!-- insurance SANLAM  -->
+    <?php $ur_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 16"); ?>
+    <select id="san_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2 mr-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($ur_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select>
+     <!-- serie and affiliation RADIANT-->
+
+    <div class="d-flex">
+      <input id="serie_rad" type="text" name="serie" class="form-control border border-secondary mr-2" placeholder="Serie" style="display: none;">
+      <input id="affiliation_rad" type="text" name="num_affiliation" class="form-control border border-secondary ml-2" placeholder="No. d'affiliation" style="display: none;">
+    </div>
+     <!-- insurance RADIANT  -->
+    <?php $ur_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 17"); ?>
+    <select id="rad_percentages" name="categorie" onchange="toggleInsurance()" class="form-control border border-secondary my-2 mr-2" style="display: none;">
+      <option value="">Select Percentage</option>
+      <?php foreach ($ur_percentages as $percentage): ?>
+        <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+      <?php endforeach; ?>
+    </select>
+      
     <div id="prisoner" style="display: none;">
       <span class="bg-light mr-5">Prisoner</span>
       Yes<input type="checkbox" value="yes" name="prisoner" class="mx-2">&emsp;&emsp;&emsp;
@@ -160,6 +188,10 @@
     <legend id="ubf" style="display: none;">UBF</legend>
     <legend id="eden" style="display: none;">EDEN</legend>
     <legend id="ur" style="display: none;">UR</legend>
+    <legend id="sanlam" style="display: none;">SANLAM</legend>
+    <legend id="radiant" style="display: none;">RADIANT</legend>
+    <legend id="prisoners" style="display: none;">PRISONER</legend>
+    <legend id="save" style="display: none;">SAVE THE CHILDREN</legend>
     <div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
 
     <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
