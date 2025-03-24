@@ -1216,31 +1216,85 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName2Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
 						<section class="questions">
-							<details style="width:52%;float:left;">
-								<summary>Recherche d'une Infection oculaire</summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 331, ''); ?>
-											<label for="Signes2"> Yeux anflés</label><br>
-											<?= yellow_check_box($date, $code, 332, ''); ?>
-											<label for="Signes2"> Yeux pulerents</label><br>
-											<?= yellow_check_box($date, $code, 333, ''); ?>
-											<label for="Signes3">Pas d'Yeux enflés ni pulurents</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 334, ''); ?>
-											<label for="Signes1"> Gonococcie Oculaire Probable </label><br>
-											<?= yellow_check_box($date, $code, 335, ''); ?>
-											<label for="Signes2"> Conjoctivite</label><br>
-											<?= yellow_check_box($date, $code, 336, ''); ?>
-											<label for="Signes3"> Pas d'infection occulaire</label><br>
-										</td>
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Recherche d'une Infection oculaire</summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm331" name="pcmi331" value="331"
+							                       onchange="toggleInfectionOculaireCheckbox(331, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm331"> Yeux anflés</label><br>
+							                <input type="checkbox" id="pcm332" name="pcmi332" value="332"
+							                       onchange="toggleInfectionOculaireCheckbox(332, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm332"> Yeux pulerents</label><br>
+							                <input type="checkbox" id="pcm333" name="pcmi333" value="333"
+							                       onchange="toggleInfectionOculaireCheckbox(333, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm333">Pas d'Yeux enflés ni pulurents</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm334" name="pcmi334" value="334"
+							                       onchange="toggleInfectionOculaireCheckbox(334, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm334"> Gonococcie Oculaire Probable </label><br>
+							                <input type="checkbox" id="pcm335" name="pcmi335" value="335"
+							                       onchange="toggleInfectionOculaireCheckbox(335, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm335"> Conjoctivite</label><br>
+							                <input type="checkbox" id="pcm336" name="pcmi336" value="336"
+							                       onchange="toggleInfectionOculaireCheckbox(336, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm336"> Pas d'infection occulaire</label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update Infection Oculaire checkboxes via API.
+								function toggleInfectionOculaireCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateInfectionOculaire.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Infection Oculaire checkbox (" + indicatorId + ") update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Infection Oculaire checkbox: " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Infection Oculaire records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateInfectionOculaire.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Infection Oculaire selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 							<details style="width:32%;float:left;">
 								<summary>Rechercher l'ictère néonatal</summary>
 								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
