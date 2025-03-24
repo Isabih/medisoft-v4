@@ -1460,41 +1460,100 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								    });
 								});
 							</script>
-							<details style="width:45%;float:left;">
-								<summary>Diffucltès d'alimentation </summary>
-								<table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-									<tr bgcolor="#FFF">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 350, ''); ?>
-											<label for="Signes2"> Incapable de se nourrir </label><br>
-											<?= yellow_check_box($date, $code, 351, ''); ?>
-											<label for="Signes2"> Incapable de têter</label><br>
-											<?= yellow_check_box($date, $code, 352, ''); ?>
-											<label for="Signes3">Mauvaise prise de sein</label><br>
-											<?= yellow_check_box($date, $code, 353, ''); ?>
-											<label for="Signes3">Pas de succion </label><br>
-											<?= yellow_check_box($date, $code, 354, ''); ?>
-											<label for="Signes3">Succion non efficace</label><br>
-											<?= yellow_check_box($date, $code, 355, ''); ?>
-											<label for="Signes3"> Reçoit d'autres aliments ou liquides Observer dans la bouche</label><br>
-											<?= yellow_check_box($date, $code, 356, ''); ?>
-											<label for="Signes3"> Muguet</label><br>
-											<?= yellow_check_box($date, $code, 357, ''); ?>
-											<label for="Signes3">Malformation au niveau dela bouche (bec de lièvre,...)</label><br>
-										</td>
-									</tr>
-									<tr bgcolor="#FEFEFE">
-										<td scope="col">
-											<?= yellow_check_box($date, $code, 358, ''); ?>
-											<label for="Signes1"> Maladie ou infection bactérienne grave </label><br>
-											<?= yellow_check_box($date, $code, 359, ''); ?>
-											<label for="Signes2"> Problème d'alimentation </label><br>
-											<?= yellow_check_box($date, $code, 360, ''); ?>
-											<label for="Signes3"> Pas de problème d'alimentation </label><br>
-										</td>
-									</tr>
-								</table>
+							<details style="width:35%;float:left;">
+							    <summary>Diffucltès d'alimentation </summary>
+							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+							        <tr bgcolor="#FFF">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm350" name="pcmi350" value="350" 
+							                       onchange="toggleAlimentationCheckbox(350, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm350"> Incapable de se nourrir </label><br>
+							                <input type="checkbox" id="pcm351" name="pcmi351" value="351" 
+							                       onchange="toggleAlimentationCheckbox(351, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm351"> Incapable de têter</label><br>
+							                <input type="checkbox" id="pcm352" name="pcmi352" value="352" 
+							                       onchange="toggleAlimentationCheckbox(352, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm352">Mauvaise prise de sein</label><br>
+							                <input type="checkbox" id="pcm353" name="pcmi353" value="353" 
+							                       onchange="toggleAlimentationCheckbox(353, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm353">Pas de succion </label><br>
+							                <input type="checkbox" id="pcm354" name="pcmi354" value="354" 
+							                       onchange="toggleAlimentationCheckbox(354, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm354">Succion non efficace</label><br>
+							                <input type="checkbox" id="pcm355" name="pcmi355" value="355" 
+							                       onchange="toggleAlimentationCheckbox(355, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm355"> Reçoit d'autres aliments ou liquides Observer dans la bouche</label><br>
+							                <input type="checkbox" id="pcm356" name="pcmi356" value="356" 
+							                       onchange="toggleAlimentationCheckbox(356, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm356"> Muguet</label><br>
+							                <input type="checkbox" id="pcm357" name="pcmi357" value="357" 
+							                       onchange="toggleAlimentationCheckbox(357, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm357">Malformation au niveau dela bouche (bec de lièvre,...)</label><br>
+							            </td>
+							        </tr>
+							        <tr bgcolor="#FEFEFE">
+							            <td scope="col">
+							                <input type="checkbox" id="pcm358" name="pcmi358" value="358" 
+							                       onchange="toggleAlimentationCheckbox(358, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm358"> Maladie ou infection bactérienne grave </label><br>
+							                <input type="checkbox" id="pcm359" name="pcmi359" value="359" 
+							                       onchange="toggleAlimentationCheckbox(359, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm359"> Problème d'alimentation </label><br>
+							                <input type="checkbox" id="pcm360" name="pcmi360" value="360" 
+							                       onchange="toggleAlimentationCheckbox(360, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+							                <label for="pcm360"> Pas de problème d'alimentation </label><br>
+							            </td>
+							        </tr>
+							    </table>
 							</details>
+
+							<script>
+								// Function to update "Difficultés d'alimentation" checkboxes via API.
+								function toggleAlimentationCheckbox(indicatorId, date, client, service, isChecked) {
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAlimentation.php",
+								        type: "GET",
+								        data: {
+								            value: indicatorId,
+								            date: date,
+								            client: client,
+								            service: service,
+								            checked: isChecked ? "true" : "false",
+								            type: "checkbox"
+								        },
+								        success: function(response) {
+								            console.log("Alimentation indicator " + indicatorId + " update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Alimentation indicator " + indicatorId + ": " + errorThrown);
+								        }
+								    });
+								}
+
+								// On page load, retrieve all saved Alimentation records and pre-check corresponding checkboxes.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAlimentation.php",
+								        type: "GET",
+								                data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(indicatorId) {
+								                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Alimentation selections: " + errorThrown);
+								        }
+								    });
+								});
+							</script>
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName4Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
