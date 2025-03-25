@@ -29,10 +29,24 @@ class Client
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
+    // Read all clients waiting
+  public function readWaiting()
+  {
+    $sql = " SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
+    FROM clientts c
+    LEFT JOIN patients p ON c.client_id = p.patient_id
+    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN services s ON c.service_id = s.id
+    JOIN upids u ON p.patient_id = u.client_id
+    WHERE p.patient_id LIKE :codeORDER BY client_id DESC LIMIT 50";
+    $stmt = $this->link->query($sql);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
   // Read a client by ID
   public function readById($client_id)
   {
-    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurances i ON p.insurance_id = i.id

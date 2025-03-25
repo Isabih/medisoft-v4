@@ -10,6 +10,7 @@ function fetchAPI($url)
   return $response;
 }
 
+echo 'youuuuuuuuuuuuuuuuuuuuuuu';
 
 if ($code):
   $response = fetchAPI("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
@@ -29,6 +30,7 @@ if ($code):
   $gender = htmlspecialchars($data['sex']);
   $nida = htmlspecialchars($data['nida']);
   $upid = $data['upid'];
+  $insu = $data['insurance'];
 ?>
 
 
