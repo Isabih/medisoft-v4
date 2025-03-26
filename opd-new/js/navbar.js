@@ -49,7 +49,7 @@ $(document).ready(function() {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: 'http://localhost/medisoft/APIs/search_patients.php',
+        url: 'http://localhost/medisoft/app/api/search_patients.php',
         method: 'GET',
         data: { search: query },
         dataType: 'json',

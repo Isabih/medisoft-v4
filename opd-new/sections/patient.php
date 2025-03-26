@@ -1,5 +1,8 @@
 <?php
-function fetchAPI($url)
+// error_reporting(E_ALL);          // Report all errors
+// ini_set('display_errors', 1);    // Display errors in the browser
+
+function fetchAPIOPDNew($url)
 {
   $ch = curl_init();
   curl_setopt($ch, CURLOPT_URL, $url);
@@ -10,9 +13,8 @@ function fetchAPI($url)
   return $response;
 }
 
-
 if ($code):
-  $response = fetchAPI("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
+  $response = fetchAPIOPDNew("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
   // $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
 
@@ -28,34 +30,29 @@ if ($code):
   $mons = $diff->m;
   $gender = htmlspecialchars($data['sex']);
   $nida = htmlspecialchars($data['nida']);
-  // Determine query based on NIDA length
-  if (strlen($nida) >= 16) {
-    $query = "SELECT upid FROM upids WHERE document_number = ?";
-    $stmt_upid = $link->prepare($query);
-    $stmt_upid->bind_param("s", $nida);
-  } else {
-    $query = "SELECT upid FROM upids WHERE document_type = 'TEMPID' AND client_id = ?";
-    $stmt_upid = $link->prepare($query);
-    $stmt_upid->bind_param("i", $code);
-  }
-
-  $stmt_upid->execute();
-  $upids = $stmt_upid->get_result();
-  $upid = $upids->fetch_assoc();
-
-  // Close statements
+  $upid = $data['upid'];
+  $insu = $data['insurance'];
+  $district = $data['district'];
+  $sector = $data['sector'];
+  $cell = $data['cell'];
+  $vill = $data['village'];
+  $$date = date('Y-m-d');
 ?>
 
-  <div class="p-2 bd-highlight"><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
-  <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['famille']); ?></div>
+
+  <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
+  <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
   <div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
   <div class="p-2 bd-highlight"><b>AGE:</b>
-    <font color=salmon size=+1><?php if (($nowyear - $year) < 1) {
-                                  echo $mons . ' mons';
-                                } else {
-                                  echo $years . ' yrs';
-                                }
-                                echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')' ?>&nbsp;
+    <font color=salmon size=+1>
+      <?php
+      if (($nowyear - $year) < 1) {
+        echo $mons . ' mons';
+      } else {
+        echo $years . ' yrs';
+      }
+      echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
+      ?>&nbsp;
   </div>
   <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
   <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
@@ -68,7 +65,7 @@ if ($code):
     if (!$upid) {
       echo '<span style="color:salmon;">No UPID</span>';
     } else {
-      $upid = $upid['upid'];
+      echo htmlspecialchars($data['upid']);
     }
     ?>&nbsp;
   </div>
