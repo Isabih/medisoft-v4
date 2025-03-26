@@ -1,0 +1,50 @@
+<div class="col-md-3 mx-2 ">
+  <?= $_SESSION['name'] ?>(<b><?= $_SESSION['post'] ?></b>)
+</div>
+<button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
+<button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;background-color:orange" role="button"
+  onclick="showPatientNotcomplete()">not completed</button>
+<button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
+  onclick="showPatientLabresult()">Lab Results</button>
+<div class="col-md-3 ml-3 pl-3 user_options d-flex">
+  <a href="../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
+  <a href="../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+  </a>
+  <a href="../logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i> </a>
+</div>
+
+<div id="searchPatient" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+  <div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+    <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="closeSearchPatient()">&times;</span>
+    <input type="text" id="search" class="form-control" placeholder="Search by Beneficiary Name or Client ID...">
+    <table class="table table-bordered mt-3">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>NIDA</th>
+          <th>Sex</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="results">
+        <tr>
+          <td colspan="5" class="text-center">Start typing to search...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div id="patientNotcomplete" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+  <div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+    <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="closePatientNotcomplete()">&times;</span>
+
+  </div>
+</div>
+<div id="patientLabresult" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+  <div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+    <span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" onclick="closePatientLabresult()">&times;</span>
+
+  </div>
+</div>
