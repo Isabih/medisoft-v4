@@ -28,7 +28,7 @@ try {
     $client_id = $bundle['client_id'];
     $upid = $bundle['upid'];
     $encount_id = $bundle['encount_id'];
-    $item_date = $bundle['date'];
+    $item_date = date('Y-m-d', strtotime($bundle['time']));
     $item_time = date('Y-m-d\TH:i:s', strtotime($bundle['time']));
     $date = $item_date; // ✅ Assign before usage
 

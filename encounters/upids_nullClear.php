@@ -11,7 +11,12 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 
 // Fetch clients who do not have UPIDs
-$clientsQuery = "SELECT client_id, document_number, upid_id, document_type FROM upids WHERE upid ='' AND document_number IS NOT NULL";
+$clientsQuery = "SELECT client_id, document_number, upid_id, document_type
+FROM upids
+WHERE upid = '' 
+AND document_number IS NOT NULL 
+AND document_number NOT LIKE 'TP%';
+";
 $result = mysqli_query($link, $clientsQuery);
 
 if (!$result) {

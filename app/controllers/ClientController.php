@@ -1,0 +1,115 @@
+<?php
+class Client
+{
+  private $link;
+  private $table = "patients";
+
+  public function __construct(PDO $db)
+  {
+    $this->link = $db;
+  }
+
+  // Create a new client record
+  public function create($data)
+  {
+    if ($this->checkDuplicate($data)) {
+      return "Duplicate record found!";
+    }
+
+    $sql = "INSERT INTO " . $this->table . "(district, section, sector, cellule, nida, insurance, insurance_code, num_affiliation, categorie, famille, chef, beneficiary, serie, adherent, department_aff, age, sex, tel, police, date, mois, time, user, village, cache, prisoner, disability, online) VALUES ( :district, :section, :sector, :cellule, :nida, :insurance, :insurance_code, :num_affiliation, :categorie, :famille, :chef, :beneficiary, :serie, :adherent, :department_aff, :age, :sex, :tel, :police, :date, :mois, NOW(), :user, :village, :cache, :prisoner, :disability, :online)";
+    $stmt = $this->link->prepare($sql);
+    return $stmt->execute($data);
+  }
+
+  // Read all clients
+  public function read()
+  {
+    $sql = "SELECT * FROM " . $this->table ."ORDER BY client_id DESC LIMIT 50";
+    $stmt = $this->link->query($sql);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+    // Read all clients waiting
+  public function readWaiting()
+  {
+    $sql = " SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
+    FROM clientts c
+    LEFT JOIN patients p ON c.client_id = p.patient_id
+    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN services s ON c.service_id = s.id
+    JOIN upids u ON p.patient_id = u.client_id
+    WHERE p.patient_id LIKE :codeORDER BY client_id DESC LIMIT 50";
+    $stmt = $this->link->query($sql);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  // Read a client by ID
+  public function readById($client_id)
+  {
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id
+    FROM clientts c
+    LEFT JOIN patients p ON c.client_id = p.patient_id
+    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN services s ON c.service_id = s.id
+    JOIN upids u ON p.patient_id = u.client_id
+    WHERE p.patient_id LIKE :code
+    LIMIT 1";
+    // $stmt = $this->link->prepare($sql);
+    // $stmt->execute(['client_id' => $client_id]);
+    $stmt = $this->link->prepare($sql);
+    $searchTerm = "$client_id%";  // Allow partial matches
+    $stmt->bindParam(':code', $searchTerm, PDO::PARAM_STR);
+    $stmt->execute();
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+  }
+
+  // Search for clients
+  public function search($query)
+  {
+    $search = "%" . $query . "%";
+    $sql = "SELECT * FROM " . $this->table . " WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
+    $stmt = $this->link->prepare($sql);
+    $stmt->execute([$search, $search, $search, $search]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  public function searchClients($search) {
+    $query = "SELECT client_id, beneficiary, sex,nida FROM clients WHERE beneficiary LIKE :search OR client_id LIKE :search";
+    
+    $stmt = $this->link->prepare($query);
+    $stmt->bindValue(':search', "%$search%", PDO::PARAM_STR);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+  // Update client record
+  public function update($client_id, $data)
+  {
+    $sql = "UPDATE " . $this->table . " SET district=:district, section=:section, sector=:sector, cellule=:cellule, nida=:nida, insurance=:insurance, insurance_code=:insurance_code, num_affiliation=:num_affiliation, categorie=:categorie, famille=:famille, chef=:chef, beneficiary=:beneficiary, serie=:serie, adherent=:adherent, department_aff=:department_aff, age=:age, sex=:sex, tel=:tel, police=:police, date=:date, mois=:mois, time=:time, user=:user, village=:village, cache=:cache, prisoner=:prisoner, disability=:disability, online=:online WHERE client_id=:client_id";
+    $stmt = $this->link->prepare($sql);
+    $data['client_id'] = $client_id;
+    return $stmt->execute($data);
+  }
+
+  // Delete client record
+  public function delete($client_id)
+  {
+    $sql = "DELETE FROM " . $this->table . " WHERE client_id = :client_id";
+    $stmt = $this->link->prepare($sql);
+    return $stmt->execute(['client_id' => $client_id]);
+  }
+
+  // Check for duplicate records
+  private function checkDuplicate($data)
+  {
+    $sql = "SELECT COUNT(*) FROM " . $this->table . " WHERE nida = :nida OR famille = :famille";
+    $stmt = $this->link->prepare($sql);
+    $stmt->execute([
+      'nida' => $data['nida'],
+      'famille' => $data['famille']
+    ]);
+    return $stmt->fetchColumn() > 0;
+  }
+}
