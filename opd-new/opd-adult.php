@@ -50,7 +50,8 @@ include '../link.php';
               require_once __DIR__ . '/sections/patient.php';
               ?>
             </div>
-            <div class="m-2">
+            <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+
               <label>
                 Zone:
                 <input type="radio" name="zone_selection" id="pcm39"
@@ -171,6 +172,8 @@ include '../link.php';
                 <?= check_box($link, 1, '', $code, $date, $service); ?>
                 </form>
               </label>
+              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+
             </div>
             <div class="m-2" style="width:85% !important;">
               <?= plaintes($link, $date, $code, 9, $service); ?>

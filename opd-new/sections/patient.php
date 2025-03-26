@@ -32,8 +32,11 @@ if ($code):
   $nida = htmlspecialchars($data['nida']);
   $upid = $data['upid'];
   $insu = $data['insurance'];
-  $insu = $data['insurance'];
-  $date = date('Y-m-d');
+  $district = $data['district'];
+  $sector = $data['sector'];
+  $cell = $data['cell'];
+  $vill = $data['village'];
+  $$date = date('Y-m-d');
 ?>
 
 

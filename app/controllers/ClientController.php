@@ -24,12 +24,12 @@ class Client
   // Read all clients
   public function read()
   {
-    $sql = "SELECT * FROM " . $this->table ."ORDER BY client_id DESC LIMIT 50";
+    $sql = "SELECT * FROM " . $this->table . "ORDER BY client_id DESC LIMIT 50";
     $stmt = $this->link->query($sql);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-    // Read all clients waiting
+  // Read all clients waiting
   public function readWaiting()
   {
     $sql = " SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
@@ -46,10 +46,14 @@ class Client
   // Read a client by ID
   public function readById($client_id)
   {
-    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN districts_client dc ON p.district = dc.district_id
+    LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
+    LEFT JOIN cells_client cc ON p.cellule= cc.cell_id
+    LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
     JOIN upids u ON p.patient_id = u.client_id
     WHERE p.patient_id LIKE :code
@@ -79,15 +83,16 @@ class Client
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  public function searchClients($search) {
+  public function searchClients($search)
+  {
     $query = "SELECT client_id, beneficiary, sex,nida FROM clients WHERE beneficiary LIKE :search OR client_id LIKE :search";
-    
+
     $stmt = $this->link->prepare($query);
     $stmt->bindValue(':search', "%$search%", PDO::PARAM_STR);
     $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+  }
 
 
   // Update client record
