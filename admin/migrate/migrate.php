@@ -1,5 +1,5 @@
 <?php
-$mysqli = new mysqli("localhost", "root", "Hadassah", "gihogwenew");
+$mysqli = new mysqli("localhost", "root", "raymond1", "gihogwenew");
 
 if ($mysqli->connect_error) {
     die("Connection failed: " . $mysqli->connect_error);
@@ -75,7 +75,8 @@ while ($client = $result->fetch_assoc()) {
     $beneficiary = (string)$client['beneficiary'];
     $chef = (string)$client['chef'];
     $age = (string)$client['age'];
-    $sex = (string)$client['sex'];
+    $sexCode = (string)$client['sex']; 
+    $sex = ($sexCode === 'M') ? 1 : 2;
     $tel = (string)$client['tel'];
     $num_affiliation = (string)$client['num_affiliation'];
     $serie = (string)$client['serie'];
