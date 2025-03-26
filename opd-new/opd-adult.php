@@ -16,6 +16,7 @@ include '../link.php';
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/opd.js"></script>
   <title>Medisoft OPD</title>
   <style>
     body {
@@ -28,7 +29,7 @@ include '../link.php';
     }
   </style>
 </head>
-
+<?php include 'php/fun-opd.php';?>
 <body>
   <div class="container-fluid">
     <div class="card">
@@ -47,8 +48,12 @@ include '../link.php';
               require_once __DIR__ . '/sections/patient.php';
               ?>
             </div>
-            <div class="m-2"><br></div>
-            <div class="m-2"><br></div>
+            <div class="m-2">
+              
+            </div>
+            <div class="m-2" style="width:85% !important;">							
+              <?= plaintes($link,$date, $code, 9, $service); ?>
+            </div>
           </div>
 
           <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->

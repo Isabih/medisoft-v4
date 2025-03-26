@@ -67,7 +67,13 @@ class Client
   public function search($query)
   {
     $search = "%" . $query . "%";
-    $sql = "SELECT * FROM " . $this->table . " WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid,s.service, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
+    FROM clientts c
+    LEFT JOIN patients p ON c.client_id = p.patient_id
+    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN services s ON c.service_id = s.id
+    JOIN upids u ON p.patient_id = u.client_id
+    WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
     $stmt = $this->link->prepare($sql);
     $stmt->execute([$search, $search, $search, $search]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
