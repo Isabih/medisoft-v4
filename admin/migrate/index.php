@@ -1,5 +1,5 @@
 <?php
-$mysqli = new mysqli("localhost", "root", "Hadassah", "gihogwenew");
+$mysqli = new mysqli("localhost", "root", "raymond1", "gihogwenew");
 
 // Check connection
 if ($mysqli->connect_error) {
