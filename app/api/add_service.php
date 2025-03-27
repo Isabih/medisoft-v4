@@ -22,6 +22,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
+        // Check if the client already has the same service on the same date
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND DATE(time) = ?");
+        $stmt->execute([$client_id, $service_id, $date]);
+        $count = $stmt->fetchColumn();
+
+        if ($count > 0) {
+            echo json_encode(["status" => "error", "message" => "Client already has this service today"]);
+            exit;
+        }
+
         // Prepare and execute insert query
         $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, time, user_id) VALUES (?, ?, ?, NOW(), ?)");
         $token = rand(1000, 9999); // Generate a random token
