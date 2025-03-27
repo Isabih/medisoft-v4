@@ -72,4 +72,35 @@ class Patient
       die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
     }
   }
+
+  public function insertService($patient_id, $service_id, $date)
+  {
+    try {
+      // Check if the client already has this service on the same date
+      $stmt = $this->db->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
+      $stmt->execute([$patient_id, $service_id, $date]);
+      $count = $stmt->fetchColumn();
+
+      if ($count > 0) {
+        throw new Exception("Client already has this service today");
+      }
+
+      // Get the last token for this client on the given date
+      $stmt = $this->db->prepare("SELECT MAX(token) FROM clientts WHERE client_id = ? AND date = ?");
+      $stmt->execute([$patient_id, $date]);
+      $lastToken = $stmt->fetchColumn();
+
+      // Assign token (start at 1 if none exists)
+      $token = $lastToken ? $lastToken + 1 : 1;
+
+      // Insert the service into clientts
+      $stmt = $this->db->prepare("INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
+      $user_id = 1; // Replace with session user ID if needed
+      $stmt->execute([$patient_id, $service_id, $token, $date, $user_id]);
+
+      return true;
+    } catch (Exception $e) {
+      throw new Exception("Error inserting service: " . $e->getMessage());
+    }
+  }
 }
