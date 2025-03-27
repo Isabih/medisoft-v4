@@ -61,6 +61,8 @@ class Patient
         $stmtUpid->execute();
       }
 
+      // Insert services data
+
       // Commit the transaction
       $this->db->commit();
       return $patient_id;
