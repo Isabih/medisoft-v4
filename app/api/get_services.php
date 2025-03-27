@@ -2,9 +2,9 @@
 header("Content-Type: application/json");
 
 $host = "localhost";
-$dbname = "gihogwenew";
+$dbname = "gihogwe";
 $user = "root";
-$password = "raymond1";
+$password = "";
 
 try {
   $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $password, [

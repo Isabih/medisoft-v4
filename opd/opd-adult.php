@@ -502,7 +502,7 @@ if (isset($_POST['client'])) {
 						// Function to update zone selection via API.
 						function updateZoneSelection(selectedValue, date, client, service) {
 						    $.ajax({
-						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+						        url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
 						        type: "GET",
 						        data: "value=" + selectedValue +
 						              "&date=" + date +
@@ -521,7 +521,7 @@ if (isset($_POST['client'])) {
 						// On page load, retrieve the existing zone selection and pre-check the radio button.
 						$(document).ready(function(){
 						    $.ajax({
-						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+						        url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
 						        type: "GET",
 						        data: "action=get" +
 						              "&date=" + "<?= $date_opd ?>" +
@@ -553,7 +553,7 @@ if (isset($_POST['client'])) {
 						// Function to update NAC selection via API.
 						function updateNACSelection(selectedValue, date, client, service) {
 						    $.ajax({
-						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+						        url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
 						        type: "GET",
 						        data: "value=" + selectedValue +
 						              "&date=" + date +
@@ -572,7 +572,7 @@ if (isset($_POST['client'])) {
 						// On page load, retrieve the existing NAC selection and pre-check the radio button.
 						$(document).ready(function(){
 						    $.ajax({
-						        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+						        url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
 						        type: "GET",
 						        data: "action=get" +
 						              "&date=" + "<?= $date_opd ?>" +
@@ -936,7 +936,7 @@ if (isset($_POST['client'])) {
 				// Function to update fever history selection via API.
 				function updateFeverHistorySelection(selectedValue, date, client, service) {
 				    $.ajax({
-				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateFeverHistorySelection.php",
+				        url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
 				        type: "GET",
 				        data: {
 				            value: selectedValue,
@@ -957,7 +957,7 @@ if (isset($_POST['client'])) {
 				// On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
 				$(document).ready(function(){
 				    $.ajax({
-				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateFeverHistorySelection.php",
+				        url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
 				        type: "GET",
 				        data: {
 				            action: "get",
@@ -1008,7 +1008,7 @@ if (isset($_POST['client'])) {
 				// Function to update outcome selection via API.
 				function updateOutcomeSelection(selectedValue, date, client, service) {
 				    $.ajax({
-				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateOutcomeSelection.php",
+				        url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
 				        type: "GET",
 				        data: "value=" + selectedValue +
 				              "&date=" + date +
@@ -1027,7 +1027,7 @@ if (isset($_POST['client'])) {
 				// On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
 				$(document).ready(function(){
 				    $.ajax({
-				        url: "http://localhost/RHIE-medisoft/APIs/opd/updateOutcomeSelection.php",
+				        url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
 				        type: "GET",
 				        data: "action=get" +
 				              "&date=" + "<?= $date_opd ?>" +
@@ -1088,7 +1088,7 @@ if (isset($_POST['client'])) {
 							// Function to update TB screening selection via API.
 							function updateTBSelection(selectedValue, date, client, service) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateTBSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateTBSelection.php",
 							        type: "GET",
 							        data: "value=" + selectedValue +
 							              "&date=" + date +
@@ -1107,7 +1107,7 @@ if (isset($_POST['client'])) {
 							// On page load, retrieve the existing TB screening selection and pre-check the radio button.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateTBSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateTBSelection.php",
 							        type: "GET",
 							        data: "action=get" +
 							              "&date=" + "<?= $date_opd ?>" +
@@ -1160,7 +1160,7 @@ if (isset($_POST['client'])) {
 							// Function to update HIV selection via API.
 							function updateHIVSelection(selectedValue, date, client, service) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateHIVSelection.php",
 							        type: "GET",
 							        data: "value=" + selectedValue +
 							              "&date=" + date +
@@ -1179,7 +1179,7 @@ if (isset($_POST['client'])) {
 							// On page load, retrieve the existing HIV screening selection and pre-check the radio button.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateHIVSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateHIVSelection.php",
 							        type: "GET",
 							        data: "action=get" +
 							              "&date=" + "<?= $date_opd ?>" +
@@ -1227,7 +1227,7 @@ if (isset($_POST['client'])) {
 							// Function to update Eye screening selection via API.
 							function updateEyeSelection(selectedValue, date, client, service) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateEyeSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateEyeSelection.php",
 							        type: "GET",
 							        data: "value=" + selectedValue +
 							              "&date=" + date +
@@ -1246,7 +1246,7 @@ if (isset($_POST['client'])) {
 							// On page load, retrieve the existing Eye screening selection and pre-check the radio button.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateEyeSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateEyeSelection.php",
 							        type: "GET",
 							        data: "action=get" +
 							              "&date=" + "<?= $date_opd ?>" +
@@ -1303,7 +1303,7 @@ if (isset($_POST['client'])) {
 							// Function to update IST screening selection via API.
 							function updateISTSelection(selectedValue, date, client, service, comment="") {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateISTSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateISTSelection.php",
 							        type: "GET",
 							        data: {
 							            value: selectedValue,
@@ -1326,7 +1326,7 @@ if (isset($_POST['client'])) {
 							// If indicator 13 is selected and a comment exists, populate the input box.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateISTSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateISTSelection.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
@@ -1370,7 +1370,7 @@ if (isset($_POST['client'])) {
 							// Function to update Nutrition screening selection via API.
 							function updateNutritionSelection(selectedValue, date, client, service) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNutritionSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateNutritionSelection.php",
 							        type: "GET",
 							        data: {
 							            value: selectedValue,
@@ -1391,7 +1391,7 @@ if (isset($_POST['client'])) {
 							// On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNutritionSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateNutritionSelection.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
@@ -1449,7 +1449,7 @@ if (isset($_POST['client'])) {
 							// Function to update NCDs screening selection via API.
 							function updateNCDsSelection(selectedValue, date, client, service, comment="") {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNCDsSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateNCDsSelection.php",
 							        type: "GET",
 							        data: {
 							            value: selectedValue,
@@ -1472,7 +1472,7 @@ if (isset($_POST['client'])) {
 							// and if the selection is 31, fill the input box with the stored comment.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateNCDsSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateNCDsSelection.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
@@ -1524,7 +1524,7 @@ if (isset($_POST['client'])) {
 							// Function to update registration status via API.
 							function updateStatusEnregistrement(selectedValue, date, client, service) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateStatusEnregistrement.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateStatusEnregistrement.php",
 							        type: "GET",
 							        data: {
 							            value: selectedValue,
@@ -1545,7 +1545,7 @@ if (isset($_POST['client'])) {
 							// On page load, retrieve the existing registration status and pre-check the radio button.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateStatusEnregistrement.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateStatusEnregistrement.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
@@ -1583,7 +1583,7 @@ if (isset($_POST['client'])) {
 							// Function to update Gravidique selection via API.
 							function updateGravidiqueSelection(selectedValue, date, client, service) {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateGravidiqueSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateGravidiqueSelection.php",
 							        type: "GET",
 							        data: "value=" + selectedValue +
 							              "&date=" + date +
@@ -1602,7 +1602,7 @@ if (isset($_POST['client'])) {
 							// On page load, retrieve the existing Gravidique selection and pre-check the radio button.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateGravidiqueSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateGravidiqueSelection.php",
 							        type: "GET",
 							        data: "action=get" +
 							              "&date=" + "<?= $date_opd ?>" +
@@ -1644,7 +1644,7 @@ if (isset($_POST['client'])) {
 							// Function to update Ex Parasitologique selection via API.
 							function updateExParasitologiqueSelection(selectedValue, date, client, service, comment="") {
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateExParasitologiqueSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateExParasitologiqueSelection.php",
 							        type: "GET",
 							        data: {
 							            value: selectedValue,
@@ -1667,7 +1667,7 @@ if (isset($_POST['client'])) {
 							// If indicator 38 is selected and a comment exists, populate the input box.
 							$(document).ready(function(){
 							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/opd/updateExParasitologiqueSelection.php",
+							        url: "http://localhost/medisoft/APIs/opd/updateExParasitologiqueSelection.php",
 							        type: "GET",
 							        data: {
 							            action: "get",
