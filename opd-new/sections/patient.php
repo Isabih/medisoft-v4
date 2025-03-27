@@ -14,10 +14,11 @@ function fetchAPIOPDNew($url)
 }
 
 if ($code):
+  $code = 3;
   $response = fetchAPIOPDNew("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
   // $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
-
+  // echo $response;
   $dobDateTime = new DateTime(htmlspecialchars($data['age']));
   $currentDate = new DateTime();
   $diff = $currentDate->diff($dobDateTime);
