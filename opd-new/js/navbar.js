@@ -67,13 +67,13 @@ $(document).ready(function() {
                 <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
               </tr>`;
             });
           } else {
-            output = '<tr><td colspan="5" class="text-center">No results found</td></tr>';
+            output = '<tr><td colspan="5" class="text-center">No Search results found</td></tr>';
           }
-          $('#results').html(output);
+          $('#results-search').html(output);
         },
         error: function(xhr, status, error) {
           console.error("AJAX Error:", error);
@@ -81,12 +81,12 @@ $(document).ready(function() {
         }
       });
     } else {
-      $('#results').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
+      $('#results-search').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
     }
   });
 
   // Delegate event to dynamically created "Go" buttons
-  $(document).on('click', '.go-btn', function(e) {
+  $(document).on('click', '.go-btn-search', function(e) {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
@@ -149,13 +149,13 @@ $(document).ready(function() {
               <td>${client.nida}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
-              <td><a href='#' class='btn btn-primary go-btn' data-id='${client.client_id}'>Go</a></td>
+              <td><a href='#' class='btn btn-primary go-btn-complete' data-id='${client.client_id}'>Go</a></td>
             </tr>`;
           });
         } else {
           output = '<tr><td colspan="7" class="text-center">No results found</td></tr>';
         }
-        $('#results').html(output);
+        $('#results-complete').html(output);
       },
       error: function(xhr, status, error) {
         console.error("AJAX Error:", error);
@@ -164,7 +164,7 @@ $(document).ready(function() {
     });
   }
 
-  $(document).on('click', '.go-btn', function(e) {
+  $(document).on('click', '.go-btn-complete', function(e) {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val();
@@ -203,13 +203,13 @@ $(document).ready(function() {
                 <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.client_id}'>Go</a></td>
               </tr>`;
             });
           } else {
-            output = '<tr><td colspan="5" class="text-center">No results found</td></tr>';
+            output = '<tr><td colspan="5" class="text-center">No Lab results found</td></tr>';
           }
-          $('#results').html(output);
+          $('#results-lab').html(output);
         },
         error: function(xhr, status, error) {
           console.error("AJAX Error:", error);
@@ -217,12 +217,12 @@ $(document).ready(function() {
         }
       });
     } else {
-      $('#results').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
+      $('#results-lab').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
     }
   });
 
   // Delegate event to dynamically created "Go" buttons
-  $(document).on('click', '.go-btn', function(e) {
+  $(document).on('click', '.go-btn-lab', function(e) {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
