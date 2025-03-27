@@ -1873,7 +1873,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 						</section>
 					</DIV>
 					<DIV class="col-md-11" ID="GroupName6Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px; ">
-						<section class="questions">
+				    <section class="questions">
 							<details style="width:52%;float:left;">
 								<summary>NOM, PRENOM ET SIGNATURE DU PRESTATAIRE</summary>
 								<table width="94%" border="1" cellspacing="0" cellpadding="0">
@@ -1905,7 +1905,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 									</tr>
 								</table>
 							</details>
-						</section>
+					</section>
 					</DIV>
 					<IFRAME ID="GroupName9Div" STYLE="display:none;background-color:#FFF; top: 9%; width: 98%; height: 642px;" onmouseover="autoRefresh(<?php echo $service; ?>)" src="../consultation/tabs-new-suggest.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></IFRAME>
 					<IFRAME ID="GroupName7Div" STYLE="display:block;background-color:#FFF; top: 9%; width: 98%; height: 642px;" onmouseover="autoRefresh(<?php echo $service; ?>)" src="../consultation/tabs-new-consult.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $date; ?>&categorie=<?php echo $categorie; ?>&service=<?php echo $service; ?>&uid=<?php echo $use_id; ?>"></IFRAME>

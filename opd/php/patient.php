@@ -1,8 +1,8 @@
 <?php
-error_reporting(E_ALL);          // Report all errors
-ini_set('display_errors', 1);    // Display errors in the browser
+// error_reporting(E_ALL);          // Report all errors
+// ini_set('display_errors', 1);    // Display errors in the browser
 
-function fetchAPI($url)
+function fetchAPIOPD($url)
 {
   $ch = curl_init();
   curl_setopt($ch, CURLOPT_URL, $url);
@@ -12,10 +12,9 @@ function fetchAPI($url)
   curl_close($ch);
   return $response;
 }
-echo 'youuuuuuuuuuuuuuuuuuuuuuu';
 
 if ($code):
-  $response = fetchAPI("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
+  $response = fetchAPIOPD("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
   // $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
 
@@ -34,6 +33,7 @@ if ($code):
   $upid = $data['upid'];
   $insu = $data['insurance'];
   $insu = $data['insurance'];
+  $date = date('Y-m-d');
 ?>
 
 

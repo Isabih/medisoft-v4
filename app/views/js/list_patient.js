@@ -114,73 +114,15 @@ async function loadData() {
 // Delegate event to dynamically created "Go" buttons
 $(document).on("click", ".go-btn", function (e) {
   e.preventDefault();
-  
-  let row = $(this).closest("tr");
   let client_id = $(this).data("id"); // Get patient ID
-  let date = row.find(".visit-date").val(); // Get selected date
-  let service_id = row.find(".service").val(); // Get selected service
-
-  if (!service_id || service_id === "") {
+  let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
+  let service_id = $(this).closest("tr").find(".service").val(); // Get selected service
+  if (!service_id) {
     alert("Please select a service before proceeding!");
     return;
   }
-
-  // Redirect to details page with required parameters
   window.location.href = `details.php?code1=${client_id}&date=${date}&service=${service_id}`;
 });
-
-$(document).on("change", ".service", function () {
-  let row = $(this).closest("tr");
-  let client_id = row.find(".go-btn").data("id"); // Patient ID
-  let service_id = $(this).val(); // Selected Service
-  let date = row.find(".visit-date").val(); // Selected Date
-
-  if (!service_id) {
-    alert("Please select a valid service.");
-    return;
-  }
-
-  // Send data to the backend via AJAX
-  $.ajax({
-    url: "http://localhost/medisoft/app/api/add_service.php",
-    type: "POST",
-    data: {
-      client_id: client_id,
-      service_id: service_id,
-      date: date,
-    },
-    success: function (response) {
-      let data = JSON.parse(response);
-      if (data.status === "success") {
-        // alert("Service added successfully!");
-        
-        // Store the selected service in localStorage to retain it
-        localStorage.setItem(`service_${client_id}`, service_id);
-        
-      } else {
-        alert("Failed to add service: " + data.message);
-      }
-    },
-    error: function () {
-      alert("Error connecting to the server.");
-    },
-  });
-});
-
-// On page load, restore the selected service from localStorage
-$(document).ready(function () {
-  $(".service").each(function () {
-    let row = $(this).closest("tr");
-    let client_id = row.find(".go-btn").data("id");
-    let storedService = localStorage.getItem(`service_${client_id}`);
-
-    if (storedService) {
-      $(this).val(storedService); // Restore the service selection
-    }
-  });
-});
-
-
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {
   alert("Updating patient with ID: " + clientId);
@@ -204,4 +146,40 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
+$(document).on("click", ".go-btn", function (e) {
+  e.preventDefault();
+
+  let row = $(this).closest("tr");
+  let client_id = $(this).data("id"); // Get patient ID
+  let service_id = row.find(".service").val(); // Get selected service
+  let date = row.find(".visit-date").val(); // Get selected date
+
+  if (!service_id) {
+    alert("Please select a service before proceeding!");
+    return;
+  }
+
+  // Send data to the backend via AJAX
+  $.ajax({
+    url: "http://localhost/medisoft/app/api/add_service.php",
+    type: "POST",
+    data: {
+      client_id: client_id,
+      service_id: service_id,
+      date: date,
+    },
+    dataType: "json",
+    success: function (response) {
+      if (response.status === "success") {
+        // alert("Service added successfully!");
+        fetchPatients(); // Reload patient list to reflect changes
+      } else {
+        alert("Failed to add service: " + response.message);
+      }
+    },
+    error: function () {
+      alert("Error connecting to the server.");
+    },
+  });
+});
 
