@@ -39,7 +39,7 @@ $service = $_GET['service'];
         });
       });
 
-      // Handle the click event for adding consultation
+      // Handle the form submission to add consultation service without page reload
       $("form").submit(function(e) {
         e.preventDefault(); // Prevent the default form submission
 
@@ -71,15 +71,16 @@ $service = $_GET['service'];
           dataType: "json",
           success: function(response) {
             if (response.status === "success") {
+              // Show success message
               alert("Service added successfully");
-              // Optionally, reload or update the page
-              location.reload(); // Reload the page after successful insertion
+              // Optionally, you can also display the updated data dynamically without reloading the page
+              // Example: fetchConsultations() or update the DOM with the new service
             } else {
               alert("Failed to add service: " + response.message);
             }
           },
-          error: function(jqXHR, textStatus, errorThrown) {
-            alert("Error connecting to the server: " + textStatus + " " + errorThrown);
+          error: function() {
+            alert("Error connecting to the server.");
           }
         });
       });
