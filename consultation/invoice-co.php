@@ -103,7 +103,7 @@
 
 			        // Fetch consultation data using the API
 			        $.ajax({
-			            url: "http://localhost/medisoft/APIs/consultation/getConsultationData.php",
+			            url: "http://localhost/medisoft/APIs/opd/consultation/getConsultationData.php",
 			            type: "GET",
 			            data: { client_id: client_id, date: date },
 			            dataType: "json",
