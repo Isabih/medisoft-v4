@@ -91,43 +91,48 @@
 		</tr>
 		<tr style="font-size:15px;">
 			<td bgcolor="#F7F7F7">
-				<?php
-					$cons = 0;
-					$tot = 0;
-					$i = 0;
-					// echo $date;
-					if(empty($date)){$date=date('Y-m-d');}
-					if (!empty($id)) {
-						$products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='consultation' AND orders.date='$date'";
-						$retval = mysqli_query($link, $products);
-						if (!$retval) {
-							die('Could not get data: ' . mysqli_error($link));
-						}
-						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-							$i++;
-							$cons += $row['unityp'];
-							$it = $row['item'];
-							$pos = "SELECT cases FROM orders WHERE item='$it' AND client_id='$id' ";
-							$retval1 = mysqli_query($link, $pos);
-							if (!$retval1) {
-								die('Could not get data: ' . mysqli_error($link));
-							}
-							while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-								$cas = $rowp['cases'];
-							}
-							echo '<div style=" border-bottom:1px solid #000; width:auto;">' . $i . '-' . $row['act'];
-							if ($cas == 1) {
-								echo '<b>(<font color="red">Old Case</font>)</b>';
-								'<br>';
-							} elseif ($cas == 0) {
-								echo '<b>(<font color="green">New Case</font>)</b>';
-								'<br>';
-							}
-							echo '<b>(' . $row['unityp'] . 'Frw)</b><br></div>';
-						}
-					}
-				?>
+			    <div id="consultation-data">
+			        <!-- Consultation data will be dynamically loaded here using JavaScript -->
+			    </div>
 			</td>
+
+			<script>
+			    $(document).ready(function() {
+			        var client_id = <?php echo $id; ?>;
+			        var date = "<?php echo $date; ?>";
+
+			        // Fetch consultation data using the API
+			        $.ajax({
+			            url: "http://localhost/medisoft/APIs/consultation/getConsultationData.php",
+			            type: "GET",
+			            data: { client_id: client_id, date: date },
+			            dataType: "json",
+			            success: function(response) {
+			                if (response.status === "success") {
+			                    var consultations = response.consultations;
+			                    var htmlContent = '';
+			                    var total = 0;
+			                    var i = 0;
+			                    consultations.forEach(function(consultation) {
+			                        i++;
+			                        total += consultation.total;
+			                        htmlContent += '<div style="border-bottom:1px solid #000;">' +
+			                                       i + '-' + consultation.act + 
+			                                       '<b>(' + consultation.quantity + ' * ' + consultation.unityp + ' Frw = ' + consultation.total + ' Frw)</b>' +
+			                                       '</div>';
+			                    });
+			                    htmlContent += '<strong>TOTAL: ' + total + ' Frw</strong>';
+			                    $('#consultation-data').html(htmlContent);
+			                } else {
+			                    $('#consultation-data').html('<font color="red">No consultations found.</font>');
+			                }
+			            },
+			            error: function() {
+			                $('#consultation-data').html('<font color="red">Error connecting to the server.</font>');
+			            }
+			        });
+			    });
+			</script>
 			<td>
 				<?php
 					$lab = 0;
