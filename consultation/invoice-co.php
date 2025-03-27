@@ -90,55 +90,44 @@
 			<!--<th scope="col">Ambulance</th>-->
 		</tr>
 		<tr style="font-size:15px;">
-			<td bgcolor="#F7F7F7" id="consultation-data">
-			    <!-- This section will be populated dynamically via AJAX -->
+			<td bgcolor="#F7F7F7">
+				<?php
+					$cons = 0;
+					$tot = 0;
+					$i = 0;
+					// echo $date;
+					if(empty($date)){$date=date('Y-m-d');}
+					if (!empty($id)) {
+						$products = "SELECT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.type='consultation' AND orders.date='$date'";
+						$retval = mysqli_query($link, $products);
+						if (!$retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$i++;
+							$cons += $row['unityp'];
+							$it = $row['item'];
+							$pos = "SELECT cases FROM orders WHERE item='$it' AND client_id='$id' ";
+							$retval1 = mysqli_query($link, $pos);
+							if (!$retval1) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+								$cas = $rowp['cases'];
+							}
+							echo '<div style=" border-bottom:1px solid #000; width:auto;">' . $i . '-' . $row['act'];
+							if ($cas == 1) {
+								echo '<b>(<font color="red">Old Case</font>)</b>';
+								'<br>';
+							} elseif ($cas == 0) {
+								echo '<b>(<font color="green">New Case</font>)</b>';
+								'<br>';
+							}
+							echo '<b>(' . $row['unityp'] . 'Frw)</b><br></div>';
+						}
+					}
+				?>
 			</td>
-
-			<script>
-			// Function to fetch consultation data via AJAX and populate the table
-			function fetchConsultationData(id, date) {
-			    $.ajax({
-			        url: 'http://localhost/medisoft/APIs/consultation/get_consultation_data.php',
-			        type: 'GET',
-			        data: { id: id, date: date },
-			        success: function(response) {
-			            const res = JSON.parse(response);
-			            if (res.status === 'success') {
-			                let htmlContent = '';
-			                let total = 0;
-			                let i = 0;
-			                res.data.forEach(row => {
-			                    i++;
-			                    let caseStatus = row.cases === 1 ? '<b>(<font color="red">Old Case</font>)</b>' : '<b>(<font color="green">New Case</font>)</b>';
-			                    let totalRow = row.unityp * row.quantity;
-			                    htmlContent += `
-			                        <div style="border-bottom:1px solid #000; width:auto;">
-			                            ${i} - ${row.act} ${caseStatus}
-			                            <b>(${totalRow} Frw)</b>
-			                        </div>
-			                    `;
-			                    total += totalRow;
-			                });
-
-			                // Append the results to the consultation-data cell
-			                $('#consultation-data').html(htmlContent);
-			            } else {
-			                alert('Error: ' + res.message);
-			            }
-			        },
-			        error: function() {
-			            alert('Error connecting to the server.');
-			        }
-			    });
-			}
-
-			// Fetch consultation data when the page loads
-			$(document).ready(function() {
-			    const id = <?= $id ?>;  // Pass the patient ID dynamically
-			    const date = '<?= $date ?>';  // Pass the date dynamically
-			    fetchConsultationData(id, date);
-			});
-			</script>
 			<td>
 				<?php
 					$lab = 0;
