@@ -16,7 +16,7 @@
  */
 
 header('Content-Type: application/json');
-include('../../../link.php');
+include('../../../link.php'); // Adjust the link to your database connection
 
 // Retrieve POST parameters
 $client_id = isset($_POST['client_id']) ? intval($_POST['client_id']) : null;

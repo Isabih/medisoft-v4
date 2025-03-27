@@ -78,8 +78,8 @@ $service = $_GET['service'];
               alert("Failed to add service: " + response.message);
             }
           },
-          error: function() {
-            alert("Error connecting to the server.");
+          error: function(jqXHR, textStatus, errorThrown) {
+            alert("Error connecting to the server: " + textStatus + " " + errorThrown);
           }
         });
       });
