@@ -13,7 +13,7 @@ function fetchAPIOPDNew($url)
 if ($code):
   $response = fetchAPIOPDNew("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
-
+  // echo $response;
   // Check if the response contains an error
   if (isset($data['error']) && $data['error'] === "Client not found") :
     echo '<font size=+2 color=salmon>Client not found! Please check the patient come from reception.</font>';
@@ -42,6 +42,7 @@ if ($code):
   $sector = $data['sector'];
   $cell = $data['cell'];
   $vill = $data['village'];
+  $service_name = $data['service'];
   $date = date('Y-m-d');
 ?>
 
