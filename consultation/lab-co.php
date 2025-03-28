@@ -1,5 +1,4 @@
-<?php
-include('../link.php');
+<?php include('../link.php');
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -58,6 +57,7 @@ switch ($insu1) {
     $insu = 15;
     break;
   default:
+    //echo "No Insurance";
 }
 
 $period = $_GET['period'];
@@ -67,48 +67,43 @@ $today = date('Y-m-d');
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <title>Untitled Document</title>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script>
     function getVote(int, insu, id, date, service) {
-      $.ajax({
-        type: 'POST',
-        url: 'http://localhost/medisoft/APIs/opd/exam/addExamService.php',
-        data: {
-          client_id: id,
-          product: int,
-          insu: insu,
-          date: date,
-          service: service
-        },
-        success: function(response) {
-          if (response.status === 'success') {
-            alert("Exam service added successfully!");
-            // Optionally, update the UI or reload the page
-            location.reload();
-          } else {
-            alert("Failed to add service: " + response.message);
-          }
-        },
-        error: function(xhr, status, error) {
-          console.error("Error connecting to the server: " + xhr.responseText);
-          alert("Error connecting to the server. Please check the console for more details.");
+      // alert(insu);
+      if (window.XMLHttpRequest) {
+        // code for IE7+, Firefox, Chrome, Opera, Safari
+        xmlhttp = new XMLHttpRequest();
+      } else { // code for IE6, IE5
+        xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
+      }
+      xmlhttp.onreadystatechange = function() {
+        if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
+          document.getElementById("poll").innerHTML = xmlhttp.responseText;
         }
-      });
+      }
+      xmlhttp.open("GET", "find_lab.php?product=" + int + "&insu=" + insu + "&id=" + id + "&date=" + date + "&service=" + service, true);
+      xmlhttp.send();
     }
   </script>
+  <link href="consult.css" rel="stylesheet" type="text/css" media="screen" />
+
 </head>
+
 <body>
   <center>
     <form action="actadd-co.php" method="POST">
       <table>
         <tr>
           <td>
+            <!---------------------------------------------------------------------------------------->
             <form action="" method="post">
-              <input type="text" placeholder="Exam name" style="border: 1px solid #069;  height:30px; padding-left:30px; font-size:16px;" autocomplete="off" name="product" size="30" onkeyup="getVote(this.value, <?php echo $insu; ?>, <?php echo $id; ?>, <?php echo $date; ?>, <?php echo $service; ?>)" />
+              <input type="text" placeholder="Exam name" style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off" name="product" size="30" onKeyUp="getVote(this.value,<?php echo $insu; ?>,<?php echo $id; ?>,<?php echo $date; ?>,<?php echo $service; ?>)" />
             </form>
+            <!---------------------------------------------------------------------------------------->
           </td>
         </tr>
       </table>
@@ -116,4 +111,5 @@ $today = date('Y-m-d');
     <div id="poll"></div>
   </center>
 </body>
+
 </html>
