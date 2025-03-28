@@ -1,8 +1,8 @@
 <div class="col-md-3 mx-2 ">
-  <?= $_SESSION['name'] ?>(<b><?= $_SESSION['post'] ?></b>)
+  <?= $_SESSION['name']??'Login' ?>(<b><?= $_SESSION['post']??'Please' ?></b>)
 </div>
 <button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
-<button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;background-color:orange" role="button"
+<button id="popupTrigger" class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;background-color:orange" role="button"
   onclick="showPatientNotcomplete()">not completed</button>
 <button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
   onclick="showPatientLabresult()">Lab Results</button>
