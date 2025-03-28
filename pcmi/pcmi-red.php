@@ -1019,13 +1019,16 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							    <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
 							        <tr bgcolor="#FFF">
 							            <td scope="col">
-							                <?= red_input_box($date, $code, 240, '') ?>
-							                <label for="Signes3" style="float:left;margin-left:5px;"> Oui&nbsp;</label>
-							                <!-- Checkbox for indicator 240 -->
-							                <input type="checkbox" id="pcm240" name="pcm240" value="240"
-							                       onchange="toggleDiarrheeCheckbox(240, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-							                <label for="Signes3"> No</label> <br><br>
-							                <?php red_input_box($date, $code, 241); ?>/>Jours <br><br>
+							                <!-- Replace the old checkbox and input for indicator 240/241 with the following radio group -->
+											<label for="diarrhee_oui" style="float:left;margin-left:5px;">Oui&nbsp;</label>
+											<input type="radio" id="diarrhee_oui" name="diarrhee_group" value="oui" 
+											       onclick="updateDiarrheeOuiNo('oui', '')" />
+											<label for="diarrhee_no" style="float:left;margin-left:5px;">No&nbsp;</label>
+											<input type="radio" id="diarrhee_no" name="diarrhee_group" value="no" 
+											       onclick="updateDiarrheeOuiNo('no', $('#diarrhee_days').val())" />
+											<br><br>
+											<input type="text" id="diarrhee_days" style="width:45px;padding:2px;border-radius:5px;border:0px;" placeholder="Jours"
+											       onchange="if($('#diarrhee_no').is(':checked')) { updateDiarrheeOuiNo('no', this.value); }" />
 							                <?= red_input_box($date, $code, 242, '') ?>
 							                <label for="Signes2"> Diarhée durant 14 jours ou plus</label><br>
 							                <!-- Checkbox for indicator 243 -->
@@ -1086,50 +1089,66 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							</details>
 
 							<script>
-							// Function to update Diarrhée checkboxes via API.
-							function toggleDiarrheeCheckbox(indicatorId, date, client, service, isChecked) {
-							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
-							        type: "GET",
-							        data: {
-							            value: indicatorId,
-							            date: date,
-							            client: client,
-							            service: service,
-							            checked: isChecked ? "true" : "false",
-							            type: "checkbox"
-							        },
-							        success: function(response) {
-							            console.log("Diarrhée checkbox (" + indicatorId + ") update: " + response.message);
-							        },
-							        error: function(jXHR, textStatus, errorThrown) {
-							            alert("Error updating Diarrhée checkbox: " + errorThrown);
-							        }
-							    });
-							}
+								// Function to handle the Oui/No radio buttons for Diarrhée.
+								// When "Oui" is selected, we call the API with type "radio_oui_no" and no days value.
+								// When "No" is selected, we pass the value from the days input box.
+								function updateDiarrheeOuiNo(option, days) {
+								    var daysVal = (option === 'no') ? days : '';
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+								        type: "GET",
+								        data: {
+								            value: 240,  // Always use indicator 240 for this record.
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>",
+								            service: "<?= $service ?>",
+								            type: "radio_oui_no",
+								            days: daysVal
+								        },
+								        success: function(response) {
+								            console.log("Diarrhée Oui/No update: " + response.message);
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            alert("Error updating Diarrhée Oui/No: " + errorThrown);
+								        }
+								    });
+								}
 
-							// On page load, retrieve all checked Diarrhée indicator IDs and pre-check the corresponding checkboxes.
-							$(document).ready(function(){
-							    $.ajax({
-							        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
-							        type: "GET",
-							        data: {
-							            action: "get",
-							            date: "<?= $date ?>",
-							            client: "<?= $code ?>"
-							        },
-							        success: function(response) {
-							            if(response.status === 'success' && response.selected) {
-							                response.selected.forEach(function(indicatorId) {
-							                    $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
-							                });
-							            }
-							        },
-							        error: function(jXHR, textStatus, errorThrown) {
-							            console.log("Error retrieving Diarrhée selections: " + errorThrown);
-							        }
-							    });
-							});
+								// On page load, retrieve the Diarrhée records and pre-check the radio buttons for indicator 240.
+								$(document).ready(function(){
+								    $.ajax({
+								        url: "http://localhost/RHIE-medisoft/APIs/pcm/updateDiarrhee.php",
+								        type: "GET",
+								        data: {
+								            action: "get",
+								            date: "<?= $date ?>",
+								            client: "<?= $code ?>"
+								        },
+								        success: function(response) {
+								            if(response.status === 'success' && response.selected) {
+								                response.selected.forEach(function(rec) {
+								                    if(rec.pcmid == 240) {
+								                        // If a record exists for indicator 240.
+								                        if(rec.value && rec.value.trim() != "") {
+								                            // If the "value" is non-empty, then "No" was selected.
+								                            $("#diarrhee_no").prop("checked", true);
+								                            $("#diarrhee_days").val(rec.value);
+								                        } else {
+								                            // Otherwise, "Oui" was selected.
+								                            $("#diarrhee_oui").prop("checked", true);
+								                        }
+								                    } else {
+								                        // For all other indicators in Diarrhée, keep the existing logic.
+								                        $("input[type='checkbox'][id='pcm" + rec.pcmid + "']").prop("checked", true);
+								                    }
+								                });
+								            }
+								        },
+								        error: function(jXHR, textStatus, errorThrown) {
+								            console.log("Error retrieving Diarrhée selections: " + errorThrown);
+								        }
+								    });
+								});
 							</script>
 
 						</section>

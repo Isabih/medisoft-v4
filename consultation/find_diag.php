@@ -68,7 +68,7 @@
 
 
 		
-		$defper = "SELECT * FROM diags WHERE french LIKE '$code%'  LIMIT 1";
+		$defper = "SELECT * FROM diags WHERE french LIKE '%$code%'  LIMIT 1";
         $retvalper = mysqli_query($link,$defper);
         if(! $retvalper ){ die('Could not get data: ' . mysqli_error($link)); }                         
 		while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
@@ -81,7 +81,7 @@
 			<tr bgcolor="#CCCCCC" >
 			<td style="width:500px;"><center>DIAGNOSTICS</center></td>';
 			$i=0;
-			$defper = "SELECT * FROM diags WHERE french LIKE '$code%'  ORDER BY english ASC LIMIT 50 ";
+			$defper = "SELECT * FROM diags WHERE french LIKE '%$code%'  ORDER BY english ASC LIMIT 50 ";
 			$retvalper = mysqli_query($link,$defper);
 			if(! $retvalper ){ die('Could not get data: ' . mysqli_error($link)); }                         
 			while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))

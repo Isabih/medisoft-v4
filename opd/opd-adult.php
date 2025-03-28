@@ -382,13 +382,13 @@ if (isset($_POST['client'])) {
 		}
 	</script>
 	<?php
-	function check_box($checked, $disabled, $code, $date, $service)
+	function check_box($link,$checked, $disabled, $code, $date, $service)
 	{
 		if (isset($code)) {
-			include('../link.php');
-			// $service=$_GET['service'];
-			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
-                onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
+			// include('../link.php');
+			echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')"';
+				$date = date('Y-m-d', strtotime($date)); // Convert to correct format
+
 			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$checked AND service=$service";
 			$retval_select = mysqli_query($link, $select);
 			if ($retval_select = mysqli_num_rows($retval_select) > 0) {
@@ -400,12 +400,14 @@ if (isset($_POST['client'])) {
 		}
 	}
 
-	function input_box($ind_id, $code, $date, $width, $service)
+	function input_box($link,$ind_id, $code, $date, $width, $service)
 	{
 		if (isset($code)) {
-			include('../link.php');
+			// include('../link.php');
 			echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
                 onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false,' . $service . ')"';
+				$date = date('Y-m-d', strtotime($date)); // Convert to correct format
+
 			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
 			$retval_select = mysqli_query($link, $select);
 			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
@@ -417,12 +419,14 @@ if (isset($_POST['client'])) {
 		}
 	}
 
-	function input_box_depistage($ind_id, $code, $date, $width, $service)
+	function input_box_depistage($link,$ind_id, $code, $date, $width, $service)
 	{
 		if (isset($code)) {
-			include('../link.php');
+			// include('../link.php');
 			echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
                 onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',true,' . $service . ')"';
+				$date = date('Y-m-d', strtotime($date)); // Convert to correct format
+
 			$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
 			$retval_select = mysqli_query($link, $select);
 			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
@@ -434,9 +438,9 @@ if (isset($_POST['client'])) {
 		}
 	}
 
-	function plaintes($date, $code, $ind_id, $service)
+	function plaintes($link,$date, $code, $ind_id, $service)
 	{
-		include('../link.php');
+		// include('../link.php');
 
 		echo ' <textarea style="position:relative;top:10px;width;100px;" col="20" rows="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" value="' . $ind_id . '" placeholder="Plaintes....." onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',true,' . $service . ')">';
 		$select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
@@ -455,7 +459,7 @@ if (isset($_POST['client'])) {
 	<img src="../img/31.jpg" id="bg" alt="">
 	<?php
 	include('../menu/menu.php');
-	include('php/manage_identification.php');
+	// include('php/manage_identification.php');
 	echo 'where are we ?';
 
 	?>
@@ -471,55 +475,14 @@ if (isset($_POST['client'])) {
 						$code = $_GET['code'] or $code = $_POST['code'];
 						$date_opd = $_GET['date'] or $date_opd = $_POST['date'];
 						$period = date("F-Y", strtotime($date_opd));
-						$_SESSION['period'] = $period;
-						$service = $_POST['service'] or $service = $_GET['service'];
-						$last = "SELECT client_id,sex,prisoner,disability,age,CURDATE(),TIMESTAMPDIFF(YEAR,age,CURDATE()) AS agee,insurance_code,categorie,beneficiary,insurance,department_aff,chef,famille,village,cellule,sector FROM clients WHERE insurance_code='$code' OR client_id='$code'";
-						$retval_last = mysqli_query($link, $last);
-						if (!$retval_last) {
-							die('Could not get data: ' . mysqli_error($link));
-						}
-						while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-							$id = $rowlast['client_id'];
-							$categorie = $rowlast['categorie'];
-							$insu = $rowlast['insurance'];
-							$cname = $rowlast['beneficiary'];
-							$nida = $rowlast['nida'];
-							$sex = $rowlast['sex'];
-							$prisoner = $rowlast['prisoner'];
-							$disability = $rowlast['disability'];
-							$agedatezz = $rowlast['age'];
-							$bene = $rowlast['beneficiary'];
-							$cat = $rowlast['categorie'];
-							$age = $rowlast['age'];
-							$agedate = $rowlast['age'];
-							$insurance_code = $rowlast['insurance_code'];
-							$chef = $rowlast['chef'];
-							$sector2 = $rowlast['sector'];
-							$defper7 = "SELECT section FROM sector WHERE sector_code=$sector2";
-							$retvalper7 = mysqli_query($link, $defper7);
-							if (!$retvalper7) {
-								die('Could not get data: ' . mysqli_error($link));
-							}
-							while ($rowlast7 = mysqli_fetch_array($retvalper7, MYSQLI_ASSOC)) {
-								$sector = $rowlast7['section'];
-							}
-							$cellule = $rowlast['cellule'];
-							$village = $rowlast['village'];
-							$famile = $rowlast['famille'];
-							$insurance = $rowlast['insurance'];
-							$dep = $rowlast['department_aff'];
+						
 
-							client_identity($code, $date_opd);
-							// echo '<b>&nbsp;<font size="4">' . ucfirst($rowlast['beneficiary']) . '&nbsp;&nbsp;---></b>[' . strtoupper($rowlast['insurance']) . ']';
-					
-							break;
-						}
-
-						if (empty($id)) {
+						
+						if (empty($code)) {
 							header("Location: ../home.php");
 							exit;
 						}
-
+						
 						$time = date('Y-m-d H:i:s');
 					}
 					?>
@@ -578,7 +541,7 @@ if (isset($_POST['client'])) {
 						</script>
 						,&nbsp;&nbsp;
 						Poids:
-						<?= input_box(7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
+						<?= input_box($link,7, $code, $date_opd, 45, $service); ?>, &nbsp;&nbsp;
 					    NC:
 					    <input type="radio" name="nac_selection" id="pcm2" 
 					           onclick="updateNACSelection(2, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -630,19 +593,25 @@ if (isset($_POST['client'])) {
 
 						,&nbsp;&nbsp;
 						Taille:
-						<?= input_box(8, $code, $date_opd, 45, $service); ?>,
+						<?= input_box($link,8, $code, $date_opd, 45, $service); ?>,
 						Temperature:
-						<?= input_box(37, $code, $date_opd, 45, $service); ?> &deg;C,
+						<?= input_box($link,37, $code, $date_opd, 45, $service); ?> &deg;C,
 						Tension:
-						<?= input_box_depistage(45, $code, $date_opd, 45, $service); //input_box(403, $code, $date_opd, 45, $service); 
+						<?= input_box_depistage($link,45, $code, $date_opd, 45, $service); //input_box(403, $code, $date_opd, 45, $service); 
 						?>&nbsp;,
 						Oxygen:
-						<?= input_box(38, $code, $date_opd, 45, $service); ?>&nbsp;,
+						<?= input_box($link,38, $code, $date_opd, 45, $service); ?>&nbsp;,
 						Transferée par CHW:
 						Oui
-						<?= check_box(1, '', $code, $date_opd, $service); ?>
+						<?= check_box($link,1, '', $code, $date_opd, $service); ?>
 						</form>
 					</label>
+					<?php
+					echo '<div class="row h4 bg-light m-2 border border-light p-2 rounded">';
+
+						require 'php/patient.php';
+						echo'</div>';
+						?>
 					<!-- Address -->
 					<?php
 					$last = "SELECT * FROM clients WHERE insurance_code='$code' OR client_id='$code' ORDER BY client_id DESC LIMIT 1 ";
@@ -824,6 +793,8 @@ if (isset($_POST['client'])) {
 					<!--------->
 					<?php
 					if (isset($code)) {
+				$date_opd = date('Y-m-d', strtotime($date_opd)); // Convert to correct format
+
 						$zid = "SELECT orders.checked FROM orders WHERE orders.client_id='$code' AND orders.date='$date_opd' LIMIT 1";
 						$retvalid = mysqli_query($link, $zid);
 						if (!$retvalid) {
@@ -846,9 +817,9 @@ if (isset($_POST['client'])) {
 					<!--------->
 					<div id="poll-no-need"></div>
 					<?php if (!empty($code)) { ?>
-					<div style="width:85% !important;">
-						<?= plaintes($date_opd, $code, 9, $service); ?>
-					</div>
+						<div style="width:85% !important;">
+							<?= plaintes($link,$date_opd, $code, 9, $service); ?>
+						</div>
 					<?php } ?>
 				</div>
 				<!---------------------------umwirondoro--------------------------------->
@@ -909,7 +880,7 @@ if (isset($_POST['client'])) {
 							$dayts = $interval->days;
 						} else
 							$dayts = "...";
-						// echo $upid;
+						$upid = "250215-0022-1505";
 						?>
 
 						<span class="p-3 bg-info text-white" style="border-radius: 14px;">
@@ -1169,9 +1140,7 @@ if (isset($_POST['client'])) {
 						</details>
 					</section>
 					<br><br><br><?= $date_opd ?><br><br><br>
-					<iframe
-						style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"
-						src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
+					<iframe style=" overflow:hidden; box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF; left: 10px; top: 12%; width: 98%; height: 275px;"src="../consultation/invoice-co.php?id=<?= $id; ?>&insu=<?= $insu; ?>&categorie=<?= $categorie; ?>&date=<?= $date_opd; ?>&period=<?= $period; ?>"></iframe>
 				</DIV>
 				<!-- end div1 -->
 				<!-- div2 -->
