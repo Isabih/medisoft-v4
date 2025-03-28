@@ -40,49 +40,58 @@ $service = $_GET['service'];
       });
 
       // Handle the form submission to add consultation service without page reload
-      $("form").submit(function(e) {
-        e.preventDefault(); // Prevent the default form submission
+      $(document).ready(function() {
+  // Handle the form submission to add consultation service without page reload
+  $("form").submit(function(e) {
+    e.preventDefault(); // Prevent the default form submission
 
-        var act = $("#search-box").val();
-        var qtty = $("input[name='qtty']").val();
-        var client_id = $("input[name='id']").val();
-        var insu = $("input[name='insu']").val();
-        var date = $("input[name='date']").val();
-        var service = $("input[name='service']").val();
+    var act = $("#search-box").val();
+    var qtty = $("input[name='qtty']").val();
+    var client_id = $("input[name='id']").val();
+    var insu = $("input[name='insu']").val();
+    var date = $("input[name='date']").val();
+    var service = $("input[name='service']").val();
 
-        // Make sure we have necessary data
-        if (!act || !qtty || !client_id || !insu || !date || !service) {
-          alert("All fields are required.");
-          return;
+    // Make sure we have necessary data
+    if (!act || !qtty || !client_id || !insu || !date || !service) {
+      alert("All fields are required.");
+      return;
+    }
+
+    // Send data to the backend API to add consultation service
+    $.ajax({
+      url: "http://localhost/medisoft/APIs/opd/consultation/addConsultationService.php",
+      type: "POST",
+      data: {
+        client_id: client_id,
+        act: act,
+        qtty: qtty,
+        insu: insu,
+        date: date,
+        service: service
+      },
+      dataType: "json",
+      success: function(response) {
+        if (response.status === "success") {
+          alert("Service added successfully");
+          // Optionally, you can also display the updated data dynamically without reloading the page
+        } else {
+          alert("Failed to add service: " + response.message);
         }
+      },
+      error: function(xhr, status, error) {
+        var errorMsg = xhr.responseText || "Unknown error occurred.";
+        
+        // Log the error to the console
+        console.error("Error connecting to the server. Details: " + errorMsg);
+        
+        // Optionally, you can display a user-friendly message
+        alert("Error connecting to the server. Please check the console for more details.");
+      }
+    });
+  });
+});
 
-        // Send data to the backend API to add consultation service
-        $.ajax({
-          url: "http://localhost/medisoft/APIs/opd/consultation/addConsultationService.php",
-          type: "POST",
-          data: {
-            client_id: client_id,
-            act: act,
-            qtty: qtty,
-            insu: insu,
-            date: date,
-            service: service
-          },
-          dataType: "json",
-          success: function(response) {
-            if (response.status === "success") {
-              alert("Service added successfully");
-              // Optionally, you can also display the updated data dynamically without reloading the page
-            } else {
-              alert("Failed to add service: " + response.message);
-            }
-          },
-          error: function(xhr, status, error) {
-            var errorMsg = xhr.responseText || "Unknown error occurred.";
-            alert("Error connecting to the server. Details: " + errorMsg);
-          }
-        });
-      });
     });
 
     function selectCountry(val) {
