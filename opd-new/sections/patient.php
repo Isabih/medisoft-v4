@@ -22,6 +22,7 @@ if ($code):
     $sector ='none';
     $cell = 'none';
     $vill = 'none';
+    $service_name = 'none';
   else:
 
   $dobDateTime = new DateTime(htmlspecialchars($data['age']));
