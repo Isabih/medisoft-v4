@@ -30,3 +30,28 @@ function input_box($link, $pcmid, $code, $date)
         echo '/>';
     }
 }
+
+function doctor($link)
+{
+    if (isset($_POST["noted"])) {
+        // Retrieve data from the form
+        $client_id = mysqli_real_escape_string($link, $_POST['client_id']); // Sanitize input
+        $doctor_id = mysqli_real_escape_string($link, $_POST['doctor_id']);
+        $note = mysqli_real_escape_string($link, $_POST['note']);
+        $date_note = mysqli_real_escape_string($link, $_POST['date']);
+        $sql = "INSERT INTO doctors_notes (client_id, doctor_id, note, date) VALUES ('$client_id', '$doctor_id', '$note', '$date_note')";
+
+        try {
+            $result = mysqli_query($link, $sql);
+            if (!$result) {
+                throw new Exception(mysqli_error($link));
+            }
+        } catch (Exception $e) {
+            echo "Error: " . $e->getMessage();
+        }
+    }
+    if (isset($_POST['note_id'])) {
+        $id = $_POST['note_id'];
+        mysqli_query($link, "DELETE FROM doctors_notes WHERE id=$id ");
+    }
+}
