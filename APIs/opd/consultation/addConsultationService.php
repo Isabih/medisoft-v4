@@ -15,11 +15,7 @@
  *   JSON with success or error message.
  */
 
-header("Access-Control-Allow-Origin: *");
-header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
 header('Content-Type: application/json');
-
 include('../../../link.php'); // Adjust the link to your database connection
 
 // Retrieve POST parameters
@@ -103,6 +99,13 @@ if (mysqli_num_rows($retval) > 0) {
     if (!$insertResult) {
         echo json_encode(['status' => 'error', 'message' => 'Error inserting service']);
         exit;
+    }
+
+    // Optional: Check for UPID and handle it if needed
+    $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client_id'");
+    $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+    if ($upid != 0) {
+        // You can process further if UPID exists
     }
 
     echo json_encode(['status' => 'success', 'message' => 'Service added successfully']);
