@@ -21,13 +21,13 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
 
     // Prepare and execute the SQL statement with pattern matching
     $sql = "SELECT p.nida,p.patient_id, p.beneficiary, p.age, p.sex, p.tel, i.insurance,u.upid
-                FROM clientts c
-                LEFT JOIN patients p ON c.client_id = p.patient_id
-                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-                LEFT JOIN insurances i ON ip.insu_id = i.id
-                JOIN upids u ON p.patient_id = u.client_id
-                WHERE p.patient_id LIKE :code
-                LIMIT 5";
+    FROM clientts c
+    LEFT JOIN patients p ON c.client_id = p.patient_id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = i.id
+    LEFT JOIN insurances i ON p.insurance_id = i.id
+    JOIN upids u ON p.patient_id = u.client_id
+    WHERE p.patient_id LIKE :code
+    LIMIT 5";
 
     $stmt = $conn->prepare($sql);
     $searchTerm = "$code%";  // Allow partial matches

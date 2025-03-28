@@ -80,6 +80,10 @@ function toggleInsurance() {
   let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
   let eden = ["eden", "bene", "eden_percentages", "card_eden"];
   let ur = ["ur", "bene", "ur_percentages", "card_ur"];
+  let sanlam = ["sanlam", "bene","san_percentages", "serie_san","affiliation_san"];
+  let radiant = ["radiant", "bene","rad_percentages", "serie_rad","affiliation_rad"];
+  let prisoner = ["prisoners", "bene"];
+  let save = ["save", "bene"];
 
   let allElements = [
     ...musa,
@@ -90,7 +94,11 @@ function toggleInsurance() {
     ...prime,
     ...ubf,
     ...eden,
-    ...ur
+    ...ur,
+    ...sanlam,
+    ...radiant,
+    ...prisoner,
+    ...save
   ];
 
   // Hide all fields initially
@@ -123,6 +131,14 @@ function toggleInsurance() {
     eden.forEach((id) => (document.getElementById(id).style.display = "block"));
   else if (selectValue === 9)
     ur.forEach((id) => (document.getElementById(id).style.display = "block"));
+   else if (selectValue === 16)
+    sanlam.forEach((id) => (document.getElementById(id).style.display = "block"));
+   else if (selectValue === 17)
+    radiant.forEach((id) => (document.getElementById(id).style.display = "block"));
+   else if (selectValue === 18)
+    prisoner.forEach((id) => (document.getElementById(id).style.display = "block"));
+  else if (selectValue === 19)
+    save.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
 
 // Fetch suggestions as the user types in the document number field

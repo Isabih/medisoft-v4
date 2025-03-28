@@ -21,6 +21,7 @@
         <th>Sex</th>
         <th>Insurance</th>
         <th>Date</th>
+        <th>Service</th>
         <th>Actions</th>
       </tr>
     </thead>

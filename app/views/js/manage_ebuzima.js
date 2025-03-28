@@ -183,7 +183,8 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
       let nidaInput = document.getElementById("nida");
       let upidInput = document.getElementById("upid");
       let typeInput = document.getElementById("doctype");
-      let nameInput = document.getElementById("bene");
+      let fnameInput = document.getElementById("fname");
+      let lnameInput = document.getElementById("lname");
       let genderInput = document.getElementById("gender");
       let dayInput = document.getElementById("d");
       let monthInput = document.getElementById("m");
@@ -193,7 +194,8 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
         nidaInput.value = "";
         upidInput.value = "";
         typeInput.value = "";
-        nameInput.value = "";
+        fnameInput.value = "";
+        lnameInput.value = "";
         genderInput.value = "";
         dayInput.value = "";
         monthInput.value = "";
@@ -206,11 +208,11 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
         let doctype = data.entry
           ? data.entry[0]?.resource?.identifier[0]?.system
           : data.data?.documentType;
-        let name = data.entry
-          ? data.entry[0]?.resource?.name[0]?.family +
-            " " +
-            data.entry[0]?.resource?.name[0]?.given[0]
-          : data.data?.postNames + " " + data.data?.surName;
+        let fname = data.entry
+          ? data.entry[0]?.resource?.name[0]?.family 
+          : data.data?.postNames ;
+        let lname = data.entry ? data.entry[0]?.resource?.name[0]?.given[0]
+          : data.data?.surName;
         let gender = data.entry
           ? data.entry[0]?.resource?.gender
           : data.data?.sex;
@@ -258,7 +260,8 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
         nidaInput.value = nida || "";
         upidInput.value = upid || "";
         typeInput.value = doctype || "";
-        nameInput.value = name || "";
+        fnameInput.value = fname || "";
+        lnameInput.value = lname || "";
       }
     })
 

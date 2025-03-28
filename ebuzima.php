@@ -56,9 +56,9 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
         </div>
         <div class="card-body border border-primary" style="height:850px;">
           <div class="row mt-3" id="patientList">
-            <?php include 'app/views/list_patients.php'; ?>
+            <?php // include 'app/views/list_patients.php'; ?>
           </div>
-          <div class="mt-3 d-none" id="addPatientForm" style="height:850px;" onmousemove="compareInputs()">
+          <div class="mt-3" id="addPatientForm" style="height:850px;" onmousemove="compareInputs()">
             <?php include 'app/views/manage_ebuzima.php';?>
           </div>
         </div>

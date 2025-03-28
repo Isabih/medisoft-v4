@@ -292,7 +292,7 @@
 				<th scope="col" width="50">TICKET MODERATEUR</th>
 			</tr>
 			<tr>
-				<th scope="row"><?php if (!empty($id)) echo $gt; ?></th>
+				<th scope="row"><?php if (!empty($id)) echo $gt ; ?></th>
 				<td>
 					<center>
 						<?php
@@ -446,7 +446,8 @@
 								echo $gtt + ($amb * 0.1);
 								$tot_not += $gtt + ($amb * 0.1);
 							} else {
-								$gtt = $gt - $amb;
+								echo $tm;
+								$gtt = $gt - $amb ;
 								$tot_not += $gtt;
 							}
 						} elseif ($insu == 'MEDIPLAN') {

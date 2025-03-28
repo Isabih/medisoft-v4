@@ -32,12 +32,10 @@
     $ba = mysqli_query($link, "DELETE FROM orders WHERE client_id='$id' and date='$date' and item='288'");
     if (!$ba) { die('Could not Insert data: ' . mysqli_error($link)); }
 
-    $a = mysqli_query($link, "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, date, status, insured, user) 
-                                VALUES ($id,'$pid', 'consommable', 1, 0, $service, '$period', '$date', 'finished',0, '$uid')");
+    $a = mysqli_query($link, "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, date, status, insured, user) VALUES ($id,'$pid', 'consommable', 1, 0, $service, '$period', '$date', 'finished',0, '$uid')");
     if (!$a) { die('Could not Insert data: ' . mysqli_error($link)); }
   }else{
-    $a = mysqli_query($link, "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, date, status, insured, user) 
-                                VALUES ($id,'$pid', 'consommable', 1, 0, $service, '$period', '$date', 'finished',0, '$uid')");
+    $a = mysqli_query($link, "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, date, status, insured, user) VALUES ($id,'$pid', 'consommable', 1, 0, $service, '$period', '$date', 'finished',0, '$uid')");
     if (!$a) { die('Could not Insert data: ' . mysqli_error($link)); }
   }
   }
