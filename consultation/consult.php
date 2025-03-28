@@ -71,16 +71,15 @@ $service = $_GET['service'];
           dataType: "json",
           success: function(response) {
             if (response.status === "success") {
-              // Show success message
               alert("Service added successfully");
               // Optionally, you can also display the updated data dynamically without reloading the page
-              // Example: fetchConsultations() or update the DOM with the new service
             } else {
               alert("Failed to add service: " + response.message);
             }
           },
-          error: function() {
-            alert("Error connecting to the server.");
+          error: function(xhr, status, error) {
+            var errorMsg = xhr.responseText || "Unknown error occurred.";
+            alert("Error connecting to the server. Details: " + errorMsg);
           }
         });
       });

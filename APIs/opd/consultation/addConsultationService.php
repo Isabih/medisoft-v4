@@ -16,6 +16,9 @@
  */
 
 header('Content-Type: application/json');
+ini_set('display_errors', 1); // Enable displaying of errors
+ini_set('display_startup_errors', 1); // Display startup errors
+error_reporting(E_ALL); // Report all errors
 include('../../../link.php'); // Adjust the link to your database connection
 
 // Retrieve POST parameters
@@ -35,7 +38,7 @@ if (!$client_id || !$act || !$qtty || !$insu || !$date || !$service) {
 $priceQuery = "SELECT act_id, ta, tb, tc, td, te, insured, type FROM acts WHERE act LIKE '%$act%' LIMIT 1";
 $retvalprice = mysqli_query($link, $priceQuery);
 if (!$retvalprice) {
-    echo json_encode(['status' => 'error', 'message' => 'Could not retrieve act data']);
+    echo json_encode(['status' => 'error', 'message' => 'Could not retrieve act data: ' . mysqli_error($link)]);
     exit;
 }
 
@@ -81,7 +84,7 @@ switch ($insu) {
 $existingQuery = "SELECT * FROM orders WHERE item = '$item_id' AND client_id = $client_id AND date = '$date'";
 $retval = mysqli_query($link, $existingQuery);
 if (!$retval) {
-    echo json_encode(['status' => 'error', 'message' => 'Error checking for existing service']);
+    echo json_encode(['status' => 'error', 'message' => 'Error checking for existing service: ' . mysqli_error($link)]);
     exit;
 }
 
@@ -97,14 +100,13 @@ if (mysqli_num_rows($retval) > 0) {
                     VALUES($client_id, $item_id, $qtty, $tarif, '$period', '$date', $service, $insured, '$status', '$type', $user_id)";
     $insertResult = mysqli_query($link, $insertQuery);
     if (!$insertResult) {
-        echo json_encode(['status' => 'error', 'message' => 'Error inserting service']);
+        echo json_encode(['status' => 'error', 'message' => 'Error inserting service: ' . mysqli_error($link)]);
         exit;
     }
 
     // Optional: Check for UPID and handle it if needed
     $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client_id'");
-    $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-    if ($upid != 0) {
+    if ($upid = mysqli_fetch_array($upids, MYSQLI_ASSOC)) {
         // You can process further if UPID exists
     }
 
