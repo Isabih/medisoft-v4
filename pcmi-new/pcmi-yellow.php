@@ -6,6 +6,7 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
+include 'php/fun-pcmi.php';
 ?>
 <head>
   <meta charset="UTF-8">
@@ -50,18 +51,23 @@ include '../link.php';
             <div class="m-2"><br></div>
             <div class="m-2"><br></div>
           </div>
-
+					<div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
+						<!-- doctor's note -->
+						<?php
+						require_once __DIR__ . '/sections/doctor-notes.php';
+						?>
+					</div>
           <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-11 m-2 bg-white  ">
             <div class="row">
-              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 7) echo substr('PCMI', 0, 8) . "..."; ?></div>
+              <div class="col-md-2 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 7) echo substr('PCMI(0-7 Days)', 0, 30); ?></div>
               <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
               <button class="col-md-2 btn btn-info m-2">Fiche MUSA</button>
               <button class="col-md-2 btn btn-info m-2">Fiche du Patient</button>
-              <button class="col-md-1 btn btn-info m-2">Dr's Note</button>
+              <button class="col-md-1 btn btn-info m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="col-md-1 btn btn-info m-2">Edit</button>
-              <button class="col-md-2 btn btn-warning m-2">Complete</button>
+              <button class="col-md-1 btn btn-warning m-2">Complete</button>
             </div>
           </div>
           <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
