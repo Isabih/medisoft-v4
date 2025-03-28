@@ -26,11 +26,17 @@ DELETE FROM patients;
 
 ALTER TABLE patients AUTO_INCREMENT = 1;
 
-DELETE FROM clientts;
+DELETE FROM services;
 
-ALTER TABLE clientts AUTO_INCREMENT = 1;
+ALTER TABLE services AUTO_INCREMENT = 1;
 
+DELETE FROM insurance_patients;
 
+ALTER TABLE insurance_patients AUTO_INCREMENT = 1;
+
+DELETE FROM insurances;
+
+ALTER TABLE insurances AUTO_INCREMENT = 1;
 
 
 
