@@ -12,6 +12,11 @@ $id = $_GET['id'];
 $insu = $_GET['insu'];
 $date = $_GET['date'];
 $service = $_GET['service'];
+
+// mysqli_query($link, "DROP VIEW labo");
+
+// mysqli_query($link, "CREATE VIEW labo AS SELECT act FROM  acts WHERE active=1");
+
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -22,7 +27,6 @@ $service = $_GET['service'];
   <script src="../search-co/jquery.js" type="text/javascript"></script>
   <script>
     $(document).ready(function() {
-      // Handle search input and show suggestions
       $("#search-box").keyup(function() {
         $.ajax({
           type: "POST",
@@ -38,60 +42,6 @@ $service = $_GET['service'];
           }
         });
       });
-
-      // Handle the form submission to add consultation service without page reload
-      $(document).ready(function() {
-  // Handle the form submission to add consultation service without page reload
-  $("form").submit(function(e) {
-    e.preventDefault(); // Prevent the default form submission
-
-    var act = $("#search-box").val();
-    var qtty = $("input[name='qtty']").val();
-    var client_id = $("input[name='id']").val();
-    var insu = $("input[name='insu']").val();
-    var date = $("input[name='date']").val();
-    var service = $("input[name='service']").val();
-
-    // Make sure we have necessary data
-    if (!act || !qtty || !client_id || !insu || !date || !service) {
-      alert("All fields are required.");
-      return;
-    }
-
-    // Send data to the backend API to add consultation service
-    $.ajax({
-      url: "http://localhost/medisoft/APIs/opd/consultation/addConsultationService.php",
-      type: "POST",
-      data: {
-        client_id: client_id,
-        act: act,
-        qtty: qtty,
-        insu: insu,
-        date: date,
-        service: service
-      },
-      dataType: "json",
-      success: function(response) {
-        if (response.status === "success") {
-          alert("Service added successfully");
-          // Optionally, you can also display the updated data dynamically without reloading the page
-        } else {
-          alert("Failed to add service: " + response.message);
-        }
-      },
-      error: function(xhr, status, error) {
-        var errorMsg = xhr.responseText || "Unknown error occurred.";
-        
-        // Log the error to the console
-        console.error("Error connecting to the server. Details: " + errorMsg);
-        
-        // Optionally, you can display a user-friendly message
-        alert("Error connecting to the server. Please check the console for more details.");
-      }
-    });
-  });
-});
-
     });
 
     function selectCountry(val) {
@@ -102,14 +52,96 @@ $service = $_GET['service'];
 </head>
 
 <body>
+  <?php
+  if (isset($_POST['qtty'])) {
+    $act = $_POST['act'];
+    $price = "SELECT act_id, ta,tb,tc,td,te,insured,type FROM acts WHERE act LIKE '%$act%' LIMIT 1";
+    $retvalprice = mysqli_query($link, $price);
+    if (!$retvalprice) {
+      die('Could not get data: ' . mysqli_error($link));
+    }
+    while ($rowp = mysqli_fetch_array($retvalprice, MYSQLI_ASSOC)) {
+      $item_id = $rowp['act_id'];
+      $ta = $rowp['ta'];
+      $tb = $rowp['tb'];
+      $tc = $rowp['tc'];
+      $td = $rowp['td'];
+      $te = $rowp['te'];
+      $insured = $rowp['insured'];
+      $type = $rowp['type'];
+      // echo'' . $item_id.'---'.$id.'+++'.$date;
+
+      // }
+      if ($insu == 'MUSA') {
+        $tarif = $ta;
+      } elseif ($insu == 'Save the Children') {
+        $tarif = $ta;
+      } elseif ($insu == 'MMI') {
+        $tarif = $tb;
+      } elseif ($insu == 'UR') {
+        $tarif = $tb;
+      } elseif ($insu == 'RSSB') {
+        $tarif = $tc;
+      } elseif ($insu == 'PRIVE') {
+        $tarif = $te;
+      } elseif ($insu == 'PRISONER') {
+        $tarif = $te;
+        
+      } elseif ($insu == 'SANLAM') {
+        $tarif = $td;
+      } elseif ($insu == 'UBF') {
+        $tarif = $td;
+      } elseif ($insu == 'EDEN CARE') {
+        $tarif = $td;
+      }
+      elseif ($tarif == 0) {
+        $tarif = $ta;
+        $insured = 0;
+        
+      }
+      
+      $qtty = $_POST['qtty'];
+      $id = $_POST['id'];
+      $date = $_POST['date'];
+      $service = $_POST['service'];
+      $period = date("F-Y", strtotime($date));
+      $user_id = $_SESSION['user_id'];
+      $status = 'finished';
+      // echo '' . $item_id . '---' . $id . '+++' . $insu . '***' . $date . '==' . $te;
+      $productsz = "SELECT * FROM orders WHERE orders.item = '$item_id' AND orders.type = '$type' AND client_id=$id AND orders.date='$date'";
+      $retval = mysqli_query($link, $productsz);
+      if (!$retval) {
+        die('Could not get data: ' . mysqli_error($link));
+      }
+      if (mysqli_num_rows($retval) > 0) {
+        echo '<font color="red" size="+2">Item already added !</font>';
+      } else {
+        mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
+        $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
+        $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+  
+        if ($upid == 0) {
+          // echo '<script>alert("This Patient has no UPID")</script>';
+        }else{
+          // $type_encounter = "consultation";
+          // $item_id = $item_id;
+          // include "../encounters/create_encounters.php";
+        }
+      }
+    }
+  }
+  ?>
   <div class="container-fluid">
+    <!-- <div class="card"> -->
     <div class="row ">
-      <form method="POST" style="width: 99%;">
+      <form action="consult.php?id=<?= $id; ?>&insu=<?= $insu; ?>&date=<?= $date; ?>&service=<?= $service; ?>" method="POST" style="width: 99%;">
         <div class="col-md-12 m-2" style="display: flex;">
           <div class="row col-md-5 mx-2">
             <input class="form-control border border-success" type="text" id="search-box" autocomplete="off" name="act" placeholder="Consultation" />
           </div>
+          <!-- <div class="row col-md-1 mx-2"> -->
           <input class="form-control border border-success" type="hidden" value="1" size="3" placeholder='Qtté' name="qtty" require />
+          <!-- </div> -->
           <div class="row col-md-1 mx-2">
             <input type="hidden" value="<?= $id; ?>" name="id" />
             <input type="hidden" value="<?= $insu; ?>" name="insu" />
@@ -123,6 +155,7 @@ $service = $_GET['service'];
         </div>
       </form>
     </div>
+    <!-- </div> -->
   </div>
 </body>
 
