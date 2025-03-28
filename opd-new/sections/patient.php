@@ -1,7 +1,4 @@
 <?php
-// error_reporting(E_ALL);          // Report all errors
-// ini_set('display_errors', 1);    // Display errors in the browser
-
 function fetchAPIOPDNew($url)
 {
   $ch = curl_init();
@@ -14,11 +11,19 @@ function fetchAPIOPDNew($url)
 }
 
 if ($code):
-  echo $code ;
   $response = fetchAPIOPDNew("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
-  // $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
-  echo $response;
+
+  // Check if the response contains an error
+  if (isset($data['error']) && $data['error'] === "Client not found") :
+    echo '<font size=+2 color=salmon>Client not found! Please check the patient come from reception.</font>';
+    // exit; // Stop further execution
+    $district = 'none';
+    $sector ='none';
+    $cell = 'none';
+    $vill = 'none';
+  else:
+
   $dobDateTime = new DateTime(htmlspecialchars($data['age']));
   $currentDate = new DateTime();
   $diff = $currentDate->diff($dobDateTime);
@@ -37,9 +42,8 @@ if ($code):
   $sector = $data['sector'];
   $cell = $data['cell'];
   $vill = $data['village'];
-  $$date = date('Y-m-d');
+  $date = date('Y-m-d');
 ?>
-
 
   <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
   <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
@@ -60,7 +64,7 @@ if ($code):
   <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong> (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
   <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
   <div class="p-2 bd-highlight d-none d-md-block"><strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;</div>
-  <div class="p-2 bd-highlight d-none d-md-block"><strong>Disabilty:</strong> <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
+  <div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong> <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
   <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
     <?php
     if (!$upid) {
@@ -71,7 +75,8 @@ if ($code):
     ?>&nbsp;
   </div>
 <?php
+endif;
 else:
-  echo '<span color=salmon>This Patient has no UPID</span>';
+  echo '<span style="color:salmon;">This Patient has no UPID</span>';
 endif;
 ?>
