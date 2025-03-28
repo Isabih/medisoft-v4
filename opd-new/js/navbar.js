@@ -67,13 +67,13 @@ $(document).ready(function() {
                 <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
               </tr>`;
             });
           } else {
-            output = '<tr><td colspan="5" class="text-center">No results found</td></tr>';
+            output = '<tr><td colspan="5" class="text-center">No Search results found</td></tr>';
           }
-          $('#results').html(output);
+          $('#results-search').html(output);
         },
         error: function(xhr, status, error) {
           console.error("AJAX Error:", error);
@@ -81,12 +81,12 @@ $(document).ready(function() {
         }
       });
     } else {
-      $('#results').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
+      $('#results-search').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
     }
   });
 
   // Delegate event to dynamically created "Go" buttons
-  $(document).on('click', '.go-btn', function(e) {
+  $(document).on('click', '.go-btn-search', function(e) {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
@@ -97,6 +97,66 @@ $(document).ready(function() {
 // search patient that are not complete
 $(document).ready(function() {
   $('#searchNotcomplete').on('keyup', function() {
+    let query = $(this).val();
+    let serviceId = getQueryParam('service'); // Ensure we have the correct service ID
+    if (query.length > 0 && serviceId) {
+      loadClientList(serviceId, query);
+    }
+  });
+
+  function loadClientList(serviceId, searchQuery) {
+    let today = new Date().toISOString().split('T')[0];
+
+    $.ajax({
+      url: 'http://localhost/medisoft/app/api/search_patients_complete.php',
+      method: 'GET',
+      data: { service: serviceId, search: searchQuery },
+      dataType: 'json',
+      success: function(response) {
+        let output = '';
+
+        if (response && response.status === 'success') {
+          response.data.forEach(client => {
+            output += `<tr>
+              <td>${client.client_id}</td>
+              <td>${client.beneficiary}</td>
+              <td>${client.upid}</td>
+              <td>${client.nida}</td>
+              <td>${client.sex}</td>
+              <td><input type='date' class='form-control visit-date' value='${today}'></td>
+              <td><a href='#' class='btn btn-primary go-btn-complete' data-id='${client.client_id}'>Go</a></td>
+            </tr>`;
+          });
+        } else {
+          output = '<tr><td colspan="7" class="text-center">No results found</td></tr>';
+        }
+        $('#results-complete').html(output);
+      },
+      error: function(xhr, status, error) {
+        console.error("AJAX Error:", error);
+        alert("Error: " + error + "\nResponse: " + xhr.responseText);
+      }
+    });
+  }
+
+  $(document).on('click', '.go-btn-complete', function(e) {
+    e.preventDefault();
+    let client_id = $(this).data('id');
+    let date = $(this).closest('tr').find('.visit-date').val();
+    let serviceId = getQueryParam('service'); // Get latest service ID
+    if (serviceId) {
+      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+    } else {
+      alert("Service ID missing! Cannot proceed.");
+    }
+  });
+});
+
+
+
+// search patient lab result
+$(document).ready(function() {
+  $('#searchLabresult').on('keyup', function() {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
@@ -169,13 +229,13 @@ $(document).ready(function() {
                 <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.client_id}'>Go</a></td>
               </tr>`;
             });
           } else {
-            output = '<tr><td colspan="5" class="text-center">No results found</td></tr>';
+            output = '<tr><td colspan="5" class="text-center">No Lab results found</td></tr>';
           }
-          $('#results').html(output);
+          $('#results-lab').html(output);
         },
         error: function(xhr, status, error) {
           console.error("AJAX Error:", error);
@@ -183,12 +243,12 @@ $(document).ready(function() {
         }
       });
     } else {
-      $('#results').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
+      $('#results-lab').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
     }
   });
 
   // Delegate event to dynamically created "Go" buttons
-  $(document).on('click', '.go-btn', function(e) {
+  $(document).on('click', '.go-btn-lab', function(e) {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date

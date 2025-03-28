@@ -4,7 +4,7 @@
 session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 2;
 include '../link.php';
 ?>
 
@@ -272,7 +272,7 @@ include '../link.php';
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-11 m-2 bg-white  ">
             <div class="row">
-              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 1) echo substr('OPD', 0, 8) . "..."; ?></div>
+              <div class="col-md-1 m-2 shadow pt-2 rounded border border-secondary" ><?php if ($service == 1) echo substr($service_name, 0, 12) . "..."; ?></div>
               <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
               <button class="col-md-2 btn btn-info m-2">Fiche MUSA</button>
               <button class="col-md-2 btn btn-info m-2">Fiche du Patient</button>
