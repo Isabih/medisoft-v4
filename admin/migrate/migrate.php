@@ -11,7 +11,7 @@ $query = "SELECT DISTINCT district, section, sector, cellule, village, nida, fam
 $result = $mysqli->query($query);
 
 $count = 0;
-$insertedData = [];
+$insertedData = []; 
 
 while ($client = $result->fetch_assoc()) {
     $nida = trim($client['nida']);
