@@ -1,11 +1,3 @@
-<?php
-$mysqli = new mysqli("localhost", "root", "", "gihogwe");
-
-// Check connection
-if ($mysqli->connect_error) {
-    die("Connection failed: " . $mysqli->connect_error);
-}
-?>
 
 <!DOCTYPE html>
 <html lang="en">

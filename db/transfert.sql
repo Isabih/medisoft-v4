@@ -16,7 +16,7 @@ NOT REGEXP '^[0-9]+$';
 
 ALTER TABLE clients ADD COLUMN transfered TINYINT(1) NOT NULL DEFAULT 0;
 
-ALTER TABLE clients ADD COLUMN transfered TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE patients ADD COLUMN client_id INT(11) NOT NULL DEFAULT 0;
 
 INSERT INTO patients (
     patient_id, district, section, sector, cellule, village, nida, famille, 
