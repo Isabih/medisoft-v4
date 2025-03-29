@@ -3,26 +3,45 @@ include '../link.php';
 include '../encounters/hie_credential.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
+
 if (!$link) {
     die("Database connection failed: " . mysqli_connect_error());
+} else {
+    echo "Database connected successfully.\n";
 }
+
 
 $username = $hie_username;
 $password = $hie_password;
 $url = $hie_url . '/api/v1/citizens/getCitizen';
 $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
 $fid = $result->fetch_assoc()['fosaid'];
+$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+if (!$result) {
+    die("Error fetching FOSA ID: " . mysqli_error($link));
+}
+$row = $result->fetch_assoc();
+$fid = $row['fosaid'] ?? null;
+
+if (!$fid) {
+    die("FOSA ID is null or empty. Check the database.");
+}
 
 $fosaid = formatNumber($fid);
 
 do {
-    // Fetch clients with `nida` not null and not present in `upids`
-    $clientsQuery = "SELECT client_id, nida FROM clients WHERE nida IS NOT NULL AND client_id NOT IN (SELECT client_id FROM upids)";
-    $result = mysqli_query($link, $clientsQuery);
-
+    // Fetch patients with `nida` not null and not present in `upids`
+    $patientsQuery = "SELECT patient_id, nida FROM patients WHERE nida IS NOT NULL AND patient_id NOT IN (SELECT client_id FROM upids)";
+    $result = mysqli_query($link, $patientsQuery);
+    
     if (!$result) {
-        die("Error fetching clients: " . mysqli_error($link));
+        die("Error fetching patients: " . mysqli_error($link));
     }
+    
+    if (mysqli_num_rows($result) === 0) {
+        die("No patients found with NIDA not NULL and not in UPIDs.");
+    }
+    
 
     // Check if $result contains any rows
     $hasRows = mysqli_num_rows($result) > 0;
@@ -30,7 +49,7 @@ do {
     if ($hasRows) {
         while ($client = mysqli_fetch_assoc($result)) {
             $nida = $client['nida'];
-            $clientId = $client['client_id'];
+            $clientId = $client['patient_id'];
 
             // Prepare the payload for the API
             $data = json_encode([
@@ -55,7 +74,15 @@ do {
             // Execute the request
             $response = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
             curl_close($ch);
+            
+            if ($curlError) {
+            die("cURL Error: " . $curlError);
+            }
+            
+            // echo "API Response: " . $response . "\n";
+            // echo "HTTP Code: " . $httpCode . "\n";
 
             if ($httpCode == 200) {
                 $apiResult = json_decode($response, true);
@@ -81,7 +108,7 @@ do {
             }
         }
     }
-} while ($hasRows); // Continue until no eligible clients remain
+} while ($hasRows); // Continue until no eligible patients remain
 
 function formatNumber($num)
 {

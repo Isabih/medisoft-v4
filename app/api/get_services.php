@@ -1,28 +1,24 @@
 <?php
 header("Content-Type: application/json");
 
-$host = "localhost";
-<<<<<<< HEAD
-$dbname = "gihogwe";
-$user = "root";
-$password = "";
-=======
-$dbname = "gihogwenew";
-$user = "root";
-$password = "raymond1";
->>>>>>> 7ba9b1ff395a95a6f8cf8b9a8e4c8f17f82bcc87
+require_once '../config/database.php'; // Ensure the correct path
+
+// Initialize database connection
+$database = new Database();
+$pdo = $database->connect();
+
+if (!$pdo) {
+  echo json_encode(["status" => "error", "message" => "Database connection error"]);
+  exit;
+}
 
 try {
-  $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $password, [
-      PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
-  ]);
-
   $query = "SELECT id, service FROM services";
-  $stmt = $pdo->query($query);
+  $stmt = $pdo->prepare($query);
+  $stmt->execute();
   $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-  echo json_encode(["status" => "success", "data" => $services]);
+  echo json_encode(["status" => "success", "data" => $services], JSON_UNESCAPED_UNICODE);
 } catch (PDOException $e) {
   echo json_encode(["status" => "error", "message" => $e->getMessage()]);
 }
-?>
