@@ -31,9 +31,9 @@ $skippedRecords = [];
 do {
 	// Fetch patients whose NIDA is not in `upid_patients`
 	$patientsQuery = "SELECT nida, patient_id, client_id FROM patients 
-                      WHERE nida IS NOT NULL 
+                      WHERE nida IS NOT NULL AND rhie_status = 0 OR rhie_status = 3
                       AND NOT EXISTS (SELECT 1 FROM upid_patients WHERE upid_patients.client_id = patients.client_id AND upid_patients.document_number = patients.nida) 
-                      LIMIT 50"; // Process in batches
+                      LIMIT 50";
 
 	$result = mysqli_query($link, $patientsQuery);
 	if (!$result) {
@@ -42,24 +42,13 @@ do {
 
 	$hasRows = mysqli_num_rows($result) > 0;
 	if (!$hasRows) {
-		break; // Exit if no new patients
+		break;
 	}
 
 	while ($client = mysqli_fetch_assoc($result)) {
 		$nida = $client['nida'];
 		$clientId = $client['client_id'];
 		$patientId = $client['patient_id'];
-
-		// **Check if UPID is already in the `upid_patients` table**
-		$upidCheckQuery = "SELECT COUNT(*) AS count FROM upid_patients WHERE document_number = '$nida'";
-		$upidCheckResult = mysqli_query($link, $upidCheckQuery);
-		$upidExists = mysqli_fetch_assoc($upidCheckResult)['count'] > 0;
-
-		if ($upidExists) {
-			$skippedRecords[] = "Client ID: $clientId, NIDA: $nida (Duplicate UPID)";
-			$skippedCount++;
-			continue; // Skip duplicate UPID
-		}
 
 		// Prepare API request
 		$data = json_encode([
@@ -89,24 +78,12 @@ do {
 			if ($apiResult['status'] === 'ok') {
 				$upid = $apiResult['data']['upi'];
 
-				// **Check if UPID is already in the `upid_patients` table before inserting**
-				$upidDupCheckQuery = "SELECT COUNT(*) AS count FROM upid_patients WHERE upid = '$upid'";
-				$upidDupCheckResult = mysqli_query($link, $upidDupCheckQuery);
-				$upidDuplicate = mysqli_fetch_assoc($upidDupCheckResult)['count'] > 0;
-
-				if ($upidDuplicate) {
-					$skippedRecords[] = "Client ID: $clientId, UPID: $upid (Duplicate UPID in Database)";
-					$skippedCount++;
-					continue; // Skip duplicate UPID
-				}
-
 				// Insert into `upid_patients`
 				$insertQuery = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) 
                                 VALUES ('$upid', 'NID', '$nida', $patientId, $clientId, 1)";
 
 				if (!mysqli_query($link, $insertQuery)) {
-					// Log skipped record if duplicate
-					if (mysqli_errno($link) == 1062) { // MySQL duplicate entry error
+					if (mysqli_errno($link) == 1062) { // Duplicate entry error
 						$skippedRecords[] = "Client ID: $clientId, UPID: $upid (Duplicate UPID)";
 						$skippedCount++;
 					} else {
@@ -114,20 +91,28 @@ do {
 					}
 				} else {
 					$generatedCount++;
+					// ✅ Update rhie_status to 1
+					$updateSuccessQuery = "UPDATE patients SET rhie_status = 1 WHERE patient_id = $patientId";
+					mysqli_query($link, $updateSuccessQuery);
 				}
 			} else {
 				echo "⚠️ Failed to generate UPID for client ID $clientId: Check NID $nida\n";
+				// ❌ Update rhie_status to 3
+				$updateFailQuery = "UPDATE patients SET rhie_status = 3 WHERE patient_id = $patientId";
+				mysqli_query($link, $updateFailQuery);
 			}
 		} else {
 			echo "❌ API request failed for client ID $clientId with NID $nida. HTTP Code: $httpCode\n";
+			// ❌ Update rhie_status to 3
+			$updateFailQuery = "UPDATE patients SET rhie_status = 3 WHERE patient_id = $patientId";
+			mysqli_query($link, $updateFailQuery);
 		}
 	}
-} while ($hasRows); // Continue until no more eligible patients remain
+} while ($hasRows);
 
 echo "✅ Successfully generated upid_patients: $generatedCount\n";
 echo "⚠️ Skipped (Duplicates): $skippedCount\n";
 
-// Display skipped records if any
 if ($skippedCount > 0) {
 	echo "⚠️ Skipped Records:\n";
 	foreach ($skippedRecords as $record) {

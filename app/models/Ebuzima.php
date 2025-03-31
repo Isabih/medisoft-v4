@@ -75,5 +75,28 @@ class Ebuzima
       die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
     }
   }
+
+  public function insertOrientation($client_id, $orientation,$priority, $date)
+  {
+    try {
+      // Check if the client already has this service on the same date
+      $stmt = $this->db->prepare("SELECT COUNT(*) FROM orientations WHERE client_id = ? AND patient_to = ? AND date = ?");
+      $stmt->execute([$client_id, $orientation, $date]);
+      $count = $stmt->fetchColumn();
+
+      if ($count > 0) {
+        throw new Exception("Client already has this service today");
+      }
+
+      $stmt = $this->db->prepare("INSERT INTO orientations (client_id, patient_from, patient_to, priority, date, user) VALUES (?, ?, ?, ?, NOW(), ?)");
+      $user_id = $_SESSION['name'] ?? 'Unknown User'; 
+      $reception='Reception';
+      $stmt->execute([$client_id, $reception, $orientation, $priority, $date, $user_id]);
+
+      return true;
+    } catch (Exception $e) {
+      throw new Exception("Error inserting service: " . $e->getMessage());
+    }
+  }
 }
 ?>
