@@ -22,7 +22,7 @@ $queries = [
   "nida_numeric_16" => "SELECT COUNT(*) AS count FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$'",
   "unique_nida_numeric_16" => "SELECT COUNT(*) AS count FROM (SELECT nida FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1) AS unique_nidas",
   "total_insured" => "SELECT COUNT(*) AS count FROM clients WHERE insurance IS NOT NULL AND insurance <> ''",
-  "unique_nida_numeric_16_insured" => "SELECT COUNT(*) AS count FROM (SELECT nida FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' AND insurance IS NOT NULL AND insurance <> '' GROUP BY nida HAVING COUNT(nida) = 1) AS insured_unique_nidas"
+  "nida_with_upid" => "SELECT COUNT(*) AS count FROM upid_patients"
 ];
 
 $counts = [];
@@ -33,7 +33,7 @@ foreach ($queries as $key => $sql) {
 
 // Get total clients and total insured clients
 $total_clients = $counts["total_records"] ?: 1; // Avoid division by zero
-$total_insured = $counts["total_insured"] ?: 1; // Avoid division by zero
+$nida_with_upid = $counts["nida_with_upid"] ?: 1; // Avoid division by zero
 ?>
 
 <!DOCTYPE html>
@@ -100,14 +100,14 @@ $total_insured = $counts["total_insured"] ?: 1; // Avoid division by zero
       }
 
       // Add Unique NIDA Numeric 16 (Insured) card
-      $unique_nida_insured = $counts["unique_nida_numeric_16_insured"];
-      $unique_nida_insured_percentage = number_format(($unique_nida_insured / $total_insured) * 100, 2);
+      $unique_nida_insured = $counts["nida_with_upid"];
+      $unique_nida_insured_percentage = number_format(($unique_nida_insured / $total_clients) * 100, 2);
       ?>
-      
+
       <div class="col-md-4 mb-3">
-        <div class="card text-white bg-danger shadow">
+        <div class="card text-white bg-success shadow">
           <div class="card-body text-center">
-            <h5 class="card-title">Unique NIDA 16-digit Numeric (Insured)</h5>
+            <h5 class="card-title">NIDA generated UPID</h5>
             <p class="card-text display-4"><?php echo $unique_nida_insured; ?></p>
             <p class="small">(<?php echo $unique_nida_insured_percentage; ?>% of insured)</p>
           </div>
