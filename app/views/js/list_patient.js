@@ -146,10 +146,10 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-$(document).on("change", ".go-btn", function () {
+$(document).on("click", ".go-btn", function () {
   let row = $(this).closest("tr");
   let client_id = row.find(".go-btn").data("id"); // Patient ID
-  let service_id = $(this).val(); // Selected Service
+  let service_id = row.find(".service").val(); // Selected Service
   let date = row.find(".visit-date").val(); // Selected Date
 
   if (!service_id) {
@@ -170,8 +170,7 @@ $(document).on("change", ".go-btn", function () {
       let data = JSON.parse(response);
       if (data.status === "success") {
         alert("Service added successfully!");
-        // Optionally reload the table to show new data
-        fetchPatients();
+        fetchPatients(); // Refresh the table
       } else {
         alert("Failed to add service: " + data.message);
       }
@@ -181,3 +180,4 @@ $(document).on("change", ".go-btn", function () {
     },
   });
 });
+
