@@ -13,7 +13,6 @@
     <a href="../logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
     </a>
 </div>
-<<<<<<< HEAD
 <div id="patientPopup" class="modal fade" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -103,5 +102,5 @@
       </div>
     </div>
   </div>
->>>>>>> 7ba9b1ff395a95a6f8cf8b9a8e4c8f17f82bcc87
+
 </div>
