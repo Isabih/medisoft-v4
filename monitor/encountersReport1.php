@@ -40,7 +40,7 @@
           response.forEach(function(encounter) {
             var html = `
             <div class="col-md-4 mb-3">
-              <div class="card text-white bg-primary shadow">
+              <div class="card text-dark bg-light shadow">
                 <div class="card-body text-center">
                   <h5 class="card-title">${encounter.label}</h5>
                   <p class="card-text display-4">${encounter.total}</p>
