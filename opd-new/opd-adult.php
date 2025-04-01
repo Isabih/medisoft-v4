@@ -52,7 +52,7 @@ include '../link.php';
               ?>
             </div>
             <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-              <label>
+              <label class="my-1 h6 bg-light border border-light p-2 rounded">
                 Zone:
                 <input type="radio" name="zone_selection" id="pcm39"
                   onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -182,7 +182,7 @@ include '../link.php';
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
-              <div class="col-md-1 m-2 shadow p-2 rounded border border-secondary"><?php if ($service == 1) echo substr('OPD ADULTS', 0, 12) . "..."; ?></div>
+              <div class="col-md-1 m-2 shadow p-2 rounded h5"><?php if ($service == 1) echo substr('OPD ADULTS', 0, 12) . "..."; ?></div>
               <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                 class="col-md-2 btn btn-info m-2">
@@ -198,7 +198,7 @@ include '../link.php';
               <button class="col-md-2 btn btn-warning m-2">Complete</button>
             </div>
           </div>
-          <div class="col-md-12 mt-1 mx-1 shadow-sm">
+          <div class="col-md-12 mt-1 mx-1 ">
             <div class="d-flex align-items-start">
               <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist" aria-orientation="vertical" style="width: 20%;">
                 <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>

@@ -3,11 +3,11 @@
   <?= substr($_SESSION['name'],0,30) ?? 'Login' ?>(<b><?= $_SESSION['post'] ?? 'Please' ?></b>)
 </div>
 <button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
-<button id="popupTrigger" class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;background-color:orange" role="button"
-  onclick="showPatientNotcomplete()">not completed</button>
-<button id="popupLaboTrigger" class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
+<button id="popupTrigger" class="col-md-2 mx-1 text-dark btn btn-warning p-3 m-1 shadow" role="button"
+  onclick="showPatientNotcomplete()">Not Completed</button>
+<button id="popupLaboTrigger" class="col-md-1  mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
   onclick="showPatientLabresult()">Lab Results</button>
-<div class="col-md-3 ml-3 pl-3 user_options d-flex">
+<div class="col-md-2 ml-3 pl-3 user_options d-flex">
   <a href="../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
   <a href="../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
   </a>
