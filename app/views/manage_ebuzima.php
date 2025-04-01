@@ -41,7 +41,7 @@
     <input type="text" name="main_insured_id_number" class="form-control border border-secondary mb-2" placeholder="Main Insured Insurance Number">
     <input type="text" name="insurance_number" class="form-control border border-secondary mb-2" placeholder="Insurance Number">
     <input type="text" name="main_insured" class="form-control border border-secondary mb-2" placeholder="Main Insured">
-    <!-- <select style="font-size:13px;" class="form-control border border-secondary my-2 mr-2" name="orientation">
+    <select style="font-size:13px;" class="form-control border border-secondary my-2 mr-2" name="orientation">
       <option value="">Orientation</option>
       <option value="Antenatal Care">Antenatal Care</option>
       <option value="Circumcision Procedure">Circumcision Procedure</option>
@@ -59,14 +59,19 @@
       <option value="Primary Eye Care">Primary Eye Care</option>
       <option value="Immunisation">Immunisation</option>
       <option value="Reception">Reception</option>
-    </select> -->
-    <select id="orientations" name="orientation" class="form-control border border-secondary my-2" required>
-      <option value="">Select a Orientation</option>
     </select>
+    <!-- <select id="orientations" name="orientation" class="form-control border border-secondary my-2" required>
+      <option value="">Select a Orientation</option>
+    </select> -->
     <select style="font-size:13px;" class="form-control border border-secondary my-2 mr-2" name="priority">
       <option value="">Priority</option>
       <option value="Low">Low</option>
       <option value="High">High</option>
+    </select>
+    <select style="font-size:13px;" class="form-control border border-secondary my-2 mr-2" name="insured">
+      <option value="">Insured</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
     </select>
     <td align="right" style="padding-right:10px;">Is patient main insurer?</td>
     <td style="padding-right:100px;">

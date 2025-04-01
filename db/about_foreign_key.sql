@@ -21,8 +21,8 @@ ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE `upid_patients` ADD `patient_id` INT NOT NULL AFTER `document_number`;
 
-ALTER TABLE upid_patients 
-ADD CONSTRAINT fk_upid_patients_patient
+ALTER TABLE encounter_patients 
+ADD CONSTRAINT fk_encounter_patients_patient
 FOREIGN KEY (patient_id)
 REFERENCES patients(patient_id) 
 ON DELETE CASCADE ON UPDATE CASCADE;
@@ -45,6 +45,10 @@ ALTER TABLE insurance_patients AUTO_INCREMENT = 1;
 DELETE FROM upid_patients;
 
 ALTER TABLE upid_patients AUTO_INCREMENT = 1;
+
+DELETE FROM insurances;
+
+ALTER TABLE insurances AUTO_INCREMENT = 1;
 
 DELETE FROM insurances;
 
