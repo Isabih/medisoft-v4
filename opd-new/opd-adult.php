@@ -214,7 +214,6 @@ include '../link.php';
                   Resultat Ex Parasitologique (TDR ou GE)
                 </button>
                 <div class="nav-link mb-1">dddddddddddddd</div>
-
                 <a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">Historique </a>
               </div>
               <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
