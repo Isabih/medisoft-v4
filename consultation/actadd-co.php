@@ -18,10 +18,12 @@ if (isset($_GET['product'])) {
     $queryString = http_build_query($params);
     $fullUrl = $apiUrl . "?" . $queryString;
     
-    // Call the API using cURL
+    // Call the API using cURL and pass the session cookie along
     $ch = curl_init();
     curl_setopt($ch, CURLOPT_URL, $fullUrl);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    // Pass the current session cookie so the API receives the session data.
+    curl_setopt($ch, CURLOPT_COOKIE, session_name() . '=' . session_id());
     $apiResponse = curl_exec($ch);
     
     if (curl_errno($ch)) {
@@ -42,7 +44,7 @@ if (isset($_GET['product'])) {
     } else {
         // Display error message
         echo "<p style='color:red;'>" . $result['message'] . "</p>";
-        // If duplicate error and type provided, you can also include the respective view.
+        // If duplicate error and type provided, include the respective view.
         if (isset($result['type'])) {
             if ($result['type'] == "consultation") {
                 include('cons.php');
