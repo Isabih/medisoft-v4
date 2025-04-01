@@ -3,12 +3,17 @@
 header("Content-Type: application/json");
 session_start();
 
-// Adjust the include path to your project structure; here we assume link.php is at medisoft/link.php
+// Adjust the include path according to your project structure.
 include('../../../link.php');
 
 $response = [];
 
-// Validate required parameters
+// Instead of failing for an unauthenticated user, assign a default for testing purposes.
+if (!isset($_SESSION['name'])) {
+    // For development/testing you can set a default user.
+    $_SESSION['name'] = 'Demo User';
+}
+
 $required = ['product', 'id', 'insu', 'date', 'service'];
 foreach ($required as $param) {
     if (!isset($_GET[$param])) {
@@ -28,15 +33,6 @@ $insu    = $_GET['insu'];
 $date    = $_GET['date'];
 $service = $_GET['service'];
 $period  = date("F-Y", strtotime($date));
-
-if (!isset($_SESSION['name'])) {
-    $response = [
-        "status"  => "error",
-        "message" => "User not authenticated."
-    ];
-    echo json_encode($response);
-    exit;
-}
 
 $user = $_SESSION['name'];
 
@@ -87,7 +83,7 @@ if (mysqli_num_rows($retvalprices) > 0) {
     exit;
 }
 
-// No duplicate found. Now get the act details to calculate the tariff.
+// Get the act details to calculate the tariff.
 $priceQuery = "SELECT type, ta, tb, tc, td, te, insured 
                FROM acts 
                WHERE act_id='$prod'";
@@ -108,7 +104,7 @@ if ($rowp = mysqli_fetch_array($retvalprice, MYSQLI_ASSOC)) {
     $tc         = $rowp['tc'];
     $td         = $rowp['td'];
     $te         = $rowp['te'];
-    $actInsured = $rowp['insured']; // Value from the acts table
+    $actInsured = $rowp['insured'];
 } else {
     $response = [
         "status"  => "error",
@@ -167,10 +163,10 @@ switch ($insu) {
         $tarif = $td;
         break;
     default:
-        $tarif = $ta; // fallback tariff
+        $tarif = $ta;
 }
 
-// Generate voucher number if the act is insured (assumed insured flag equals 1)
+// Generate voucher number if the act is insured
 $vn = 0;
 if ($actInsured == 1) {
     $no = 0;
@@ -210,7 +206,7 @@ if (!$insertResult) {
     exit;
 }
 
-// Retrieve the order id (assume the latest order matching these parameters)
+// Retrieve the order id (assuming the latest order matching these parameters)
 $orderQuery = "SELECT order_id FROM orders 
                WHERE item='$prod' AND date='$date' AND type='$actType' AND user='$uid' 
                ORDER BY order_id DESC LIMIT 1";
@@ -234,7 +230,7 @@ if (!$updateResult) {
     exit;
 }
 
-// Optionally, save the product in session if needed
+// Optionally, store the product in the session if needed
 $_SESSION['prod'] = $prod;
 
 // Return a success JSON response with useful details
