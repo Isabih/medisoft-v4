@@ -16,7 +16,7 @@ NOT REGEXP '^[0-9]+$';
 
 ALTER TABLE clients ADD COLUMN transfered TINYINT(1) NOT NULL DEFAULT 0;
 
-ALTER TABLE clients ADD COLUMN transfered TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE patients ADD COLUMN client_id INT(11) NOT NULL DEFAULT 0;
 
 INSERT INTO patients (
     patient_id, district, section, sector, cellule, village, nida, famille, 
@@ -109,3 +109,15 @@ SET transfered = 1
 WHERE transfered = 0 
 AND LENGTH(nida) = 16 
 AND NOT EXISTS (SELECT 1 FROM patients p WHERE p.nida = clients.nida);
+
+-- transfert data from encounters table to encounter_patients
+INSERT INTO encounter_patients (
+    encount_id, type, upid, client_id, item_id, date, time, rhie_status, rhie_uploaded_at, patient_id
+)
+SELECT 
+    encount_id, type, upid, client_id, item_id, date, time, rhie_status, rhie_uploaded_at, 0 AS patient_id
+FROM encounters WHERE rhie_status=1 AND upid !='' AND upid IS NOT NULL;
+
+UPDATE encounters
+SET rhie_status = 9
+WHERE encount_id IN (SELECT encount_id FROM encounter_patients WHERE rhie_status=1);
