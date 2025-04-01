@@ -208,7 +208,7 @@ include '../link.php';
           <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
             <div class="d-flex align-items-start">
               <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <div class="nav-link mb-1">dddddddddddddd</div>
+                <div class="nav-link mb-1 p-2 text-center"><?php was_here();?></div>
                 <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
                 <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div" aria-selected="false">Dépistage TB, TB Screening</button>
                 <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName2Div" type="button" role="tab" aria-controls="v-GroupName2Div" aria-selected="false">Dépistage VIH /HIV Screening</button>
