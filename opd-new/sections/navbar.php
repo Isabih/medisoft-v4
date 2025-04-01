@@ -1,5 +1,6 @@
-<div class="col-md-3 mx-2 ">
-    <?= $_SESSION['name']??'Login' ?>(<b><?= $_SESSION['post']??'Please' ?></b>)
+<div class="col-md-4 mr-2 ">
+  <img src="../img/logo.png" class="img-fluid img-thumbnail rounded" alt="" srcset="" style="height:78px;width:200px;opacity:0.95;background-repeat:no-repeat;background-color:#FFF;">
+  <?= substr($_SESSION['name'],0,30) ?? 'Login' ?>(<b><?= $_SESSION['post'] ?? 'Please' ?></b>)
 </div>
 <button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
 <button id="popupTrigger" class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;background-color:orange" role="button"
@@ -7,11 +8,11 @@
 <button id="popupLaboTrigger" class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
   onclick="showPatientLabresult()">Lab Results</button>
 <div class="col-md-3 ml-3 pl-3 user_options d-flex">
-    <a href="../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
-    <a href="../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
-    </a>
-    <a href="../logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
-    </a>
+  <a href="../homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
+  <a href="../applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+  </a>
+  <a href="../logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
+  </a>
 </div>
 
 <div id="searchPatient" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
@@ -45,7 +46,7 @@
       <div class="modal-header">
         <h5 class="modal-title">Patients Not Completed</h5>
         <button type="button" class="close" onclick="closePatientNotcomplete()">
-          <span aria-hidden="true" style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" >&times;</span>
+          <span aria-hidden="true" style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
         </button>
       </div>
       <div class="modal-body">
@@ -63,7 +64,9 @@
             </tr>
           </thead>
           <tbody id="results-complete">
-            <tr><td colspan="7" class="text-center">Loading...</td></tr>
+            <tr>
+              <td colspan="7" class="text-center">Loading...</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -77,7 +80,7 @@
       <div class="modal-header">
         <h5 class="modal-title">Patients From Laboratory</h5>
         <button type="button" class="close" onclick="closePatientLabresult()">
-          <span aria-hidden="true" style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;" >&times;</span>
+          <span aria-hidden="true" style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
         </button>
       </div>
       <div class="modal-body">
