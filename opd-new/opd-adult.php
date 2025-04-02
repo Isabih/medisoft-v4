@@ -42,210 +42,44 @@ include '../link.php';
                 ?>
 
             </div>
-            <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-              <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                Zone:
-                <input type="radio" name="zone_selection" id="pcm39"
-                  onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                HZ:
-                <input type="radio" name="zone_selection" id="pcm40"
-                  onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                HD:
-                <input type="radio" name="zone_selection" id="pcm41"
-                  onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                <script>
-                  // Function to update zone selection via API.
-                  function updateZoneSelection(selectedValue, date, client, service) {
-                    $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
-                      type: "GET",
-                      data: "value=" + selectedValue +
-                        "&date=" + date +
-                        "&client=" + client +
-                        "&service=" + service +
-                        "&type=radio",
-                      success: function(response) {
-                        console.log("Zone selection updated: " + response.message);
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        alert("Error updating zone selection: " + errorThrown);
-                      }
-                    });
-                  }
-
-                  // On page load, retrieve the existing zone selection and pre-check the radio button.
-                  $(document).ready(function() {
-                    $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
-                      type: "GET",
-                      data: "action=get" +
-                        "&date=" + "<?= $date_opd ?>" +
-                        "&client=" + "<?= $code ?>" +
-                        "&service=" + "<?= $service ?>",
-                      success: function(response) {
-                        if (response.status === 'success' && response.selected !== null) {
-                          $("input[name='zone_selection'][id='pcm" + response.selected + "']").prop("checked", true);
-                        }
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        console.log("Error retrieving zone selection: " + errorThrown);
-                      }
-                    });
-                  });
-                </script>
-                ,&nbsp;&nbsp;
-                Poids:
-                <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-                NC:
-                <input type="radio" name="nac_selection" id="pcm2"
-                  onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                AC:
-                <input type="radio" name="nac_selection" id="pcm3"
-                  onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                <script>
-                  // Function to update NAC selection via API.
-                  function updateNACSelection(selectedValue, date, client, service) {
-                    $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
-                      type: "GET",
-                      data: "value=" + selectedValue +
-                        "&date=" + date +
-                        "&client=" + client +
-                        "&service=" + service +
-                        "&type=radio",
-                      success: function(response) {
-                        console.log("NAC selection updated: " + response.message);
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        alert("Error updating NAC selection: " + errorThrown);
-                      }
-                    });
-                  }
-
-                  // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                  $(document).ready(function() {
-                    $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
-                      type: "GET",
-                      data: "action=get" +
-                        "&date=" + "<?= $date_opd ?>" +
-                        "&client=" + "<?= $code ?>" +
-                        "&service=" + "<?= $service ?>",
-                      success: function(response) {
-                        if (response.status === 'success' && response.selected !== null) {
-                          $("input[name='nac_selection'][id='pcm" + response.selected + "']").prop("checked", true);
-                        }
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        console.log("Error retrieving NAC selection: " + errorThrown);
-                      }
-                    });
-                  });
-                </script>
-                ,&nbsp;&nbsp;
-                Taille:
-                <?= input_box($link, 8, $code, $date, 45, $service); ?>,
-                Temperature:
-                <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-                Tension:
-                <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-                ?>&nbsp;,
-                Oxygen:
-                <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-                Transferée par CHW:
-                Oui
-                <?= check_box($link, 1, '', $code, $date, $service); ?>
-                </form>
-              </label>
-              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
-            </div>
-            <div class="m-2" style="width:85% !important;">
-              <?= plaintes($link, $date, $code, 9, $service); ?>
-            </div>
-          </div>
-          <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
-            <!-- doctor's note -->
-            <?php
-            require_once __DIR__ . '/sections/doctor-notes.php';
-            ?>
-          </div>
-          <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-          <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
-          <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-            <div class="row">
-              <div class="col-md-1 m-2 shadow p-2 rounded h5"><?php if ($service == 1) echo substr('OPD ADULTS', 0, 12) . "..."; ?></div>
-              <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
-              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-                class="col-md-2 btn btn-info m-2">
-                Fiche MUSA
-              </a>
-              <a href="../fiche_display2.php?client_id=<?= $code ?>" target=" _blank"
-                class="col-md-2 btn btn-info m-2">
-                Fiche du Patient
-              </a>
-              <button class="col-md-1 btn btn-info m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
-              <button class="col-md-1 btn btn-info m-2">Edit</button>
-
-              <button class="col-md-2 btn btn-warning m-2">Complete</button>
-            </div>
-          </div>
-          <div class="col-md-12 mt-1 mx-1 ">
-            <div class="d-flex align-items-start">
-              <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist" aria-orientation="vertical" style="width: 20%;">
-                <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
-                <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
-                <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div" aria-selected="false">Dépistage TB, TB Screening</button>
-                <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName2Div" type="button" role="tab" aria-controls="v-GroupName2Div" aria-selected="false">Dépistage VIH /HIV Screening</button>
-                <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName3Div" type="button" role="tab" aria-controls="v-GroupName3Div" aria-selected="false">Dépistage OEIL /EYE Screening</button>
-                <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName4Div" type="button" role="tab" aria-controls="v-GroupName4Div" aria-selected="false">Dépistage IST,IST SCREENING</button>
-                <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName5Div" type="button" role="tab" aria-controls="v-GroupName5Div" aria-selected="false">Depistage NCDs/Screening NCDs</button>
-                <div class="nav-link mb-1">dddddddddddddd</div>
-                <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill" data-bs-target="#v-GroupName6Div" type="button" role="tab" aria-controls="v-GroupName6Div" aria-selected="false">
-                  Statut d'enregistrement,Etat Gravidique <br>
-                  Resultat Ex Parasitologique (TDR ou GE)
-                </button>
-                <div class="nav-link mb-1">dddddddddddddd</div>
-                <a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">Historique </a>
-              </div>
-              <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
-                <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
-                  <?php
-                  require_once __DIR__ . '/sections/tabs-consult.php';
-                  ?>
-                </div>
-                <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel" aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
-                  <section class="questions">
-                    <div class="row">
-                      <div class="col-md-4 ">
-                        <details>
-                          <summary>
-                            Dépistage TB, TB Screening <br>
-                            Y = Presumptive TB
-                            <!-- Radio button for Y selection (indicator id 26) -->
-                            <input type="radio" name="tb_selection" id="pcm26"
-                              onclick="updateTBSelection(26, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                            N = not presumptive
-                            <!-- Radio button for N selection (indicator id 27) -->
-                            <input type="radio" name="tb_selection" id="pcm27"
-                              onclick="updateTBSelection(27, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                          </summary>
-
-                          <script>
-                            // Function to update TB screening selection via API.
-                            function updateTBSelection(selectedValue, date, client, service) {
-                              $.ajax({
-                                url: "http://localhost/medisoft/APIs/opd/updateTBSelection.php",
-                                type: "GET",
-                                data: "value=" + selectedValue +
-                                  "&date=" + date +
-                                  "&client=" + client +
-                                  "&service=" + service +
-                                  "&type=radio",
-                                success: function(response) {
-                                  console.log("TB screening updated: " + response.message);
-                                },
-                                error: function(jXHR, textStatus, errorThrown) {
-                                  alert("Error updating TB screening: " + errorThrown);
+            <div class="card-body" style="background-color: #EFEFEF;">
+                <div class="row">
+                    <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+                        <div class="row h5 bg-light m-2 border border-light p-2 rounded">
+                            <!-- <div class="bg-white m-2 d-flex"> -->
+                            <?php
+                            require_once __DIR__ . '/sections/patient.php';
+                            ?>
+                        </div>
+                        <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+                            <label class="my-1 h6 bg-light border border-light p-2 rounded">
+                                Zone:
+                                <input type="radio" name="zone_selection" id="pcm39"
+                                    onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                                HZ:
+                                <input type="radio" name="zone_selection" id="pcm40"
+                                    onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                                HD:
+                                <input type="radio" name="zone_selection" id="pcm41"
+                                    onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                                <script>
+                                // Function to update zone selection via API.
+                                function updateZoneSelection(selectedValue, date, client, service) {
+                                    $.ajax({
+                                        url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+                                        type: "GET",
+                                        data: "value=" + selectedValue +
+                                            "&date=" + date +
+                                            "&client=" + client +
+                                            "&service=" + service +
+                                            "&type=radio",
+                                        success: function(response) {
+                                            console.log("Zone selection updated: " + response.message);
+                                        },
+                                        error: function(jXHR, textStatus, errorThrown) {
+                                            alert("Error updating zone selection: " + errorThrown);
+                                        }
+                                    });
                                 }
 
                                 // On page load, retrieve the existing zone selection and pre-check the radio button.
