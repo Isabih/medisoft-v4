@@ -66,7 +66,7 @@ include '../link.php';
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -85,7 +85,7 @@ include '../link.php';
                   // On page load, retrieve the existing zone selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/RHIE-medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -115,7 +115,7 @@ include '../link.php';
                   // Function to update NAC selection via API.
                   function updateNACSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -134,7 +134,7 @@ include '../link.php';
                   // On page load, retrieve the existing NAC selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/RHIE-medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
