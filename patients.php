@@ -54,7 +54,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
             </div>
           </div>
         </div>
-        <div class="card-body border border-primary" style="height:550px;">
+        <div class="card-body border border-primary" style="height:550px; overflow-y:auto;">
           <div class="row mt-3" id="patientList">
             <?php include 'app/views/list_patients.php'; ?>
           </div>

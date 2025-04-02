@@ -1,22 +1,22 @@
 <?php
-$mysqli = new mysqli("localhost", "root", "", "gihogwe");
-
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
+// Establish database connection
+$mysqli = new mysqli("localhost", "root", "raymond1", "gihogwenew");
 if ($mysqli->connect_error) {
     die("Connection failed: " . $mysqli->connect_error);
 }
-
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$query = "SELECT DISTINCT district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner FROM clients LIMIT 2000";
-$result = $mysqli->query($query);
+// Select eligible clients
+$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND nida IN ( SELECT nida FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 )";
 
+$result = $mysqli->query($query);
 $count = 0;
 $insertedData = [];
 
 while ($client = $result->fetch_assoc()) {
     $nida = trim($client['nida']);
-
-    // Skip if nida is empty or 0
     if (empty($nida) || $nida === "0") {
         echo "⚠️ Skipping client: Invalid NIDA ({$nida})<br>";
         continue;
@@ -28,7 +28,6 @@ while ($client = $result->fetch_assoc()) {
     $stmtCheck->bind_param("s", $nida);
     $stmtCheck->execute();
     $stmtCheck->store_result();
-
     if ($stmtCheck->num_rows > 0) {
         echo "⚠️ Skipping client with NIDA {$nida}: Already exists in patients.<br>";
         continue;
@@ -43,7 +42,6 @@ while ($client = $result->fetch_assoc()) {
     $insuranceResult = $stmtInsurance->get_result();
     $insuranceRow = $insuranceResult->fetch_assoc();
     $insu_id = $insuranceRow ? (int)$insuranceRow['id'] : NULL;
-
     if ($insu_id === NULL) {
         echo "⚠️ Skipping client with NIDA {$nida}: Insurance '{$insurance_name}' not found.<br>";
         continue;
@@ -57,13 +55,13 @@ while ($client = $result->fetch_assoc()) {
     $insurancePatientResult = $stmtInsurancePatient->get_result();
     $insurancePatientRow = $insurancePatientResult->fetch_assoc();
     $insurance_id = $insurancePatientRow ? (int)$insurancePatientRow['id'] : NULL;
-
     if ($insurance_id === NULL) {
         echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for insu_id {$insu_id}.<br>";
         continue;
     }
 
-    // Convert fields to appropriate types
+    // Convert necessary fields
+    $client_id = (int)$client['client_id'];
     $district = (int)$client['district'];
     $section = (int)$client['section'];
     $sector = (int)$client['sector'];
@@ -75,7 +73,7 @@ while ($client = $result->fetch_assoc()) {
     $beneficiary = (string)$client['beneficiary'];
     $chef = (string)$client['chef'];
     $age = (string)$client['age'];
-    $sexCode = (string)$client['sex']; 
+    $sexCode = (string)$client['sex'];
     $sex = ($sexCode === 'M') ? 1 : 2;
     $tel = (string)$client['tel'];
     $num_affiliation = (string)$client['num_affiliation'];
@@ -83,10 +81,12 @@ while ($client = $result->fetch_assoc()) {
     $adherent = (string)$client['adherent'];
     $disability = (int)$client['disability'];
     $prisoner = (int)$client['prisoner'];
+    $client_id = (int)$client['client_id'];
 
+    // Insert into patients table
     $insertQuery = "INSERT INTO patients 
-        (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, client_id) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     $stmt = $mysqli->prepare($insertQuery);
     if ($stmt === false) {
@@ -94,7 +94,7 @@ while ($client = $result->fetch_assoc()) {
     }
 
     $stmt->bind_param(
-        "iiiiiisssisssssssiii",
+        "iiiiiisssisssssssiiii",
         $district,
         $section,
         $sector,
@@ -103,7 +103,7 @@ while ($client = $result->fetch_assoc()) {
         $nida,
         $famille,
         $insurance_code,
-        $insurance_id,  // Now using insurance_patients.id
+        $insurance_id,
         $department_aff,
         $beneficiary,
         $chef,
@@ -114,7 +114,8 @@ while ($client = $result->fetch_assoc()) {
         $serie,
         $adherent,
         $disability,
-        $prisoner
+        $prisoner,
+        $client_id,
     );
 
     if ($stmt->execute()) {
@@ -129,38 +130,25 @@ while ($client = $result->fetch_assoc()) {
             "sex" => $sex,
             "insurance_id" => $insurance_id
         ];
+
+        // ✅ Update transfered field in clients table
+        $updateQuery = "UPDATE clients SET transfered = 1 WHERE nida = ?";
+        $stmtUpdate = $mysqli->prepare($updateQuery);
+        if ($stmtUpdate) {
+            $stmtUpdate->bind_param("s", $nida);
+            $stmtUpdate->execute();
+            $stmtUpdate->close();
+        } else {
+            echo "❌ Error updating transfered field: " . $mysqli->error . "<br>";
+        }
     } else {
         echo "❌ Error inserting client with NIDA {$nida}: " . $stmt->error . "<br>";
     }
 }
 
+// Final output
 if ($count > 0) {
     echo "<h3>✅ Migration Completed! $count Clients Added.</h3>";
-    echo "<h4>Inserted Data:</h4>";
-    echo "<table border='1'>
-            <tr>
-                <th>District</th>
-                <th>Section</th>
-                <th>Sector</th>
-                <th>NIDA</th>
-                <th>Beneficiary</th>
-                <th>Age</th>
-                <th>Sex</th>
-                <th>Insurance ID</th>
-            </tr>";
-    foreach ($insertedData as $data) {
-        echo "<tr>
-                <td>{$data['district']}</td>
-                <td>{$data['section']}</td>
-                <td>{$data['sector']}</td>
-                <td>{$data['nida']}</td>
-                <td>{$data['beneficiary']}</td>
-                <td>{$data['age']}</td>
-                <td>{$data['sex']}</td>
-                <td>{$data['insurance_id']}</td>
-              </tr>";
-    }
-    echo "</table>";
 } else {
     echo "<h3>⚠️ No clients were inserted. Check if data already exists in patients.</h3>";
 }

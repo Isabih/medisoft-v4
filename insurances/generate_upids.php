@@ -3,100 +3,126 @@ include '../link.php';
 include '../encounters/hie_credential.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
+
 if (!$link) {
-    die("Database connection failed: " . mysqli_connect_error());
+	die("❌ Database connection failed: " . mysqli_connect_error());
 }
 
+// HIE Credentials
 $username = $hie_username;
 $password = $hie_password;
 $url = $hie_url . '/api/v1/citizens/getCitizen';
-$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
-$fid = $result->fetch_assoc()['fosaid'];
 
+// Fetch FOSA ID
+$result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+if (!$result) {
+	die("❌ Error fetching FOSA ID: " . mysqli_error($link));
+}
+$fid = $result->fetch_assoc()['fosaid'] ?? null;
+if (!$fid) {
+	die("❌ FOSA ID is null or empty. Check the database.");
+}
 $fosaid = formatNumber($fid);
 
+$generatedCount = 0;
+$skippedCount = 0;
+$skippedRecords = [];
+
 do {
-    // Fetch clients with `nida` not null and not present in `upids`
-    $clientsQuery = "SELECT client_id, nida FROM clients WHERE nida IS NOT NULL AND client_id NOT IN (SELECT client_id FROM upids)";
-    $result = mysqli_query($link, $clientsQuery);
+	// Fetch patients whose NIDA is not in `upid_patients`
+	$patientsQuery = "SELECT nida, patient_id, client_id FROM patients 
+                      WHERE nida IS NOT NULL AND rhie_status = 0 OR rhie_status = 3
+                      AND NOT EXISTS (SELECT 1 FROM upid_patients WHERE upid_patients.client_id = patients.client_id AND upid_patients.document_number = patients.nida) 
+                      LIMIT 50";
 
-    if (!$result) {
-        die("Error fetching clients: " . mysqli_error($link));
-    }
+	$result = mysqli_query($link, $patientsQuery);
+	if (!$result) {
+		die("❌ Error fetching patients: " . mysqli_error($link));
+	}
 
-    // Check if $result contains any rows
-    $hasRows = mysqli_num_rows($result) > 0;
+	$hasRows = mysqli_num_rows($result) > 0;
+	if (!$hasRows) {
+		break;
+	}
 
-    if ($hasRows) {
-        while ($client = mysqli_fetch_assoc($result)) {
-            $nida = $client['nida'];
-            $clientId = $client['client_id'];
+	while ($client = mysqli_fetch_assoc($result)) {
+		$nida = $client['nida'];
+		$clientId = $client['client_id'];
+		$patientId = $client['patient_id'];
 
-            // Prepare the payload for the API
-            $data = json_encode([
-                "documentType" => "NID",
-                "documentNumber" => $nida,
-                "fosaid" => $fosaid
-            ]);
+		// Prepare API request
+		$data = json_encode([
+			"documentType" => "NID",
+			"documentNumber" => $nida,
+			"fosaid" => $fosaid
+		]);
 
-            // Initialize cURL session
-            $ch = curl_init($url);
+		// Initialize cURL session
+		$ch = curl_init($url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+		curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+		curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+		curl_setopt($ch, CURLOPT_HTTPHEADER, [
+			'Content-Type: application/json',
+			'Content-Length: ' . strlen($data)
+		]);
 
-            // Set cURL options
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-            curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Content-Type: application/json',
-                'Content-Length: ' . strlen($data)
-            ]);
+		// Execute request
+		$response = curl_exec($ch);
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		curl_close($ch);
 
-            // Execute the request
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+		if ($httpCode == 200) {
+			$apiResult = json_decode($response, true);
+			if ($apiResult['status'] === 'ok') {
+				$upid = $apiResult['data']['upi'];
 
-            if ($httpCode == 200) {
-                $apiResult = json_decode($response, true);
+				// Insert into `upid_patients`
+				$insertQuery = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) 
+                                VALUES ('$upid', 'NID', '$nida', $patientId, $clientId, 1)";
 
-                if ($apiResult['status'] === 'ok') {
-                    $upid = $apiResult['data']['upi'];
-                    $docType = "NID";
-                    $documentNumber = $nida;
+				if (!mysqli_query($link, $insertQuery)) {
+					if (mysqli_errno($link) == 1062) { // Duplicate entry error
+						$skippedRecords[] = "Client ID: $clientId, UPID: $upid (Duplicate UPID)";
+						$skippedCount++;
+					} else {
+						echo "❌ Error inserting UPID for client ID $clientId: " . mysqli_error($link) . "\n";
+					}
+				} else {
+					$generatedCount++;
+					// ✅ Update rhie_status to 1
+					$updateSuccessQuery = "UPDATE patients SET rhie_status = 1 WHERE patient_id = $patientId";
+					mysqli_query($link, $updateSuccessQuery);
+				}
+			} else {
+				echo "⚠️ Failed to generate UPID for client ID $clientId: Check NID $nida\n";
+				// ❌ Update rhie_status to 3
+				$updateFailQuery = "UPDATE patients SET rhie_status = 3 WHERE patient_id = $patientId";
+				mysqli_query($link, $updateFailQuery);
+			}
+		} else {
+			echo "❌ API request failed for client ID $clientId with NID $nida. HTTP Code: $httpCode\n";
+			// ❌ Update rhie_status to 3
+			$updateFailQuery = "UPDATE patients SET rhie_status = 3 WHERE patient_id = $patientId";
+			mysqli_query($link, $updateFailQuery);
+		}
+	}
+} while ($hasRows);
 
-                    // Insert the UPID into the `upids` table
-                    $insertQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upid', '$docType', '$documentNumber', $clientId, 1)";
+echo "✅ Successfully generated upid_patients: $generatedCount\n";
+echo "⚠️ Skipped (Duplicates): $skippedCount\n";
 
-                    if (!mysqli_query($link, $insertQuery)) {
-                        echo "Error inserting UPID for client ID $clientId: " . mysqli_error($link) . "\n";
-                    } else {
-                        echo "Successfully inserted UPID for client ID $clientId: $upid\n";
-                    }
-                } else {
-                    echo "Failed to generate UPID for client ID $clientId: Check NID $nida\n";
-                }
-            } else {
-                echo "API request failed for client ID $clientId with NID $nida. HTTP Code: $httpCode\n";
-            }
-        }
-    }
-} while ($hasRows); // Continue until no eligible clients remain
+if ($skippedCount > 0) {
+	echo "⚠️ Skipped Records:\n";
+	foreach ($skippedRecords as $record) {
+		echo "- $record\n";
+	}
+}
 
 function formatNumber($num)
 {
-    $num = (int)$num;
-    $numStr = (string)$num;
-    if (strlen($numStr) == 1) {
-        return "000" . $numStr;
-    } elseif (strlen($numStr) == 2) {
-        return "00" . $numStr;
-    } elseif (strlen($numStr) == 3) {
-        return "0" . $numStr;
-    } else {
-        return $numStr;
-    }
+	return str_pad((int)$num, 4, "0", STR_PAD_LEFT);
 }
 
-echo "All UPIDs generated and inserted successfully.\n";
 mysqli_close($link);
