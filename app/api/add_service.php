@@ -23,10 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         // Prepare and execute insert query
-        $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, time, user_id) VALUES (?, ?, ?, NOW(), ?)");
+        $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
         $token = rand(1000, 9999); // Generate a random token
 
-        if ($stmt->execute([$client_id, $service_id, $token, $user_id])) {
+        if ($stmt->execute([$client_id, $service_id, $date, $token, $user_id])) {
             echo json_encode(["status" => "success", "message" => "Service added"]);
         } else {
             echo json_encode(["status" => "error", "message" => "Database insert failed"]);
