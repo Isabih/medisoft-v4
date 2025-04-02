@@ -50,6 +50,24 @@ include '../link.php';
               require_once __DIR__ . '/sections/patient.php';
               ?>
             </div>
+            <?php
+
+              if (isset($_GET['code']) || isset($_POST['code'])) {
+
+                $code = $_GET['code'] or $code = $_POST['code'];
+                $date_opd = $_GET['date'] or $date_opd = $_POST['date'];
+                $period = date("F-Y", strtotime($date_opd));
+                
+
+                
+                if (empty($code)) {
+                  header("Location: ../home.php");
+                  exit;
+                }
+                
+                $time = date('Y-m-d H:i:s');
+              }
+            ?>
             <div class="col-md-12 rounded" style="background-color: #6be3e9;">
 
               <label>
