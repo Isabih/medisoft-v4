@@ -79,6 +79,10 @@ if ($code):
 <?php
 endif;
 else:
-  echo '<span style="color:salmon;">This Patient has no UPID</span>';
+  $district = 'none';
+  $sector ='none';
+  $cell = 'none';
+  $vill = 'none';
+  echo '<span style="color:salmon;">Select Patient Please ..!!</span>';
 endif;
 ?>
