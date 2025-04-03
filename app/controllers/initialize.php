@@ -12,4 +12,5 @@
 
   //core classes
   require_once(CORE_PATH.DS.'ClientController.php');
+  require_once(CORE_PATH.DS.'ConsultController.php');
 ?>
