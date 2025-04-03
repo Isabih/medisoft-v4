@@ -66,6 +66,8 @@ class Consult
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  
+  
 
   private function getPriceColumn($insu)
   {
