@@ -4,7 +4,7 @@
 session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 2;
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 include '../link.php';
 ?>
 
