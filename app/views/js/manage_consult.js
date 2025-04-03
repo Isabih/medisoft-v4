@@ -1,33 +1,32 @@
 async function fetchActs(query) {
-  const insu = 2;  // Change this dynamically if needed
-  const type = "consultation"; 
+  const insu = 2; // Change this dynamically if needed
+  const type = "consultation";
   const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("API Error");
-      const data = await response.json();
-      showSuggestions(data);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showSuggestions(data);
   } catch (error) {
-      console.error("Error fetching data:", error);
+    console.error("Error fetching data:", error);
   }
 }
 async function fetchExam(query) {
-  const insu = 2;  // Change this dynamically if needed
-  const type = "laboratoire"; 
+  const insu = 2; // Change this dynamically if needed
+  const type = "laboratoire";
   const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("API Error");
-      const data = await response.json();
-      showExams(data);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showExams(data);
   } catch (error) {
-      console.error("Error fetching data:", error);
+    console.error("Error fetching data:", error);
   }
 }
 async function fetchDiag(query) {
-  
   const url = `http://localhost/medisoft/app/api/get_diagnostic.php?query=${query}`;
 
   try {
@@ -94,17 +93,16 @@ async function fetchHosp(query) {
   }
 }
 
-
 function showSuggestions(suggestions) {
   const dropdown = document.getElementById("searchResultsConsult");
   dropdown.innerHTML = ""; // Clear previous suggestions
-  
-  suggestions.forEach(suggestion => {
-      const item = document.createElement("div");
-      item.classList.add("suggestion-item");
-      item.textContent = ` - ${suggestion.price} FRW -->${suggestion.act}`;
-      item.onclick = () => insertValue(suggestion);
-      dropdown.appendChild(item);
+
+  suggestions.forEach((suggestion) => {
+    const item = document.createElement("div");
+    item.classList.add("suggestion-item");
+    item.textContent = ` - ${suggestion.price} FRW -->${suggestion.act}`;
+    item.onclick = () => insertValue(suggestion);
+    dropdown.appendChild(item);
   });
 
   dropdown.style.display = acts.length > 0 ? "block" : "none";
@@ -192,6 +190,72 @@ function showHosp(hosps) {
   });
 
   dropdown.style.display = hosps.length > 0 ? "block" : "none";
+}
+
+async function fetchDrugs(query) {
+  if (query.length < 1) {
+    document.getElementById("searchResultsDrugs").style.display = "none";
+    return;
+  }
+
+  const url = `http://localhost/medisoft/app/api/get_drug.php?query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showDrugs(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
+
+function showDrugs(drugs) {
+  const dropdown = document.getElementById("searchResultsDrugs");
+  dropdown.innerHTML = ""; // Clear previous searchResultsDrugs
+
+  drugs.forEach((drug) => {
+    const item = document.createElement("div");
+    item.classList.add("list-group-item", "list-group-item-action");
+    item.textContent = `${drug.description} - ${drug.unit_price} FRW`;
+    item.onclick = () => insertValueDrug(drug);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = drugs.length > 0 ? "block" : "none";
+}
+
+function insertValueDrug(drug) {
+  document.getElementById("searchDrugs").value = drug.description;
+  document.getElementById("pricedrug").value = drug.unit_price;
+  document.getElementById("qtty").value = drug.qtty;
+  document.getElementById("searchResultsDrugs").style.display = "none";
+  updateStockMessage(); // Update stock message
+}
+
+function updateStockMessage() {
+  let availableQty = parseInt(document.getElementById("qtty").value || 0);
+  let feedback = document.getElementById("qty-feedback");
+
+  if (availableQty === 0) {
+    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
+  } else {
+    feedback.innerHTML = `<div class="alert alert-info">📦 Stock Available: <strong>${availableQty}</strong></div>`;
+  }
+}
+
+function checkQuantity() {
+  let availableQty = parseInt(document.getElementById("qtty").value || 0);
+  let enteredQty = parseInt(document.getElementById("quantity").value || 0);
+  let feedback = document.getElementById("qty-feedback");
+
+  if (availableQty === 0) {
+    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
+  } else if (enteredQty > availableQty) {
+    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`;
+  } else {
+    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`;
+  }
 }
 
 function insertValue(suggestion) {
