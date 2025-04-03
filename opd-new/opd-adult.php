@@ -50,6 +50,7 @@ include '../link.php';
               <!-- <div class="bg-white m-2 d-flex"> -->
               <?php
               require_once __DIR__ . '/sections/patient.php';
+              $date_opd = $date;
               ?>
             </div>
             <div class="col-md-12 rounded" style="background-color: #6be3e9;">
