@@ -24,13 +24,14 @@
         <tr>
           <th>Code</th>
           <th>Name</th>
+          <th>UPID</th>
           <th>NIDA</th>
           <th>Sex</th>
           <th>Date</th>
           <th>Action</th>
         </tr>
       </thead>
-      <tbody id="results">
+      <tbody id="results-search">
         <tr>
           <td colspan="5" class="text-center">Start typing to search...</td>
         </tr>
@@ -38,6 +39,7 @@
     </table>
   </div>
 </div>
+
 <div id="patientNotcomplete" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
   <div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
     <div class="modal-content">
@@ -71,6 +73,7 @@
     </div>
   </div>
 </div>
+
 <div id="patientLabresult" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
   <div class="modal-content" style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
     <div class="modal-content">
