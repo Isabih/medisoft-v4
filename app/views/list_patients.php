@@ -1,11 +1,11 @@
 <!-- Live Search -->
 <!-- <div class="row mb-3"> -->
-  <div class="col-md-5">
-    <input type="text" id="searchInput" class="form-control border border-info mr-2" placeholder="Search by NIDA, UPID, or Name...">
-  </div>
-  <div class="col-md-3">
-    <input type="text" id="searchInputCode" class="form-control border border-info mx-2" placeholder="Search by CODE...">
-  </div>
+<div class="col-md-5">
+  <input type="text" id="searchInput" class="form-control border border-info mr-2" placeholder="Search by NIDA, UPID, or Name...">
+</div>
+<div class="col-md-3">
+  <input type="text" id="searchInputCode" class="form-control border border-info mx-2" placeholder="Search by CODE...">
+</div>
 <!-- </div> -->
 
 <!-- Patient Table -->
