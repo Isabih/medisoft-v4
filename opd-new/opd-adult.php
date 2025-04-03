@@ -992,8 +992,10 @@ include '../link.php';
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
                   aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
                 <div class="border border-danger mt-5 shadow rounded">
-                  <div class="row">
-                    <div class="col-md-12 text-center text-danger">
+                  <!-- <div class="row"> -->
+                  <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+
+                  <!-- <div class="col-md-12 text-center text-danger">
                       <br><br>Invoice
 
                     </div>
@@ -1008,8 +1010,8 @@ include '../link.php';
                     <div class="col-md-4 text-center text-danger">
                       <br><br>Referée
 
-                    </div>
-                  </div>
+                    </div> -->
+                  <!-- </div> -->
                 </div>
               </div>
             </div>
