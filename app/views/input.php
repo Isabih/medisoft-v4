@@ -7,13 +7,21 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     
     <script>
+        // explain this code
+        // This function is triggered when the user types in the search input field.
         async function fetchActs(query) {
             if (query.length < 1) {
                 document.getElementById("suggestions").style.display = "none";
                 return;
             }
 
+
             const url = `http://localhost/medisoft/app/api/get_drug.php?query=${query}`;
+            // Fetch data from the API using the query string
+            // The API is expected to return a JSON array of drug objects.
+            // Each drug object should have properties like description, unit_price, and qtty.
+            // The function fetchActs is an asynchronous function that fetches data from a given URL and updates the UI with the results.
+
 
             try {
                 const response = await fetch(url);
@@ -24,6 +32,12 @@
                 console.error("Error fetching data:", error);
             }
         }
+
+        // This function takes an array of drug objects and displays them as suggestions in a dropdown list.
+        // Each suggestion is clickable, and when clicked, it populates the input fields with the selected drug's details.
+        // The function showSuggestions is responsible for displaying the suggestions in a dropdown list.
+        // It takes an array of drug objects as input and creates a list of clickable items.
+        // Each item displays the drug's description and price. When an item is clicked, it populates the input fields with the selected drug's details.
 
         function showSuggestions(acts) {
             const dropdown = document.getElementById("suggestions");

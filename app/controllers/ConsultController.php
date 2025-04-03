@@ -40,12 +40,5 @@ class ConsultController
     echo json_encode($consum);
   }
 
-  public function addAct($act_id, $act, $code, $price)
-  {
-    if ($this->consultModel->insertAct($act_id, $act, $code, $price)) {
-      echo json_encode(["status" => "success"]);
-    } else {
-      echo json_encode(["status" => "error"]);
-    }
-  }
+
 }
