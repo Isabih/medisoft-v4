@@ -83,6 +83,6 @@ else:
   $sector ='none';
   $cell = 'none';
   $vill = 'none';
-  echo '<span style="color:salmon;">Select Patient Please ..!!</span>';
+  echo '<font color=salmon size=+3>Select Patient Please ..!!</font>';
 endif;
 ?>
