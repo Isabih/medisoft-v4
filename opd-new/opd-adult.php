@@ -49,6 +49,7 @@ include '../link.php';
               <!-- <div class="bg-white m-2 d-flex"> -->
               <?php
               require_once __DIR__ . '/sections/patient.php';
+              $date_opd = $date;
               ?>
             </div>
             <?php
