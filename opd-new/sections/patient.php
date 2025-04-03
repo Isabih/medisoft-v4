@@ -39,12 +39,13 @@ if ($code):
   $nida = htmlspecialchars($data['nida']);
   $upid = $data['upid'];
   $insu = $data['insurance'];
+  $insurance_id = $data['insu_id'];
   $district = $data['district'];
   $sector = $data['sector'];
   $cell = $data['cell'];
   $vill = $data['village'];
   $service_name = $data['service'];
-  $date = date('Y-m-d');
+  $date = $_GET['date']??date('Y-m-d');
 ?>
 
   <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>

@@ -1,6 +1,6 @@
 <div class="col-md-4 mr-2 ">
   <img src="../img/logo.png" class="img-fluid img-thumbnail rounded" alt="" srcset="" style="height:78px;width:200px;opacity:0.95;background-repeat:no-repeat;background-color:#FFF;">
-  <?= substr($_SESSION['name'],0,30) ?? 'Login' ?>(<b><?= $_SESSION['post'] ?? 'Please' ?></b>)
+  <?= substr($_SESSION['name'] ?? 'Login',0,30) ?>(<b><?= $_SESSION['post'] ?? 'Please' ?></b>)
 </div>
 <button class="col-md-2 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
 <button id="popupTrigger" class="col-md-2 mx-1 text-dark btn btn-warning p-3 m-1 shadow" role="button"
