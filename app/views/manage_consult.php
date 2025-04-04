@@ -87,17 +87,26 @@
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
-        <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchConsum" placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
-            <input type="number" id="quantityConsum" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantityConsum()">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
-        </div>
-        <div id="searchResultsConsum" class="suggestions-box"></div>
-        <input type="hidden" id="priceConsum" readonly>
-        <input type="hidden" id="qttyConsum" readonly>
-        <input type="hidden" id="client_id" value="<?= $code ?>">
-        <input type="hidden" id="date" value="<?= $date ?>">
-        <div id="qtyconsum-feedback" class="col-5"></div>
+        <form id="orderConsumForm">
+            <div class="d-flex">
+                <input class="col-5 form-control border border-success" type="text" id="searchConsum" placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
+                <input type="number" name="quantity" id="quantityConsum" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantityConsum()">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+            </div>
+            <div id="searchResultsConsum" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="item" id="consum_id" readonly>
+            <input type="text" name="type" value="consommable" readonly>
+            <input type="text" name="unityp" id="priceConsum" readonly>
+            <input type="text" name="service" value="<?= $_GET['service'] ?>">
+            <input type="text" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="status" value="finished" readonly>
+            <input type="text" name="insured" value="1" readonly>
+            <input type="text" name="availableqtty" id="qttyConsum" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
+            <div id="qtyconsum-feedback" class="col-5"></div>
+        </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-act-med" role="tabpanel" aria-labelledby="nav-act-med-tab">
         <div class="d-flex">

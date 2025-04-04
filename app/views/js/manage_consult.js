@@ -299,7 +299,9 @@ function insertValueSecondDiag(second) {
 function insertValueConsum(consum) {
   document.getElementById("searchConsum").value = consum.name_consommable;
   document.getElementById("priceConsum").value = consum.unit_price;
+  document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
+  document.getElementById("insured").value = consum.insured;
   document.getElementById("searchResultsConsum").style.display = "none";
 }
 function insertValueActs(act) {

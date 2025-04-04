@@ -50,7 +50,24 @@ class Orders
     }
   }
 
-  public function getOrders($client_id, $date = null)
+  public function getDrugOrders($client_id, $date = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
+    FROM orders o
+    JOIN products p ON o.item = p.prod_id
+    WHERE o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getConsumOrders($client_id, $date = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
     FROM orders o
