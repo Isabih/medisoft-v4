@@ -174,8 +174,8 @@ include 'php/fun-pcmi.php';
                         <div class="m-2" style="width:85% !important;">
                             <?= plaintes($link, $date, $code, 215); ?>
                         </div>
-                        <div class="m-2"><br></div>
-                        <div class="m-2"><br></div>
+                        <!-- <div class="m-2"><br></div> -->
+                        <!-- <div class="m-2"><br></div> -->
                     </div>
                     <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
                         aria-hidden="true">
@@ -267,7 +267,7 @@ include 'php/fun-pcmi.php';
                                 <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                     aria-labelledby="v-pills-home-tab">
                                     <?php
-									require_once __DIR__ . '/sections/tabs-consult.php';
+                                    require_once __DIR__ . '/../app/views/manage_consult.php';
 									?>
                                 </div>
                                 <div class="tab-pane fade" id="v-pills-profile" role="tabpanel"
@@ -2889,26 +2889,9 @@ include 'php/fun-pcmi.php';
                                     aria-labelledby="v-pills-settings-tab">...</div>
                                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
                                     aria-labelledby="v-pills-settings-tab">...</div>
-                                <div class="border border-danger mt-5 shadow rounded">
-                                    <div class="row">
-                                        <div class="col-md-12 text-center text-danger">
-                                            <br><br>Invoice
-
-                                        </div>
-                                        <div class="col-md-4 text-center text-danger">
-                                            <br><br>1st diagnostics
-
-                                        </div>
-                                        <div class="col-md-4 text-center text-danger">
-                                            <br><br>2nd diagnostics
-
-                                        </div>
-                                        <div class="col-md-4 text-center text-danger">
-                                            <br><br>Referée
-
-                                        </div>
+                                    <div class="border border-danger mt-5 shadow rounded">
+                                    <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                                     </div>
-                                </div>
                             </div>
                         </div>
                     </div>
