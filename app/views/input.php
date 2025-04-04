@@ -3,126 +3,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Search with Insert</title>
+    <title>Order Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <script>
-        // explain this code
-        // This function is triggered when the user types in the search input field.
-        async function fetchActs(query) {
-            if (query.length < 1) {
-                document.getElementById("suggestions").style.display = "none";
-                return;
-            }
-
-
-            const url = `http://localhost/medisoft/app/api/get_drug.php?query=${query}`;
-            // Fetch data from the API using the query string
-            // The API is expected to return a JSON array of drug objects.
-            // Each drug object should have properties like description, unit_price, and qtty.
-            // The function fetchActs is an asynchronous function that fetches data from a given URL and updates the UI with the results.
-
-
-            try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error("API Error");
-                const data = await response.json();
-                showSuggestions(data);
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            }
-        }
-
-        // This function takes an array of drug objects and displays them as suggestions in a dropdown list.
-        // Each suggestion is clickable, and when clicked, it populates the input fields with the selected drug's details.
-        // The function showSuggestions is responsible for displaying the suggestions in a dropdown list.
-        // It takes an array of drug objects as input and creates a list of clickable items.
-        // Each item displays the drug's description and price. When an item is clicked, it populates the input fields with the selected drug's details.
-
-        function showSuggestions(acts) {
-            const dropdown = document.getElementById("suggestions");
-            dropdown.innerHTML = ""; // Clear previous suggestions
-            
-            acts.forEach(act => {
-                const item = document.createElement("div");
-                item.classList.add("list-group-item", "list-group-item-action");
-                item.textContent = `${act.description} - ${act.unit_price} FRW`;
-                item.onclick = () => insertValue(act);
-                dropdown.appendChild(item);
-            });
-
-            dropdown.style.display = acts.length > 0 ? "block" : "none";
-        }
-
-        function insertValue(act) {
-            document.getElementById("search").value = act.description;
-            document.getElementById("price").value = act.unit_price;
-            document.getElementById("qtty").value = act.qtty;
-            document.getElementById("suggestions").style.display = "none";
-            updateStockMessage();  // Update stock message
-        }
-
-        function updateStockMessage() {
-            let availableQty = parseInt(document.getElementById("qtty").value || 0);
-            let feedback = document.getElementById("qty-feedback");
-
-            if (availableQty === 0) {
-                feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
-            } else {
-                feedback.innerHTML = `<div class="alert alert-info">📦 Stock Available: <strong>${availableQty}</strong></div>`;
-            }
-        }
-
-        function checkQuantity() {
-            let availableQty = parseInt(document.getElementById("qtty").value || 0);
-            let enteredQty = parseInt(document.getElementById("quantity").value || 0);
-            let feedback = document.getElementById("qty-feedback");
-
-            if (availableQty === 0) {
-                feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
-            } else if (enteredQty > availableQty) {
-                feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`;
-            } else {
-                feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`;
-            }
-        }
-    </script>
-
-    <style>
-        .suggestions-box {
-            position: absolute;
-            width: 100%;
-            z-index: 1000;
-            display: none;
-        }
-    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
-<body class="container mt-4">
+<body>
 
-    <h2 class="mb-3">Live Search with Insert</h2>
+<div class="container mt-5">
+    <h2 class="text-center">Order Management</h2>
+    
+    <!-- Order Form -->
+    <div class="card p-4 mb-4">
+        <h4>Insert Order</h4>
+        <form id="orderForm">
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Client ID:</label>
+                    <input type="number" class="form-control" name="client_id" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Item:</label>
+                    <input type="text" class="form-control" name="item" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Type:</label>
+                    <input type="text" class="form-control" name="type" required>
+                </div>
+            </div>
+            
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <label>Quantity:</label>
+                    <input type="number" class="form-control" name="quantity" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Unit Price:</label>
+                    <input type="text" class="form-control" name="unityp" required>
+                </div>
+                <div class="col-md-4">
+                    <label>Service:</label>
+                    <input type="text" class="form-control" name="service" required>
+                </div>
+            </div>
 
-    <div class="mb-3">
-        <label class="form-label">Search Drug:</label>
-        <input type="text" id="search" class="form-control" placeholder="Search Drug..." onkeyup="fetchActs(this.value)">
-        <div id="suggestions" class="suggestions-box list-group"></div>
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <label>Period:</label>
+                    <input type="text" class="form-control" name="period" value="<?= date('F-Y') ?>">
+                </div>
+                <div class="col-md-4">
+                    <label>Date:</label>
+                    <input type="date" class="form-control" name="date" value="<?= date('Y-m-d') ?>">
+                </div>
+                <div class="col-md-4">
+                    <label>Status:</label>
+                    <select class="form-control" name="status">
+                        <option value="pending">Pending</option>
+                        <option value="finished">Finished</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <label>Insured:</label>
+                    <input type="text" class="form-control" name="insured">
+                </div>
+                <div class="col-md-4">
+                    <label>User:</label>
+                    <input type="text" class="form-control" name="user" required>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Submit Order</button>
+                </div>
+            </div>
+        </form>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label">Price:</label>
-        <input type="text" id="price" class="form-control" readonly>
+    <!-- Orders Table -->
+    <div class="card p-4">
+        <h4>Orders List</h4>
+        <table class="table table-bordered" id="ordersTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client ID</th>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Service</th>
+                    <th>Period</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>User</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Orders will be loaded here dynamically -->
+            </tbody>
+        </table>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label">Available Stock:</label>
-        <input type="text" id="qtty" class="form-control" readonly>
-    </div>
+<script>
+$(document).ready(function() {
+    loadOrders(); // Load orders when page loads
 
-    <div class="mb-3">
-        <label class="form-label">Enter Quantity:</label>
-        <input type="number" id="quantity" class="form-control" oninput="checkQuantity()">
-    </div>
+    // Form submission with AJAX
+    $("#orderForm").submit(function(e) {
+        e.preventDefault();
+        var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
-    <div id="qty-feedback"></div>
+        $.ajax({
+            url: "http://localhost/medisoft/app/api/orders.php",
+            type: "POST",
+            contentType: "application/json",
+            data: formData,
+            success: function(response) {
+                // alert(response.message);
+                $("#orderForm")[0].reset();
+                loadOrders();
+            },
+            error: function() {
+                alert("Error submitting order!");
+            }
+        });
+    });
 
+    // Load orders dynamically
+    function loadOrders() {
+        $.ajax({
+            url: "http://localhost/medisoft/app/api/orders.php?client_id=1", // Change to dynamic client_id
+            type: "GET",
+            success: function(response) {
+                var ordersTable = $("#ordersTable tbody");
+                ordersTable.empty();
+                response.forEach(function(order) {
+                    ordersTable.append(`
+                        <tr>
+                            <td>${order.order_id}</td>
+                            <td>${order.client_id}</td>
+                            <td>${order.item}</td>
+                            <td>${order.type}</td>
+                            <td>${order.quantity}</td>
+                            <td>${order.unityp}</td>
+                            <td>${order.service}</td>
+                            <td>${order.period}</td>
+                            <td>${order.date}</td>
+                            <td>${order.time}</td>
+                            <td>${order.status}</td>
+                            <td>${order.user}</td>
+                        </tr>
+                    `);
+                });
+            },
+            error: function() {
+                alert("Error loading orders!");
+            }
+        });
+    }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

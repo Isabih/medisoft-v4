@@ -951,8 +951,6 @@ include '../link.php';
                               });
                             }
 
-                            // On page load, retrieve the existing Ex Parasitologique selection and pre-check the radio button.
-                            // If indicator 38 is selected and a comment exists, populate the input box.
                             $(document).ready(function() {
                               $.ajax({
                                 url: "http://localhost/medisoft/APIs/opd/updateExParasitologiqueSelection.php",
@@ -993,26 +991,7 @@ include '../link.php';
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
                   aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
                 <div class="border border-danger mt-5 shadow rounded">
-                  <!-- <div class="row"> -->
                   <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
-
-                  <!-- <div class="col-md-12 text-center text-danger">
-                      <br><br>Invoice
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>1st diagnostics
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>2nd diagnostics
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>Referée
-
-                    </div> -->
-                  <!-- </div> -->
                 </div>
               </div>
             </div>
@@ -1024,5 +1003,7 @@ include '../link.php';
 </body>
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
+<script src="../app/views/js/manage_orders.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </html>

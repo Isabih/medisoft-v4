@@ -17,14 +17,12 @@
             <td>
                 <strong>TOTAL: total..</strong>
             </td>
-            <td class="bg-light">
-                <div class="border-bottom">
-                    <b><span class="text-danger"></span></b><br>
-                </div>
+            <td class="bg-light" id="ordersDrugTable">
+                <div id="medicines-data"></div>
                 <strong>TOTAL: total</strong>
                 <hr>
                 <!-- <span class="text-primary">Suggestion Prescription</span> -->
-                <hr>
+                <!-- <hr> -->
             </td>
             <td>
                 <div class="border-bottom"></div>

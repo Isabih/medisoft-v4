@@ -64,25 +64,28 @@
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
-    <form method="POST" action="../app/controllers/OrdersController.php" class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
-        <div class="d-flex">
-            <input type="text" id="searchDrugs" class="col-5 form-control border border-success" placeholder="Search Drug..." onkeyup="fetchDrugs(this.value)">
-            <input type="number" name="quantity" id="quantity" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantity()">
-            <button type="submit" class="btn btn-primary mx-3" id="okConsult" >OK</button>
-        </div>
-        <div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
-        <input type="hidden" name="code" value="<?= $code ?>">
-        <input type="hidden" name="product" id="drug_id" readonly>
-        <input type="hidden" name="type" value="med" readonly>
-        <input type="hidden" name="unitprice" id="pricedrug" readonly>
-        <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
-        <input type="hidden" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
-        <input type="hidden" name="date" value="<?= $date ?>">
-        <input type="hidden" name="insured" id="insured" readonly>
-        <input type="hidden" name="availableqtty" id="qtty" readonly>
-        <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?>">
-        <div id="qty-feedback" class="col-5"></div>
-    </form>
+    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+        <form id="orderDrugForm">
+            <div class="d-flex">
+                <input type="text" id="searchDrugs" class="col-5 form-control border border-success" placeholder="Search Drug..." onkeyup="fetchDrugs(this.value)">
+                <input type="number" name="quantity" id="quantity" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantity()">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+            </div>
+            <div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="drug_id" readonly>
+            <input type="hidden" name="type" value="med" readonly>
+            <input type="hidden" name="unityp" id="pricedrug" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" id="finished" readonly>
+            <input type="hidden" name="insured" id="insured" readonly>
+            <input type="hidden" name="availableqtty" id="qtty" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?>">
+            <div id="qty-feedback" class="col-5"></div>
+        </form>
+    </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchConsum" placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
