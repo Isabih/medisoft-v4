@@ -27,6 +27,47 @@ class Consult
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getDiagnostics($search = '')
+  {
+    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search";
+    
+    $stmt = $this->db->prepare($sql);
+    
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getDrugs($search = '')
+  {
+    $sql = "SELECT prod_id,description,full_desc,unit_price,qtty FROM products WHERE description LIKE :search OR  full_desc LIKE :search LIMIT 5";
+    
+    $stmt = $this->db->prepare($sql);
+    
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getConsummables($search = '')
+  {
+    $sql = "SELECT id,name_consommable,unit_price,qtty FROM consommables WHERE name_consommable	 LIKE :search";
+    
+    $stmt = $this->db->prepare($sql);
+    
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  
+  
 
   private function getPriceColumn($insu)
   {

@@ -4,7 +4,7 @@
 session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 2;
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 include '../link.php';
 ?>
 
@@ -18,6 +18,7 @@ include '../link.php';
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/accordion.css">
+  <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
   <title>Medisoft OPD</title>
   <style>
@@ -49,26 +50,9 @@ include '../link.php';
               <!-- <div class="bg-white m-2 d-flex"> -->
               <?php
               require_once __DIR__ . '/sections/patient.php';
+              $date_opd = $date;
               ?>
             </div>
-            <?php
-
-              if (isset($_GET['code']) || isset($_POST['code'])) {
-
-                $code = $_GET['code'] or $code = $_POST['code'];
-                $date_opd = $_GET['date'] or $date_opd = $_POST['date'];
-                $period = date("F-Y", strtotime($date_opd));
-                
-
-                
-                if (empty($code)) {
-                  header("Location: ../home.php");
-                  exit;
-                }
-                
-                $time = date('Y-m-d H:i:s');
-              }
-            ?>
             <div class="col-md-12 rounded" style="background-color: #6be3e9;">
               <label class="my-1 h6 bg-light border border-light p-2 rounded">
                 Zone:
@@ -292,7 +276,7 @@ include '../link.php';
                 <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                   aria-labelledby="v-pills-home-tab">
                   <?php
-                  require_once __DIR__ . '/sections/tabs-consult.php';
+                  require_once __DIR__ . '/../app/views/manage_consult.php';
                   ?>
                 </div>
                 <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
@@ -1009,8 +993,10 @@ include '../link.php';
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
                   aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
                 <div class="border border-danger mt-5 shadow rounded">
-                  <div class="row">
-                    <div class="col-md-12 text-center text-danger">
+                  <!-- <div class="row"> -->
+                  <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+
+                  <!-- <div class="col-md-12 text-center text-danger">
                       <br><br>Invoice
 
                     </div>
@@ -1025,8 +1011,8 @@ include '../link.php';
                     <div class="col-md-4 text-center text-danger">
                       <br><br>Referée
 
-                    </div>
-                  </div>
+                    </div> -->
+                  <!-- </div> -->
                 </div>
               </div>
             </div>

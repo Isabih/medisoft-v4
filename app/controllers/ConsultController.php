@@ -22,12 +22,23 @@ class ConsultController
     echo json_encode($acts);
   }
 
-  public function addAct($act_id, $act, $code, $price)
+  public function searchDiagnostics($query = '')
   {
-    if ($this->consultModel->insertAct($act_id, $act, $code, $price)) {
-      echo json_encode(["status" => "success"]);
-    } else {
-      echo json_encode(["status" => "error"]);
-    }
+    $diags = $this->consultModel->getDiagnostics($query);
+    echo json_encode($diags);
   }
+
+  public function searchDrugs($query = '')
+  {
+    $drugs = $this->consultModel->getDrugs($query);
+    echo json_encode($drugs);
+  }
+
+  public function searchConsummables($query = '')
+  {
+    $consum = $this->consultModel->getConsummables($query);
+    echo json_encode($consum);
+  }
+
+
 }
