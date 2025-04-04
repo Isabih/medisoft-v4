@@ -19,9 +19,4 @@ if ($method === 'GET' && isset($_GET['query'])) {
   exit;
 }
 
-if ($method === 'POST' && isset($_POST['act_id'])) {
-  $controller->addAct($_POST['act_id'], $_POST['act'], $_POST['code'], $_POST['price']);
-  exit;
-}
-
 echo json_encode(["error" => "Invalid request"]);

@@ -221,15 +221,6 @@ function showDrugs(drugs) {
 
   dropdown.style.display = drugs.length > 0 ? "block" : "none";
 }
-function insertValueDrug(drug) {
-  document.getElementById("searchDrugs").value = drug.description;
-  document.getElementById("pricedrug").value = drug.unit_price;
-  document.getElementById("drug_id").value = drug.prod_id;
-  document.getElementById("qtty").value = drug.qtty;
-  document.getElementById("insured").value = drug.insured;
-  document.getElementById("searchResultsDrugs").style.display = "none";
-  updateStockMessage(); // Update stock message
-}
 function updateStockMessage() {
   let availableQty = parseInt(document.getElementById("qtty").value || 0);
   let feedback = document.getElementById("qty-feedback");
@@ -279,6 +270,8 @@ function checkQuantityConsum() {
 function insertValueConsult(consult) {
   document.getElementById("searchConsult").value = consult.act;
   document.getElementById("price").value = consult.price;
+  document.getElementById("consult_id").value = consult.act_id;
+  document.getElementById("insured").value = consult.insured;
   document.getElementById("searchResultsConsult").style.display = "none";
 }
 function insertValueExam(exam) {
@@ -292,6 +285,15 @@ function insertValueDiag(diag) {
   document.getElementById("searchDiag").value = diag.english;
   document.getElementById("diagid").value = diag.id;
   document.getElementById("searchResultsDiag").style.display = "none";
+}
+function insertValueDrug(drug) {
+  document.getElementById("searchDrugs").value = drug.description;
+  document.getElementById("pricedrug").value = drug.unit_price;
+  document.getElementById("drug_id").value = drug.prod_id;
+  document.getElementById("qtty").value = drug.qtty;
+  document.getElementById("insured_drug").value = drug.insured;
+  document.getElementById("searchResultsDrugs").style.display = "none";
+  updateStockMessage(); // Update stock message
 }
 function insertValueSecondDiag(second) {
   document.getElementById("searchSecondDiag").value = second.english;
@@ -308,7 +310,9 @@ function insertValueConsum(consum) {
 }
 function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
+  document.getElementById("act_med_id").value = act.act_id;
   document.getElementById("priceActs").value = act.price;
+  document.getElementById("insured").value = consum.insured;
   document.getElementById("searchResultsActs").style.display = "none";
 }
 function insertValueHosp(hosp) {

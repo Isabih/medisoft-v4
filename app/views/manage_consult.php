@@ -31,44 +31,54 @@
 </nav>
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px;">
     <div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
-        <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchConsult"
-                placeholder="Search consultation..." autocomplete="off" onkeyup="fetchConsults(this.value,<?=$insu_id?>)">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
-        </div>
-        <div id="searchResultsConsult" class="suggestions-box"></div>
-        <input type="hidden" id="price" readonly>
-        <input type="hidden" id="client_id" value="<?= $code ?>">
-        <input type="hidden" id="date" value="<?= $date ?>">
-    </div>
-    <div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
-        <form id="orderExamForm">
+        <form id="orderConsultForm">
             <div class="d-flex">
-                <input class="col-5 form-control border border-success" type="text" id="searchExams"
-                    placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?=$insu_id?>)">
+                <input class="col-5 form-control border border-success" type="text" id="searchConsult"
+                    placeholder="Search consultation..." autocomplete="off" onkeyup="fetchConsults(this.value,<?= $insu_id ?>)">
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
-         <!-- #region -->  <div id="searchResultsExams" class="suggestions-box"></div>
+            <div id="searchResultsConsult" class="suggestions-box"></div>
             <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="act_id" id="act_id" readonly>
-            <input type="text" name="type" value="laboratoire" readonly>
-            <input type="text" name="unityp" id="priceExam" readonly>
+            <input type="text" name="item" id="consult_id" readonly>
+            <input type="text" name="type" value="consultation" readonly>
+            <input type="text" name="unityp" id="price" readonly>
             <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
+            <input type="text" name="period" value="<?php echo $period; ?>">
             <input type="text" name="date" value="<?= $date ?>">
             <input type="text" name="status" value="finished" readonly>
             <input type="text" name="insured" id="insured" readonly>
             <input type="text" name="quantity" value="1" readonly>
             <input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
         </form>
-            
+    </div>
+    <div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
+        <form id="orderExamForm">
+            <div class="d-flex">
+                <input class="col-5 form-control border border-success" type="text" id="searchExams"
+                    placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?= $insu_id ?>)">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </div>
+            <div id="searchResultsExams" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="item" id="act_id" readonly>
+            <input type="text" name="type" value="laboratoire" readonly>
+            <input type="text" name="unityp" id="priceExam" readonly>
+            <input type="text" name="service" value="<?= $_GET['service'] ?>">
+            <input type="text" name="period" value="<?php echo $period; ?>">
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="status" value="finished" readonly>
+            <input type="text" name="insured" id="insured" readonly>
+            <input type="text" name="quantity" value="1" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
+        </form>
+
     </div>
 
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchDiag"
                 placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+            <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsDiag" class="suggestions-box"></div>
         <input type="text" id="diagid" readonly>
@@ -80,20 +90,20 @@
             <div class="d-flex">
                 <input type="text" id="searchDrugs" class="col-5 form-control border border-success" placeholder="Search Drug..." onkeyup="fetchDrugs(this.value)">
                 <input type="number" name="quantity" id="quantity" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantity()">
-                <button type="submit" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
-            <input type="hidden" name="client_id" value="<?= $code ?>">
-            <input type="hidden" name="item" id="drug_id" readonly>
-            <input type="hidden" name="type" value="med" readonly>
-            <input type="hidden" name="unityp" id="pricedrug" readonly>
-            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
-            <input type="hidden" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
-            <input type="hidden" name="date" value="<?= $date ?>">
-            <input type="hidden" name="status" id="finished" readonly>
-            <input type="hidden" name="insured" id="insured" readonly>
-            <input type="hidden" name="availableqtty" id="qtty" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?>">
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="item" id="drug_id" readonly>
+            <input type="text" name="type" value="med" readonly>
+            <input type="text" name="unityp" id="pricedrug" readonly>
+            <input type="text" name="service" value="<?= $_GET['service'] ?>">
+            <input type="text" name="period" value="<?php echo $period; ?>">
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="status" value="finished" readonly>
+            <input type="text" name="insured" id="insured_drug" readonly>
+            <input type="text" name="availableqtty" id="qtty" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
             <div id="qty-feedback" class="col-5"></div>
         </form>
     </div>
@@ -102,7 +112,7 @@
             <div class="d-flex">
                 <input class="col-5 form-control border border-success" type="text" id="searchConsum" placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
                 <input type="number" name="quantity" id="quantityConsum" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantityConsum()">
-                <button type="submit" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsConsum" class="suggestions-box"></div>
             <input type="text" name="client_id" value="<?= $code ?>">
@@ -110,7 +120,7 @@
             <input type="text" name="type" value="consommable" readonly>
             <input type="text" name="unityp" id="priceConsum" readonly>
             <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
+            <input type="text" name="period" value="<?php echo $period; ?>">
             <input type="text" name="date" value="<?= $date ?>">
             <input type="text" name="status" value="finished" readonly>
             <input type="text" name="insured" value="1" readonly>
@@ -120,21 +130,31 @@
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-act-med" role="tabpanel" aria-labelledby="nav-act-med-tab">
-        <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchActs"
-                placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value,<?=$insu_id?>)">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
-        </div>
-        <div id="searchResultsActs" class="suggestions-box"></div>
-        <input type="text" id="priceActs" readonly>
-        <input type="hidden" id="client_id" value="<?= $code ?>">
-        <input type="hidden" id="date" value="<?= $date ?>">
+        <form id="orderActForm">
+            <div class="d-flex">
+                <input class="col-5 form-control border border-success" type="text" id="searchActs"
+                    placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value,<?= $insu_id ?>)">
+                <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </div>
+            <div id="searchResultsActs" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="item" id="act_med_id" readonly>
+            <input type="text" name="type" value="consultation" readonly>
+            <input type="text" name="unityp" id="priceActs" readonly>
+            <input type="text" name="service" value="<?= $_GET['service'] ?>">
+            <input type="text" name="period" value="<?php echo $period; ?>">
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="status" value="finished" readonly>
+            <input type="text" name="insured" id="insured" readonly>
+            <input type="text" name="quantity" value="1" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
+        </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-hospital" role="tabpanel" aria-labelledby="nav-hospital-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchHosp"
-                placeholder="Search Hospitalisation..." autocomplete="off" onkeyup="fetchHosp(this.value,<?=$insu_id?>)">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+                placeholder="Search Hospitalisation..." autocomplete="off" onkeyup="fetchHosp(this.value,<?= $insu_id ?>)">
+            <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsHosp" class="suggestions-box"></div>
         <input type="text" id="priceHosp" readonly>
@@ -144,7 +164,7 @@
     <div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" placeholder="insert reference..." autocomplete="off">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
+            <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">

@@ -24,12 +24,12 @@
                 <!-- <span class="text-primary">Suggestion Prescription</span> -->
                 <!-- <hr> -->
             </td>
-            <td>
-                <div class="border-bottom"></div>
+            <td id="ordersConsumTable">
+                <div id="consumable-data"></div>
                 <strong>TOTAL:.. .</strong>
             </td>
-            <td class="bg-light">
-                <div class="border-bottom"></div>
+            <td class="bg-light" id="ordersActMedicalTable">
+                <div id="act-medical-data"></div>
                 <strong>TOTAL:.. .</strong>
             </td>
             <td>

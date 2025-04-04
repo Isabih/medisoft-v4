@@ -5,6 +5,7 @@ session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
+
 include '../link.php';
 ?>
 
@@ -51,6 +52,7 @@ include '../link.php';
               <?php
               require_once __DIR__ . '/sections/patient.php';
               $date_opd = $date;
+              $period = date('F-Y', strtotime($date));
               ?>
             </div>
             <div class="col-md-12 rounded" style="background-color: #6be3e9;">

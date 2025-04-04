@@ -14,7 +14,7 @@ class Consult
   public function getActs($type, $insu, $search = '')
   {
     $priceColumn = $this->getPriceColumn($insu);
-    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search";
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search LIMIT 5";
     
     $stmt = $this->db->prepare($sql);
     
@@ -29,7 +29,7 @@ class Consult
   }
   public function getDiagnostics($search = '')
   {
-    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search";
+    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 5";
     
     $stmt = $this->db->prepare($sql);
     
@@ -55,7 +55,7 @@ class Consult
   }
   public function getConsummables($search = '')
   {
-    $sql = "SELECT id,name_consommable,unit_price,qtty FROM consommables WHERE name_consommable	 LIKE :search";
+    $sql = "SELECT id,name_consommable,unit_price,qtty FROM consommables WHERE name_consommable	 LIKE :search LIMIT 5";
     
     $stmt = $this->db->prepare($sql);
     

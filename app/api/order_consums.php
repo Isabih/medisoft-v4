@@ -116,7 +116,7 @@ class OrdersAPI
     $client_id = $_GET['client_id'];
     $date = $_GET['date'] ?? null;
 
-    $orders = $this->ordersModel->getDrugOrders($client_id, $date);
+    $orders = $this->ordersModel->getConsumOrders($client_id, $date);
     echo json_encode($orders);
   }
 }

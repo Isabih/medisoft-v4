@@ -55,7 +55,7 @@ class Orders
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
     FROM orders o
     JOIN products p ON o.item = p.prod_id
-    WHERE o.client_id = :client_id";
+    WHERE o.type='med' AND o.client_id = :client_id";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
@@ -69,10 +69,10 @@ class Orders
   }
   public function getConsumOrders($client_id, $date = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable
     FROM orders o
-    JOIN products p ON o.item = p.prod_id
-    WHERE o.client_id = :client_id";
+    JOIN consommables c ON o.item = c.id
+    WHERE o.type='consommable' AND o.client_id = :client_id";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
