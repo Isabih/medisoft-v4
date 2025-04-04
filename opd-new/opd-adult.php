@@ -57,13 +57,13 @@ include '../link.php';
               <label class="my-1 h6 bg-light border border-light p-2 rounded">
                 Zone:
                 <input type="radio" name="zone_selection" id="pcm39"
-                  onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 HZ:
                 <input type="radio" name="zone_selection" id="pcm40"
-                  onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 HD:
                 <input type="radio" name="zone_selection" id="pcm41"
-                  onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 <script>
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
@@ -246,6 +246,51 @@ include '../link.php';
                   <input type="radio" name="fever_history" id="pcm36"
                     onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
+                    <script>
+                    // Function to update fever history selection via API.
+                    function updateFeverHistorySelection(selectedValue, date, client, service) {
+                        $.ajax({
+                            url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
+                            type: "GET",
+                            data: {
+                                value: selectedValue,
+                                date: date,
+                                client: client,
+                                service: service,
+                                type: "radio"
+                            },
+                            success: function(response) {
+                                console.log("Fever history updated: " + response.message);
+                            },
+                            error: function(jXHR, textStatus, errorThrown) {
+                                alert("Error updating fever history: " + errorThrown);
+                            }
+                        });
+                    }
+
+                    // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
+                    $(document).ready(function(){
+                        $.ajax({
+                            url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
+                            type: "GET",
+                            data: {
+                                action: "get",
+                                date: "<?= $date_opd ?>",
+                                client: "<?= $code ?>",
+                                service: "<?= $service ?>"
+                            },
+                            success: function(response) {
+                                if(response.status === 'success' && response.selected !== null) {
+                                    $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
+                                }
+                            },
+                            error: function(jXHR, textStatus, errorThrown) {
+                                console.log("Error retrieving fever history selection: " + errorThrown);
+                            }
+                        });
+                    });
+                    </script>
+
                 </div>
                 <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
                   data-bs-target="#v-GroupName6Div" type="button" role="tab"
@@ -267,6 +312,47 @@ include '../link.php';
                       onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
                     ]
                   </label>
+
+                  <script>
+                  // Function to update outcome selection via API.
+                  function updateOutcomeSelection(selectedValue, date, client, service) {
+                      $.ajax({
+                          url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
+                          type: "GET",
+                          data: "value=" + selectedValue +
+                                "&date=" + date +
+                                "&client=" + client +
+                                "&service=" + service +
+                                "&type=radio",
+                          success: function(response) {
+                              console.log("Outcome selection updated: " + response.message);
+                          },
+                          error: function(jXHR, textStatus, errorThrown) {
+                              alert("Error updating outcome selection: " + errorThrown);
+                          }
+                      });
+                  }
+
+                  // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
+                  $(document).ready(function(){
+                      $.ajax({
+                          url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
+                          type: "GET",
+                          data: "action=get" +
+                                "&date=" + "<?= $date_opd ?>" +
+                                "&client=" + "<?= $code ?>" +
+                                "&service=" + "<?= $service ?>",
+                          success: function(response) {
+                              if(response.status === 'success' && response.selected !== null) {
+                                  $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
+                              }
+                          },
+                          error: function(jXHR, textStatus, errorThrown) {
+                              console.log("Error retrieving outcome selection: " + errorThrown);
+                          }
+                      });
+                  });
+                  </script>
                 </div>
                 <a href="../new.php?client_id=<?= $code ?>" target="_blank"
                   class="btn btn-success mb-1">Historique </a>
