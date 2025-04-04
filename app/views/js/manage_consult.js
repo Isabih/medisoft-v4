@@ -284,6 +284,8 @@ function insertValueConsult(consult) {
 function insertValueExam(exam) {
   document.getElementById("searchExams").value = exam.act;
   document.getElementById("priceExam").value = exam.price;
+  document.getElementById("act_id").value = exam.act_id;
+  document.getElementById("insured").value = exam.insured;
   document.getElementById("searchResultsExams").style.display = "none";
 }
 function insertValueDiag(diag) {

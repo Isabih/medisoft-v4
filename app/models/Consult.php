@@ -14,7 +14,7 @@ class Consult
   public function getActs($type, $insu, $search = '')
   {
     $priceColumn = $this->getPriceColumn($insu);
-    $sql = "SELECT act_id, act, code, $priceColumn AS price FROM acts WHERE type = :type AND act LIKE :search";
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE type = :type AND act LIKE :search";
     
     $stmt = $this->db->prepare($sql);
     

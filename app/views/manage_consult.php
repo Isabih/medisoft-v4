@@ -42,15 +42,26 @@
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
-        <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchExams"
-                placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?=$insu_id?>)">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
-        </div>
-        <div id="searchResultsExams" class="suggestions-box"></div>
-        <input type="text" id="priceExam" readonly>
-        <input type="hidden" id="client_id" value="<?= $code ?>">
-        <input type="hidden" id="date" value="<?= $date ?>">
+        <form id="orderExamForm">
+            <div class="d-flex">
+                <input class="col-5 form-control border border-success" type="text" id="searchExams"
+                    placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?=$insu_id?>)">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </div>
+         <!-- #region -->  <div id="searchResultsExams" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="act_id" id="act_id" readonly>
+            <input type="text" name="type" value="laboratoire" readonly>
+            <input type="text" name="unityp" id="priceExam" readonly>
+            <input type="text" name="service" value="<?= $_GET['service'] ?>">
+            <input type="text" name="period" value="<?php $period = date('F-Y', strtotime($date));echo $period; ?>">
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="status" value="finished" readonly>
+            <input type="text" name="insured" id="insured" readonly>
+            <input type="text" name="quantity" value="1" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
+        </form>
+            
     </div>
 
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">

@@ -43,6 +43,25 @@ $(document).ready(function () {
       },
     });
   });
+  $("#orderExamForm").submit(function (e) {
+    e.preventDefault();
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_exams.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        alert(response.message);
+        $("#orderExamForm")[0].reset();
+        loadDrugOrders();
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
 
   // Load orders dynamically
   function loadDrugOrders() {
