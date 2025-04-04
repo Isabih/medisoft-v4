@@ -73,13 +73,13 @@ include '../link.php';
               <label class="my-1 h6 bg-light border border-light p-2 rounded">
                 Zone:
                 <input type="radio" name="zone_selection" id="pcm39"
-                  onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 HZ:
                 <input type="radio" name="zone_selection" id="pcm40"
-                  onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 HD:
                 <input type="radio" name="zone_selection" id="pcm41"
-                  onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 <script>
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
