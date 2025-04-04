@@ -25,7 +25,7 @@ $(document).ready(function () {
   // Load orders dynamically
   function loadOrders() {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/orders.php?client_id=699&date=2025-04-04", // Change to dynamic client_id
+      url: "http://localhost/medisoft/app/api/orders.php?client_id=695&date=2025-04-04", // Change to dynamic client_id
       type: "GET",
       success: function (response) {
         var ordersDrugTable = $("#ordersDrugTable #medicines-data");

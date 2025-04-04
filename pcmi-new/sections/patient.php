@@ -39,12 +39,13 @@ if ($code):
   $nida = htmlspecialchars($data['nida']);
   $upid = $data['upid'];
   $insu = $data['insurance'];
+  $insu_id = $data['insu_id'];
   $district = $data['district'];
   $sector = $data['sector'];
   $cell = $data['cell'];
   $vill = $data['village'];
   $service_name = $data['service'];
-  $date = date('Y-m-d');
+  $date = $_GET['date']??date('Y-m-d');
 ?>
 
   <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
@@ -75,10 +76,14 @@ if ($code):
       echo htmlspecialchars($data['upid']);
     }
     ?>&nbsp;
-</div>
+  </div>
 <?php
 endif;
 else:
-  echo '<span style="color:salmon;">This Patient has no UPID</span>';
+  $district = 'none';
+  $sector ='none';
+  $cell = 'none';
+  $vill = 'none';
+  echo '<font color=salmon size=+3>Select Patient Please ..!!</font>';
 endif;
 ?>
