@@ -42,7 +42,7 @@ class Consult
   }
   public function getDrugs($search = '')
   {
-    $sql = "SELECT prod_id,description,full_desc,unit_price,qtty FROM products WHERE description LIKE :search OR  full_desc LIKE :search LIMIT 5";
+    $sql = "SELECT prod_id,description,full_desc,unit_price,qtty,insured FROM products WHERE description LIKE :search OR  full_desc LIKE :search LIMIT 5";
     
     $stmt = $this->db->prepare($sql);
     

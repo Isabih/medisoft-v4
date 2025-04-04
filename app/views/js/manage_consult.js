@@ -224,7 +224,9 @@ function showDrugs(drugs) {
 function insertValueDrug(drug) {
   document.getElementById("searchDrugs").value = drug.description;
   document.getElementById("pricedrug").value = drug.unit_price;
+  document.getElementById("drug_id").value = drug.prod_id;
   document.getElementById("qtty").value = drug.qtty;
+  document.getElementById("insured").value = drug.insured;
   document.getElementById("searchResultsDrugs").style.display = "none";
   updateStockMessage(); // Update stock message
 }
