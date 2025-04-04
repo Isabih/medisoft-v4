@@ -33,7 +33,7 @@
     <div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchConsult"
-                placeholder="Search consultation..." autocomplete="off" onkeyup="fetchActs(this.value)">
+                placeholder="Search consultation..." autocomplete="off" onkeyup="fetchConsults(this.value,<?=$insu_id?>)">
             <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsConsult" class="suggestions-box"></div>
@@ -44,11 +44,11 @@
     <div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchExams"
-                placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value)">
+                placeholder="Search Exams..." autocomplete="off" onkeyup="fetchExam(this.value,<?=$insu_id?>)">
             <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsExams" class="suggestions-box"></div>
-        <input type="hidden" id="priceExam" readonly>
+        <input type="text" id="priceExam" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
@@ -60,7 +60,7 @@
             <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
         </div>
         <div id="searchResultsDiag" class="suggestions-box"></div>
-        <input type="hidden" id="diagid" readonly>
+        <input type="text" id="diagid" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
@@ -71,7 +71,7 @@
             <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
         </div>
         <div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
-        <input type="hidden" id="pricedrug" readonly>
+        <input type="text" id="pricedrug" readonly>
         <input type="hidden" id="qtty" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
@@ -79,44 +79,44 @@
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
         <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchConsum"
-                placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
+            <input class="col-5 form-control border border-success" type="text" id="searchConsum" placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
+            <input type="number" id="quantityConsum" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantityConsum()">
             <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
         </div>
         <div id="searchResultsConsum" class="suggestions-box"></div>
         <input type="hidden" id="priceConsum" readonly>
+        <input type="hidden" id="qttyConsum" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
+        <div id="qtyconsum-feedback" class="col-5"></div>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-act-med" role="tabpanel" aria-labelledby="nav-act-med-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchActs"
-                placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value)">
+                placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value,<?=$insu_id?>)">
             <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
         </div>
         <div id="searchResultsActs" class="suggestions-box"></div>
-        <input type="hidden" id="priceActs" readonly>
+        <input type="text" id="priceActs" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-hospital" role="tabpanel" aria-labelledby="nav-hospital-tab">
         <div class="d-flex">
             <input class="col-5 form-control border border-success" type="text" id="searchHosp"
-                placeholder="Search Hospitalisation..." autocomplete="off" onkeyup="fetchHosp(this.value)">
+                placeholder="Search Hospitalisation..." autocomplete="off" onkeyup="fetchHosp(this.value,<?=$insu_id?>)">
             <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
         </div>
         <div id="searchResultsHosp" class="suggestions-box"></div>
-        <input type="hidden" id="priceHosp" readonly>
+        <input type="text" id="priceHosp" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
         <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchExam"
-                placeholder="Search consultation..." autocomplete="off">
+            <input class="col-5 form-control border border-success" type="text" placeholder="insert reference..." autocomplete="off">
             <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button>
         </div>
-        <div id="searchResultsConsult"></div>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
@@ -127,7 +127,7 @@
             <button type=" button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsSecondDiag" class="suggestions-box"></div>
-        <input type="hidden" id="diagid" readonly>
+        <input type="text" id="secdiagid" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>

@@ -39,7 +39,7 @@ if ($code):
   $nida = htmlspecialchars($data['nida']);
   $upid = $data['upid'];
   $insu = $data['insurance'];
-  $insurance_id = $data['insu_id'];
+  $insu_id = $data['insu_id'];
   $district = $data['district'];
   $sector = $data['sector'];
   $cell = $data['cell'];
