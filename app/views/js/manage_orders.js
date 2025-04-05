@@ -83,6 +83,7 @@ $(document).ready(function () {
       },
     });
   });
+
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
@@ -95,6 +96,26 @@ $(document).ready(function () {
       success: function (response) {
         alert(response.message);
         $("#orderActForm")[0].reset();
+        loadDrugOrders();
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
+
+  $("#orderHospForm").submit(function (e) {
+    e.preventDefault();
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        alert(response.message);
+        $("#orderHospForm")[0].reset();
         loadDrugOrders();
       },
       error: function () {
@@ -130,6 +151,7 @@ $(document).ready(function () {
       },
     });
   }
+
   function loadConsumOrders() {
     $.ajax({
       url: "http://localhost/medisoft/app/api/order_consums.php?client_id=695&date=2025-04-04", // Change to dynamic client_id

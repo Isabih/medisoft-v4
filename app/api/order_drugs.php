@@ -18,16 +18,7 @@ class OrdersAPI
 
     switch ($method) {
       case 'POST':
-        $this->insertOrder();
-        break;
-      case 'PUT':
-        $this->updateOrder();
-        break;
-      case 'DELETE':
-        $this->deleteOrder();
-        break;
-      case 'GET':
-        $this->getOrders();
+        $this->handleFullInsert(); // 🔄 Our new combined method
         break;
       default:
         http_response_code(405);
@@ -36,16 +27,18 @@ class OrdersAPI
     }
   }
 
-  private function insertOrder()
+  private function handleFullInsert()
   {
     $input = json_decode(file_get_contents("php://input"), true);
+
     if (!$input) {
       http_response_code(400);
       echo json_encode(["message" => "Invalid JSON input"]);
       return;
     }
 
-    $data = [
+    // Step 1: Insert Order
+    $orderData = [
       "client_id" => $input['client_id'] ?? null,
       "item" => $input['item'] ?? null,
       "type" => $input['type'] ?? null,
@@ -59,14 +52,71 @@ class OrdersAPI
       "user" => $input['user'] ?? null,
     ];
 
-    $result = $this->ordersModel->insertOrder($data);
-    if ($result['status'] === 'success') {
-      http_response_code(201);
-      echo json_encode(["message" => "Order created", "order_id" => $result['order_id']]);
-    } else {
+    $orderResult = $this->ordersModel->insertOrder($orderData);
+
+    if ($orderResult['status'] !== 'success') {
       http_response_code(500);
-      echo json_encode(["message" => "Error inserting order", "error" => $result['message']]);
+      echo json_encode(["message" => "Order insert failed", "error" => $orderResult['message']]);
+      return;
     }
+
+    $order_id = $orderResult['order_id'];
+
+    // Step 2: Insert Encounter
+    $encounterData = [
+      "encount_id" => $input['encount_id'] ?? null,
+      "type" => $input['type-enc'] ?? null,
+      "upid" => $input['upid'] ?? null,
+      "order_id" => $order_id,
+      "date" => $input['date'] ?? date('Y-m-d'),
+      "rhie_status" => $input['rhie_status'] ?? 'pending',
+    ];
+
+    $encounterResult = $this->ordersModel->insertEncounter($encounterData);
+
+    if ($encounterResult['status'] !== 'success') {
+      http_response_code(500);
+      echo json_encode(["message" => "Encounter insert failed", "error" => $encounterResult['message']]);
+      return;
+    }
+    // Step 3: Insert Posologie
+    $posoData = [
+      "order_id" => $order_id,
+      "client_id" => $input['client_id'] ?? null,
+      "prod_id" => $input['prod_id'] ?? null,
+      "item" => $input['item'] ?? null,
+      "posologie" => $input['posologie'] ?? null,
+      "duration" => $input['duration'] ?? null,
+      "date" => $input['date'] ?? date('Y-m-d'),
+    ];
+    // make correction in this json for testing in postman
+    // {
+    //     "client_id": "1",
+
+    //     "date": "2025-04-05",
+    //     "encount_id": "E001",
+    //     "type": "drug",
+    //     "upid": "U123",
+    //     "rhie_status": "active"
+
+   
+
+    $posoResult = $this->ordersModel->insertPosologie($posoData);
+
+    if ($posoResult['status'] !== 'success') {
+      http_response_code(500);
+      echo json_encode(["message" => "Posologie insert failed", "error" => $posoResult['message']]);
+      return;
+    }
+
+    // 🎉 Final success response
+    http_response_code(201);
+    echo json_encode([
+      "message" => "Order, encounter, and posologie created",
+      "order_id" => $order_id,
+      "encounter_id" => $encounterResult['encounter_id'],
+      "posologie_id" => $posoResult['posologie_id']
+    ]);
   }
 
   private function updateOrder()

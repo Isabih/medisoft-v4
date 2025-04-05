@@ -317,6 +317,8 @@ function insertValueActs(act) {
 }
 function insertValueHosp(hosp) {
   document.getElementById("searchHosp").value = hosp.act;
+  document.getElementById("act_hosp_id").value = hosp.act_id;
   document.getElementById("priceHosp").value = hosp.price;
+  document.getElementById("insured_hosp").value = hosp.insured;
   document.getElementById("searchResultsHosp").style.display = "none";
 }

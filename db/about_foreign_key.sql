@@ -22,9 +22,22 @@ ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE `upid_patients` ADD `patient_id` INT NOT NULL AFTER `document_number`;
 
 ALTER TABLE encounter_patients 
-ADD CONSTRAINT fk_encounter_patients_patient
-FOREIGN KEY (patient_id)
-REFERENCES patients(patient_id) 
+ADD CONSTRAINT fk_encounter_patients_orders
+FOREIGN KEY (order_id)
+REFERENCES orders(order_id) 
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+ALTER TABLE hospital 
+ADD CONSTRAINT fk_hospital_orders
+FOREIGN KEY (order_id)
+REFERENCES orders(order_id) 
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE posologie 
+ADD CONSTRAINT fk_posologie_orders
+FOREIGN KEY (order_id)
+REFERENCES orders(order_id) 
 ON DELETE CASCADE ON UPDATE CASCADE;
 
 
