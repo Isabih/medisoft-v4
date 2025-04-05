@@ -88,18 +88,23 @@
 	<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
 		<form id="orderDrugForm">
 			<div class="d-flex">
-				<input type="text" id="searchDrugs" class="col-5 form-control border border-success" placeholder="Search Drug..." onkeyup="fetchDrugs(this.value)">
+				<input type="text" name="item_poso" id="searchDrugs" class="col-5 form-control border border-success" placeholder="Search Drug..." onkeyup="fetchDrugs(this.value)">
 				<input type="number" name="quantity" id="quantity" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantity()">
+				<input type="text" name="posologie" class="col-2 mx-2 form-control border border-success" placeholder="posologie" oninput="checkQuantity()">
+				<input type="text" name="duration" class="col-1 mx-2 form-control border border-success" placeholder="duration" oninput="checkQuantity()">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
 			<div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
 			<input type="text" name="client_id" value="<?= $code ?>">
+			<input type="text" name="encount_id" value="<?= $encount_id ?>">
 			<input type="text" name="item" id="drug_id" readonly>
 			<input type="text" name="type" value="med" readonly>
+			<input type="text" name="type-encounter" value="medication" readonly>
 			<input type="text" name="unityp" id="pricedrug" readonly>
 			<input type="text" name="service" value="<?= $_GET['service'] ?>">
 			<input type="text" name="period" value="<?php echo $period; ?>">
 			<input type="text" name="date" value="<?= $date ?>">
+			<input type="text" name="upid" value="<?= $upid ?>">
 			<input type="text" name="status" value="finished" readonly>
 			<input type="text" name="insured" id="insured_drug" readonly>
 			<input type="text" name="availableqtty" id="qtty" readonly>

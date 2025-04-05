@@ -20,12 +20,22 @@ class OrdersAPI
       case 'POST':
         $this->handleFullInsert(); // 🔄 Our new combined method
         break;
+      case 'PUT':
+        $this->updateOrder();
+        break;
+      case 'DELETE':
+        $this->deleteOrder();
+        break;
+      case 'GET':
+        $this->getOrders();
+        break;
       default:
         http_response_code(405);
         echo json_encode(["message" => "Method not allowed"]);
         break;
     }
   }
+
 
   private function handleFullInsert()
   {
@@ -65,11 +75,11 @@ class OrdersAPI
     // Step 2: Insert Encounter
     $encounterData = [
       "encount_id" => $input['encount_id'] ?? null,
-      "type" => $input['type-enc'] ?? null,
+      "type" => $input['type-encounter'] ?? null,
       "upid" => $input['upid'] ?? null,
       "order_id" => $order_id,
       "date" => $input['date'] ?? date('Y-m-d'),
-      "rhie_status" => $input['rhie_status'] ?? 'pending',
+      "rhie_status" => $input['rhie_status'] ?? 0,
     ];
 
     $encounterResult = $this->ordersModel->insertEncounter($encounterData);
@@ -83,23 +93,13 @@ class OrdersAPI
     $posoData = [
       "order_id" => $order_id,
       "client_id" => $input['client_id'] ?? null,
-      "prod_id" => $input['prod_id'] ?? null,
-      "item" => $input['item'] ?? null,
+      "prod_id" => $input['item'] ?? null,
+      "item" => $input['item_poso'] ?? null,
       "posologie" => $input['posologie'] ?? null,
       "duration" => $input['duration'] ?? null,
       "date" => $input['date'] ?? date('Y-m-d'),
     ];
-    // make correction in this json for testing in postman
-    // {
-    //     "client_id": "1",
 
-    //     "date": "2025-04-05",
-    //     "encount_id": "E001",
-    //     "type": "drug",
-    //     "upid": "U123",
-    //     "rhie_status": "active"
-
-   
 
     $posoResult = $this->ordersModel->insertPosologie($posoData);
 
