@@ -1,33 +1,40 @@
 <?php
 require_once __DIR__ . '/../models/Orders.php';
+require_once __DIR__ . '/../models/Hospitalized.php';
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 
 header("Content-Type: application/json");
 
 class OrdersAPI
 {
   private $hospitalModel;
+  private $ordersModel;
 
   public function __construct()
   {
+    $this->ordersModel = new Orders();
     $this->hospitalModel = new Hospitalized();
   }
 
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
+    $input = json_decode(file_get_contents("php://input"), true);
 
     switch ($method) {
       case 'POST':
-        $this->insertHospital();
+        $this->handlePost($input);
         break;
       case 'PUT':
-        $this->updateHospital();
+        // You can implement PUT logic if needed
         break;
       case 'DELETE':
-        $this->deleteHospital();
+        // You can implement DELETE logic if needed
         break;
       case 'GET':
-        $this->getHospital();
+        // You can implement GET logic if needed
         break;
       default:
         http_response_code(405);
@@ -36,82 +43,68 @@ class OrdersAPI
     }
   }
 
-  private function insertHospital()
+  private function handlePost($input)
   {
-    $input = json_decode(file_get_contents("php://input"), true);
     if (!$input) {
       http_response_code(400);
       echo json_encode(["message" => "Invalid JSON input"]);
       return;
     }
 
-    $data = [
-      "entry_date" => $_POST['entry_date'] ?? date('Y-m-d'), //13
-      "exit_date" => $_POST['exit_date'] ?? date('Y-m-d'), //14
+    // First insert the order
+    $orderData = [
       "client_id" => $input['client_id'] ?? null,
+      "item" => $input['item'] ?? null,
+      "type" => $input['type'] ?? null,
+      "quantity" => $input['quantity'] ?? 1,
+      "unityp" => $input['unityp'] ?? null,
+      "service" => $input['service'] ?? null,
+      "period" => $input['period'] ?? date('F-Y'),
+      "date" => $input['date'] ?? date('Y-m-d'),
+      "status" => $input['status'] ?? 'finished',
+      "insured" => $input['insured'] ?? '',
+      "user" => $input['user'] ?? null,
+    ];
+
+    $orderResult = $this->ordersModel->insertOrder($orderData);
+
+    if ($orderResult['status'] !== 'success') {
+      http_response_code(500);
+      echo json_encode(["message" => "Error inserting order", "error" => $orderResult['message']]);
+      return;
+    }
+
+    $order_id = $orderResult['order_id'];
+
+    // Then insert the hospital record with order_id
+    $hospitalData = [
+      "entry_date" => $input['entry_date'] ?? date('Y-m-d'),
+      "exit_date" => $input['exit_date'] ?? date('Y-m-d'),
+      "client_id" => $input['client_id'] ?? null,
+      "order_id" => $order_id,
       "date" => $input['date'] ?? date('Y-m-d'),
       "user" => $input['user'] ?? null,
     ];
 
-    $result = $this->hospitalModel->insertHospital($data);
-    if ($result['status'] === 'success') {
-      http_response_code(201);
-      echo json_encode(["message" => "Order created", "order_id" => $result['order_id']]);
-    } else {
-      http_response_code(500);
-      echo json_encode(["message" => "Error inserting order", "error" => $result['message']]);
-    }
-  }
+    $hospitalResult = $this->hospitalModel->insertHospital($hospitalData);
 
-  private function updateHospital()
-  {
-    $input = json_decode(file_get_contents("php://input"), true);
-    if (!$input || !isset($input['id'])) {
-      http_response_code(400);
-      echo json_encode(["message" => "Invalid input, ID required"]);
+    if ($hospitalResult['status'] !== 'success') {
+      http_response_code(500);
+      echo json_encode([
+        "message" => "Order created but hospital insert failed",
+        "order_id" => $order_id,
+        "error" => $hospitalResult['message']
+      ]);
       return;
     }
 
-    $result = $this->hospitalModel->updateHospital($input);
-    if ($result) {
-      echo json_encode(["message" => "Order updated successfully"]);
-    } else {
-      http_response_code(500);
-      echo json_encode(["message" => "Error updating order"]);
-    }
-  }
-
-  private function deleteHospital()
-  {
-    parse_str(file_get_contents("php://input"), $input);
-    if (!isset($input['id'])) {
-      http_response_code(400);
-      echo json_encode(["message" => "Order ID required"]);
-      return;
-    }
-
-    $result = $this->hospitalModel->deleteHospital($input['id']);
-    if ($result) {
-      echo json_encode(["message" => "Order deleted successfully"]);
-    } else {
-      http_response_code(500);
-      echo json_encode(["message" => "Error deleting order"]);
-    }
-  }
-
-  private function getHospital()
-  {
-    if (!isset($_GET['client_id'])) {
-      http_response_code(400);
-      echo json_encode(["message" => "Client ID required"]);
-      return;
-    }
-
-    $client_id = $_GET['client_id'];
-    $date = $_GET['date'] ?? null;
-
-    $hospital = $this->hospitalModel->getHospital($client_id, $date);
-    echo json_encode($hospital);
+    // Success response
+    http_response_code(201);
+    echo json_encode([
+      "message" => "Order and hospital record created successfully",
+      "order_id" => $order_id,
+      "id_hosp" => $hospitalResult['id_hosp'] ?? null
+    ]);
   }
 }
 

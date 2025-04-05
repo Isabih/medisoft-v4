@@ -27,7 +27,8 @@ class Orders
       $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); //4
       $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR); //5
       //time is now
-      $stmt->bindParam(':time', date('Y-m-d H:i:s'), PDO::PARAM_STR); //6
+      $now = date('Y-m-d H:i:s');
+      $stmt->bindParam(':time', $now, PDO::PARAM_STR);
       $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR); //7
       $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);  //8
       $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
@@ -49,7 +50,72 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+  //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
+  public function insertEncounter($data)
+  {
+    $this->db->beginTransaction(); // Start a transaction
 
+    try {
+      // Insert into encounter
+      $sql = "INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:date,:rhie_status)";
+
+      $stmt = $this->db->prepare($sql);
+      // Bind parameters using PDO's named parameters
+      $stmt->bindParam(':encount_id', $data['encount_id'], PDO::PARAM_STR); //1
+      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //2
+      $stmt->bindParam(':upid', $data['upid'], PDO::PARAM_STR); //3
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //4
+      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //5
+      $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //6
+
+      // Execute the query
+      $stmt->execute();
+      $encounter_id = $this->db->lastInsertId();  // Get the last inserted ID
+
+      // Commit the transaction
+      $this->db->commit();
+
+      return ['status' => 'success', 'encounter_id' => $encounter_id];
+    } catch (Exception $e) {
+      // Rollback the transaction in case of error
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+  }
+
+  //create insertPosologie method order_id,client_id,prod_id,item,posologie,duration,date
+  public function insertPosologie($data)
+  {
+    $this->db->beginTransaction(); // Start a transaction
+
+    try {
+      // Insert into posologie
+      $sql = "INSERT INTO posologie (order_id,client_id,prod_id,item,posologie,duration,date) VALUES (:order_id,:client_id,:prod_id,:item,:posologie,:duration,:date)";
+
+      $stmt = $this->db->prepare($sql);
+      // Bind parameters using PDO's named parameters
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //1
+      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //2
+      $stmt->bindParam(':prod_id', $data['prod_id'], PDO::PARAM_STR); //3
+      $stmt->bindParam(':item', $data['item'], PDO::PARAM_STR); //4
+      $stmt->bindParam(':posologie', $data['posologie'], PDO::PARAM_STR); //5
+      $stmt->bindParam(':duration', $data['duration'], PDO::PARAM_STR); //6
+      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //7
+
+      // Execute the query
+      $stmt->execute();
+      $posologie_id = $this->db->lastInsertId();  // Get the last inserted ID
+
+      // Commit the transaction
+      $this->db->commit();
+
+      return ['status' => 'success', 'posologie_id' => $posologie_id];
+    } catch (Exception $e) {
+      // Rollback the transaction in case of error
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+  }
   public function getDrugOrders($client_id, $date = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description

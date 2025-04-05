@@ -151,28 +151,38 @@
 		</form>
 	</div>
 	<div class="tab-pane fade mx-2 m-3" id="nav-hospital" role="tabpanel" aria-labelledby="nav-hospital-tab">
-		<div class="d-flex">
-			<div class="col-5">
-				<label for="">Type</label>
-				<input class="form-control border border-success" type="text" id="searchHosp" placeholder="Search Hospitalisation..." autocomplete="off" onkeyup="fetchHosp(this.value,<?= $insu_id ?>)">
+		<form id="orderHospForm">
+			<div class="d-flex">
+				<div class="col-5">
+					<label for="">Type</label>
+					<input class="form-control border border-success" type="text" id="searchHosp" placeholder="Search Hospitalisation..." autocomplete="off" onkeyup="fetchHosp(this.value,<?= $insu_id ?>)">
+				</div>
+				<div class="col-2">
+					<label for="">Entry </label>
+					<input type="date" name="entry_date" value="<?= $date ?>" class="form-control border border-success">
+				</div>
+				<div class="col-2">
+					<label for="">Exit</label>
+					<input type="date" name="exit_date" value="<?= $date ?>" class="form-control border border-success">
+				</div>
+				<div class="col-1">
+					<label for="">&nbsp;</label>
+					<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+				</div>
 			</div>
-			<div class="col-2">
-				<label for="">Entry </label>
-				<input type="date" name="date" value="<?= $date ?>" class="form-control border border-success">
-			</div>
-			<div class="col-2">
-				<label for="">Exit</label>
-				<input type="date" name="date" value="<?= $date ?>" class="form-control border border-success">
-			</div>
-			<div class="col-1">
-				<label for="">&nbsp;</label>
-				<button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
-			</div>
-		</div>
-		<div id="searchResultsHosp" class="suggestions-box"></div>
-		<input type="text" id="priceHosp" readonly>
-		<input type="hidden" id="client_id" value="<?= $code ?>">
-		<input type="hidden" id="date" value="<?= $date ?>">
+			<div id="searchResultsHosp" class="suggestions-box"></div>
+			<input type="text" name="client_id" value="<?= $code ?>">
+			<input type="text" name="item" id="act_hosp_id" readonly>
+			<input type="text" name="type" value="hospitalisation" readonly>
+			<input type="text" name="unityp" id="priceHosp" readonly>
+			<input type="text" name="service" value="<?= $_GET['service'] ?>">
+			<input type="text" name="period" value="<?php echo $period; ?>">
+			<input type="text" name="date" value="<?= $date ?>">
+			<input type="text" name="status" value="finished" readonly>
+			<input type="text" name="insured" id="insured_hosp" readonly>
+			<input type="text" name="quantity" value="1" readonly>
+			<input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
+		</form>
 	</div>
 	<div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
 		<div class="d-flex">

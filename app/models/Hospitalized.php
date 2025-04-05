@@ -17,23 +17,24 @@ class Hospitalized
 
     try {
       // Insert into hospital
-      $sql = "INSERT INTO hospital (client_id, entry_date, exit_date, date, user) VALUES (:client_id, :entry_date, :exit_date, :date, :user)";
+      $sql = "INSERT INTO hospital (client_id , order_id, entry_date, exit_date, date, user) VALUES (:client_id, :order_id, :entry_date, :exit_date, :date, :user)";
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
       $stmt->bindParam(':entry_date', $data['entry_date'], PDO::PARAM_STR); //5
       $stmt->bindParam(':exit_date', $data['exit_date'], PDO::PARAM_STR); //7
       $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //1
       $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
       $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
 
       // Execute the query
       $stmt->execute();
-      $hospital_id = $this->db->lastInsertId();  // Get the last inserted ID
+      $id_hosp = $this->db->lastInsertId();  // Get the last inserted ID
 
       // Commit the transaction
       $this->db->commit();
 
-      return ['status' => 'success', 'id_hosp' => $hospital_id];
+      return ['status' => 'success', 'id_hosp' => $id_hosp];
     } catch (Exception $e) {
       // Rollback the transaction in case of error
       $this->db->rollBack();
