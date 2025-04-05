@@ -11,24 +11,6 @@ $sections = $link->query("SELECT fosaid FROM address");
 $section = $sections->fetch_assoc();
 $users = $_SESSION['user_id'] ?? '';
 
-
-// Handle AJAX request for suggestions
-if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
-  include 'link.php'; // Ensure database connection
-
-  $query = trim(mysqli_real_escape_string($link, $_GET['q'] ?? ''));
-  $sql = "SELECT nida, CONCAT(beneficiary, ' ', chef) AS name FROM clients WHERE nida LIKE '%$query%' LIMIT 10";
-
-  $result = mysqli_query($link, $sql);
-  $suggestions = [];
-  if ($result) {
-    while ($row = mysqli_fetch_assoc($result)) {
-      $suggestions[] = ['nida' => $row['nida'], 'name' => $row['name']];
-    }
-  }
-  echo json_encode($suggestions);
-  exit;
-}
 ?>
 
 <body>
@@ -39,30 +21,31 @@ if (isset($_GET['action']) && $_GET['action'] === 'fetch_suggestions') {
       require "php/header.php";
       createHeaderHome('home', 'Home', 'Insurance & UPID generate');
       $file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
-			$familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
+      $familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
       ?>
       <!-- header section end -->
-      <div class="card" style=" overflow:hidden;">
-        <div class="card-header border border-primary">
-          <div class="row">
-            <div class="col-md-3">
-              <h3 class="text-left mx-5 text-primary">Register Patient</h3>
-            </div>
-            <div class="col-md-7"></div>
-            <div class="col-md-2">
-              <button id="addPatientBtn" class="btn btn-primary float-right">+ ADD New Patient</button>
-            </div>
+      <div class="card-header border border-primary">
+        <div class="row">
+          <div class="col-12 col-md-4 col-lg-4">
+            <h3 class="text-left mx-3 text-primary responsive-text">Register Patient</h3>
           </div>
-        </div>
-        <div class="card-body border border-primary" style="height:550px; overflow-y:auto;">
-          <div class="row mt-3" id="patientList">
-            <?php include 'app/views/list_patients.php'; ?>
-          </div>
-          <div class="mt-3 d-none" id="addPatientForm" style="height:550px;" onmousemove="compareInputs()">
-            <?php include 'app/views/register_patient.php';?>
+          <div class="col-12 col-md-6"></div>
+          <div class="col-12 col-md-2">
+            <button id="addPatientBtn" class="btn btn-primary w-100 w-md-auto float-md-right">+ ADD New Patient</button>
           </div>
         </div>
       </div>
+
+
+      <div class="card-body border border-primary" style="height:550px; overflow-y:auto;">
+        <div class="row mt-3" id="patientList">
+          <?php include 'app/views/list_patients.php'; ?>
+        </div>
+        <div class="mt-3 d-none" id="addPatientForm" style="height:550px;" onmousemove="compareInputs()">
+          <?php include 'app/views/register_patient.php'; ?>
+        </div>
+      </div>
     </div>
+  </div>
   </div>
   <?php include 'app/views/layouts/footer.php'; ?>
