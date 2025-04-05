@@ -83,6 +83,7 @@ $(document).ready(function () {
       },
     });
   });
+
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
@@ -130,6 +131,7 @@ $(document).ready(function () {
       },
     });
   }
+  
   function loadConsumOrders() {
     $.ajax({
       url: "http://localhost/medisoft/app/api/order_consums.php?client_id=695&date=2025-04-04", // Change to dynamic client_id
