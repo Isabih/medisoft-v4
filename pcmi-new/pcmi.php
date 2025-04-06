@@ -262,7 +262,38 @@ include 'php/fun-pcmi.php';
 
                                 Transferée par CHW:
                                 Oui
-                                <?= check_box($link, 1, '', $code, $date, $service); ?>
+                                <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+
+                                <script>
+                                    function updateChwTransfer(checked) {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                                            value: checked ? 1 : 0,
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            console.log("CHW transfer updated:", response);
+                                        });
+                                    }
+
+                                    function fetchChwTransfer() {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                                            action: 'get',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            if (response.status === 'success') {
+                                                document.getElementById('chwCheckbox').checked = response.chwTransfer;
+                                            }
+                                        });
+                                    }
+
+                                    $(document).ready(function() {
+                                        fetchChwTransfer();
+                                    });
+                                </script>
+
                                 </form>
                             </label>
                             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
