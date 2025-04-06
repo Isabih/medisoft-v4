@@ -733,42 +733,58 @@ include 'php/fun-pcmi.php';
                                                         cellspacing="0" cellpadding="0">
                                                         <tr bgcolor="#E5E5E5">
                                                             <td scope="col" colspan="2">
-                                                                <input type="radio" style="float:left;margin-left:0px;"
-                                                                    id="pcm32" name="pcm32" value="32" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=32";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;">
-                                                                    Oui</label>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px; left:24px;">
-                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                                <input type="radio" style="float:left;margin-left:0px;" id="pcm32_yes" name="pcm32" value="1"
+                                                                    onchange="updateFievre(32, 1)">
+                                                                <label for="pcm32_yes" style="float:left;margin-left:5px;">Oui</label>
+
+                                                                <label style="float:left;margin-left:10px;">
                                                                     <input type="text" size="3" id="pcm33" name="33"
-                                                                        onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=33";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																					echo 'value="' . $rowselect['value'] . '"';
-																																				}
-																																			}
-																																			?> />Jours
-                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                                                        onchange="updateFievre(33, this.value)"> Jours
                                                                 </label>
-                                                                <input type="radio" style="float:left;margin-left:5px;"
-                                                                    id="pcm32" name="pcm32" value="32"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;">
-                                                                    No</label>
+
+                                                                <input type="radio" style="float:left;margin-left:20px;" id="pcm32_no" name="pcm32" value="0"
+                                                                    onchange="updateFievre(32, 0)">
+                                                                <label for="pcm32_no" style="float:left;margin-left:5px;">No</label>
                                                             </td>
                                                         </tr>
+
+                                                        <script>
+                                                        function updateFievre(pcmid, val) {
+                                                            $.get("http://localhost/medisoft/APIs/pcm/updateFievre.php", {
+                                                                pcmid: pcmid,
+                                                                value: val,
+                                                                client: clientId,
+                                                                service: serviceId,
+                                                                date: date
+                                                            }, function (res) {
+                                                                console.log("Fièvre updated:", res);
+                                                            });
+                                                        }
+
+                                                        function fetchFievre() {
+                                                            $.get("http://localhost/medisoft/APIs/pcm/updateFievre.php", {
+                                                                action: "get",
+                                                                client: clientId,
+                                                                service: serviceId,
+                                                                date: date
+                                                            }, function (res) {
+                                                                if (res.status === "success") {
+                                                                    const data = res.data;
+                                                                    if (data[32]) {
+                                                                        if (data[32] === "1") document.getElementById("pcm32_yes").checked = true;
+                                                                        else document.getElementById("pcm32_no").checked = true;
+                                                                    }
+                                                                    if (data[33]) {
+                                                                        document.getElementById("pcm33").value = data[33];
+                                                                    }
+                                                                }
+                                                            });
+                                                        }
+
+                                                        $(document).ready(function () {
+                                                            fetchFievre();
+                                                        });
+                                                        </script>
                                                         <tr bgcolor="#FFF">
                                                             <td scope="col">
                                                                 <input type="checkbox" id="pcm34" name="pcmi34"
