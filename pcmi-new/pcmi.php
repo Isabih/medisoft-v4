@@ -609,125 +609,115 @@ include 'php/fun-pcmi.php';
                                                 </script>
                                             </div>
                                             <div class="col-md-4">
-                                                <details class="w-35 float-start" style=" float: left;">
+                                                <details class="w-35 float-start">
                                                     <summary class="fw-bold">Diarrhée</summary>
                                                     <div class="p-3 border rounded bg-light">
                                                         <table class="table table-bordered table-sm text-start">
                                                             <tr>
                                                                 <td>
                                                                     <div class="form-check form-check-inline">
-                                                                        <input class="form-check-input" type="radio"
-                                                                            id="pcm16_yes" name="pcmi16" value="16">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm16_yes">Oui</label>
+                                                                        <input class="form-check-input" type="radio" id="pcm16_yes" name="pcmi16" value="1"
+                                                                            onchange="updateDiarrhee(16, 1)">
+                                                                        <label class="form-check-label" for="pcm16_yes">Oui</label>
                                                                     </div>
                                                                     <div class="form-check form-check-inline">
-                                                                        <input class="form-check-input" type="radio"
-                                                                            id="pcm16_no" name="pcmi16" value="16">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm16_no">No</label>
-                                                                    </div>
-                                                                    <br>
-                                                                    <input type="text"
-                                                                        class="form-control w-50 d-inline" id="pcm216"
-                                                                        name="216" placeholder="Jours">
-                                                                    <br>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm17" name="pcmi17" value="17">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm17">Diarrhée durant 14 jours</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm18" name="pcmi18" value="18">
-                                                                        <label class="form-check-label" for="pcm18">Sang
-                                                                            dans les selles</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm19" name="pcmi19" value="19">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm19">Léthargique /inconscient</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm20" name="pcmi20" value="20">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm20">Agité / Irritable</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm21" name="pcmi21" value="21">
-                                                                        <label class="form-check-label" for="pcm21">Yeux
-                                                                            enfoncés</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm22" name="pcmi22" value="22">
-                                                                        <label class="form-check-label" for="pcm22">Boit
-                                                                            avidement</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm23" name="pcmi23" value="23">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm23">Incapable de boire ou boit
-                                                                            difficilement</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm24" name="pcmi24" value="24">
-                                                                        <label class="form-check-label" for="pcm24">Pli
-                                                                            cutané s'efface lentement</label>
-                                                                    </div>
+                                                                        <input class="form-check-input" type="radio" id="pcm16_no" name="pcmi16" value="0"
+                                                                            onchange="updateDiarrhee(16, 0)">
+                                                                        <label class="form-check-label" for="pcm16_no">No</label>
+                                                                    </div><br>
+
+                                                                    <input type="text" class="form-control w-50 d-inline" id="pcm216" name="216"
+                                                                        placeholder="Jours" onchange="updateDiarrhee(216, this.value)"><br>
+
+                                                                    <?php for ($i = 17; $i <= 24; $i++): ?>
+                                                                        <div class="form-check">
+                                                                            <input class="form-check-input" type="checkbox" id="pcm<?= $i ?>" value="1"
+                                                                                onchange="updateDiarrhee(<?= $i ?>, this.checked ? 1 : 0)">
+                                                                            <label class="form-check-label" for="pcm<?= $i ?>">
+                                                                                <?= [
+                                                                                    17 => "Diarrhée durant 14 jours",
+                                                                                    18 => "Sang dans les selles",
+                                                                                    19 => "Léthargique /inconscient",
+                                                                                    20 => "Agité / Irritable",
+                                                                                    21 => "Yeux enfoncés",
+                                                                                    22 => "Boit avidement",
+                                                                                    23 => "Incapable de boire ou boit difficilement",
+                                                                                    24 => "Pli cutané s'efface lentement"
+                                                                                ][$i] ?>
+                                                                            </label>
+                                                                        </div>
+                                                                    <?php endfor; ?>
                                                                 </td>
                                                             </tr>
                                                             <tr>
                                                                 <td>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm26" name="pcmi26" value="26">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm26">Déshydratation sévère</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm27" name="pcmi27" value="27">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm27">Signes évidents de
-                                                                            déshydratation</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm28" name="pcmi28" value="28">
-                                                                        <label class="form-check-label" for="pcm28">Pas
-                                                                            de déshydratation</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm29" name="pcmi29" value="29">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm29">Diarrhée persistante
-                                                                            sévère</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm30" name="pcmi30" value="30">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm30">Diarrhée persistante</label>
-                                                                    </div>
-                                                                    <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox"
-                                                                            id="pcm31" name="pcmi31" value="31">
-                                                                        <label class="form-check-label"
-                                                                            for="pcm31">Diarrhée sanglante</label>
-                                                                    </div>
+                                                                    <?php for ($i = 26; $i <= 31; $i++): ?>
+                                                                        <div class="form-check">
+                                                                            <input class="form-check-input" type="checkbox" id="pcm<?= $i ?>" value="1"
+                                                                                onchange="updateDiarrhee(<?= $i ?>, this.checked ? 1 : 0)">
+                                                                            <label class="form-check-label" for="pcm<?= $i ?>">
+                                                                                <?= [
+                                                                                    26 => "Déshydratation sévère",
+                                                                                    27 => "Signes évidents de déshydratation",
+                                                                                    28 => "Pas de déshydratation",
+                                                                                    29 => "Diarrhée persistante sévère",
+                                                                                    30 => "Diarrhée persistante",
+                                                                                    31 => "Diarrhée sanglante"
+                                                                                ][$i] ?>
+                                                                            </label>
+                                                                        </div>
+                                                                    <?php endfor; ?>
                                                                 </td>
                                                             </tr>
                                                         </table>
                                                     </div>
                                                 </details>
+
+                                                <script>
+                                                function updateDiarrhee(pcmid, val) {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateDiarrhee.php", {
+                                                        pcmid: pcmid,
+                                                        value: val,
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        console.log("Diarrhée updated:", res);
+                                                    });
+                                                }
+
+                                                function fetchDiarrhee() {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateDiarrhee.php", {
+                                                        action: "get",
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        if (res.status === "success") {
+                                                            const data = res.data;
+                                                            for (let pcmid in data) {
+                                                                const val = data[pcmid];
+                                                                const yes = document.getElementById("pcm" + pcmid + "_yes");
+                                                                const no = document.getElementById("pcm" + pcmid + "_no");
+                                                                const el = document.getElementById("pcm" + pcmid);
+
+                                                                if (yes && no) {
+                                                                    if (val === "1") yes.checked = true;
+                                                                    else no.checked = true;
+                                                                } else if (el && el.type === "checkbox") {
+                                                                    el.checked = val === "1";
+                                                                } else if (el && el.type === "text") {
+                                                                    el.value = val;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+                                                }
+
+                                                $(document).ready(function () {
+                                                    fetchDiarrhee();
+                                                });
+                                                </script>
                                             </div>
                                         </div>
                                     </section>
