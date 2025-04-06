@@ -853,119 +853,87 @@ include 'php/fun-pcmi.php';
                                                                 });
                                                             </script>
                                                             <td scope="col">
-                                                                <input type="checkbox" id="pcm44" name="pcmi44"
-                                                                    value="44" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=44";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes1"> Antécédents de rougeole au <br>
-                                                                    cours
-                                                                    des 3 derniers
-                                                                    mois</label><br>
-                                                                <input type="checkbox" id="pcm45" name="pcmi45"
-                                                                    value="45" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=45";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes2"> Eruption géneralisée <br> et un
-                                                                    des signes suivats:</label><br>
-                                                                <div style="margin-left:30px;">
-                                                                    <input type="checkbox" id="pcm46" name="pcmi46"
-                                                                        value="46" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																			$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=46";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				echo 'checked';
-																																			}
-																																			?>>
-                                                                    <label for="Signes3"> toux</label><br>
-                                                                    <input type="checkbox" id="pcm47" name="pcmi47"
-                                                                        value="47" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=47";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				echo 'checked';
-																																			}
-																																			?>>
-                                                                    <label for="Signes4"> yeux rouges</label><br>
-                                                                    <input type="checkbox" id="pcm48" name="pcmi48"
-                                                                        value="48" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=48";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				echo 'checked';
-																																			}
-																																			?>>
-                                                                    <label for="Signes5"> écoulement nasal</label><br>
-                                                                </div>
-                                                                <label for="Signes5"
-                                                                    style="float:left;margin-left:5px;"><b>Rougeole?</b></label>
-                                                                <input type="radio" style="float:left;margin-left:5px;"
-                                                                    id="pcm49" name="pcmi49" value="49" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=49";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:0px;">
-                                                                    Oui&nbsp;</label>
-                                                                <input type="radio" style="float:left;margin-left:5px;"
-                                                                    id="pcm49" name="pcmi49" value="49"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                <label for="Signes3"> No</label> <br>
-                                                                <input type="checkbox" id="pcm50" name="pcmi50"
-                                                                    value="50" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=50";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Ulcerations dans la bouche
-                                                                </label><br>
-                                                                <label for="Signes5"> Si ulcérations: </label><br>
-                                                                <input type="checkbox" id="pcm51" name="pcmi51"
-                                                                    value="51" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=51";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
+                                                                <?php foreach ([44 => "Antécédents de rougeole au cours des 3 derniers mois", 45 => "Eruption généralisée et un des signes suivants:"] as $id => $label): ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="1"
+                                                                            onchange="updateRougeole(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
 
-																																	?>>
-                                                                <label for="Signes5"> profondes et/ou
-                                                                    étendues?</label><br>
-                                                                <input type="checkbox" id="pcm52" name="pcmi52"
-                                                                    value="52" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=52";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Opacités de la cornée</label><br>
-                                                                <input type="checkbox" id="pcm53" name="pcmi53"
-                                                                    value="53" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=53";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Pus aux yeux</label><br>
+                                                                <?php foreach ([46 => "toux", 47 => "yeux rouges", 48 => "écoulement nasal"] as $id => $label): ?>
+                                                                    <div class="form-check ms-4">
+                                                                        <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="1"
+                                                                            onchange="updateRougeole(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
+
+                                                                <div class="mt-2"><strong>Rougeole ?</strong></div>
+                                                                <div class="form-check form-check-inline">
+                                                                    <input type="radio" class="form-check-input" name="pcmi49" id="pcm49_yes" value="1"
+                                                                        onchange="updateRougeole(49, 1)">
+                                                                    <label class="form-check-label" for="pcm49_yes">Oui</label>
+                                                                </div>
+                                                                <div class="form-check form-check-inline">
+                                                                    <input type="radio" class="form-check-input" name="pcmi49" id="pcm49_no" value="0"
+                                                                        onchange="updateRougeole(49, 0)">
+                                                                    <label class="form-check-label" for="pcm49_no">Non</label>
+                                                                </div>
+
+                                                                <?php foreach ([50 => "Ulcerations dans la bouche", 51 => "ulcérations profondes et/ou étendues?",
+                                                                                52 => "Opacités de la cornée", 53 => "Pus aux yeux"] as $id => $label): ?>
+                                                                    <div class="form-check mt-1">
+                                                                        <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="1"
+                                                                            onchange="updateRougeole(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
                                                             </td>
+
+                                                            <script>
+                                                                function updateRougeole(pcmid, val) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRougeole.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: val,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("Rougeole updated:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchRougeole() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRougeole.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const val = data[pcmid];
+                                                                                const el = document.getElementById("pcm" + pcmid);
+                                                                                const yes = document.getElementById("pcm" + pcmid + "_yes");
+                                                                                const no = document.getElementById("pcm" + pcmid + "_no");
+
+                                                                                if (yes && no) {
+                                                                                    if (val === "1") yes.checked = true;
+                                                                                    else no.checked = true;
+                                                                                } else if (el && el.type === "checkbox") {
+                                                                                    el.checked = val === "1";
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchRougeole();
+                                                                });
+                                                            </script>
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
                                                             <td scope="col">
