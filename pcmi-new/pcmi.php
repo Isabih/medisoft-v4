@@ -936,19 +936,22 @@ include 'php/fun-pcmi.php';
                                                             </script>
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
-                                                            <td scope="col">
+                                                            <td>
                                                                 <?php
-                                                                $paludismeOptions = [
+                                                                $paludismeFields = [
                                                                     39 => "Paludisme Grave",
                                                                     40 => "Maladie fébrile très Grave",
-                                                                    41 => "Paludisme simple avec<br>Troubles digestifs mineurs",
+                                                                    41 => "Paludisme simple avec Troubles digestifs mineurs",
                                                                     42 => "Paludisme simple",
                                                                     43 => "Paludisme peu probable"
                                                                 ];
-                                                                foreach ($paludismeOptions as $id => $label): ?>
-                                                                    <input type="checkbox" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
-                                                                        onchange="updatePaludisme(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                    <label for="pcm<?= $id ?>"> <?= $label ?></label><br>
+                                                                foreach ($paludismeFields as $id => $label):
+                                                                ?>
+                                                                    <div class="form-check">
+                                                                        <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" value="1"
+                                                                               onchange="updatePaludisme(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
                                                                 <?php endforeach; ?>
                                                             </td>
 
@@ -961,7 +964,7 @@ include 'php/fun-pcmi.php';
                                                                         service: serviceId,
                                                                         date: date
                                                                     }, function (res) {
-                                                                        console.log("Paludisme update:", res);
+                                                                        console.log("Paludisme updated:", res);
                                                                     });
                                                                 }
 
@@ -973,10 +976,13 @@ include 'php/fun-pcmi.php';
                                                                         date: date
                                                                     }, function (res) {
                                                                         if (res.status === "success") {
-                                                                            res.checked.forEach(pcmid => {
-                                                                                const el = document.getElementById("pcm" + pcmid);
-                                                                                if (el) el.checked = true;
-                                                                            });
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                let el = document.getElementById("pcm" + pcmid);
+                                                                                if (el && el.type === "checkbox") {
+                                                                                    el.checked = data[pcmid] === "1";
+                                                                                }
+                                                                            }
                                                                         }
                                                                     });
                                                                 }
