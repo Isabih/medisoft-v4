@@ -86,8 +86,8 @@ function displayPatients(patients) {
         </select>
       </td>
       <td>
-        <a href='#' class='btn btn-primary btn-sm go-btn' data-id='${patient.patient_id}'>OK</a>
-        <button class="btn btn-warning btn-sm" onclick="updatePatient('${patient.patient_id}')">Update</button>
+        <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>OK</a>
+        <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
       </td>
     `;
 
@@ -146,16 +146,14 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-$(document).on("click", ".go-btn", function (e) {
-  e.preventDefault();
-
+$(document).on("click", ".go-btn", function () {
   let row = $(this).closest("tr");
-  let client_id = $(this).data("id"); // Get patient ID
-  let service_id = row.find(".service").val(); // Get selected service
-  let date = row.find(".visit-date").val(); // Get selected date
+  let client_id = row.find(".go-btn").data("id"); // Patient ID
+  let service_id = row.find(".service").val(); // Selected Service
+  let date = row.find(".visit-date").val(); // Selected Date
 
   if (!service_id) {
-    alert("Please select a service before proceeding!");
+    alert("Please select a valid service.");
     return;
   }
 
@@ -168,13 +166,13 @@ $(document).on("click", ".go-btn", function (e) {
       service_id: service_id,
       date: date,
     },
-    dataType: "json",
     success: function (response) {
-      if (response.status === "success") {
-        // alert("Service added successfully!");
-        fetchPatients(); // Reload patient list to reflect changes
+      let data = JSON.parse(response);
+      if (data.status === "success") {
+        alert("Service added successfully!");
+        fetchPatients(); // Refresh the table
       } else {
-        alert("Failed to add service: " + response.message);
+        alert("Failed to add service: " + data.message);
       }
     },
     error: function () {

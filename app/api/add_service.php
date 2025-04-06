@@ -1,5 +1,5 @@
 <?php
-require_once '../config/database.php'; // Ensure correct path
+require_once '../config/database.php'; // Make sure the path is correct
 
 // Initialize database connection
 $database = new Database();
@@ -22,29 +22,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        // ✅ Check if client already has the same service on the same date
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
-        $stmt->execute([$client_id, $service_id, $date]);
-        $count = $stmt->fetchColumn();
+        // Prepare and execute insert query
+        $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
+        $token = rand(1000, 9999); // Generate a random token
 
-        if ($count > 0) {
-            echo json_encode(["status" => "error", "message" => "Client already has this service today"]);
-            exit;
-        }
-
-        // ✅ Find the last token for this client on the given date
-        $stmt = $pdo->prepare("SELECT MAX(token) FROM clientts WHERE client_id = ? AND date = ?");
-        $stmt->execute([$client_id, $date]);
-        $lastToken = $stmt->fetchColumn();
-
-        // ✅ Assign token (start at 1 if none exists)
-        $token = $lastToken ? $lastToken + 1 : 1;
-
-        // ✅ Insert new service record
-        $stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
-        
-        if ($stmt->execute([$client_id, $service_id, $token, $date, $user_id])) {
-            echo json_encode(["status" => "success", "message" => "Service added", "token" => $token]);
+        if ($stmt->execute([$client_id, $service_id, $date, $token, $user_id])) {
+            echo json_encode(["status" => "success", "message" => "Service added"]);
         } else {
             echo json_encode(["status" => "error", "message" => "Database insert failed"]);
         }

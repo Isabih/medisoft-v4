@@ -17,3 +17,5 @@ CALL GetItemDetailsMedicationWithEncounters(44);
 CALL GetItemDetailsDiagnosticWithEncounters(44); 
 CALL GetItemDetailsConsultationWithEncounters(44); 
 CALL GetClientUpidDataByUpid('220804-0022-6878');
+
+CALL GetClientIDAndUPIDForPatientForEncouter('encountermed',30372);

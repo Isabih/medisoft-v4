@@ -1091,7 +1091,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Maladie Grave checkboxes via API.
 								function toggleMaladieGraveCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1113,7 +1113,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Maladie Grave records and pre-check the corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1169,7 +1169,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update "Recherche d'une petit poids" checkboxes via API.
 								function togglePetitPoidsCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updatePetitPoids.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updatePetitPoids.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1191,7 +1191,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Petit Poids records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updatePetitPoids.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updatePetitPoids.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1252,7 +1252,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Infection Oculaire checkboxes via API.
 								function toggleInfectionOculaireCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateInfectionOculaire.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateInfectionOculaire.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1274,7 +1274,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Infection Oculaire records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateInfectionOculaire.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateInfectionOculaire.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1331,7 +1331,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Ictère Néonatal checkboxes via API.
 								function toggleIctereNeonatalCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateIctereNeonatal.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateIctereNeonatal.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1353,7 +1353,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Ictère Néonatal records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateIctereNeonatal.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateIctereNeonatal.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1417,7 +1417,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update VIH/SIDA checkboxes via API.
 								function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1439,7 +1439,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved VIH/SIDA records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1511,7 +1511,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update "Difficultés d'alimentation" checkboxes via API.
 								function toggleAlimentationCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAlimentation.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateAlimentation.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1533,7 +1533,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Alimentation records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAlimentation.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateAlimentation.php",
 								        type: "GET",
 								                data: {
 								            action: "get",
@@ -1620,7 +1620,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Allaitement checkboxes via API.
 								function toggleAllaitementCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateAllaitement.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1642,7 +1642,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Allaitement records and pre-check the corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateAllaitement.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateAllaitement.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1694,7 +1694,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Etat Vaccinal checkboxes via API.
 								function toggleEtatVaccinalCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1716,7 +1716,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Etat Vaccinal records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1784,7 +1784,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Conseils à la mère ou tuteur checkboxes via API.
 								function toggleConseilsCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateConseils.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateConseils.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1806,7 +1806,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Conseils records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateConseils.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateConseils.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1861,7 +1861,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Quand Revenir checkbox via API.
 								function toggleQuandRevenirCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1883,7 +1883,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Quand Revenir records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
 								        type: "GET",
 								        data: {
 								            action: "get",
@@ -1955,7 +1955,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Fait le (date) checkboxes via API.
 								function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
 								        type: "GET",
 								        data: {
 								            value: indicatorId,
@@ -1977,7 +1977,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved Fait le (date) records and pre-check corresponding checkboxes.
 								$(document).ready(function(){
 								    $.ajax({
-								        url: "http://localhost/RHIE-medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
+								        url: "http://localhost/medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
 								        type: "GET",
 								        data: {
 								            action: "get",

@@ -15,14 +15,14 @@
 notes
 # # # Log files
 # # *.log
-
+notes
 # # # Package files
 # # *.jar
 # uselater/
 # # # Maven
 # # target/
 # # dist/
-
+notes
 # # # JetBrains IDE
 # # .idea/
 

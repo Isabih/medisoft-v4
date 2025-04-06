@@ -1,8 +1,8 @@
 <?php
 require_once '../config/Database.php';
 require_once '../models/Patient.php';
-require_once '../models/InsurancePatient.php';
-require_once '../models/Client.php';
+// require_once '../models/InsurancePatient.php';
+// require_once '../models/Client.php';
 
 header('Content-Type: application/json');
 
