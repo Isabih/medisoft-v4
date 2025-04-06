@@ -195,7 +195,38 @@ include 'php/fun-pcmi.php';
                                 </script>
 
                                 Temperature:
-                                <?= input_box($link, 212, $code, $date, 45, $service); ?> &deg;C,
+                                <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;"> &deg;C
+                                <script>
+                                    function updateTemperatureAPI(val) {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                                            value: val,
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            console.log("Temperature updated:", response);
+                                        });
+                                    }
+
+                                    function fetchTemperature() {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                                            action: 'get',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            if (response.status === 'success' && response.temperature !== null) {
+                                                document.getElementById('temperatureInput').value = response.temperature;
+                                            }
+                                        });
+                                    }
+
+                                    // Fetch temperature on page load
+                                    $(document).ready(function() {
+                                        fetchTemperature();
+                                    });
+                                </script>
+
                                 <!-- Tension: -->
                                 Oxygen:
                                 <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
