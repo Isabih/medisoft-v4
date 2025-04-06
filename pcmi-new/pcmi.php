@@ -991,40 +991,58 @@ include 'php/fun-pcmi.php';
                                                                     fetchPaludisme();
                                                                 });
                                                             </script>
-                                                            <td scope="col">
-                                                                <input type="checkbox" id="pcm54" name="pcmi54"
-                                                                    value="54" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=54";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes1"> Rougeole grave et
-                                                                    compliquée</label><br>
-                                                                <input type="checkbox" id="pcm55" name="pcmi55"
-                                                                    value="55" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=55";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes2"> Rougeole avec complications <br>
-                                                                    aux yeux et/ou à la Bouche</label><br>
-                                                                <input type="checkbox" id="pcm56" name="pcmi56"
-                                                                    value="56" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																			$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=56";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				echo 'checked';
-																																			}
-																																			?>>
-                                                                <label for="Signes3"> Rougeole</label><br>
+                                                             <td scope="col">
+                                                                <?php
+                                                                $rougeoleClassification = [
+                                                                    54 => "Rougeole grave et compliquée",
+                                                                    55 => "Rougeole avec complications aux yeux et/ou à la Bouche",
+                                                                    56 => "Rougeole"
+                                                                ];
+                                                                foreach ($rougeoleClassification as $id => $label):
+                                                                ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" class="form-check-input" id="rougeolec_pcm<?= $id ?>" value="1"
+                                                                            onchange="updateRougeoleClassification(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="rougeolec_pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
                                                             </td>
+                                                            <script>
+                                                                function updateRougeoleClassification(pcmid, val) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRougeoleClassification.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: val,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("Rougeole classification updated:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchRougeoleClassification() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRougeoleClassification.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                let el = document.getElementById("rougeolec_pcm" + pcmid);
+                                                                                if (el && el.type === "checkbox") {
+                                                                                    el.checked = data[pcmid] === "1";
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchRougeoleClassification();
+                                                                });
+                                                            </script>
                                                         </tr>
                                                     </table>
                                                 </details>
