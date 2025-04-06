@@ -93,8 +93,8 @@ if (mysqli_num_rows($checkResult) > 0) {
     }
 } else {
     $insert = "INSERT INTO evaluations 
-               (client_id, page, pcmid, value, comment, date, service, user_id)
-               VALUES ($client, 1, $indicator_id, '$value', '', '$date', $service, $user_id)";
+           (client_id, page, pcmid, value, comment, date, user_id)
+           VALUES ($client, 1, $indicator_id, '$value', '', '$date', $user_id)";
     $result = mysqli_query($link, $insert);
     if ($result) {
         echo json_encode(['status' => 'success', 'message' => 'Taille inserted successfully']);
