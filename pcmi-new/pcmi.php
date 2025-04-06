@@ -165,7 +165,7 @@ include 'php/fun-pcmi.php';
                                     const date = '<?= $date ?>';
 
                                     function updateTailleAPI(val) {
-                                        $.get(`http://localhost/medisoft/APIs/opd/updateTaille.php`, {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
                                             value: val,
                                             client: clientId,
                                             service: serviceId,
@@ -176,7 +176,7 @@ include 'php/fun-pcmi.php';
                                     }
 
                                     function fetchTaille() {
-                                        $.get(`http://localhost/medisoft/APIs/opd/updateTaille.php`, {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
                                             action: 'get',
                                             client: clientId,
                                             service: serviceId,
