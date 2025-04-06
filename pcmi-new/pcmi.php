@@ -158,7 +158,42 @@ include 'php/fun-pcmi.php';
                                 </script>
                                 ,&nbsp;&nbsp;
                                 Taille:
-                                <?= input_box($link, 211, $code, $date, 45, $service); ?>,
+                                <input type="number" id="tailleInput" value="" onchange="updateTailleAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;">
+                                <script>
+                                    const clientId = <?= $code ?>;
+                                    const serviceId = <?= $service ?>;
+                                    const date = '<?= $date ?>';
+
+                                    function updateTailleAPI(val) {
+                                        $.get(`http://localhost/medisoft/APIs/opd/updateTaille.php`, {
+                                            value: val,
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            console.log("Updated:", response);
+                                        });
+                                    }
+
+                                    function fetchTaille() {
+                                        $.get(`http://localhost/medisoft/APIs/opd/updateTaille.php`, {
+                                            action: 'get',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            if (response.status === 'success' && response.taille !== null) {
+                                                document.getElementById('tailleInput').value = response.taille;
+                                            }
+                                        });
+                                    }
+
+                                    // Fetch Taille on page load
+                                    $(document).ready(function() {
+                                        fetchTaille();
+                                    });
+                                </script>
+
                                 Temperature:
                                 <?= input_box($link, 212, $code, $date, 45, $service); ?> &deg;C,
                                 <!-- Tension: -->
