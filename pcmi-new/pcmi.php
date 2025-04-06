@@ -229,7 +229,37 @@ include 'php/fun-pcmi.php';
 
                                 <!-- Tension: -->
                                 Oxygen:
-                                <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
+                                <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;">&nbsp;
+                                <script>
+                                    function updateOxygenAPI(val) {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                                            value: val,
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            console.log("Oxygen updated:", response);
+                                        });
+                                    }
+
+                                    function fetchOxygen() {
+                                        $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                                            action: 'get',
+                                            client: clientId,
+                                            service: serviceId,
+                                            date: date
+                                        }, function(response) {
+                                            if (response.status === 'success' && response.oxygen !== null) {
+                                                document.getElementById('oxygenInput').value = response.oxygen;
+                                            }
+                                        });
+                                    }
+
+                                    $(document).ready(function() {
+                                        fetchOxygen();
+                                    });
+                                </script>
+
                                 Transferée par CHW:
                                 Oui
                                 <?= check_box($link, 1, '', $code, $date, $service); ?>
