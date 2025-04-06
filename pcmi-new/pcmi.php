@@ -810,47 +810,47 @@ include 'php/fun-pcmi.php';
                                                             </td>
 
                                                             <script>
-                                                            function updateFievre(pcmid, val) {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateFievre1.php", {
-                                                                    pcmid: pcmid,
-                                                                    value: val,
-                                                                    client: clientId,
-                                                                    service: serviceId,
-                                                                    date: date
-                                                                }, function (res) {
-                                                                    console.log("Fievre updated:", res);
-                                                                });
-                                                            }
+                                                                function updateFievre(pcmid, val) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateFievre1.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: val,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("Fievre updated:", res);
+                                                                    });
+                                                                }
 
-                                                            function fetchFievre() {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateFievre1.php", {
-                                                                    action: "get",
-                                                                    client: clientId,
-                                                                    service: serviceId,
-                                                                    date: date
-                                                                }, function (res) {
-                                                                    if (res.status === "success") {
-                                                                        const data = res.data;
-                                                                        for (let pcmid in data) {
-                                                                            const val = data[pcmid];
-                                                                            const el = document.getElementById("pcm" + pcmid);
-                                                                            const yes = document.getElementById("pcm" + pcmid + "_yes");
-                                                                            const no = document.getElementById("pcm" + pcmid + "_no");
+                                                                function fetchFievre() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateFievre1.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const val = data[pcmid];
+                                                                                const el = document.getElementById("pcm" + pcmid);
+                                                                                const yes = document.getElementById("pcm" + pcmid + "_yes");
+                                                                                const no = document.getElementById("pcm" + pcmid + "_no");
 
-                                                                            if (yes && no) {
-                                                                                if (val === "1") yes.checked = true;
-                                                                                else no.checked = true;
-                                                                            } else if (el && el.type === "checkbox") {
-                                                                                el.checked = val === "1";
+                                                                                if (yes && no) {
+                                                                                    if (val === "1") yes.checked = true;
+                                                                                    else no.checked = true;
+                                                                                } else if (el && el.type === "checkbox") {
+                                                                                    el.checked = val === "1";
+                                                                                }
                                                                             }
                                                                         }
-                                                                    }
-                                                                });
-                                                            }
+                                                                    });
+                                                                }
 
-                                                            $(document).ready(function () {
-                                                                fetchFievre();
-                                                            });
+                                                                $(document).ready(function () {
+                                                                    fetchFievre();
+                                                                });
                                                             </script>
                                                             <td scope="col">
                                                                 <input type="checkbox" id="pcm44" name="pcmi44"
