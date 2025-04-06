@@ -937,59 +937,54 @@ include 'php/fun-pcmi.php';
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
                                                             <td scope="col">
-                                                                <input type="checkbox" id="pcm39" name="pcmi39"
-                                                                    value="39" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=39";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes1"> Paludisme Grave</label><br>
-                                                                <input type="checkbox" id="pcm40" name="pcmi40"
-                                                                    value="40" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=40";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes2"> Maladie fébrile très
-                                                                    Grave</label><br>
-                                                                <input type="checkbox" id="pcm41" name="pcmi41"
-                                                                    value="41" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=41";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes3"> Paludisme simple avec <br>Troubles
-                                                                    digestifs mineurs</label><br>
-                                                                <input type="checkbox" id="pcm42" name="pcmi42"
-                                                                    value="42" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=42";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes4"> Paludisme simple</label><br>
-                                                                <input type="checkbox" id="pcm43" name="pcmi43"
-                                                                    value="43" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=43";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Paludisme peu probable
-                                                                </label><br>
+                                                                <?php
+                                                                $paludismeOptions = [
+                                                                    39 => "Paludisme Grave",
+                                                                    40 => "Maladie fébrile très Grave",
+                                                                    41 => "Paludisme simple avec<br>Troubles digestifs mineurs",
+                                                                    42 => "Paludisme simple",
+                                                                    43 => "Paludisme peu probable"
+                                                                ];
+                                                                foreach ($paludismeOptions as $id => $label): ?>
+                                                                    <input type="checkbox" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                                                        onchange="updatePaludisme(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label for="pcm<?= $id ?>"> <?= $label ?></label><br>
+                                                                <?php endforeach; ?>
                                                             </td>
+
+                                                            <script>
+                                                                function updatePaludisme(pcmid, val) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updatePaludisme.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: val,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("Paludisme update:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchPaludisme() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updatePaludisme.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            res.checked.forEach(pcmid => {
+                                                                                const el = document.getElementById("pcm" + pcmid);
+                                                                                if (el) el.checked = true;
+                                                                            });
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchPaludisme();
+                                                                });
+                                                            </script>
                                                             <td scope="col">
                                                                 <input type="checkbox" id="pcm54" name="pcmi54"
                                                                     value="54" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
