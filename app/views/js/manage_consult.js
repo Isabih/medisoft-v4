@@ -278,7 +278,7 @@ function insertValueExam(exam) {
   document.getElementById("searchExams").value = exam.act;
   document.getElementById("priceExam").value = exam.price;
   document.getElementById("act_id").value = exam.act_id;
-  document.getElementById("insured").value = exam.insured;
+  document.getElementById("insured_exam").value = exam.insured;
   document.getElementById("searchResultsExams").style.display = "none";
 }
 function insertValueDiag(diag) {
@@ -312,7 +312,7 @@ function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
   document.getElementById("act_med_id").value = act.act_id;
   document.getElementById("priceActs").value = act.price;
-  document.getElementById("insured").value = consum.insured;
+  document.getElementById("insured_acts").value = act.insured;
   document.getElementById("searchResultsActs").style.display = "none";
 }
 function insertValueHosp(hosp) {

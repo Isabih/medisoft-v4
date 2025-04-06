@@ -11,11 +11,12 @@
     </thead>
     <tbody>
         <tr style="font-size: 15px;">
-            <td class="bg-light">
+            <td id="ordersConsultTable">
                 <div id="consultation-data"></div>
             </td>
-            <td>
-                <strong>TOTAL: total..</strong>
+            <td id="ordersExamTable">
+                <div id="exam-data"></div>
+                <strong>TOTAL:.. cons.</strong>
             </td>
             <td class="bg-light" id="ordersDrugTable">
                 <div id="medicines-data"></div>
@@ -32,8 +33,9 @@
                 <div id="act-medical-data"></div>
                 <strong>TOTAL:.. .</strong>
             </td>
-            <td>
-                <strong>TOTAL:..</strong>
+            <td class="bg-light" id="ordersHospTable">
+                <div id="hosp-data"></div>
+                <strong>TOTAL:.. .</strong>
             </td>
         </tr>
     </tbody>

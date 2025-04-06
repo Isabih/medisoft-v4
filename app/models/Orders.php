@@ -139,8 +139,53 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
-  public function getConsumOrders($client_id, $date = null)
+  public function getConsultOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='consultation' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getExamOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='laboratoire' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getConsumOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable
     FROM orders o
@@ -149,10 +194,39 @@ class Orders
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getActsMedOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='soins' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
