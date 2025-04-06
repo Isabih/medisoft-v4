@@ -27,6 +27,7 @@
 
     <div class="col-md-4">
         <input type="text" id="documentNumber" name="documentNumber" maxlength="16" class="form-control border border-secondary mb-2" placeholder="search by NIDA *">
+        <input type="text" id="documentUPID" name="documentNumber" maxlength="16" class="form-control border border-secondary mb-2" placeholder="search by UPID *">
         <div id="musa" style="display: none;">
 
             <?php
@@ -266,6 +267,10 @@
             <option value="">Select a Service</option>
         </select>
 
+    </fieldset>
+    <fieldset class="col-md-3 mx-1 rounded">
+        <legend>Register Information</legend>
+        <div id="searchResult" class="mt-3"></div>
     </fieldset>
     <div class="col-md-12">
         <button type="submit" class="btn btn-success">Save</button>
