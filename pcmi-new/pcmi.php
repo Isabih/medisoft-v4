@@ -408,56 +408,90 @@ include 'php/fun-pcmi.php';
                                                     <table class="table table-bordered table-sm mt-3">
                                                         <tr>
                                                             <td>
-                                                                <?= check_box($link, 1, '', $code, $date); ?>
-                                                                <label for="Signes1"> Incapable de boire ou de prendre
-                                                                    le sein</label><br>
+                                                                <div id="signesCheckboxes">
+                                                                    <input type="checkbox" id="pcm1" value="1" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="pcm1"> Incapable de boire ou de prendre le sein</label><br>
 
-                                                                <input type="checkbox" id="pcm2" name="pcmi2" value=2
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                    <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=2")) > 0) echo 'checked'; ?>>
-                                                                <label for="Signes2"> Vomit tout</label><br>
+                                                                    <input type="checkbox" id="pcm2" value="2" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="pcm2"> Vomit tout</label><br>
 
-                                                                <input type="checkbox" id="pcm3" name="pcmi3" value="3"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                    <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=3")) > 0) echo 'checked'; ?>>
-                                                                <label for="Signes3"> Antécédents de convulsions au
-                                                                    cours de la maladie actuelle</label><br>
+                                                                    <input type="checkbox" id="pcm3" value="3" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="pcm3"> Antécédents de convulsions au cours de la maladie actuelle</label><br>
 
-                                                                <input type="checkbox" id="pcm4" name="pcmi4" value="4"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                    <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=4")) > 0) echo 'checked'; ?>>
-                                                                <label for="Signes4">
-                                                                    Léthargique/inconscient</label><br>
+                                                                    <input type="checkbox" id="pcm4" value="4" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="pcm4"> Léthargique/inconscient</label><br>
 
-                                                                <input type="checkbox" id="pcm5" name="pcmi5" value="5"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                    <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=5")) > 0) echo 'checked'; ?>>
-                                                                <label for="Signes5"> Convulsions actuelles</label><br>
+                                                                    <input type="checkbox" id="pcm5" value="5" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="pcm5"> Convulsions actuelles</label><br>
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td>
-                                                                <label for="Signes6">Signes de danger
-                                                                    présent</label><br>
+                                                                <label>Signes de danger présent</label><br>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio"
-                                                                        id="pcm6_yes" name="pcmi6" value="6"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=6")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label"
-                                                                        for="pcm6_yes">Oui</label>
+                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="pcm6_yes" value="6"
+                                                                        onchange="updateSignesGeneraux(this)">
+                                                                    <label class="form-check-label" for="pcm6_yes">Oui</label>
                                                                 </div>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio"
-                                                                        id="pcm6_no" name="pcmi6" value="6"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                    <label class="form-check-label"
-                                                                        for="pcm6_no">Non</label>
+                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="pcm6_no" value="6"
+                                                                        onchange="uncheckSignesGeneraux(6)">
+                                                                    <label class="form-check-label" for="pcm6_no">Non</label>
                                                                 </div>
                                                             </td>
                                                         </tr>
                                                     </table>
                                                 </details>
+
+                                                <script>
+                                                    function updateSignesGeneraux(el) {
+                                                        const pcmid = parseInt(el.value);
+                                                        const isChecked = el.checked ?? el.type === 'radio';
+                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateSignesGeneraux.php`, {
+                                                            pcmid: pcmid,
+                                                            value: isChecked ? 1 : 0,
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (response) {
+                                                            console.log("Signes updated:", response);
+                                                        });
+                                                    }
+
+                                                    function uncheckSignesGeneraux(pcmid) {
+                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateSignesGeneraux.php`, {
+                                                            pcmid: pcmid,
+                                                            value: 0,
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (response) {
+                                                            console.log("Signes unchecked:", response);
+                                                        });
+                                                    }
+
+                                                    function fetchSignesGeneraux() {
+                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateSignesGeneraux.php`, {
+                                                            action: 'get',
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (response) {
+                                                            if (response.status === 'success' && Array.isArray(response.checked)) {
+                                                                response.checked.forEach(pcmid => {
+                                                                    const el = document.getElementById('pcm' + pcmid);
+                                                                    if (el) el.checked = true;
+                                                                });
+                                                            }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function () {
+                                                        fetchSignesGeneraux();
+                                                    });
+                                                </script>
+
                                             </div>
                                             <div class="col-md-4">
                                                 <details class="w-35 float-start">
