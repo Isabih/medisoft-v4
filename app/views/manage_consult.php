@@ -40,17 +40,17 @@
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsConsult" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="consult_id" readonly>
-            <input type="text" name="type" value="consultation" readonly>
-            <input type="text" name="unityp" id="price" readonly>
-            <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" id="insured" readonly>
-            <input type="text" name="quantity" value="1" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="consult_id" readonly>
+            <input type="hidden" name="type" value="consultation" readonly>
+            <input type="hidden" name="unityp" id="price" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="insured" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
         <input type="hidden" id="code" value="<?php echo $code; ?>" />
         <input type="hidden" id="date" value="<?php echo $date; ?>" />
@@ -64,17 +64,17 @@
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsExams" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="act_id" readonly>
-            <input type="text" name="type" value="laboratoire" readonly>
-            <input type="text" name="unityp" id="priceExam" readonly>
-            <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" id="insured_exam" readonly>
-            <input type="text" name="quantity" value="1" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="act_id" readonly>
+            <input type="hidden" name="type" value="laboratoire" readonly>
+            <input type="hidden" name="unityp" id="priceExam" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="insured_exam" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
 
     </div>
@@ -86,7 +86,7 @@
             <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsDiag" class="suggestions-box"></div>
-        <input type="text" id="diagid" readonly>
+        <input type="hidden" id="diagid" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
@@ -132,17 +132,17 @@
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsConsum" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="consum_id" readonly>
-            <input type="text" name="type" value="consommable" readonly>
-            <input type="text" name="unityp" id="priceConsum" readonly>
-            <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" value="1" readonly>
-            <input type="text" name="availableqtty" id="qttyConsum" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id']?? ''?>">
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="consum_id" readonly>
+            <input type="hidden" name="type" value="consommable" readonly>
+            <input type="hidden" name="unityp" id="priceConsum" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" value="1" readonly>
+            <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id']?? ''?>">
             <div id="qtyconsum-feedback" class="col-5"></div>
         </form>
     </div>
@@ -154,17 +154,17 @@
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsActs" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="act_med_id" readonly>
-            <input type="text" name="type" value="soins" readonly>
-            <input type="text" name="unityp" id="priceActs" readonly>
-            <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" id="insured_acts" readonly>
-            <input type="text" name="quantity" value="1" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id']?? ''?>">
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="act_med_id" readonly>
+            <input type="hidden" name="type" value="soins" readonly>
+            <input type="hidden" name="unityp" id="priceActs" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="insured_acts" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id']?? ''?>">
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-hospital" role="tabpanel" aria-labelledby="nav-hospital-tab">
@@ -191,17 +191,17 @@
                 </div>
             </div>
             <div id="searchResultsHosp" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="act_hosp_id" readonly>
-            <input type="text" name="type" value="hospitalisation" readonly>
-            <input type="text" name="unityp" id="priceHosp" readonly>
-            <input type="text" name="service" value="<?= $_GET['service'] ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" id="insured_hosp" readonly>
-            <input type="text" name="quantity" value="1" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id']??'' ?>">
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="act_hosp_id" readonly>
+            <input type="hidden" name="type" value="hospitalisation" readonly>
+            <input type="hidden" name="unityp" id="priceHosp" readonly>
+            <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="insured_hosp" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id']??'' ?>">
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
@@ -220,7 +220,7 @@
             <button type=" button" class="btn btn-primary mx-3" id="okConsult">OK</button>
         </div>
         <div id="searchResultsSecondDiag" class="suggestions-box"></div>
-        <input type="text" id="secdiagid" readonly>
+        <input type="hidden" id="secdiagid" readonly>
         <input type="hidden" id="client_id" value="<?= $code ?>">
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>

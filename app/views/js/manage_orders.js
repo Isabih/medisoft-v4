@@ -1,12 +1,8 @@
 $(document).ready(function () {
   $(document).ready(function () {
-    // Get values from hidden inputs (or from wherever you store these dynamic values)
     var code = $("#code").val(); // Retrieve client ID from hidden input
     var date = $("#date").val(); // Retrieve date from hidden input
     var service = $("#service").val(); // Retrieve service from hidden input
-
-    // Log the values to make sure they are correct
-    // console.log("Loading drug orders with:", code, date, service);
 
     // Load orders when the page loads
     loadDrugOrders(code, date, service);
@@ -30,7 +26,7 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        alert(response.message);
+        // alert(response.message);
         $("#orderDrugForm")[0].reset();
         loadDrugOrders(code, date, service);
       },
@@ -39,8 +35,6 @@ $(document).ready(function () {
       },
     });
   });
-
-  // Load orders dynamically
   function loadDrugOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/medisoft/app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
@@ -55,7 +49,7 @@ $(document).ready(function () {
           ordersDrugTable.append(`
               <div class="border-bottom d-flex">
                 <b><span class="text-dark">${order.description}</span></b>
-                (<span class="text-dark mx-1">${order.quantity}</span>
+                (<span class="text-dark mx-1">${order.quantity}</span> X
                 <span class="text-dark">${order.unityp}</span>=
                 <b><span class="text-dark">${formattedTotal} Frw</span></b>)
                 (<b><span class="text-danger">1-1-1</span></b>)
@@ -83,7 +77,7 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        alert(response.message);
+        // alert(response.message);
         $("#orderConsumForm")[0].reset();
         loadConsumOrders(code, date, service);
       },
@@ -92,7 +86,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadConsumOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/medisoft/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
@@ -107,7 +100,7 @@ $(document).ready(function () {
           ordersConsumTable.append(`
             <div class="border-bottom d-flex">
               <b><span class="text-dark">${consum.name_consommable}</span></b>
-              (<span class="text-dark mx-1">${consum.quantity}</span>
+              (<span class="text-dark mx-1">${consum.quantity}</span> X
               <span class="text-dark">${consum.unityp}</span>=
               <b><span class="text-dark">${formattedTotal} Frw</span></b>)
             </div>
@@ -135,7 +128,7 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        alert(response.message);
+        // alert(response.message);
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
       },
@@ -158,8 +151,8 @@ $(document).ready(function () {
           ordersExamTable.append(`
             <div class="border-bottom d-flex">
               <b><span class="text-dark">${exams.act}</span></b>
-              (<span class="text-dark mx-1">${exams.quantity}</span>
-              <span class="text-dark">${exams.price}</span>=
+              (<span class="text-dark mx-1">${exams.quantity}</span>x 
+              <span class="text-dark mx-1">${exams.unityp}</span>=
               <b><span class="text-dark">${formattedTotal} Frw</span></b>)
             </div>
 
@@ -186,9 +179,9 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        alert(response.message);
+        // alert(response.message);
         $("#orderConsultForm")[0].reset();
-        loadConsultOrders();
+        loadConsultOrders(code,date,service);
       },
       error: function () {
         alert("Error submitting order!");
@@ -209,7 +202,8 @@ $(document).ready(function () {
           ordersConsultTable.append(`
             <div class="border-bottom d-flex">
               <b><span class="text-dark">${consult.act}</span></b>
-              (<span class="text-dark">${consult.price}</span>=
+              (<span class="text-dark mx-1">${consult.quantity}</span> X
+              <span class="text-dark">${consult.unityp}</span>=
               <b><span class="text-dark">${formattedTotal} Frw</span></b>)
             </div>
 
@@ -234,7 +228,7 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        alert(response.message);
+        // alert(response.message);
         $("#orderActForm")[0].reset();
         loadActsOrders(code, date, service);
       },
@@ -253,15 +247,15 @@ $(document).ready(function () {
           "#ordersActMedicalTable #act-medical-data"
         );
         ordersActMedicalTable.empty();
-        response.forEach(function (consult) {
-          let formattedTotal = parseFloat(consult.tot)
+        response.forEach(function (act_med) {
+          let formattedTotal = parseFloat(act_med.tot)
             .toFixed(2)
             .replace(".", ",");
           ordersActMedicalTable.append(`
             <div class="border-bottom d-flex">
-              <b><span class="text-dark">${consult.act}</span></b>
-              (<span class="text-dark mx-1">${consult.quantity}</span>
-              <span class="text-dark">${consult.price}</span>=
+              <b><span class="text-dark">${act_med.act}</span></b>
+              (<span class="text-dark mx-1">${act_med.quantity}</span> X
+              <span class="text-dark">${act_med.unityp}</span>=
               <b><span class="text-dark">${formattedTotal} Frw</span></b>)
             </div>
 
@@ -286,9 +280,9 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        alert(response.message);
+        // alert(response.message);
         $("#orderHospForm")[0].reset();
-        loadHospOrders();
+        loadHospOrders(code,date,service);
       },
       error: function () {
         alert("Error submitting order!");
@@ -309,8 +303,8 @@ $(document).ready(function () {
           ordersHospTable.append(`
             <div class="border-bottom d-flex">
               <b><span class="text-dark">${hosp.act}</span></b>
-              (<span class="text-dark mx-1">${hosp.quantity}</span>
-              <span class="text-dark">${hosp.price}</span>=
+              (<span class="text-dark mx-1">${hosp.quantity}</span> X
+              <span class="text-dark">${hosp.unityp}</span>=
               <b><span class="text-dark">${formattedTotal} Frw</span></b>)
             </div>
 
