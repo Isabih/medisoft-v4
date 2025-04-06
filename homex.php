@@ -27,21 +27,20 @@ $users = $_SESSION['user_id'] ?? '';
       <div class="card-header border border-primary">
         <div class="row">
           <div class="col-12 col-md-4 col-lg-4">
-            <h3 class="text-left mx-3 text-primary">Register Patient</h3>
+            <h4 class="text-left mx-3 text-primary">Register Patient</h4>
           </div>
-          <div class="col-12 col-md-6"></div>
-          <div class="col-12 col-md-2">
-            <button id="addPatientBtn" class="btn btn-primary w-100 w-md-auto float-md-right">+ ADD New Patient</button>
+          <div class="col-12 col-md-4"></div>
+          <div class="col-12 col-md-3 col-lg-3">
+            <button id="addPatientBtn" class="btn btn-primary w-100 w-md-auto float-md-right float-lg-right h4">+ ADD New Patient</button>
           </div>
         </div>
       </div>
 
-
-      <div class="card-body border border-primary" style="height:550px; overflow-y:auto;">
+      <div class="card-body border border-primary" style="height:600px; overflow-y:auto; background:#daf0f0;">
         <div class="row mt-3" id="patientList">
           <?php include 'app/views/list_patients.php'; ?>
         </div>
-        <div class="mt-3 d-none" id="addPatientForm" style="height:550px;" onmousemove="compareInputs()">
+        <div class="d-none" id="addPatientForm" style="height:600px;" onmousemove="compareInputs()">
           <?php include 'app/views/register_patient.php'; ?>
         </div>
       </div>

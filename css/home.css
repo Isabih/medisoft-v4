@@ -12,6 +12,15 @@ body {
   font-size: 1rem; /* 1rem = 16px */
 }
 
+/* Red placeholder for inputs with the class 'red-placeholder' */
+.red-placeholder::placeholder {
+  color: salmon;
+}
+
+/* Black placeholder for inputs with the class 'black-placeholder' */
+.black-placeholder::placeholder {
+  color: black;
+}
 .responsive-text {
   font-size: 5vw; /* Scale text based on viewport width */
   line-height: 1.2;

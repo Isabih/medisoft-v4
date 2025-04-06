@@ -52,17 +52,17 @@ function createHeaderHome($icon, $heading, $sub_heading)
   ?>
   <section class="row content-header">
 
-    <div class="header-title col-md-9 d-flex">
-      <div class="col-2">
-        <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
-          <img src="img/logo.png" class="img-fluid img-thumbnail" alt="" srcset="">
-        </div>
+    <div class="header-title col-md-12 d-flex bg-light">
+      <div class="col-md-2 col-sm-4 col-xs-12">
+        <img src="img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+        <!-- <div style="position:absolute;height:78px;border-radius:0px 0px 30px 30px;opacity:0.95;background-repeat:no-repeat;width:200px;background-color:#FFF;box-shadow:0px 0px 5px 0px #000;">
+        </div> -->
       </div>
-      <div class="col-4">
-        <p class="h4 pt-4">
+      <div class="col-md-2 col-sm-6 col-xs-12">
+        <p class="h6 pt-4">
           &emsp;<?php
           if (isset($_SESSION['name'])) {
-            echo $_SESSION['name'];
+            echo substr($_SESSION['name'],0,28);
           } else {
             echo "login again please.";
           }
@@ -70,30 +70,31 @@ function createHeaderHome($icon, $heading, $sub_heading)
         </p>
         <!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
       </div>
-      <div class="col-5">
-        <form method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')" class="m-1">
-          <h5 class="border-bottom border-shadow p-2">Login into KWIVUZA</h5>
-          <div class="row ">
-            <div class="col-sm-4">
-              <input type="text" class="form-control" placeholder="Tel" name="username" id="username" value="">
-            </div>
-            <div class="col-sm-4">
-              <input type="password" class="form-control" placeholder="Enter password" name="pswd" id="pswd" value="">
-            </div>
-            <div class="col-sm-4">
-              <button type="submit" id="login_btn" class="btn btn-primary">Login</button>
-            </div>
+      <div class="col-md-4 col-sm-6 col-xs-12">
+        <form class="row mt-4" method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')" >
+          <div class="col-sm-8 d-flex">
+            <input type="text" class="form-control" placeholder="Tel" name="username" id="username" value="">
+            <input type="password" class="form-control ml-2" placeholder="Enter password" name="pswd" id="pswd" value="">
+          </div>
+          <div class="col-sm-1">
+            <button type="submit" id="login_btn" class="btn btn-primary">Login</button>
           </div>
         </form>
-        
       </div>
-    </div>
-    <div class="col-md-3 ml-4 user_options d-flex">
-      <a href="kwivuza.php" class="nav-link text-light mt-3" target="_blank"><span class="py-2 px-3 mt-3 rounded" style="background-color: darkblue;">Kwivuza</span> </a>
-      <a href="homex.php" class="nav-link text-light "><i class="fas fa-home bg-dark p-3 rounded shadow"></i> </a>
-      <a href="applicationsx.php" class="nav-link text-light "><i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
-      </a>
-      <a href="logout.php" class="nav-link text-light "><i class="fas fa-power-off bg-dark p-3 rounded shadow"></i> </a>
+      <div class="col-md-4 ml-4 user_options d-flex ">
+        <a href="kwivuza.php" class="nav-link text-light mt-3" target="_blank">
+          <span class="py-2 px-1 mt-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span> 
+        </a>
+        <a href="homex.php" class="nav-link text-light ">
+          <i class="fas fa-home bg-dark p-3 rounded shadow"></i> 
+        </a>
+        <a href="applicationsx.php" class="nav-link text-light ">
+          <i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
+        </a>
+        <a href="logout.php" class="nav-link text-light ">
+          <i class="fas fa-power-off bg-dark p-3 rounded shadow"></i> 
+        </a>
+      </div>
     </div>
 
   </section>

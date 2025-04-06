@@ -25,8 +25,10 @@
 			background-attachment: fixed;
 			font-family: 'Arial', sans-serif;
 			line-height: 1.6;
-		}
-
+		}.red-placeholder::placeholder:before  {
+  content: "*";
+  color: salmon; /* Set color of placeholder text */
+}
 		fieldset {
 			border: 1px solid #c0c0c0;
 			margin-bottom: 20px;

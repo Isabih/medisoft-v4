@@ -1,42 +1,48 @@
 <?php require 'manage_adress.php' ?>
 
-<form method="POST" action="app/controllers/PatientController.php" class="row g-6 mx-1 rounded">
-
+<form method="POST" action="app/controllers/PatientController.php" class="row g-6 mx-1 p-4 rounded">
     <div class="col-md-12 d-flex rounded mb-2">
-        <div id="documentNumberContainer" class="position-relative col-md-3">
-            <input type="text" id="documentNumber" name="documentNumber" placeholder="search by NIDA" maxlength="16"
-                class="form-control border border-secondary mb-2" required>
+        <div id="documentNumberContainer" class="position-relative col-md-4">
+            <!-- Identification Type select option -->
+             <label for="documentType">Identification Type <font color=red>*</font></label>
+            <select id="documentType" name="documentType" class="form-control border border-secondary mb-2" required>
+                <option value="">Select Identification Type</option>
+                <option value="nid">NIDA</option>
+                <option value="upi">UPID</option>
+                <option value="tempid">Unknown</option>
+            </select>
         </div>
-        <!-- select insurance  -->
-        <div id="documentNumberContainer" class="position-relative col-md-3">
+        <div id="documentNumberContainer" class="position-relative col-md-4">
+            <!-- select insurance option -->
+            <label for="insurance_id">Insurance Type <font color=red>*</font></label>
             <select id="insurance_id" name="insurance_id" onchange="toggleInsurance()"
-                class="form-control border border-secondary mb-2">
+                class="form-control border border-secondary mb-2" required>
                 <option value="">Select Insurance</option>
                 <?php foreach ($insurances as $insurance): ?>
-                <option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
+                    <option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
     </div>
 
     <div class="col-md-4">
-        <input type="date" name="date" class="form-control border border-secondary mb-2"
-            value="<?php echo date('Y-m-d') ?>">
+        <input type="text" id="documentNumber" name="documentNumber" maxlength="16" class="form-control border border-secondary mb-2" placeholder="search by NIDA *">
         <div id="musa" style="display: none;">
+
             <?php
-      if (file_exists($file)):
-      ?>
+            if (file_exists($file)):
+            ?>
             <?php
-        $id = $familyInfo[0]->id;
-        if (empty($id))
-          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
-        else
-          echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
-      else:
-      ?>
-            <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value=""
-                type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"
-                placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
+                $id = $familyInfo[0]->id;
+                if (empty($id))
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+                else
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
+            else:
+            ?>
+                <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value=""
+                    type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"
+                    placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
             <?php endif; ?>
             <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
                 placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
@@ -59,7 +65,7 @@
                 class="form-control border border-secondary my-2 mr-2">
                 <option value="">Select categorie</option>
                 <?php foreach ($categorie as $categorie): ?>
-                <option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
+                    <option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
                 <?php endforeach; ?>
             </select>
             <select name="disability" id="disability" class="form-control border border-secondary my-2">
@@ -89,7 +95,7 @@
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Insurance</option>
             <?php foreach ($rssb_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- serie and affiliation MMI-->
@@ -111,7 +117,7 @@
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($mmi_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- serie and affiliation PRIME-->
@@ -129,7 +135,7 @@
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($prime_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- card no UBF -->
@@ -143,7 +149,7 @@
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ubf_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- card no EDEN -->
@@ -157,7 +163,7 @@
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($eden_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- card no UR -->
@@ -170,7 +176,7 @@
             class="form-control border border-secondary my-2 mr-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ur_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- serie and affiliation SANLAM-->
@@ -188,7 +194,7 @@
             class="form-control border border-secondary my-2 mr-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ur_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
         <!-- serie and affiliation RADIANT-->
@@ -206,7 +212,7 @@
             class="form-control border border-secondary my-2 mr-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ur_percentages as $percentage): ?>
-            <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
+                <option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
             <?php endforeach; ?>
         </select>
 
@@ -230,14 +236,13 @@
         <legend id="radiant" style="display: none;">RADIANT</legend>
         <legend id="prisoners" style="display: none;">PRISONER</legend>
         <legend id="save" style="display: none;">SAVE THE CHILDREN</legend>
+        <input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
         <div id="benes_eligibility" class="form-control mb-4"
             style="background: none;border:none;color:green;height:20px;display:none;"></div>
 
         <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2"
             placeholder="BENEFICIARY NAME" style="display: none;" required>
-
         <div id="suggestions" class="suggestions"></div>
-
         <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
             placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
         <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2"
@@ -269,26 +274,26 @@
 </form>
 
 <script>
-// Function to fetch services and populate the select dropdown
-window.onload = function() {
-    // API endpoint
-    const apiUrl = 'http://localhost/medisoft/app/api/get_services.php';
+    // Function to fetch services and populate the select dropdown
+    window.onload = function() {
+        // API endpoint
+        const apiUrl = 'http://localhost/medisoft/app/api/get_services.php';
 
-    // Fetch data from the API
-    fetch(apiUrl)
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                const serviceSelect = document.getElementById('services');
-                // Loop through the services data and create an option for each
-                data.data.forEach(service => {
-                    const option = document.createElement('option');
-                    option.value = service.id;
-                    option.textContent = service.service;
-                    serviceSelect.appendChild(option);
-                });
-            }
-        })
-        .catch(error => console.error('Error fetching services:', error));
-};
+        // Fetch data from the API
+        fetch(apiUrl)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const serviceSelect = document.getElementById('services');
+                    // Loop through the services data and create an option for each
+                    data.data.forEach(service => {
+                        const option = document.createElement('option');
+                        option.value = service.id;
+                        option.textContent = service.service;
+                        serviceSelect.appendChild(option);
+                    });
+                }
+            })
+            .catch(error => console.error('Error fetching services:', error));
+    };
 </script>
