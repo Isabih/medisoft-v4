@@ -66,7 +66,7 @@ if (mysqli_num_rows($exists) > 0) {
     if ($value !== '' && $value !== 'null' && $value !== '0') {
         $insert = "INSERT INTO evaluations 
             (client_id, page, pcmid, value, comment, date, user_id)
-            VALUES ($client, 1, $pcmid, '$value', '', '$date', $service, $user_id)";
+            VALUES ($client, 1, $pcmid, '$value', '', '$date', $user_id)";
         mysqli_query($link, $insert);
         echo json_encode(['status' => 'success', 'message' => 'Inserted']);
     } else {
