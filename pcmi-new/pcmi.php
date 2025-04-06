@@ -158,7 +158,32 @@ include 'php/fun-pcmi.php';
                                 </script>
                                 ,&nbsp;&nbsp;
                                 Taille:
-                                <?= input_box($link, 211, $code, $date, 45, $service); ?>,
+                                <input type="text" id="pcm211" name="pcm211" 
+                                onchange="updateMeasurement(this.type, '<?= $date ?>', this.value, this.name, <?= $code ?>, false, <?= $service ?>)"
+                                style="width:45px;padding:2px;border-radius:5px;border:0px;" />,
+                                <script>
+                                    function updateMeasurement(type, date, value, name, clientId, isComment, service) {
+                                        const pcmid = name.replace('pcm', '');
+                                        $.ajax({
+                                            url: 'http://localhost/medisoft/APIs/pcmi/updateMeasurement.php',
+                                            method: 'POST',
+                                            data: {
+                                                client_id: clientId,
+                                                date: date,
+                                                pcmid: pcmid,
+                                                value: value,
+                                                service: service
+                                            },
+                                            success: function (response) {
+                                                console.log(response.message);
+                                            },
+                                            error: function (xhr, status, err) {
+                                                console.error("AJAX Error:", err);
+                                            }
+                                        });
+                                    }
+                                </script>
+
                                 Temperature:
                                 <?= input_box($link, 212, $code, $date, 45, $service); ?> &deg;C,
                                 <!-- Tension: -->
