@@ -63,6 +63,10 @@ DELETE FROM insurances;
 
 ALTER TABLE insurances AUTO_INCREMENT = 1;
 
+DELETE FROM orders;
+
+ALTER TABLE orders AUTO_INCREMENT = 1;
+
 DELETE FROM insurances;
 
 ALTER TABLE insurances AUTO_INCREMENT = 1;

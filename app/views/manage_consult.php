@@ -28,6 +28,7 @@
 			data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
 			aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 18) . "...."; ?></button>
 	</div>
+
 </nav>
 <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px;">
 	<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
@@ -50,6 +51,10 @@
 			<input type="text" name="quantity" value="1" readonly>
 			<input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
 		</form>
+		<input type="hidden" id="code" value="<?php echo $code; ?>" />
+		<input type="hidden" id="date" value="<?php echo $date; ?>" />
+		<input type="hidden" id="service" value="<?php echo $service; ?>" />
+
 	</div>
 	<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
 		<form id="orderExamForm">
@@ -95,15 +100,15 @@
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
 			<div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
-			<input type="text" name="client_id" value="<?= $code ?>">
+			<input type="text" name="client_id" id="code" value="<?= $code ?>">
 			<input type="text" name="encount_id" value="<?= $encount_id ?>">
 			<input type="text" name="item" id="drug_id" readonly>
 			<input type="text" name="type" value="med" readonly>
 			<input type="text" name="type-encounter" value="medication" readonly>
 			<input type="text" name="unityp" id="pricedrug" readonly>
-			<input type="text" name="service" value="<?= $_GET['service'] ?>">
+			<input type="text" name="service" id="service" value="<?= $_GET['service'] ?>">
 			<input type="text" name="period" value="<?php echo $period; ?>">
-			<input type="text" name="date" value="<?= $date ?>">
+			<input type="text" name="date" id="date" value="<?= $date ?>">
 			<input type="text" name="upid" value="<?= $upid ?>">
 			<input type="text" name="status" value="finished" readonly>
 			<input type="text" name="insured" id="insured_drug" readonly>

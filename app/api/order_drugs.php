@@ -157,16 +157,50 @@ class OrdersAPI
 
   private function getOrders()
   {
+    // Check if the client_id is set in the GET request
     if (!isset($_GET['client_id'])) {
       http_response_code(400);
       echo json_encode(["message" => "Client ID required"]);
       return;
     }
 
-    $client_id = $_GET['client_id'];
-    $date = $_GET['date'] ?? null;
+    // Sanitize and validate the client_id (ensure it's numeric)
+    $client_id = filter_var($_GET['client_id'], FILTER_SANITIZE_NUMBER_INT);
+    if (!is_numeric($client_id) || $client_id <= 0) {
+      http_response_code(400);
+      echo json_encode(["message" => "Invalid client ID"]);
+      return;
+    }
 
-    $orders = $this->ordersModel->getDrugOrders($client_id, $date);
+    // Sanitize the date and service parameters (if present)
+    $date = isset($_GET['date']) ? $_GET['date'] : null;
+    $service = isset($_GET['service']) ? $_GET['service'] : null;
+
+    // Validate the date format (YYYY-MM-DD)
+    if ($date && !preg_match("/^\d{4}-\d{2}-\d{2}$/", $date)) {
+      http_response_code(400);
+      echo json_encode(["message" => "Invalid date format. Use YYYY-MM-DD."]);
+      return;
+    }
+
+    // Sanitize service parameter if present (ensure it's numeric)
+    if ($service && !is_numeric($service)) {
+      http_response_code(400);
+      echo json_encode(["message" => "Invalid service ID"]);
+      return;
+    }
+
+    // Get orders from the model (this assumes you have a method `getDrugOrders`)
+    $orders = $this->ordersModel->getDrugOrders($client_id, $date, $service);
+
+    // Check if the orders were successfully fetched
+    if ($orders === false) {
+      http_response_code(500);
+      echo json_encode(["message" => "Error fetching orders"]);
+      return;
+    }
+
+    // Return the orders as JSON
     echo json_encode($orders);
   }
 }

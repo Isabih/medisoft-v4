@@ -116,23 +116,30 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
-  public function getDrugOrders($client_id, $date = null)
+  public function getDrugOrders($client_id, $date = null,$service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
     FROM orders o
     JOIN products p ON o.item = p.prod_id
     WHERE o.type='med' AND o.client_id = :client_id";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
   public function getConsumOrders($client_id, $date = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable

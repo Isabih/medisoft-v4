@@ -27,7 +27,7 @@ $users = $_SESSION['user_id'] ?? '';
       <div class="card-header border border-primary">
         <div class="row">
           <div class="col-12 col-md-4 col-lg-4">
-            <h3 class="text-left mx-3 text-primary responsive-text">Register Patient</h3>
+            <h3 class="text-left mx-3 text-primary">Register Patient</h3>
           </div>
           <div class="col-12 col-md-6"></div>
           <div class="col-12 col-md-2">
