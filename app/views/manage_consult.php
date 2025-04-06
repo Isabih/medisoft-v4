@@ -96,24 +96,24 @@
 				<input type="text" name="item_poso" id="searchDrugs" class="col-5 form-control border border-success" placeholder="Search Drug..." onkeyup="fetchDrugs(this.value)">
 				<input type="number" name="quantity" id="quantity" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantity()">
 				<input type="text" name="posologie" class="col-2 mx-2 form-control border border-success" placeholder="posologie" oninput="checkQuantity()">
-				<input type="text" name="duration" class="col-1 mx-2 form-control border border-success" placeholder="duration" oninput="checkQuantity()">
+				<input type="number" name="duration" class="col-1 mx-2 form-control border border-success" placeholder="duration" oninput="checkQuantity()">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
 			<div id="searchResultsDrugs" class="searchResultsDrugs-box list-group col-5 ml-1 "></div>
-			<input type="text" name="client_id" id="code" value="<?= $code ?>">
-			<input type="text" name="encount_id" value="<?= $encount_id ?>">
-			<input type="text" name="item" id="drug_id" readonly>
-			<input type="text" name="type" value="med" readonly>
-			<input type="text" name="type-encounter" value="medication" readonly>
-			<input type="text" name="unityp" id="pricedrug" readonly>
-			<input type="text" name="service" id="service" value="<?= $_GET['service'] ?>">
-			<input type="text" name="period" value="<?php echo $period; ?>">
-			<input type="text" name="date" id="date" value="<?= $date ?>">
-			<input type="text" name="upid" value="<?= $upid ?>">
-			<input type="text" name="status" value="finished" readonly>
-			<input type="text" name="insured" id="insured_drug" readonly>
-			<input type="text" name="availableqtty" id="qtty" readonly>
-			<input type="text" name="user" value="<?= $_SESSION['user_id'] ?>">
+			<input type="hidden" name="client_id" id="code" value="<?= $code ?>">
+			<input type="hidden" name="encount_id" value="<?= $encount_id ?>">
+			<input type="hidden" name="item" id="drug_id" readonly>
+			<input type="hidden" name="type" value="med" readonly>
+			<input type="hidden" name="type-encounter" value="medication" readonly>
+			<input type="hidden" name="unityp" id="pricedrug" readonly>
+			<input type="hidden" name="service" id="service" value="<?= $_GET['service'] ?>">
+			<input type="hidden" name="period" value="<?php echo $period; ?>">
+			<input type="hidden" name="date" id="date" value="<?= $date ?>">
+			<input type="hidden" name="upid" value="<?= $upid ?>">
+			<input type="hidden" name="status" value="finished" readonly>
+			<input type="hidden" name="insured" id="insured_drug" readonly>
+			<input type="hidden" name="availableqtty" id="qtty" readonly>
+			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?>">
 			<div id="qty-feedback" class="col-5"></div>
 		</form>
 	</div>

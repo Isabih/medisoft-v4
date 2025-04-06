@@ -1,65 +1,65 @@
 function showSearchPatient() {
-  const popup = document.getElementById('searchPatient');
+  const popup = document.getElementById("searchPatient");
   if (popup) {
-    popup.style.display = 'block'; // Show the modal
+    popup.style.display = "block"; // Show the modal
   } else {
-    alert('Search popup is not found. Please check your modal setup.');
+    alert("Search popup is not found. Please check your modal setup.");
   }
 }
 
 function showPatientNotcomplete() {
-  const popup = document.getElementById('patientNotcomplete');
+  const popup = document.getElementById("patientNotcomplete");
   if (popup) {
-    popup.style.display = 'block'; // Show the modal
+    popup.style.display = "block"; // Show the modal
   } else {
-    alert('Not complete popup is not found. Please check your modal setup.');
+    alert("Not complete popup is not found. Please check your modal setup.");
   }
 }
 
 function showPatientLabresult() {
-  const popup = document.getElementById('patientLabresult');
+  const popup = document.getElementById("patientLabresult");
   if (popup) {
-    popup.style.display = 'block'; // Show the modal
+    popup.style.display = "block"; // Show the modal
   } else {
-    alert('Lab result popup is not found. Please check your modal setup.');
+    alert("Lab result popup is not found. Please check your modal setup.");
   }
 }
 
 function closeSearchPatient() {
-  const popup = document.getElementById('searchPatient');
+  const popup = document.getElementById("searchPatient");
   if (popup) {
-    popup.style.display = 'none'; // Hide the modal
+    popup.style.display = "none"; // Hide the modal
   }
 }
 function closePatientNotcomplete() {
-  const popup = document.getElementById('patientNotcomplete');
+  const popup = document.getElementById("patientNotcomplete");
   if (popup) {
-    popup.style.display = 'none'; // Hide the modal
+    popup.style.display = "none"; // Hide the modal
   }
 }
 function closePatientLabresult() {
-  const popup = document.getElementById('patientLabresult');
+  const popup = document.getElementById("patientLabresult");
   if (popup) {
-    popup.style.display = 'none'; // Hide the modal
+    popup.style.display = "none"; // Hide the modal
   }
 }
 // serching patient to be seen
-$(document).ready(function() {
-  $('#search').on('keyup', function() {
+$(document).ready(function () {
+  $("#search").on("keyup", function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: 'http://localhost/medisoft/app/api/search_patients.php',
-        method: 'GET',
+        url: "http://localhost/medisoft/app/api/search_patients.php",
+        method: "GET",
         data: { search: query },
-        dataType: 'json',
-        success: function(response) {
+        dataType: "json",
+        success: function (response) {
           console.log("Response received:", response);
-          let output = '';
+          let output = "";
 
-          if (response && response.status === 'success') {
-            response.data.forEach(client => {
-              let today = new Date().toISOString().split('T')[0];
+          if (response && response.status === "success") {
+            response.data.forEach((client) => {
+              let today = new Date().toISOString().split("T")[0];
               output += `<tr>
                 <td>${client.client_id}</td>
                 <td>${client.beneficiary}</td>
@@ -71,40 +71,48 @@ $(document).ready(function() {
               </tr>`;
             });
           } else {
-            output = '<tr><td colspan="5" class="text-center">No Search results found</td></tr>';
+            output =
+              '<tr><td colspan="5" class="text-center">No Search results found</td></tr>';
           }
-          $('#results-search').html(output);
+          $("#results-search").html(output);
         },
-        error: function(xhr, status, error) {
+        error: function (xhr, status, error) {
           console.error("AJAX Error:", error);
           alert("Error: " + error + "\\nResponse: " + xhr.responseText);
-        }
+        },
       });
     } else {
-      $('#results-search').html('<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>');
+      $("#results-search").html(
+        '<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>'
+      );
     }
   });
 
   // Delegate event to dynamically created "Go" buttons
-  $(document).on('click', '.go-btn-search', function(e) {
+  $(document).on("click", ".go-btn-search", function (e) {
     e.preventDefault();
-    let client_id = $(this).data('id');
-    let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
-    window.location.href = `opd-adult.php?service=1&client_id=${client_id}&date=${date}`;
+    let client_id = $(this).data("id");
+    let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
+    let serviceId = getQueryParam("service"); // Get latest service ID
+    if (serviceId) {
+      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+    } else {
+      alert("Service ID missing! Cannot proceed.");
+    }
   });
 });
 
 // search patient that are not complete
 function showPatientNotcompletes() {
-  let serviceId = getQueryParam('service'); // Get the service ID from the URL
+  let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
   if (!serviceId) {
     alert("No service ID found in the URL.");
     return;
   }
 
-  $('#patientNotcomplete').modal('show'); // Open the popup
-  loadClientList(serviceId, ''); // Load all clients for the service
+  $("#patientNotcomplete").modal("show"); // Open the popup
+  loadClientList(serviceId, ""); // Load all clients for the service
 }
 
 function getQueryParam(name) {
@@ -112,36 +120,37 @@ function getQueryParam(name) {
   return urlParams.get(name);
 }
 
-$(document).ready(function() {
-  $('#popupTrigger').on('click', function() { // When popup button is clicked
-    let serviceId = getQueryParam('service'); // Fetch fresh service ID
+$(document).ready(function () {
+  $("#popupTrigger").on("click", function () {
+    // When popup button is clicked
+    let serviceId = getQueryParam("service"); // Fetch fresh service ID
 
     if (serviceId) {
-      loadClientList(serviceId, ''); // Load patients on popup open
+      loadClientList(serviceId, ""); // Load patients on popup open
     }
   });
 
-  $('#searchNotcomplete').on('keyup', function() {
+  $("#searchNotcomplete").on("keyup", function () {
     let query = $(this).val();
-    let serviceId = getQueryParam('service'); // Ensure we have the correct service ID
+    let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
       loadClientList(serviceId, query);
     }
   });
 
   function loadClientList(serviceId, searchQuery) {
-    let today = new Date().toISOString().split('T')[0];
+    let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: 'http://localhost/medisoft/app/api/search_patients_complete.php',
-      method: 'GET',
+      url: "http://localhost/medisoft/app/api/search_patients_complete.php",
+      method: "GET",
       data: { service: serviceId, search: searchQuery },
-      dataType: 'json',
-      success: function(response) {
-        let output = '';
+      dataType: "json",
+      success: function (response) {
+        let output = "";
 
-        if (response && response.status === 'success') {
-          response.data.forEach(client => {
+        if (response && response.status === "success") {
+          response.data.forEach((client) => {
             output += `<tr>
               <td>${client.client_id}</td>
               <td>${client.beneficiary}</td>
@@ -153,22 +162,23 @@ $(document).ready(function() {
             </tr>`;
           });
         } else {
-          output = '<tr><td colspan="7" class="text-center">No results found</td></tr>';
+          output =
+            '<tr><td colspan="7" class="text-center">No results found</td></tr>';
         }
-        $('#results-complete').html(output);
+        $("#results-complete").html(output);
       },
-      error: function(xhr, status, error) {
+      error: function (xhr, status, error) {
         console.error("AJAX Error:", error);
         alert("Error: " + error + "\nResponse: " + xhr.responseText);
-      }
+      },
     });
   }
 
-  $(document).on('click', '.go-btn-complete', function(e) {
+  $(document).on("click", ".go-btn-complete", function (e) {
     e.preventDefault();
-    let client_id = $(this).data('id');
-    let date = $(this).closest('tr').find('.visit-date').val();
-    let serviceId = getQueryParam('service'); // Get latest service ID
+    let client_id = $(this).data("id");
+    let date = $(this).closest("tr").find(".visit-date").val();
+    let serviceId = getQueryParam("service"); // Get latest service ID
     if (serviceId) {
       window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
@@ -176,8 +186,6 @@ $(document).ready(function() {
     }
   });
 });
-
-
 
 // search patient lab result
 function showPatientLabresults() {
@@ -188,8 +196,8 @@ function showPatientLabresults() {
     return;
   }
 
-  $('#patientLabresult').modal('show'); // Open the popup
-  loadClientList(serviceId, ''); // Load all clients for the service
+  $("#patientLabresult").modal("show"); // Open the popup
+  loadClientList(serviceId, ""); // Load all clients for the service
 }
 
 function getQueryParam(name) {
@@ -197,36 +205,37 @@ function getQueryParam(name) {
   return urlParams.get(name);
 }
 
-$(document).ready(function() {
-  $('#popupLaboTrigger').on('click', function() { // When popup button is clicked
+$(document).ready(function () {
+  $("#popupLaboTrigger").on("click", function () {
+    // When popup button is clicked
     let serviceId = 16; // Fetch fresh service ID
 
     if (serviceId) {
-      loadClientList(serviceId, ''); // Load patients on popup open
+      loadClientList(serviceId, ""); // Load patients on popup open
     }
   });
 
-  $('#patientLabresult').on('keyup', function() {
+  $("#patientLabresult").on("keyup", function () {
     let query = $(this).val();
-    let serviceId = getQueryParam('service'); // Ensure we have the correct service ID
+    let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
       loadClientList(serviceId, query);
     }
   });
 
   function loadClientList(serviceId, searchQuery) {
-    let today = new Date().toISOString().split('T')[0];
+    let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: 'http://localhost/medisoft/app/api/search_patients_lab_results.php',
-      method: 'GET',
+      url: "http://localhost/medisoft/app/api/search_patients_lab_results.php",
+      method: "GET",
       data: { service: serviceId, search: searchQuery },
-      dataType: 'json',
-      success: function(response) {
-        let output = '';
+      dataType: "json",
+      success: function (response) {
+        let output = "";
 
-        if (response && response.status === 'success') {
-          response.data.forEach(client => {
+        if (response && response.status === "success") {
+          response.data.forEach((client) => {
             output += `<tr>
               <td>${client.client_id}</td>
               <td>${client.beneficiary}</td>
@@ -238,22 +247,23 @@ $(document).ready(function() {
             </tr>`;
           });
         } else {
-          output = '<tr><td colspan="7" class="text-center">No results found</td></tr>';
+          output =
+            '<tr><td colspan="7" class="text-center">No results found</td></tr>';
         }
-        $('#results-lab').html(output);
+        $("#results-lab").html(output);
       },
-      error: function(xhr, status, error) {
+      error: function (xhr, status, error) {
         console.error("AJAX Error:", error);
         alert("Error: " + error + "\nResponse: " + xhr.responseText);
-      }
+      },
     });
   }
 
-  $(document).on('click', '.go-btn-lab', function(e) {
+  $(document).on("click", ".go-btn-lab", function (e) {
     e.preventDefault();
-    let client_id = $(this).data('id');
-    let date = $(this).closest('tr').find('.visit-date').val();
-    let serviceId = getQueryParam('service'); // Get latest service ID
+    let client_id = $(this).data("id");
+    let date = $(this).closest("tr").find(".visit-date").val();
+    let serviceId = getQueryParam("service"); // Get latest service ID
     if (serviceId) {
       window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {

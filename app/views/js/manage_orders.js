@@ -7,7 +7,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
   
     // Log the values to make sure they are correct
-    console.log("Loading drug orders with:", code, date, service);
+    // console.log("Loading drug orders with:", code, date, service);
   
     // Load orders when the page loads
     loadDrugOrders(code, date, service);
@@ -19,7 +19,7 @@ $(document).ready(function () {
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-    alert("Code: ", code, "Date: ", date, "Service: ", service);
+    // alert("Code: ", code, "Date: ", date, "Service: ", service);
     $.ajax({
       url: "http://localhost/medisoft/app/api/order_drugs.php",
       type: "POST",
@@ -61,7 +61,7 @@ $(document).ready(function () {
         });
       },
       error: function () {
-        alert("Error loading orders!");
+        // alert("Error loading orders!");
       },
     });
   }
