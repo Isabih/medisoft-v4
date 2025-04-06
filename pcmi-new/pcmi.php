@@ -749,153 +749,109 @@ include 'php/fun-pcmi.php';
                                                         </tr>
 
                                                         <script>
-                                                        function updateFievre(pcmid, val) {
-                                                            $.get("http://localhost/medisoft/APIs/pcm/updateFievre.php", {
-                                                                pcmid: pcmid,
-                                                                value: val,
-                                                                client: clientId,
-                                                                service: serviceId,
-                                                                date: date
-                                                            }, function (res) {
-                                                                console.log("Fièvre updated:", res);
-                                                            });
-                                                        }
+                                                            function updateFievre(pcmid, val) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateFievre.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: val,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function (res) {
+                                                                    console.log("Fièvre updated:", res);
+                                                                });
+                                                            }
 
-                                                        function fetchFievre() {
-                                                            $.get("http://localhost/medisoft/APIs/pcm/updateFievre.php", {
-                                                                action: "get",
-                                                                client: clientId,
-                                                                service: serviceId,
-                                                                date: date
-                                                            }, function (res) {
-                                                                if (res.status === "success") {
-                                                                    const data = res.data;
-                                                                    if (data[32]) {
-                                                                        if (data[32] === "1") document.getElementById("pcm32_yes").checked = true;
-                                                                        else document.getElementById("pcm32_no").checked = true;
+                                                            function fetchFievre() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateFievre.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function (res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        if (data[32]) {
+                                                                            if (data[32] === "1") document.getElementById("pcm32_yes").checked = true;
+                                                                            else document.getElementById("pcm32_no").checked = true;
+                                                                        }
+                                                                        if (data[33]) {
+                                                                            document.getElementById("pcm33").value = data[33];
+                                                                        }
                                                                     }
-                                                                    if (data[33]) {
-                                                                        document.getElementById("pcm33").value = data[33];
-                                                                    }
-                                                                }
-                                                            });
-                                                        }
+                                                                });
+                                                            }
 
-                                                        $(document).ready(function () {
-                                                            fetchFievre();
-                                                        });
+                                                            $(document).ready(function () {
+                                                                fetchFievre();
+                                                            });
                                                         </script>
                                                         <tr bgcolor="#FFF">
                                                             <td scope="col">
-                                                                <input type="checkbox" id="pcm34" name="pcmi34"
-                                                                    value="34"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=34";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                                <label for="Signes1"> Fièvre depuis 7 jours <br> et
-                                                                    présente tous les jours</label><br>
-                                                                <input type="checkbox" id="pcm35" name="pcmi35"
-                                                                    value="35" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=35";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes2"> Diarrhée modérée</label><br>
-                                                                <input type="checkbox" id="pcm36" name="pcmi36"
-                                                                    value="36" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name, <?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=36";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes3"> Vomissements mineurs</label><br>
-                                                                <input type="checkbox" id="pcm37" name="pcmi37"
-                                                                    value="37" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=37";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes4"> Raideur de la
-                                                                    nuque</label><br><br>
-                                                                <!-- =================GE et TDR ==========================-->
-                                                                <input type="checkbox" id="pcm38" name="pcmi38"
-                                                                    value="38" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=38";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="pcmi38"> - Résultats de GE </label><br
-                                                                    style="float:left;margin-left:5px;">
-                                                                <input type="radio" id="pcm398" name="pcmi398"
-                                                                    value="398" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=398";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Positif(+)</label>&nbsp;&nbsp;
-                                                                <input type="radio" id="pcm398" name="pcmi398"
-                                                                    value="398"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                <label for="Signes5"> Negatif(-)</label><br>
+                                                                <?php foreach ([34 => "Fièvre depuis 7 jours <br> et présente tous les jours", 35 => "Diarrhée modérée", 36 => "Vomissements mineurs", 37 => "Raideur de la nuque"] as $id => $label): ?>
+                                                                    <input type="checkbox" id="pcm<?= $id ?>" value="1" onchange="updateFievre(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label for="pcm<?= $id ?>"><?= $label ?></label><br>
+                                                                <?php endforeach; ?>
 
-                                                                <!--============= GE yiyongereyemo ======================-->
+                                                                <input type="checkbox" id="pcm38" value="1" onchange="updateFievre(38, this.checked ? 1 : 0)">
+                                                                <label for="pcm38">- Résultats de GE</label><br>
 
-                                                                <input type="checkbox" id="pcm401" name="pcmi401"
-                                                                    value="401" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=401";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				echo 'checked';
-																																			}
-																																			?>>
-                                                                <label for="pcmi397"> - Résultats de TDR</label><br
-                                                                    style="float:left;margin-left:5px;">
-                                                                <input type="radio" id="pcm399" name="pcmi399"
-                                                                    value="399" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=399";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Positif(+)</label>&nbsp;&nbsp;
-                                                                <input type="radio" id="pcm399" name="pcmi399"
-                                                                    value="399"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                <label for="Signes5"> Negatif(-)</label><br>
+                                                                <input type="radio" id="pcm398_yes" name="pcmi398" value="1" onchange="updateFievre(398, 1)">
+                                                                <label for="pcm398_yes">Positif(+)</label>
+                                                                <input type="radio" id="pcm398_no" name="pcmi398" value="0" onchange="updateFievre(398, 0)">
+                                                                <label for="pcm398_no">Negatif(-)</label><br>
 
-                                                                <!-- <b>Other Exams:</b><br>
-																				<input type="text" size="20" id="pcm402" name="402" onchange="checkthis(this.type,
-																				<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" 
-																				<?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=402";
-																				$retval_select = mysqli_query($link, $select);
-																				if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																					while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																						echo 'value="' . $rowselect['comment'] . '"';
-																					}
-																				}
-																				?> /> -->
-                                                                <!-- ============================================================== -->
+                                                                <input type="checkbox" id="pcm401" value="1" onchange="updateFievre(401, this.checked ? 1 : 0)">
+                                                                <label for="pcm401">- Résultats de TDR</label><br>
+
+                                                                <input type="radio" id="pcm399_yes" name="pcmi399" value="1" onchange="updateFievre(399, 1)">
+                                                                <label for="pcm399_yes">Positif(+)</label>
+                                                                <input type="radio" id="pcm399_no" name="pcmi399" value="0" onchange="updateFievre(399, 0)">
+                                                                <label for="pcm399_no">Negatif(-)</label><br>
                                                             </td>
+
+                                                            <script>
+                                                            function updateFievre(pcmid, val) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateFievre1.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: val,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function (res) {
+                                                                    console.log("Fievre updated:", res);
+                                                                });
+                                                            }
+
+                                                            function fetchFievre() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateFievre1.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function (res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const val = data[pcmid];
+                                                                            const el = document.getElementById("pcm" + pcmid);
+                                                                            const yes = document.getElementById("pcm" + pcmid + "_yes");
+                                                                            const no = document.getElementById("pcm" + pcmid + "_no");
+
+                                                                            if (yes && no) {
+                                                                                if (val === "1") yes.checked = true;
+                                                                                else no.checked = true;
+                                                                            } else if (el && el.type === "checkbox") {
+                                                                                el.checked = val === "1";
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                });
+                                                            }
+
+                                                            $(document).ready(function () {
+                                                                fetchFievre();
+                                                            });
+                                                            </script>
                                                             <td scope="col">
                                                                 <input type="checkbox" id="pcm44" name="pcmi44"
                                                                     value="44" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
