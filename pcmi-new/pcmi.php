@@ -497,99 +497,111 @@ include 'php/fun-pcmi.php';
                                             </div>
                                             <div class="col-md-4">
                                                 <details class="w-35 float-start">
-                                                    <summary class="fw-bold">Toux et/ou Difficultés Respiratoires
-                                                    </summary>
+                                                    <summary class="fw-bold">Toux et/ou Difficultés Respiratoires</summary>
                                                     <table class="table table-bordered table-sm mt-3">
                                                         <tr>
                                                             <td>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio"
-                                                                        id="pcm7_yes" name="pcmi7" value="7"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=7")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label"
-                                                                        for="pcm7_yes">Oui</label>
+                                                                    <input class="form-check-input" type="radio" id="pcm7_yes" name="pcmi7" value="1"
+                                                                        onchange="updateRespiratoire(7, 1)">
+                                                                    <label class="form-check-label" for="pcm7_yes">Oui</label>
                                                                 </div>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio"
-                                                                        id="pcm7_no" name="pcmi7" value="7"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                    <label class="form-check-label"
-                                                                        for="pcm7_no">Non</label>
+                                                                    <input class="form-check-input" type="radio" id="pcm7_no" name="pcmi7" value="0"
+                                                                        onchange="updateRespiratoire(7, '')">
+                                                                    <label class="form-check-label" for="pcm7_no">Non</label>
                                                                 </div><br>
 
-                                                                <input class="form-control d-inline w-auto" type="text"
-                                                                    id="pcm8" name="8" placeholder="Jours"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                    <?php if ($row = mysqli_fetch_assoc(mysqli_query($link, "SELECT value FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=8"))) echo 'value="' . $row['value'] . '"'; ?>>
-
-                                                                <input class="form-control d-inline w-auto" type="text"
-                                                                    id="pcm9" name="9" placeholder="Respirations/min"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                    <?php if ($row = mysqli_fetch_assoc(mysqli_query($link, "SELECT value FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=9"))) echo 'value="' . $row['value'] . '"'; ?>>
-                                                                <br>
+                                                                <input class="form-control d-inline w-auto" type="text" id="pcm8" name="pcmi8" placeholder="Jours"
+                                                                    onchange="updateRespiratoire(8, this.value)">
+                                                                <input class="form-control d-inline w-auto" type="text" id="pcm9" name="pcmi9" placeholder="Respirations/min"
+                                                                    onchange="updateRespiratoire(9, this.value)"><br>
 
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                        id="pcm10" name="pcmi10" value="10"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=10")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label"
-                                                                        for="pcm10">Respiration rapide</label>
+                                                                    <input class="form-check-input" type="checkbox" id="pcm10" value="1"
+                                                                        onchange="updateRespiratoire(10, this.checked ? 1 : '')">
+                                                                    <label class="form-check-label" for="pcm10">Respiration rapide</label>
                                                                 </div>
 
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                        id="pcm11" name="pcmi11" value="11"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=11")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label" for="pcm11">Tirage
-                                                                        sous-costal</label>
+                                                                    <input class="form-check-input" type="checkbox" id="pcm11" value="1"
+                                                                        onchange="updateRespiratoire(11, this.checked ? 1 : '')">
+                                                                    <label class="form-check-label" for="pcm11">Tirage sous-costal</label>
                                                                 </div>
 
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                        id="pcm12" name="pcmi12" value="12"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=12")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label"
-                                                                        for="pcm12">Stridor</label>
+                                                                    <input class="form-check-input" type="checkbox" id="pcm12" value="1"
+                                                                        onchange="updateRespiratoire(12, this.checked ? 1 : '')">
+                                                                    <label class="form-check-label" for="pcm12">Stridor</label>
                                                                 </div>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td>
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                        id="pcm13" name="pcmi13" value="13"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=13")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label"
-                                                                        for="pcm13">Pneumonie Grave ou Maladie très
-                                                                        grave</label>
+                                                                    <input class="form-check-input" type="checkbox" id="pcm13" value="1"
+                                                                        onchange="updateRespiratoire(13, this.checked ? 1 : '')">
+                                                                    <label class="form-check-label" for="pcm13">Pneumonie Grave ou Maladie très grave</label>
                                                                 </div>
 
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                        id="pcm14" name="pcmi14" value="14"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=14")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label"
-                                                                        for="pcm14">Pneumonie</label>
+                                                                    <input class="form-check-input" type="checkbox" id="pcm14" value="1"
+                                                                        onchange="updateRespiratoire(14, this.checked ? 1 : '')">
+                                                                    <label class="form-check-label" for="pcm14">Pneumonie</label>
                                                                 </div>
 
                                                                 <div class="form-check">
-                                                                    <input class="form-check-input" type="checkbox"
-                                                                        id="pcm15" name="pcmi15" value="15"
-                                                                        onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)"
-                                                                        <?php if (mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=15")) > 0) echo 'checked'; ?>>
-                                                                    <label class="form-check-label" for="pcm15">Pas de
-                                                                        pneumonie: Toux ou Rhume</label>
+                                                                    <input class="form-check-input" type="checkbox" id="pcm15" value="1"
+                                                                        onchange="updateRespiratoire(15, this.checked ? 1 : '')">
+                                                                    <label class="form-check-label" for="pcm15">Pas de pneumonie: Toux ou Rhume</label>
                                                                 </div>
                                                             </td>
                                                         </tr>
                                                     </table>
                                                 </details>
+
+                                                <script>
+                                                function updateRespiratoire(pcmid, val) {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTouxDifficulteRespiratoire.php", {
+                                                        pcmid: pcmid,
+                                                        value: val,
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        console.log("Respiratoire updated:", res);
+                                                    });
+                                                }
+
+                                                function fetchRespiratoire() {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTouxDifficulteRespiratoire.php", {
+                                                        action: "get",
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        if (res.status === "success") {
+                                                            const data = res.data;
+                                                            for (let pcmid in data) {
+                                                                let val = data[pcmid];
+                                                                let el = document.getElementById("pcm" + pcmid);
+                                                                if (!el) continue;
+                                                                if (el.type === "radio") {
+                                                                    if (val === "1") el.checked = true;
+                                                                } else if (el.type === "checkbox") {
+                                                                    el.checked = val === "1";
+                                                                } else {
+                                                                    el.value = val;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+                                                }
+
+                                                $(document).ready(function () {
+                                                    fetchRespiratoire();
+                                                });
+                                                </script>
                                             </div>
                                             <div class="col-md-4">
                                                 <details class="w-35 float-start" style=" float: left;">
