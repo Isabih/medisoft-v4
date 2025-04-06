@@ -508,7 +508,7 @@ include 'php/fun-pcmi.php';
                                                                 </div>
                                                                 <div class="form-check form-check-inline">
                                                                     <input class="form-check-input" type="radio" id="pcm7_no" name="pcmi7" value="0"
-                                                                        onchange="updateRespiratoire(7, '')">
+                                                                        onchange="updateRespiratoire(7, 0)">
                                                                     <label class="form-check-label" for="pcm7_no">Non</label>
                                                                 </div><br>
 
@@ -584,19 +584,24 @@ include 'php/fun-pcmi.php';
                                                             const data = res.data;
                                                             for (let pcmid in data) {
                                                                 let val = data[pcmid];
-                                                                let el = document.getElementById("pcm" + pcmid);
-                                                                if (!el) continue;
-                                                                if (el.type === "radio") {
-                                                                    if (val === "1") el.checked = true;
-                                                                } else if (el.type === "checkbox") {
-                                                                    el.checked = val === "1";
-                                                                } else {
-                                                                    el.value = val;
+                                                                const yesRadio = document.getElementById("pcm" + pcmid + "_yes");
+                                                                const noRadio = document.getElementById("pcm" + pcmid + "_no");
+                                                                const checkbox = document.getElementById("pcm" + pcmid);
+                                                                const input = document.getElementById("pcm" + pcmid);
+
+                                                                if (yesRadio && noRadio) {
+                                                                    if (val === "1") yesRadio.checked = true;
+                                                                    else noRadio.checked = true;
+                                                                } else if (checkbox && checkbox.type === "checkbox") {
+                                                                    checkbox.checked = val === "1";
+                                                                } else if (input && input.type === "text") {
+                                                                    input.value = val;
                                                                 }
                                                             }
                                                         }
                                                     });
                                                 }
+
 
                                                 $(document).ready(function () {
                                                     fetchRespiratoire();

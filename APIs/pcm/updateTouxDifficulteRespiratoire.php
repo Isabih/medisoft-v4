@@ -56,7 +56,7 @@ if (!in_array($pcmid, range(7, 15)) || $value === null) {
 $exists = mysqli_query($link, "SELECT id FROM evaluations WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
 
 if (mysqli_num_rows($exists) > 0) {
-    if ($value === '' || $value === 'null') {
+    if ($value === '' || $value === 'null' || $value === '0') {
         mysqli_query($link, "DELETE FROM evaluations WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
         echo json_encode(['status' => 'success', 'message' => 'Deleted']);
     } else {
