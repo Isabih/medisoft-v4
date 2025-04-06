@@ -1,0 +1,288 @@
+<?php
+require_once __DIR__ . '/../config/Database.php';
+
+class Orders
+{
+  private $db;
+
+  public function __construct()
+  {
+    $database = new Database(true);  // Use PDO for the database connection
+    $this->db = $database->connect();
+  }
+
+  public function insertOrder($data)
+  {
+    $this->db->beginTransaction(); // Start a transaction
+
+    try {
+      // Insert into orders
+      $sql = "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, time,date, status, insured, user) VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+
+      $stmt = $this->db->prepare($sql);
+      // Bind parameters using PDO's named parameters
+      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
+      $stmt->bindParam(':item', $data['item'], PDO::PARAM_STR); //2
+      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //3
+      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); //4
+      $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR); //5
+      //time is now
+      $now = date('Y-m-d H:i:s');
+      $stmt->bindParam(':time', $now, PDO::PARAM_STR);
+      $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR); //7
+      $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);  //8
+      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
+      $stmt->bindParam(':status', $data['status'], PDO::PARAM_STR); //10
+      $stmt->bindParam(':insured', $data['insured'], PDO::PARAM_STR); //11
+      $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
+
+      // Execute the query
+      $stmt->execute();
+      $order_id = $this->db->lastInsertId();  // Get the last inserted ID
+
+      // Commit the transaction
+      $this->db->commit();
+
+      return ['status' => 'success', 'order_id' => $order_id];
+    } catch (Exception $e) {
+      // Rollback the transaction in case of error
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+  }
+  //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
+  public function insertEncounter($data)
+  {
+    $this->db->beginTransaction(); // Start a transaction
+
+    try {
+      // Insert into encounter
+      $sql = "INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:date,:rhie_status)";
+
+      $stmt = $this->db->prepare($sql);
+      // Bind parameters using PDO's named parameters
+      $stmt->bindParam(':encount_id', $data['encount_id'], PDO::PARAM_STR); //1
+      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //2
+      $stmt->bindParam(':upid', $data['upid'], PDO::PARAM_STR); //3
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //4
+      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //5
+      $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //6
+
+      // Execute the query
+      $stmt->execute();
+      $encounter_id = $this->db->lastInsertId();  // Get the last inserted ID
+
+      // Commit the transaction
+      $this->db->commit();
+
+      return ['status' => 'success', 'encounter_id' => $encounter_id];
+    } catch (Exception $e) {
+      // Rollback the transaction in case of error
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+  }
+
+  //create insertPosologie method order_id,client_id,prod_id,item,posologie,duration,date
+  public function insertPosologie($data)
+  {
+    $this->db->beginTransaction(); // Start a transaction
+
+    try {
+      // Insert into posologie
+      $sql = "INSERT INTO posologie (order_id,client_id,prod_id,item,posologie,duration,date) VALUES (:order_id,:client_id,:prod_id,:item,:posologie,:duration,:date)";
+
+      $stmt = $this->db->prepare($sql);
+      // Bind parameters using PDO's named parameters
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //1
+      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //2
+      $stmt->bindParam(':prod_id', $data['prod_id'], PDO::PARAM_STR); //3
+      $stmt->bindParam(':item', $data['item'], PDO::PARAM_STR); //4
+      $stmt->bindParam(':posologie', $data['posologie'], PDO::PARAM_STR); //5
+      $stmt->bindParam(':duration', $data['duration'], PDO::PARAM_STR); //6
+      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //7
+
+      // Execute the query
+      $stmt->execute();
+      $posologie_id = $this->db->lastInsertId();  // Get the last inserted ID
+
+      // Commit the transaction
+      $this->db->commit();
+
+      return ['status' => 'success', 'posologie_id' => $posologie_id];
+    } catch (Exception $e) {
+      // Rollback the transaction in case of error
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+  }
+  public function getDrugOrders($client_id, $date = null,$service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
+    FROM orders o
+    JOIN products p ON o.item = p.prod_id
+    WHERE o.type='med' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getConsultOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='consultation' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getExamOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='laboratoire' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getConsumOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable
+    FROM orders o
+    JOIN consommables c ON o.item = c.id
+    WHERE o.type='consommable' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getActsMedOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='soins' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function deleteOrder($order_id)
+  {
+    $sql = "DELETE FROM orders WHERE id = :order_id";
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':order_id', $order_id, PDO::PARAM_INT);
+    return $stmt->execute();
+  }
+  //update order all fields
+  public function updateOrder($data)
+  {
+    $sql = "UPDATE orders SET client_id = :client_id, item = :item, type = :type, quantity = :quantity, unityp = :unityp, service = :service, period = :period, time = :time, date = :date, status = :status, insured = :insured, user = :user WHERE id = :id";
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT); //1
+    $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //2
+    $stmt->bindParam(':item', $data['item'], PDO::PARAM_STR); //3
+    $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //4
+    $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); //5
+    $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR); //6
+    //time is now
+    $stmt->bindParam(':time', date('Y-m-d H:i:s'), PDO::PARAM_STR); //7
+    $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR); //8
+    $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);  //9
+    $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //10
+    $stmt->bindParam(':status', $data['status'], PDO::PARAM_STR); //11
+    $stmt->bindParam(':insured', $data['insured'], PDO::PARAM_STR); //12
+    $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //13
+
+    return $stmt->execute();
+  }
+  public function getHospitalOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    LEFT JOIN hospital h ON o.order_id = h.order_id
+    WHERE o.type='hospitalisation' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+}

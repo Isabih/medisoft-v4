@@ -1,0 +1,44 @@
+<?php
+require_once __DIR__ . '/../models/Consult.php';
+
+class ConsultController
+{
+  private $consultModel;
+
+  public function __construct()
+  {
+    $this->consultModel = new Consult();
+  }
+
+  public function getActs($type, $insu)
+  {
+    $acts = $this->consultModel->getActs($type, $insu);
+    echo json_encode($acts);
+  }
+
+  public function searchActs($type, $insu, $query = '')
+  {
+    $acts = $this->consultModel->getActs($type, $insu, $query);
+    echo json_encode($acts);
+  }
+
+  public function searchDiagnostics($query = '')
+  {
+    $diags = $this->consultModel->getDiagnostics($query);
+    echo json_encode($diags);
+  }
+
+  public function searchDrugs($query = '')
+  {
+    $drugs = $this->consultModel->getDrugs($query);
+    echo json_encode($drugs);
+  }
+
+  public function searchConsummables($query = '')
+  {
+    $consum = $this->consultModel->getConsummables($query);
+    echo json_encode($consum);
+  }
+
+
+}

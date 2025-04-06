@@ -17,6 +17,10 @@ ADD COLUMN online INT NOT NULL DEFAULT 0 ;
 
 
 -- Add rhie_status column to users table
+ALTER TABLE patients
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: generated, 2: uploaded, 3: error';
+
+-- Add rhie_status column to users table
 ALTER TABLE users
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 

@@ -95,7 +95,7 @@ $(document).ready(function() {
 });
 
 // search patient that are not complete
-function showPatientNotcomplete() {
+function showPatientNotcompletes() {
   let serviceId = getQueryParam('service'); // Get the service ID from the URL
 
   if (!serviceId) {
@@ -180,7 +180,7 @@ $(document).ready(function() {
 
 
 // search patient lab result
-function showPatientLabresult() {
+function showPatientLabresults() {
   let serviceId = 16; // Get the service ID from the URL
 
   if (!serviceId) {
