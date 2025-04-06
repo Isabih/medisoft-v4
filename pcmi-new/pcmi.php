@@ -936,7 +936,7 @@ include 'php/fun-pcmi.php';
                                                             </script>
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
-                                                            <td>
+                                                            <td scope="col">
                                                                 <?php
                                                                 $paludismeFields = [
                                                                     39 => "Paludisme Grave",
@@ -948,9 +948,9 @@ include 'php/fun-pcmi.php';
                                                                 foreach ($paludismeFields as $id => $label):
                                                                 ?>
                                                                     <div class="form-check">
-                                                                        <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" value="1"
+                                                                        <input class="form-check-input" type="checkbox" id="pal_pcm<?= $id ?>" value="1"
                                                                                onchange="updatePaludisme(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                                                        <label class="form-check-label" for="pal_pcm<?= $id ?>"><?= $label ?></label>
                                                                     </div>
                                                                 <?php endforeach; ?>
                                                             </td>
@@ -978,7 +978,7 @@ include 'php/fun-pcmi.php';
                                                                         if (res.status === "success") {
                                                                             const data = res.data;
                                                                             for (let pcmid in data) {
-                                                                                let el = document.getElementById("pcm" + pcmid);
+                                                                                let el = document.getElementById("pal_pcm" + pcmid);
                                                                                 if (el && el.type === "checkbox") {
                                                                                     el.checked = data[pcmid] === "1";
                                                                                 }
