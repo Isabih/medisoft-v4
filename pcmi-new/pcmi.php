@@ -1049,133 +1049,96 @@ include 'php/fun-pcmi.php';
                                             </div>
                                             <div class="col-md-4">
                                                 <details>
-                                                    <summary>Problemes d'oreille</summary>
-                                                    <table style="font-size:13px; margin:15px;" width="94%" border="1"
-                                                        cellspacing="0" cellpadding="0">
-                                                        <tr bgcolor="#FFF">
-                                                            <td scope="col">
-                                                                <input type="radio" style="float:left;margin-left:0px;"
-                                                                    id="pcm57" name="pcmi57" value="57" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																						this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																			$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=57";
-																																			$retval_select = mysqli_query($link, $select);
-																																			if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																				echo 'checked';
-																																			}
-																																			?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;">
-                                                                    Oui&nbsp;</label>
-                                                                <input type="radio" style="float:left;margin-left:5px;"
-                                                                    id="pcm57" name="pcmi57" value="57"
-                                                                    onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                                <label for="Signes3"> &nbsp;No</label> <br>
-                                                                <input type="checkbox" id="pcm58" name="pcm58"
-                                                                    value="58" onclick="checkthis(this.type,
-																				<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																												$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=58";
-																																												$retval_select = mysqli_query($link, $select);
-																																												if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																													echo 'checked';
-																																												}
-																																												?>>
-                                                                <label for="Signes2"> Douleur d'oreille</label><br>
-                                                                <input type="checkbox" id="pcm59" name="pcmi59"
-                                                                    value="59" onclick="checkthis(this.type,
-																				<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																												$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=59";
-																																												$retval_select = mysqli_query($link, $select);
-																																												if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																													echo 'checked';
-																																												}
-																																												?>>
-                                                                <label for="Signes3"> Ecoulement d'oreille
-                                                                    depuis</label>
-                                                                <label for="Signes3"> <input type="text" size="3"
-                                                                        id="pcm60" name="60" onchange="checkthis(this.type,
-																				<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																												$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=60";
-																																												$retval_select = mysqli_query($link, $select);
-																																												if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																													while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																														echo 'value="' . $rowselect['value'] . '"';
-																																													}
-																																												}
-																																												?> />
-                                                                    &nbsp;jours</label><br>
-                                                                <input type="checkbox" id="pcm61" name="pcmi61"
-                                                                    value="61" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=61";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes4"> Douleur à la pression du
-                                                                    tragus</label><br>
-                                                                <input type="checkbox" id="pcm62" name="pcmi62"
-                                                                    value="62" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=62";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes5"> Gonflement douloureux derrière
-                                                                    l'oreille</label><br>
+                                                    <summary class="fw-bold">Problèmes d'oreille</summary>
+                                                    <table class="table table-bordered table-sm mt-3" style="font-size:13px;">
+                                                        <tr>
+                                                            <td>
+                                                                <div class="form-check form-check-inline">
+                                                                    <input type="radio" id="ear_pcm57_yes" name="ear_pcm57" value="1"
+                                                                        class="form-check-input"
+                                                                        onchange="updateEarProblems(57, 1)">
+                                                                    <label class="form-check-label" for="ear_pcm57_yes">Oui</label>
+                                                                </div>
+                                                                <div class="form-check form-check-inline">
+                                                                    <input type="radio" id="ear_pcm57_no" name="ear_pcm57" value="0"
+                                                                        class="form-check-input"
+                                                                        onchange="updateEarProblems(57, 0)">
+                                                                    <label class="form-check-label" for="ear_pcm57_no">Non</label>
+                                                                </div><br>
+
+                                                                <?php foreach ([58 => "Douleur d'oreille", 59 => "Écoulement d'oreille depuis", 61 => "Douleur à la pression du tragus", 62 => "Gonflement douloureux derrière l'oreille"] as $id => $label): ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" id="ear_pcm<?= $id ?>" class="form-check-input" value="1"
+                                                                            onchange="updateEarProblems(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="ear_pcm<?= $id ?>"><?= $label ?></label>
+                                                                        <?php if ($id === 59): ?>
+                                                                            <input type="text" class="form-control d-inline w-auto ms-2" id="ear_pcm60"
+                                                                                placeholder="jours"
+                                                                                onchange="updateEarProblems(60, this.value)">
+                                                                        <?php endif; ?>
+                                                                    </div>
+                                                                <?php endforeach; ?>
                                                             </td>
                                                         </tr>
-                                                        <tr bgcolor="#FEFEFE">
-                                                            <td scope="col">
-                                                                <input type="checkbox" id="pcm63" name="pcmi63"
-                                                                    value="63" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=63";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes1"> Mastoïdïte</label><br>
-                                                                <input type="checkbox" id="pcm64" name="pcmi64"
-                                                                    value="64" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=64";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes2"> Infection Aigue de
-                                                                    l'oreille</label><br>
-                                                                <input type="checkbox" id="pcm65" name="pcmi65"
-                                                                    value="65" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=65";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes3"> Infection chronique de
-                                                                    l'oreille</label><br>
-                                                                <input type="checkbox" id="pcm66" name="pcmi66"
-                                                                    value="66" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																				this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																	$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=66";
-																																	$retval_select = mysqli_query($link, $select);
-																																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																		echo 'checked';
-																																	}
-																																	?>>
-                                                                <label for="Signes4"> Pas d'infection
-                                                                    d'oreille</label><br>
+                                                        <tr>
+                                                            <td>
+                                                                <?php foreach ([63 => "Mastoïdïte", 64 => "Infection Aigue de l'oreille", 65 => "Infection chronique de l'oreille", 66 => "Pas d'infection d'oreille"] as $id => $label): ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" id="ear_pcm<?= $id ?>" class="form-check-input" value="1"
+                                                                            onchange="updateEarProblems(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="ear_pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
                                                             </td>
                                                         </tr>
                                                     </table>
                                                 </details>
+
+                                                <script>
+                                                    function updateEarProblems(pcmid, val) {
+                                                        $.get("http://localhost/medisoft/APIs/pcm/updateEarProblems.php", {
+                                                            pcmid: pcmid,
+                                                            value: val,
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (res) {
+                                                            console.log("Ear problem updated:", res);
+                                                        });
+                                                    }
+
+                                                    function fetchEarProblems() {
+                                                        $.get("http://localhost/medisoft/APIs/pcm/updateEarProblems.php", {
+                                                            action: "get",
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (res) {
+                                                            if (res.status === "success") {
+                                                                const data = res.data;
+                                                                for (let pcmid in data) {
+                                                                    const val = data[pcmid];
+                                                                    const el = document.getElementById("ear_pcm" + pcmid);
+                                                                    const yes = document.getElementById("ear_pcm" + pcmid + "_yes");
+                                                                    const no = document.getElementById("ear_pcm" + pcmid + "_no");
+
+                                                                    if (yes && no) {
+                                                                        if (val === "1") yes.checked = true;
+                                                                        else no.checked = true;
+                                                                    } else if (el && el.type === "checkbox") {
+                                                                        el.checked = val === "1";
+                                                                    } else if (el && el.type === "text") {
+                                                                        el.value = val;
+                                                                    }
+                                                                }
+                                                            }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function () {
+                                                        fetchEarProblems();
+                                                    });
+                                                </script>
                                             </div>
                                         </div>
                                     </section>
