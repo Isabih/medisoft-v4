@@ -1,15 +1,15 @@
 <?php
 /**
  * updatePaludisme.php
- * 
- * API to insert, update, or retrieve paludisme/maladie fébrile related evaluations.
- * Covers indicator IDs 39–43.
+ *
+ * API to handle paludisme (malaria) classification.
+ * Handles checkboxes for pcmid 39–43.
  * 
  * GET parameters:
- *   - action=get     => retrieve all related fields
- *   - pcmid: ID to insert/update (39–43)
- *   - value: 1 to check, 0 to uncheck
- *   - date, client, service
+ *  - action: get
+ *  - pcmid: 39–43
+ *  - value: 1 or 0
+ *  - client, service, date
  */
 
 header('Content-Type: application/json');
@@ -23,56 +23,58 @@ $client = isset($_GET['client']) ? intval($_GET['client']) : null;
 $service = isset($_GET['service']) ? intval($_GET['service']) : null;
 
 if (!$date || !$client || !$service) {
-    echo json_encode(['status' => 'error', 'message' => 'Missing required parameters']);
+    echo json_encode(['status' => 'error', 'message' => 'Missing parameters']);
     exit;
 }
 
-// 🔄 GET: retrieve all paludisme values
+// ✅ RETRIEVE ALL
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
-    $query = "SELECT pcmid FROM evaluations 
+    $data = [];
+    $query = "SELECT pcmid, value FROM evaluations 
               WHERE client_id = $client 
               AND date = '$date' 
               AND user_id = $user_id 
               AND pcmid BETWEEN 39 AND 43";
     $result = mysqli_query($link, $query);
-    $checked = [];
     while ($row = mysqli_fetch_assoc($result)) {
-        $checked[] = intval($row['pcmid']);
+        $data[intval($row['pcmid'])] = $row['value'];
     }
-    echo json_encode(['status' => 'success', 'checked' => $checked]);
+    echo json_encode(['status' => 'success', 'data' => $data]);
     exit;
 }
 
-// ✅ Update/Insert checkbox
+// ✅ UPDATE
 $pcmid = isset($_GET['pcmid']) ? intval($_GET['pcmid']) : null;
-$value = isset($_GET['value']) ? intval($_GET['value']) : null;
+$value = isset($_GET['value']) ? $_GET['value'] : null;
 
-if (!in_array($pcmid, range(39, 43)) || ($value !== 0 && $value !== 1)) {
-    echo json_encode(['status' => 'error', 'message' => 'Invalid pcmid or value']);
+if (!in_array($pcmid, range(39, 43)) || $value === null) {
+    echo json_encode(['status' => 'error', 'message' => 'Invalid pcmid or missing value']);
     exit;
 }
 
-// Exists?
 $exists = mysqli_query($link, "SELECT id FROM evaluations 
     WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
 
 if (mysqli_num_rows($exists) > 0) {
-    if ($value === 0) {
+    if ($value === '0' || $value === '' || $value === 'null') {
         mysqli_query($link, "DELETE FROM evaluations 
             WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
-        echo json_encode(['status' => 'success', 'message' => 'Unchecked']);
+        echo json_encode(['status' => 'success', 'message' => 'Deleted']);
     } else {
-        echo json_encode(['status' => 'success', 'message' => 'Already checked']);
+        mysqli_query($link, "UPDATE evaluations 
+            SET value = '$value' 
+            WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
+        echo json_encode(['status' => 'success', 'message' => 'Updated']);
     }
 } else {
-    if ($value === 1) {
+    if ($value !== '' && $value !== 'null' && $value !== '0') {
         $insert = "INSERT INTO evaluations 
             (client_id, page, pcmid, value, comment, date, user_id)
-            VALUES ($client, 1, $pcmid, '1', '', '$date', $user_id)";
+            VALUES ($client, 1, $pcmid, '$value', '', '$date', $user_id)";
         mysqli_query($link, $insert);
-        echo json_encode(['status' => 'success', 'message' => 'Checked']);
+        echo json_encode(['status' => 'success', 'message' => 'Inserted']);
     } else {
-        echo json_encode(['status' => 'success', 'message' => 'Already unchecked']);
+        echo json_encode(['status' => 'success', 'message' => 'No insert performed']);
     }
 }
 ?>
