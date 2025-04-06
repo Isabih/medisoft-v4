@@ -409,19 +409,19 @@ include 'php/fun-pcmi.php';
                                                         <tr>
                                                             <td>
                                                                 <div id="signesCheckboxes">
-                                                                    <input type="checkbox" id="pcm1" value="1" onchange="updateSignesGeneraux(this)">
+                                                                    <input type="checkbox" id="signes_pcm1" value="1" onchange="updateSignesGeneraux(this)">
                                                                     <label for="pcm1"> Incapable de boire ou de prendre le sein</label><br>
 
-                                                                    <input type="checkbox" id="pcm2" value="2" onchange="updateSignesGeneraux(this)">
-                                                                    <label for="pcm2"> Vomit tout</label><br>
+                                                                    <input type="checkbox" id="signes_pcm2" value="2" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="signes_pcm2"> Vomit tout</label><br>
 
-                                                                    <input type="checkbox" id="pcm3" value="3" onchange="updateSignesGeneraux(this)">
-                                                                    <label for="pcm3"> Antécédents de convulsions au cours de la maladie actuelle</label><br>
+                                                                    <input type="checkbox" id="signes_pcm3" value="3" onchange="updateSignesGeneraux(this)">
+                                                                    <label for="signes_pcm3"> Antécédents de convulsions au cours de la maladie actuelle</label><br>
 
-                                                                    <input type="checkbox" id="pcm4" value="4" onchange="updateSignesGeneraux(this)">
+                                                                    <input type="checkbox" id="signes_pcm4" value="4" onchange="updateSignesGeneraux(this)">
                                                                     <label for="pcm4"> Léthargique/inconscient</label><br>
 
-                                                                    <input type="checkbox" id="pcm5" value="5" onchange="updateSignesGeneraux(this)">
+                                                                    <input type="checkbox" id="signes_pcm5" value="5" onchange="updateSignesGeneraux(this)">
                                                                     <label for="pcm5"> Convulsions actuelles</label><br>
                                                                 </div>
                                                             </td>
@@ -480,7 +480,7 @@ include 'php/fun-pcmi.php';
                                                         }, function (response) {
                                                             if (response.status === 'success' && Array.isArray(response.checked)) {
                                                                 response.checked.forEach(pcmid => {
-                                                                    const el = document.getElementById('pcm' + pcmid);
+                                                                    const el = document.getElementById('signes_pcm' + pcmid);
                                                                     if (el) el.checked = true;
                                                                 });
                                                             }
