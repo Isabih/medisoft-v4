@@ -430,12 +430,12 @@ include 'php/fun-pcmi.php';
                                                             <td>
                                                                 <label>Signes de danger présent</label><br>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="pcm6_yes" value="6"
+                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="signes_pcm6_yes" value="6"
                                                                         onchange="updateSignesGeneraux(this)">
                                                                     <label class="form-check-label" for="pcm6_yes">Oui</label>
                                                                 </div>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="pcm6_no" value="6"
+                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="signes_pcm6_no" value="6"
                                                                         onchange="uncheckSignesGeneraux(6)">
                                                                     <label class="form-check-label" for="pcm6_no">Non</label>
                                                                 </div>
