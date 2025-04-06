@@ -410,7 +410,7 @@ include 'php/fun-pcmi.php';
                                                             <td>
                                                                 <div id="signesCheckboxes">
                                                                     <input type="checkbox" id="signes_pcm1" value="1" onchange="updateSignesGeneraux(this)">
-                                                                    <label for="pcm1"> Incapable de boire ou de prendre le sein</label><br>
+                                                                    <label for="signes_pcm1"> Incapable de boire ou de prendre le sein</label><br>
 
                                                                     <input type="checkbox" id="signes_pcm2" value="2" onchange="updateSignesGeneraux(this)">
                                                                     <label for="signes_pcm2"> Vomit tout</label><br>
@@ -419,10 +419,10 @@ include 'php/fun-pcmi.php';
                                                                     <label for="signes_pcm3"> Antécédents de convulsions au cours de la maladie actuelle</label><br>
 
                                                                     <input type="checkbox" id="signes_pcm4" value="4" onchange="updateSignesGeneraux(this)">
-                                                                    <label for="pcm4"> Léthargique/inconscient</label><br>
+                                                                    <label for="signes_pcm4"> Léthargique/inconscient</label><br>
 
                                                                     <input type="checkbox" id="signes_pcm5" value="5" onchange="updateSignesGeneraux(this)">
-                                                                    <label for="pcm5"> Convulsions actuelles</label><br>
+                                                                    <label for="signes_pcm5"> Convulsions actuelles</label><br>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -430,14 +430,14 @@ include 'php/fun-pcmi.php';
                                                             <td>
                                                                 <label>Signes de danger présent</label><br>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="signes_pcm6_yes" value="6"
+                                                                    <input class="form-check-input" type="radio" name="signes_pcm6" id="signes_pcm6_yes" value="6"
                                                                         onchange="updateSignesGeneraux(this)">
-                                                                    <label class="form-check-label" for="pcm6_yes">Oui</label>
+                                                                    <label class="form-check-label" for="signes_pcm6_yes">Oui</label>
                                                                 </div>
                                                                 <div class="form-check form-check-inline">
-                                                                    <input class="form-check-input" type="radio" name="pcmi6" id="signes_pcm6_no" value="6"
+                                                                    <input class="form-check-input" type="radio" name="signes_pcm6" id="signes_pcm6_no" value="6"
                                                                         onchange="uncheckSignesGeneraux(6)">
-                                                                    <label class="form-check-label" for="pcm6_no">Non</label>
+                                                                    <label class="form-check-label" for="signes_pcm6_no">Non</label>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -480,8 +480,10 @@ include 'php/fun-pcmi.php';
                                                         }, function (response) {
                                                             if (response.status === 'success' && Array.isArray(response.checked)) {
                                                                 response.checked.forEach(pcmid => {
-                                                                    const el = document.getElementById('signes_pcm' + pcmid);
-                                                                    if (el) el.checked = true;
+                                                                    const checkbox = document.getElementById('signes_pcm' + pcmid);
+                                                                    const radio = document.getElementById('signes_pcm' + pcmid + '_yes');
+                                                                    if (checkbox) checkbox.checked = true;
+                                                                    else if (radio) radio.checked = true;
                                                                 });
                                                             }
                                                         });
