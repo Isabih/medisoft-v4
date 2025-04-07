@@ -2707,40 +2707,40 @@ include 'php/fun-pcmi.php';
                                                             </td>
 
                                                             <script>
-                                                            function updateHivStatus(pcmid, value) {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateParentSerology.php", {
-                                                                    pcmid: pcmid,
-                                                                    value: value,
-                                                                    client: clientId,
-                                                                    service: serviceId,
-                                                                    date: date
-                                                                }, function (res) {
-                                                                    console.log("HIV status updated:", res);
-                                                                });
-                                                            }
+                                                                function updateParentSerology(pcmid, value) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateParentSerology.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("HIV status updated:", res);
+                                                                    });
+                                                                }
 
-                                                            function fetchHivStatus() {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateParentSerology.php", {
-                                                                    action: 'get',
-                                                                    client: clientId,
-                                                                    service: serviceId,
-                                                                    date: date
-                                                                }, function (res) {
-                                                                    if (res.status === "success") {
-                                                                        const data = res.data;
-                                                                        for (let pcmid in data) {
-                                                                            const checkbox = document.getElementById("hiv_pcm" + pcmid);
-                                                                            if (checkbox) {
-                                                                                checkbox.checked = data[pcmid] === "1";
+                                                                function fetchParentSerology() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateParentSerology.php", {
+                                                                        action: 'get',
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const checkbox = document.getElementById("hiv_pcm" + pcmid);
+                                                                                if (checkbox) {
+                                                                                    checkbox.checked = data[pcmid] === "1";
+                                                                                }
                                                                             }
                                                                         }
-                                                                    }
-                                                                });
-                                                            }
+                                                                    });
+                                                                }
 
-                                                            $(document).ready(function () {
-                                                                fetchHivStatus();
-                                                            });
+                                                                $(document).ready(function () {
+                                                                    fetchHivStatus();
+                                                                });
                                                             </script>
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
