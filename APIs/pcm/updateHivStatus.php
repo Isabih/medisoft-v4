@@ -1,8 +1,9 @@
 <?php
 /**
  * updateHivStatus.php
- *
- * API to insert, update, or retrieve HIV testing and status indicators (pcmid 92–108).
+ * 
+ * API for handling HIV testing/status fields (pcmid 92 to 108)
+ * Supports insert, update, and retrieval.
  */
 
 header('Content-Type: application/json');
@@ -16,16 +17,18 @@ $client = isset($_GET['client']) ? intval($_GET['client']) : null;
 $service = isset($_GET['service']) ? intval($_GET['service']) : null;
 
 if (!$date || !$client || !$service) {
-    echo json_encode(['status' => 'error', 'message' => 'Missing parameters']);
+    echo json_encode(['status' => 'error', 'message' => 'Missing required parameters']);
     exit;
 }
 
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
+    $data = [];
     $query = "SELECT pcmid, value FROM evaluations 
-              WHERE client_id = $client AND date = '$date' AND user_id = $user_id 
+              WHERE client_id = $client 
+              AND date = '$date' 
+              AND user_id = $user_id 
               AND pcmid BETWEEN 92 AND 108";
     $result = mysqli_query($link, $query);
-    $data = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $data[intval($row['pcmid'])] = $row['value'];
     }
