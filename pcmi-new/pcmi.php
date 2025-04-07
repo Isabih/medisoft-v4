@@ -2462,44 +2462,41 @@ include 'php/fun-pcmi.php';
                                             </div>
                                             <div class="col-md-4">
                                                 <details>
-                                                    <summary>État Nutritionnel</summary>
+                                                    <summary class="fw-bold">État Nutritionnel</summary>
                                                     <div class="mt-4 space-y-4">
+
+                                                        <!-- Œdème -->
                                                         <div class="space-y-2">
-                                                            <label class="block font-medium">Œdème des deux
-                                                                pieds?</label>
+                                                            <label class="block font-medium">Œdème des deux pieds?</label>
                                                             <label class="inline-flex items-center">
-                                                                <input type="radio" name="oedeme"
-                                                                    class="form-radio text-blue-500" value="oui"> Oui
+                                                                <input type="radio" name="nut_pcm67" id="nut_pcm67_yes" class="form-radio text-blue-500" onchange="updateNutrition(67, 1)"> Oui
                                                             </label>
                                                             <label class="inline-flex items-center">
-                                                                <input type="radio" name="oedeme"
-                                                                    class="form-radio text-blue-500" value="non"> Non
+                                                                <input type="radio" name="nut_pcm67" id="nut_pcm67_no" class="form-radio text-blue-500" onchange="updateNutrition(67, 0)"> Non
                                                             </label>
                                                         </div>
 
+                                                        <!-- Signe de gravité -->
                                                         <div class="space-y-2">
                                                             <label class="block font-medium">Signe de gravité?</label>
                                                             <label class="inline-flex items-center">
-                                                                <input type="radio" name="signe_gravite"
-                                                                    class="form-radio text-blue-500" value="oui"> Oui
+                                                                <input type="radio" name="nut_pcm68" id="nut_pcm68_yes" class="form-radio text-blue-500" onchange="updateNutrition(68, 1)"> Oui
                                                             </label>
                                                             <label class="inline-flex items-center">
-                                                                <input type="radio" name="signe_gravite"
-                                                                    class="form-radio text-blue-500" value="non"> Non
+                                                                <input type="radio" name="nut_pcm68" id="nut_pcm68_no" class="form-radio text-blue-500" onchange="updateNutrition(68, 0)"> Non
                                                             </label>
                                                         </div>
 
+                                                        <!-- MUAC -->
                                                         <div>
                                                             <label class="block font-medium">MUAC (en mm)</label>
-                                                            <input type="number" class="border p-2 w-full rounded-md"
-                                                                placeholder="Entrez la valeur">
+                                                            <input type="number" id="nut_pcm69" class="border p-2 w-full rounded-md" placeholder="Entrez la valeur" onchange="updateNutrition(69, this.value)">
                                                         </div>
 
+                                                        <!-- Indices Nutritionnels -->
                                                         <div>
-                                                            <label class="block font-medium">Indices
-                                                                Nutritionnels</label>
-                                                            <table
-                                                                class="w-full border-collapse border border-gray-300 text-sm">
+                                                            <label class="block font-medium">Indices Nutritionnels</label>
+                                                            <table class="w-full border-collapse border border-gray-300 text-sm">
                                                                 <thead class="bg-gray-100">
                                                                     <tr>
                                                                         <th class="border px-2 py-1">SD</th>
@@ -2509,83 +2506,99 @@ include 'php/fun-pcmi.php';
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
-                                                                    <tr>
-                                                                        <td class="border px-2 py-1">≤ -3</td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td class="border px-2 py-1">Entre -2 et -3</td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td class="border px-2 py-1">≥ -2</td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                        <td class="border px-2 py-1"><input
-                                                                                type="checkbox"></td>
-                                                                    </tr>
+                                                                    <?php
+                                                                    $indexPCMs = [
+                                                                        70 => '≤ -3 P/T', 71 => '≤ -3 T/A', 72 => '≤ -3 P/A',
+                                                                        73 => '-2 à -3 P/T', 74 => '-2 à -3 T/A', 75 => '-2 à -3 P/A',
+                                                                        76 => '≥ -2 P/T', 77 => '≥ -2 T/A', 78 => '≥ -2 P/A'
+                                                                    ];
+                                                                    $pcmKeys = array_keys($indexPCMs);
+                                                                    ?>
+                                                                    <?php for ($row = 0; $row < 3; $row++): ?>
+                                                                        <tr>
+                                                                            <td class="border px-2 py-1"><?= explode(' ', $indexPCMs[$pcmKeys[$row * 3]])[0] ?></td>
+                                                                            <?php for ($col = 0; $col < 3; $col++): ?>
+                                                                                <?php $id = $pcmKeys[$row * 3 + $col]; ?>
+                                                                                <td class="border px-2 py-1 text-center">
+                                                                                    <input type="checkbox" id="nut_pcm<?= $id ?>" onchange="updateNutrition(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                                </td>
+                                                                            <?php endfor; ?>
+                                                                        </tr>
+                                                                    <?php endfor; ?>
                                                                 </tbody>
                                                             </table>
                                                         </div>
 
+                                                        <!-- Classification -->
                                                         <div class="space-y-2">
                                                             <label class="block font-medium">Classification</label>
-                                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-red-500">
-                                                                    <span>Malnutrition Aigue sévère avec
-                                                                        complication</span>
-                                                                </label>
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-orange-500">
-                                                                    <span>Malnutrition Aigue modérée avec
-                                                                        complication</span>
-                                                                </label>
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-red-500">
-                                                                    <span>Malnutrition Aigue sévère sans
-                                                                        complication</span>
-                                                                </label>
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-orange-500">
-                                                                    <span>Malnutrition Aigue modérée sans
-                                                                        complication</span>
-                                                                </label>
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-yellow-500">
-                                                                    <span>Malnutrition chronique sévère</span>
-                                                                </label>
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-yellow-500"><span>Malnutrition
-                                                                        chronique modérée</span>
-                                                                </label>
-                                                                <label class="flex items-center space-x-2">
-                                                                    <input type="checkbox"
-                                                                        class="form-checkbox text-green-500"> <span>Pas
-                                                                        de Malnutrition</span>
-                                                                </label>
+                                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                                                                <?php
+                                                                $classificationPCMs = [
+                                                                    82 => 'Malnutrition Aigue sévère avec complication',
+                                                                    83 => 'Malnutrition Aigue modérée avec complication',
+                                                                    84 => 'Malnutrition Aigue sévère sans complication',
+                                                                    85 => 'Malnutrition Aigue modérée sans complication',
+                                                                    86 => 'Malnutrition chronique sévère',
+                                                                    87 => 'Malnutrition chronique modérée',
+                                                                    88 => 'Pas de Malnutrition'
+                                                                ];
+                                                                foreach ($classificationPCMs as $pcm => $label): ?>
+                                                                    <label class="flex items-center space-x-2">
+                                                                        <input type="checkbox" class="form-checkbox" id="nut_pcm<?= $pcm ?>" onchange="updateNutrition(<?= $pcm ?>, this.checked ? 1 : 0)">
+                                                                        <span><?= $label ?></span>
+                                                                    </label>
+                                                                <?php endforeach; ?>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </details>
+
+                                                <script>
+                                                function updateNutrition(pcmid, value) {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateNutritionStatus.php", {
+                                                        pcmid: pcmid,
+                                                        value: value,
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        console.log("Nutrition update:", res);
+                                                    });
+                                                }
+
+                                                function fetchNutrition() {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateNutritionStatus.php", {
+                                                        action: "get",
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        if (res.status === "success") {
+                                                            const data = res.data;
+                                                            for (let pcmid in data) {
+                                                                const value = data[pcmid];
+                                                                const el = document.getElementById("nut_pcm" + pcmid);
+                                                                const yes = document.getElementById("nut_pcm" + pcmid + "_yes");
+                                                                const no = document.getElementById("nut_pcm" + pcmid + "_no");
+
+                                                                if (yes && no) {
+                                                                    if (value === "1") yes.checked = true;
+                                                                    else no.checked = true;
+                                                                } else if (el && el.type === "checkbox") {
+                                                                    el.checked = value === "1";
+                                                                } else if (el && el.type === "number") {
+                                                                    el.value = value;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+                                                }
+
+                                                $(document).ready(function () {
+                                                    fetchNutrition();
+                                                });
+                                                </script>
                                             </div>
                                             <div class="col-md-4">
                                                 <details>
