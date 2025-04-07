@@ -159,6 +159,59 @@ function toggleInsurance() {
     save.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
 
+function handleDocumentTypeChange() {
+  const type = document.getElementById("documentType").value.toLowerCase();
+  const documentNumberInput = document.getElementById("documentNumber");
+  const documentUPIDInput = document.getElementById("documentUPID");
+  const nidaInput = document.getElementById("nida");
+  const upidInput = document.getElementById("upid");
+
+  // Reset visibility
+  documentNumberInput.style.display = "none";
+  documentUPIDInput.style.display = "none";
+
+  if (type === "nid") {
+    documentNumberInput.style.display = "block";
+    documentNumberInput.oninput = () => {
+      nidaInput.value = documentNumberInput.value;
+    };
+    nidaInput.value = documentNumberInput.value;
+    upidInput.value = "";
+  } else if (type === "upi") {
+    documentUPIDInput.style.display = "block";
+    documentUPIDInput.oninput = () => {
+      nidaInput.value = documentUPIDInput.value;
+    };
+    nidaInput.value = documentUPIDInput.value;
+    upidInput.value = "";
+  } else if (type === "tempid") {
+    // Show loading state (optional)
+    nidaInput.value = "Generating...";
+    upidInput.value = "Fetching...";
+
+    fetch("http://localhost/medisoft/app/api/generate_upid_tempid.php")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          nidaInput.value = data.tempid;
+          upidInput.value = data.upid;
+        } else {
+          alert(data.message || "Failed to generate UPID.");
+          nidaInput.value = "";
+          upidInput.value = "";
+        }
+      })
+      .catch((err) => {
+        alert("Something went wrong. Try again.");
+        nidaInput.value = "";
+        upidInput.value = "";
+      });
+  } else {
+    nidaInput.value = "";
+    upidInput.value = "";
+  }
+}
+
 // Fetch suggestions as the user types in the document number field
 function fetchClientByAny(query) {
   let suggestionsClientByNida = document.getElementById(
@@ -448,7 +501,6 @@ function handleFetchedDataUPID(data) {
     </div>
   `;
 
-
   // Fill input fields if needed
   document.getElementById("nida").value = nid || "";
   document.getElementById("upid").value = upi || "";
@@ -467,7 +519,6 @@ function handleFetchedDataUPID(data) {
       document.getElementById("y").value = dobParts[0]; // Year
     }
   }
-  
 }
 
 function handleFetchedDataFromNID(data) {
@@ -523,14 +574,14 @@ function handleFetchedDataFromNID(data) {
       </div>
     </div>
   `;
-  
+
   // Fill input fields if needed
   document.getElementById("nida").value = nid;
   document.getElementById("upid").value = upi;
   document.getElementById("bene").value = `${postname} ${surname}` || "";
   document.getElementById("dobid").value = dob;
   document.getElementById("genderid").value = gender;
-  
+
   // Fix Date of Birth field (split into d, m, y)
   if (dob && (dob.includes("/") || dob.includes("-"))) {
     const separator = dob.includes("/") ? "/" : "-";
@@ -553,5 +604,3 @@ function handleFetchedDataFromNID(data) {
     document.getElementById("y").value = year || "";
   }
 }
-
-

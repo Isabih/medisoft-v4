@@ -4,12 +4,12 @@
     <div class="col-md-12 d-flex rounded mb-2">
         <div id="documentNumberContainer" class="position-relative col-md-4">
             <!-- Identification Type select option -->
-             <label for="documentType">Identification Type <font color=red>*</font></label>
-            <select id="documentType" name="documentType" class="form-control border border-secondary mb-2" required>
+            <label for="documentType">Identification Type <font color=red>*</font></label>
+            <select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
                 <option value="">Select Identification Type</option>
                 <option value="nid">NIDA</option>
                 <option value="upi">UPID</option>
-                <option value="tempid">Unknown</option>
+                <option value="TEMPID">Unknown</option>
             </select>
         </div>
         <div id="documentNumberContainer" class="position-relative col-md-4">
@@ -26,8 +26,13 @@
     </div>
 
     <div class="col-md-4">
-        <input type="text" id="documentNumber" name="documentNumber" maxlength="16" class="form-control border border-secondary mb-2" placeholder="search by NIDA *">
-        <input type="text" id="documentUPID" name="documentNumber" maxlength="16" class="form-control border border-secondary mb-2" placeholder="search by UPID *">
+        <input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *">
+        <input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *">
+
+        <!-- <input type="text" id="documentNumber" minlength="16" maxlength="16" class="form-control border border-secondary mb-2" placeholder="Enter NIDA *" oninput="syncToMain('documentNumber')">
+        <input type="text" id="documentUPID" class="form-control border border-secondary mb-2" placeholder="Enter UPID *" oninput="syncToMain('documentUPID')"> -->
+        <input type="hidden" id="tempid_value" value="<?= $temp ?>">
+        <input type="hidden" id="generated_upid" value="<?= $generatedUPID ?>">
         <div id="musa" style="display: none;">
 
             <?php
@@ -246,10 +251,8 @@
         <div id="suggestions" class="suggestions"></div>
         <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
             placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
-        <input id="nida" type="text" name="nida" class="form-control border border-secondary mb-2"
-            placeholder="BENEFICIARY NIDA ID" required>
-        <input id="upid" type="text" name="upid" class="form-control border border-secondary mb-2"
-            placeholder="BENEFICIARY UPID" required>
+        <input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID" required >
+        <input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required readonly>
         <div class="d-flex">
             <input type="text" id="d" name="d" class="form-control border border-secondary " placeholder="Day" required>
             <input type="text" id="m" name="m" class="form-control border border-secondary mx-2" placeholder="Month"
