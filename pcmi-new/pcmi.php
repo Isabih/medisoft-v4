@@ -2687,161 +2687,55 @@ include 'php/fun-pcmi.php';
                                                             </script>
                                                             <td>
                                                                 <label for="Signes2">- Sérologie de la mère:</label><br>
-                                                                <input type="checkbox"
-                                                                    style="float:left;margin-left:5px;" id="pcm103"
-                                                                    name="pcmi103" value="103" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=103";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;">
-                                                                    (+)&nbsp;</label>
-                                                                <input type="checkbox"
-                                                                    style="float:left;margin-left:5px;" id="pcm104"
-                                                                    name="pcmi104" value="104" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=104";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;"> (-)</label>
-                                                                <input type="checkbox"
-                                                                    style="float:left;margin-left:5px;" id="pcm105"
-                                                                    name="pcmi105" value="105" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=105";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;"> Non
-                                                                    disponible</label> <br> <br>
-                                                                <label for="Signes2"> - Sérologie du père:</label><br>
-                                                                <input type="checkbox"
-                                                                    style="float:left;margin-left:5px;" id="pcm106"
-                                                                    name="pcmi106" value="106" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=106";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;">(+)&nbsp;</label>
-                                                                <input type="checkbox"
-                                                                    style="float:left;margin-left:5px;" id="pcm107"
-                                                                    name="pcmi107" value="107" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=107";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;"> (-)</label>
-                                                                <input type="checkbox"
-                                                                    style="float:left;margin-left:5px;" id="pcm108"
-                                                                    name="pcmi108" value="108" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=108";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"
-                                                                    style="float:left;margin-left:5px;"> Non
-                                                                    disponible</label>
-                                                                <br> <br>
+                                                                <?php
+                                                                    $parentPcmids = [103, 104, 105, 106, 107, 108];
+                                                                    foreach ($parentPcmids as $pcmid) {
+                                                                        echo "<input type='checkbox' id='pcm$pcmid' value='$pcmid' onchange='updateParentSerology($pcmid)' style='float:left;margin-left:5px;'>
+                                                                              <label for='pcm$pcmid' style='float:left;margin-left:5px;'>" . (
+                                                                                  $pcmid == 103 || $pcmid == 106 ? '(+)' :
+                                                                                  ($pcmid == 104 || $pcmid == 107 ? '(-)' :
+                                                                                  ($pcmid == 105 || $pcmid == 108 ? 'Non disponible' : ''))
+                                                                              ) . "</label><br>";
+                                                                    }
+                                                                ?>
+                                                                <br><br>
 
+                                                                <script>
+                                                                    const clientId = <?= $code ?>;
+                                                                    const date = '<?= $date ?>';
+                                                                    const serviceId = <?= $service ?>;
 
-                                                                <!-- 
-																					<label for="Signes3"> <b>Rechercher les signes du VIH symptomatique</b></label> <br> <br>
-																					<input type="checkbox" id="pcm109" name="pcmi109" value="109" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,
-																					this.value,this.name,<?php echo $code; ?>,false)" 
-																					<?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=109";
-																					$retval_select = mysqli_query($link, $select);
-																					if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																						echo 'checked';
-																					}
-																					?>>
-																					<label for="Signes1"> Pneumonie actuelle</label><br>
-																					<input type="checkbox" id="pcm110" name="pcmi110" value="110" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																					<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=110";
-																													$retval_select = mysqli_query($link, $select);
-																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																														echo 'checked';
-																													}
-																													?>>
-																					<label for="Signes2"> Diarrhée persistante actuelle ou dans les 3 deniers</label><br>
-																					<input type="checkbox" id="pcm111" name="pcmi111" value="111" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" 
-																					<?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=111";
-																					$retval_select = mysqli_query($link, $select);
-																					if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																						echo 'checked';
-																					}
-																					?>>
-																					<label for="Signes3"> Ecoulement d'oreille actuel ou dans le passé</label><br>
-																					<input type="checkbox" id="pcm112" name="pcmi112" value="112" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																					<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=112";
-																													$retval_select = mysqli_query($link, $select);
-																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																														echo 'checked';
-																													}
-																													// 
-																													?>>
-																					<label for="Signes4"> Malnutrition</label><br>
-																					<input type="checkbox" id="pcm113" name="pcmi113" value="113" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" 
-																					<?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=113";
-																					$retval_select = mysqli_query($link, $select);
-																					if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																						echo 'checked';
-																					}
-																					?>>
-																					<label for="Signes5"> Tuberculose</label><br>
-																					<input type="checkbox" id="pcm114" name="pcmi114" value="114" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																					<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=114";
-																													$retval_select = mysqli_query($link, $select);
-																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																														echo 'checked';
-																													}
-																													?>>
-																					<label for="Signes5"> Ganglions sur deux aires ou plus</label><br>
-																					<input type="checkbox" id="pcm115" name="pcmi115" value="115" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																					<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=115";
-																													$retval_select = mysqli_query($link, $select);
-																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																														echo 'checked';
-																													}
-																													?>>
-																					<label for="Signes5"> Muguet bucal</label><br>
-																					<input type="checkbox" id="pcm116" name="pcmi116" value="116" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																					<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=116";
-																													$retval_select = mysqli_query($link, $select);
-																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																														echo 'checked';
-																													}
-																													?>>
-																					<label for="Signes5"> Gonflement des parotides</label><br> -->
+                                                                    function updateParentSerology(pcmid) {
+                                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateParentSerology.php`, {
+                                                                            value: 1,
+                                                                            client: clientId,
+                                                                            service: serviceId,
+                                                                            date: date,
+                                                                            pcmid: pcmid
+                                                                        }, function (response) {
+                                                                            console.log(`pcmid ${pcmid} updated`, response);
+                                                                        });
+                                                                    }
+
+                                                                    function fetchParentSerology() {
+                                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateParentSerology.php`, {
+                                                                            action: 'get',
+                                                                            client: clientId,
+                                                                            service: serviceId,
+                                                                            date: date
+                                                                        }, function (response) {
+                                                                            if (response.status === 'success') {
+                                                                                response.data.forEach(item => {
+                                                                                    document.getElementById('pcm' + item.pcmid).checked = true;
+                                                                                });
+                                                                            }
+                                                                        });
+                                                                    }
+
+                                                                    $(document).ready(function () {
+                                                                        fetchParentSerology();
+                                                                    });
+                                                                </script>
                                                             </td>
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">

@@ -1,8 +1,9 @@
 <?php
 /**
- * updateParentSerology.php
+ * updateHivStatus.php
  * 
- * API for updating and retrieving parent serology data (pcmid 103 to 108)
+ * Handles update/retrieve of HIV-related indicators:
+ * PCMID: 103–108
  */
 
 header('Content-Type: application/json');
@@ -20,14 +21,12 @@ if (!$date || !$client || !$service) {
     exit;
 }
 
+// Get existing data
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
-    $data = [];
     $query = "SELECT pcmid, value FROM evaluations 
-              WHERE client_id = $client 
-              AND date = '$date' 
-              AND user_id = $user_id 
-              AND pcmid BETWEEN 103 AND 108";
+              WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid BETWEEN 103 AND 108";
     $result = mysqli_query($link, $query);
+    $data = [];
     while ($row = mysqli_fetch_assoc($result)) {
         $data[intval($row['pcmid'])] = $row['value'];
     }
@@ -35,6 +34,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
     exit;
 }
 
+// Update/Insert/Delete logic
 $pcmid = isset($_GET['pcmid']) ? intval($_GET['pcmid']) : null;
 $value = $_GET['value'] ?? null;
 
@@ -43,10 +43,10 @@ if (!$pcmid || $value === null) {
     exit;
 }
 
-$check = mysqli_query($link, "SELECT id FROM evaluations 
+$exists = mysqli_query($link, "SELECT id FROM evaluations 
     WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
 
-if (mysqli_num_rows($check) > 0) {
+if (mysqli_num_rows($exists) > 0) {
     if ($value === '0' || $value === '' || $value === 'null') {
         mysqli_query($link, "DELETE FROM evaluations 
             WHERE client_id = $client AND date = '$date' AND user_id = $user_id AND pcmid = $pcmid");
@@ -58,14 +58,13 @@ if (mysqli_num_rows($check) > 0) {
         echo json_encode(['status' => 'success', 'message' => 'Updated']);
     }
 } else {
-    if ($value !== '' && $value !== 'null' && $value !== '0') {
-        $insert = "INSERT INTO evaluations 
+    if ($value !== '' && $value !== '0' && $value !== 'null') {
+        mysqli_query($link, "INSERT INTO evaluations 
             (client_id, page, pcmid, value, comment, date, user_id)
-            VALUES ($client, 1, $pcmid, '$value', '', '$date', $user_id)";
-        mysqli_query($link, $insert);
+            VALUES ($client, 1, $pcmid, '$value', '', '$date', $user_id)");
         echo json_encode(['status' => 'success', 'message' => 'Inserted']);
     } else {
-        echo json_encode(['status' => 'success', 'message' => 'No insert performed']);
+        echo json_encode(['status' => 'success', 'message' => 'No action taken']);
     }
 }
 ?>
