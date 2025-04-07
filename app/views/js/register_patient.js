@@ -425,7 +425,33 @@ function handleFetchedData(data) {
 function handleFetchedDataUPID(data) {
   const container = document.getElementById("searchResult");
   container.innerHTML = ""; // Clear previous
+  let nidaInput = document.getElementById("nida");
+  let upidInput = document.getElementById("upid");
+  let typeInput = document.getElementById("doctype");
+  let nameInput = document.getElementById("bene");
+  let genderInput = document.getElementById("gender");
+  let dayInput = document.getElementById("d");
+  let monthInput = document.getElementById("m");
+  let yearInput = document.getElementById("y");
+  let phoneInput = document.getElementById("tel");
 
+  if (data.error) {
+    [
+      nidaInput,
+      upidInput,
+      typeInput,
+      nameInput,
+      dayInput,
+      monthInput,
+      yearInput,
+      phoneInput,
+    ].forEach((el) => (el.value = ""));
+    genderInput.value = "";
+    genderInput
+      .querySelectorAll("option")
+      .forEach((opt) => (opt.selected = false));
+    return;
+  }
   // Check if FHIR data exists
   const isFHIR = data.entry && data.entry.length > 0;
   if (!isFHIR) {
@@ -502,23 +528,28 @@ function handleFetchedDataUPID(data) {
   `;
 
   // Fill input fields if needed
-  document.getElementById("nida").value = nid || "";
-  document.getElementById("upid").value = upi || "";
-  document.getElementById("dobid").value = dob || "";
-  document.getElementById("gender").value = gender || "";
-  document.getElementById("bene").value = `${fullName}` || "";
-
-  // Fix Date of Birth field (split into d, m, y)
-  const dobInput = document.getElementById("dobid");
-  const dobValue = dobInput.value;
-  if (dobValue) {
-    const dobParts = dobValue.split("-");
+  if (dob) {
+    let dobParts = dob.includes("/")
+      ? dob.split("/")
+      : dob.includes("-")
+      ? dob.split("-")
+      : [];
     if (dobParts.length === 3) {
-      document.getElementById("d").value = dobParts[2]; // Day
-      document.getElementById("m").value = dobParts[1]; // Month
-      document.getElementById("y").value = dobParts[0]; // Year
+      [dayInput.value, monthInput.value, yearInput.value] = dobParts;
     }
   }
+
+  let genderValue = gender === "male" ? 1 : gender === "female" ? 2 : "";
+  genderInput.value = genderValue;
+  if (genderValue) {
+    genderInput.querySelector(`option[value="${genderValue}"]`).selected = true;
+  }
+
+  nidaInput.value = nid || "";
+  upidInput.value = upi || "";
+  typeInput.value = doctype || "";
+  nameInput.value = `${fullName}`|| "";
+  phoneInput.value = `${phone}`|| "";
 }
 
 function handleFetchedDataFromNID(data) {

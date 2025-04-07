@@ -63,7 +63,7 @@
         <input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
         <input type="hidden" name="user_id" value="<?= $user ?>" id="">
         <input type="hidden" name="service_id" value="1" id="">
-        <input type="text" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
+        <input type="text" id="tel" name="tel" class="form-control border border-secondary mb-2" placeholder="TELEPHONE">
         <!-- insurance musa  -->
         <div class="d-flex">
             <?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
@@ -255,11 +255,8 @@
         <input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required readonly>
         <div class="d-flex">
             <input type="text" id="d" name="d" class="form-control border border-secondary " placeholder="Day" required>
-            <input type="text" id="m" name="m" class="form-control border border-secondary mx-2" placeholder="Month"
-                required>
-            <input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year"
-                required>
-
+            <input type="text" id="m" name="m" class="form-control border border-secondary mx-2" placeholder="Month" required>
+            <input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year" required>
         </div>
         <!-- <input type="text" id="gender" name="sex" class="form-control border border-secondary my-2" placeholder="GENDER"> -->
         <select id="gender" name="sex" class="form-control border border-secondary my-2" required>
