@@ -2,7 +2,7 @@
 /**
  * updateHivStatus.php
  * 
- * API for handling HIV testing/status fields (pcmid 92 to 108)
+ * API for handling HIV testing/status fields (pcmid 92 to 116)
  * Supports insert, update, and retrieval.
  */
 
@@ -27,7 +27,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'get') {
               WHERE client_id = $client 
               AND date = '$date' 
               AND user_id = $user_id 
-              AND pcmid BETWEEN 92 AND 108";
+              AND pcmid BETWEEN 92 AND 116";
     $result = mysqli_query($link, $query);
     while ($row = mysqli_fetch_assoc($result)) {
         $data[intval($row['pcmid'])] = $row['value'];
