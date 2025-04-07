@@ -2745,50 +2745,55 @@ include 'php/fun-pcmi.php';
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
                                                             <td scope="col" colspan="2">
-                                                                <input type="checkbox" id="pcm117" name="pcmi117"
-                                                                    value="117" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=117";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes1"> Infection VIH
-                                                                    confirmée</label><br>
-                                                                <input type="checkbox" id="pcm118" name="pcmi118"
-                                                                    value="118" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=118";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes2"> Infection VIH Possible et/ou
-                                                                    exposition au VIH</label><br>
-                                                                <input type="checkbox" id="pcm217" name="pcmi217"
-                                                                    value="217" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																					<?php echo $code; ?>,false)" <?php
-																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=217";
-																													$retval_select = mysqli_query($link, $select);
-																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																														echo 'checked';
-																													}
-																													?>>
-                                                                <label for="Signes2"> Infection VIH probable</label><br>
-                                                                <input type="checkbox" id="pcm119" name="pcmi119"
-                                                                    value="119" onclick="checkthis(this.type,
-																					<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																													$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=119";
-																																													$retval_select = mysqli_query($link, $select);
-																																													if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																														echo 'checked';
-																																													}
-																																													?>>
-                                                                <label for="Signes3"> Pas d'infection à VIH</label><br>
+                                                                <?php
+                                                                $hivDiagnosisLabels = [
+                                                                    117 => "Infection VIH confirmée",
+                                                                    118 => "Infection VIH Possible et/ou exposition au VIH",
+                                                                    217 => "Infection VIH probable",
+                                                                    119 => "Pas d'infection à VIH"
+                                                                ];
+                                                                foreach ($hivDiagnosisLabels as $pcmid => $label): ?>
+                                                                    <input type="checkbox" id="hiv_diag_pcm<?= $pcmid ?>" 
+                                                                           value="1" 
+                                                                           onclick="updateHivDiagnosis(<?= $pcmid ?>, this.checked ? 1 : 0)">
+                                                                    <label for="hiv_diag_pcm<?= $pcmid ?>" style="margin-left: 5px;"><?= $label ?></label><br>
+                                                                <?php endforeach; ?>
                                                             </td>
+
+                                                            <script>
+                                                                function updateHivDiagnosis(pcmid, value) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateHivClassification.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("HIV classification updated:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchHivDiagnosis() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateHivClassification.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const el = document.getElementById("hiv_diag_pcm" + pcmid);
+                                                                                if (el) el.checked = data[pcmid] === "1";
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchHivDiagnosis();
+                                                                });
+                                                            </script>
                                                         </tr>
                                                     </table>
                                                 </details>
