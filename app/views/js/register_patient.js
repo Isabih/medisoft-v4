@@ -555,6 +555,14 @@ function handleFetchedDataUPID(data) {
 function handleFetchedDataFromNID(data) {
   const container = document.getElementById("searchResult");
   container.innerHTML = ""; // Clear previous content
+  let nidaInput = document.getElementById("nida");
+  let upidInput = document.getElementById("upid");
+  let typeInput = document.getElementById("doctype");
+  let nameInput = document.getElementById("bene");
+  let genderInput = document.getElementById("gender");
+  let dayInput = document.getElementById("d");
+  let monthInput = document.getElementById("m");
+  let yearInput = document.getElementById("y");
 
   if (!data || data.status !== "ok") {
     container.innerHTML = `
@@ -562,6 +570,23 @@ function handleFetchedDataFromNID(data) {
         Failed to fetch citizen data or invalid NID.
       </div>
     `;
+    return;
+  }
+
+  if (data.error) {
+    [
+      nidaInput,
+      upidInput,
+      typeInput,
+      nameInput,
+      dayInput,
+      monthInput,
+      yearInput,
+    ].forEach((el) => (el.value = ""));
+    genderInput.value = "";
+    genderInput
+      .querySelectorAll("option")
+      .forEach((opt) => (opt.selected = false));
     return;
   }
 
@@ -607,31 +632,26 @@ function handleFetchedDataFromNID(data) {
   `;
 
   // Fill input fields if needed
-  document.getElementById("nida").value = nid;
-  document.getElementById("upid").value = upi;
-  document.getElementById("bene").value = `${postname} ${surname}` || "";
-  document.getElementById("dobid").value = dob;
-  document.getElementById("genderid").value = gender;
-
-  // Fix Date of Birth field (split into d, m, y)
-  if (dob && (dob.includes("/") || dob.includes("-"))) {
-    const separator = dob.includes("/") ? "/" : "-";
-    const dobParts = dob.split(separator);
-
-    // Check if the format is DD/MM/YYYY or YYYY-MM-DD
-    let day, month, year;
-
-    if (separator === "/" && dobParts.length === 3) {
-      // DD/MM/YYYY
-      [day, month, year] = dobParts;
-    } else if (separator === "-" && dobParts.length === 3) {
-      // YYYY-MM-DD
-      [year, month, day] = dobParts;
+  if (dob) {
+    let dobParts = dob.includes("/")
+      ? dob.split("/")
+      : dob.includes("-")
+      ? dob.split("-")
+      : [];
+    if (dobParts.length === 3) {
+      [dayInput.value, monthInput.value, yearInput.value] = dobParts;
     }
-
-    // Assign to inputs
-    document.getElementById("d").value = day || "";
-    document.getElementById("m").value = month || "";
-    document.getElementById("y").value = year || "";
   }
+
+  let genderValue = gender === "male" ? 1 : gender === "female" ? 2 : "";
+  genderInput.value = genderValue;
+  if (genderValue) {
+    genderInput.querySelector(`option[value="${genderValue}"]`).selected = true;
+  }
+
+  nidaInput.value = nid || "";
+  upidInput.value = upi || "";
+  typeInput.value = doctype || "";
+  nameInput.value = `${postname} ${surname}`|| "";
+  
 }
