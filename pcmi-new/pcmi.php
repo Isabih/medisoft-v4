@@ -2394,78 +2394,71 @@ include 'php/fun-pcmi.php';
                                         <div class="row">
                                             <div class="col-md-4">
                                                 <details>
-                                                    <summary>Anémie</summary>
+                                                    <summary class="fw-bold">Anémie</summary>
                                                     <table class="table table-bordered small mt-2">
                                                         <tr>
                                                             <td>
-                                                                <label for="Signes2">Pâleur palmaire</label><br>
+                                                                <label class="form-label">Pâleur palmaire</label><br>
 
-                                                                <input type="checkbox" id="pcm67" name="pcmi67"
-                                                                    value="67" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																	this.value,this.name,<?php echo $code; ?>,false)" <?php
-																														$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=67";
-																														$retval_select = mysqli_query($link, $select);
-																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																															echo 'checked';
-																														} ?>>
-                                                                <label for="Signes2">Sévère</label><br>
-
-                                                                <input type="checkbox" id="pcm68" name="pcmi68"
-                                                                    value="68" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																	this.value,this.name,<?php echo $code; ?>,false)" <?php
-																														$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=68";
-																														$retval_select = mysqli_query($link, $select);
-																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																															echo 'checked';
-																														} ?>>
-                                                                <label for="Signes3">Légère</label><br>
-
-                                                                <input type="checkbox" id="pcm69" name="pcmi69"
-                                                                    value="69" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																	this.value,this.name,<?php echo $code; ?>,false)" <?php
-																														$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=69";
-																														$retval_select = mysqli_query($link, $select);
-																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																															echo 'checked';
-																														} ?>>
-                                                                <label for="Signes4">Absente (Pas de pâleur)</label><br>
+                                                                <?php foreach ([67 => "Sévère", 68 => "Légère", 69 => "Absente (Pas de pâleur)"] as $id => $label): ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" class="form-check-input" id="anemia_pcm<?= $id ?>" value="1"
+                                                                            onchange="updateAnemia(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="anemia_pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td>
-                                                                <input type="checkbox" id="pcm70" name="pcmi70"
-                                                                    value="70" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																		this.value,this.name,<?php echo $code; ?>,false)" <?php
-																															$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=70";
-																															$retval_select = mysqli_query($link, $select);
-																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																echo 'checked';
-																															} ?>>
-                                                                <label for="Signes1">Anémie sévère</label><br>
-
-                                                                <input type="checkbox" id="pcm71" name="pcmi71"
-                                                                    value="71" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																		this.value,this.name,<?php echo $code; ?>,false)" <?php
-																															$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=71";
-																															$retval_select = mysqli_query($link, $select);
-																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																echo 'checked';
-																															} ?>>
-                                                                <label for="Signes2">Anémie Légère</label><br>
-
-                                                                <input type="checkbox" id="pcm72" name="pcmi72"
-                                                                    value="72" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																		this.value,this.name,<?php echo $code; ?>,false)" <?php
-																															$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=72";
-																															$retval_select = mysqli_query($link, $select);
-																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																echo 'checked';
-																															} ?>>
-                                                                <label for="Signes3">Pas d'anémie</label><br>
+                                                                <?php foreach ([70 => "Anémie sévère", 71 => "Anémie Légère", 72 => "Pas d'anémie"] as $id => $label): ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" class="form-check-input" id="anemia_pcm<?= $id ?>" value="1"
+                                                                            onchange="updateAnemia(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="anemia_pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
                                                             </td>
                                                         </tr>
                                                     </table>
                                                 </details>
+
+                                                <script>
+                                                    function updateAnemia(pcmid, val) {
+                                                        $.get("http://localhost/medisoft/APIs/pcm/updateAnemia.php", {
+                                                            pcmid: pcmid,
+                                                            value: val,
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (res) {
+                                                            console.log("Anémie updated:", res);
+                                                        });
+                                                    }
+
+                                                    function fetchAnemia() {
+                                                        $.get("http://localhost/medisoft/APIs/pcm/updateAnemia.php", {
+                                                            action: "get",
+                                                            client: clientId,
+                                                            service: serviceId,
+                                                            date: date
+                                                        }, function (res) {
+                                                            if (res.status === "success") {
+                                                                const data = res.data;
+                                                                for (let pcmid in data) {
+                                                                    let el = document.getElementById("anemia_pcm" + pcmid);
+                                                                    if (el && el.type === "checkbox") {
+                                                                        el.checked = data[pcmid] === "1";
+                                                                    }
+                                                                }
+                                                            }
+                                                        });
+                                                    }
+
+                                                    $(document).ready(function () {
+                                                        fetchAnemia();
+                                                    });
+                                                </script>
                                             </div>
                                             <div class="col-md-4">
                                                 <details>
