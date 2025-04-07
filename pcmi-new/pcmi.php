@@ -2686,57 +2686,62 @@ include 'php/fun-pcmi.php';
                                                                 });
                                                             </script>
                                                             <td>
-                                                                <label for="Signes2">- Sérologie de la mère:</label><br>
-                                                                <?php
-                                                                    $parentPcmids = [103, 104, 105, 106, 107, 108];
-                                                                    foreach ($parentPcmids as $pcmid) {
-                                                                        echo "<input type='checkbox' id='pcm$pcmid' value='$pcmid' onchange='updateParentSerology($pcmid)' style='float:left;margin-left:5px;'>
-                                                                              <label for='pcm$pcmid' style='float:left;margin-left:5px;'>" . (
-                                                                                  $pcmid == 103 || $pcmid == 106 ? '(+)' :
-                                                                                  ($pcmid == 104 || $pcmid == 107 ? '(-)' :
-                                                                                  ($pcmid == 105 || $pcmid == 108 ? 'Non disponible' : ''))
-                                                                              ) . "</label><br>";
-                                                                    }
-                                                                ?>
+                                                                <label for="hiv_pcm103">- Sérologie de la mère:</label><br>
+                                                                <?php for ($i = 103; $i <= 105; $i++): ?>
+                                                                    <input type="checkbox" id="hiv_pcm<?= $i ?>" value="1"
+                                                                        onclick="updateHivStatus(<?= $i ?>, this.checked ? 1 : 0)">
+                                                                    <label for="hiv_pcm<?= $i ?>" style="margin-left: 5px;">
+                                                                        <?= $i === 103 ? '(+)' : ($i === 104 ? '(-)' : 'Non disponible') ?>
+                                                                    </label>
+                                                                <?php endfor; ?>
                                                                 <br><br>
 
-                                                                <script>
-                                                                    const clientId = <?= $code ?>;
-                                                                    const date = '<?= $date ?>';
-                                                                    const serviceId = <?= $service ?>;
-
-                                                                    function updateParentSerology(pcmid) {
-                                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateParentSerology.php`, {
-                                                                            value: 1,
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date,
-                                                                            pcmid: pcmid
-                                                                        }, function (response) {
-                                                                            console.log(`pcmid ${pcmid} updated`, response);
-                                                                        });
-                                                                    }
-
-                                                                    function fetchParentSerology() {
-                                                                        $.get(`http://localhost/medisoft/APIs/pcm/updateParentSerology.php`, {
-                                                                            action: 'get',
-                                                                            client: clientId,
-                                                                            service: serviceId,
-                                                                            date: date
-                                                                        }, function (response) {
-                                                                            if (response.status === 'success') {
-                                                                                response.data.forEach(item => {
-                                                                                    document.getElementById('pcm' + item.pcmid).checked = true;
-                                                                                });
-                                                                            }
-                                                                        });
-                                                                    }
-
-                                                                    $(document).ready(function () {
-                                                                        fetchParentSerology();
-                                                                    });
-                                                                </script>
+                                                                <label for="hiv_pcm106">- Sérologie du père:</label><br>
+                                                                <?php for ($i = 106; $i <= 108; $i++): ?>
+                                                                    <input type="checkbox" id="hiv_pcm<?= $i ?>" value="1"
+                                                                        onclick="updateHivStatus(<?= $i ?>, this.checked ? 1 : 0)">
+                                                                    <label for="hiv_pcm<?= $i ?>" style="margin-left: 5px;">
+                                                                        <?= $i === 106 ? '(+)' : ($i === 107 ? '(-)' : 'Non disponible') ?>
+                                                                    </label>
+                                                                <?php endfor; ?>
                                                             </td>
+
+                                                            <script>
+                                                            function updateHivStatus(pcmid, value) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateParentSerology.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function (res) {
+                                                                    console.log("HIV status updated:", res);
+                                                                });
+                                                            }
+
+                                                            function fetchHivStatus() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateParentSerology.php", {
+                                                                    action: 'get',
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function (res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const checkbox = document.getElementById("hiv_pcm" + pcmid);
+                                                                            if (checkbox) {
+                                                                                checkbox.checked = data[pcmid] === "1";
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                });
+                                                            }
+
+                                                            $(document).ready(function () {
+                                                                fetchHivStatus();
+                                                            });
+                                                            </script>
                                                         </tr>
                                                         <tr bgcolor="#FEFEFE">
                                                             <td scope="col" colspan="2">
