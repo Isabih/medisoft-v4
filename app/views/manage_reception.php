@@ -44,7 +44,7 @@
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
-            <input type="hidden" name="insured" value="1" readonly>
+            <input type="hidden" name="insured" id="insured-consum" readonly>
             <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <div id="qtyconsum-feedback" class="col-5"></div>
@@ -73,40 +73,32 @@
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-ambulance" role="tabpanel" aria-labelledby="nav-ambulance-tab">
-        <form id="orderHospForm">
+        <form id="orderAmbForm">
             <div class="d-flex">
                 <div class="col-5">
-                    <label for="">Type</label>
-                    <input class="form-control border border-success" type="text" id="searchHosp"
-                        placeholder="Search Hospitalisation..." autocomplete="off"
-                        onkeyup="fetchHosp(this.value,<?= $insu_id ?>)">
+                    <input class="form-control border border-success" type="text" id="searchAmb"
+                        placeholder="Search ambulance..." autocomplete="off"
+                        onkeyup="fetchAmb(this.value,<?= $insu_id ?>)">
                 </div>
-                <div class="col-2">
-                    <label for="">Entry </label>
-                    <input type="date" name="entry_date" value="<?= $date ?>"
-                        class="form-control border border-success">
-                </div>
-                <div class="col-2">
-                    <label for="">Exit</label>
-                    <input type="date" name="exit_date" value="<?= $date ?>" class="form-control border border-success">
-                </div>
-                <div class="col-1">
-                    <label for="">&nbsp;</label>
+                <input type="number" name="quantity" id="" class="col-1 mx-2 form-control border border-success"
+                    placeholder="KM">
+
+                <div class=" col-1">
                     <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
                 </div>
             </div>
-            <div id="searchResultsHosp" class="suggestions-box"></div>
-            <input type="hidden" name="client_id" value="<?= $code ?>">
-            <input type="hidden" name="item" id="act_hosp_id" readonly>
-            <input type="hidden" name="type" value="hospitalisation" readonly>
-            <input type="hidden" name="unityp" id="priceHosp" readonly>
-            <input type="hidden" name="service" value="<?= $service ?>">
-            <input type="hidden" name="period" value="<?php echo $period; ?>">
-            <input type="hidden" name="date" value="<?= $date ?>">
-            <input type="hidden" name="status" value="finished" readonly>
-            <input type="hidden" name="insured" id="insured_hosp" readonly>
-            <input type="hidden" name="quantity" value="1" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <div id="searchResultsAmb" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="item" id="act_amb_id" readonly>
+            <input type="text" name="type" value="ambulance" readonly>
+            <input type="text" name="unityp" id="priceAmb" readonly>
+            <input type="text" name="service" value="<?= $service ?>">
+            <input type="text" name="period" value="<?php echo $period; ?>">
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="status" value="finished" readonly>
+            <input type="text" name="insured" id="insured_amb" readonly>
+            <input type="text" name="quantity" value="1" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
     </div>
     <div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">

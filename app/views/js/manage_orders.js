@@ -32,7 +32,7 @@ $(document).ready(function () {
       },
       error: function () {
         alert("Error submitting order!");
-      },
+      }, 
     });
   });
   function loadDrugOrders(code, date, service) {
@@ -316,4 +316,55 @@ $(document).ready(function () {
       },
     });
   }
+  // amb
+   $("#orderAmbForm").submit(function (e) {
+     e.preventDefault();
+     let code = $("#code").val(); // Get value of code input
+     let date = $("#date").val(); // Get value of date input
+     let service = $("#service").val(); // Get value of service input
+     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+     $.ajax({
+       url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+       type: "POST",
+       contentType: "application/json",
+       data: formData,
+       success: function (response) {
+         // alert(response.message);
+         $("#orderAmbForm")[0].reset();
+         loadAmbOrders(code, date, service);
+       },
+       error: function () {
+         alert("Error submitting order!");
+       },
+     });
+   });
+  // loadAmb
+   function loadAmbOrders(code, date, service) {
+     $.ajax({
+       url: `http://localhost/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+       type: "GET",
+       success: function (response) {
+         var ordersAmbTable = $("#ordersAmbTable #amb-data");
+         ordersAmbTable.empty();
+         response.forEach(function (amb) {
+           let formattedTotal = parseFloat(amb.tot)
+             .toFixed(2)
+             .replace(".", ",");
+           ordersAmbTable.append(`
+            <div class="border-bottom d-flex">
+              <b><span class="text-dark">${amb.act}</span></b>
+              (<span class="text-dark mx-1">${amb.quantity}</span> X
+              <span class="text-dark">${amb.unityp}</span>=
+              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
+            </div>
+
+          `);
+         });
+       },
+       error: function () {
+         alert("Error loading orders!");
+       },
+     });
+   }
 });
