@@ -55,7 +55,7 @@ class Consult
   }
   public function getConsummables($search = '')
   {
-    $sql = "SELECT id,name_consommable,unit_price,qtty FROM consommables WHERE name_consommable	 LIKE :search LIMIT 5";
+    $sql = "SELECT id,name_consommable,unit_price,qtty,insured FROM consommables WHERE name_consommable	 LIKE :search LIMIT 5";
     
     $stmt = $this->db->prepare($sql);
     

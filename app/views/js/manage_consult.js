@@ -92,6 +92,20 @@ async function fetchHosp(query,insu) {
     console.error("Error fetching data:", error);
   }
 }
+async function fetchAmb(query, insu) {
+  // const insu = 2; // Change this dynamically if needed
+  const type = "ambulance";
+  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showAmb(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
 function showConsult(consults) {
   const dropdown = document.getElementById("searchResultsConsult");
   dropdown.innerHTML = ""; // Clear previous consults
@@ -189,6 +203,20 @@ function showHosp(hosps) {
   });
 
   dropdown.style.display = hosps.length > 0 ? "block" : "none";
+}
+function showAmb(amb) {
+  const dropdown = document.getElementById("searchResultsAmb");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  amb.forEach((amb) => {
+    const item = document.createElement("div");
+    item.classList.add("suggestion-item");
+    item.textContent = ` - ${amb.price} FRW -->${amb.act}`;
+    item.onclick = () => insertValueAmb(amb);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = amb.length > 0 ? "block" : "none";
 }
 async function fetchDrugs(query) {
   if (query.length < 1) {
@@ -305,7 +333,7 @@ function insertValueConsum(consum) {
   document.getElementById("priceConsum").value = consum.unit_price;
   document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
-  document.getElementById("insured").value = consum.insured;
+  document.getElementById("insured-consum").value = consum.insured;
   document.getElementById("searchResultsConsum").style.display = "none";
 }
 function insertValueActs(act) {
@@ -321,4 +349,11 @@ function insertValueHosp(hosp) {
   document.getElementById("priceHosp").value = hosp.price;
   document.getElementById("insured_hosp").value = hosp.insured;
   document.getElementById("searchResultsHosp").style.display = "none";
+}
+function insertValueAmb(amb) {
+  document.getElementById("searchAmb").value = amb.act;
+  document.getElementById("act_amb_id").value = amb.act_id;
+  document.getElementById("priceAmb").value = amb.price;
+  document.getElementById("insured_amb").value = amb.insured;
+  document.getElementById("searchResultsAmb").style.display = "none";
 }
