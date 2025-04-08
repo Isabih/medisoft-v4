@@ -39,7 +39,7 @@
       <input type="hidden" name="item" id="consum_id" readonly>
       <input type="hidden" name="type" value="consommable" readonly>
       <input type="hidden" name="unityp" id="priceConsum" readonly>
-      <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+      <input type="hidden" name="service" value="<?= $service ?>">
       <input type="hidden" name="period" value="<?php echo $period; ?>">
       <input type="hidden" name="date" value="<?= $date ?>">
       <input type="hidden" name="status" value="finished" readonly>
@@ -62,7 +62,7 @@
       <input type="hidden" name="item" id="act_med_id" readonly>
       <input type="hidden" name="type" value="soins" readonly>
       <input type="hidden" name="unityp" id="priceActs" readonly>
-      <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+      <input type="hidden" name="service" value="<?= $service ?>">
       <input type="hidden" name="period" value="<?php echo $period; ?>">
       <input type="hidden" name="date" value="<?= $date ?>">
       <input type="hidden" name="status" value="finished" readonly>
@@ -99,7 +99,7 @@
       <input type="hidden" name="item" id="act_hosp_id" readonly>
       <input type="hidden" name="type" value="hospitalisation" readonly>
       <input type="hidden" name="unityp" id="priceHosp" readonly>
-      <input type="hidden" name="service" value="<?= $_GET['service'] ?>">
+      <input type="hidden" name="service" value="<?= $service ?>">
       <input type="hidden" name="period" value="<?php echo $period; ?>">
       <input type="hidden" name="date" value="<?= $date ?>">
       <input type="hidden" name="status" value="finished" readonly>

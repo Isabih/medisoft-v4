@@ -2,11 +2,19 @@
 <html lang="en">
 <?php
 session_start();
-$service = $_GET['service'];
+include '../link.php';
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
+$services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
 
-include '../link.php';
+if ($services->num_rows == 0) {
+  header("Location: ../homex.php?code1=$code&date=$date");
+  exit;
+}
+$serv = $services->fetch_assoc();
+$service = $serv['service_id'];
+$service_name = $serv['service'];
+
 ?>
 
 <head>
@@ -68,6 +76,10 @@ include '../link.php';
         <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
           <div class="row">
             <div class="col-md-2">
+              <?php
+              echo '<span class="badge text-light m-2 py-3 px-5 rounded" style="background:salmon">'.strtoupper($service_name).'</span>';
+
+              ?>
 
             </div>
             <div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
@@ -123,8 +135,13 @@ include '../link.php';
 
           </div>
           <div class="col-md-12 mt-1 mx-1 bg-white">
-            <div class="row border border-danger shadow-sm rounded">
-              <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+            <div class="row ">
+            <iframe style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
+				src="../details/invoice.php?id=<?php echo $code; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
+
+              <?php 
+              // require_once __DIR__ . '/../app/views/manage_invoice.php'; 
+              ?>
             </div>
           </div>
         </div>

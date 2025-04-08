@@ -12,16 +12,16 @@
 			<button id="popupLaboTrigger" class="col-md-4  mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showPatientLabresult()">Lab Results</button>
 		</div>
 		<div class="col-md-4 col-lg-4 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
-			<a href="kwivuza.php" class="nav-link text-light" target="_blank">
+			<a href="../kwivuza.php" class="nav-link text-light" target="_blank">
 				<span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
 			</a>
-			<a href="homex.php" class="nav-link text-light">
+			<a href="../homex.php" class="nav-link text-light">
 				<i class="fas fa-home bg-dark p-3 rounded shadow"></i>
 			</a>
-			<a href="applicationsx.php" class="nav-link text-light">
+			<a href="../applicationsx.php" class="nav-link text-light">
 				<i class="fas fa-qrcode bg-dark p-3 rounded shadow"></i>
 			</a>
-			<a href="logout.php" class="nav-link text-light">
+			<a href="../logout.php" class="nav-link text-light">
 				<i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
 			</a>
 		</div>
