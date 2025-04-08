@@ -77,7 +77,7 @@ $service_name = $serv['service'];
           <div class="row">
             <div class="col-md-2">
               <?php
-              echo '<span class="badge text-light m-2 py-3 px-5 rounded" style="background:salmon">'.strtoupper($service_name).'</span>';
+              echo '<span class="badge text-light m-2 py-3 px-5 rounded" style="background:salmon">' . strtoupper($service_name) . '</span>';
 
               ?>
 
@@ -102,52 +102,21 @@ $service_name = $serv['service'];
               </div>
             </div>
             <div class="row bg-white p-1 rounded border border-success" style="width: 20%; overflow: auto; max-height: 300px;">
-              <div class="col-md-12 d-flex justify-content-between h5">
-                <span>TOTAL</span>
-                <span class="mx-3" id="total-amount">0 RWF</span>
-              </div>
-              <div class="col-md-12 header text-center fw-bold">
-                <img src="../img/logo.png" alt="Logo" class="img-fluid mb-2" style="width: 150px; height: 50px;">
-                <div class="text-center fw-bold">Kigali Rwanda</div>
-                <div class="text-center fw-bold mb-1">Kabuye HC</div>
-                <div class="text-center">Client ID: <?= $code ?></div>
-                <div class="border border-bottom-dashed my-2"></div>
-              </div>
 
-              <div class="col-md-12 print-area">
-                <div class="text-center fw-bold">Receipt</div>
-                <div class="text-center fw-bold mb-1">Date: <?= $date ?></div>
-                <div class="border border-bottom-dashed my-2"></div>
-
-                <table class="table table-sm table-borderless mb-1">
-                  <tbody id="orders-body"></tbody>
-                </table>
-
-                <div class="d-flex justify-content-between fw-bold">
-                  <span>TOTAL</span>
-                  <span id="total-amount">0 RWF</span>
-                </div>
-
-                <div class="border-bottom-dashed my-2"></div>
-                <div class="text-center">🧾 Thank you!</div>
-              </div>
             </div>
 
           </div>
           <div class="col-md-12 mt-1 mx-1 bg-white">
             <div class="row ">
-            <iframe style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
-				src="../details/invoice.php?id=<?php echo $code; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
-
-              <?php 
-              // require_once __DIR__ . '/../app/views/manage_invoice.php'; 
+              <?php
+              require_once __DIR__ . '/../app/views/manage_invoice.php'; 
               ?>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <script src="js/bill.js"></script>
+    <!-- <script src="js/bill.js"></script> -->
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
