@@ -1,0 +1,67 @@
+<?php
+header('Content-Type: application/json');
+
+require_once '../config/database.php';
+
+$database = new Database();
+$pdo = $database->connect();
+
+if (!$pdo) {
+  echo json_encode(["status" => "error", "message" => "Database connection error"]);
+  exit;
+}
+
+$client_id = $_GET['client_id'] ?? '';
+$date = $_GET['date'] ?? '';
+
+if (!$client_id || !$date) {
+  echo json_encode(["status" => "error", "message" => "Client ID and date are required"]);
+  exit;
+}
+
+try {
+  $stmt = $pdo->prepare("SELECT 
+      o.item,
+      o.type,
+      o.quantity,
+      o.unityp,
+      CASE 
+        WHEN o.type = 'med' THEN pr.description
+        WHEN o.type = 'consommable' THEN co.name_consommable
+        WHEN o.type = 'laboratoire' THEN a.act
+        WHEN o.type = 'soins' THEN a.act
+        WHEN o.type = 'hospitalisation' THEN a.act
+        ELSE o.item
+      END AS item_name
+    FROM orders o
+    LEFT JOIN consommables co ON o.item = co.id
+    LEFT JOIN products pr ON o.item = pr.prod_id
+    LEFT JOIN acts a ON o.item = a.act_id
+    WHERE o.insured = 1 
+      AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
+      AND o.client_id = :client_id
+      AND o.date = :date
+  ");
+
+  $stmt->bindParam(':client_id', $client_id);
+  $stmt->bindParam(':date', $date);
+  $stmt->execute();
+  $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+  $total = 0;
+  foreach ($orders as &$order) {
+    $order['line_total'] = $order['quantity'] * $order['unityp'];
+    $total += $order['line_total'];
+  }
+
+  echo json_encode([
+    "status" => "success",
+    "orders" => $orders,
+    "total" => $total
+  ]);
+} catch (Exception $e) {
+  echo json_encode([
+    "status" => "error",
+    "message" => $e->getMessage()
+  ]);
+}

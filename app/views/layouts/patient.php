@@ -13,7 +13,6 @@ function fetchAPI($url)
 
 if ($code):
   $response = fetchAPI("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
-  // $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
 
   $dobDateTime = new DateTime(htmlspecialchars($data['age']));
