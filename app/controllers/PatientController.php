@@ -51,7 +51,7 @@ class PatientController
           
           // Redirect to the details page
           $date = date("Y-m-d");
-          header("Location: ../../details.php?code1=$patient_id&date=$date");
+          header("Location: ../../detail/details.php?code1=$patient_id&date=$date");
           exit();
       } else {
           echo "<div class='alert alert-danger'>Error inserting data!</div>";

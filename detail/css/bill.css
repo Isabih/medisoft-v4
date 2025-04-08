@@ -1,0 +1,79 @@
+.printme {
+  background-color: #CCC;
+}
+
+.button {
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #096;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 16px;
+  padding: 10px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+}
+
+.button span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button span:after {
+  content: '>>';
+  position: absolute;
+  opacity: 0;
+  top: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.button:hover span {
+  padding-right: 25px;
+}
+
+.button1 {
+
+  border: hidden;
+  display: inline-block;
+  border-radius: 4px;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 16px;
+  padding: 3px;
+  width: auto;
+  transition: all 0.5s;
+  cursor: pointer;
+  margin: 2px;
+  background-image: url(img/print-button.png);
+  background-repeat: no-repeat;
+}
+
+.button1 span {
+  cursor: pointer;
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.button:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+.test:hover {
+  background-color: #F4F4F4;
+}
+
+input,
+select {
+  border: 1px solid #069;
+  height: 17px;
+  padding-left: 30px;
+  font-size: 16px;
+}

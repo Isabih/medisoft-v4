@@ -365,11 +365,11 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 	<?php
 	if ($paid == 0) {
 
-		?>
+	?>
 		<div class="printme" id="printMe"
 			style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
 
-			<?php
+		<?php
 	}
 
 	if ($paid == 1) {
@@ -377,10 +377,10 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 			<div class="printme" id="printMe"
 				style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
 
-				<?php
-	}
+			<?php
+		}
 
-	?>
+			?>
 
 			<font size="-2" face="Tahoma, Geneva, sans-serif">
 				<center>
@@ -428,65 +428,65 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 
 				</center>
 			</font>
-		</div>
-		<?php
-		if ($paid == 1)
-			mysqli_query($link, "UPDATE orders SET status ='1'  WHERE client_id =$client_id AND date='$date'");
-		?>
-
-		<?php
-		//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
-		$user = $_SESSION['name'];
-		$levels = null;
-		$query = "SELECT * FROM users WHERE username='$user'";
-		$retvalmed = mysqli_query($link, $query);
-		if (!$retvalmed) {
-			die('Could not get data: ' . mysqli_error($link));
-		}
-
-		while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-			$fullname = $rowmed['fullname'];
-			$post = $rowmed['post'];
-			$username = $rowmed['username'];
-			$levels = $rowmed['levels'];
-			$user = $_SESSION['name'];
-		}
-
-		//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
-		if ($paid == 1) {
-			?>
-			<button style="position: absolute; left: 221px; top: 100px;" class="button"
-				onclick="printDiv('printMe')"><span>Print</span></button>
+			</div>
 			<?php
-		}
-		?>
-		<?php
-		//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
-		$user = $_SESSION['name'];
-		$query = "SELECT * FROM users WHERE username='$user'";
-		$retvalmed = mysqli_query($link, $query);
-		if (!$retvalmed) {
-			die('Could not get data: ' . mysqli_error($link));
-		}
-		while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-			$fullname = $rowmed['fullname'];
-			$post = $rowmed['post'];
-			$username = $rowmed['username'];
-			$levels = $rowmed['levels'];
-			$user = $_SESSION['name'];
-		}
-
-		//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
-		if ($paid == 0 && $total > 0) {
+			if ($paid == 1)
+				mysqli_query($link, "UPDATE orders SET status ='1'  WHERE client_id =$client_id AND date='$date'");
 			?>
-			<form action="bill.php?id=<?php echo $client_id; ?>&date=<?php echo $date; ?>" method="post">
-				<input type="hidden" name="paid" value="1">
-				<button style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
-			</form>
+
 			<?php
-		}
-		?>
-		<!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
+			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
+			$user = $_SESSION['name'];
+			$levels = null;
+			$query = "SELECT * FROM users WHERE username='$user'";
+			$retvalmed = mysqli_query($link, $query);
+			if (!$retvalmed) {
+				die('Could not get data: ' . mysqli_error($link));
+			}
+
+			while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+				$fullname = $rowmed['fullname'];
+				$post = $rowmed['post'];
+				$username = $rowmed['username'];
+				$levels = $rowmed['levels'];
+				$user = $_SESSION['name'];
+			}
+
+			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
+			if ($paid == 1) {
+			?>
+				<button style="position: absolute; left: 221px; top: 100px;" class="button"
+					onclick="printDiv('printMe')"><span>Print</span></button>
+			<?php
+			}
+			?>
+			<?php
+			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
+			$user = $_SESSION['name'];
+			$query = "SELECT * FROM users WHERE username='$user'";
+			$retvalmed = mysqli_query($link, $query);
+			if (!$retvalmed) {
+				die('Could not get data: ' . mysqli_error($link));
+			}
+			while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+				$fullname = $rowmed['fullname'];
+				$post = $rowmed['post'];
+				$username = $rowmed['username'];
+				$levels = $rowmed['levels'];
+				$user = $_SESSION['name'];
+			}
+
+			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
+			if ($paid == 0 && $total > 0) {
+			?>
+				<form action="bill.php?id=<?php echo $client_id; ?>&date=<?php echo $date; ?>" method="post">
+					<input type="hidden" name="paid" value="1">
+					<button style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
+				</form>
+			<?php
+			}
+			?>
+			<!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
 </body>
 
 </html>
