@@ -1,17 +1,37 @@
 <section class="row">
-
 	<div class="header-title col-md-12 d-flex bg-light">
-		<div class="col-md-2 col-sm-4 col-xs-12">
-			<img src="../img/logo.png" class="img-fluid img-responsive border border-secondary m-1 p-2 rounded" alt="" srcset="">
+		<div class="col-md-2 col-sm-4 col-xs-12 position-relative">
+			<img src="../img/logo.png" class="img-fluid img-responsive border border-light shadow-sm rounded" alt="" srcset="">
 		</div>
-
-		<div class="col-md-6 col-sm-6 col-xs-12 d-flex align-items-center justify-content-center gap-3 p-2 rounded">
-			<button class="col-md-4 mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button"
-				onclick="showSearchPatient()">Search Patient</button>
-			<button id="popupTrigger" class="col-md-4 mx-1 text-white btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showPatientNotcomplete()">Not Completed</button>
-			<button id="popupLaboTrigger" class="col-md-4  mx-1 btn btn-secondary p-3 m-1 shadow" style="opacity: 0.8;" role="button" onclick="showPatientLabresult()">Lab Results</button>
+		<div class="col-md-2 col-sm-6 col-xs-12">
+			<p class="h6 pt-4">
+				&emsp;<?php
+							if (isset($_SESSION['name'])) {
+								echo substr($_SESSION['name'], 0, 28);
+							} else {
+								echo "login again please.";
+							}
+							?>
+			</p>
+			<!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
 		</div>
-		<div class="col-md-4 col-lg-4 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
+		<div class="col-md-4 col-sm-6 col-xs-12 d-flex align-items-center justify-content-center gap-3 p-2 rounded">
+			<button class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
+			<button id="popupTrigger" class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showPatientNotcomplete()">
+				Not Completed
+				<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark h4">
+					7
+				</span>
+			</button>
+			<button id="popupLaboTrigger" type="button" style="opacity: 0.8;" class="btn btn-secondary position-relative m-2" onclick="showPatientLabresult()">
+				Lab Results
+				<span class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
+					700
+					<!-- <span class="visually-hidden">unread messages</span> -->
+				</span>
+			</button>
+		</div>
+		<div class="col-md-3 col-lg-4 ms-auto d-flex align-items-center justify-content-end gap-3 p-2 rounded">
 			<a href="../kwivuza.php" class="nav-link text-light" target="_blank">
 				<span class="py-2 px-3 rounded shadow" style="background-color: darkblue;">Kwivuza</span>
 			</a>
@@ -25,9 +45,7 @@
 				<i class="fas fa-power-off bg-dark p-3 rounded shadow"></i>
 			</a>
 		</div>
-
 	</div>
-
 </section>
 
 <div id="searchPatient" class="modal"
@@ -38,8 +56,7 @@
 			<div class="modal-header">
 				<h5 class="modal-title">Search Patients </h5>
 				<button type="button" class="close" onclick="closeSearchPatient()">
-					<span aria-hidden="true"
-						style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+					<span aria-hidden="true" style="color: red; float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
 				</button>
 			</div>
 			<div class="modal-body">

@@ -6,6 +6,19 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
+if (!empty($code) && !empty($date)) {
+  $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+
+  // if ($services->num_rows == 0) {
+  //   header("Location: ../homex.php?code1=$code&date=$date");
+  //   exit;
+  // }
+  $serv = $services->fetch_assoc();
+  $service = $serv['service_id'];
+  $service_name = $serv['service'];
+}else {
+  $service_name = 'none';
+}
 include 'php/fun-pcmi.php';
 ?>
 <head>
@@ -59,15 +72,26 @@ include 'php/fun-pcmi.php';
           </div>
           <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
-          <div class="col-md-11 m-2 bg-white  ">
+          <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
-              <div class="col-md-2 m-2 shadow pt-2 rounded border border-secondary"><?php if ($service == 7) echo substr('PCMI(7-60 Days)', 0, 30); ?></div>
-              <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
-              <button class="col-md-2 btn btn-info m-2">Fiche MUSA</button>
-              <button class="col-md-2 btn btn-info m-2">Fiche du Patient</button>
-              <button class="col-md-1 btn btn-info m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
-              <button class="col-md-1 btn btn-info m-2">Edit</button>
-              <button class="col-md-1 btn btn-warning m-2">Complete</button>
+              <div class="col-md-2">
+							<?php
+							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+							?>
+              </div>
+              <div class="col-md-9 d-flex justify-content-end flex-wrap">
+                <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+                <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                  Fiche MUSA
+                </a>
+                <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                  Fiche du Patient
+                </a>
+                <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
+                <button class="btn btn-info position-relative m-2">Edit</button>
+                <button class="btn btn-warning position-relative m-2">Complete</button>
+              </div>
+
             </div>
           </div>
           <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
