@@ -16,8 +16,8 @@
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
         <a href="../homex.php" class="bg-danger text-white text-center rounded p-1 mr-1" style="text-decoration: none;">
-            Click To Upload Client's Signature<br>
-            <font size=-4><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI MUNTU</font>
+            <font size=-1>Click To Upload Client's Signature</font><br>
+            <font size=-4><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
         </a>
     </div>
 
