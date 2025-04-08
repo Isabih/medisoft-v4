@@ -109,11 +109,25 @@
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
     </div>
-    <div class="tab-pane fade mx-2 my-3 p-2 rounded" style="height: 198px;" id="nav-facture" role="tabpanel"
-        aria-labelledby="nav-facture-tab">
+    <div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
+        <div class="d-flex align-items-start">
+            <div class="iframe-container" style="flex: 1; max-width: 30%; overflow: hidden;">
+                <iframe class="rounded-bill" id="receipt-iframe"
+                    src="
+                    ../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
+                    style="border: none;  width: 100%;"></iframe>
+            </div>
 
-        <iframe class="rounded-bill bg-white"
-            src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>">
-        </iframe>
+            <div class="d-flex align-items-center justify-content-center" style="width: 6%; padding-left: 10px;">
+                <form action="bill.php?id=<?= $client_id ?>&date=<?= $date ?>" method="post" style="width: 100%;"
+                    id="payer-form">
+                    <input type="hidden" name="paid" value="1">
+                    <button type="button" class="btn btn-primary btn-sm w-100"
+                        id="payer-btn"><span>PAYER</span></button>
+                </form>
+            </div>
+        </div>
     </div>
+
+
 </div>

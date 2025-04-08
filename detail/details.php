@@ -119,7 +119,7 @@ $service_name = $serv['service'];
                 </div>
             </div>
         </div>
-        <!-- <script src="js/bill.js"></script> -->
+        <script src="js/bill.js"></script>
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>

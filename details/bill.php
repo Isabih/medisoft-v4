@@ -261,150 +261,150 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 }
 ?>
 <!DOCTYPE html
-	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>Untitled Document</title>
-	<style>
-		.printme {
-			background-color: #CCC;
-		}
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Untitled Document</title>
+    <style>
+    .printme {
+        background-color: #CCC;
+    }
 
-		.button {
-			border: hidden;
-			display: inline-block;
-			border-radius: 4px;
-			background-color: #096;
-			color: #FFFFFF;
-			text-align: center;
-			font-size: 16px;
-			padding: 10px;
-			width: auto;
-			transition: all 0.5s;
-			cursor: pointer;
-			margin: 2px;
-		}
+    .button {
+        border: hidden;
+        display: inline-block;
+        border-radius: 4px;
+        background-color: #096;
+        color: #FFFFFF;
+        text-align: center;
+        font-size: 16px;
+        padding: 10px;
+        width: auto;
+        transition: all 0.5s;
+        cursor: pointer;
+        margin: 2px;
+    }
 
-		.button span {
-			cursor: pointer;
-			display: inline-block;
-			position: relative;
-			transition: 0.5s;
-		}
+    .button span {
+        cursor: pointer;
+        display: inline-block;
+        position: relative;
+        transition: 0.5s;
+    }
 
-		.button span:after {
-			content: '>>';
-			position: absolute;
-			opacity: 0;
-			top: 0;
-			right: -20px;
-			transition: 0.5s;
-		}
+    .button span:after {
+        content: '>>';
+        position: absolute;
+        opacity: 0;
+        top: 0;
+        right: -20px;
+        transition: 0.5s;
+    }
 
-		.button:hover span {
-			padding-right: 25px;
-		}
+    .button:hover span {
+        padding-right: 25px;
+    }
 
-		.button1 {
+    .button1 {
 
-			border: hidden;
-			display: inline-block;
-			border-radius: 4px;
-			color: #FFFFFF;
-			text-align: center;
-			font-size: 16px;
-			padding: 3px;
-			width: auto;
-			transition: all 0.5s;
-			cursor: pointer;
-			margin: 2px;
-			background-image: url(img/print-button.png);
-			background-repeat: no-repeat;
-		}
+        border: hidden;
+        display: inline-block;
+        border-radius: 4px;
+        color: #FFFFFF;
+        text-align: center;
+        font-size: 16px;
+        padding: 3px;
+        width: auto;
+        transition: all 0.5s;
+        cursor: pointer;
+        margin: 2px;
+        background-image: url(img/print-button.png);
+        background-repeat: no-repeat;
+    }
 
-		.button1 span {
-			cursor: pointer;
-			display: inline-block;
-			position: relative;
-			transition: 0.5s;
-		}
+    .button1 span {
+        cursor: pointer;
+        display: inline-block;
+        position: relative;
+        transition: 0.5s;
+    }
 
-		.button:hover span:after {
-			opacity: 1;
-			right: 0;
-		}
+    .button:hover span:after {
+        opacity: 1;
+        right: 0;
+    }
 
-		.test:hover {
-			background-color: #F4F4F4;
-		}
+    .test:hover {
+        background-color: #F4F4F4;
+    }
 
-		input,
-		select {
-			border: 1px solid #069;
-			height: 17px;
-			padding-left: 30px;
-			font-size: 16px;
-		}
-	</style>
+    input,
+    select {
+        border: 1px solid #069;
+        height: 17px;
+        padding-left: 30px;
+        font-size: 16px;
+    }
+    </style>
 
-	<script>
-		function printDiv(printme) {
-			var printContents = document.getElementById(printme).innerHTML;
-			var originalContents = document.body.innerHTML;
-			document.body.innerHTML = printContents;
-			window.print();
-			document.body.innerHTML = originalContents;
-		}
-	</script>
+    <script>
+    function printDiv(printme) {
+        var printContents = document.getElementById(printme).innerHTML;
+        var originalContents = document.body.innerHTML;
+        document.body.innerHTML = printContents;
+        window.print();
+        document.body.innerHTML = originalContents;
+    }
+    </script>
 </head>
 
 <body>
 
-	<?php
+    <?php
 	if ($paid == 0) {
 
 	?>
-		<div class="printme" id="printMe"
-			style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
+    <div class="printme" id="printMe"
+        style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
 
-		<?php
+        <?php
 	}
 
 	if ($paid == 1) {
 		?>
-			<div class="printme" id="printMe"
-				style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
+        <div class="printme" id="printMe"
+            style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
 
-			<?php
+            <?php
 		}
 
 			?>
 
-			<font size="-2" face="Tahoma, Geneva, sans-serif">
-				<center>
+            <font size="-2" face="Tahoma, Geneva, sans-serif">
+                <center>
 
-					REPUBLIC OF RWANDA <br />
-					MINISTRY OF HEALTH<br />
-					<?php echo strtoupper($ds); ?> DISTRICT<br />
-					<?php echo strtoupper($hc); ?> HC<br />
-					<hr style="border:1px solid #000;" />
-					RECEIPT #: <?php echo $no; ?><br />
-					-------------------------------------<br />
-					CLIENT(#:<?php echo $client_id; ?>) <br />
-					<strong><?php echo $name; ?><br /></strong>
-					INSURANCE #: <?php echo $insu; ?><br />
-					-------------------------------------<br />
-					_________________________<br />
-					<?php
+                    REPUBLIC OF RWANDA <br />
+                    MINISTRY OF HEALTH<br />
+                    <?php echo strtoupper($ds); ?> DISTRICT<br />
+                    <?php echo strtoupper($hc); ?> HC<br />
+                    <hr style="border:1px solid #000;" />
+                    RECEIPT #: <?php echo $no; ?><br />
+                    -------------------------------------<br />
+                    CLIENT(#:<?php echo $client_id; ?>) <br />
+                    <strong><?php echo $name; ?><br /></strong>
+                    INSURANCE #: <?php echo $insu; ?><br />
+                    -------------------------------------<br />
+                    _________________________<br />
+                    <?php
 					include('../link1.php');
 
 					prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, $cat);
 					tm($insu, $total_in, $cat, $total, $total_not, $client_id, $date, $user, $no, $name, $paid, $tamb);
 					?>
-					-------------------------------------<br />
-					<?php
+                    -------------------------------------<br />
+                    <?php
 
 					if ($insu == 'PRIVE') {
 						echo '<strong>TOTAL: ' . $total . 'FRW</strong>';
@@ -421,20 +421,20 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 
 					?>
 
-					<hr style="border:1px solid #000;" />
-					Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
+                    <hr style="border:1px solid #000;" />
+                    Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
 
-					By: <?php echo $_SESSION['name']; ?><br />
+                    By: <?php echo $_SESSION['name']; ?><br />
 
-				</center>
-			</font>
-			</div>
-			<?php
+                </center>
+            </font>
+        </div>
+        <?php
 			if ($paid == 1)
 				mysqli_query($link, "UPDATE orders SET status ='1'  WHERE client_id =$client_id AND date='$date'");
 			?>
 
-			<?php
+        <?php
 			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
 			$user = $_SESSION['name'];
 			$levels = null;
@@ -455,12 +455,12 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
 			if ($paid == 1) {
 			?>
-				<button style="position: absolute; left: 221px; top: 100px;" class="button"
-					onclick="printDiv('printMe')"><span>Print</span></button>
-			<?php
+        <button style="position: absolute; left: 221px; top: 100px;" class="button"
+            onclick="printDiv('printMe')"><span>Print</span></button>
+        <?php
 			}
 			?>
-			<?php
+        <?php
 			//3£££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££333
 			$user = $_SESSION['name'];
 			$query = "SELECT * FROM users WHERE username='$user'";
@@ -479,14 +479,14 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 			//3££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££££
 			if ($paid == 0 && $total > 0) {
 			?>
-				<form action="bill.php?id=<?php echo $client_id; ?>&date=<?php echo $date; ?>" method="post">
-					<input type="hidden" name="paid" value="1">
-					<button style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
-				</form>
-			<?php
+        <form action="bill.php?id=<?php echo $client_id; ?>&date=<?php echo $date; ?>" method="post">
+            <input type="hidden" name="paid" value="1">
+            <button style="position: absolute; left: 247px; top: 3px;" class="button"><span>PAYER</span></button>
+        </form>
+        <?php
 			}
 			?>
-			<!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
+        <!-- <a href="fiche_display_client.php?client=<?= $client_id; ?>" style="position: absolute; left: 247px; top: 180px;" class="button" target="_blank"><span>PRINT FICHE DU PATIENT</span></a> -->
 </body>
 
 </html>
