@@ -52,6 +52,7 @@ async function fetchOrders() {
   totDueElement.textContent = `${totDueTotal.toFixed(0)} RWF`;
   // console.log("Total:", totalAmount);
   // console.log("Discounted:", discountedTotal);
+
 }
 
 // setInterval(fetchOrders, 3000); // Refresh every 3 seconds
@@ -59,10 +60,17 @@ window.addEventListener("DOMContentLoaded", () => {
   fetchOrders(); // runs on page load
 });
 
-function printDiv(printme) {
-  var printContents = document.getElementById(printme).innerHTML;
-  var originalContents = document.body.innerHTML;
-  document.body.innerHTML = printContents;
-  window.print();
-  document.body.innerHTML = originalContents;
-}
+
+document.getElementById("payer-btn").addEventListener("click", function () {
+  var button = this;
+  button.classList.remove("btn-primary");
+  button.classList.add("btn-success");
+  button.innerHTML = "<span>PRINT</span>";
+
+  var iframe = document.getElementById("receipt-iframe");
+  iframe.style.border = "2px solid green";
+
+  button.addEventListener("click", function () {
+    iframe.contentWindow.print(); // Print the content of the iframe
+  });
+});
