@@ -16,8 +16,8 @@
             data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
             aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
         <a href="../homex.php" class="bg-danger text-white text-center rounded p-1 mr-1" style="text-decoration: none;">
-            Click To Upload Client's Signature<br>
-            <font size=-4><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI MUNTU</font>
+            <font size=-1>Click To Upload Client's Signature</font><br>
+            <font size=-4><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
         </a>
     </div>
 
@@ -112,7 +112,7 @@
     <div class="tab-pane fade mx-2 my-3 p-2 rounded" style="height: 198px;" id="nav-facture" role="tabpanel"
         aria-labelledby="nav-facture-tab">
 
-        <iframe class="rounded-bill bg-white"
+        <iframe class="rounded-bill bg-white rounded"
             src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>">
         </iframe>
     </div>

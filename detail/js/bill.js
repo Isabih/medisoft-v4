@@ -5,7 +5,7 @@ async function fetchOrders() {
   const response = await fetch(
     `http://localhost/medisoft/app/api/make_receipt.php?client_id=${clientId}&date=${date}`
   );
-  
+
   const result = await response.json(); // parse once!
 
   const tableBody = document.querySelector("#orders-body");
@@ -27,7 +27,9 @@ async function fetchOrders() {
     const detailRow = document.createElement("tr");
     detailRow.innerHTML = `
       <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-      <td class="text-end">${Number(order.line_total_insured).toFixed(0)} RWF</td>
+      <td class="text-end">${Number(order.line_total_insured).toFixed(
+        0
+      )} RWF</td>
     `;
     tableBody.appendChild(detailRow);
   });
@@ -41,7 +43,9 @@ async function fetchOrders() {
     const detailRow = document.createElement("tr");
     detailRow.innerHTML = `
       <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-      <td class="text-end">${Number(order.line_total_not_insured).toFixed(0)} RWF</td>
+      <td class="text-end">${Number(order.line_total_not_insured).toFixed(
+        0
+      )} RWF</td>
     `;
     tableBody.appendChild(detailRow);
   });
@@ -49,7 +53,7 @@ async function fetchOrders() {
   // Extract totals
   const totalInsured = Number(result.total_insured) || 0;
   const totalNotInsured = Number(result.total_not_insured) || 0;
-  const tm = totalInsured*.15 || 0;
+  const tm = totalInsured * 0.15 || 0;
   const tmAmbulance = Number(result.tamb) || 0;
 
   const totalAmount = totalInsured + totalNotInsured;
@@ -64,10 +68,10 @@ async function fetchOrders() {
   totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  fetchOrders();
-});
-
+setInterval(fetchOrders, 3000); // Refresh every 3 seconds
+fetchOrders();
+// window.addEventListener("DOMContentLoaded", () => {
+// });
 
 function printDiv(printme) {
   var printContents = document.getElementById(printme).innerHTML;
