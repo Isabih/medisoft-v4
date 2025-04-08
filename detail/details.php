@@ -7,10 +7,10 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
 $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
 
-if ($services->num_rows == 0) {
-  header("Location: ../homex.php?code1=$code&date=$date");
-  exit;
-}
+// if ($services->num_rows == 0) {
+//   header("Location: ../homex.php?code1=$code&date=$date");
+//   exit;
+// }
 $serv = $services->fetch_assoc();
 $service = $serv['service_id'];
 $service_name = $serv['service'];
@@ -78,7 +78,7 @@ $service_name = $serv['service'];
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-              echo '<span class="badge text-light m-2 py-3 px-5 rounded" style="background:salmon">' . strtoupper($service_name) . '</span>';
+              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
 
               ?>
 
@@ -103,9 +103,52 @@ $service_name = $serv['service'];
                 ?>
                             </div>
                         </div>
-                        <div class="row bg-white p-1 rounded border border-success"
-                            style="width: 20%; overflow: auto; max-height: 300px;">
+                        <div class="row bg-white p-1 m-1 rounded border border-success"
+                            style="width: 20%; overflow: auto; max-height: 310px;">
+                            <input type="hidden" id="code" value="<?php echo $code; ?>" />
+                            <input type="hidden" id="date" value="<?php echo $date; ?>" />
+                            <font size="-2" face="Tahoma, Geneva, sans-serif">
+                                <center>
+                                    <strong>RECEIPT</strong><br />
+                                    -------------------------------------<br />
+                                    <!-- _________________________<br /> -->
+                                    <table class="table table-sm table-borderless mb-1">
+                                        <tbody id="orders-body" class=" justify-content-between "></tbody>
+                                    </table>
+                                    -------------------------------------<br />
 
+                                    <div class="d-flex justify-content-between ">
+                                        <span><strong>TOTAL</strong></span>
+                                        <span id="total-amount"><strong>0 RWF</strong></span>
+                                    </div>
+                                    <?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+                                    <div class="d-flex justify-content-between">
+                                        <span><strong>Total (insured):</strong></span>
+                                        <span id="total-insured"><strong>0 RWF</strong></span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span><strong>Total (not insured):</strong></span>
+                                        <span id="total-not-insured"><strong>0 RWF</strong></span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span><strong>TM:</strong></span>
+                                        <span id="tm-amount"><strong>0 RWF</strong></span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span><strong>TM-Ambulance:</strong></span>
+                                        <span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
+                                    </div>
+                                    <div class="d-flex justify-content-between h6">
+                                        <span><strong>TOTAL DUE:</strong></span>
+                                        <span id="tot-due-amount"><strong>0 RWF</strong></span>
+                                    </div>
+                                    <?php endif; ?>
+
+                                    <hr style="border:1px solid #000;" />
+                                    Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
+                                    By: <?php echo $_SESSION['name'] ?? ''; ?><br />
+                                </center>
+                            </font>
                         </div>
 
                     </div>
@@ -117,9 +160,7 @@ $service_name = $serv['service'];
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <script src="js/bill.js"></script>
+                <script src="js/bill.js"></script>
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
