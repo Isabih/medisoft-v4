@@ -187,7 +187,7 @@ class Orders
   }
   public function getConsumOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable,o.insured
     FROM orders o
     JOIN consommables c ON o.item = c.id
     WHERE o.type='consommable' AND o.client_id = :client_id";
@@ -267,6 +267,29 @@ class Orders
     JOIN acts a ON o.item = a.act_id
     LEFT JOIN hospital h ON o.order_id = h.order_id
     WHERE o.type='hospitalisation' AND o.client_id = :client_id";
+    if ($date) {
+      $sql .= " AND o.date = :date";
+    }
+    if ($service) {
+      $sql .= " AND o.service = :service";
+    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+    if ($service) {
+      $stmt->bindParam(':service', $service, PDO::PARAM_STR);
+    }
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getAmbOrders($client_id, $date = null, $service = null)
+  {
+    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o
+    JOIN acts a ON o.item = a.act_id
+    WHERE o.type='ambulance' AND o.client_id = :client_id";
     if ($date) {
       $sql .= " AND o.date = :date";
     }

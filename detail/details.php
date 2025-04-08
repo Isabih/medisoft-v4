@@ -5,16 +5,19 @@ session_start();
 include '../link.php';
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
-$services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+                            if (!empty($code) && !empty($date)) {
+                                $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
 
-// if ($services->num_rows == 0) {
-//   header("Location: ../homex.php?code1=$code&date=$date");
-//   exit;
-// }
-$serv = $services->fetch_assoc();
-$service = $serv['service_id'];
-$service_name = $serv['service'];
-
+                                // if ($services->num_rows == 0) {
+                                //   header("Location: ../homex.php?code1=$code&date=$date");
+                                //   exit;
+                                // }
+                                $serv = $services->fetch_assoc();
+                                $service = $serv['service_id'];
+                                $service_name = $serv['service'];
+                            } else {
+                                $service_name = 'none';
+                            }
 ?>
 
 <head>

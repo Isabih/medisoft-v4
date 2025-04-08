@@ -88,9 +88,6 @@ $date = htmlspecialchars($_GET['date'])??date('Y-m-d'); // Escape special charac
         </div>
     </div>
 
-    <hr style="border:1px solid #000;" />
-    Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
-    By: <?php echo $_SESSION['name']??''; ?><br />
     </center>
     </font>
     <script src="../js/bill.js"></script>
