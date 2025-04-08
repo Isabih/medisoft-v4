@@ -1,12 +1,12 @@
 const clientId = document.getElementById("code").value;
 const date = document.getElementById("date").value;
-// alert(clientId);
-// alert(date);
+
 async function fetchOrders() {
   const response = await fetch(
     `http://localhost/medisoft/app/api/make_receipt.php?client_id=${clientId}&date=${date}`
   );
-  const result = await response.json();
+  
+  const result = await response.json(); // parse once!
 
   const tableBody = document.querySelector("#orders-body");
   const totalElement = document.querySelector("#total-amount");
@@ -16,11 +16,10 @@ async function fetchOrders() {
   const tmAmbulanceElement = document.querySelector("#tm-ambulance-amount");
   const totDueElement = document.querySelector("#tot-due-amount");
 
-  // Clear table before appending new rows
   tableBody.innerHTML = "";
 
-  // Populate table with orders
-  result.orders.forEach((order) => {
+  // Display insured orders
+  result.orders_insured.forEach((order) => {
     const itemRow = document.createElement("tr");
     itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
     tableBody.appendChild(itemRow);
@@ -28,36 +27,47 @@ async function fetchOrders() {
     const detailRow = document.createElement("tr");
     detailRow.innerHTML = `
       <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-      <td class="text-end">${Number(order.line_total).toFixed(0)} RWF</td>
+      <td class="text-end">${Number(order.line_total_insured).toFixed(0)} RWF</td>
     `;
     tableBody.appendChild(detailRow);
   });
 
-  // Extract total as a number (for your calculations)
-  const totalAmount = Number(result.total); // ← this is your usable total!
+  // Display not insured orders
+  result.orders_not_insured.forEach((order) => {
+    const itemRow = document.createElement("tr");
+    itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
+    tableBody.appendChild(itemRow);
 
-  // Update UI
+    const detailRow = document.createElement("tr");
+    detailRow.innerHTML = `
+      <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
+      <td class="text-end">${Number(order.line_total_not_insured).toFixed(0)} RWF</td>
+    `;
+    tableBody.appendChild(detailRow);
+  });
+
+  // Extract totals
+  const totalInsured = Number(result.total_insured) || 0;
+  const totalNotInsured = Number(result.total_not_insured) || 0;
+  const tm = Number(result.ticket) || 0;
+  const tmAmbulance = Number(result.tamb) || 0;
+
+  const totalAmount = totalInsured + totalNotInsured;
+  const totalDue = totalAmount - totalInsured;
+
+  // Display values
   totalElement.textContent = `${totalAmount.toFixed(0)} RWF`;
-
-  // Example usage: apply a discount or tax
-  const insured = 0.15; // 15%
-  const insuredTotal = totalAmount - totalAmount * insured;
-  insuredElement.textContent = `${insuredTotal.toFixed(0)} RWF`;
-  
-  const tm = 0.85; // 85%
-  const tmTotal = totalAmount - totalAmount * tm;
-  tmElement.textContent = `${tmTotal.toFixed(0)} RWF`;
-
-  const totDueTotal = tmTotal - insuredTotal;
-  totDueElement.textContent = `${totDueTotal.toFixed(0)} RWF`;
-  // console.log("Total:", totalAmount);
-  // console.log("Discounted:", discountedTotal);
+  insuredElement.textContent = `${totalInsured.toFixed(0)} RWF`;
+  notinsuredElement.textContent = `${totalNotInsured.toFixed(0)} RWF`;
+  tmElement.textContent = `${tm.toFixed(0)} RWF`;
+  tmAmbulanceElement.textContent = `${tmAmbulance.toFixed(0)} RWF`;
+  totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
 }
 
-// setInterval(fetchOrders, 3000); // Refresh every 3 seconds
 window.addEventListener("DOMContentLoaded", () => {
-  fetchOrders(); // runs on page load
+  fetchOrders();
 });
+
 
 function printDiv(printme) {
   var printContents = document.getElementById(printme).innerHTML;

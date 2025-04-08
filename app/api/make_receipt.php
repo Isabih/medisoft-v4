@@ -20,11 +20,12 @@ if (!$client_id || !$date) {
 }
 
 try {
-  $stmt = $pdo->prepare("SELECT 
+  $stmtInsured = $pdo->prepare("SELECT 
       o.item,
       o.type,
       o.quantity,
       o.unityp,
+      o.insured,
       CASE 
         WHEN o.type = 'med' THEN pr.description
         WHEN o.type = 'consommable' THEN co.name_consommable
@@ -43,22 +44,23 @@ try {
       AND o.date = :date
   ");
 
-  $stmt->bindParam(':client_id', $client_id);
-  $stmt->bindParam(':date', $date);
-  $stmt->execute();
-  $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmtInsured->bindParam(':client_id', $client_id);
+  $stmtInsured->bindParam(':date', $date);
+  $stmtInsured->execute();
+  $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
 
-  $total = 0;
-  foreach ($orders as &$order) {
-    $order['line_total'] = $order['quantity'] * $order['unityp'];
-    $total += $order['line_total'];
+  $total_insured = 0;
+  foreach ($ordersInsured as &$order) {
+    $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
+    $total_insured += $order['line_total_insured'];
   }
-  
-  $stmt = $pdo->prepare("SELECT 
+
+  $stmtNotInsured = $pdo->prepare("SELECT 
       o.item,
       o.type,
       o.quantity,
       o.unityp,
+      o.insured,
       CASE 
         WHEN o.type = 'med' THEN pr.description
         WHEN o.type = 'consommable' THEN co.name_consommable
@@ -71,27 +73,29 @@ try {
     LEFT JOIN consommables co ON o.item = co.id
     LEFT JOIN products pr ON o.item = pr.prod_id
     LEFT JOIN acts a ON o.item = a.act_id
-    WHERE o.insured = 1 
+    WHERE o.insured = 0 
       AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
       AND o.date = :date
   ");
 
-  $stmt->bindParam(':client_id', $client_id);
-  $stmt->bindParam(':date', $date);
-  $stmt->execute();
-  $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+  $stmtNotInsured->bindParam(':client_id', $client_id);
+  $stmtNotInsured->bindParam(':date', $date);
+  $stmtNotInsured->execute();
+  $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
 
-  $total = 0;
-  foreach ($orders as &$order) {
-    $order['line_total'] = $order['quantity'] * $order['unityp'];
-    $total += $order['line_total'];
+  $total_not_insured = 0;
+  foreach ($ordersNotInsured as &$order) {
+    $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
+    $total_not_insured += $order['line_total_not_insured'];
   }
 
   echo json_encode([
     "status" => "success",
-    "orders" => $orders,
-    "total" => $total
+    "orders_insured" => $ordersInsured,
+    "orders_not_insured" => $ordersNotInsured,
+    "total_insured" => $total_insured,
+    "total_not_insured" => $total_not_insured
   ]);
 } catch (Exception $e) {
   echo json_encode([
