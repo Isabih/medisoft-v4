@@ -5,9 +5,9 @@ session_start(); // Start the session
 include_once('../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 include_once('../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
 $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
-$name = htmlspecialchars($_GET['name']); // Escape special characters
-$insu = htmlspecialchars($_GET['insu']); // Escape special characters
-$date = htmlspecialchars($_GET['date']); // Escape special characters
+$name = htmlspecialchars($_GET['name'])??''; // Escape special characters
+$insu = htmlspecialchars($_GET['insu'])??''; // Escape special characters
+$date = htmlspecialchars($_GET['date'])??date('Y-m-d'); // Escape special characters
 ?>
 
 <head>
@@ -71,7 +71,7 @@ $date = htmlspecialchars($_GET['date']); // Escape special characters
 
       <hr style="border:1px solid #000;" />
       Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
-      By: <?php echo $_SESSION['name']; ?><br />
+      By: <?php echo $_SESSION['name']??''; ?><br />
     </center>
   </font>
   <script src="../js/bill.js"></script>

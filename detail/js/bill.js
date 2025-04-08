@@ -49,11 +49,11 @@ async function fetchOrders() {
   // Extract totals
   const totalInsured = Number(result.total_insured) || 0;
   const totalNotInsured = Number(result.total_not_insured) || 0;
-  const tm = Number(result.ticket) || 0;
+  const tm = totalInsured*.15 || 0;
   const tmAmbulance = Number(result.tamb) || 0;
 
   const totalAmount = totalInsured + totalNotInsured;
-  const totalDue = totalAmount - totalInsured;
+  const totalDue = tm + totalNotInsured;
 
   // Display values
   totalElement.textContent = `${totalAmount.toFixed(0)} RWF`;
