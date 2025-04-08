@@ -109,7 +109,7 @@
     </form>
   </div>
   <div class="tab-pane fade mx-2 m-3" style="height: 198px;" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
-    <iframe class="rounded" src="../detail/sections/bill.php?code=<?= $code ?>&insu=<?= $insu ?>&name=<?= $name ?>"
+    <iframe class="rounded" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
       style="width: 30%; height: 100%; border: 1px solid #F00;"></iframe>
   </div>
 </div>
