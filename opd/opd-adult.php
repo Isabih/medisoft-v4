@@ -5,22 +5,22 @@ session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
-function generateUuid()
-{
-  return sprintf(
-    '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0x0fff) | 0x4000,
-    mt_rand(0, 0x3fff) | 0x8000,
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff),
-    mt_rand(0, 0xffff)
-  );
-}
-$encount_id = generateUuid();
+
 include '../link.php';
+if (!empty($code) && !empty($date)) {
+  $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+
+  // if ($services->num_rows == 0) {
+  //   header("Location: ../homex.php?code1=$code&date=$date");
+  //   exit;
+  // }
+  $serv = $services->fetch_assoc();
+  $service = $serv['service_id'];
+  $service_name = $serv['service'];
+}else {
+  $service_name = 'none';
+}
+
 ?>
 
 <head>
@@ -207,22 +207,24 @@ include '../link.php';
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
-              <div class="col-md-1 m-2 shadow p-2 rounded h5">
-                <?php if ($service == 1) echo substr('OPD ADULTS', 0, 12) . "..."; ?></div>
-              <button class="col-md-2 btn btn-primary m-2">Patient History (RHIE)</button>
-              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-                class="col-md-2 btn btn-info m-2">
-                Fiche MUSA
-              </a>
-              <a href="../fiche_display2.php?client_id=<?= $code ?>" target=" _blank"
-                class="col-md-2 btn btn-info m-2">
-                Fiche du Patient
-              </a>
-              <button class="col-md-1 btn btn-info m-2" data-bs-toggle="modal"
-                data-bs-target="#drsNoteModal">Dr's Note</button>
-              <button class="col-md-1 btn btn-info m-2">Edit</button>
+              <div class="col-md-2">
+							<?php
+							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+							?>
+              </div>
+              <div class="col-md-9 d-flex justify-content-end flex-wrap">
+                <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+                <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                  Fiche MUSA
+                </a>
+                <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                  Fiche du Patient
+                </a>
+                <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
+                <button class="btn btn-info position-relative m-2">Edit</button>
+                <button class="btn btn-warning position-relative m-2">Complete</button>
+              </div>
 
-              <button class="col-md-2 btn btn-warning m-2">Complete</button>
             </div>
           </div>
           <div class="col-md-12 mt-1 mx-1 ">
@@ -262,50 +264,50 @@ include '../link.php';
                   <input type="radio" name="fever_history" id="pcm36"
                     onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
 
-                    <script>
+                  <script>
                     // Function to update fever history selection via API.
                     function updateFeverHistorySelection(selectedValue, date, client, service) {
-                        $.ajax({
-                            url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
-                            type: "GET",
-                            data: {
-                                value: selectedValue,
-                                date: date,
-                                client: client,
-                                service: service,
-                                type: "radio"
-                            },
-                            success: function(response) {
-                                console.log("Fever history updated: " + response.message);
-                            },
-                            error: function(jXHR, textStatus, errorThrown) {
-                                alert("Error updating fever history: " + errorThrown);
-                            }
-                        });
+                      $.ajax({
+                        url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
+                        type: "GET",
+                        data: {
+                          value: selectedValue,
+                          date: date,
+                          client: client,
+                          service: service,
+                          type: "radio"
+                        },
+                        success: function(response) {
+                          console.log("Fever history updated: " + response.message);
+                        },
+                        error: function(jXHR, textStatus, errorThrown) {
+                          alert("Error updating fever history: " + errorThrown);
+                        }
+                      });
                     }
 
                     // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-                    $(document).ready(function(){
-                        $.ajax({
-                            url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
-                            type: "GET",
-                            data: {
-                                action: "get",
-                                date: "<?= $date_opd ?>",
-                                client: "<?= $code ?>",
-                                service: "<?= $service ?>"
-                            },
-                            success: function(response) {
-                                if(response.status === 'success' && response.selected !== null) {
-                                    $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
-                                }
-                            },
-                            error: function(jXHR, textStatus, errorThrown) {
-                                console.log("Error retrieving fever history selection: " + errorThrown);
-                            }
-                        });
+                    $(document).ready(function() {
+                      $.ajax({
+                        url: "http://localhost/medisoft/APIs/opd/updateFeverHistorySelection.php",
+                        type: "GET",
+                        data: {
+                          action: "get",
+                          date: "<?= $date_opd ?>",
+                          client: "<?= $code ?>",
+                          service: "<?= $service ?>"
+                        },
+                        success: function(response) {
+                          if (response.status === 'success' && response.selected !== null) {
+                            $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
+                          }
+                        },
+                        error: function(jXHR, textStatus, errorThrown) {
+                          console.log("Error retrieving fever history selection: " + errorThrown);
+                        }
+                      });
                     });
-                    </script>
+                  </script>
 
                 </div>
                 <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
@@ -330,44 +332,44 @@ include '../link.php';
                   </label>
 
                   <script>
-                  // Function to update outcome selection via API.
-                  function updateOutcomeSelection(selectedValue, date, client, service) {
+                    // Function to update outcome selection via API.
+                    function updateOutcomeSelection(selectedValue, date, client, service) {
                       $.ajax({
-                          url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
-                          type: "GET",
-                          data: "value=" + selectedValue +
-                                "&date=" + date +
-                                "&client=" + client +
-                                "&service=" + service +
-                                "&type=radio",
-                          success: function(response) {
-                              console.log("Outcome selection updated: " + response.message);
-                          },
-                          error: function(jXHR, textStatus, errorThrown) {
-                              alert("Error updating outcome selection: " + errorThrown);
-                          }
+                        url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
+                        type: "GET",
+                        data: "value=" + selectedValue +
+                          "&date=" + date +
+                          "&client=" + client +
+                          "&service=" + service +
+                          "&type=radio",
+                        success: function(response) {
+                          console.log("Outcome selection updated: " + response.message);
+                        },
+                        error: function(jXHR, textStatus, errorThrown) {
+                          alert("Error updating outcome selection: " + errorThrown);
+                        }
                       });
-                  }
+                    }
 
-                  // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
-                  $(document).ready(function(){
+                    // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
+                    $(document).ready(function() {
                       $.ajax({
-                          url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
-                          type: "GET",
-                          data: "action=get" +
-                                "&date=" + "<?= $date_opd ?>" +
-                                "&client=" + "<?= $code ?>" +
-                                "&service=" + "<?= $service ?>",
-                          success: function(response) {
-                              if(response.status === 'success' && response.selected !== null) {
-                                  $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
-                              }
-                          },
-                          error: function(jXHR, textStatus, errorThrown) {
-                              console.log("Error retrieving outcome selection: " + errorThrown);
+                        url: "http://localhost/medisoft/APIs/opd/updateOutcomeSelection.php",
+                        type: "GET",
+                        data: "action=get" +
+                          "&date=" + "<?= $date_opd ?>" +
+                          "&client=" + "<?= $code ?>" +
+                          "&service=" + "<?= $service ?>",
+                        success: function(response) {
+                          if (response.status === 'success' && response.selected !== null) {
+                            $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
                           }
+                        },
+                        error: function(jXHR, textStatus, errorThrown) {
+                          console.log("Error retrieving outcome selection: " + errorThrown);
+                        }
                       });
-                  });
+                    });
                   </script>
                 </div>
                 <a href="../new.php?client_id=<?= $code ?>" target="_blank"
