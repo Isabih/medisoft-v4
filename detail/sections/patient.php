@@ -50,6 +50,7 @@ if ($code):
   $period = date('F-Y', strtotime($date));
   $use_id = htmlspecialchars($data['user_id']);
   $categorie=0;
+  $name = htmlspecialchars($data['beneficiary']);
 ?>
 
   <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>

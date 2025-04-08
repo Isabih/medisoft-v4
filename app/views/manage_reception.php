@@ -22,9 +22,9 @@
   </div>
 
 </nav>
-<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px;">
+<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px; background:#daf0f0;">
 
-  <div class="tab-pane fade mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
+  <div class="tab-pane fade show active mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
     <form id="orderConsumForm">
       <div class="d-flex">
         <input class="col-5 form-control border border-success" type="text" id="searchConsum"
@@ -108,13 +108,8 @@
       <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
     </form>
   </div>
-  <div class="tab-pane fade mx-2 m-3" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
-    <div class="d-flex">
-      <input class="col-5 form-control border border-success" type="text" placeholder="insert reference..."
-        autocomplete="off">
-      <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
-    </div>
-    <input type="hidden" id="client_id" value="<?= $code ?>">
-    <input type="hidden" id="date" value="<?= $date ?>">
+  <div class="tab-pane fade mx-2 m-3" style="height: 198px;" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
+    <iframe class="rounded" src="../detail/sections/bill.php?code=<?= $code ?>&insu=<?= $insu ?>&name=<?= $name ?>"
+      style="width: 30%; height: 100%; border: 1px solid #F00;"></iframe>
   </div>
 </div>
