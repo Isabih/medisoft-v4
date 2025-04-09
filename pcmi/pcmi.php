@@ -1793,157 +1793,120 @@ include 'php/fun-pcmi.php';
                                     <div class="row">
                                         <div class="col-md-6">
                                             <details>
-                                                <summary>Evaluer l'alimentation</summary>
-                                                <table style="font-size:13px; margin:15px;" width="94%" border="1"
-                                                    cellspacing="0" cellpadding="0">
-                                                    <tr bgcolor="#FFF">
-                                                        <td scope="col">
-                                                            <label for="Signes2"> - Allaitement au sein:</label><br>
-                                                            <input type="radio" style="float:left;margin-left:5px;"
-                                                                id="pcm169" name="pcmi169" value="169"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=169";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                Oui&nbsp;</label>
-                                                            <input type="radio" style="float:left;margin-left:5px;"
-                                                                id="pcm169" name="pcmi169" value="169"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                            <label for="Signes3"> No</label> <br> <br>
-                                                            <label for="Signes2">Si oui, la nuit?</label><br>
-                                                            <input type="radio" style="float:left;margin-left:5px;"
-                                                                id="pcm170" name="pcmi170" value="170"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=170";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                Oui&nbsp;</label>
-                                                            <input type="radio" style="float:left;margin-left:5px;"
-                                                                id="pcm170" name="pcmi170" value="170"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                            <label for="Signes3"> No</label> <br> <br>
-                                                            <label for="Signes2">Nbre de fois en 24h: <input type="text"
-                                                                    size="3" id="pcm171" name="171"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=171";
-																																																																																$retval_select = mysqli_query($link, $select);
-																																																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																	while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																		echo 'value="' . $rowselect['value'] . '"';
-																																																																																	}
-																																																																																}
-																																																																																?> /></label><br>
-                                                            <label for="Signes2">- Autres aliments et
-                                                                liquides:</label><br>
-                                                            <input type="radio" style="float:left;margin-left:5px;"
-                                                                id="pcm172" name="pcmi172" value="172"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=172";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                Oui&nbsp;</label>
-                                                            <input type="radio" style="float:left;margin-left:5px;"
-                                                                id="pcm172" name="pcmi172" value="172"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                No</label> <br>
-                                                            <br>
-                                                            <label for="Signes5"> -Si oui lesquels? <input type="text"
-                                                                    size="3" id="pcm173" name="173"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=173";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																	echo 'value="' . $rowselect['comment'] . '"';
-																																																																																}
-																																																																															}
-																																																																															?> /></label><br>
-                                                            <label for="Signes5"> Nbre de fois en 24h: <input
-                                                                    type="text" size="3" id="pcm174" name="174"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=174";
-																																																																																$retval_select = mysqli_query($link, $select);
-																																																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																	while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																		echo 'value="' . $rowselect['value'] . '"';
-																																																																																	}
-																																																																																}
-																																																																																?> /></label><br>
-                                                            <label for="Signes5"> - Si malnutrition, quantité
-                                                                <br>par repas <input type="text" size="3" id="pcm175"
-                                                                    name="175"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=175";
-																																																																																$retval_select = mysqli_query($link, $select);
-																																																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																	while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																		echo 'value="' . $rowselect['value'] . '"';
-																																																																																	}
-																																																																																}
-																																																																																?> /></label><br>
-                                                            <label for="Signes5"> - Qui fait manger l'enfant?
-                                                                <select id="pcm176" name="176"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)">
-                                                                    <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=176";
-																	$retval_select = mysqli_query($link, $select);
-																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																		while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																			echo '<option value="' . $rowselect['comment'] . '">' . $rowselect['comment'] . '</option>';
-																		}
-																	}
-																	?>
-                                                                    <option value="">--Select--</option>
-                                                                    <option value="mere">Mère</option>
-                                                                    <option value="autre">Autre</option>
-                                                                </select></label><br><br>
-                                                            <label for="Signes5"> Comment?
-                                                                <select id="pcm177" name="177"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)">
-                                                                    <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=177";
-																	$retval_select = mysqli_query($link, $select);
-																	if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																		while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																			echo '<option value="' . $rowselect['comment'] . '">' . $rowselect['comment'] . '</option>';
-																		}
-																	}
-																	?>
-                                                                    <option value="">--Select--</option>
-                                                                    <option value="assiste">Assisté</option>
-                                                                </select></label><br><br>
-                                                        </td>
-                                                    </tr>
-                                                    <tr bgcolor="#FEFEFE">
-                                                        <td scope="col">
-                                                            <input type="checkbox" id="pcm178" name="pcmi178"
-                                                                value="178"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=178";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes1"> Problème
-                                                                d'alimentation</label><br>
-                                                            <input type="checkbox" id="pcm179" name="pcmi179"
-                                                                value="179"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=179";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes2"> Pas de Problème
-                                                                d'alimentation</label><br>
-                                                        </td>
-                                                    </tr>
+                                                <summary><strong>Évaluer l'alimentation</strong></summary>
+                                                <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+                                                <tr bgcolor="#FFF"><td scope="col">
+
+                                                    <!-- Allaitement au sein -->
+                                                    <p>- Allaitement au sein:</p>
+                                                    <input type="radio" name="al_pcm169" id="al_pcm169_oui" value="1" onchange="updateAlimentation(169, 1)"> Oui
+                                                    <input type="radio" name="al_pcm169" id="al_pcm169_non" value="0" onchange="updateAlimentation(169, 0)"> Non
+
+                                                    <!-- Si oui, la nuit -->
+                                                    <p>Si oui, la nuit?</p>
+                                                    <input type="radio" name="al_pcm170" id="al_pcm170_oui" value="1" onchange="updateAlimentation(170, 1)"> Oui
+                                                    <input type="radio" name="al_pcm170" id="al_pcm170_non" value="0" onchange="updateAlimentation(170, 0)"> Non
+
+                                                    <!-- Nombre de fois en 24h -->
+                                                    <p>Nbre de fois en 24h:</p>
+                                                    <input type="number" id="al_pcm171" onchange="updateAlimentation(171, this.value)">
+
+                                                    <!-- Autres aliments -->
+                                                    <p>- Autres aliments et liquides:</p>
+                                                    <input type="radio" name="al_pcm172" id="al_pcm172_oui" value="1" onchange="updateAlimentation(172, 1)"> Oui
+                                                    <input type="radio" name="al_pcm172" id="al_pcm172_non" value="0" onchange="updateAlimentation(172, 0)"> Non
+
+                                                    <!-- Si oui, lesquels -->
+                                                    <p>Si oui, lesquels?</p>
+                                                    <input type="text" id="al_pcm173" onchange="updateAlimentationComment(173, this.value)">
+
+                                                    <!-- Nombre de fois 2 -->
+                                                    <p>Nbre de fois en 24h:</p>
+                                                    <input type="number" id="al_pcm174" onchange="updateAlimentation(174, this.value)">
+
+                                                    <!-- Si malnutrition, quantité par repas -->
+                                                    <p>Si malnutrition, quantité par repas:</p>
+                                                    <input type="number" id="al_pcm175" onchange="updateAlimentation(175, this.value)">
+
+                                                    <!-- Qui fait manger l’enfant -->
+                                                    <p>Qui fait manger l’enfant?</p>
+                                                    <select id="al_pcm176" onchange="updateAlimentationComment(176, this.value)">
+                                                      <option value="">--Select--</option>
+                                                      <option value="mere">Mère</option>
+                                                      <option value="autre">Autre</option>
+                                                    </select>
+
+                                                    <!-- Comment -->
+                                                    <p>Comment?</p>
+                                                    <select id="al_pcm177" onchange="updateAlimentationComment(177, this.value)">
+                                                      <option value="">--Select--</option>
+                                                      <option value="assiste">Assisté</option>
+                                                    </select>
+
+                                                    <!-- Problèmes d’alimentation -->
+                                                    <p><input type="checkbox" id="al_pcm178" onchange="updateAlimentation(178, this.checked ? 1 : 0)"> Problème d'alimentation</p>
+                                                    <p><input type="checkbox" id="al_pcm179" onchange="updateAlimentation(179, this.checked ? 1 : 0)"> Pas de Problème d'alimentation</p>
+
+                                                    </td>
+                                            </tr>
                                                 </table>
                                             </details>
+
+                                            <script>
+                                            function updateAlimentation(pcmid, value) {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
+                                                    pcmid, value,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function (res) {
+                                                    console.log("Updated:", res);
+                                                });
+                                            }
+
+                                            function updateAlimentationComment(pcmid, comment) {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
+                                                    pcmid, comment,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function (res) {
+                                                    console.log("Comment Updated:", res);
+                                                });
+                                            }
+
+                                            function fetchAlimentation() {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
+                                                    action: "get",
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function (res) {
+                                                    if (res.status === 'success') {
+                                                        const data = res.data;
+                                                        for (let pcmid in data) {
+                                                            const value = data[pcmid];
+                                                            const oui = document.getElementById("al_pcm" + pcmid + "_oui");
+                                                            const non = document.getElementById("al_pcm" + pcmid + "_non");
+                                                            const input = document.getElementById("al_pcm" + pcmid);
+
+                                                            if (oui && non) {
+                                                                oui.checked = value == 1;
+                                                                non.checked = value == 0;
+                                                            } else if (input && input.type === "checkbox") {
+                                                                input.checked = value == 1;
+                                                            } else if (input && (input.type === "text" || input.type === "number")) {
+                                                                input.value = value;
+                                                            } else if (input && input.tagName === "SELECT") {
+                                                                input.value = value;
+                                                            }
+                                                        }
+                                                    }
+                                                });
+                                            }
+
+                                            $(document).ready(fetchAlimentation);
+                                            </script>
                                         </div>
                                         <div class="col-md-6">
                                             <details>
