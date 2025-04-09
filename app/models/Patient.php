@@ -13,14 +13,24 @@ class Patient
 
   public function insertPatient($data)
   {
-    $this->db->beginTransaction(); // Start a transaction
+    if (!empty($data['upid'])) {
+      $check = $this->db->prepare("SELECT client_id FROM upids WHERE upid = ?");
+      $check->execute([$data['upid']]);
+      $existing = $check->fetch(PDO::FETCH_ASSOC);
+
+      if ($existing) {
+        return $existing['client_id'];
+      }
+    }
+
+    $this->db->beginTransaction();
 
     try {
-      // Insert into patients
-      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
+      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) 
+                  VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
 
       $stmt = $this->db->prepare($sql);
-      // Bind parameters using PDO's named parameters
+
       $stmt->bindParam(':district', $data['district'], PDO::PARAM_INT);
       $stmt->bindParam(':section', $data['section'], PDO::PARAM_INT);
       $stmt->bindParam(':sector', $data['sector'], PDO::PARAM_INT);
@@ -42,13 +52,13 @@ class Patient
       $stmt->bindParam(':disability', $data['disability'], PDO::PARAM_INT);
       $stmt->bindParam(':prisoner', $data['prisoner'], PDO::PARAM_INT);
 
-      // Execute the query
       $stmt->execute();
-      $patient_id = $this->db->lastInsertId();  // Get the last inserted ID
+      $patient_id = $this->db->lastInsertId();
 
-      // Insert into upids if `upid` exists
+      // Insert into upids
       if (!empty($data['upid'])) {
-        $sqlUpid = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES (:upid, :doctype, :nida, :patient_id, :status)";
+        $sqlUpid = "INSERT INTO upids (upid, document_type, document_number, client_id, status) 
+                          VALUES (:upid, :doctype, :nida, :patient_id, :status)";
         $stmtUpid = $this->db->prepare($sqlUpid);
 
         $stmtUpid->bindParam(':upid', $data['upid'], PDO::PARAM_STR);
@@ -61,22 +71,18 @@ class Patient
         $stmtUpid->execute();
       }
 
-      // Insert services data
-
-      // Commit the transaction
       $this->db->commit();
       return $patient_id;
     } catch (Exception $e) {
-      // Rollback the transaction on error
       $this->db->rollBack();
       die("<div class='alert alert-danger'>Error: " . $e->getMessage() . "</div>");
     }
   }
 
+
   public function insertService($patient_id, $service_id, $date)
   {
     try {
-      // Check if the client already has this service on the same date
       $stmt = $this->db->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
       $stmt->execute([$patient_id, $service_id, $date]);
       $count = $stmt->fetchColumn();
@@ -85,15 +91,12 @@ class Patient
         throw new Exception("Client already has this service today");
       }
 
-      // Get the last token for this client on the given date
       $stmt = $this->db->prepare("SELECT MAX(token) FROM clientts WHERE client_id = ? AND date = ?");
       $stmt->execute([$patient_id, $date]);
       $lastToken = $stmt->fetchColumn();
 
-      // Assign token (start at 1 if none exists)
       $token = $lastToken ? $lastToken + 1 : 1;
 
-      // Insert the service into clientts
       $stmt = $this->db->prepare("INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
       $user_id = 1; // Replace with session user ID if needed
       $stmt->execute([$patient_id, $service_id, $token, $date, $user_id]);

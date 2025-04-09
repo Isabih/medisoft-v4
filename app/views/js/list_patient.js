@@ -121,7 +121,7 @@ $(document).on("click", ".go-btn", function (e) {
     alert("Please select a service before proceeding!");
     return;
   }
-  window.location.href = `details.php?code1=${client_id}&date=${date}&service=${service_id}`;
+  window.location.href = `detail/details.php?code1=${client_id}&date=${date}`;
 });
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {

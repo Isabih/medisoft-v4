@@ -47,25 +47,18 @@ DELETE FROM patients;
 
 ALTER TABLE patients AUTO_INCREMENT = 1;
 
-DELETE FROM services;
 
-ALTER TABLE services AUTO_INCREMENT = 1;
 
-DELETE FROM insurance_patients;
 
-ALTER TABLE insurance_patients AUTO_INCREMENT = 1;
 
 DELETE FROM upid_patients;
 
 ALTER TABLE upid_patients AUTO_INCREMENT = 1;
 
-DELETE FROM insurances;
+DELETE FROM clientts
 
-ALTER TABLE insurances AUTO_INCREMENT = 1;
+ALTER TABLE clientts AUTO_INCREMENT = 1;
 
-DELETE FROM orders;
-
-ALTER TABLE orders AUTO_INCREMENT = 1;
 
 DELETE FROM insurances;
 

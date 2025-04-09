@@ -101,7 +101,7 @@ class Client
     $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  
     CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, 
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
-    CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village
+    CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village,c.user_id
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
