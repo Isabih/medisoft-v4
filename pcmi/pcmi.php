@@ -1718,44 +1718,67 @@ include 'php/fun-pcmi.php';
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col">
-                                                            <input type="checkbox" id="pcm165" name="pcmi165"
-                                                                value="165"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=165";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes1"> Vitamine A à administrer ce jour.
-                                                                <br> <input type="date" size="6"
-                                                                    placeholder="Enter Date" id="pcm166" name="166"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=166";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																	echo 'value="' . $rowselect['comment'] . '"';
-																																																																																}
-																																																																															}
-																																																																															?> /></label><br>
-                                                            <input type="checkbox" id="pcm167" name="pcmi167"
-                                                                value="167"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=167";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes2"> Déparasitage à administrer ce
-                                                                jour. <br> <input type="date" size="6"
-                                                                    placeholder="Enter Date" id="pcm168" name="168"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=168";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																	echo 'value="' . $rowselect['comment'] . '"';
-																																																																																}
-																																																																															}
-																																																																															?> /></label><br>
+                                                            <div class="space-y-3 mt-3">
+                                                                <div>
+                                                                    <input type="checkbox" id="sched_pcm165" onchange="updateScheduled(165, this.checked ? 1 : 0)">
+                                                                    <label for="sched_pcm165">Vitamine A à administrer ce jour</label>
+                                                                    <input type="date" id="sched_pcm166" class="ms-3" onchange="updateScheduled(166, 1, this.value)">
+                                                                </div>
+
+                                                                <div>
+                                                                    <input type="checkbox" id="sched_pcm167" onchange="updateScheduled(167, this.checked ? 1 : 0)">
+                                                                    <label for="sched_pcm167">Déparasitage à administrer ce jour</label>
+                                                                    <input type="date" id="sched_pcm168" class="ms-3" onchange="updateScheduled(168, 1, this.value)">
+                                                                </div>
+
+                                                            </div>
+
+                                                            <script>
+                                                                function updateScheduled(pcmid, value, comment = '') {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateScheduledSupplements.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        comment: comment,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function(res) {
+                                                                        console.log("Scheduled Supplement Update:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchScheduledSupplements() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateScheduledSupplements.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function(res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const value = data[pcmid].value;
+                                                                                const comment = data[pcmid].comment;
+
+                                                                                const checkbox = document.getElementById("sched_pcm" + pcmid);
+                                                                                const dateInput = document.getElementById("sched_pcm" + pcmid);
+
+                                                                                if (checkbox && checkbox.type === "checkbox") {
+                                                                                    checkbox.checked = value === "1";
+                                                                                }
+
+                                                                                if (dateInput && dateInput.type === "date" && comment) {
+                                                                                    dateInput.value = comment;
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchScheduledSupplements();
+                                                                });
+                                                            </script>
                                                         </td>
                                                     </tr>
                                                 </table>
