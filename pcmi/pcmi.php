@@ -1648,78 +1648,72 @@ include 'php/fun-pcmi.php';
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
                                                     <tr bgcolor="#FFF">
-                                                        <td>
-                                                            -Enfant age de 6 derniers mois ou plus?<br><br>
-                                                            &nbsp;
-                                                            <input type="checkbox" style="float:left;margin-left:5px;"
-                                                                id="pcm161" name="pcmi161" value="161"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=161";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                Oui&nbsp;</label>
-                                                            <input type="checkbox" style="float:left;margin-left:5px;"
-                                                                id="pcm164" name="pcmi164" value="164"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=164";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                No</label>
-                                                            <br><br>
-                                                            -Vit A reçu au cours <br> des 6 derniers mois<br><br>
-                                                            &nbsp;
-                                                            <input type="checkbox" style="float:left;margin-left:5px;"
-                                                                id="pcm159" name="pcmi159" value="159"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=159";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                Oui&nbsp;</label>
-                                                            <input type="checkbox" style="float:left;margin-left:5px;"
-                                                                id="pcm160" name="pcmi160" value="160"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=160";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                No</label>
-                                                            <br><br>
-                                                            <!-- &nbsp;<?= $pcmi->infection161 ?>&nbsp;N/A<br><br> -->
-                                                            - Mebendazole/ Albendazole<br> reçu au cours<br><br> des
-                                                            6 derniers mois<br>
-                                                            &nbsp;
-                                                            <input type="checkbox" style="float:left;margin-left:5px;"
-                                                                id="pcm162" name="pcmi162" value="162"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=162";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                Oui&nbsp;</label>
-                                                            <input type="checkbox" style="float:left;margin-left:5px;"
-                                                                id="pcm163" name="pcmi163" value="163"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=163";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3" style="float:left;margin-left:5px;">
-                                                                No</label>
-                                                            <!-- &nbsp;<?= $pcmi->infection164 ?>&nbsp;N/A<br><br><br><br><br><br><br><br> -->
+                                                        <td scope="col">
+                                                            <div class="space-y-4 mt-3">
+                                                                <div>
+                                                                    <label>- Enfant âgé de 6 mois ou plus ?</label><br>
+                                                                    <input type="checkbox" id="vit_pcm161" onchange="updateVit(161, this.checked ? 1 : 0)">
+                                                                    <label for="vit_pcm161" class="ms-2">Oui</label>
+
+                                                                    <input type="checkbox" id="vit_pcm164" class="ms-4" onchange="updateVit(164, this.checked ? 1 : 0)">
+                                                                    <label for="vit_pcm164" class="ms-2">Non</label>
+                                                                </div>
+
+                                                                <div>
+                                                                    <label>- Vitamine A reçue au cours des 6 derniers mois</label><br>
+                                                                    <input type="checkbox" id="vit_pcm159" onchange="updateVit(159, this.checked ? 1 : 0)">
+                                                                    <label for="vit_pcm159" class="ms-2">Oui</label>
+
+                                                                    <input type="checkbox" id="vit_pcm160" class="ms-4" onchange="updateVit(160, this.checked ? 1 : 0)">
+                                                                    <label for="vit_pcm160" class="ms-2">Non</label>
+                                                                </div>
+
+                                                                <div>
+                                                                    <label>- Mebendazole / Albendazole reçu au cours des 6 derniers mois</label><br>
+                                                                    <input type="checkbox" id="vit_pcm162" onchange="updateVit(162, this.checked ? 1 : 0)">
+                                                                    <label for="vit_pcm162" class="ms-2">Oui</label>
+
+                                                                    <input type="checkbox" id="vit_pcm163" class="ms-4" onchange="updateVit(163, this.checked ? 1 : 0)">
+                                                                    <label for="vit_pcm163" class="ms-2">Non</label>
+                                                                </div>
+                                                            </div>
+
+                                                            <script>
+                                                                function updateVit(pcmid, value) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateDewormingVitamin.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("Vitamin/Deworming update:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchVitData() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateDewormingVitamin.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const checkbox = document.getElementById("vit_pcm" + pcmid);
+                                                                                if (checkbox) {
+                                                                                    checkbox.checked = data[pcmid] === "1";
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchVitData();
+                                                                });
+                                                            </script>
                                                         </td>
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
