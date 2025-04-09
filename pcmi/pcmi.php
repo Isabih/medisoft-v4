@@ -1176,110 +1176,93 @@ include 'php/fun-pcmi.php';
 														cellspacing="0" cellpadding="0">
 														<tr bgcolor="#FFF">
 															<td scope="col">
-																<input type="checkbox" id="pcm120" name="pcmi120"
-																	value="120"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=120";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes1"> Contact avec TPB+</label><br>
-																<input type="checkbox" id="pcm121" name="pcmi121"
-																	value="121"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=121";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes2"> Toux depuis 14 jours ou
-																	plus</label><br>
-																<input type="checkbox" id="pcm122" name="pcmi122"
-																	value="122"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=122";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes3"> Fièvre depuis 14 jours ou
-																	plus</label><br>
-																<input type="checkbox" id="pcm123" name="pcmi123"
-																	value="123"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=123";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes4"> Perte de poids ou pas de gain
-																	ponderale</label><br>
-																<label for="Signes2"
-																	style="float:left;margin-left:5px;"> <b>Risque de
-																		TB:</b></label><br>
-																<input type="radio" style="float:left;margin-left:5px;"
-																	id="pcm124" name="pcmi124" value="124"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=124";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes3"
-																	style="float:left;margin-left:3px;">
-																	Haut&nbsp;</label>
-																<input type="radio" style="float:left;margin-left:5px;"
-																	id="pcm124" name="pcmi124" value="124"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-																<label for="Signes3"
-																	style="float:left;margin-left:3px;"> Faible</label>
-																<br>
-																<br>
-																<input type="checkbox" id="pcm125" name="pcmi125"
-																	value="125"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=125";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes5"> Toux depuis 14 jours ou plus
-																	malgré traitement <br>
-																	Amoxicilline pdt 5 jrs</label><br>
-																<input type="checkbox" id="pcm126" name="pcmi126"
-																	value="126"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=126";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes5"> Fièvre depuis 14 jours ou plus
-																	malgré le traitement Amoxy
-																	pdt 5 jrs,<br>
-																	GE(-) et absence d'autres causes</label><br><br>
-																<label for="Signes2"
-																	style="float:left;margin-left:5px;"> - Microscopie,
-																	Culture
-																	ou Genexpert:</label><br>
-																<input type="radio" style="float:left;margin-left:5px;"
-																	id="pcm127" name="pcmi127" value="127"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=127";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																echo 'checked';
-																																																																															}
-																																																																															?>>
-																<label for="Signes3"
-																	style="float:left;margin-left:5px;"> (+)</label>
-																<input type="radio" style="float:left;margin-left:25px;"
-																	id="pcm127" name="pcmi127" value="127"
-																	onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)">
-																<label for="Signes3"
-																	style="float:left;margin-left:5px;"> (-)</label>
-																<br> <br>
-															</td>
+                                                                <div class="p-3 border rounded bg-light">
+                                                                    <?php
+                                                                    $tbCheckBoxes = [
+                                                                        120 => "Contact avec TPB+",
+                                                                        121 => "Toux depuis 14 jours ou plus",
+                                                                        122 => "Fièvre depuis 14 jours ou plus",
+                                                                        123 => "Perte de poids ou pas de gain pondéral",
+                                                                        125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline 5 jours)",
+                                                                        126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (GE(-), autres causes exclues)"
+                                                                    ];
+                                                                    foreach ($tbCheckBoxes as $pcmid => $label): ?>
+                                                                        <div class="form-check">
+                                                                            <input type="checkbox" id="tb_pcm<?= $pcmid ?>" class="form-check-input" onchange="updateTbRisk(<?= $pcmid ?>, this.checked ? 1 : 0)">
+                                                                            <label class="form-check-label" for="tb_pcm<?= $pcmid ?>"><?= $label ?></label>
+                                                                        </div>
+                                                                    <?php endforeach; ?>
+
+                                                                    <div class="mt-3 fw-bold">Risque de TB:</div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input type="radio" id="tb_pcm124_high" name="tb_pcm124" class="form-check-input" onchange="updateTbRisk(124, 1)">
+                                                                        <label for="tb_pcm124_high" class="form-check-label">Haut</label>
+                                                                    </div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input type="radio" id="tb_pcm124_low" name="tb_pcm124" class="form-check-input" onchange="updateTbRisk(124, 0)">
+                                                                        <label for="tb_pcm124_low" class="form-check-label">Faible</label>
+                                                                    </div>
+
+                                                                    <div class="mt-3 fw-bold">Microscopie, Culture ou Genexpert:</div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input type="radio" id="tb_pcm127_pos" name="tb_pcm127" class="form-check-input" onchange="updateTbRisk(127, 1)">
+                                                                        <label for="tb_pcm127_pos" class="form-check-label">(+)</label>
+                                                                    </div>
+                                                                    <div class="form-check form-check-inline">
+                                                                        <input type="radio" id="tb_pcm127_neg" name="tb_pcm127" class="form-check-input" onchange="updateTbRisk(127, 0)">
+                                                                        <label for="tb_pcm127_neg" class="form-check-label">(-)</label>
+                                                                    </div>
+                                                                </div>
+
+                                                                <script>
+                                                                    function updateTbRisk(pcmid, value) {
+                                                                        $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskStatus.php", {
+                                                                            pcmid: pcmid,
+                                                                            value: value,
+                                                                            client: clientId,
+                                                                            service: serviceId,
+                                                                            date: date
+                                                                        }, function (res) {
+                                                                            console.log("TB Risk update:", res);
+                                                                        });
+                                                                    }
+
+                                                                    function fetchTbRisk() {
+                                                                        $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskStatus.php", {
+                                                                            action: "get",
+                                                                            client: clientId,
+                                                                            service: serviceId,
+                                                                            date: date
+                                                                        }, function (res) {
+                                                                            if (res.status === "success") {
+                                                                                const data = res.data;
+                                                                                for (let pcmid in data) {
+                                                                                    const val = data[pcmid];
+                                                                                    let el = document.getElementById("tb_pcm" + pcmid);
+                                                                                    let yes = document.getElementById("tb_pcm" + pcmid + "_high");
+                                                                                    let no = document.getElementById("tb_pcm" + pcmid + "_low");
+                                                                                    let pos = document.getElementById("tb_pcm" + pcmid + "_pos");
+                                                                                    let neg = document.getElementById("tb_pcm" + pcmid + "_neg");
+
+                                                                                    if (yes && no) {
+                                                                                        if (val === "1") yes.checked = true;
+                                                                                        else no.checked = true;
+                                                                                    } else if (pos && neg) {
+                                                                                        if (val === "1") pos.checked = true;
+                                                                                        else neg.checked = true;
+                                                                                    } else if (el && el.type === "checkbox") {
+                                                                                        el.checked = val === "1";
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        });
+                                                                    }
+
+                                                                    $(document).ready(function () {
+                                                                        fetchTbRisk();
+                                                                    });
+                                                                </script>
+                                                            </td>
 															<td>
 																<label for="Signes2"> - RX Thorax
 																	Suggestive:</label><br>
