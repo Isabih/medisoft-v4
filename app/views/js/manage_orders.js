@@ -32,7 +32,7 @@ $(document).ready(function () {
       },
       error: function () {
         alert("Error submitting order!");
-      }, 
+      },
     });
   });
   function loadDrugOrders(code, date, service) {
@@ -181,7 +181,7 @@ $(document).ready(function () {
       success: function (response) {
         // alert(response.message);
         $("#orderConsultForm")[0].reset();
-        loadConsultOrders(code,date,service);
+        loadConsultOrders(code, date, service);
       },
       error: function () {
         alert("Error submitting order!");
@@ -282,7 +282,7 @@ $(document).ready(function () {
       success: function (response) {
         // alert(response.message);
         $("#orderHospForm")[0].reset();
-        loadHospOrders(code,date,service);
+        loadHospOrders(code, date, service);
       },
       error: function () {
         alert("Error submitting order!");
@@ -317,41 +317,39 @@ $(document).ready(function () {
     });
   }
   // amb
-   $("#orderAmbForm").submit(function (e) {
-     e.preventDefault();
-     let code = $("#code").val(); // Get value of code input
-     let date = $("#date").val(); // Get value of date input
-     let service = $("#service").val(); // Get value of service input
-     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+  $("#orderAmbForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
-     $.ajax({
-       url: "http://localhost/medisoft/app/api/order_hospitalized.php",
-       type: "POST",
-       contentType: "application/json",
-       data: formData,
-       success: function (response) {
-         // alert(response.message);
-         $("#orderAmbForm")[0].reset();
-         loadAmbOrders(code, date, service);
-       },
-       error: function () {
-         alert("Error submitting order!");
-       },
-     });
-   });
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // alert(response.message);
+        $("#orderAmbForm")[0].reset();
+        loadAmbOrders(code, date, service);
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
   // loadAmb
-   function loadAmbOrders(code, date, service) {
-     $.ajax({
-       url: `http://localhost/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
-       type: "GET",
-       success: function (response) {
-         var ordersAmbTable = $("#ordersAmbTable #amb-data");
-         ordersAmbTable.empty();
-         response.forEach(function (amb) {
-           let formattedTotal = parseFloat(amb.tot)
-             .toFixed(2)
-             .replace(".", ",");
-           ordersAmbTable.append(`
+  function loadAmbOrders(code, date, service) {
+    $.ajax({
+      url: `http://localhost/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersAmbTable = $("#ordersAmbTable #amb-data");
+        ordersAmbTable.empty();
+        response.forEach(function (amb) {
+          let formattedTotal = parseFloat(amb.tot).toFixed(2).replace(".", ",");
+          ordersAmbTable.append(`
             <div class="border-bottom d-flex">
               <b><span class="text-dark">${amb.act}</span></b>
               (<span class="text-dark mx-1">${amb.quantity}</span> X
@@ -360,11 +358,111 @@ $(document).ready(function () {
             </div>
 
           `);
-         });
-       },
-       error: function () {
-         alert("Error loading orders!");
-       },
-     });
-   }
+        });
+      },
+      error: function () {
+        alert("Error loading orders!");
+      },
+    });
+  }
+  // form Diagnostic
+  $("#orderDiagForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_diagnostic.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // alert(response.message);
+        $("#orderDiagForm")[0].reset();
+        loadDiagOrders(code, date, service);
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
+  // load diag
+  function loadDiagOrders(code, date, service) {
+    $.ajax({
+      url: `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersDiagTable = $("#ordersDiagTable #diag-data");
+        ordersDiagTable.empty();
+        response.forEach(function (diag) {
+          let formattedTotal = parseFloat(diag.tot)
+            .toFixed(2)
+            .replace(".", ",");
+          ordersDiagTable.append(`
+            <div class="border-bottom d-flex">
+              <b><span class="text-dark">${diag.english}</span></b>
+             
+            </div>
+
+          `);
+        });
+      },
+      error: function () {
+        alert("Error loading orders!");
+      },
+    });
+  }
+  // second diag form
+  $("#orderSecondDiagForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_diagnostic.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // alert(response.message);
+        $("#orderSecondDiagForm")[0].reset();
+        loadSecDiagOrders(code, date, service);
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
+  // load secdiag
+  function loadSecDiagOrders(code, date, service) {
+    $.ajax({
+      url: `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
+        ordersSecDiagTable.empty();
+        response.forEach(function (diag) {
+          let formattedTotal = parseFloat(diag.tot)
+            .toFixed(2)
+            .replace(".", ",");
+          ordersSecDiagTable.append(`
+            <div class="border-bottom d-flex">
+              <b><span class="text-dark">${diag.english}</span></b>
+              (<span class="text-dark mx-1">${diag.quantity}</span> X
+              <span class="text-dark">${diag.unityp}</span>=
+              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
+            </div>
+
+          `);
+        });
+      },
+      error: function () {
+        alert("Error loading orders!");
+      },
+    });
+  }
 });
