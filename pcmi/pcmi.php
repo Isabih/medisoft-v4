@@ -6,19 +6,28 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
-if (!empty($code) && !empty($date)) {
-	$services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+include_once('../app/api/get_one_client_info.php');
 
-	// if ($services->num_rows == 0) {
-	//   header("Location: ../homex.php?code1=$code&date=$date");
-	//   exit;
-	// }
-	$serv = $services->fetch_assoc();
-	$service = $serv['service_id'];
-	$service_name = $serv['service'];
-} else {
-	$service_name = 'none';
+$client = getClientInfo($code);
+if ($client['age_group'] == 'Adult') {
+  $service = $client['service_id'];
+  header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+  exit;
+}elseif ($client['age_group'] == 'Yellow') {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+  exit;
+}elseif ($client['age_group'] == 'Red') {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+  exit;
 }
+
+
+$service_name = htmlspecialchars($client['service']);
+$service = $client['service_id'];
 include 'php/fun-pcmi.php';
 ?>
 

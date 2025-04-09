@@ -6,16 +6,6 @@ require_once '../../link2.php'; // Make sure the path is correct
 $database = new Database();
 $pdo = $database->connect();
 
-function formatNumber($num)
-{
-  return str_pad((int)$num, 4, "0", STR_PAD_LEFT);
-}
-
-// FOSA
-$fosaStmt = $pdo->query("SELECT fosaid FROM address WHERE address_id = 1");
-$fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
-$fosaid = formatNumber($fosaRow['fosaid'] ?? 0);
-
 // facility
 $facilityStmt = $pdo->query("SELECT * FROM address");
 $facilityRow = $facilityStmt->fetch(PDO::FETCH_ASSOC);  

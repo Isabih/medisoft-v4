@@ -13,6 +13,7 @@
 							}
 							?>
 			</p>
+			<!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
 		</div>
 		<div class="col-md-4 col-sm-6 col-xs-12 d-flex align-items-center justify-content-center gap-3 p-2 rounded">
 			<button class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
@@ -68,6 +69,7 @@
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>
+							<th>AGE</th>
 							<th>Sex</th>
 							<th>Date</th>
 							<th>Action</th>
@@ -104,7 +106,7 @@
 							<th>UPID</th>
 							<th>NIDA</th>
 							<th>Sex</th>
-							<!-- <th>Visit Date</th> -->
+							<th>AGE</th>
 							<th>Action</th>
 						</tr>
 					</thead>
@@ -140,6 +142,7 @@
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>
+							<th>AGE</th>
 							<th>Sex</th>
 							<th>Date</th>
 							<th>Action</th>
