@@ -1439,53 +1439,60 @@ include 'php/fun-pcmi.php';
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col" colspan="2">
-                                                            <input type="checkbox" id="pcm137" name="pcmi137"
-                                                                value="137"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=137";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes1"> TB Pulmonaire Bactériologiquement
-                                                                confirmé</label><br>
-                                                            <input type="checkbox" id="pcm138" name="pcmi138"
-                                                                value="138"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=138";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes2"> TB Pulmonaire Cliniquement
-                                                                Diagnostiqué</label><br>
-                                                            <input type="checkbox" id="pcm139" name="pcmi139"
-                                                                value="139"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=139";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes3"> Exposition à la TB</label><br>
-                                                            <input type="checkbox" id="pcm140" name="pcmi140"
-                                                                value="140"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=140";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes4"> TB Possible</label><br>
-                                                            <input type="checkbox" id="pcm141" name="pcmi141"
-                                                                value="141"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=141";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes5"> TB peu Probable</label><br>
+                                                            <div class="space-y-2 mt-3">
+
+                                                                <?php
+                                                                $tbClassification = [
+                                                                    137 => "TB Pulmonaire Bactériologiquement confirmé",
+                                                                    138 => "TB Pulmonaire Cliniquement Diagnostiqué",
+                                                                    139 => "Exposition à la TB",
+                                                                    140 => "TB Possible",
+                                                                    141 => "TB peu Probable"
+                                                                ];
+                                                                foreach ($tbClassification as $id => $label): ?>
+                                                                    <div class="form-check">
+                                                                        <input type="checkbox" class="form-check-input" id="tbclass_pcm<?= $id ?>"
+                                                                            onchange="updateTbClassification(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                        <label class="form-check-label" for="tbclass_pcm<?= $id ?>"><?= $label ?></label>
+                                                                    </div>
+                                                                <?php endforeach; ?>
+
+                                                            </div>
+
+                                                            <script>
+                                                                function updateTbClassification(pcmid, value) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTbClassification.php", {
+                                                                        pcmid: pcmid,
+                                                                        value: value,
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        console.log("TB Classification update:", res);
+                                                                    });
+                                                                }
+
+                                                                function fetchTbClassification() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTbClassification.php", {
+                                                                        action: "get",
+                                                                        client: clientId,
+                                                                        service: serviceId,
+                                                                        date: date
+                                                                    }, function (res) {
+                                                                        if (res.status === "success") {
+                                                                            const data = res.data;
+                                                                            for (let pcmid in data) {
+                                                                                const checkbox = document.getElementById("tbclass_pcm" + pcmid);
+                                                                                if (checkbox) checkbox.checked = data[pcmid] === "1";
+                                                                            }
+                                                                        }
+                                                                    });
+                                                                }
+
+                                                                $(document).ready(function () {
+                                                                    fetchTbClassification();
+                                                                });
+                                                            </script>
                                                         </td>
                                                     </tr>
                                                 </table>
