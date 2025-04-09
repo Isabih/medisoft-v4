@@ -69,6 +69,7 @@
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>
+							<th>AGE</th>
 							<th>Sex</th>
 							<th>Date</th>
 							<th>Action</th>
@@ -105,7 +106,7 @@
 							<th>UPID</th>
 							<th>NIDA</th>
 							<th>Sex</th>
-							<!-- <th>Visit Date</th> -->
+							<th>AGE</th>
 							<th>Action</th>
 						</tr>
 					</thead>
@@ -141,6 +142,7 @@
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>
+							<th>AGE</th>
 							<th>Sex</th>
 							<th>Date</th>
 							<th>Action</th>
