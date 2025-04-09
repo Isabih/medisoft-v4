@@ -1793,62 +1793,67 @@ include 'php/fun-pcmi.php';
                                     <div class="row">
                                         <div class="col-md-6">
                                             <details>
-                                                <summary><strong>Évaluer l'alimentation</strong></summary>
+                                                <summary>Evaluer l'alimentation</summary>
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-                                                <tr bgcolor="#FFF"><td scope="col">
+                                                <tr bgcolor="#FFF">
+                                                    <td scope="col">
 
-                                                    <!-- Allaitement au sein -->
-                                                    <p>- Allaitement au sein:</p>
-                                                    <input type="radio" name="al_pcm169" id="al_pcm169_oui" value="1" onchange="updateAlimentation(169, 1)"> Oui
-                                                    <input type="radio" name="al_pcm169" id="al_pcm169_non" value="0" onchange="updateAlimentation(169, 0)"> Non
+                                                        <label for="Signes2"> - Allaitement au sein:</label><br>
+                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm169_oui" name="al_pcm169" value="1" onchange="updateAlimentation(169, 1)">
+                                                        <label style="float:left;margin-left:5px;">Oui</label>
+                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm169_non" name="al_pcm169" value="0" onchange="updateAlimentation(169, 0)">
+                                                        <label style="float:left;margin-left:5px;">No</label><br><br>
 
-                                                    <!-- Si oui, la nuit -->
-                                                    <p>Si oui, la nuit?</p>
-                                                    <input type="radio" name="al_pcm170" id="al_pcm170_oui" value="1" onchange="updateAlimentation(170, 1)"> Oui
-                                                    <input type="radio" name="al_pcm170" id="al_pcm170_non" value="0" onchange="updateAlimentation(170, 0)"> Non
+                                                        <label for="Signes2">Si oui, la nuit?</label><br>
+                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm170_oui" name="al_pcm170" value="1" onchange="updateAlimentation(170, 1)">
+                                                        <label style="float:left;margin-left:5px;">Oui</label>
+                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm170_non" name="al_pcm170" value="0" onchange="updateAlimentation(170, 0)">
+                                                        <label style="float:left;margin-left:5px;">No</label><br><br>
 
-                                                    <!-- Nombre de fois en 24h -->
-                                                    <p>Nbre de fois en 24h:</p>
-                                                    <input type="number" id="al_pcm171" onchange="updateAlimentation(171, this.value)">
+                                                        <label for="Signes2">Nbre de fois en 24h:
+                                                        <input type="text" size="3" id="al_pcm171" onchange="updateAlimentation(171, this.value)" /></label><br>
 
-                                                    <!-- Autres aliments -->
-                                                    <p>- Autres aliments et liquides:</p>
-                                                    <input type="radio" name="al_pcm172" id="al_pcm172_oui" value="1" onchange="updateAlimentation(172, 1)"> Oui
-                                                    <input type="radio" name="al_pcm172" id="al_pcm172_non" value="0" onchange="updateAlimentation(172, 0)"> Non
+                                                        <label for="Signes2">- Autres aliments et liquides:</label><br>
+                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm172_oui" name="al_pcm172" value="1" onchange="updateAlimentation(172, 1)">
+                                                        <label style="float:left;margin-left:5px;">Oui</label>
+                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm172_non" name="al_pcm172" value="0" onchange="updateAlimentation(172, 0)">
+                                                        <label style="float:left;margin-left:5px;">No</label><br><br>
 
-                                                    <!-- Si oui, lesquels -->
-                                                    <p>Si oui, lesquels?</p>
-                                                    <input type="text" id="al_pcm173" onchange="updateAlimentationComment(173, this.value)">
+                                                        <label for="Signes5"> -Si oui lesquels?
+                                                        <input type="text" size="3" id="al_pcm173" onchange="updateAlimentationComment(173, this.value)" /></label><br>
 
-                                                    <!-- Nombre de fois 2 -->
-                                                    <p>Nbre de fois en 24h:</p>
-                                                    <input type="number" id="al_pcm174" onchange="updateAlimentation(174, this.value)">
+                                                        <label for="Signes5"> Nbre de fois en 24h:
+                                                        <input type="text" size="3" id="al_pcm174" onchange="updateAlimentation(174, this.value)" /></label><br>
 
-                                                    <!-- Si malnutrition, quantité par repas -->
-                                                    <p>Si malnutrition, quantité par repas:</p>
-                                                    <input type="number" id="al_pcm175" onchange="updateAlimentation(175, this.value)">
+                                                        <label for="Signes5"> - Si malnutrition, quantité <br>par repas
+                                                        <input type="text" size="3" id="al_pcm175" onchange="updateAlimentation(175, this.value)" /></label><br>
 
-                                                    <!-- Qui fait manger l’enfant -->
-                                                    <p>Qui fait manger l’enfant?</p>
-                                                    <select id="al_pcm176" onchange="updateAlimentationComment(176, this.value)">
-                                                      <option value="">--Select--</option>
-                                                      <option value="mere">Mère</option>
-                                                      <option value="autre">Autre</option>
-                                                    </select>
+                                                        <label for="Signes5"> - Qui fait manger l'enfant?
+                                                            <select id="al_pcm176" onchange="updateAlimentationComment(176, this.value)">
+                                                            <option value="">--Select--</option>
+                                                            <option value="mere">Mère</option>
+                                                            <option value="autre">Autre</option>
+                                                            </select>
+                                                        </label><br><br>
 
-                                                    <!-- Comment -->
-                                                    <p>Comment?</p>
-                                                    <select id="al_pcm177" onchange="updateAlimentationComment(177, this.value)">
-                                                      <option value="">--Select--</option>
-                                                      <option value="assiste">Assisté</option>
-                                                    </select>
+                                                        <label for="Signes5"> Comment?
+                                                            <select id="al_pcm177" onchange="updateAlimentationComment(177, this.value)">
+                                                            <option value="">--Select--</option>
+                                                            <option value="assiste">Assisté</option>
+                                                            </select>
+                                                        </label><br><br>
 
-                                                    <!-- Problèmes d’alimentation -->
-                                                    <p><input type="checkbox" id="al_pcm178" onchange="updateAlimentation(178, this.checked ? 1 : 0)"> Problème d'alimentation</p>
-                                                    <p><input type="checkbox" id="al_pcm179" onchange="updateAlimentation(179, this.checked ? 1 : 0)"> Pas de Problème d'alimentation</p>
+                                                        </td>
+                                                    </tr>
+                                                    <tr bgcolor="#FEFEFE">
+                                                    <td scope="col">
+                                                        <input type="checkbox" id="al_pcm178" onchange="updateAlimentation(178, this.checked ? 1 : 0)">
+                                                        <label for="Signes1"> Problème d'alimentation</label><br>
 
+                                                        <input type="checkbox" id="al_pcm179" onchange="updateAlimentation(179, this.checked ? 1 : 0)">
+                                                        <label for="Signes2"> Pas de Problème d'alimentation</label><br>
                                                     </td>
-                                            </tr>
+                                                    </tr>
                                                 </table>
                                             </details>
 
