@@ -2,22 +2,16 @@
 <html lang="en">
 <?php
 session_start();
-include '../link.php';
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
-if (!empty($code) && !empty($date)) {
-	$services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+$code = isset($_GET['code1']) ? trim($_GET['code1']) : 1;
+include '../link.php';
+include_once('../app/api/get_one_client_info.php');
 
-	// if ($services->num_rows == 0) {
-	//   header("Location: ../homex.php?code1=$code&date=$date");
-	//   exit;
-	// }
-	$serv = $services->fetch_assoc();
-	$service = $serv['service_id'];
-	$service_name = $serv['service'];
-} else {
-	$service_name = 'none';
-}
+$client = getClientInfo($code);
+
+$service_name = htmlspecialchars($client['service']);
+$service = $client['service_id'];
+
 ?>
 
 <head>
