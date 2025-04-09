@@ -378,9 +378,9 @@ include 'php/fun-pcmi.php';
                                 data-bs-target="#v-pills-GroupName2Div" type="button" role="tab"
                                 aria-controls="v-pills-GroupName2Div" aria-selected="false">Fievre, Problemes
                                 d'oreille</button>
-                            <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-pills-settings" type="button" role="tab"
-                                aria-controls="v-pills-settings" aria-selected="false">Anemie, Etat
+                            <button class="nav-link mb-1" id="v-pills-GroupName3Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pills-GroupName3Div" type="button" role="tab"
+                                aria-controls="v-pills-GroupName3Div" aria-selected="false">Anemie, Etat
                                 Nutritionnel,Infection à VIH</button>
                             <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName4Div" type="button" role="tab"
@@ -2423,8 +2423,8 @@ include 'php/fun-pcmi.php';
 
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                                aria-labelledby="v-pills-settings-tab">
+                            <div class="tab-pane fade" id="v-pills-GroupName3Div" role="tabpanel"
+                                aria-labelledby="v-pills-GroupName3Div-tab">
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-4">
