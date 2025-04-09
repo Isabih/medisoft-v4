@@ -1,8 +1,8 @@
 <?php
     /**
-     * updateTbRiskStatus.php
-     * 
-     * API to handle TB risk indicators (pcmid 120–127)
+     * updateTbRiskAssessment.php
+     *
+     * Handles retrieval and update of TB-related evaluation indicators (pcmid 120–127)
      */
 
     header('Content-Type: application/json');
@@ -21,11 +21,11 @@
     }
 
     if (isset($_GET['action']) && $_GET['action'] === 'get') {
-        $query = "SELECT pcmid, value FROM evaluations 
-                  WHERE client_id = $client AND date = '$date' 
-                  AND user_id = $user_id AND pcmid BETWEEN 120 AND 127";
-        $result = mysqli_query($link, $query);
         $data = [];
+        $query = "SELECT pcmid, value FROM evaluations 
+                  WHERE client_id = $client AND date = '$date' AND user_id = $user_id 
+                  AND pcmid BETWEEN 120 AND 127";
+        $result = mysqli_query($link, $query);
         while ($row = mysqli_fetch_assoc($result)) {
             $data[intval($row['pcmid'])] = $row['value'];
         }
