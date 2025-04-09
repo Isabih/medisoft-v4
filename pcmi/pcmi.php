@@ -1504,63 +1504,96 @@ include 'php/fun-pcmi.php';
                                                 <table style="font-size:13px; margin:15px;" width="94%" border="1"
                                                     cellspacing="0" cellpadding="0">
                                                     <tr bgcolor="#FFF">
-                                                        <td scope="col" colspan="2">
-                                                            <div class="mt-3 space-y-2">
-                                                                <?php
-                                                                $vaccines = [
-                                                                    142 => "BCG",
-                                                                    143 => "Polio 0", 144 => "Polio 1", 145 => "Polio 2", 146 => "Polio 3 + IPV",
-                                                                    147 => "Pentavalent 1", 148 => "Pentavalent 2", 149 => "Pentavalent 3",
-                                                                    150 => "Rotavirus 1", 151 => "Rotavirus 2",
-                                                                    152 => "PCV 1", 153 => "PCV 2", 154 => "PCV 3",
-                                                                    155 => "Anti Rougeole & Rubéole 9 mois", 156 => "Anti Rougeole & Rubéole 15 mois"
-                                                                ];
-                                                                foreach ($vaccines as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" class="form-check-input" id="vac_pcm<?= $id ?>" onchange="updateVaccine(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="vac_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
-                                                                <?php endforeach; ?>
-                                                            </div>
+                                                        <td scope="col">
+                                                            <!-- BCG -->
+                                                            <input type="checkbox" id="vac_pcm142" value="142" onchange="updateVaccine(142, this.checked ? 1 : 0)">
+                                                            <label for="Signes1"> BCG</label><br>
 
-                                                            <script>
-                                                                function updateVaccine(pcmid, value) {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: value,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        console.log("Vaccination update:", res);
-                                                                    });
-                                                                }
+                                                            <!-- Polio -->
+                                                            <label for="Signes1"> - Polio:</label><br>
+                                                            <input type="checkbox" id="vac_pcm143" value="143" onchange="updateVaccine(143, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">0</label>
 
-                                                                function fetchVaccines() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        if (res.status === "success") {
-                                                                            const data = res.data;
-                                                                            for (let pcmid in data) {
-                                                                                const value = data[pcmid];
-                                                                                const el = document.getElementById("vac_pcm" + pcmid);
-                                                                                if (el && el.type === "checkbox") {
-                                                                                    el.checked = value === "1";
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    });
-                                                                }
+                                                            <input type="checkbox" id="vac_pcm144" value="144" onchange="updateVaccine(144, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">1</label>
 
-                                                                $(document).ready(function () {
-                                                                    fetchVaccines();
-                                                                });
-                                                            </script>
+                                                            <input type="checkbox" id="vac_pcm145" value="145" onchange="updateVaccine(145, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">2</label>
+
+                                                            <input type="checkbox" id="vac_pcm146" value="146" onchange="updateVaccine(146, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">3 +IPV</label><br><br>
+
+                                                            <!-- Pentavalent -->
+                                                            <label for="Signes2"> - Pentavalent:</label><br>
+                                                            <input type="checkbox" id="vac_pcm147" value="147" onchange="updateVaccine(147, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">1</label>
+
+                                                            <input type="checkbox" id="vac_pcm148" value="148" onchange="updateVaccine(148, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">2</label>
+
+                                                            <input type="checkbox" id="vac_pcm149" value="149" onchange="updateVaccine(149, this.checked ? 1 : 0)">
+                                                            <label>3</label><br>
+
+                                                            <!-- Rotavirus -->
+                                                            <label>- Rotavirus:</label><br>
+                                                            <input type="checkbox" id="vac_pcm150" value="150" onchange="updateVaccine(150, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">1</label>
+
+                                                            <input type="checkbox" id="vac_pcm151" value="151" onchange="updateVaccine(151, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">2</label><br>
+
+                                                            <!-- PCV -->
+                                                            <label>- PCV:</label><br>
+                                                            <input type="checkbox" id="vac_pcm152" value="152" onchange="updateVaccine(152, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">1</label>
+
+                                                            <input type="checkbox" id="vac_pcm153" value="153" onchange="updateVaccine(153, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">2</label>
+
+                                                            <input type="checkbox" id="vac_pcm154" value="154" onchange="updateVaccine(154, this.checked ? 1 : 0)">
+                                                            <label>3</label><br><br>
+
+                                                            <!-- Rougeole & Rubéole -->
+                                                            <label>- Anti Rougeole et Rubéole:</label><br>
+                                                            <input type="checkbox" id="vac_pcm155" value="155" onchange="updateVaccine(155, this.checked ? 1 : 0)">
+                                                            <label style="margin-left:5px;">9 mois</label>
+
+                                                            <input type="checkbox" id="vac_pcm156" value="156" onchange="updateVaccine(156, this.checked ? 1 : 0)">
+                                                            <label>15 mois</label><br>
                                                         </td>
+                                                        <script>
+                                                            function updateVaccine(pcmid, value) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                }, function(res) {
+                                                                    console.log("Vaccine updated:", res);
+                                                                });
+                                                            }
+
+                                                            function fetchVaccines() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
+                                                                    action: "get",
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        for (let pcmid in res.data) {
+                                                                            const el = document.getElementById("vac_pcm" + pcmid);
+                                                                            if (el) el.checked = res.data[pcmid] == "1";
+                                                                        }
+                                                                    }
+                                                                });
+                                                            }
+
+                                                            $(document).ready(function() {
+                                                                fetchVaccines();
+                                                            });
+                                                        </script>
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col">
