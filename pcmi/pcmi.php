@@ -1176,59 +1176,52 @@ include 'php/fun-pcmi.php';
 														cellspacing="0" cellpadding="0">
 														<tr bgcolor="#FFF">
 															<td scope="col">
-                                                                <div class="p-3 border rounded bg-light">
+                                                                <div class="space-y-2 mt-3">
+
                                                                     <?php
-                                                                    $tbCheckBoxes = [
+                                                                    $tb_fields = [
                                                                         120 => "Contact avec TPB+",
                                                                         121 => "Toux depuis 14 jours ou plus",
                                                                         122 => "Fièvre depuis 14 jours ou plus",
                                                                         123 => "Perte de poids ou pas de gain pondéral",
-                                                                        125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline 5 jours)",
-                                                                        126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (GE(-), autres causes exclues)"
+                                                                        125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline pdt 5 jrs)",
+                                                                        126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (5 jrs), GE(-) et absence d'autres causes"
                                                                     ];
-                                                                    foreach ($tbCheckBoxes as $pcmid => $label): ?>
+                                                                    foreach ($tb_fields as $id => $label): ?>
                                                                         <div class="form-check">
-                                                                            <input type="checkbox" id="tb_pcm<?= $pcmid ?>" class="form-check-input" onchange="updateTbRisk(<?= $pcmid ?>, this.checked ? 1 : 0)">
-                                                                            <label class="form-check-label" for="tb_pcm<?= $pcmid ?>"><?= $label ?></label>
+                                                                            <input type="checkbox" class="form-check-input" id="tb_pcm<?= $id ?>" onchange="updateTb(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                            <label class="form-check-label" for="tb_pcm<?= $id ?>"><?= $label ?></label>
                                                                         </div>
                                                                     <?php endforeach; ?>
 
-                                                                    <div class="mt-3 fw-bold">Risque de TB:</div>
-                                                                    <div class="form-check form-check-inline">
-                                                                        <input type="radio" id="tb_pcm124_high" name="tb_pcm124" class="form-check-input" onchange="updateTbRisk(124, 1)">
-                                                                        <label for="tb_pcm124_high" class="form-check-label">Haut</label>
-                                                                    </div>
-                                                                    <div class="form-check form-check-inline">
-                                                                        <input type="radio" id="tb_pcm124_low" name="tb_pcm124" class="form-check-input" onchange="updateTbRisk(124, 0)">
-                                                                        <label for="tb_pcm124_low" class="form-check-label">Faible</label>
+                                                                    <div class="mt-3">
+                                                                        <label class="fw-bold">Risque de TB:</label><br>
+                                                                        <input type="radio" name="tb_pcm124" id="tb_pcm124_haut" value="1" onchange="updateTb(124, 1)"> <label for="tb_pcm124_haut">Haut</label>
+                                                                        <input type="radio" name="tb_pcm124" id="tb_pcm124_faible" value="0" onchange="updateTb(124, 0)" style="margin-left: 15px;"> <label for="tb_pcm124_faible">Faible</label>
                                                                     </div>
 
-                                                                    <div class="mt-3 fw-bold">Microscopie, Culture ou Genexpert:</div>
-                                                                    <div class="form-check form-check-inline">
-                                                                        <input type="radio" id="tb_pcm127_pos" name="tb_pcm127" class="form-check-input" onchange="updateTbRisk(127, 1)">
-                                                                        <label for="tb_pcm127_pos" class="form-check-label">(+)</label>
-                                                                    </div>
-                                                                    <div class="form-check form-check-inline">
-                                                                        <input type="radio" id="tb_pcm127_neg" name="tb_pcm127" class="form-check-input" onchange="updateTbRisk(127, 0)">
-                                                                        <label for="tb_pcm127_neg" class="form-check-label">(-)</label>
+                                                                    <div class="mt-3">
+                                                                        <label class="fw-bold">Microscopie, Culture ou Genexpert:</label><br>
+                                                                        <input type="radio" name="tb_pcm127" id="tb_pcm127_pos" value="1" onchange="updateTb(127, 1)"> <label for="tb_pcm127_pos">(+)</label>
+                                                                        <input type="radio" name="tb_pcm127" id="tb_pcm127_neg" value="0" onchange="updateTb(127, 0)" style="margin-left: 15px;"> <label for="tb_pcm127_neg">(-)</label>
                                                                     </div>
                                                                 </div>
 
                                                                 <script>
-                                                                    function updateTbRisk(pcmid, value) {
-                                                                        $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskStatus.php", {
+                                                                    function updateTb(pcmid, value) {
+                                                                        $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
                                                                             pcmid: pcmid,
                                                                             value: value,
                                                                             client: clientId,
                                                                             service: serviceId,
                                                                             date: date
                                                                         }, function (res) {
-                                                                            console.log("TB Risk update:", res);
+                                                                            console.log("TB update:", res);
                                                                         });
                                                                     }
 
-                                                                    function fetchTbRisk() {
-                                                                        $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskStatus.php", {
+                                                                    function fetchTbData() {
+                                                                        $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
                                                                             action: "get",
                                                                             client: clientId,
                                                                             service: serviceId,
@@ -1237,21 +1230,21 @@ include 'php/fun-pcmi.php';
                                                                             if (res.status === "success") {
                                                                                 const data = res.data;
                                                                                 for (let pcmid in data) {
-                                                                                    const val = data[pcmid];
-                                                                                    let el = document.getElementById("tb_pcm" + pcmid);
-                                                                                    let yes = document.getElementById("tb_pcm" + pcmid + "_high");
-                                                                                    let no = document.getElementById("tb_pcm" + pcmid + "_low");
-                                                                                    let pos = document.getElementById("tb_pcm" + pcmid + "_pos");
-                                                                                    let neg = document.getElementById("tb_pcm" + pcmid + "_neg");
+                                                                                    const value = data[pcmid];
+                                                                                    const checkbox = document.getElementById("tb_pcm" + pcmid);
+                                                                                    const radioYes = document.getElementById("tb_pcm" + pcmid + "_haut");
+                                                                                    const radioNo = document.getElementById("tb_pcm" + pcmid + "_faible");
+                                                                                    const radioPos = document.getElementById("tb_pcm" + pcmid + "_pos");
+                                                                                    const radioNeg = document.getElementById("tb_pcm" + pcmid + "_neg");
 
-                                                                                    if (yes && no) {
-                                                                                        if (val === "1") yes.checked = true;
-                                                                                        else no.checked = true;
-                                                                                    } else if (pos && neg) {
-                                                                                        if (val === "1") pos.checked = true;
-                                                                                        else neg.checked = true;
-                                                                                    } else if (el && el.type === "checkbox") {
-                                                                                        el.checked = val === "1";
+                                                                                    if (checkbox && checkbox.type === "checkbox") {
+                                                                                        checkbox.checked = value === "1";
+                                                                                    } else if (radioYes && radioNo) {
+                                                                                        radioYes.checked = value === "1";
+                                                                                        radioNo.checked = value === "0";
+                                                                                    } else if (radioPos && radioNeg) {
+                                                                                        radioPos.checked = value === "1";
+                                                                                        radioNeg.checked = value === "0";
                                                                                     }
                                                                                 }
                                                                             }
@@ -1259,7 +1252,7 @@ include 'php/fun-pcmi.php';
                                                                     }
 
                                                                     $(document).ready(function () {
-                                                                        fetchTbRisk();
+                                                                        fetchTbData();
                                                                     });
                                                                 </script>
                                                             </td>
