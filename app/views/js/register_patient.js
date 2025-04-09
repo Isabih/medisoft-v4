@@ -159,6 +159,59 @@ function toggleInsurance() {
     save.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
 
+function handleDocumentTypeChange() {
+  const type = document.getElementById("documentType").value.toLowerCase();
+  const documentNumberInput = document.getElementById("documentNumber");
+  const documentUPIDInput = document.getElementById("documentUPID");
+  const nidaInput = document.getElementById("nida");
+  const upidInput = document.getElementById("upid");
+
+  // Reset visibility
+  documentNumberInput.style.display = "none";
+  documentUPIDInput.style.display = "none";
+
+  if (type === "nid") {
+    documentNumberInput.style.display = "block";
+    documentNumberInput.oninput = () => {
+      nidaInput.value = documentNumberInput.value;
+    };
+    nidaInput.value = documentNumberInput.value;
+    upidInput.value = "";
+  } else if (type === "upi") {
+    documentUPIDInput.style.display = "block";
+    documentUPIDInput.oninput = () => {
+      nidaInput.value = documentUPIDInput.value;
+    };
+    nidaInput.value = documentUPIDInput.value;
+    upidInput.value = "";
+  } else if (type === "tempid") {
+    // Show loading state (optional)
+    nidaInput.value = "Generating...";
+    upidInput.value = "Fetching...";
+
+    fetch("http://localhost/medisoft/app/api/generate_upid_tempid.php")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          nidaInput.value = data.tempid;
+          upidInput.value = data.upid;
+        } else {
+          alert(data.message || "Failed to generate UPID.");
+          nidaInput.value = "";
+          upidInput.value = "";
+        }
+      })
+      .catch((err) => {
+        alert("Something went wrong. Try again.");
+        nidaInput.value = "";
+        upidInput.value = "";
+      });
+  } else {
+    nidaInput.value = "";
+    upidInput.value = "";
+  }
+}
+
 // Fetch suggestions as the user types in the document number field
 function fetchClientByAny(query) {
   let suggestionsClientByNida = document.getElementById(
@@ -372,7 +425,33 @@ function handleFetchedData(data) {
 function handleFetchedDataUPID(data) {
   const container = document.getElementById("searchResult");
   container.innerHTML = ""; // Clear previous
+  let nidaInput = document.getElementById("nida");
+  let upidInput = document.getElementById("upid");
+  let typeInput = document.getElementById("doctype");
+  let nameInput = document.getElementById("bene");
+  let genderInput = document.getElementById("gender");
+  let dayInput = document.getElementById("d");
+  let monthInput = document.getElementById("m");
+  let yearInput = document.getElementById("y");
+  let phoneInput = document.getElementById("tel");
 
+  if (data.error) {
+    [
+      nidaInput,
+      upidInput,
+      typeInput,
+      nameInput,
+      dayInput,
+      monthInput,
+      yearInput,
+      phoneInput,
+    ].forEach((el) => (el.value = ""));
+    genderInput.value = "";
+    genderInput
+      .querySelectorAll("option")
+      .forEach((opt) => (opt.selected = false));
+    return;
+  }
   // Check if FHIR data exists
   const isFHIR = data.entry && data.entry.length > 0;
   if (!isFHIR) {
@@ -448,31 +527,42 @@ function handleFetchedDataUPID(data) {
     </div>
   `;
 
-
   // Fill input fields if needed
-  document.getElementById("nida").value = nid || "";
-  document.getElementById("upid").value = upi || "";
-  document.getElementById("dobid").value = dob || "";
-  document.getElementById("gender").value = gender || "";
-  document.getElementById("bene").value = `${fullName}` || "";
-
-  // Fix Date of Birth field (split into d, m, y)
-  const dobInput = document.getElementById("dobid");
-  const dobValue = dobInput.value;
-  if (dobValue) {
-    const dobParts = dobValue.split("-");
+  if (dob) {
+    let dobParts = dob.includes("/")
+      ? dob.split("/")
+      : dob.includes("-")
+      ? dob.split("-")
+      : [];
     if (dobParts.length === 3) {
-      document.getElementById("d").value = dobParts[2]; // Day
-      document.getElementById("m").value = dobParts[1]; // Month
-      document.getElementById("y").value = dobParts[0]; // Year
+      [dayInput.value, monthInput.value, yearInput.value] = dobParts;
     }
   }
-  
+
+  let genderValue = gender === "male" ? 1 : gender === "female" ? 2 : "";
+  genderInput.value = genderValue;
+  if (genderValue) {
+    genderInput.querySelector(`option[value="${genderValue}"]`).selected = true;
+  }
+
+  nidaInput.value = nid || "";
+  upidInput.value = upi || "";
+  typeInput.value = doctype || "";
+  nameInput.value = `${fullName}`|| "";
+  phoneInput.value = `${phone}`|| "";
 }
 
 function handleFetchedDataFromNID(data) {
   const container = document.getElementById("searchResult");
   container.innerHTML = ""; // Clear previous content
+  let nidaInput = document.getElementById("nida");
+  let upidInput = document.getElementById("upid");
+  let typeInput = document.getElementById("doctype");
+  let nameInput = document.getElementById("bene");
+  let genderInput = document.getElementById("gender");
+  let dayInput = document.getElementById("d");
+  let monthInput = document.getElementById("m");
+  let yearInput = document.getElementById("y");
 
   if (!data || data.status !== "ok") {
     container.innerHTML = `
@@ -480,6 +570,23 @@ function handleFetchedDataFromNID(data) {
         Failed to fetch citizen data or invalid NID.
       </div>
     `;
+    return;
+  }
+
+  if (data.error) {
+    [
+      nidaInput,
+      upidInput,
+      typeInput,
+      nameInput,
+      dayInput,
+      monthInput,
+      yearInput,
+    ].forEach((el) => (el.value = ""));
+    genderInput.value = "";
+    genderInput
+      .querySelectorAll("option")
+      .forEach((opt) => (opt.selected = false));
     return;
   }
 
@@ -523,35 +630,28 @@ function handleFetchedDataFromNID(data) {
       </div>
     </div>
   `;
-  
+
   // Fill input fields if needed
-  document.getElementById("nida").value = nid;
-  document.getElementById("upid").value = upi;
-  document.getElementById("bene").value = `${postname} ${surname}` || "";
-  document.getElementById("dobid").value = dob;
-  document.getElementById("genderid").value = gender;
-  
-  // Fix Date of Birth field (split into d, m, y)
-  if (dob && (dob.includes("/") || dob.includes("-"))) {
-    const separator = dob.includes("/") ? "/" : "-";
-    const dobParts = dob.split(separator);
-
-    // Check if the format is DD/MM/YYYY or YYYY-MM-DD
-    let day, month, year;
-
-    if (separator === "/" && dobParts.length === 3) {
-      // DD/MM/YYYY
-      [day, month, year] = dobParts;
-    } else if (separator === "-" && dobParts.length === 3) {
-      // YYYY-MM-DD
-      [year, month, day] = dobParts;
+  if (dob) {
+    let dobParts = dob.includes("/")
+      ? dob.split("/")
+      : dob.includes("-")
+      ? dob.split("-")
+      : [];
+    if (dobParts.length === 3) {
+      [dayInput.value, monthInput.value, yearInput.value] = dobParts;
     }
-
-    // Assign to inputs
-    document.getElementById("d").value = day || "";
-    document.getElementById("m").value = month || "";
-    document.getElementById("y").value = year || "";
   }
+
+  let genderValue = gender === "male" ? 1 : gender === "female" ? 2 : "";
+  genderInput.value = genderValue;
+  if (genderValue) {
+    genderInput.querySelector(`option[value="${genderValue}"]`).selected = true;
+  }
+
+  nidaInput.value = nid || "";
+  upidInput.value = upi || "";
+  typeInput.value = doctype || "";
+  nameInput.value = `${postname} ${surname}`|| "";
+  
 }
-
-

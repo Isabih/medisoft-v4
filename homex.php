@@ -26,12 +26,23 @@ $users = $_SESSION['user_id'] ?? '';
       <!-- header section end -->
       <div class="card-header border border-primary">
         <div class="row">
-          <div class="col-12 col-md-4 col-lg-4">
+          <div class="col-12 col-md-3 col-lg-4">
             <h4 class="text-left mx-3 text-primary">Register Patient</h4>
           </div>
-          <div class="col-12 col-md-4"></div>
+          <div class="col-12 col-md-5">
+            <form class="row" method="POST" action="" onsubmit="senddata(event);alert('You are logged in..!')">
+              <div class="col-sm-8 d-flex">
+                <label for="" class="mt-2 mx-2">Kwivuza</label>
+                <input type="text" class="form-control" placeholder="Tel" name="username" id="username" value="">
+                <input type="password" class="form-control ml-2" placeholder="Enter password" name="pswd" id="pswd" value="">
+              </div>
+              <div class="col-sm-1">
+                <button type="submit" id="login_btn" class="btn btn-primary">Login</button>
+              </div>
+            </form>
+          </div>
           <div class="col-12 col-md-3 col-lg-3">
-            <button id="addPatientBtn" class="btn btn-primary w-100 w-md-auto float-md-right float-lg-right h4">+ ADD New Patient</button>
+            <button id="addPatientBtn" class="btn btn-primary float-md-right float-lg-right h4">+ ADD New Patient</button>
           </div>
         </div>
       </div>
@@ -45,6 +56,10 @@ $users = $_SESSION['user_id'] ?? '';
         </div>
       </div>
     </div>
+    <?php if (!empty($error)) : ?>
+      <div class="alert alert-danger"><?= $error ?></div>
+    <?php endif; ?>
+
   </div>
   </div>
   <?php include 'app/views/layouts/footer.php'; ?>
