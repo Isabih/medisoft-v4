@@ -1368,38 +1368,36 @@ include 'php/fun-pcmi.php';
                                                             </script>
                                                         </td>
                                                         <td scope="col">
-                                                            <div class="space-y-3 mt-3">
-                                                                <div class="fw-bold">- RX Thorax Suggestive:</div>
-                                                                <?php foreach ([128 => "Oui", 129 => "Non", 130 => "Non disponible"] as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" id="hx_pcm<?= $id ?>" class="form-check-input"
-                                                                            onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="hx_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
-                                                                <?php endforeach; ?>
+                                                            <div class="mt-3 space-y-3">
+                                                                <!-- RX Thorax Suggestive -->
+                                                                <div>
+                                                                    <label class="block font-semibold">- RX Thorax Suggestive</label><br>
+                                                                    <input type="radio" name="rad_pcm128" id="rad_pcm128_oui" onchange="updateRadioHiv(128, 1)"> <label for="rad_pcm128_oui">Oui</label>
+                                                                    <input type="radio" name="rad_pcm128" id="rad_pcm128_non" onchange="updateRadioHiv(128, 2)" style="margin-left: 20px;"> <label for="rad_pcm128_non">Non</label>
+                                                                    <input type="radio" name="rad_pcm128" id="rad_pcm128_nd" onchange="updateRadioHiv(128, 3)" style="margin-left: 20px;"> <label for="rad_pcm128_nd">Non disponible</label>
+                                                                </div>
 
-                                                                <div class="fw-bold mt-3">- IDR:</div>
-                                                                <?php foreach ([131 => "(+)", 132 => "(-)", 133 => "Non disponible"] as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" id="hx_pcm<?= $id ?>" class="form-check-input"
-                                                                            onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="hx_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
-                                                                <?php endforeach; ?>
+                                                                <!-- IDR -->
+                                                                <div>
+                                                                    <label class="block font-semibold">- IDR</label><br>
+                                                                    <input type="radio" name="rad_pcm131" id="rad_pcm131_pos" onchange="updateRadioHiv(131, 1)"> <label for="rad_pcm131_pos">( + )</label>
+                                                                    <input type="radio" name="rad_pcm131" id="rad_pcm131_neg" onchange="updateRadioHiv(131, 2)" style="margin-left: 20px;"> <label for="rad_pcm131_neg">( - )</label>
+                                                                    <input type="radio" name="rad_pcm131" id="rad_pcm131_nd" onchange="updateRadioHiv(131, 3)" style="margin-left: 20px;"> <label for="rad_pcm131_nd">Non disponible</label>
+                                                                </div>
 
-                                                                <div class="fw-bold mt-3">- Sérologie VIH:</div>
-                                                                <?php foreach ([135 => "(+)", 136 => "(-)", 134 => "Non disponible"] as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" id="hx_pcm<?= $id ?>" class="form-check-input"
-                                                                            onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="hx_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
-                                                                <?php endforeach; ?>
+                                                                <!-- Sérologie VIH -->
+                                                                <div>
+                                                                    <label class="block font-semibold">- Sérologie VIH</label><br>
+                                                                    <input type="radio" name="rad_pcm135" id="rad_pcm135_pos" onchange="updateRadioHiv(135, 1)"> <label for="rad_pcm135_pos">( + )</label>
+                                                                    <input type="radio" name="rad_pcm135" id="rad_pcm135_neg" onchange="updateRadioHiv(135, 2)" style="margin-left: 20px;"> <label for="rad_pcm135_neg">( - )</label>
+                                                                    <input type="radio" name="rad_pcm135" id="rad_pcm135_nd" onchange="updateRadioHiv(135, 3)" style="margin-left: 20px;"> <label for="rad_pcm135_nd">Non disponible</label>
+                                                                </div>
+
                                                             </div>
 
                                                             <script>
-                                                                function updateHx(pcmid, value) {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
+                                                                function updateRadioHiv(pcmid, value) {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivStatus.php", {
                                                                         pcmid: pcmid,
                                                                         value: value,
                                                                         client: clientId,
@@ -1410,8 +1408,8 @@ include 'php/fun-pcmi.php';
                                                                     });
                                                                 }
 
-                                                                function fetchHx() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
+                                                                function fetchRadioHiv() {
+                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivStatus.php", {
                                                                         action: "get",
                                                                         client: clientId,
                                                                         service: serviceId,
@@ -1420,9 +1418,10 @@ include 'php/fun-pcmi.php';
                                                                         if (res.status === "success") {
                                                                             const data = res.data;
                                                                             for (let pcmid in data) {
-                                                                                const el = document.getElementById("hx_pcm" + pcmid);
-                                                                                if (el && el.type === "checkbox") {
-                                                                                    el.checked = data[pcmid] === "1";
+                                                                                const val = data[pcmid];
+                                                                                if (val) {
+                                                                                    const radio = document.querySelector(`input[name='rad_pcm${pcmid}'][value='${val}']`);
+                                                                                    if (radio) radio.checked = true;
                                                                                 }
                                                                             }
                                                                         }
@@ -1430,7 +1429,7 @@ include 'php/fun-pcmi.php';
                                                                 }
 
                                                                 $(document).ready(function () {
-                                                                    fetchHx();
+                                                                    fetchRadioHiv();
                                                                 });
                                                             </script>
                                                         </td>
