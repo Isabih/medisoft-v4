@@ -161,7 +161,10 @@ if (!empty($code) && !empty($date)) {
 						</div>
 					</div>
 				</div>
-				<script src="js/bill.js"></script>
+			</div>
+		</div>
+	</div>
+	<script src="js/bill.js"></script>
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
