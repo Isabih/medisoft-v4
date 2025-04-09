@@ -1597,27 +1597,47 @@ include 'php/fun-pcmi.php';
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col">
-                                                            <input type="checkbox" id="pcm157" name="pcmi157"
-                                                                value="157"
-                                                                onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=157";
-																																																																														$retval_select = mysqli_query($link, $select);
-																																																																														if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																															echo 'checked';
-																																																																														}
-																																																																														?>>
-                                                            <label for="Signes1"> Vaccins à administrer ce jour:
-                                                                <br> <input type="date" size="10"
-                                                                    placeholder="Enter Date (YYYY-MM-DD)" id="pcm158"
-                                                                    name="158"
-                                                                    onchange="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=158";
-																																																																															$retval_select = mysqli_query($link, $select);
-																																																																															if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																																while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																																	echo 'value="' . $rowselect['comment'] . '"';
-																																																																																}
-																																																																															}
-																																																																															?> /></label><br>
+                                                            <input type="checkbox" id="vac_pcm157" value="157" onchange="updateVaccinAdmin(157, this.checked ? 1 : 0)">
+                                                            <label for="Signes1"> Vaccins à administrer ce jour:<br>
+
+                                                            <input type="date" size="10" id="vac_pcm158" name="158" placeholder="Enter Date (YYYY-MM-DD)"
+                                                                onchange="updateVaccinAdmin(158, this.value, true)" />
+                                                            </label>
                                                         </td>
+
+                                                        <script>
+                                                            function updateVaccinAdmin(pcmid, value, isComment = false) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    comment: isComment,
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                }, function(res) {
+                                                                    console.log("Vaccin update:", res);
+                                                                });
+                                                            }
+
+                                                            function fetchVaccinAdmin() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
+                                                                    action: "get",
+                                                                    client: <?= $code ?>,
+                                                                    service: <?= $service ?>,
+                                                                    date: "<?= $date ?>"
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        if (res.data['157']) document.getElementById("vac_pcm157").checked = res.data['157'] == 1;
+                                                                        if (res.data['158']) document.getElementById("vac_pcm158").value = res.data['158'];
+                                                                    }
+                                                                });
+                                                            }
+
+                                                            $(document).ready(function () {
+                                                                fetchVaccinAdmin();
+                                                            });
+                                                        </script>
+
                                                     </tr>
                                                 </table>
                                             </details>
