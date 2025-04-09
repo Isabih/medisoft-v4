@@ -88,27 +88,25 @@
                 </div>
             </div>
             <div id="searchResultsAmb" class="suggestions-box"></div>
-            <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="item" id="act_amb_id" readonly>
-            <input type="text" name="type" value="ambulance" readonly>
-            <input type="text" name="unityp" id="priceAmb" readonly>
-            <input type="text" name="service" value="<?= $service ?>">
-            <input type="text" name="period" value="<?php echo $period; ?>">
-            <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="status" value="finished" readonly>
-            <input type="text" name="insured" id="insured_amb" readonly>
-            <input type="text" name="quantity" value="1" readonly>
-            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="hidden" name="client_id" value="<?= $code ?>">
+            <input type="hidden" name="item" id="act_amb_id" readonly>
+            <input type="hidden" name="type" value="ambulance" readonly>
+            <input type="hidden" name="unityp" id="priceAmb" readonly>
+            <input type="hidden" name="service" value="<?= $service ?>">
+            <input type="hidden" name="period" value="<?php echo $period; ?>">
+            <input type="hidden" name="date" value="<?= $date ?>">
+            <input type="hidden" name="status" value="finished" readonly>
+            <input type="hidden" name="insured" id="insured_amb" readonly>
+            <input type="hidden" name="quantity" value="1" readonly>
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
     </div>
     <div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
         <div class="d-flex align-items-start">
-            <div class="iframe-container" style="flex: 1; max-width: 30%; overflow: hidden;">
-                <iframe class="rounded-bill" id="receipt-iframe"
-                    src="
-                    ../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
-                    style="border: none;  width: 100%;"></iframe>
-            </div>
+            <!-- <div class="iframe-container shadow" style="flex: 1;  overflow: hidden;"> -->
+                <iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
+                    style="border: none; max-width: 17%; "></iframe>
+            <!-- </div> -->
 
             <div class="d-flex align-items-center justify-content-center" style="width: 6%; padding-left: 10px;">
                 <form action="bill.php?id=<?= $client_id ?>&date=<?= $date ?>" method="post" style="width: 100%;"

@@ -5,19 +5,19 @@ session_start();
 include '../link.php';
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
-                            if (!empty($code) && !empty($date)) {
-                                $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+if (!empty($code) && !empty($date)) {
+	$services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
 
-                                // if ($services->num_rows == 0) {
-                                //   header("Location: ../homex.php?code1=$code&date=$date");
-                                //   exit;
-                                // }
-                                $serv = $services->fetch_assoc();
-                                $service = $serv['service_id'];
-                                $service_name = $serv['service'];
-                            } else {
-                                $service_name = 'none';
-                            }
+	// if ($services->num_rows == 0) {
+	//   header("Location: ../homex.php?code1=$code&date=$date");
+	//   exit;
+	// }
+	$serv = $services->fetch_assoc();
+	$service = $serv['service_id'];
+	$service_name = $serv['service'];
+} else {
+	$service_name = 'none';
+}
 ?>
 
 <head>
@@ -62,7 +62,7 @@ $code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
 						<span class="badge bg-success text-light m-2 p-2 rounded">
 							<i class="fas fa-check-circle"></i> Paid
 						</span>
-						<span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
+						<!-- <span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-times-circle"></i> Not Paid
 						</span>
 						<span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
@@ -70,11 +70,11 @@ $code = isset($_GET['code1']) ? trim($_GET['code1']) : '';
 						</span>
 						<span class="badge bg-info text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-info-circle"></i> Incomplete
-						</span>
+						</span> -->
 						<!-- did not pay last time -->
-						<span class="badge bg-warning text-light my-2 mr-3 p-2 rounded">
+						<!-- <span class="badge bg-warning text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-question-circle"></i> Did not pay last time
-						</span>
+						</span> -->
 					</div>
 				</div>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">

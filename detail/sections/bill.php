@@ -23,8 +23,8 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
 	<input type="hidden" id="date" value="<?php echo $date; ?>" />
 
-	<div id="receipt-container" class="container mt-3">
-		<div class="row g-3">
+	<div id="receipt-container" class="container mt-1">
+		<div class="row justify-content-center">
 			<!-- Receipt Box -->
 			<div class="col-md-6">
 				<div class="bg-white p-3" id="printMe">
@@ -48,29 +48,29 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 							</table>
 							-------------------------------------<br />
 
-							<div class="d-flex justify-content-between h6">
+							<div class="d-flex justify-content-between">
 								<span><strong>TOTAL</strong></span>
 								<span id="total-amount"><strong>0 RWF</strong></span>
 							</div>
 
 							<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-								<div class="d-flex justify-content-between h6">
+								<div class="d-flex justify-content-between">
 									<span><strong>Total (insured):</strong></span>
 									<span id="total-insured"><strong>0 RWF</strong></span>
 								</div>
-								<div class="d-flex justify-content-between h6">
+								<div class="d-flex justify-content-between">
 									<span><strong>Total (not insured):</strong></span>
 									<span id="total-not-insured"><strong>0 RWF</strong></span>
 								</div>
-								<div class="d-flex justify-content-between h6">
+								<div class="d-flex justify-content-between">
 									<span><strong>TM:</strong></span>
 									<span id="tm-amount"><strong>0 RWF</strong></span>
 								</div>
-								<div class="d-flex justify-content-between h6">
+								<div class="d-flex justify-content-between">
 									<span><strong>TM-Ambulance:</strong></span>
 									<span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
 								</div>
-								<div class="d-flex justify-content-between h6">
+								<div class="d-flex justify-content-between ">
 									<span><strong>TOTAL DUE:</strong></span>
 									<span id="tot-due-amount"><strong>0 RWF</strong></span>
 								</div>
