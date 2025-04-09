@@ -27,6 +27,11 @@ class ConsultController
     $diags = $this->consultModel->getDiagnostics($query);
     echo json_encode($diags);
   }
+  public function searchDiagnostic_sec($query = '')
+  {
+    $diags = $this->consultModel->getDiagnostic_sec($query);
+    echo json_encode($diags);
+  }
 
   public function searchDrugs($query = '')
   {

@@ -284,6 +284,27 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getDiagOrders($client_id, $date = null)
+  {
+    $sql = "SELECT d.english FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
+          WHERE dc.client_id = :client_id";
+
+    if ($date) {
+      $sql .= " AND dc.date = :date";
+    }
+
+    $stmt = $this->db->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
+    if ($date) {
+      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    }
+
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+
   public function getAmbOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
