@@ -1,7 +1,8 @@
 <?php
     /**
-     * updateRadiologyHivStatus.php
-     * Handles update and retrieval of values for pcmid 128–136
+     * updateRadiologyHivChecks.php
+     * 
+     * Handles RX Thorax, IDR, and Sérologie VIH indicators (pcmid 128–136)
      */
 
     header('Content-Type: application/json');
