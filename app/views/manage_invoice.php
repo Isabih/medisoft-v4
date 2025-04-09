@@ -22,8 +22,7 @@
                 <div id="medicines-data"></div>
                 <strong>TOTAL: total</strong>
                 <hr>
-                <!-- <span class="text-primary">Suggestion Prescription</span> -->
-                <!-- <hr> -->
+
             </td>
             <td id="ordersConsumTable">
                 <div id="consumable-data"></div>
@@ -51,8 +50,11 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td class="border-bottom">&nbsp;</td>
-                        <td>Dia</td>
+                        <td>X</td>
+                        <td class="border-bottom" id="ordersDiagTable">
+                            <div id="diag-data"></div>
+                        </td>
+
                     </tr>
                 </tbody>
             </table>
