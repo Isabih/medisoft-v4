@@ -90,7 +90,7 @@ $(document).ready(function() {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
-    window.location.href = `opd-adult.php?service=1&client_id=${client_id}&date=${date}`;
+    window.location.href = `pcmi.php?service=7&client_id=${client_id}&date=${date}`;
   });
 });
 
@@ -170,7 +170,7 @@ $(document).ready(function() {
     let date = $(this).closest('tr').find('.visit-date').val();
     let serviceId = getQueryParam('service'); // Get latest service ID
     if (serviceId) {
-      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }
@@ -255,7 +255,7 @@ $(document).ready(function() {
     let date = $(this).closest('tr').find('.visit-date').val();
     let serviceId = getQueryParam('service'); // Get latest service ID
     if (serviceId) {
-      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }

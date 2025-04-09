@@ -16,11 +16,12 @@ if (!empty($code) && !empty($date)) {
   $serv = $services->fetch_assoc();
   $service = $serv['service_id'];
   $service_name = $serv['service'];
-}else {
+} else {
   $service_name = 'none';
 }
 include 'php/fun-pcmi.php';
 ?>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -46,17 +47,15 @@ include 'php/fun-pcmi.php';
 <body>
   <div class="container-fluid">
     <div class="card">
-      <div class="card-header d-flex">
-        <?php
+
+      <div class="card-body" style="background-color: #EFEFEF;">
+      <?php
         require_once __DIR__ . '/sections/navbar.php';
         ?>
-
-      </div>
-      <div class="card-body">
-        <div class="row">
+      <div class="row">
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
             <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-            <!-- <div class="bg-white m-2 d-flex"> -->
+              <!-- <div class="bg-white m-2 d-flex"> -->
               <?php
               require_once __DIR__ . '/sections/patient.php';
               ?>
@@ -64,20 +63,20 @@ include 'php/fun-pcmi.php';
             <div class="m-2"><br></div>
             <div class="m-2"><br></div>
           </div>
-					<div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
-						<!-- doctor's note -->
-						<?php
-						require_once __DIR__ . '/sections/doctor-notes.php';
-						?>
-					</div>
+          <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
+            <!-- doctor's note -->
+            <?php
+            require_once __DIR__ . '/sections/doctor-notes.php';
+            ?>
+          </div>
           <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
           <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
           <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
               <div class="col-md-2">
-							<?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-							?>
+                <?php
+                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+                ?>
               </div>
               <div class="col-md-9 d-flex justify-content-end flex-wrap">
                 <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
@@ -116,7 +115,7 @@ include 'php/fun-pcmi.php';
               <div class="tab-content ml-5" id="v-pills-tabContent">
                 <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
                   <?php
-                  require_once __DIR__ . '/sections/tabs-consult.php';
+                  require_once __DIR__ . '/../app/views/manage_consult.php';
                   ?>
                 </div>
                 <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
@@ -129,24 +128,7 @@ include 'php/fun-pcmi.php';
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
                 <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
                 <div class="border border-danger mt-1 shadow rounded">
-                  <div class="row">
-                    <div class="col-md-12 text-center text-danger">
-                      <br><br>Invoice
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>1st diagnostics
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>2nd diagnostics
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>Referée
-
-                    </div>
-                  </div>
+                  <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                 </div>
               </div>
             </div>
