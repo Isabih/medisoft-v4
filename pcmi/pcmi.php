@@ -1946,46 +1946,46 @@ include 'php/fun-pcmi.php';
                                             </details>
 
                                             <script>
-                                            function updateOtherProblems(pcmid, value, comment = '') {
-                                                $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
-                                                    pcmid: pcmid,
-                                                    value: value,
-                                                    comment: comment,
-                                                    client: clientId,
-                                                    service: serviceId,
-                                                    date: date
-                                                }, function (res) {
-                                                    console.log("Other problems update:", res);
-                                                });
-                                            }
+                                                function updateOtherProblems(pcmid, value, comment = '') {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
+                                                        pcmid: pcmid,
+                                                        value: value,
+                                                        comment: comment,
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        console.log("Other problems update:", res);
+                                                    });
+                                                }
 
-                                            function fetchOtherProblems() {
-                                                $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
-                                                    action: "get",
-                                                    client: clientId,
-                                                    service: serviceId,
-                                                    date: date
-                                                }, function (res) {
-                                                    if (res.status === "success") {
-                                                        const data = res.data;
-                                                        for (let pcmid in data) {
-                                                            const val = data[pcmid].value;
-                                                            const comment = data[pcmid].comment;
-                                                            const cb = document.getElementById("other_pcm" + pcmid);
-                                                            if (cb) cb.checked = val === "1";
+                                                function fetchOtherProblems() {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
+                                                        action: "get",
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        if (res.status === "success") {
+                                                            const data = res.data;
+                                                            for (let pcmid in data) {
+                                                                const val = data[pcmid].value;
+                                                                const comment = data[pcmid].comment;
+                                                                const cb = document.getElementById("other_pcm" + pcmid);
+                                                                if (cb) cb.checked = val === "1";
 
-                                                            if (pcmid === "189") {
-                                                                document.getElementById("other_pcm189_check").checked = val === "1";
-                                                                document.getElementById("other_pcm189_input").value = comment || '';
+                                                                if (pcmid === "189") {
+                                                                    document.getElementById("other_pcm189_check").checked = val === "1";
+                                                                    document.getElementById("other_pcm189_input").value = comment || '';
+                                                                }
                                                             }
                                                         }
-                                                    }
-                                                });
-                                            }
+                                                    });
+                                                }
 
-                                            $(document).ready(function () {
-                                                fetchOtherProblems();
-                                            });
+                                                $(document).ready(function () {
+                                                    fetchOtherProblems();
+                                                });
                                             </script>
                                         </div>
                                     </div>
