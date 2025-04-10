@@ -1997,94 +1997,85 @@ include 'php/fun-pcmi.php';
                                     <div class="row">
                                         <div class="col-md-6">
                                             <details>
-                                                <summary>Conseils à la mère ou tuteur</summary>
-                                                <table style="font-size:13px; margin:15px;" width="94%" border="1"
-                                                    cellspacing="0" cellpadding="0">
-                                                    <tr bgcolor="#FFF">
-                                                        <td scope="col" rowspan="2">
-                                                            <input type="checkbox" id="pcm190" name="pcmi190"
-                                                                value="190" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=190";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes1"> Allaitement</label><br>
-                                                            <input type="checkbox" id="pcm191" name="pcmi191"
-                                                                value="191" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=191";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes2"> Chauffer l'enfant</label><br>
-                                                            <input type="checkbox" id="pcm192" name="pcmi192"
-                                                                value="192" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=192";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes3"> Espacement des
-                                                                naissances</label><br>
-                                                            <input type="checkbox" id="pcm193" name="pcmi193"
-                                                                value="193" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=193";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes4"> Alimentation</label><br>
-                                                            <input type="checkbox" id="pcm194" name="pcmi194"
-                                                                value="194" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=194";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes5"> Position au sein </label><br>
-                                                            <input type="checkbox" id="pcm397" name="pcmi397"
-                                                                value="397" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,true)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=397";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																} else {
-																																																	echo '****';
-																																																}
-																																																?>>
-                                                            <label for="Signes5"> Traitement à domicile</label><br>
+                                              <summary class="fw-bold">Conseils à la mère ou tuteur</summary>
+                                              <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
+                                                <tr bgcolor="#FFF">
+                                                  <td scope="col" rowspan="2">
+                                                    <?php
+                                                    $motherAdviceFields = [
+                                                      190 => "Allaitement",
+                                                      191 => "Chauffer l'enfant",
+                                                      192 => "Espacement des naissances",
+                                                      193 => "Alimentation",
+                                                      194 => "Position au sein",
+                                                      397 => "Traitement à domicile"
+                                                    ];
+                                                    foreach ($motherAdviceFields as $id => $label): ?>
+                                                      <div class="form-check">
+                                                        <input type="checkbox" id="mom_pcm<?= $id ?>" class="form-check-input" onchange="updateMotherAdvice(<?= $id ?>, this.checked ? 1 : 0)">
+                                                        <label class="form-check-label" for="mom_pcm<?= $id ?>"><?= $label ?></label>
+                                                      </div>
+                                                    <?php endforeach; ?>
 
-                                                            <label for="Signes5">&nbsp; Quand revenir:
-                                                                <input type="date" size="6" placeholder="Enter Date"
-                                                                    id="pcm398" name="398" onchange="checkthis(this.type,
-																									<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,
-																									<?php echo $code; ?>,true)" <?php
-																																							$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=398";
-																																							$retval_select = mysqli_query($link, $select);
-																																							if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																								while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																									echo 'value="' . $rowselect['comment'] . '"';
-																																								}
-																																							}
-																																							?> />
-                                                            </label><br>
-
-                                                        </td>
-                                                    </tr>
-                                                    <tr bgcolor="#FEFEFE">
-
-                                                    </tr>
-                                                </table>
+                                                    <label class="form-label fw-bold mt-2" for="mom_pcm398">Quand revenir:</label>
+                                                    <input type="date" class="form-control w-auto d-inline" id="mom_pcm398" onchange="updateMotherAdviceDate(398, this.value)">
+                                                  </td>
+                                                </tr>
+                                              </table>
                                             </details>
+
+                                            <script>
+                                              function updateMotherAdvice(pcmid, value) {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateMotherAdvice.php", {
+                                                  pcmid: pcmid,
+                                                  value: value,
+                                                  client: clientId,
+                                                  service: serviceId,
+                                                  date: date
+                                                }, function (res) {
+                                                  console.log("Mother advice update:", res);
+                                                });
+                                              }
+
+                                              function updateMotherAdviceDate(pcmid, value) {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateMotherAdvice.php", {
+                                                  pcmid: pcmid,
+                                                  comment: value,
+                                                  value: 1,
+                                                  client: clientId,
+                                                  service: serviceId,
+                                                  date: date
+                                                }, function (res) {
+                                                  console.log("Return date saved:", res);
+                                                });
+                                              }
+
+                                              function fetchMotherAdvice() {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateMotherAdvice.php", {
+                                                  action: "get",
+                                                  client: clientId,
+                                                  service: serviceId,
+                                                  date: date
+                                                }, function (res) {
+                                                  if (res.status === "success") {
+                                                    const data = res.data;
+                                                    for (let pcmid in data) {
+                                                      const val = data[pcmid];
+                                                      if (pcmid === "398") {
+                                                        document.getElementById("mom_pcm398").value = val;
+                                                      } else {
+                                                        const checkbox = document.getElementById("mom_pcm" + pcmid);
+                                                        if (checkbox) checkbox.checked = val === "1";
+                                                      }
+                                                    }
+                                                  }
+                                                });
+                                              }
+
+                                              $(document).ready(function () {
+                                                fetchMotherAdvice();
+                                              });
+                                            </script>
                                         </div>
 
                                         <div class="col-md-6">
