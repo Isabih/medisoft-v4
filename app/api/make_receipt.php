@@ -41,7 +41,7 @@ try {
     WHERE o.insured = 1 
       AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
-      AND o.date = :date
+      AND o.date = :date AND o.status = 'finished'
   ");
 
   $stmtInsured->bindParam(':client_id', $client_id);
@@ -76,7 +76,7 @@ try {
     WHERE o.insured = 0 
       AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
-      AND o.date = :date
+      AND o.date = :date AND o.status = 'finished'
   ");
 
   $stmtNotInsured->bindParam(':client_id', $client_id);
@@ -90,12 +90,43 @@ try {
     $total_not_insured += $order['line_total_not_insured'];
   }
 
+  // Calculate TM and TM-Ambulance if applicable a patient get only one item
+  $ambulance = $pdo->prepare("SELECT       
+    o.item,
+    o.type,
+    o.quantity,
+    o.unityp,
+    o.insured, 
+    a.act AS item_name
+   FROM orders o 
+   JOIN acts a ON o.item = a.act_id 
+   WHERE o.insured = 1 AND o.type = 'ambulance'
+   AND o.client_id = :client_id AND o.date = :date AND o.status = 'finished'");
+  $ambulance->bindParam(':client_id', $client_id);
+  $ambulance->bindParam(':date', $date);
+  $ambulance->execute();
+  $ambulance = $ambulance->fetchAll(PDO::FETCH_ASSOC);
+
+  $tm_ambulance_amount = 0;
+  foreach ($ambulance as &$order) {
+    $order['line_total_ambulance'] = $order['quantity'] * $order['unityp'];
+    $tm_ambulance_amount += $order['line_total_ambulance'];
+  }
+  // if ($ambulance) {
+  //   // $amb=$ambulance['item_name'];
+  //   $tm_ambulance_amount = $ambulance['quantity'] * $ambulance['unityp'];
+  // } else {
+  //   $tm_ambulance_amount = 0;
+  // }
+
   echo json_encode([
     "status" => "success",
     "orders_insured" => $ordersInsured,
     "orders_not_insured" => $ordersNotInsured,
     "total_insured" => $total_insured,
-    "total_not_insured" => $total_not_insured
+    "total_not_insured" => $total_not_insured,
+    "orders_ambulance" => $ambulance,
+    "total_ambulance" => $tm_ambulance_amount
   ]);
 } catch (Exception $e) {
   echo json_encode([

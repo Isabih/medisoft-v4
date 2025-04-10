@@ -6,21 +6,31 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
-if (!empty($code) && !empty($date)) {
-  $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+include_once('../app/api/get_one_client_info.php');
 
-  // if ($services->num_rows == 0) {
-  //   header("Location: ../homex.php?code1=$code&date=$date");
-  //   exit;
-  // }
-  $serv = $services->fetch_assoc();
-  $service = $serv['service_id'];
-  $service_name = $serv['service'];
-}else {
-  $service_name = 'none';
+$client = getClientInfo($code);
+if ($client['age_group'] == 'White') {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+  exit;
+} elseif ($client['age_group'] == 'Yellow') {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+  exit;
+} elseif ($client['age_group'] == 'Adult') {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+  exit;
 }
+
+$service_name = htmlspecialchars($client['service']);
+$service = $client['service_id'];
 include 'php/fun-pcmi.php';
 ?>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -45,109 +55,337 @@ include 'php/fun-pcmi.php';
 
 <body>
   <div class="container-fluid">
-    <div class="card">
-      <div class="card-header d-flex">
-        <?php
-        require_once __DIR__ . '/sections/navbar.php';
-        ?>
-
-      </div>
-      <div class="card-body">
-        <div class="row">
-          <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <div class="row h5 bg-light m-2 border border-light p-2 rounded">
+    <div class="card-body" style="background-color: #EFEFEF;">
+      <?php
+      require_once __DIR__ . '/sections/navbar.php';
+      ?>
+      <div class="row">
+        <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+          <div class="row h5 bg-light m-2 border border-light p-2 rounded">
             <!-- <div class="bg-white m-2 d-flex"> -->
-              <?php
-              require_once __DIR__ . '/sections/patient.php';
-              ?>
-            </div>
-            <div class="m-2"><br></div>
-            <div class="m-2"><br></div>
-          </div>
-          <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
-            <!-- doctor's note -->
             <?php
-              require_once __DIR__ . '/sections/doctor-notes.php';
+            require_once __DIR__ . '/sections/patient.php';
+            $date_opd = $date;
             ?>
           </div>
-          <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-          <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
-          <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-            <div class="row">
-              <div class="col-md-2">
-							<?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-							?>
-              </div>
-              <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
-                <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
-                  Fiche MUSA
-                </a>
-                <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
-                  Fiche du Patient
-                </a>
-                <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
-                <button class="btn btn-info position-relative m-2">Edit</button>
-                <button class="btn btn-warning position-relative m-2">Complete</button>
-              </div>
+          <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+            <label class="my-1 h6 bg-light border border-light p-2 rounded">
+              Zone:
+              <input type="radio" name="zone_selection" id="pcm39"
+                onclick="updateZoneSelection(39, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+              HZ:
+              <input type="radio" name="zone_selection" id="pcm40"
+                onclick="updateZoneSelection(40, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+              HD:
+              <input type="radio" name="zone_selection" id="pcm41"
+                onclick="updateZoneSelection(41, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+              <script>
+                // Function to update zone selection via API.
+                function updateZoneSelection(selectedValue, date, client, service) {
+                  $.ajax({
+                    url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                    type: "GET",
+                    data: "value=" + selectedValue +
+                      "&date=" + date +
+                      "&client=" + client +
+                      "&service=" + service +
+                      "&type=radio",
+                    success: function(response) {
+                      console.log("Zone selection updated: " + response.message);
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      alert("Error updating zone selection: " + errorThrown);
+                    }
+                  });
+                }
 
-            </div>
+                // On page load, retrieve the existing zone selection and pre-check the radio button.
+                $(document).ready(function() {
+                  $.ajax({
+                    url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                    type: "GET",
+                    data: "action=get" +
+                      "&date=" + "<?= $date_opd ?>" +
+                      "&client=" + "<?= $code ?>" +
+                      "&service=" + "<?= $service ?>",
+                    success: function(response) {
+                      if (response.status === 'success' && response
+                        .selected !== null) {
+                        $("input[name='zone_selection'][id='pcm" + response
+                          .selected + "']").prop("checked", true);
+                      }
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      console.log("Error retrieving zone selection: " +
+                        errorThrown);
+                    }
+                  });
+                });
+              </script>
+              ,&nbsp;&nbsp;
+              Poids:
+              <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+              NC:
+              <input type="radio" name="nac_selection" id="pcm2"
+                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+              AC:
+              <input type="radio" name="nac_selection" id="pcm3"
+                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+              <script>
+                // Function to update NAC selection via API.
+                function updateNACSelection(selectedValue, date, client, service) {
+                  $.ajax({
+                    url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                    type: "GET",
+                    data: "value=" + selectedValue +
+                      "&date=" + date +
+                      "&client=" + client +
+                      "&service=" + service +
+                      "&type=radio",
+                    success: function(response) {
+                      console.log("NAC selection updated: " + response.message);
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      alert("Error updating NAC selection: " + errorThrown);
+                    }
+                  });
+                }
+
+                // On page load, retrieve the existing NAC selection and pre-check the radio button.
+                $(document).ready(function() {
+                  $.ajax({
+                    url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                    type: "GET",
+                    data: "action=get" +
+                      "&date=" + "<?= $date_opd ?>" +
+                      "&client=" + "<?= $code ?>" +
+                      "&service=" + "<?= $service ?>",
+                    success: function(response) {
+                      if (response.status === 'success' && response
+                        .selected !== null) {
+                        $("input[name='nac_selection'][id='pcm" + response
+                          .selected + "']").prop("checked", true);
+                      }
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      console.log("Error retrieving NAC selection: " +
+                        errorThrown);
+                    }
+                  });
+                });
+              </script>
+              ,&nbsp;&nbsp;
+              Taille:
+              <input type="number" id="tailleInput" value="" onchange="updateTailleAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;">
+              <script>
+                const clientId = <?= $code ?>;
+                const serviceId = <?= $service ?>;
+                const date = '<?= $date ?>';
+
+                function updateTailleAPI(val) {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
+                    value: val,
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    console.log("Updated:", response);
+                  });
+                }
+
+                function fetchTaille() {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
+                    action: 'get',
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    if (response.status === 'success' && response.taille !== null) {
+                      document.getElementById('tailleInput').value = response.taille;
+                    }
+                  });
+                }
+
+                // Fetch Taille on page load
+                $(document).ready(function() {
+                  fetchTaille();
+                });
+              </script>
+
+              Temperature:
+              <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;"> &deg;C
+              <script>
+                function updateTemperatureAPI(val) {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                    value: val,
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    console.log("Temperature updated:", response);
+                  });
+                }
+
+                function fetchTemperature() {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                    action: 'get',
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    if (response.status === 'success' && response.temperature !== null) {
+                      document.getElementById('temperatureInput').value = response.temperature;
+                    }
+                  });
+                }
+
+                // Fetch temperature on page load
+                $(document).ready(function() {
+                  fetchTemperature();
+                });
+              </script>
+
+              <!-- Tension: -->
+              Oxygen:
+              <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;">&nbsp;
+              <script>
+                function updateOxygenAPI(val) {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                    value: val,
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    console.log("Oxygen updated:", response);
+                  });
+                }
+
+                function fetchOxygen() {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                    action: 'get',
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    if (response.status === 'success' && response.oxygen !== null) {
+                      document.getElementById('oxygenInput').value = response.oxygen;
+                    }
+                  });
+                }
+
+                $(document).ready(function() {
+                  fetchOxygen();
+                });
+              </script>
+
+              Transferée par CHW:
+              Oui
+              <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+
+              <script>
+                function updateChwTransfer(checked) {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                    value: checked ? 1 : 0,
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    console.log("CHW transfer updated:", response);
+                  });
+                }
+
+                function fetchChwTransfer() {
+                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                    action: 'get',
+                    client: clientId,
+                    service: serviceId,
+                    date: date
+                  }, function(response) {
+                    if (response.status === 'success') {
+                      document.getElementById('chwCheckbox').checked = response.chwTransfer;
+                    }
+                  });
+                }
+
+                $(document).ready(function() {
+                  fetchChwTransfer();
+                });
+              </script>
+
+              </form>
+            </label>
+            <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
           </div>
-          <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
-            <div class="d-flex align-items-start">
-              <div class="nav flex-column nav-pills p-4 bg-danger me-3 rounded" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                <div class="nav-link mb-1">dddddddddddddd</div>
-                <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
-                <button class="nav-link mb-1" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Dépistage TB, TB Screening</button>
-                <button class="nav-link mb-1" id="v-pills-messages-tab" data-bs-toggle="pill" data-bs-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Dépistage VIH /HIV Screening</button>
-                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage OEIL /EYE Screening</button>
-                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage IST,IST SCREENING</button>
-                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Depistage NCDs/Screening NCDs</button>
-                <div class="nav-link mb-1">dddddddddddddd</div>
-                <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">
-                  Statut d'enregistrement,Etat Gravidique <br>
-                  Resultat Ex Parasitologique (TDR ou GE)
-                </button>
-                <div class="nav-link mb-1">dddddddddddddd</div>
+          <div class="m-2" style="width:85% !important;">
+            <?= plaintes($link, $date, $code, 215); ?>
+          </div>
+          <!-- <div class="m-2"><br></div> -->
+          <!-- <div class="m-2"><br></div> -->
+        </div>
+        <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
+          <!-- doctor's note -->
+          <?php
+          require_once __DIR__ . '/sections/doctor-notes.php';
+          ?>
+        </div>
+        <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
+          <div class="row">
+            <div class="col-md-2">
+              <?php
+              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+              ?>
+            </div>
+            <div class="col-md-9 d-flex justify-content-end flex-wrap">
+              <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                Fiche MUSA
+              </a>
+              <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                Fiche du Patient
+              </a>
+              <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
+              <button class="btn btn-info position-relative m-2">Edit</button>
+              <button class="btn btn-warning position-relative m-2">Complete</button>
+            </div>
 
-                <button class="nav-link mb-1 bg-success" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Historique</button>
+          </div>
+        </div>
+        <div class="col-md-12 mt-1 mx-1 bg-white shadow-sm">
+          <div class="d-flex align-items-start">
+            <div class="nav flex-column nav-pills p-4 bg-danger me-3 rounded" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+              <div class="nav-link mb-1">dddddddddddddd</div>
+              <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+              <button class="nav-link mb-1" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Dépistage TB, TB Screening</button>
+              <button class="nav-link mb-1" id="v-pills-messages-tab" data-bs-toggle="pill" data-bs-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Dépistage VIH /HIV Screening</button>
+              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage OEIL /EYE Screening</button>
+              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage IST,IST SCREENING</button>
+              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Depistage NCDs/Screening NCDs</button>
+              <div class="nav-link mb-1">dddddddddddddd</div>
+              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">
+                Statut d'enregistrement,Etat Gravidique <br>
+                Resultat Ex Parasitologique (TDR ou GE)
+              </button>
+              <div class="nav-link mb-1">dddddddddddddd</div>
+
+              <button class="nav-link mb-1 bg-success" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Historique</button>
+            </div>
+            <div class="tab-content ml-5" id="v-pills-tabContent">
+              <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                <?php
+                require_once __DIR__ . '/../app/views/manage_consult.php';
+                ?>
               </div>
-              <div class="tab-content ml-5" id="v-pills-tabContent">
-                <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
-                  <?php
-                  require_once __DIR__ . '/sections/tabs-consult.php';
-                  ?>
-                </div>
-                <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
-                  <br><br>
-                </div>
-                <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab">hhhhhhhhhhbr <br></div>
-                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-                <div class="border border-danger mt-1 shadow rounded">
-                  <div class="row">
-                    <div class="col-md-12 text-center text-danger">
-                      <br><br>Invoice
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>1st diagnostics
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>2nd diagnostics
-
-                    </div>
-                    <div class="col-md-4 text-center text-danger">
-                      <br><br>Referée
-
-                    </div>
-                  </div>
-                </div>
+              <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
+                <br><br>
+              </div>
+              <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab">hhhhhhhhhhbr <br></div>
+              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+              <div class="border border-danger mt-1 shadow rounded">
+                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
             </div>
           </div>

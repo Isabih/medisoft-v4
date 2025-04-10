@@ -39,7 +39,8 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic.php?query=${query}`;
+  const url = `http://localhost/medisoft/app/api/get_diagnostic
+  _sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);

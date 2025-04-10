@@ -40,6 +40,19 @@ class Consult
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getDiagnostic_sec($search = '')
+  {
+    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 5";
+    
+    $stmt = $this->db->prepare($sql);
+    
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
   public function getDrugs($search = '')
   {
     $sql = "SELECT prod_id,description,full_desc,unit_price,qtty,insured FROM products WHERE description LIKE :search OR  full_desc LIKE :search LIMIT 5";
