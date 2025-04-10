@@ -14,12 +14,12 @@ if ($client['age_group'] == 'White') {
   $date = $client['date'];
   header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
   exit;
-}elseif ($client['age_group'] == 'Yellow') {
+} elseif ($client['age_group'] == 'Yellow') {
   $service = $client['service_id'];
   $date = $client['date'];
   header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
   exit;
-}elseif ($client['age_group'] == 'Red') {
+} elseif ($client['age_group'] == 'Red') {
   $service = $client['service_id'];
   $date = $client['date'];
   header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
@@ -32,28 +32,28 @@ $service = $client['service_id'];
 ?>
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-    <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
-    <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/accordion.css">
-    <script src="../app/views/js/manage_consult.js"></script>
-    <script src="js/opd.js"></script>
-    <title>Medisoft OPD</title>
-    <style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+  <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
+  <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/accordion.css">
+  <script src="../app/views/js/manage_consult.js"></script>
+  <script src="js/opd.js"></script>
+  <title>Medisoft OPD</title>
+  <style>
     body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-image: url('../img/31.jpg');
+      background-size: cover;
+      background-attachment: fixed;
+      font-family: 'Arial', sans-serif;
     }
-    </style>
+  </style>
 </head>
 <?php include 'php/fun-opd.php'; ?>
 
@@ -207,6 +207,9 @@ $service = $client['service_id'];
           require_once __DIR__ . '/sections/doctor-notes.php';
           ?>
         </div>
+        <?php
+        require_once __DIR__ . '/../app/rhie/history_popup.php';
+        ?>
         <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
           <div class="row">
             <div class="col-md-2">
@@ -215,7 +218,7 @@ $service = $client['service_id'];
               ?>
             </div>
             <div class="col-md-9 d-flex justify-content-end flex-wrap">
-              <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+              <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
                 Fiche MUSA
               </a>
@@ -1100,8 +1103,8 @@ $service = $client['service_id'];
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
             </div>
+          </div>
         </div>
-    </div>
 </body>
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
