@@ -80,18 +80,20 @@ class Diagnostic
 
     public function getDiag($client_id, $date = null)
     {
-    //     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
-    // FROM orders o    JOIN products p ON o.item = p.prod_id    WHERE o.type='med' AND o.client_id = :client_id";
-        $sql = "SELECT d.english 
-    FROM diags d    JOIN diag_client dc ON d.id = dc.diag_id    WHERE d.client_id = :client_id";
+        $sql = "SELECT d.english FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
+          WHERE dc.client_id = :client_id";
+
         if ($date) {
-            $sql .= " AND d.date = :date";
+            $sql .= " AND dc.date = :date";
         }
+
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
         if ($date) {
             $stmt->bindParam(':date', $date, PDO::PARAM_STR);
         }
+
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
