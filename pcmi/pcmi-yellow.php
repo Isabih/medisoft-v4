@@ -178,7 +178,7 @@ include 'php/fun-pcmi.php';
                 </script>
                 ,&nbsp;&nbsp;
                 Taille:
-                <input type="number" id="tailleInput" value="" onchange="updateTailleAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;">
+                <input type="number" id="tailleInput" value="" onchange="updateTailleAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">
                 <script>
                   const clientId = <?= $code ?>;
                   const serviceId = <?= $service ?>;
@@ -215,7 +215,7 @@ include 'php/fun-pcmi.php';
                 </script>
 
                 Temperature:
-                <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;"> &deg;C
+                <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
                 <script>
                   function updateTemperatureAPI(val) {
                     $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
@@ -249,7 +249,7 @@ include 'php/fun-pcmi.php';
 
                 <!-- Tension: -->
                 Oxygen:
-                <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px; border-radius:5px; border:0px;">&nbsp;
+                <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
                 <script>
                   function updateOxygenAPI(val) {
                     $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
@@ -321,8 +321,7 @@ include 'php/fun-pcmi.php';
             <div class="m-2" style="width:85% !important;">
               <?= plaintes($link, $date, $code, 215); ?>
             </div>
-            <!-- <div class="m-2"><br></div> -->
-            <!-- <div class="m-2"><br></div> -->
+
           </div>
           <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
             <!-- doctor's note -->
@@ -330,8 +329,9 @@ include 'php/fun-pcmi.php';
             require_once __DIR__ . '/sections/doctor-notes.php';
             ?>
           </div>
-          <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-          <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
+          <?php
+				require_once __DIR__ . '/../app/rhie/history_popup.php';
+				?>
           <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
               <div class="col-md-2">
@@ -340,7 +340,7 @@ include 'php/fun-pcmi.php';
                 ?>
               </div>
               <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+                <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
                 <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
                   Fiche MUSA
                 </a>
