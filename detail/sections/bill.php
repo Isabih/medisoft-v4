@@ -15,14 +15,14 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	<title>Health Center Receipt</title>
 	<!-- Bootstrap CSS -->
 	<link href="../../bootstrap/css/bootstrap.min.css" rel="stylesheet">
-	<link href="css/bill.css" rel="stylesheet" type="text/css" />
+	<link href="../css/bill.css" rel="stylesheet" type="text/css" />
 	<script src="js/bill.js"></script>
 </head>
 
 <body>
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
 	<input type="hidden" id="date" value="<?php echo $date; ?>" />
-
+	<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 	<div id="receipt-container" class="container mt-1">
 		<div class="row justify-content-center">
 			<!-- Receipt Box -->
@@ -83,14 +83,11 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 					</font>
 				</div>
 			</div>
-
-
-        </div>
-    </div>
-
-    </center>
-    </font>
-    <script src="../js/bill.js"></script>
+		</div>
+	</div>
+	</center>
+	</font>
+	<script src="../js/bill.js"></script>
 
 </body>
 
