@@ -2149,91 +2149,85 @@ include 'php/fun-pcmi.php';
                                     <div class="row">
                                         <div class="col-md-6">
                                             <details>
-                                                <summary>SUIVI</summary>
-                                                <table style="font-size:13px; margin:15px;" width="94%" border="1"
-                                                    cellspacing="0" cellpadding="0">
-                                                    <tr bgcolor="#FFF">
-                                                        <td scope="col" rowspan="2">
-                                                            <label for="Signes2"> Fait le <input type="date" size="6"
-                                                                    placeholder="Enter Date" id="pcm203" name="203"
-                                                                    onchange="checkthis(this.type,
-																							<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=203";
-																																																																						$retval_select = mysqli_query($link, $select);
-																																																																						if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																							while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																								echo 'value="' . $rowselect['comment'] . '"';
-																																																																							}
-																																																																						}
-																																																																						?> /></label><br><br>
-                                                            <label for="Signes2"> <b>-Résultat:</b></label><br>
-                                                            <input type="checkbox" id="pcm204" name="pcmi204"
-                                                                value="204" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=204";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes1"> Amélioré</label><br>
-                                                            <input type="checkbox" id="pcm205" name="pcmi205"
-                                                                value="205" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=205";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes2"> Détérioré</label><br>
-                                                            <input type="checkbox" id="pcm206" name="pcmi206"
-                                                                value="206" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php
-																																																$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=206";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes3"> Stationnaire</label><br>
-                                                            <input type="checkbox" id="pcm207" name="pcmi207"
-                                                                value="207" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																							this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=207";
-																																																$retval_select = mysqli_query($link, $select);
-																																																if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																	echo 'checked';
-																																																}
-																																																?>>
-                                                            <label for="Signes4"> Non documenté</label><br>
-                                                            <input type="checkbox" id="pcm208" name="pcmi208"
-                                                                value="208" onclick="checkthis(this.type,<?php echo date('Ymd', strtotime($date)); ?>,
-																									this.value,this.name,<?php echo $code; ?>,false)" <?php $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=208";
-																																																		$retval_select = mysqli_query($link, $select);
-																																																		if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																			echo 'checked';
-																																																		}
-																																																		?>>
-                                                            <label for="Signes5"> Décédé</label><br>
-                                                            <label for="Signes5"> Conduite à tenir:<input type="date"
-                                                                    size="6" placeholder="Enter Date" id="pcm209"
-                                                                    name="209" onchange="checkthis(this.type,
-																							<?php echo date('Ymd', strtotime($date)); ?>,this.value,this.name,<?php echo $code; ?>,true)" <?php
-																																																																						$select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=209";
-																																																																						$retval_select = mysqli_query($link, $select);
-																																																																						if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-																																																																							while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-																																																																								echo 'value="' . $rowselect['comment'] . '"';
-																																																																							}
-																																																																						}
-																																																																						?> />
-                                                            </label><br>
-                                                        </td>
-                                                    </tr>
-                                                    <tr bgcolor="#FEFEFE">
+                                                <summary class="fw-bold">SUIVI</summary>
+                                                <table class="table table-bordered text-sm mt-3 w-100">
+                                                    <tr>
+                                                        <td>
+                                                            <label class="form-label">Fait le:
+                                                                <input type="date" id="suivi_pcm203" class="form-control d-inline w-auto"
+                                                                    onchange="updateSuivi(203, '', this.value)">
+                                                            </label><br><br>
 
+                                                            <label class="fw-bold">- Résultat:</label><br>
+
+                                                            <?php
+                                                            $suiviResultats = [
+                                                                204 => "Amélioré",
+                                                                205 => "Détérioré",
+                                                                206 => "Stationnaire",
+                                                                207 => "Non documenté",
+                                                                208 => "Décédé"
+                                                            ];
+                                                            foreach ($suiviResultats as $pcmid => $label): ?>
+                                                                <div class="form-check">
+                                                                    <input type="checkbox" class="form-check-input" id="suivi_pcm<?= $pcmid ?>"
+                                                                        onchange="updateSuivi(<?= $pcmid ?>, this.checked ? 1 : 0)">
+                                                                    <label class="form-check-label" for="suivi_pcm<?= $pcmid ?>"><?= $label ?></label>
+                                                                </div>
+                                                            <?php endforeach; ?>
+
+                                                            <br>
+                                                            <label for="suivi_pcm209">Conduite à tenir:
+                                                                <input type="date" id="suivi_pcm209" class="form-control d-inline w-auto"
+                                                                    onchange="updateSuivi(209, '', this.value)">
+                                                            </label>
+                                                        </td>
                                                     </tr>
                                                 </table>
                                             </details>
+
+                                            <script>
+                                                function updateSuivi(pcmid, value = '', comment = '') {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateSuivi.php", {
+                                                        pcmid: pcmid,
+                                                        value: value,
+                                                        comment: comment,
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        console.log("Suivi update:", res);
+                                                    });
+                                                }
+
+                                                function fetchSuivi() {
+                                                    $.get("http://localhost/medisoft/APIs/pcm/updateSuivi.php", {
+                                                        action: 'get',
+                                                        client: clientId,
+                                                        service: serviceId,
+                                                        date: date
+                                                    }, function (res) {
+                                                        if (res.status === "success") {
+                                                            const data = res.data;
+                                                            for (let pcmid in data) {
+                                                                const value = data[pcmid].value;
+                                                                const comment = data[pcmid].comment;
+
+                                                                if ([203, 209].includes(parseInt(pcmid))) {
+                                                                    document.getElementById("suivi_pcm" + pcmid).value = comment;
+                                                                } else {
+                                                                    document.getElementById("suivi_pcm" + pcmid).checked = value == 1;
+                                                                }
+                                                            }
+                                                        }
+                                                    });
+                                                }
+
+                                                $(document).ready(function () {
+                                                    fetchSuivi();
+                                                });
+                                            </script>
+
                                         </div>
                                         <div class="col-md-6">
                                             <details>
