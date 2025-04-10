@@ -24,7 +24,7 @@ if (!$date || !$client || !$service) {
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
     $query = "SELECT pcmid, value, comment FROM evaluations 
               WHERE client_id = $client AND date = '$date' AND user_id = $user_id 
-              AND pcmid BETWEEN 180 AND 189";
+              AND pcmid IN (180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 395)";
     $result = mysqli_query($link, $query);
     $data = [];
     while ($row = mysqli_fetch_assoc($result)) {
