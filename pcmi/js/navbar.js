@@ -65,6 +65,7 @@ $(document).ready(function() {
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
+                <td>${client.age}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
                 <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
@@ -90,7 +91,8 @@ $(document).ready(function() {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
-    window.location.href = `opd-adult.php?service=1&client_id=${client_id}&date=${date}`;
+    serviceId = getQueryParam('service'); // Get the service ID from the URL
+    window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
   });
 });
 
@@ -147,6 +149,7 @@ $(document).ready(function() {
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
+              <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
               <td><a href='#' class='btn btn-primary go-btn-complete' data-id='${client.client_id}'>Go</a></td>
@@ -170,7 +173,7 @@ $(document).ready(function() {
     let date = $(this).closest('tr').find('.visit-date').val();
     let serviceId = getQueryParam('service'); // Get latest service ID
     if (serviceId) {
-      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }
@@ -232,6 +235,7 @@ $(document).ready(function() {
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
+              <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
               <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.client_id}'>Go</a></td>
@@ -255,7 +259,7 @@ $(document).ready(function() {
     let date = $(this).closest('tr').find('.visit-date').val();
     let serviceId = getQueryParam('service'); // Get latest service ID
     if (serviceId) {
-      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }

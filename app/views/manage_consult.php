@@ -80,15 +80,22 @@
     </div>
 
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
-        <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-                placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-            <button type="button" class="btn btn-primary mx-3" id="okConsult">OK</button>
-        </div>
-        <div id="searchResultsDiag" class="suggestions-box"></div>
-        <input type="hidden" id="diagid" readonly>
-        <input type="hidden" id="client_id" value="<?= $code ?>">
-        <input type="hidden" id="date" value="<?= $date ?>">
+        <form id="orderDiagForm">
+            <div class="d-flex">
+                <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+                    placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </div>
+            <div id="searchResultsDiag" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="diag_id" id="diagid" readonly>
+            <input type="text" name="diag_id_sec" value="0" readonly>
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="ref" value="none" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="text" name="online" value="0" readonly>
+            <input type="text" name="rhie_status" value="0" readonly>
+        </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
         <form id="orderDrugForm">
@@ -117,7 +124,7 @@
             <input type="hidden" name="status" value="finished" readonly>
             <input type="hidden" name="insured" id="insured_drug" readonly>
             <input type="hidden" name="availableqtty" id="qtty" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id']?? ''?>">
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <div id="qty-feedback" class="col-5"></div>
         </form>
     </div>
@@ -142,7 +149,7 @@
             <input type="hidden" name="status" value="finished" readonly>
             <input type="hidden" name="insured" value="1" readonly>
             <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id']?? ''?>">
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <div id="qtyconsum-feedback" class="col-5"></div>
         </form>
     </div>
@@ -164,7 +171,7 @@
             <input type="hidden" name="status" value="finished" readonly>
             <input type="hidden" name="insured" id="insured_acts" readonly>
             <input type="hidden" name="quantity" value="1" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id']?? ''?>">
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-hospital" role="tabpanel" aria-labelledby="nav-hospital-tab">
@@ -201,7 +208,7 @@
             <input type="hidden" name="status" value="finished" readonly>
             <input type="hidden" name="insured" id="insured_hosp" readonly>
             <input type="hidden" name="quantity" value="1" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id']??'' ?>">
+            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-refer" role="tabpanel" aria-labelledby="nav-refer-tab">
@@ -214,14 +221,21 @@
         <input type="hidden" id="date" value="<?= $date ?>">
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-sec-diag" role="tabpanel" aria-labelledby="nav-sec-diag-tab">
-        <div class="d-flex">
-            <input class="col-5 form-control border border-success" type="text" id="searchSecondDiag"
-                placeholder="Search Second Diag..." autocomplete="off" onkeyup="fetchSecondDiag(this.value)">
-            <button type=" button" class="btn btn-primary mx-3" id="okConsult">OK</button>
-        </div>
-        <div id="searchResultsSecondDiag" class="suggestions-box"></div>
-        <input type="hidden" id="secdiagid" readonly>
-        <input type="hidden" id="client_id" value="<?= $code ?>">
-        <input type="hidden" id="date" value="<?= $date ?>">
+        <form id="orderSecondDiagForm">
+            <div class="d-flex">
+                <input class="col-5 form-control border border-success" type="text" id="searchSecondDiag"
+                    placeholder="Search Second Diag..." autocomplete="off" onkeyup="fetchSecondDiag(this.value)">
+                <button type=" submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+            </div>
+            <div id="searchResultsSecondDiag" class="suggestions-box"></div>
+            <input type="text" name="client_id" value="<?= $code ?>">
+            <input type="text" name="diag_id" id="diagid" value="none" readonly>
+            <input type="text" name="diad_id_sec" id="secdiagid" readonly>
+            <input type="text" name="date" value="<?= $date ?>">
+            <input type="text" name="ref" value="none" readonly>
+            <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+            <input type="text" name="online" value="0" readonly>
+            <input type="text" name="rhie_status" value="0" readonly>
+        </form>
     </div>
 </div>
