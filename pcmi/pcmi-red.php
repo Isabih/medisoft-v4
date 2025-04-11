@@ -422,7 +422,7 @@ include 'php/fun-pcmi.php';
                   <div class="row">
                       <div class="col-md-6">
                         <details class="border rounded shadow-sm p-3 mb-4 bg-white">
-                          <summary class="fw-bold text-primary fs-5">🦠 Possibilité d'infection Bactérienne ou maladie grave</summary>
+                          <summary class="fw-bold text-primary fs-5">Possibilité d'infection Bactérienne ou maladie grave</summary>
 
                           <div class="row mt-3 g-3">
                               <div class="col-md-6">
@@ -504,10 +504,115 @@ include 'php/fun-pcmi.php';
                               });
                           });
                           </script>
-                      </details>
+                        </details>
                       </div>
                       <div class="col-md-6">
-                        Possibilité d'infection Bactérienne,Diarrhée
+                        <details class="border rounded shadow-sm p-3 mb-4 bg-white">
+                          <summary class="fw-bold text-success fs-5">💩 Diarrhée</summary>
+
+                          <div class="row g-3 mt-2">
+                              <div class="col-md-6">
+                                  <div class="mb-2">Avez-vous observé une diarrhée ?</div>
+                                  <div class="form-check form-check-inline">
+                                      <input class="form-check-input" type="radio" id="diarrhee_oui" name="diarrhee_group" value="oui"
+                                             onclick="updateDiarrheeOuiNo('oui', '')">
+                                      <label class="form-check-label" for="diarrhee_oui">Oui</label>
+                                  </div>
+                                  <div class="form-check form-check-inline">
+                                      <input class="form-check-input" type="radio" id="diarrhee_no" name="diarrhee_group" value="no"
+                                             onclick="updateDiarrheeOuiNo('no', $('#diarrhee_days').val())">
+                                      <label class="form-check-label" for="diarrhee_no">Non</label>
+                                  </div>
+
+                                  <input type="text" id="diarrhee_days" class="form-control form-control-sm w-25 mt-2"
+                                         placeholder="Jours"
+                                         onchange="if($('#diarrhee_no').is(':checked')) { updateDiarrheeOuiNo('no', this.value); }">
+                              </div>
+
+                              <div class="col-md-6">
+                                  <div class="form-check">
+                                      <?= red_input_box($date, $code, 242, '') ?>
+                                      <label for="pcm242" class="form-check-label ms-1">Diarrhée durant 14 jours ou plus</label>
+                                  </div>
+
+                                  <?php
+                                  $checkboxes = [
+                                      243 => "Sang dans les selles",
+                                      244 => "Léthargique ou inconscient",
+                                      245 => "Agité et irritable",
+                                      246 => "Yeux enfoncés",
+                                      247 => "Boit avidement / Pli cutané s'efface",
+                                      248 => "Très lentement",
+                                      249 => "Lentement",
+                                      250 => "Déshydratation Sévère",
+                                      251 => "Signes évidents de déshydratation",
+                                      252 => "Pas de déshydratation",
+                                      253 => "Diarrhée persistante grave",
+                                      254 => "Diarrhée sanglante"
+                                  ];
+
+                                  foreach ($checkboxes as $id => $label): ?>
+                                      <div class="form-check">
+                                          <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                                 onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                          <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                      </div>
+                                  <?php endforeach; ?>
+                              </div>
+                          </div>
+
+                          <script>
+                              function updateDiarrheeOuiNo(option, days) {
+                                  var daysVal = (option === 'no') ? days : '';
+                                  $.get("http://localhost/medisoft/APIs/pcm/updateDiarrhee.php", {
+                                      value: 240,
+                                      date: "<?= $date ?>",
+                                      client: "<?= $code ?>",
+                                      service: "<?= $service ?>",
+                                      type: "radio_oui_no",
+                                      days: daysVal
+                                  }, function (response) {
+                                      console.log("Diarrhée Oui/Non update:", response.message);
+                                  });
+                              }
+
+                              function toggleDiarrheeCheckbox(indicatorId, date, client, service, isChecked) {
+                                  $.get("http://localhost/medisoft/APIs/pcm/updateDiarrhee.php", {
+                                      pcmid: indicatorId,
+                                      value: isChecked ? 1 : 0,
+                                      date: date,
+                                      client: client,
+                                      service: service
+                                  }, function (res) {
+                                      console.log("Checkbox " + indicatorId + ":", res.message);
+                                  });
+                              }
+
+                              $(document).ready(function () {
+                                  $.get("http://localhost/medisoft/APIs/pcm/updateDiarrhee.php", {
+                                      action: "get",
+                                      date: "<?= $date ?>",
+                                      client: "<?= $code ?>"
+                                  }, function (res) {
+                                      if (res.status === 'success' && res.data) {
+                                          for (let pcmid in res.data) {
+                                              const value = res.data[pcmid];
+                                              if (pcmid == 240) {
+                                                  if (value) {
+                                                      $('#diarrhee_no').prop('checked', true);
+                                                      $('#diarrhee_days').val(value);
+                                                  } else {
+                                                      $('#diarrhee_oui').prop('checked', true);
+                                                  }
+                                              } else {
+                                                  $('#pcm' + pcmid).prop('checked', value == 1);
+                                              }
+                                          }
+                                      }
+                                  });
+                              });
+                          </script>
+                      </details>
                       </div>
                     </div>
                   </section>
