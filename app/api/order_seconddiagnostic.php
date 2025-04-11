@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . '/../models/Orders.php';
-require_once __DIR__ . '/../models/SecDiagnostic.php';
+require_once __DIR__ . '/../models/Diagnostic.php';
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -14,8 +13,7 @@ class OrdersAPI
 
     public function __construct()
     {
-        $this->ordersModel = new Orders();
-        $this->diagModel = new SecDiagnostic();
+        $this->diagModel = new Diagnostic();
     }
 
     public function handleRequest()
@@ -109,7 +107,7 @@ class OrdersAPI
         }
 
         // Get orders from the model (this assumes you have a method `getHospitalOrders`)
-        $orders = $this->ordersModel->getSecDiagOrders($client_id, $date, $service);
+        $orders = $this->diagModel->getSecDiagOrders($client_id, $date, $service);
 
         // Check if the orders were successfully fetched
         if ($orders === false) {
