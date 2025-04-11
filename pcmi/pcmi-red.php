@@ -1052,7 +1052,77 @@ include 'php/fun-pcmi.php';
                       </details>
                     </div>
                     <div class="col-md-6">
-                      Conseilller la mère,Quand revenir Immédiatement
+                      <details class="border rounded shadow-sm p-4 bg-light mb-4">
+                        <summary class="fw-bold text-danger fs-5">🚨 Quand revenir Immédiatement</summary>
+                        <div class="row mt-3">
+                          <div class="col-12">
+                            <?php 
+                              $revenirIndicators = [
+                                293 => "Ne s'alimente pas bien",
+                                294 => "De vient plus malade",
+                                295 => "Développe de la fièvre",
+                                296 => "Respire rapidement",
+                                297 => "Respire difficilement",
+                                298 => "Sang dans les selles"
+                              ];
+                            ?>
+
+                            <?php foreach ($revenirIndicators as $id => $label): ?>
+                              <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                  onchange="toggleRevenirCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                              </div>
+                            <?php endforeach; ?>
+                          </div>
+                        </div>
+
+                        <script>
+                          function toggleRevenirCheckbox(indicatorId, date, client, service, isChecked) {
+                            $.ajax({
+                              url: "http://localhost/medisoft/APIs/pcm-red/updateRevenirImmediatement.php",
+                              type: "GET",
+                              data: {
+                                value: indicatorId,
+                                date: date,
+                                client: client,
+                                service: service,
+                                checked: isChecked ? "true" : "false",
+                                type: "checkbox"
+                              },
+                              success: function(response) {
+                                console.log("Revenir Immédiatement indicator " + indicatorId + " update: " + response.message);
+                              },
+                              error: function(jXHR, textStatus, errorThrown) {
+                                alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+                              }
+                            });
+                          }
+
+                          $(document).ready(function() {
+                            $.ajax({
+                              url: "http://localhost/medisoft/APIs/pcm-red/updateRevenirImmediatement.php",
+                              type: "GET",
+                              data: {
+                                action: "get",
+                                date: "<?= $date ?>",
+                                client: "<?= $code ?>",
+                                service: "<?= $service ?>"
+                              },
+                              success: function(response) {
+                                if (response.status === 'success' && response.selected) {
+                                  response.selected.forEach(function(indicatorId) {
+                                    $("#pcm" + indicatorId).prop("checked", true);
+                                  });
+                                }
+                              },
+                              error: function(jXHR, textStatus, errorThrown) {
+                                console.log("Error retrieving 'Quand revenir Immédiatement' records: " + errorThrown);
+                              }
+                            });
+                          });
+                        </script>
+                      </details>
                     </div>
                   </div>
                 </section>
