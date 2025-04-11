@@ -2,17 +2,18 @@
 <html lang="en">
 <?php
 session_start();
+$service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['code1']) ? trim($_GET['code1']) : 1;
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
 // if (isset($_GET['code1'])) {
 // 	$code = $_GET['code1'];
-// 	include_once('../app/api/get_one_client_info.php');
+	include_once('../app/api/get_one_client_info.php');
 
-// 	$client = getClientInfo($code);
+	$client = getClientInfo($code);
 
-// 	$service_name = htmlspecialchars($client['service']);
-// 	$service = $client['service_id'];
+	$service_name = htmlspecialchars($client['service']);
+	$service = $client['service_id'];
 // }
 
 ?>
@@ -55,16 +56,16 @@ include '../link.php';
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
 						?>
-						<span class="badge bg-success text-light m-2 p-2 rounded">
+						<!-- <span class="badge bg-success text-light m-2 p-2 rounded">
 							<i class="fas fa-check-circle"></i> Paid
-						</span>
-						<!-- <span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
+						</span> -->
+						<span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-times-circle"></i> Not Paid
 						</span>
-						<span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
+						<!-- <span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-exclamation-circle"></i> Pending
-						</span>
-						<span class="badge bg-info text-light my-2 mr-3 p-2 rounded">
+						</span> -->
+						<!-- <span class="badge bg-info text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-info-circle"></i> Incomplete
 						</span> -->
 						<!-- did not pay last time -->

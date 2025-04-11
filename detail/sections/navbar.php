@@ -51,7 +51,7 @@
 <div id="searchPatient" class="modal"
 	style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 	<div class="modal-content"
-		style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 60%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+		style="background-color: #fff; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 70%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title">Search Patients </h5>
@@ -66,11 +66,13 @@
 					<thead>
 						<tr>
 							<th>Code</th>
+							<th>Service</th>
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>
 							<th>Sex</th>
 							<th>Date</th>
+							<th>Select New Service</th>
 							<th>Action</th>
 						</tr>
 					</thead>
