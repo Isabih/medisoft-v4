@@ -42,6 +42,30 @@ class SecDiagnostic
             return ['status' => 'error', 'message' => $e->getMessage()];
         }
     }
+
+    public function updateDiagnostic($client_id, $diag_id, $date)
+    {
+        $this->db->beginTransaction();
+    
+        try {
+            $sql = "UPDATE diag_client_s SET deleted = 1, deleted_at = NOW() WHERE client_id = :client_id AND id = :diag_id AND date = :date";
+    
+            $stmt = $this->db->prepare($sql);
+            $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+            $stmt->bindParam(':diag_id', $diag_id, PDO::PARAM_INT);
+            $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+            $stmt->execute();
+    
+            $this->db->commit();
+            return ['status' => 'success', 'message' => 'Diagnostic updated successfully'];
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            return ['status' => 'error', 'message' => $e->getMessage()];
+        }
+    }
+    
+
+
     public function insertdiagnostics($data)
     {
         $this->db->beginTransaction(); // Start a transaction
@@ -117,5 +141,5 @@ class SecDiagnostic
         return $stmt->execute();
     }
     //update order all fields
-    
+
 }

@@ -29,6 +29,12 @@ class OrdersAPI
                 break;
             case 'PUT':
                 // You can implement PUT logic if needed
+                if (isset($_GET['client_id']) && isset($_GET['diag_id']) && isset($_GET['date'])) {
+                    $this->updateDiagnostic($_GET['client_id'], $_GET['diag_id'], $_GET['date']);
+                } else {
+                    http_response_code(400);
+                    echo json_encode(["message" => "Missing parameters"]);
+                }
                 break;
             case 'DELETE':
                 // You can implement DELETE logic if needed
@@ -120,6 +126,43 @@ class OrdersAPI
 
         // Return the orders as JSON
         echo json_encode($orders);
+    }
+
+    private function updateDiagnostic($client_id, $diag_id, $date)
+    {
+        // Get raw JSON input
+        $data = json_decode(file_get_contents("php://input"), true);
+
+        // Check if all required fields are present
+        if (!isset($data['client_id'], $data['diag_id'], $data['date'])) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Missing required parameters"]);
+            return;
+        }
+
+        // Sanitize inputs
+        $client_id = filter_var($data['client_id'], FILTER_SANITIZE_NUMBER_INT);
+        $diag_id = filter_var($data['diag_id'], FILTER_SANITIZE_NUMBER_INT);
+        $date = filter_var($data['date'], FILTER_SANITIZE_STRING);
+
+        // Validate inputs
+        if (!is_numeric($client_id) || !is_numeric($diag_id) || empty($date)) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Invalid input format"]);
+            return;
+        }
+
+        // Call model method to update
+        $result = $this->diagModel->updateDiagnostic($client_id, $diag_id, $date);
+
+        // Send appropriate response
+        if ($result['status'] === 'success') {
+            http_response_code(200);
+            echo json_encode($result);
+        } else {
+            http_response_code(500);
+            echo json_encode($result);
+        }
     }
 }
 
