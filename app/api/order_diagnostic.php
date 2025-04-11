@@ -111,7 +111,7 @@ class OrdersAPI
         }
 
         // Get orders from the model (this assumes you have a method `getHospitalOrders`)
-        $orders = $this->ordersModel->getDiagOrders($client_id, $date, $service);
+        $orders = $this->diagModel->getDiagOrders($client_id, $date, $service);
 
         // Check if the orders were successfully fetched
         if ($orders === false) {

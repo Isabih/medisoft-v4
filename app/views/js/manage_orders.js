@@ -9,8 +9,12 @@ $(document).ready(function () {
     loadConsumOrders(code, date, service); // Load orders when page loads
     loadExamOrders(code, date, service); // Load orders when page loads
     loadConsultOrders(code, date, service); // Load orders when page loads
+    loadDiagOrders(code, date, service); // Load orders when page loads
+    loadSecDiagOrders(code, date, service); // Load orders when page loads
     loadActsOrders(code, date, service); // Load orders when page loads
     loadHospOrders(code, date, service); // Load orders when page loads
+    loadAmbOrders(code, date, service); // Load orders when page loads
+    loadReferOrders(code, date, service); // Load orders when page loads
   });
   // Form submission with AJAX
   $("#orderDrugForm").submit(function (e) {
@@ -325,7 +329,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+      url: "http://localhost/medisoft/app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -414,6 +418,8 @@ $(document).ready(function () {
       },
     });
   }
+  
+
   // second diag form
   $("#orderSecondDiagForm").submit(function (e) {
     e.preventDefault();
@@ -437,24 +443,112 @@ $(document).ready(function () {
       },
     });
   });
-  // load secdiag
+
+  // trial secdiag
   function loadSecDiagOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/medisoft/app/api/get_diagnostic_sec.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/medisoft/app/api/order_seconddiagnostic.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
         ordersSecDiagTable.empty();
-        response.forEach(function (diag) {
-          let formattedTotal = parseFloat(diag.tot)
+
+        response.forEach(function (second) {
+          let formattedTotal = parseFloat(second.tot)
             .toFixed(2)
             .replace(".", ",");
+
           ordersSecDiagTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span><b class="text-dark">${second.diagnostic}</b></span>
+            <button class="btn btn-sm btn-danger delete-secdiag"
+              data-id="${second.id}" 
+              data-client="${code}" 
+              data-date="${date}">X</button>
+          </div>
+        `);
+        });
+
+        // Bind click event AFTER rendering
+        $(".delete-secdiag").click(function () {
+          const diagId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const diagDate = $(this).data("date");
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/update_seconddiag.php",
+            type: "POST",
+            data: {
+              action: "update_second_diag",
+              client_id: clientId,
+              diag_id: diagId,
+              date: diagDate,
+            },
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadSecDiagOrders(clientId, diagDate, service); // reload list
+                } else {
+                  alert("Failed to update: " + json.msg);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+                alert("Unexpected server response");
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Update error:", status, error);
+              alert("Error during update");
+            },
+          });
+        });
+      },
+      error: function () {
+        alert("Error loading orders!");
+      },
+    });
+  }
+
+  // referee
+  $("#orderreferForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_reference.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // alert(response.message);
+        $("#orderreferForm")[0].reset();
+        loadReferOrders(code, date, service);
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
+  // load refer --green #a3f099, red #f9b2b1,
+  function loadReferOrders(code, date, service) {
+    $.ajax({
+      url: `http://localhost/medisoft/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersReferTable = $("#ordersreferTable #refer-data");
+        ordersReferTable.empty();
+        response.forEach(function (refer) {
+          let formattedTotal = parseFloat(refer.tot)
+            .toFixed(2)
+            .replace(".", ",");
+          ordersReferTable.append(`
             <div class="border-bottom d-flex">
-              <b><span class="text-dark">${diag.english}</span></b>
-              (<span class="text-dark mx-1">${diag.quantity}</span> X
-              <span class="text-dark">${diag.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
+              <b><span class="text-dark">${refer.ref}</span></b>
+             
             </div>
 
           `);
