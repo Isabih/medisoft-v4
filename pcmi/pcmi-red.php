@@ -1249,10 +1249,90 @@ include 'php/fun-pcmi.php';
                                 });
                             });
                         </script>
-                    </details>
+                      </details>
                     </div>
                     <div class="col-md-4">
-                      Réfère à,Visite de suivi (date),Fait le (date):resultats
+                      <details class="card shadow-sm border rounded mb-4 p-3" style="width: 100%; float: left;">
+                        <summary class="fw-bold d-flex align-items-center gap-2">
+                            Fait le (date): 
+                            <input type="checkbox" id="pcm301" name="pcm301" value="301"
+                                   onchange="toggleFaitLeCheckbox(301, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                            <span>Résultats</span>
+                        </summary>
+
+                        <div class="table-responsive mt-3">
+                            <table class="table table-bordered table-sm">
+                                <tbody>
+                                    <?php
+                                    $indicators = [
+                                        302 => 'Amélioré',
+                                        303 => 'Détérioré',
+                                        304 => 'Stationnaire',
+                                        305 => 'Non documenté',
+                                        306 => 'Décédé'
+                                    ];
+                                    foreach ($indicators as $id => $label) {
+                                        $isChecked = mysqli_num_rows(mysqli_query($link, "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$id")) > 0 ? 'checked' : '';
+                                        echo '
+                                            <tr>
+                                                <td>
+                                                    <input type="checkbox" id="pcm' . $id . '" name="pcmi' . $id . '" value="' . $id . '" ' . $isChecked . '
+                                                        onchange="toggleFaitLeCheckbox(' . $id . ', \'' . $date . '\', \'' . $code . '\', \'' . $service . '\', this.checked)">
+                                                    <label for="pcm' . $id . '"> ' . $label . '</label>
+                                                </td>
+                                            </tr>';
+                                    }
+                                    ?>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <script>
+                            function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateFaitLe.php",
+                                    type: "GET",
+                                    data: {
+                                        value: indicatorId,
+                                        date: date,
+                                        client: client,
+                                        service: service,
+                                        checked: isChecked ? "true" : "false",
+                                        type: "checkbox"
+                                    },
+                                    success: function(response) {
+                                        console.log("Fait le indicator " + indicatorId + " updated:", response.message);
+                                    },
+                                    error: function(xhr, status, error) {
+                                        alert("Error updating indicator " + indicatorId + ": " + error);
+                                    }
+                                });
+                            }
+
+                            $(document).ready(function () {
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateFaitLe.php",
+                                    type: "GET",
+                                    data: {
+                                        action: "get",
+                                        date: "<?= $date ?>",
+                                        client: "<?= $code ?>",
+                                        service: "<?= $service ?>"
+                                    },
+                                    success: function (response) {
+                                        if (response.status === 'success' && response.selected) {
+                                            response.selected.forEach(function (id) {
+                                                $('#pcm' + id).prop('checked', true);
+                                            });
+                                        }
+                                    },
+                                    error: function (xhr, status, error) {
+                                        console.log("Error fetching Fait le selections:", error);
+                                    }
+                                });
+                            });
+                        </script>
+                    </details>
                     </div>
                   </div>
                 </section>
