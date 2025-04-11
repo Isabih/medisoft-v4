@@ -10,19 +10,19 @@ include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'Adult') {
-  $service = $client['service_id'];
-  header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
-  exit;
-}elseif ($client['age_group'] == 'Yellow') {
-  $service = $client['service_id'];
-  $date = $client['date'];
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-  exit;
-}elseif ($client['age_group'] == 'Red') {
-  $service = $client['service_id'];
-  $date = $client['date'];
-  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-  exit;
+	$service = $client['service_id'];
+	header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+	exit;
+} elseif ($client['age_group'] == 'Yellow') {
+	$service = $client['service_id'];
+	$date = $client['date'];
+	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+	exit;
+} elseif ($client['age_group'] == 'Red') {
+	$service = $client['service_id'];
+	$date = $client['date'];
+	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+	exit;
 }
 
 
@@ -178,7 +178,7 @@ include 'php/fun-pcmi.php';
                             ,&nbsp;&nbsp;
                             Taille:
                             <input type="number" id="tailleInput" value="" onchange="updateTailleAPI(this.value)"
-                                style="width: 60px; padding:2px; border-radius:5px; border:0px;">
+                                style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">
                             <script>
                             const clientId = <?= $code ?>;
                             const serviceId = <?= $service ?>;
@@ -217,7 +217,7 @@ include 'php/fun-pcmi.php';
                             Temperature:
                             <input type="number" id="temperatureInput" value=""
                                 onchange="updateTemperatureAPI(this.value)"
-                                style="width: 60px; padding:2px; border-radius:5px; border:0px;"> &deg;C
+                                style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
                             <script>
                             function updateTemperatureAPI(val) {
                                 $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
@@ -239,7 +239,7 @@ include 'php/fun-pcmi.php';
                                 }, function(response) {
                                     if (response.status === 'success' && response.temperature !== null) {
                                         document.getElementById('temperatureInput').value = response
-                                        .temperature;
+                                            .temperature;
                                     }
                                 });
                             }
@@ -253,7 +253,7 @@ include 'php/fun-pcmi.php';
                             <!-- Tension: -->
                             Oxygen:
                             <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)"
-                                style="width: 60px; padding:2px; border-radius:5px; border:0px;">&nbsp;
+                                style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
                             <script>
                             function updateOxygenAPI(val) {
                                 $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
@@ -335,8 +335,9 @@ include 'php/fun-pcmi.php';
 					require_once __DIR__ . '/sections/doctor-notes.php';
 					?>
                 </div>
-                <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-                <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
+                <?php
+				require_once __DIR__ . '/../app/rhie/history_popup.php';
+				?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
@@ -345,7 +346,8 @@ include 'php/fun-pcmi.php';
 							?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+                                (RHIE)</button>
                             <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
@@ -653,7 +655,7 @@ include 'php/fun-pcmi.php';
                                                             const checkbox = document.getElementById("pcm" +
                                                                 pcmid);
                                                             const input = document.getElementById("pcm" +
-                                                            pcmid);
+                                                                pcmid);
 
                                                             if (yesRadio && noRadio) {
                                                                 if (val === "1") yesRadio.checked = true;
@@ -970,7 +972,7 @@ include 'php/fun-pcmi.php';
 
                                                             <div class="mt-2"><strong>Rougeole ?</strong></div>
                                                             <div class="form-check form-check-inline">
-                                                                <input type="radio" class="form-check-input"
+                                                                <inputradio" class="form-check-input"
                                                                     name="pcmi49" id="pcm49_yes" value="1"
                                                                     onchange="updateRougeole(49, 1)">
                                                                 <label class="form-check-label"
@@ -1290,81 +1292,114 @@ include 'php/fun-pcmi.php';
                                                             <div class="space-y-2 mt-3">
 
                                                                 <?php
-                                                                $tb_fields = [
-                                                                    120 => "Contact avec TPB+",
-                                                                    121 => "Toux depuis 14 jours ou plus",
-                                                                    122 => "Fièvre depuis 14 jours ou plus",
-                                                                    123 => "Perte de poids ou pas de gain pondéral",
-                                                                    125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline pdt 5 jrs)",
-                                                                    126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (5 jrs), GE(-) et absence d'autres causes"
-                                                                ];
-                                                                foreach ($tb_fields as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" class="form-check-input" id="tb_pcm<?= $id ?>" onchange="updateTb(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="tb_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
+																$tb_fields = [
+																	120 => "Contact avec TPB+",
+																	121 => "Toux depuis 14 jours ou plus",
+																	122 => "Fièvre depuis 14 jours ou plus",
+																	123 => "Perte de poids ou pas de gain pondéral",
+																	125 => "Toux depuis 14 jours ou plus malgré traitement (Amoxicilline pdt 5 jrs)",
+																	126 => "Fièvre depuis 14 jours ou plus malgré traitement Amoxy (5 jrs), GE(-) et absence d'autres causes"
+																];
+																foreach ($tb_fields as $id => $label): ?>
+                                                                <div class="form-check">
+                                                                    <input type="checkbox" class="form-check-input"
+                                                                        id="tb_pcm<?= $id ?>"
+                                                                        onchange="updateTb(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label class="form-check-label"
+                                                                        for="tb_pcm<?= $id ?>"><?= $label ?></label>
+                                                                </div>
                                                                 <?php endforeach; ?>
 
                                                                 <div class="mt-3">
                                                                     <label class="fw-bold">Risque de TB:</label><br>
-                                                                    <input type="radio" name="tb_pcm124" id="tb_pcm124_haut" value="1" onchange="updateTb(124, 1)"> <label for="tb_pcm124_haut">Haut</label>
-                                                                    <input type="radio" name="tb_pcm124" id="tb_pcm124_faible" value="0" onchange="updateTb(124, 0)" style="margin-left: 15px;"> <label for="tb_pcm124_faible">Faible</label>
+                                                                    <input type="radio" name="tb_pcm124"
+                                                                        id="tb_pcm124_haut" value="1"
+                                                                        onchange="updateTb(124, 1)"> <label
+                                                                        for="tb_pcm124_haut">Haut</label>
+                                                                    <input type="radio" name="tb_pcm124"
+                                                                        id="tb_pcm124_faible" value="0"
+                                                                        onchange="updateTb(124, 0)"
+                                                                        style="margin-left: 15px;"> <label
+                                                                        for="tb_pcm124_faible">Faible</label>
                                                                 </div>
 
                                                                 <div class="mt-3">
-                                                                    <label class="fw-bold">Microscopie, Culture ou Genexpert:</label><br>
-                                                                    <input type="radio" name="tb_pcm127" id="tb_pcm127_pos" value="1" onchange="updateTb(127, 1)"> <label for="tb_pcm127_pos">(+)</label>
-                                                                    <input type="radio" name="tb_pcm127" id="tb_pcm127_neg" value="0" onchange="updateTb(127, 0)" style="margin-left: 15px;"> <label for="tb_pcm127_neg">(-)</label>
+                                                                    <label class="fw-bold">Microscopie, Culture ou
+                                                                        Genexpert:</label><br>
+                                                                    <input type="radio" name="tb_pcm127"
+                                                                        id="tb_pcm127_pos" value="1"
+                                                                        onchange="updateTb(127, 1)"> <label
+                                                                        for="tb_pcm127_pos">(+)</label>
+                                                                    <input type="radio" name="tb_pcm127"
+                                                                        id="tb_pcm127_neg" value="0"
+                                                                        onchange="updateTb(127, 0)"
+                                                                        style="margin-left: 15px;"> <label
+                                                                        for="tb_pcm127_neg">(-)</label>
                                                                 </div>
                                                             </div>
 
                                                             <script>
-                                                                function updateTb(pcmid, value) {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: value,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        console.log("TB update:", res);
-                                                                    });
-                                                                }
+                                                            function updateTb(pcmid, value) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    console.log("TB update:", res);
+                                                                });
+                                                            }
 
-                                                                function fetchTbData() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        if (res.status === "success") {
-                                                                            const data = res.data;
-                                                                            for (let pcmid in data) {
-                                                                                const value = data[pcmid];
-                                                                                const checkbox = document.getElementById("tb_pcm" + pcmid);
-                                                                                const radioYes = document.getElementById("tb_pcm" + pcmid + "_haut");
-                                                                                const radioNo = document.getElementById("tb_pcm" + pcmid + "_faible");
-                                                                                const radioPos = document.getElementById("tb_pcm" + pcmid + "_pos");
-                                                                                const radioNeg = document.getElementById("tb_pcm" + pcmid + "_neg");
+                                                            function fetchTbData() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const value = data[pcmid];
+                                                                            const checkbox = document
+                                                                                .getElementById("tb_pcm" +
+                                                                                    pcmid);
+                                                                            const radioYes = document
+                                                                                .getElementById("tb_pcm" +
+                                                                                    pcmid + "_haut");
+                                                                            const radioNo = document
+                                                                                .getElementById("tb_pcm" +
+                                                                                    pcmid + "_faible");
+                                                                            const radioPos = document
+                                                                                .getElementById("tb_pcm" +
+                                                                                    pcmid + "_pos");
+                                                                            const radioNeg = document
+                                                                                .getElementById("tb_pcm" +
+                                                                                    pcmid + "_neg");
 
-                                                                                if (checkbox && checkbox.type === "checkbox") {
-                                                                                    checkbox.checked = value === "1";
-                                                                                } else if (radioYes && radioNo) {
-                                                                                    radioYes.checked = value === "1";
-                                                                                    radioNo.checked = value === "0";
-                                                                                } else if (radioPos && radioNeg) {
-                                                                                    radioPos.checked = value === "1";
-                                                                                    radioNeg.checked = value === "0";
-                                                                                }
+                                                                            if (checkbox && checkbox.type ===
+                                                                                "checkbox") {
+                                                                                checkbox.checked = value ===
+                                                                                "1";
+                                                                            } else if (radioYes && radioNo) {
+                                                                                radioYes.checked = value ===
+                                                                                "1";
+                                                                                radioNo.checked = value === "0";
+                                                                            } else if (radioPos && radioNeg) {
+                                                                                radioPos.checked = value ===
+                                                                                "1";
+                                                                                radioNeg.checked = value ===
+                                                                                "0";
                                                                             }
                                                                         }
-                                                                    });
-                                                                }
-
-                                                                $(document).ready(function () {
-                                                                    fetchTbData();
+                                                                    }
                                                                 });
+                                                            }
+
+                                                            $(document).ready(function() {
+                                                                fetchTbData();
+                                                            });
                                                             </script>
                                                         </td>
                                                         <td scope="col">
@@ -1372,67 +1407,75 @@ include 'php/fun-pcmi.php';
 
                                                                 <div class="fw-bold">- RX Thorax Suggestive:</div>
                                                                 <?php foreach ([128 => "Oui", 129 => "Non", 130 => "Non disponible"] as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" id="hx_pcm<?= $id ?>" class="form-check-input"
-                                                                            onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="hx_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
+                                                                <div class="form-check">
+                                                                    <input type="checkbox" id="hx_pcm<?= $id ?>"
+                                                                        class="form-check-input"
+                                                                        onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label class="form-check-label"
+                                                                        for="hx_pcm<?= $id ?>"><?= $label ?></label>
+                                                                </div>
                                                                 <?php endforeach; ?>
 
                                                                 <div class="fw-bold mt-3">- IDR:</div>
                                                                 <?php foreach ([131 => "(+)", 132 => "(-)", 133 => "Non disponible"] as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" id="hx_pcm<?= $id ?>" class="form-check-input"
-                                                                            onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="hx_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
+                                                                <div class="form-check">
+                                                                    <input type="checkbox" id="hx_pcm<?= $id ?>"
+                                                                        class="form-check-input"
+                                                                        onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label class="form-check-label"
+                                                                        for="hx_pcm<?= $id ?>"><?= $label ?></label>
+                                                                </div>
                                                                 <?php endforeach; ?>
 
                                                                 <div class="fw-bold mt-3">- Sérologie VIH:</div>
                                                                 <?php foreach ([135 => "(+)", 136 => "(-)", 134 => "Non disponible"] as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" id="hx_pcm<?= $id ?>" class="form-check-input"
-                                                                            onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="hx_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
+                                                                <div class="form-check">
+                                                                    <input type="checkbox" id="hx_pcm<?= $id ?>"
+                                                                        class="form-check-input"
+                                                                        onchange="updateHx(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label class="form-check-label"
+                                                                        for="hx_pcm<?= $id ?>"><?= $label ?></label>
+                                                                </div>
                                                                 <?php endforeach; ?>
                                                             </div>
 
                                                             <script>
-                                                                function updateHx(pcmid, value) {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: value,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        console.log("Radiology/HIV update:", res);
-                                                                    });
-                                                                }
+                                                            function updateHx(pcmid, value) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    console.log("Radiology/HIV update:", res);
+                                                                });
+                                                            }
 
-                                                                function fetchHx() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        if (res.status === "success") {
-                                                                            const data = res.data;
-                                                                            for (let pcmid in data) {
-                                                                                const el = document.getElementById("hx_pcm" + pcmid);
-                                                                                if (el && el.type === "checkbox") {
-                                                                                    el.checked = data[pcmid] === "1";
-                                                                                }
+                                                            function fetchHx() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const el = document.getElementById(
+                                                                                "hx_pcm" + pcmid);
+                                                                            if (el && el.type === "checkbox") {
+                                                                                el.checked = data[pcmid] ===
+                                                                                "1";
                                                                             }
                                                                         }
-                                                                    });
-                                                                }
-
-                                                                $(document).ready(function () {
-                                                                    fetchHx();
+                                                                    }
                                                                 });
+                                                            }
+
+                                                            $(document).ready(function() {
+                                                                fetchHx();
+                                                            });
                                                             </script>
                                                         </td>
 
@@ -1442,56 +1485,62 @@ include 'php/fun-pcmi.php';
                                                             <div class="space-y-2 mt-3">
 
                                                                 <?php
-                                                                $tbClassification = [
-                                                                    137 => "TB Pulmonaire Bactériologiquement confirmé",
-                                                                    138 => "TB Pulmonaire Cliniquement Diagnostiqué",
-                                                                    139 => "Exposition à la TB",
-                                                                    140 => "TB Possible",
-                                                                    141 => "TB peu Probable"
-                                                                ];
-                                                                foreach ($tbClassification as $id => $label): ?>
-                                                                    <div class="form-check">
-                                                                        <input type="checkbox" class="form-check-input" id="tbclass_pcm<?= $id ?>"
-                                                                            onchange="updateTbClassification(<?= $id ?>, this.checked ? 1 : 0)">
-                                                                        <label class="form-check-label" for="tbclass_pcm<?= $id ?>"><?= $label ?></label>
-                                                                    </div>
+																$tbClassification = [
+																	137 => "TB Pulmonaire Bactériologiquement confirmé",
+																	138 => "TB Pulmonaire Cliniquement Diagnostiqué",
+																	139 => "Exposition à la TB",
+																	140 => "TB Possible",
+																	141 => "TB peu Probable"
+																];
+																foreach ($tbClassification as $id => $label): ?>
+                                                                <div class="form-check">
+                                                                    <input type="checkbox" class="form-check-input"
+                                                                        id="tbclass_pcm<?= $id ?>"
+                                                                        onchange="updateTbClassification(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                    <label class="form-check-label"
+                                                                        for="tbclass_pcm<?= $id ?>"><?= $label ?></label>
+                                                                </div>
                                                                 <?php endforeach; ?>
 
                                                             </div>
 
                                                             <script>
-                                                                function updateTbClassification(pcmid, value) {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTbClassification.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: value,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        console.log("TB Classification update:", res);
-                                                                    });
-                                                                }
-
-                                                                function fetchTbClassification() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateTbClassification.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        if (res.status === "success") {
-                                                                            const data = res.data;
-                                                                            for (let pcmid in data) {
-                                                                                const checkbox = document.getElementById("tbclass_pcm" + pcmid);
-                                                                                if (checkbox) checkbox.checked = data[pcmid] === "1";
-                                                                            }
-                                                                        }
-                                                                    });
-                                                                }
-
-                                                                $(document).ready(function () {
-                                                                    fetchTbClassification();
+                                                            function updateTbClassification(pcmid, value) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateTbClassification.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    console.log("TB Classification update:",
+                                                                        res);
                                                                 });
+                                                            }
+
+                                                            function fetchTbClassification() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateTbClassification.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const checkbox = document
+                                                                                .getElementById("tbclass_pcm" +
+                                                                                    pcmid);
+                                                                            if (checkbox) checkbox.checked =
+                                                                                data[pcmid] === "1";
+                                                                        }
+                                                                    }
+                                                                });
+                                                            }
+
+                                                            $(document).ready(function() {
+                                                                fetchTbClassification();
+                                                            });
                                                             </script>
                                                         </td>
                                                     </tr>
@@ -1506,136 +1555,159 @@ include 'php/fun-pcmi.php';
                                                     <tr bgcolor="#FFF">
                                                         <td scope="col">
                                                             <!-- BCG -->
-                                                            <input type="checkbox" id="vac_pcm142" value="142" onchange="updateVaccine(142, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm142" value="142"
+                                                                onchange="updateVaccine(142, this.checked ? 1 : 0)">
                                                             <label for="Signes1"> BCG</label><br>
 
                                                             <!-- Polio -->
                                                             <label for="Signes1"> - Polio:</label><br>
-                                                            <input type="checkbox" id="vac_pcm143" value="143" onchange="updateVaccine(143, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm143" value="143"
+                                                                onchange="updateVaccine(143, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">0</label>
 
-                                                            <input type="checkbox" id="vac_pcm144" value="144" onchange="updateVaccine(144, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm144" value="144"
+                                                                onchange="updateVaccine(144, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">1</label>
 
-                                                            <input type="checkbox" id="vac_pcm145" value="145" onchange="updateVaccine(145, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm145" value="145"
+                                                                onchange="updateVaccine(145, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">2</label>
 
-                                                            <input type="checkbox" id="vac_pcm146" value="146" onchange="updateVaccine(146, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm146" value="146"
+                                                                onchange="updateVaccine(146, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">3 +IPV</label><br><br>
 
                                                             <!-- Pentavalent -->
                                                             <label for="Signes2"> - Pentavalent:</label><br>
-                                                            <input type="checkbox" id="vac_pcm147" value="147" onchange="updateVaccine(147, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm147" value="147"
+                                                                onchange="updateVaccine(147, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">1</label>
 
-                                                            <input type="checkbox" id="vac_pcm148" value="148" onchange="updateVaccine(148, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm148" value="148"
+                                                                onchange="updateVaccine(148, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">2</label>
 
-                                                            <input type="checkbox" id="vac_pcm149" value="149" onchange="updateVaccine(149, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm149" value="149"
+                                                                onchange="updateVaccine(149, this.checked ? 1 : 0)">
                                                             <label>3</label><br>
 
                                                             <!-- Rotavirus -->
                                                             <label>- Rotavirus:</label><br>
-                                                            <input type="checkbox" id="vac_pcm150" value="150" onchange="updateVaccine(150, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm150" value="150"
+                                                                onchange="updateVaccine(150, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">1</label>
 
-                                                            <input type="checkbox" id="vac_pcm151" value="151" onchange="updateVaccine(151, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm151" value="151"
+                                                                onchange="updateVaccine(151, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">2</label><br>
 
                                                             <!-- PCV -->
                                                             <label>- PCV:</label><br>
-                                                            <input type="checkbox" id="vac_pcm152" value="152" onchange="updateVaccine(152, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm152" value="152"
+                                                                onchange="updateVaccine(152, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">1</label>
 
-                                                            <input type="checkbox" id="vac_pcm153" value="153" onchange="updateVaccine(153, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm153" value="153"
+                                                                onchange="updateVaccine(153, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">2</label>
 
-                                                            <input type="checkbox" id="vac_pcm154" value="154" onchange="updateVaccine(154, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm154" value="154"
+                                                                onchange="updateVaccine(154, this.checked ? 1 : 0)">
                                                             <label>3</label><br><br>
 
                                                             <!-- Rougeole & Rubéole -->
                                                             <label>- Anti Rougeole et Rubéole:</label><br>
-                                                            <input type="checkbox" id="vac_pcm155" value="155" onchange="updateVaccine(155, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm155" value="155"
+                                                                onchange="updateVaccine(155, this.checked ? 1 : 0)">
                                                             <label style="margin-left:5px;">9 mois</label>
 
-                                                            <input type="checkbox" id="vac_pcm156" value="156" onchange="updateVaccine(156, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm156" value="156"
+                                                                onchange="updateVaccine(156, this.checked ? 1 : 0)">
                                                             <label>15 mois</label><br>
                                                         </td>
                                                         <script>
-                                                            function updateVaccine(pcmid, value) {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
-                                                                    pcmid: pcmid,
-                                                                    value: value,
-                                                                    client: <?= $code ?>,
-                                                                    service: <?= $service ?>,
-                                                                    date: "<?= $date ?>"
-                                                                }, function(res) {
-                                                                    console.log("Vaccine updated:", res);
-                                                                });
-                                                            }
-
-                                                            function fetchVaccines() {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
-                                                                    action: "get",
-                                                                    client: <?= $code ?>,
-                                                                    service: <?= $service ?>,
-                                                                    date: "<?= $date ?>"
-                                                                }, function(res) {
-                                                                    if (res.status === "success") {
-                                                                        for (let pcmid in res.data) {
-                                                                            const el = document.getElementById("vac_pcm" + pcmid);
-                                                                            if (el) el.checked = res.data[pcmid] == "1";
-                                                                        }
-                                                                    }
-                                                                });
-                                                            }
-
-                                                            $(document).ready(function() {
-                                                                fetchVaccines();
+                                                        function updateVaccine(pcmid, value) {
+                                                            $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
+                                                                pcmid: pcmid,
+                                                                value: value,
+                                                                client: <?= $code ?>,
+                                                                service: <?= $service ?>,
+                                                                date: "<?= $date ?>"
+                                                            }, function(res) {
+                                                                console.log("Vaccine updated:", res);
                                                             });
+                                                        }
+
+                                                        function fetchVaccines() {
+                                                            $.get("http://localhost/medisoft/APIs/pcm/updateVaccinationRecord.php", {
+                                                                action: "get",
+                                                                client: <?= $code ?>,
+                                                                service: <?= $service ?>,
+                                                                date: "<?= $date ?>"
+                                                            }, function(res) {
+                                                                if (res.status === "success") {
+                                                                    for (let pcmid in res.data) {
+                                                                        const el = document.getElementById(
+                                                                            "vac_pcm" + pcmid);
+                                                                        if (el) el.checked = res.data[pcmid] ==
+                                                                            "1";
+                                                                    }
+                                                                }
+                                                            });
+                                                        }
+
+                                                        $(document).ready(function() {
+                                                            fetchVaccines();
+                                                        });
                                                         </script>
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
                                                         <td scope="col">
-                                                            <input type="checkbox" id="vac_pcm157" value="157" onchange="updateVaccinAdmin(157, this.checked ? 1 : 0)">
+                                                            <input type="checkbox" id="vac_pcm157" value="157"
+                                                                onchange="updateVaccinAdmin(157, this.checked ? 1 : 0)">
                                                             <label for="Signes1"> Vaccins à administrer ce jour:<br>
 
-                                                            <input type="date" size="10" id="vac_pcm158" name="158" placeholder="Enter Date (YYYY-MM-DD)"
-                                                                onchange="updateVaccinAdmin(158, this.value, true)" />
+                                                                <input type="date" size="10" id="vac_pcm158" name="158"
+                                                                    placeholder="Enter Date (YYYY-MM-DD)"
+                                                                    onchange="updateVaccinAdmin(158, this.value, true)" />
                                                             </label>
                                                         </td>
 
                                                         <script>
-                                                            function updateVaccinAdmin(pcmid, value, isComment = false) {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
-                                                                    pcmid: pcmid,
-                                                                    value: value,
-                                                                    comment: isComment,
-                                                                    client: <?= $code ?>,
-                                                                    service: <?= $service ?>,
-                                                                    date: "<?= $date ?>"
-                                                                }, function(res) {
-                                                                    console.log("Vaccin update:", res);
-                                                                });
-                                                            }
-
-                                                            function fetchVaccinAdmin() {
-                                                                $.get("http://localhost/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
-                                                                    action: "get",
-                                                                    client: <?= $code ?>,
-                                                                    service: <?= $service ?>,
-                                                                    date: "<?= $date ?>"
-                                                                }, function(res) {
-                                                                    if (res.status === "success") {
-                                                                        if (res.data['157']) document.getElementById("vac_pcm157").checked = res.data['157'] == 1;
-                                                                        if (res.data['158']) document.getElementById("vac_pcm158").value = res.data['158'];
-                                                                    }
-                                                                });
-                                                            }
-
-                                                            $(document).ready(function () {
-                                                                fetchVaccinAdmin();
+                                                        function updateVaccinAdmin(pcmid, value, isComment = false) {
+                                                            $.get("http://localhost/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
+                                                                pcmid: pcmid,
+                                                                value: value,
+                                                                comment: isComment,
+                                                                client: <?= $code ?>,
+                                                                service: <?= $service ?>,
+                                                                date: "<?= $date ?>"
+                                                            }, function(res) {
+                                                                console.log("Vaccin update:", res);
                                                             });
+                                                        }
+
+                                                        function fetchVaccinAdmin() {
+                                                            $.get("http://localhost/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
+                                                                action: "get",
+                                                                client: <?= $code ?>,
+                                                                service: <?= $service ?>,
+                                                                date: "<?= $date ?>"
+                                                            }, function(res) {
+                                                                if (res.status === "success") {
+                                                                    if (res.data['157']) document
+                                                                        .getElementById("vac_pcm157").checked =
+                                                                        res.data['157'] == 1;
+                                                                    if (res.data['158']) document
+                                                                        .getElementById("vac_pcm158").value =
+                                                                        res.data['158'];
+                                                                }
+                                                            });
+                                                        }
+
+                                                        $(document).ready(function() {
+                                                            fetchVaccinAdmin();
+                                                        });
                                                         </script>
 
                                                     </tr>
@@ -1652,67 +1724,79 @@ include 'php/fun-pcmi.php';
                                                             <div class="space-y-4 mt-3">
                                                                 <div>
                                                                     <label>- Enfant âgé de 6 mois ou plus ?</label><br>
-                                                                    <input type="checkbox" id="vit_pcm161" onchange="updateVit(161, this.checked ? 1 : 0)">
+                                                                    <input type="checkbox" id="vit_pcm161"
+                                                                        onchange="updateVit(161, this.checked ? 1 : 0)">
                                                                     <label for="vit_pcm161" class="ms-2">Oui</label>
 
-                                                                    <input type="checkbox" id="vit_pcm164" class="ms-4" onchange="updateVit(164, this.checked ? 1 : 0)">
+                                                                    <input type="checkbox" id="vit_pcm164" class="ms-4"
+                                                                        onchange="updateVit(164, this.checked ? 1 : 0)">
                                                                     <label for="vit_pcm164" class="ms-2">Non</label>
                                                                 </div>
 
                                                                 <div>
-                                                                    <label>- Vitamine A reçue au cours des 6 derniers mois</label><br>
-                                                                    <input type="checkbox" id="vit_pcm159" onchange="updateVit(159, this.checked ? 1 : 0)">
+                                                                    <label>- Vitamine A reçue au cours des 6 derniers
+                                                                        mois</label><br>
+                                                                    <input type="checkbox" id="vit_pcm159"
+                                                                        onchange="updateVit(159, this.checked ? 1 : 0)">
                                                                     <label for="vit_pcm159" class="ms-2">Oui</label>
 
-                                                                    <input type="checkbox" id="vit_pcm160" class="ms-4" onchange="updateVit(160, this.checked ? 1 : 0)">
+                                                                    <input type="checkbox" id="vit_pcm160" class="ms-4"
+                                                                        onchange="updateVit(160, this.checked ? 1 : 0)">
                                                                     <label for="vit_pcm160" class="ms-2">Non</label>
                                                                 </div>
 
                                                                 <div>
-                                                                    <label>- Mebendazole / Albendazole reçu au cours des 6 derniers mois</label><br>
-                                                                    <input type="checkbox" id="vit_pcm162" onchange="updateVit(162, this.checked ? 1 : 0)">
+                                                                    <label>- Mebendazole / Albendazole reçu au cours des
+                                                                        6 derniers mois</label><br>
+                                                                    <input type="checkbox" id="vit_pcm162"
+                                                                        onchange="updateVit(162, this.checked ? 1 : 0)">
                                                                     <label for="vit_pcm162" class="ms-2">Oui</label>
 
-                                                                    <input type="checkbox" id="vit_pcm163" class="ms-4" onchange="updateVit(163, this.checked ? 1 : 0)">
+                                                                    <input type="checkbox" id="vit_pcm163" class="ms-4"
+                                                                        onchange="updateVit(163, this.checked ? 1 : 0)">
                                                                     <label for="vit_pcm163" class="ms-2">Non</label>
                                                                 </div>
                                                             </div>
 
                                                             <script>
-                                                                function updateVit(pcmid, value) {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateDewormingVitamin.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: value,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        console.log("Vitamin/Deworming update:", res);
-                                                                    });
-                                                                }
+                                                            function updateVit(pcmid, value) {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateDewormingVitamin.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    console.log("Vitamin/Deworming update:",
+                                                                        res);
+                                                                });
+                                                            }
 
-                                                                function fetchVitData() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateDewormingVitamin.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function (res) {
-                                                                        if (res.status === "success") {
-                                                                            const data = res.data;
-                                                                            for (let pcmid in data) {
-                                                                                const checkbox = document.getElementById("vit_pcm" + pcmid);
-                                                                                if (checkbox) {
-                                                                                    checkbox.checked = data[pcmid] === "1";
-                                                                                }
+                                                            function fetchVitData() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateDewormingVitamin.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const checkbox = document
+                                                                                .getElementById("vit_pcm" +
+                                                                                    pcmid);
+                                                                            if (checkbox) {
+                                                                                checkbox.checked = data[
+                                                                                    pcmid] === "1";
                                                                             }
                                                                         }
-                                                                    });
-                                                                }
-
-                                                                $(document).ready(function () {
-                                                                    fetchVitData();
+                                                                    }
                                                                 });
+                                                            }
+
+                                                            $(document).ready(function() {
+                                                                fetchVitData();
+                                                            });
                                                             </script>
                                                         </td>
                                                     </tr>
@@ -1720,64 +1804,78 @@ include 'php/fun-pcmi.php';
                                                         <td scope="col">
                                                             <div class="space-y-3 mt-3">
                                                                 <div>
-                                                                    <input type="checkbox" id="sched_pcm165" onchange="updateScheduled(165, this.checked ? 1 : 0)">
-                                                                    <label for="sched_pcm165">Vitamine A à administrer ce jour</label>
-                                                                    <input type="date" id="sched_pcm166" class="ms-3" onchange="updateScheduled(166, 1, this.value)">
+                                                                    <input type="checkbox" id="sched_pcm165"
+                                                                        onchange="updateScheduled(165, this.checked ? 1 : 0)">
+                                                                    <label for="sched_pcm165">Vitamine A à administrer
+                                                                        ce jour</label>
+                                                                    <input type="date" id="sched_pcm166" class="ms-3"
+                                                                        onchange="updateScheduled(166, 1, this.value)">
                                                                 </div>
 
                                                                 <div>
-                                                                    <input type="checkbox" id="sched_pcm167" onchange="updateScheduled(167, this.checked ? 1 : 0)">
-                                                                    <label for="sched_pcm167">Déparasitage à administrer ce jour</label>
-                                                                    <input type="date" id="sched_pcm168" class="ms-3" onchange="updateScheduled(168, 1, this.value)">
+                                                                    <input type="checkbox" id="sched_pcm167"
+                                                                        onchange="updateScheduled(167, this.checked ? 1 : 0)">
+                                                                    <label for="sched_pcm167">Déparasitage à administrer
+                                                                        ce jour</label>
+                                                                    <input type="date" id="sched_pcm168" class="ms-3"
+                                                                        onchange="updateScheduled(168, 1, this.value)">
                                                                 </div>
 
                                                             </div>
 
                                                             <script>
-                                                                function updateScheduled(pcmid, value, comment = '') {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateScheduledSupplements.php", {
-                                                                        pcmid: pcmid,
-                                                                        value: value,
-                                                                        comment: comment,
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function(res) {
-                                                                        console.log("Scheduled Supplement Update:", res);
-                                                                    });
-                                                                }
+                                                            function updateScheduled(pcmid, value, comment = '') {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateScheduledSupplements.php", {
+                                                                    pcmid: pcmid,
+                                                                    value: value,
+                                                                    comment: comment,
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    console.log("Scheduled Supplement Update:",
+                                                                        res);
+                                                                });
+                                                            }
 
-                                                                function fetchScheduledSupplements() {
-                                                                    $.get("http://localhost/medisoft/APIs/pcm/updateScheduledSupplements.php", {
-                                                                        action: "get",
-                                                                        client: clientId,
-                                                                        service: serviceId,
-                                                                        date: date
-                                                                    }, function(res) {
-                                                                        if (res.status === "success") {
-                                                                            const data = res.data;
-                                                                            for (let pcmid in data) {
-                                                                                const value = data[pcmid].value;
-                                                                                const comment = data[pcmid].comment;
+                                                            function fetchScheduledSupplements() {
+                                                                $.get("http://localhost/medisoft/APIs/pcm/updateScheduledSupplements.php", {
+                                                                    action: "get",
+                                                                    client: clientId,
+                                                                    service: serviceId,
+                                                                    date: date
+                                                                }, function(res) {
+                                                                    if (res.status === "success") {
+                                                                        const data = res.data;
+                                                                        for (let pcmid in data) {
+                                                                            const value = data[pcmid].value;
+                                                                            const comment = data[pcmid].comment;
 
-                                                                                const checkbox = document.getElementById("sched_pcm" + pcmid);
-                                                                                const dateInput = document.getElementById("sched_pcm" + pcmid);
+                                                                            const checkbox = document
+                                                                                .getElementById("sched_pcm" +
+                                                                                    pcmid);
+                                                                            const dateInput = document
+                                                                                .getElementById("sched_pcm" +
+                                                                                    pcmid);
 
-                                                                                if (checkbox && checkbox.type === "checkbox") {
-                                                                                    checkbox.checked = value === "1";
-                                                                                }
+                                                                            if (checkbox && checkbox.type ===
+                                                                                "checkbox") {
+                                                                                checkbox.checked = value ===
+                                                                                "1";
+                                                                            }
 
-                                                                                if (dateInput && dateInput.type === "date" && comment) {
-                                                                                    dateInput.value = comment;
-                                                                                }
+                                                                            if (dateInput && dateInput.type ===
+                                                                                "date" && comment) {
+                                                                                dateInput.value = comment;
                                                                             }
                                                                         }
-                                                                    });
-                                                                }
-
-                                                                $(document).ready(function () {
-                                                                    fetchScheduledSupplements();
+                                                                    }
                                                                 });
+                                                            }
+
+                                                            $(document).ready(function() {
+                                                                fetchScheduledSupplements();
+                                                            });
                                                             </script>
                                                         </td>
                                                     </tr>
@@ -1794,65 +1892,92 @@ include 'php/fun-pcmi.php';
                                         <div class="col-md-6">
                                             <details>
                                                 <summary>Evaluer l'alimentation</summary>
-                                                <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-                                                <tr bgcolor="#FFF">
-                                                    <td scope="col">
+                                                <table style="font-size:13px; margin:15px;" width="94%" border="1"
+                                                    cellspacing="0" cellpadding="0">
+                                                    <tr bgcolor="#FFF">
+                                                        <td scope="col">
 
-                                                        <label for="Signes2"> - Allaitement au sein:</label><br>
-                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm169_oui" name="al_pcm169" value="1" onchange="updateAlimentation(169, 1)">
-                                                        <label style="float:left;margin-left:5px;">Oui</label>
-                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm169_non" name="al_pcm169" value="0" onchange="updateAlimentation(169, 0)">
-                                                        <label style="float:left;margin-left:5px;">No</label><br><br>
+                                                            <label for="Signes2"> - Allaitement au sein:</label><br>
+                                                            <input type="radio" style="float:left;margin-left:5px;"
+                                                                id="al_pcm169_oui" name="al_pcm169" value="1"
+                                                                onchange="updateAlimentation(169, 1)">
+                                                            <label style="float:left;margin-left:5px;">Oui</label>
+                                                            <input type="radio" style="float:left;margin-left:5px;"
+                                                                id="al_pcm169_non" name="al_pcm169" value="0"
+                                                                onchange="updateAlimentation(169, 0)">
+                                                            <label
+                                                                style="float:left;margin-left:5px;">No</label><br><br>
 
-                                                        <label for="Signes2">Si oui, la nuit?</label><br>
-                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm170_oui" name="al_pcm170" value="1" onchange="updateAlimentation(170, 1)">
-                                                        <label style="float:left;margin-left:5px;">Oui</label>
-                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm170_non" name="al_pcm170" value="0" onchange="updateAlimentation(170, 0)">
-                                                        <label style="float:left;margin-left:5px;">No</label><br><br>
+                                                            <label for="Signes2">Si oui, la nuit?</label><br>
+                                                            <input type="radio" style="float:left;margin-left:5px;"
+                                                                id="al_pcm170_oui" name="al_pcm170" value="1"
+                                                                onchange="updateAlimentation(170, 1)">
+                                                            <label style="float:left;margin-left:5px;">Oui</label>
+                                                            <input type="radio" style="float:left;margin-left:5px;"
+                                                                id="al_pcm170_non" name="al_pcm170" value="0"
+                                                                onchange="updateAlimentation(170, 0)">
+                                                            <label
+                                                                style="float:left;margin-left:5px;">No</label><br><br>
 
-                                                        <label for="Signes2">Nbre de fois en 24h:
-                                                        <input type="text" size="3" id="al_pcm171" onchange="updateAlimentation(171, this.value)" /></label><br>
+                                                            <label for="Signes2">Nbre de fois en 24h:
+                                                                <input type="text" size="3" id="al_pcm171"
+                                                                    onchange="updateAlimentation(171, this.value)" /></label><br>
 
-                                                        <label for="Signes2">- Autres aliments et liquides:</label><br>
-                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm172_oui" name="al_pcm172" value="1" onchange="updateAlimentation(172, 1)">
-                                                        <label style="float:left;margin-left:5px;">Oui</label>
-                                                        <input type="radio" style="float:left;margin-left:5px;" id="al_pcm172_non" name="al_pcm172" value="0" onchange="updateAlimentation(172, 0)">
-                                                        <label style="float:left;margin-left:5px;">No</label><br><br>
+                                                            <label for="Signes2">- Autres aliments et
+                                                                liquides:</label><br>
+                                                            <input type="radio" style="float:left;margin-left:5px;"
+                                                                id="al_pcm172_oui" name="al_pcm172" value="1"
+                                                                onchange="updateAlimentation(172, 1)">
+                                                            <label style="float:left;margin-left:5px;">Oui</label>
+                                                            <input type="radio" style="float:left;margin-left:5px;"
+                                                                id="al_pcm172_non" name="al_pcm172" value="0"
+                                                                onchange="updateAlimentation(172, 0)">
+                                                            <label
+                                                                style="float:left;margin-left:5px;">No</label><br><br>
 
-                                                        <label for="Signes5"> -Si oui lesquels?
-                                                        <input type="text" size="3" id="al_pcm173" onchange="updateAlimentationComment(173, this.value)" /></label><br>
+                                                            <label for="Signes5"> -Si oui lesquels?
+                                                                <input type="text" size="3" id="al_pcm173"
+                                                                    onchange="updateAlimentationComment(173, this.value)" /></label><br>
 
-                                                        <label for="Signes5"> Nbre de fois en 24h:
-                                                        <input type="text" size="3" id="al_pcm174" onchange="updateAlimentation(174, this.value)" /></label><br>
+                                                            <label for="Signes5"> Nbre de fois en 24h:
+                                                                <input type="text" size="3" id="al_pcm174"
+                                                                    onchange="updateAlimentation(174, this.value)" /></label><br>
 
-                                                        <label for="Signes5"> - Si malnutrition, quantité <br>par repas
-                                                        <input type="text" size="3" id="al_pcm175" onchange="updateAlimentation(175, this.value)" /></label><br>
+                                                            <label for="Signes5"> - Si malnutrition, quantité <br>par
+                                                                repas
+                                                                <input type="text" size="3" id="al_pcm175"
+                                                                    onchange="updateAlimentation(175, this.value)" /></label><br>
 
-                                                        <label for="Signes5"> - Qui fait manger l'enfant?
-                                                            <select id="al_pcm176" onchange="updateAlimentationComment(176, this.value)">
-                                                            <option value="">--Select--</option>
-                                                            <option value="mere">Mère</option>
-                                                            <option value="autre">Autre</option>
-                                                            </select>
-                                                        </label><br><br>
+                                                            <label for="Signes5"> - Qui fait manger l'enfant?
+                                                                <select id="al_pcm176"
+                                                                    onchange="updateAlimentationComment(176, this.value)">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="mere">Mère</option>
+                                                                    <option value="autre">Autre</option>
+                                                                </select>
+                                                            </label><br><br>
 
-                                                        <label for="Signes5"> Comment?
-                                                            <select id="al_pcm177" onchange="updateAlimentationComment(177, this.value)">
-                                                            <option value="">--Select--</option>
-                                                            <option value="assiste">Assisté</option>
-                                                            </select>
-                                                        </label><br><br>
+                                                            <label for="Signes5"> Comment?
+                                                                <select id="al_pcm177"
+                                                                    onchange="updateAlimentationComment(177, this.value)">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="assiste">Assisté</option>
+                                                                </select>
+                                                            </label><br><br>
 
                                                         </td>
                                                     </tr>
                                                     <tr bgcolor="#FEFEFE">
-                                                    <td scope="col">
-                                                        <input type="checkbox" id="al_pcm178" onchange="updateAlimentation(178, this.checked ? 1 : 0)">
-                                                        <label for="Signes1"> Problème d'alimentation</label><br>
+                                                        <td scope="col">
+                                                            <input type="checkbox" id="al_pcm178"
+                                                                onchange="updateAlimentation(178, this.checked ? 1 : 0)">
+                                                            <label for="Signes1"> Problème d'alimentation</label><br>
 
-                                                        <input type="checkbox" id="al_pcm179" onchange="updateAlimentation(179, this.checked ? 1 : 0)">
-                                                        <label for="Signes2"> Pas de Problème d'alimentation</label><br>
-                                                    </td>
+                                                            <input type="checkbox" id="al_pcm179"
+                                                                onchange="updateAlimentation(179, this.checked ? 1 : 0)">
+                                                            <label for="Signes2"> Pas de Problème
+                                                                d'alimentation</label><br>
+                                                        </td>
                                                     </tr>
                                                 </table>
                                             </details>
@@ -1860,22 +1985,24 @@ include 'php/fun-pcmi.php';
                                             <script>
                                             function updateAlimentation(pcmid, value) {
                                                 $.get("http://localhost/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
-                                                    pcmid, value,
+                                                    pcmid,
+                                                    value,
                                                     client: clientId,
                                                     service: serviceId,
                                                     date: date
-                                                }, function (res) {
+                                                }, function(res) {
                                                     console.log("Updated:", res);
                                                 });
                                             }
 
                                             function updateAlimentationComment(pcmid, comment) {
                                                 $.get("http://localhost/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
-                                                    pcmid, comment,
+                                                    pcmid,
+                                                    comment,
                                                     client: clientId,
                                                     service: serviceId,
                                                     date: date
-                                                }, function (res) {
+                                                }, function(res) {
                                                     console.log("Comment Updated:", res);
                                                 });
                                             }
@@ -1886,21 +2013,25 @@ include 'php/fun-pcmi.php';
                                                     client: clientId,
                                                     service: serviceId,
                                                     date: date
-                                                }, function (res) {
+                                                }, function(res) {
                                                     if (res.status === 'success') {
                                                         const data = res.data;
                                                         for (let pcmid in data) {
                                                             const value = data[pcmid];
-                                                            const oui = document.getElementById("al_pcm" + pcmid + "_oui");
-                                                            const non = document.getElementById("al_pcm" + pcmid + "_non");
-                                                            const input = document.getElementById("al_pcm" + pcmid);
+                                                            const oui = document.getElementById("al_pcm" +
+                                                                pcmid + "_oui");
+                                                            const non = document.getElementById("al_pcm" +
+                                                                pcmid + "_non");
+                                                            const input = document.getElementById("al_pcm" +
+                                                                pcmid);
 
                                                             if (oui && non) {
                                                                 oui.checked = value == 1;
                                                                 non.checked = value == 0;
                                                             } else if (input && input.type === "checkbox") {
                                                                 input.checked = value == 1;
-                                                            } else if (input && (input.type === "text" || input.type === "number")) {
+                                                            } else if (input && (input.type === "text" || input
+                                                                    .type === "number")) {
                                                                 input.value = value;
                                                             } else if (input && input.tagName === "SELECT") {
                                                                 input.value = value;
@@ -1931,61 +2062,71 @@ include 'php/fun-pcmi.php';
                                                         188 => "Traumatismes physiques, autres que les Fractures",
                                                     ];
                                                     foreach ($otherProbs as $id => $label): ?>
-                                                        <div class="form-check">
-                                                            <input type="checkbox" class="form-check-input" id="other_pcm<?= $id ?>" onchange="updateOtherProblems(<?= $id ?>, this.checked ? 1 : 0)">
-                                                            <label class="form-check-label" for="other_pcm<?= $id ?>"><?= $label ?></label>
-                                                        </div>
+                                                    <div class="form-check">
+                                                        <input type="checkbox" class="form-check-input"
+                                                            id="other_pcm<?= $id ?>"
+                                                            onchange="updateOtherProblems(<?= $id ?>, this.checked ? 1 : 0)">
+                                                        <label class="form-check-label"
+                                                            for="other_pcm<?= $id ?>"><?= $label ?></label>
+                                                    </div>
                                                     <?php endforeach; ?>
 
                                                     <div class="form-check mt-3">
-                                                        <input type="checkbox" id="other_pcm189_check" onchange="updateOtherProblems(189, this.checked ? 1 : 0, document.getElementById('other_pcm189_input').value)">
-                                                        <label for="other_pcm189_check">Autre problème & préciser</label><br>
-                                                        <input type="text" id="other_pcm189_input" class="form-control mt-1" onchange="updateOtherProblems(189, 1, this.value)">
+                                                        <input type="checkbox" id="other_pcm189_check"
+                                                            onchange="updateOtherProblems(189, this.checked ? 1 : 0, document.getElementById('other_pcm189_input').value)">
+                                                        <label for="other_pcm189_check">Autre problème &
+                                                            préciser</label><br>
+                                                        <input type="text" id="other_pcm189_input"
+                                                            class="form-control mt-1"
+                                                            onchange="updateOtherProblems(189, 1, this.value)">
                                                     </div>
                                                 </div>
                                             </details>
 
                                             <script>
-                                                function updateOtherProblems(pcmid, value, comment = '') {
-                                                    $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
-                                                        pcmid: pcmid,
-                                                        value: value,
-                                                        comment: comment,
-                                                        client: clientId,
-                                                        service: serviceId,
-                                                        date: date
-                                                    }, function (res) {
-                                                        console.log("Other problems update:", res);
-                                                    });
-                                                }
+                                            function updateOtherProblems(pcmid, value, comment = '') {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
+                                                    pcmid: pcmid,
+                                                    value: value,
+                                                    comment: comment,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    console.log("Other problems update:", res);
+                                                });
+                                            }
 
-                                                function fetchOtherProblems() {
-                                                    $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
-                                                        action: "get",
-                                                        client: clientId,
-                                                        service: serviceId,
-                                                        date: date
-                                                    }, function (res) {
-                                                        if (res.status === "success") {
-                                                            const data = res.data;
-                                                            for (let pcmid in data) {
-                                                                const val = data[pcmid].value;
-                                                                const comment = data[pcmid].comment;
-                                                                const cb = document.getElementById("other_pcm" + pcmid);
-                                                                if (cb) cb.checked = val === "1";
+                                            function fetchOtherProblems() {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateOtherProblems.php", {
+                                                    action: "get",
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    if (res.status === "success") {
+                                                        const data = res.data;
+                                                        for (let pcmid in data) {
+                                                            const val = data[pcmid].value;
+                                                            const comment = data[pcmid].comment;
+                                                            const cb = document.getElementById("other_pcm" +
+                                                                pcmid);
+                                                            if (cb) cb.checked = val === "1";
 
-                                                                if (pcmid === "189") {
-                                                                    document.getElementById("other_pcm189_check").checked = val === "1";
-                                                                    document.getElementById("other_pcm189_input").value = comment || '';
-                                                                }
+                                                            if (pcmid === "189") {
+                                                                document.getElementById("other_pcm189_check")
+                                                                    .checked = val === "1";
+                                                                document.getElementById("other_pcm189_input")
+                                                                    .value = comment || '';
                                                             }
                                                         }
-                                                    });
-                                                }
-
-                                                $(document).ready(function () {
-                                                    fetchOtherProblems();
+                                                    }
                                                 });
+                                            }
+
+                                            $(document).ready(function() {
+                                                fetchOtherProblems();
+                                            });
                                             </script>
                                         </div>
                                     </div>
@@ -1997,11 +2138,12 @@ include 'php/fun-pcmi.php';
                                     <div class="row">
                                         <div class="col-md-6">
                                             <details>
-                                              <summary class="fw-bold">Conseils à la mère ou tuteur</summary>
-                                              <table style="font-size:13px; margin:15px;" width="94%" border="1" cellspacing="0" cellpadding="0">
-                                                <tr bgcolor="#FFF">
-                                                  <td scope="col" rowspan="2">
-                                                    <?php
+                                                <summary class="fw-bold">Conseils à la mère ou tuteur</summary>
+                                                <table style="font-size:13px; margin:15px;" width="94%" border="1"
+                                                    cellspacing="0" cellpadding="0">
+                                                    <tr bgcolor="#FFF">
+                                                        <td scope="col" rowspan="2">
+                                                            <?php
                                                     $motherAdviceFields = [
                                                       190 => "Allaitement",
                                                       191 => "Chauffer l'enfant",
@@ -2011,70 +2153,78 @@ include 'php/fun-pcmi.php';
                                                       397 => "Traitement à domicile"
                                                     ];
                                                     foreach ($motherAdviceFields as $id => $label): ?>
-                                                      <div class="form-check">
-                                                        <input type="checkbox" id="mom_pcm<?= $id ?>" class="form-check-input" onchange="updateMotherAdvice(<?= $id ?>, this.checked ? 1 : 0)">
-                                                        <label class="form-check-label" for="mom_pcm<?= $id ?>"><?= $label ?></label>
-                                                      </div>
-                                                    <?php endforeach; ?>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" id="mom_pcm<?= $id ?>"
+                                                                    class="form-check-input"
+                                                                    onchange="updateMotherAdvice(<?= $id ?>, this.checked ? 1 : 0)">
+                                                                <label class="form-check-label"
+                                                                    for="mom_pcm<?= $id ?>"><?= $label ?></label>
+                                                            </div>
+                                                            <?php endforeach; ?>
 
-                                                    <label class="form-label fw-bold mt-2" for="mom_pcm398">Quand revenir:</label>
-                                                    <input type="date" class="form-control w-auto d-inline" id="mom_pcm398" onchange="updateMotherAdviceDate(398, this.value)">
-                                                  </td>
-                                                </tr>
-                                              </table>
+                                                            <label class="form-label fw-bold mt-2"
+                                                                for="mom_pcm398">Quand revenir:</label>
+                                                            <input type="date" class="form-control w-auto d-inline"
+                                                                id="mom_pcm398"
+                                                                onchange="updateMotherAdviceDate(398, this.value)">
+                                                        </td>
+                                                    </tr>
+                                                </table>
                                             </details>
 
                                             <script>
-                                              function updateMotherAdvice(pcmid, value) {
+                                            function updateMotherAdvice(pcmid, value) {
                                                 $.get("http://localhost/medisoft/APIs/pcm/updateMotherAdvice.php", {
-                                                  pcmid: pcmid,
-                                                  value: value,
-                                                  client: clientId,
-                                                  service: serviceId,
-                                                  date: date
-                                                }, function (res) {
-                                                  console.log("Mother advice update:", res);
+                                                    pcmid: pcmid,
+                                                    value: value,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    console.log("Mother advice update:", res);
                                                 });
-                                              }
+                                            }
 
-                                              function updateMotherAdviceDate(pcmid, value) {
+                                            function updateMotherAdviceDate(pcmid, value) {
                                                 $.get("http://localhost/medisoft/APIs/pcm/updateMotherAdvice.php", {
-                                                  pcmid: pcmid,
-                                                  comment: value,
-                                                  value: 1,
-                                                  client: clientId,
-                                                  service: serviceId,
-                                                  date: date
-                                                }, function (res) {
-                                                  console.log("Return date saved:", res);
+                                                    pcmid: pcmid,
+                                                    comment: value,
+                                                    value: 1,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    console.log("Return date saved:", res);
                                                 });
-                                              }
+                                            }
 
-                                              function fetchMotherAdvice() {
+                                            function fetchMotherAdvice() {
                                                 $.get("http://localhost/medisoft/APIs/pcm/updateMotherAdvice.php", {
-                                                  action: "get",
-                                                  client: clientId,
-                                                  service: serviceId,
-                                                  date: date
-                                                }, function (res) {
-                                                  if (res.status === "success") {
-                                                    const data = res.data;
-                                                    for (let pcmid in data) {
-                                                      const val = data[pcmid];
-                                                      if (pcmid === "398") {
-                                                        document.getElementById("mom_pcm398").value = val;
-                                                      } else {
-                                                        const checkbox = document.getElementById("mom_pcm" + pcmid);
-                                                        if (checkbox) checkbox.checked = val === "1";
-                                                      }
+                                                    action: "get",
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    if (res.status === "success") {
+                                                        const data = res.data;
+                                                        for (let pcmid in data) {
+                                                            const val = data[pcmid];
+                                                            if (pcmid === "398") {
+                                                                document.getElementById("mom_pcm398").value =
+                                                                    val;
+                                                            } else {
+                                                                const checkbox = document.getElementById(
+                                                                    "mom_pcm" + pcmid);
+                                                                if (checkbox) checkbox.checked = val === "1";
+                                                            }
+                                                        }
                                                     }
-                                                  }
                                                 });
-                                              }
+                                            }
 
-                                              $(document).ready(function () {
+                                            $(document).ready(function() {
                                                 fetchMotherAdvice();
-                                              });
+                                            });
                                             </script>
                                         </div>
 
@@ -2095,11 +2245,13 @@ include 'php/fun-pcmi.php';
                                                                 201 => "Boit difficilement"
                                                             ];
                                                             foreach ($qriFields as $pcmid => $label): ?>
-                                                                <div class="form-check">
-                                                                    <input type="checkbox" class="form-check-input" id="qri_pcm<?= $pcmid ?>"
-                                                                        onchange="updateQri(<?= $pcmid ?>, this.checked ? 1 : 0)">
-                                                                    <label for="qri_pcm<?= $pcmid ?>" class="form-check-label"><?= $label ?></label>
-                                                                </div>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="qri_pcm<?= $pcmid ?>"
+                                                                    onchange="updateQri(<?= $pcmid ?>, this.checked ? 1 : 0)">
+                                                                <label for="qri_pcm<?= $pcmid ?>"
+                                                                    class="form-check-label"><?= $label ?></label>
+                                                            </div>
                                                             <?php endforeach; ?>
                                                         </td>
                                                     </tr>
@@ -2107,37 +2259,38 @@ include 'php/fun-pcmi.php';
                                             </details>
 
                                             <script>
-                                                function updateQri(pcmid, value) {
-                                                    $.get("http://localhost/medisoft/APIs/pcm/updateImmediateReturn.php", {
-                                                        pcmid: pcmid,
-                                                        value: value,
-                                                        client: clientId,
-                                                        service: serviceId,
-                                                        date: date
-                                                    }, function (res) {
-                                                        console.log("QRI updated:", res);
-                                                    });
-                                                }
-
-                                                function fetchQriData() {
-                                                    $.get("http://localhost/medisoft/APIs/pcm/updateImmediateReturn.php", {
-                                                        action: "get",
-                                                        client: clientId,
-                                                        service: serviceId,
-                                                        date: date
-                                                    }, function (res) {
-                                                        if (res.status === "success") {
-                                                            for (let pcmid in res.data) {
-                                                                const el = document.getElementById("qri_pcm" + pcmid);
-                                                                if (el) el.checked = res.data[pcmid] === "1";
-                                                            }
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function () {
-                                                    fetchQriData();
+                                            function updateQri(pcmid, value) {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateImmediateReturn.php", {
+                                                    pcmid: pcmid,
+                                                    value: value,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    console.log("QRI updated:", res);
                                                 });
+                                            }
+
+                                            function fetchQriData() {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateImmediateReturn.php", {
+                                                    action: "get",
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    if (res.status === "success") {
+                                                        for (let pcmid in res.data) {
+                                                            const el = document.getElementById("qri_pcm" +
+                                                                pcmid);
+                                                            if (el) el.checked = res.data[pcmid] === "1";
+                                                        }
+                                                    }
+                                                });
+                                            }
+
+                                            $(document).ready(function() {
+                                                fetchQriData();
+                                            });
                                             </script>
                                         </div>
                                     </div>
@@ -2154,7 +2307,8 @@ include 'php/fun-pcmi.php';
                                                     <tr>
                                                         <td>
                                                             <label class="form-label">Fait le:
-                                                                <input type="date" id="suivi_pcm203" class="form-control d-inline w-auto"
+                                                                <input type="date" id="suivi_pcm203"
+                                                                    class="form-control d-inline w-auto"
                                                                     onchange="updateSuivi(203, '', this.value)">
                                                             </label><br><br>
 
@@ -2169,16 +2323,19 @@ include 'php/fun-pcmi.php';
                                                                 208 => "Décédé"
                                                             ];
                                                             foreach ($suiviResultats as $pcmid => $label): ?>
-                                                                <div class="form-check">
-                                                                    <input type="checkbox" class="form-check-input" id="suivi_pcm<?= $pcmid ?>"
-                                                                        onchange="updateSuivi(<?= $pcmid ?>, this.checked ? 1 : 0)">
-                                                                    <label class="form-check-label" for="suivi_pcm<?= $pcmid ?>"><?= $label ?></label>
-                                                                </div>
+                                                            <div class="form-check">
+                                                                <input type="checkbox" class="form-check-input"
+                                                                    id="suivi_pcm<?= $pcmid ?>"
+                                                                    onchange="updateSuivi(<?= $pcmid ?>, this.checked ? 1 : 0)">
+                                                                <label class="form-check-label"
+                                                                    for="suivi_pcm<?= $pcmid ?>"><?= $label ?></label>
+                                                            </div>
                                                             <?php endforeach; ?>
 
                                                             <br>
                                                             <label for="suivi_pcm209">Conduite à tenir:
-                                                                <input type="date" id="suivi_pcm209" class="form-control d-inline w-auto"
+                                                                <input type="date" id="suivi_pcm209"
+                                                                    class="form-control d-inline w-auto"
                                                                     onchange="updateSuivi(209, '', this.value)">
                                                             </label>
                                                         </td>
@@ -2187,45 +2344,47 @@ include 'php/fun-pcmi.php';
                                             </details>
 
                                             <script>
-                                                function updateSuivi(pcmid, value = '', comment = '') {
-                                                    $.get("http://localhost/medisoft/APIs/pcm/updateSuivi.php", {
-                                                        pcmid: pcmid,
-                                                        value: value,
-                                                        comment: comment,
-                                                        client: clientId,
-                                                        service: serviceId,
-                                                        date: date
-                                                    }, function (res) {
-                                                        console.log("Suivi update:", res);
-                                                    });
-                                                }
+                                            function updateSuivi(pcmid, value = '', comment = '') {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateSuivi.php", {
+                                                    pcmid: pcmid,
+                                                    value: value,
+                                                    comment: comment,
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    console.log("Suivi update:", res);
+                                                });
+                                            }
 
-                                                function fetchSuivi() {
-                                                    $.get("http://localhost/medisoft/APIs/pcm/updateSuivi.php", {
-                                                        action: 'get',
-                                                        client: clientId,
-                                                        service: serviceId,
-                                                        date: date
-                                                    }, function (res) {
-                                                        if (res.status === "success") {
-                                                            const data = res.data;
-                                                            for (let pcmid in data) {
-                                                                const value = data[pcmid].value;
-                                                                const comment = data[pcmid].comment;
+                                            function fetchSuivi() {
+                                                $.get("http://localhost/medisoft/APIs/pcm/updateSuivi.php", {
+                                                    action: 'get',
+                                                    client: clientId,
+                                                    service: serviceId,
+                                                    date: date
+                                                }, function(res) {
+                                                    if (res.status === "success") {
+                                                        const data = res.data;
+                                                        for (let pcmid in data) {
+                                                            const value = data[pcmid].value;
+                                                            const comment = data[pcmid].comment;
 
-                                                                if ([203, 209].includes(parseInt(pcmid))) {
-                                                                    document.getElementById("suivi_pcm" + pcmid).value = comment;
-                                                                } else {
-                                                                    document.getElementById("suivi_pcm" + pcmid).checked = value == 1;
-                                                                }
+                                                            if ([203, 209].includes(parseInt(pcmid))) {
+                                                                document.getElementById("suivi_pcm" + pcmid)
+                                                                    .value = comment;
+                                                            } else {
+                                                                document.getElementById("suivi_pcm" + pcmid)
+                                                                    .checked = value == 1;
                                                             }
                                                         }
-                                                    });
-                                                }
-
-                                                $(document).ready(function () {
-                                                    fetchSuivi();
+                                                    }
                                                 });
+                                            }
+
+                                            $(document).ready(function() {
+                                                fetchSuivi();
+                                            });
                                             </script>
 
                                         </div>
@@ -2720,7 +2879,7 @@ include 'php/fun-pcmi.php';
                                                                         const el = document.getElementById(
                                                                             "hiv_diag_pcm" + pcmid);
                                                                         if (el) el.checked = data[pcmid] ===
-                                                                        "1";
+                                                                            "1";
                                                                     }
                                                                 }
                                                             });

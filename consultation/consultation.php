@@ -16,7 +16,7 @@ if (!empty($code) && !empty($date)) {
   $serv = $services->fetch_assoc();
   $service = $serv['service_id'];
   $service_name = $serv['service'];
-}else {
+} else {
   $service_name = 'none';
 }
 ?>
@@ -45,7 +45,7 @@ if (!empty($code) && !empty($date)) {
     }
   </style>
 </head>
-<?php include 'php/fun-opd.php'; ?>
+<?php include 'php/fun-consult.php'; ?>
 
 <body>
   <div class="container-fluid">
@@ -201,17 +201,18 @@ if (!empty($code) && !empty($date)) {
             require_once __DIR__ . '/sections/doctor-notes.php';
             ?>
           </div>
-          <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-          <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
+          <?php
+          require_once __DIR__ . '/../app/rhie/history_popup.php';
+          ?>
           <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
               <div class="col-md-2">
-							<?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-							?>
+                <?php
+                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+                ?>
               </div>
               <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+                <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
                 <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
                   Fiche MUSA
                 </a>
