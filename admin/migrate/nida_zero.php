@@ -37,10 +37,7 @@ function percentage($count, $total)
 }
 
 // Fetch clients with NIDA = 0
-$query_clients = "SELECT nida, beneficiary, 
-                         TIMESTAMPDIFF(YEAR, age, CURDATE()) AS age, 
-                         insurance, insurance_code, famille 
-                  FROM clients WHERE nida = '0'";
+$query_clients = "SELECT nida, beneficiary,TIMESTAMPDIFF(YEAR, age, CURDATE()) AS age,insurance, insurance_code, famille FROM clients WHERE nida = '0'";
 $stmt_clients = $pdo->query($query_clients);
 $clients = $stmt_clients->fetchAll(PDO::FETCH_ASSOC);
 ?>
@@ -96,18 +93,17 @@ $clients = $stmt_clients->fetchAll(PDO::FETCH_ASSOC);
         "NIDA 16-digit numeric" => "nida_numeric_16"
       ];
 
-      foreach ($cards as $title => $key) {
-        echo '<div class="col-md-4 mb-3">
-                        <div class="card text-white bg-primary shadow">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">' . $title . '</h5>
-                                <p class="card-text display-4">' . $counts[$key] . '</p>
-                                <p class="card-text">(' . percentage($counts[$key], $total_clients) . ' of total)</p>
-                            </div>
-                        </div>
-                      </div>';
-      }
-      ?>
+      foreach ($cards as $title => $key) : ?>
+        <div class="col-md-4 mb-3">
+          <div class="card text-white bg-primary shadow">
+            <div class="card-body text-center">
+              <h5 class="card-title"><?= $title ?></h5>
+              <p class="card-text display-4"><?= $counts[$key] ?></p>
+              <p class="card-text">(<?= percentage($counts[$key], $total_clients) ?> of total)</p>
+            </div>
+          </div>
+        </div>
+      <?php endforeach;   ?>
     </div>
 
     <!-- Table for Clients with NIDA = 0 -->
