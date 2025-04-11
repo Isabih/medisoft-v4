@@ -49,7 +49,7 @@ class OrdersAPI
             "client_id" => $input['client_id'] ?? null,
             "item" => $input['item'] ?? null,
             "type" => $input['type'] ?? null,
-            "quantity" => $input['quantity'] ?? 1,
+            "quantity" => $input['quantity'] ?? null,
             "unityp" => $input['unityp'] ?? null,
             "service" => $input['service'] ?? null,
             "period" => $input['period'] ?? date('F-Y'),
