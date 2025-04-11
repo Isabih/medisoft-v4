@@ -845,87 +845,176 @@ include 'php/fun-pcmi.php';
                   </section>
               <br></div>
               <div class="tab-pane fade" id="GroupName3Div" role="tabpanel" aria-labelledby="GroupName3Div-tab">
-                <details class="border rounded shadow-sm p-4 bg-white mb-4">
-                    <summary class="fw-bold text-success fs-5">État vaccinal à jour</summary>
-                    <div class="row mt-3 g-4">
-                      <div class="col-12">
-                        <?php 
-                        $vaccinationIndicators = [
-                          282 => 'BCG',
-                          283 => 'Polio 0',
-                          284 => 'Polio 1',
-                          285 => 'Pentavalent 1',
-                          286 => 'PCV 1',
-                          287 => 'Rotavirus 1',
-                          288 => 'Vaccination pas à jour'
-                        ];
-                        ?>
+                <section class="questions">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <details class="border rounded shadow-sm p-4 bg-white mb-4">
+                        <summary class="fw-bold text-success fs-5">État vaccinal à jour</summary>
+                        <div class="row mt-3 g-4">
+                          <div class="col-12">
+                            <?php 
+                            $vaccinationIndicators = [
+                              282 => 'BCG',
+                              283 => 'Polio 0',
+                              284 => 'Polio 1',
+                              285 => 'Pentavalent 1',
+                              286 => 'PCV 1',
+                              287 => 'Rotavirus 1',
+                              288 => 'Vaccination pas à jour'
+                            ];
+                            ?>
 
-                        <?php foreach ($vaccinationIndicators as $id => $label): ?>
-                          <div class="form-check mb-2">
-                            <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
-                              onchange="toggleVaccStatusCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                            <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                            <?php foreach ($vaccinationIndicators as $id => $label): ?>
+                              <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                  onchange="toggleVaccStatusCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                              </div>
+                            <?php endforeach; ?>
                           </div>
-                        <?php endforeach; ?>
-                      </div>
+                        </div>
+
+                        <script>
+                          function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
+                            $.ajax({
+                              url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                              type: "GET",
+                              data: {
+                                value: indicatorId,
+                                date: date,
+                                client: client,
+                                service: service,
+                                checked: isChecked ? "true" : "false",
+                                type: "checkbox"
+                              },
+                              success: function(response) {
+                                console.log("Vaccination indicator " + indicatorId + " update: " + response.message);
+                              },
+                              error: function(jXHR, textStatus, errorThrown) {
+                                alert("Error updating vaccination indicator " + indicatorId + ": " + errorThrown);
+                              }
+                            });
+                          }
+
+                          $(document).ready(function() {
+                            $.ajax({
+                              url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                              type: "GET",
+                              data: {
+                                action: "get",
+                                date: "<?= $date ?>",
+                                client: "<?= $code ?>",
+                                service: "<?= $service ?>"
+                              },
+                              success: function(response) {
+                                if (response.status === 'success' && response.selected) {
+                                  response.selected.forEach(function(indicatorId) {
+                                    $("#pcm" + indicatorId).prop("checked", true);
+                                  });
+                                }
+                              },
+                              error: function(jXHR, textStatus, errorThrown) {
+                                console.log("Error retrieving vaccination status records: " + errorThrown);
+                              }
+                            });
+                          });
+                        </script>
+                      </details>
                     </div>
+                    <div class="col-md-6">
+                      <details class="border rounded shadow-sm p-4 bg-light mb-4" style="width: 100%; max-width: 480px;">
+                        <summary class="fw-bold text-dark fs-5">Autres problèmes</summary>
+                        <div class="mt-3">
+                          <label for="pcm289" class="form-label">Précisez d'autres problèmes de santé:</label>
+                          <input type="text" id="pcm289" name="289" class="form-control border-secondary rounded" placeholder="Détaillez ici..."
+                            onchange="updateAutresProblemes(289, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+                        </div>
 
-                    <script>
-                      function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
-                        $.ajax({
-                          url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
-                          type: "GET",
-                          data: {
-                            value: indicatorId,
-                            date: date,
-                            client: client,
-                            service: service,
-                            checked: isChecked ? "true" : "false",
-                            type: "checkbox"
-                          },
-                          success: function(response) {
-                            console.log("Vaccination indicator " + indicatorId + " update: " + response.message);
-                          },
-                          error: function(jXHR, textStatus, errorThrown) {
-                            alert("Error updating vaccination indicator " + indicatorId + ": " + errorThrown);
-                          }
-                        });
-                      }
-
-                      $(document).ready(function() {
-                        $.ajax({
-                          url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
-                          type: "GET",
-                          data: {
-                            action: "get",
-                            date: "<?= $date ?>",
-                            client: "<?= $code ?>",
-                            service: "<?= $service ?>"
-                          },
-                          success: function(response) {
-                            if (response.status === 'success' && response.selected) {
-                              response.selected.forEach(function(indicatorId) {
-                                $("#pcm" + indicatorId).prop("checked", true);
+                        <script>
+                          // Function to update "Autres problèmes" text input via API.
+                          function updateAutresProblemes(indicatorId, date, client, service, text) {
+                              $.ajax({
+                                  url: "http://localhost/medisoft/APIs/pcm-red/updateAutresProblemes.php",
+                                  type: "GET",
+                                  data: {
+                                      value: indicatorId,
+                                      date: date,
+                                      client: client,
+                                      service: service,
+                                      type: "text",
+                                      data: text
+                                  },
+                                  success: function(response) {
+                                      console.log("Autres problèmes update: " + response.message);
+                                  },
+                                  error: function(jXHR, textStatus, errorThrown) {
+                                      alert("Error updating Autres problèmes: " + errorThrown);
+                                  }
                               });
-                            }
-                          },
-                          error: function(jXHR, textStatus, errorThrown) {
-                            console.log("Error retrieving vaccination status records: " + errorThrown);
                           }
-                        });
-                      });
-                    </script>
-                  </details>
+
+                          // On page load, retrieve the saved "Autres problèmes" record and populate the input box.
+                          $(document).ready(function(){
+                              $.ajax({
+                                  url: "http://localhost/medisoft/APIs/pcm-red/updateAutresProblemes.php",
+                                  type: "GET",
+                                  data: {
+                                      action: "get",
+                                      date: "<?= $date ?>",
+                                      client: "<?= $code ?>",
+                                      service: "<?= $service ?>"
+                                  },
+                                  success: function(response) {
+                                      if(response.status === 'success' && response.record !== null) {
+                                          $("#pcm289").val(response.record.value);
+                                      }
+                                  },
+                                  error: function(jXHR, textStatus, errorThrown) {
+                                      console.log("Error retrieving Autres problèmes record: " + errorThrown);
+                                  }
+                              });
+                          });
+                        </script>
+                      </details>
+                    </div>
+                  </div>
+                </section>
               </div>
               <div class="tab-pane fade" id="GroupName4Div" role="tabpanel" aria-labelledby="GroupName4Div-tab">
-                Conseilller la mère,Quand revenir Immédiatement
+                <section class="questions">
+                  <div class="row">
+                    <div class="col-md-6">
+                      Conseilller la mère,Quand revenir Immédiatement
+                    </div>
+                    <div class="col-md-6">
+                      Conseilller la mère,Quand revenir Immédiatement
+                    </div>
+                  </div>
+                </section>
               </div>
               <div class="tab-pane fade" id="GroupName5Div" role="tabpanel" aria-labelledby="GroupName5Div-tab">
-                Réfère à,Visite de suivi (date),Fait le (date):resultats
+                <section class="questions">
+                  <div class="row">
+                    <div class="col-md-6">
+                      Réfère à,Visite de suivi (date),Fait le (date):resultats
+                    </div>
+                    <div class="col-md-6">
+                      Réfère à,Visite de suivi (date),Fait le (date):resultats
+                    </div>
+                  </div>
+                </section>
               </div>
               <div class="tab-pane fade" id="GroupName6Div" role="tabpanel" aria-labelledby="GroupName6Div-tab">
-                NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
+                <section class="questions">
+                  <div class="row">
+                    <div class="col-md-6">
+                      NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
+                    </div>
+                    <div class="col-md-6">
+                      NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
+                    </div>
+                  </div>
+                </section>
               </div>
               <div class="tab-pane fade" id="GroupName7Div" role="tabpanel" aria-labelledby="GroupName7Div-tab">
                 Historique
