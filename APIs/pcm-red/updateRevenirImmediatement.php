@@ -1,129 +1,109 @@
 <?php
-    /**
-     * updateRevenirImmediatement.php
-     * 
-     * API endpoint to update, insert, or retrieve the "Quand revenir Immédiatement" checkboxes.
-     * This endpoint works with the evaluations_red table.
-     *
-     * Functionality:
-     * - Update/Insert/Delete mode (default):
-     *     * When a checkbox is checked (parameter "checked" = "true"), insert a record with the given indicator ID.
-     *     * When a checkbox is unchecked ("checked" = "false"), delete the record.
-     *
-     * - Retrieval mode:
-     *     When the GET parameter action=get is passed (with date and client),
-     *     the endpoint returns an array of all indicator IDs (pcmid) currently stored for this section.
-     *
-     * Expected GET parameters for update/insert/delete:
-     *     - value: (int) The indicator ID (allowed values: 293, 294, 295, 296, 297, 298)
-     *     - date: (string) Date in a parseable format (e.g., "2025-03-03")
-     *     - client: (int) Client ID
-     *     - service: (int) Service ID (optional)
-     *     - checked: ("true" or "false") Indicates whether the box is being checked or unchecked.
-     *
-     * Expected GET parameters for retrieval mode:
-     *     - action: "get"
-     *     - date, client (service optional)
-     *
-     * Response:
-     *     - In update/insert/delete mode: JSON with status and message.
-     *     - In retrieval mode: JSON with status and a "selected" array containing all checked indicator IDs.
-     */
+/**
+ * updateRevenirImmediatement.php
+ * 
+ * API to handle insert/update/delete and retrieve operations for "Quand revenir Immédiatement".
+ * Works with table: evaluations_red
+ * 
+ * Supported operations:
+ * - Insert/update on checkbox checked (checked=true)
+ * - Delete on checkbox unchecked (checked=false)
+ * - Retrieve on GET[action=get]
+ */
 
-    header('Content-Type: application/json');
-    error_reporting(1);
-    include('../../link.php'); // Adjust path as needed.
-    session_start();
+header('Content-Type: application/json');
+error_reporting(1);
+include('../../link.php');
+session_start();
 
-    // For testing purposes, authentication is not enforced.
-    $user_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 0;
+$user_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 0;
+$date = isset($_GET['date']) ? $_GET['date'] : null;
+$client = isset($_GET['client']) ? intval($_GET['client']) : null;
+$service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 
-    // Retrieve required parameters.
-    $date = isset($_GET['date']) ? $_GET['date'] : null;
-    $client = isset($_GET['client']) ? intval($_GET['client']) : null;
+if (!$date || !$client) {
+    echo json_encode(['status' => 'error', 'message' => 'Missing required parameters: date or client']);
+    exit;
+}
 
-    if (!$date || !$client) {
-        echo json_encode(['status' => 'error', 'message' => 'Missing required parameters: date or client']);
+$date = date('Y-m-d', strtotime($date));
+
+// Allowed indicators for "Quand revenir Immédiatement"
+$allowed = [293, 294, 295, 296, 297, 298];
+
+// ✅ Retrieval
+if (isset($_GET['action']) && $_GET['action'] === 'get') {
+    $query = "SELECT pcmid FROM evaluations_red 
+              WHERE client_id = $client 
+              AND date = '$date'
+              AND pcmid IN (" . implode(",", $allowed) . ")";
+    $result = mysqli_query($link, $query);
+
+    if (!$result) {
+        echo json_encode(['status' => 'error', 'message' => 'Database error: ' . mysqli_error($link)]);
         exit;
     }
 
-    $date = date('Y-m-d', strtotime($date));
+    $selected = [];
+    while ($row = mysqli_fetch_assoc($result)) {
+        $selected[] = intval($row['pcmid']);
+    }
 
-    // Define allowed indicator IDs for this section.
-    $allowed = [293,294,295,296,297,298];
+    echo json_encode(['status' => 'success', 'selected' => $selected]);
+    exit;
+}
 
-    // Retrieval mode: If action=get, return all checked indicator IDs.
-    if (isset($_GET['action']) && $_GET['action'] === 'get') {
-        $query = "SELECT pcmid FROM evaluations_red 
-                  WHERE client_id = $client 
-                    AND date = '$date'
-                    AND pcmid IN (" . implode(",", $allowed) . ")";
-        $qry = mysqli_query($link, $query);
-        if (!$qry) {
-            echo json_encode(['status' => 'error', 'message' => 'Database query error: ' . mysqli_error($link)]);
+// ✅ Insert / Delete
+$selectedValue = isset($_GET['value']) ? intval($_GET['value']) : null;
+$checked = isset($_GET['checked']) ? $_GET['checked'] : null;
+
+if (!$selectedValue || $checked === null) {
+    echo json_encode(['status' => 'error', 'message' => 'Missing required parameters: value or checked']);
+    exit;
+}
+
+if (!in_array($selectedValue, $allowed)) {
+    echo json_encode(['status' => 'error', 'message' => 'Invalid indicator value']);
+    exit;
+}
+
+if ($checked === "true") {
+    // Insert if not exists
+    $checkQuery = "SELECT id FROM evaluations_red 
+                   WHERE client_id = $client 
+                   AND date = '$date' 
+                   AND pcmid = $selectedValue";
+    $exists = mysqli_query($link, $checkQuery);
+
+    if (mysqli_num_rows($exists) === 0) {
+        $insertQuery = "INSERT INTO evaluations_red (client_id, page, pcmid, value, comment, date, user_id) 
+                        VALUES ($client, 1, $selectedValue, NULL, '', '$date', $user_id)";
+        $insert = mysqli_query($link, $insertQuery);
+
+        if (!$insert) {
+            echo json_encode(['status' => 'error', 'message' => 'Insert error: ' . mysqli_error($link)]);
             exit;
         }
-        $selected = [];
-        while ($row = mysqli_fetch_assoc($qry)) {
-            $selected[] = intval($row['pcmid']);
-        }
-        echo json_encode(['status' => 'success', 'selected' => $selected]);
-        exit;
-    }
 
-    // Update/Insert/Delete mode.
-    $selectedValue = isset($_GET['value']) ? intval($_GET['value']) : null;
-    $service = isset($_GET['service']) ? intval($_GET['service']) : 0; // Optional.
-    $checked = isset($_GET['checked']) ? $_GET['checked'] : null;
-
-    if (!$selectedValue || $checked === null) {
-        echo json_encode(['status' => 'error', 'message' => 'Missing required parameters: value or checked']);
-        exit;
-    }
-
-    // Validate that the selected value is allowed.
-    if (!in_array($selectedValue, $allowed)) {
-        echo json_encode(['status' => 'error', 'message' => 'Invalid indicator value']);
-        exit;
-    }
-
-    if ($checked === "true") {
-        // Insert mode: Insert a new record if not already present.
-        $query = "SELECT * FROM evaluations_red 
-                  WHERE client_id = $client 
-                    AND date = '$date'
-                    AND pcmid = $selectedValue";
-        $qry = mysqli_query($link, $query);
-        if (!$qry) {
-            echo json_encode(['status' => 'error', 'message' => 'Database query error: ' . mysqli_error($link)]);
-            exit;
-        }
-        if (mysqli_num_rows($qry) == 0) {
-            $insertQuery = "INSERT INTO evaluations_red 
-                            (client_id, page, pcmid, value, comment, date, user_id)
-                            VALUES ($client, 1, $selectedValue, NULL, '', '$date', $user_id)";
-            $insert = mysqli_query($link, $insertQuery);
-            if (!$insert) {
-                echo json_encode(['status' => 'error', 'message' => 'Database insert error: ' . mysqli_error($link)]);
-                exit;
-            }
-            echo json_encode(['status' => 'success', 'message' => 'Inserted checkbox for indicator ' . $selectedValue]);
-        } else {
-            echo json_encode(['status' => 'success', 'message' => 'Checkbox already exists for indicator ' . $selectedValue]);
-        }
-    } elseif ($checked === "false") {
-        // Delete mode: Delete the record if it exists.
-        $deleteQuery = "DELETE FROM evaluations_red 
-                        WHERE client_id = $client 
-                          AND date = '$date'
-                          AND pcmid = $selectedValue";
-        $delete = mysqli_query($link, $deleteQuery);
-        if (!$delete) {
-            echo json_encode(['status' => 'error', 'message' => 'Database delete error: ' . mysqli_error($link)]);
-            exit;
-        }
-        echo json_encode(['status' => 'success', 'message' => 'Deleted checkbox for indicator ' . $selectedValue]);
+        echo json_encode(['status' => 'success', 'message' => 'Inserted indicator ' . $selectedValue]);
     } else {
-        echo json_encode(['status' => 'error', 'message' => 'Invalid checked parameter']);
+        echo json_encode(['status' => 'success', 'message' => 'Indicator ' . $selectedValue . ' already exists']);
     }
+} elseif ($checked === "false") {
+    // Delete if exists
+    $deleteQuery = "DELETE FROM evaluations_red 
+                    WHERE client_id = $client 
+                    AND date = '$date' 
+                    AND pcmid = $selectedValue";
+    $delete = mysqli_query($link, $deleteQuery);
+
+    if (!$delete) {
+        echo json_encode(['status' => 'error', 'message' => 'Delete error: ' . mysqli_error($link)]);
+        exit;
+    }
+
+    echo json_encode(['status' => 'success', 'message' => 'Deleted indicator ' . $selectedValue]);
+} else {
+    echo json_encode(['status' => 'error', 'message' => 'Invalid checked value']);
+}
 ?>
