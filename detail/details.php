@@ -5,12 +5,15 @@ session_start();
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['code1']) ? trim($_GET['code1']) : 1;
 include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+// if (isset($_GET['code1'])) {
+// 	$code = $_GET['code1'];
+// 	include_once('../app/api/get_one_client_info.php');
 
-$client = getClientInfo($code);
+// 	$client = getClientInfo($code);
 
-$service_name = htmlspecialchars($client['service']);
-$service = $client['service_id'];
+// 	$service_name = htmlspecialchars($client['service']);
+// 	$service = $client['service_id'];
+// }
 
 ?>
 
