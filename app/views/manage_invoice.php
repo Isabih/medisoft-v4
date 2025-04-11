@@ -88,9 +88,11 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td class="border-bottom" id="ordersreferTable">&nbsp;</td>
-                        <div id="refer-data"></div>
-                        <td>Referée</td>
+                        <td>X</td>
+                        <td class="border-bottom" id="ordersreferTable">
+                            <div id="refer-data"></div>
+                        </td>
+
                     </tr>
                 </tbody>
             </table>
