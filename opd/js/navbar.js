@@ -91,7 +91,8 @@ $(document).ready(function() {
     e.preventDefault();
     let client_id = $(this).data('id');
     let date = $(this).closest('tr').find('.visit-date').val(); // Get selected date
-    serviceId
+    let serviceId = getQueryParam('service'); // Get the service ID from the URL
+
     window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
   });
 });

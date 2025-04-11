@@ -39,8 +39,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic
-  _sec.php?query=${query}`;
+  const url = `http://localhost/medisoft/app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -156,7 +155,7 @@ function showSecondDiag(seconds) {
   seconds.forEach((second) => {
     const item = document.createElement("div");
     item.classList.add("suggestion-item");
-    item.textContent = ` - ${second.id} --:${second.english} / ${second.french}`;
+    item.textContent = ` - ${second.id} --:${second.diagnostic} `;
     item.onclick = () => insertValueSecondDiag(second);
     dropdown.appendChild(item);
   });
@@ -325,7 +324,7 @@ function insertValueDrug(drug) {
   updateStockMessage(); // Update stock message
 }
 function insertValueSecondDiag(second) {
-  document.getElementById("searchSecondDiag").value = second.english;
+  document.getElementById("searchSecondDiag").value = second.diagnostic;
   document.getElementById("secdiagid").value = second.id;
   document.getElementById("searchResultsSecondDiag").style.display = "none";
 }

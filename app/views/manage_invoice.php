@@ -69,8 +69,11 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td class="border-bottom"></td>
-                        <td>Second</td>
+                        <td>X</td>
+                        <td class="border-bottom" id="ordersSecDiagTable">
+                            <div id="secdiag-data"></div>
+
+                        </td>
                     </tr>
                 </tbody>
             </table>

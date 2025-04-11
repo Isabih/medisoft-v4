@@ -229,10 +229,8 @@
             </div>
             <div id="searchResultsSecondDiag" class="suggestions-box"></div>
             <input type="text" name="client_id" value="<?= $code ?>">
-            <input type="text" name="diag_id" id="diagid" value="none" readonly>
-            <input type="text" name="diad_id_sec" id="secdiagid" readonly>
+            <input type="text" name="diag_id" id="secdiagid" readonly>
             <input type="text" name="date" value="<?= $date ?>">
-            <input type="text" name="ref" value="none" readonly>
             <input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <input type="text" name="online" value="0" readonly>
             <input type="text" name="rhie_status" value="0" readonly>

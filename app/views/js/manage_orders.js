@@ -423,7 +423,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/order_diagnostic.php",
+      url: "http://localhost/medisoft/app/api/order_seconddiagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -440,7 +440,7 @@ $(document).ready(function () {
   // load secdiag
   function loadSecDiagOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/medisoft/app/api/get_diagnostic_sec.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
