@@ -631,7 +631,218 @@ include 'php/fun-pcmi.php';
               <br><br>
               </div>
               <div class="tab-pane fade" id="GroupName2Div" role="tabpanel" aria-labelledby="GroupName2Div-tab">
-                Problème d'alimentation,VIH/SIDA
+                <section class="questions">
+                  <div class="row">
+                      <div class="col-md-6">
+                        <details class="border rounded shadow-sm p-4 bg-white mb-4">
+                          <summary class="fw-bold text-primary fs-5">Problème d'alimentation et d'insuffisance pondérale</summary>
+                          <div class="row mt-3 g-4">
+                            <div class="col-md-6">
+                              <label class="form-label fw-semibold">Recherchez les difficultés à se nourrir</label>
+
+                              <div class="mb-2">
+                                <label>Combien de tétées en 24h:</label>
+                                <input type="text" id="pcm255" name="255" class="form-control form-control-sm w-50 d-inline-block"
+                                  onchange="updateAlim(255, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
+                              </div>
+
+                              <div class="mb-2">
+                                <input type="text" id="pcm256" name="256" class="form-control form-control-sm w-50 d-inline-block"
+                                  onchange="updateAlim(256, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'text', this.value)" />
+                                <label> Allaitement au sein moins de 8 fois/jour</label>
+                              </div>
+
+                              <?php $leftIndicators = [257 => "Reçoit d'autres aliments ou liquides", 258 => "Poids faible pour l'Âge", 259 => "Lésions buccales (Muguet)"]; ?>
+                              <?php foreach($leftIndicators as $id => $label): ?>
+                                <div class="form-check">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="<?= $id ?>"
+                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+                            </div>
+
+                            <div class="col-md-6">
+                              <?php $rightIndicators = [263 => "Menton touche le sein", 264 => "Bouche grandement ouverte", 265 => "Lèvre inférieur éversé",
+                                266 => "L'aréole plus visible au dessus"];
+                              foreach($rightIndicators as $id => $label): ?>
+                                <div class="form-check">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="<?= $id ?>"
+                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+
+                              <label class="fw-semibold mt-3">Prise de sein:</label><br />
+                              <?php $prise = [267 => "Bonne", 268 => "Mauvaise", 269 => "Pas du tout"];
+                              foreach($prise as $id => $label): ?>
+                                <div class="form-check form-check-inline">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="<?= $id ?>"
+                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+
+                              <label class="fw-semibold mt-3">Succion:</label><br />
+                              <?php $succion = [270 => "Efficace", 271 => "Non-Efficace", 272 => "Pas du tout"];
+                              foreach($succion as $id => $label): ?>
+                                <div class="form-check form-check-inline">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="<?= $id ?>"
+                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                              <?php $finalClass = [260 => "Possibilité d'infection bactérienne grave ou maladie grave", 261 => "Problème d'alimentation et du poids faible pour l'Âge", 262 => "Pas de probléme d'alimentation et pas de poids faible pour l'Âge"];
+                              foreach($finalClass as $id => $label): ?>
+                                <div class="form-check">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" value="<?= $id ?>"
+                                    onchange="updateAlim(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', 'checkbox', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+                            </div>
+                          </div>
+
+                          <script>
+                            // Function to update alimentation section via API.
+                            function updateAlim(indicatorId, date, client, service, type, data) {
+                                var params = {
+                                    value: indicatorId,
+                                    date: date,
+                                    client: client,
+                                    service: service,
+                                    type: type
+                                };
+                                if (type === "text") {
+                                    params.data = data;
+                                } else if (type === "checkbox") {
+                                    params.checked = data ? "true" : "false";
+                                }
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateAlim.php",
+                                    type: "GET",
+                                    data: params,
+                                    success: function(response) {
+                                        console.log("Indicator " + indicatorId + " update: " + response.message);
+                                    },
+                                    error: function(jXHR, textStatus, errorThrown) {
+                                        alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+                                    }
+                                });
+                            }
+
+                            // On page load, retrieve all saved alimentation records and pre-populate the controls.
+                            $(document).ready(function(){
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateAlim.php",
+                                    type: "GET",
+                                    data: {
+                                        action: "get",
+                                        date: "<?= $date ?>",
+                                        client: "<?= $code ?>",
+                                        service: "<?= $service ?>"
+                                    },
+                                    success: function(response) {
+                                        if(response.status === 'success' && response.records) {
+                                            response.records.forEach(function(rec){
+                                                var el = $("#pcm" + rec.pcmid);
+                                                if(el.length) {
+                                                    if(el.attr("type") === "text") {
+                                                        el.val(rec.value);
+                                                    } else if(el.attr("type") === "checkbox") {
+                                                        el.prop("checked", true);
+                                                    }
+                                                }
+                                            });
+                                        }
+                                    },
+                                    error: function(jXHR, textStatus, errorThrown) {
+                                        console.log("Error retrieving alimentation records: " + errorThrown);
+                                    }
+                                });
+                            });
+                          </script>
+                        </details>
+                      </div>
+                      <div class="col-md-6">
+                        <details class="border rounded shadow-sm p-4 bg-white mb-4" style="width: 100%;">
+                          <summary class="fw-bold text-danger fs-5">🌍 VIH / SIDA</summary>
+                          <div class="row mt-3 g-4">
+                            <div class="col-md-6">
+                              <?php $vihtop = [273 => "PCR de confirmation positive", 274 => "Sérologie VIH de la mere et/ou du pere positive", 275 => "PCR ou Serologie du nourrison positive", 276 => "Sérologie des parents inconnue", 277 => "Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement"]; ?>
+                              <?php foreach($vihtop as $id => $label): ?>
+                                <div class="form-check">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                    onchange="toggleVIHSidaCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+                            </div>
+
+                            <div class="col-md-6">
+                              <?php $vihbottom = [278 => "Inféction VIH Confirmée", 279 => "Inféction VIH Possible", 280 => "Inféction VIH Probable", 281 => "Inféction VIH peu Probable"]; ?>
+                              <?php foreach($vihbottom as $id => $label): ?>
+                                <div class="form-check">
+                                  <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                    onchange="toggleVIHSidaCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                  <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                              <?php endforeach; ?>
+                            </div>
+                          </div>
+
+                          <script>
+                            function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
+                              $.ajax({
+                                url: "http://localhost/medisoft/APIs/pcm-red/updateVIHSida.php",
+                                type: "GET",
+                                data: {
+                                  value: indicatorId,
+                                  date: date,
+                                  client: client,
+                                  service: service,
+                                  checked: isChecked ? "true" : "false",
+                                  type: "checkbox"
+                                },
+                                success: function(response) {
+                                  console.log("VIH/SIDA indicator " + indicatorId + " update: " + response.message);
+                                },
+                                error: function(jXHR, textStatus, errorThrown) {
+                                  alert("Error updating VIH/SIDA indicator " + indicatorId + ": " + errorThrown);
+                                }
+                              });
+                            }
+
+                            $(document).ready(function(){
+                              $.ajax({
+                                url: "http://localhost/medisoft/APIs/pcm-red/updateVIHSida.php",
+                                type: "GET",
+                                data: {
+                                  action: "get",
+                                  date: "<?= $date ?>",
+                                  client: "<?= $code ?>"
+                                },
+                                success: function(response) {
+                                  if(response.status === 'success' && response.selected) {
+                                    response.selected.forEach(function(indicatorId) {
+                                      $("input[type='checkbox'][id='pcm" + indicatorId + "']").prop("checked", true);
+                                    });
+                                  }
+                                },
+                                error: function(jXHR, textStatus, errorThrown) {
+                                  console.log("Error retrieving VIH/SIDA selections: " + errorThrown);
+                                }
+                              });
+                            });
+                          </script>
+                        </details>
+
+                      </div>
+                    </div>
+                  </section>
               <br></div>
               <div class="tab-pane fade" id="GroupName3Div" role="tabpanel" aria-labelledby="GroupName3Div-tab">
                 Etat vaccinal à jour,Autres problèmes &tem;
