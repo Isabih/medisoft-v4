@@ -83,21 +83,26 @@ class Patient
   public function insertService($patient_id, $service_id, $date)
   {
     try {
-      $stmt = $this->db->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ?");
+      // 1. Check if client already has the same service today
+      $stmt = $this->db->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND service_id = ? AND date = ? ");
       $stmt->execute([$patient_id, $service_id, $date]);
       $count = $stmt->fetchColumn();
 
       if ($count > 0) {
-        throw new Exception("Client already has this service today");
+        // Redirect to details page if service already inserted today
+        header("Location: ../../detail/details.php?code1=$patient_id&date=$date&service_id=$service_id");
+        exit();
       }
 
-      $stmt = $this->db->prepare("SELECT MAX(token) FROM clientts WHERE client_id = ? AND date = ?");
-      $stmt->execute([$patient_id, $date]);
+      // 2. Get the last token for this service today
+      $stmt = $this->db->prepare("SELECT MAX(token) FROM clientts WHERE service_id = ? AND date = ? ");
+      $stmt->execute([$service_id, $date]);
       $lastToken = $stmt->fetchColumn();
 
       $token = $lastToken ? $lastToken + 1 : 1;
 
-      $stmt = $this->db->prepare("INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
+      // 3. Insert the new service record
+      $stmt = $this->db->prepare(" INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?) ");
       $user_id = 1; // Replace with session user ID if needed
       $stmt->execute([$patient_id, $service_id, $token, $date, $user_id]);
 

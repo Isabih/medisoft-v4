@@ -88,7 +88,6 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	</center>
 	</font>
 	<script src="../js/bill.js"></script>
-
 </body>
 
 </html>
