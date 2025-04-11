@@ -1059,7 +1059,7 @@ include 'php/fun-pcmi.php';
                             <?php 
                               $revenirIndicators = [
                                 293 => "Ne s'alimente pas bien",
-                                294 => "De vient plus malade",
+                                294 => "Devient plus malade",
                                 295 => "Développe de la fièvre",
                                 296 => "Respire rapidement",
                                 297 => "Respire difficilement",
@@ -1069,8 +1069,14 @@ include 'php/fun-pcmi.php';
 
                             <?php foreach ($revenirIndicators as $id => $label): ?>
                               <div class="form-check mb-2">
-                                <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
-                                  onchange="toggleRevenirCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                <input 
+                                  type="checkbox" 
+                                  class="form-check-input" 
+                                  id="pcm<?= $id ?>" 
+                                  name="pcmi<?= $id ?>" 
+                                  value="<?= $id ?>"
+                                  onchange="toggleRevenirCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)"
+                                />
                                 <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
                               </div>
                             <?php endforeach; ?>
@@ -1091,10 +1097,10 @@ include 'php/fun-pcmi.php';
                                 type: "checkbox"
                               },
                               success: function(response) {
-                                console.log("Revenir Immédiatement indicator " + indicatorId + " update: " + response.message);
+                                console.log("✅ Indicator " + indicatorId + " updated: " + response.message);
                               },
                               error: function(jXHR, textStatus, errorThrown) {
-                                alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+                                alert("❌ Failed to update indicator " + indicatorId + ": " + errorThrown);
                               }
                             });
                           }
@@ -1110,19 +1116,20 @@ include 'php/fun-pcmi.php';
                                 service: "<?= $service ?>"
                               },
                               success: function(response) {
-                                if (response.status === 'success' && response.selected) {
+                                if (response.status === 'success' && Array.isArray(response.selected)) {
                                   response.selected.forEach(function(indicatorId) {
                                     $("#pcm" + indicatorId).prop("checked", true);
                                   });
                                 }
                               },
                               error: function(jXHR, textStatus, errorThrown) {
-                                console.log("Error retrieving 'Quand revenir Immédiatement' records: " + errorThrown);
+                                console.log("❌ Failed to load existing indicators: " + errorThrown);
                               }
                             });
                           });
                         </script>
                       </details>
+
                     </div>
                   </div>
                 </section>
