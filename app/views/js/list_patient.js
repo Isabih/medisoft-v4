@@ -81,7 +81,7 @@ function displayPatients(patients) {
       <td>${patient.insurance}</td>
       <td><input type='date' class='form-control visit-date' value='${today}'></td>
       <td>
-        <select class='form-control service' data-id='${patient.insurance}'>
+        <select class='form-control service' data-id='${patient.service}'>
           <option value=''>Select Service</option>
         </select>
       </td>
@@ -121,7 +121,7 @@ $(document).on("click", ".go-btn", function (e) {
     alert("Please select a service before proceeding!");
     return;
   }
-  window.location.href = `detail/details.php?code1=${client_id}&date=${date}`;
+  window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
 });
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {

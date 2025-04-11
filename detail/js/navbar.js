@@ -45,6 +45,30 @@ function closePatientLabresult() {
 }
 // serching patient to be seen
 $(document).ready(function () {
+  let servicesList = [];
+
+  // ✅ Fetch services and store in servicesList
+  async function fetchServices() {
+    try {
+      const response = await fetch(
+        "http://localhost/medisoft/app/api/get_services.php"
+      );
+      const data = await response.json();
+      if (data.status === "success") {
+        servicesList = data.data;
+        console.log("Services loaded:", servicesList);
+      } else {
+        console.error("Failed to fetch services:", data.message);
+      }
+    } catch (error) {
+      console.error("Error fetching services:", error);
+    }
+  }
+
+  // Call it on page load
+  fetchServices();
+
+  // ✅ Search patients
   $("#search").on("keyup", function () {
     let query = $(this).val();
     if (query.length > 1) {
@@ -60,45 +84,88 @@ $(document).ready(function () {
           if (response && response.status === "success") {
             response.data.forEach((client) => {
               let today = new Date().toISOString().split("T")[0];
+
+              // ✅ Dynamically build service options
+              let serviceOptions = "<option value=''>Select Service</option>";
+              servicesList.forEach((service) => {
+                serviceOptions += `<option value='${service.id}'>${service.name}</option>`;
+              });
+
               output += `<tr>
                 <td>${client.client_id}</td>
+                <td>${client.service}</td>
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
+                <td>
+                  <select class='form-control service' data-id='${client.service}'>
+                    ${serviceOptions}
+                  </select>
+                </td>
                 <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
               </tr>`;
             });
           } else {
             output =
-              '<tr><td colspan="5" class="text-center">No Search results found</td></tr>';
+              '<tr><td colspan="8" class="text-center">No Search results found</td></tr>';
           }
+
           $("#results-search").html(output);
         },
         error: function (xhr, status, error) {
           console.error("AJAX Error:", error);
-          alert("Error: " + error + "\\nResponse: " + xhr.responseText);
+          alert("Error: " + error + "\nResponse: " + xhr.responseText);
         },
       });
     } else {
       $("#results-search").html(
-        '<tr><td colspan="5" class="text-center">Start typing to search...</td></tr>'
+        '<tr><td colspan="8" class="text-center">Start typing to search...</td></tr>'
       );
     }
   });
 
-  // Delegate event to dynamically created "Go" buttons
+  // ✅ Handle Go button click (combined)
   $(document).on("click", ".go-btn-search", function (e) {
     e.preventDefault();
+
+    let row = $(this).closest("tr");
     let client_id = $(this).data("id");
-    let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-    let serviceId = getQueryParam("service"); // Get latest service ID
-    if (serviceId) {
-      window.location.href = `details.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
-    } else {
-      alert("Service ID missing! Cannot proceed.");
+    let service_id = row.find(".service").val();
+    let date = row.find(".visit-date").val();
+
+    if (!service_id) {
+      alert("Please select a valid service.");
+      return;
     }
+
+    // Add service via API
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/add_service.php",
+      type: "POST",
+      data: {
+        client_id: client_id,
+        service_id: service_id,
+        date: date,
+      },
+      success: function (response) {
+        let data = JSON.parse(response);
+        if (data.status === "success" || data.status === "exists") {
+          alert("Service added successfully!");
+          if (data.service_id) {
+            window.location.href = `details.php?service=${data.service_id}&client_id=${client_id}&date=${date}`;
+          } else {
+            alert("Service ID missing in response!");
+          }
+        } else {
+          alert("Failed to add service: " + data.message);
+        }
+      },
+      error: function () {
+        alert("Error connecting to the server.");
+      },
+    });
   });
 });
 

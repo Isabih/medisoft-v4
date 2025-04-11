@@ -28,22 +28,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$count = $stmt->fetchColumn();
 
 		if ($count > 0) {
-			// Redirect to details page if the client already has the service today
-			header("Location: ../../detail/details.php?code1=$client_id&date=$date&service_id=$service_id");
+			header("Location: ../../detail/details.php?client_id=$client_id&date=$date&service_id=$service_id");
 			exit();
 		}
 
-        // 2. Get the number of services the client has already selected for this day
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND date = ?");
-        $stmt->execute([$client_id, $date]);
-        $servicesCount = $stmt->fetchColumn();
+		// 2. Get the number of services the client has already selected for this day
+		$stmt = $pdo->prepare("SELECT COUNT(*) FROM clientts WHERE client_id = ? AND date = ?");
+		$stmt->execute([$client_id, $date]);
+		$servicesCount = $stmt->fetchColumn();
 
-        // The token for the new service is the number of services they already have + 1
-        $token = $servicesCount + 1;
+		// The token for the new service is the number of services they already have + 1
+		$token = $servicesCount + 1;
 		// 3. Insert the new service entry with the token
 		$stmt = $pdo->prepare("INSERT INTO clientts (client_id, service_id, date, token, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?)");
 		if ($stmt->execute([$client_id, $service_id, $date, $token, $user_id])) {
-			echo json_encode(["status" => "success", "message" => "Service added", "token" => $token]);
+			echo json_encode(["status" => "success", "message" => "Service added", "token" => $token, "client_id" => $client_id, "service_id" => $service_id, "date" => $date]);
 		} else {
 			echo json_encode(["status" => "error", "message" => "Database insert failed"]);
 		}
@@ -53,6 +52,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } else {
 	echo json_encode(["status" => "error", "message" => "Invalid request"]);
 }
-
-
-

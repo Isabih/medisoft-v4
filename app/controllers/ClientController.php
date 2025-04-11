@@ -126,10 +126,15 @@ class Client
   public function search($query)
   {
     $search = "%" . $query . "%";
-    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid, CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  
+    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance,u.upid, 
+    CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
+    CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,s.service
     FROM patients p
+    JOIN clientts c ON p.patient_id = c.client_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
-    JOIN upids u ON p.patient_id = u.client_id
+    LEFT JOIN upids u ON p.patient_id = u.client_id
+    LEFT JOIN services s ON c.service_id = s.id
     WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
     $stmt = $this->link->prepare($sql);
     $stmt->execute([$search, $search, $search, $search]);

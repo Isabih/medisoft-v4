@@ -90,7 +90,7 @@ class Patient
 
       if ($count > 0) {
         // Redirect to details page if service already inserted today
-        header("Location: ../../detail/details.php?code1=$patient_id&date=$date&service_id=$service_id");
+        header("Location: ../../detail/details.php?client_id=$patient_id&date=$date&service_id=$service_id");
         exit();
       }
 
