@@ -769,7 +769,7 @@ include 'php/fun-pcmi.php';
                       </div>
                       <div class="col-md-6">
                         <details class="border rounded shadow-sm p-4 bg-white mb-4" style="width: 100%;">
-                          <summary class="fw-bold text-danger fs-5">🌍 VIH / SIDA</summary>
+                          <summary class="fw-bold text-danger fs-5">VIH / SIDA</summary>
                           <div class="row mt-3 g-4">
                             <div class="col-md-6">
                               <?php $vihtop = [273 => "PCR de confirmation positive", 274 => "Sérologie VIH de la mere et/ou du pere positive", 275 => "PCR ou Serologie du nourrison positive", 276 => "Sérologie des parents inconnue", 277 => "Serologie VIH de la mere et du père negative pendant la grossesse ou l'allaitement"]; ?>
@@ -845,7 +845,78 @@ include 'php/fun-pcmi.php';
                   </section>
               <br></div>
               <div class="tab-pane fade" id="GroupName3Div" role="tabpanel" aria-labelledby="GroupName3Div-tab">
-                Etat vaccinal à jour,Autres problèmes &tem;
+                <details class="border rounded shadow-sm p-4 bg-white mb-4">
+                    <summary class="fw-bold text-success fs-5">État vaccinal à jour</summary>
+                    <div class="row mt-3 g-4">
+                      <div class="col-12">
+                        <?php 
+                        $vaccinationIndicators = [
+                          282 => 'BCG',
+                          283 => 'Polio 0',
+                          284 => 'Polio 1',
+                          285 => 'Pentavalent 1',
+                          286 => 'PCV 1',
+                          287 => 'Rotavirus 1',
+                          288 => 'Vaccination pas à jour'
+                        ];
+                        ?>
+
+                        <?php foreach ($vaccinationIndicators as $id => $label): ?>
+                          <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                              onchange="toggleVaccStatusCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                            <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                          </div>
+                        <?php endforeach; ?>
+                      </div>
+                    </div>
+
+                    <script>
+                      function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
+                        $.ajax({
+                          url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                          type: "GET",
+                          data: {
+                            value: indicatorId,
+                            date: date,
+                            client: client,
+                            service: service,
+                            checked: isChecked ? "true" : "false",
+                            type: "checkbox"
+                          },
+                          success: function(response) {
+                            console.log("Vaccination indicator " + indicatorId + " update: " + response.message);
+                          },
+                          error: function(jXHR, textStatus, errorThrown) {
+                            alert("Error updating vaccination indicator " + indicatorId + ": " + errorThrown);
+                          }
+                        });
+                      }
+
+                      $(document).ready(function() {
+                        $.ajax({
+                          url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                          type: "GET",
+                          data: {
+                            action: "get",
+                            date: "<?= $date ?>",
+                            client: "<?= $code ?>",
+                            service: "<?= $service ?>"
+                          },
+                          success: function(response) {
+                            if (response.status === 'success' && response.selected) {
+                              response.selected.forEach(function(indicatorId) {
+                                $("#pcm" + indicatorId).prop("checked", true);
+                              });
+                            }
+                          },
+                          error: function(jXHR, textStatus, errorThrown) {
+                            console.log("Error retrieving vaccination status records: " + errorThrown);
+                          }
+                        });
+                      });
+                    </script>
+                  </details>
               </div>
               <div class="tab-pane fade" id="GroupName4Div" role="tabpanel" aria-labelledby="GroupName4Div-tab">
                 Conseilller la mère,Quand revenir Immédiatement
