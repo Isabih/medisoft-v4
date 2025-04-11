@@ -69,7 +69,6 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td>X</td>
                         <td class="border-bottom" id="ordersSecDiagTable">
                             <div id="secdiag-data"></div>
 
@@ -88,7 +87,6 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td>X</td>
                         <td class="border-bottom" id="ordersreferTable">
                             <div id="refer-data"></div>
                         </td>
