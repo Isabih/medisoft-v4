@@ -1194,7 +1194,62 @@ include 'php/fun-pcmi.php';
                     </details>
                     </div>
                     <div class="col-md-4">
-                      Réfère à,Visite de suivi (date),Fait le (date):resultats
+                      <details class="border rounded shadow-sm p-3 bg-light w-100 mb-4">
+                        <summary class="fw-bold text-primary fs-6">Visite de suivi (date)</summary>
+
+                        <div class="mt-3">
+                            <label for="pcm300" class="form-label fw-semibold">Date prévue de visite</label>
+                            <input type="date"
+                                   class="form-control w-100"
+                                   id="pcm300"
+                                   name="300"
+                                   onchange="updateVisite(300, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.value)" />
+                        </div>
+
+                        <script>
+                            function updateVisite(indicatorId, date, client, service, data) {
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateVisite.php",
+                                    type: "GET",
+                                    data: {
+                                        value: indicatorId,
+                                        date: date,
+                                        client: client,
+                                        service: service,
+                                        type: "text",
+                                        data: data
+                                    },
+                                    success: function(response) {
+                                        console.log("Visite de suivi update:", response.message);
+                                    },
+                                    error: function(jXHR, textStatus, errorThrown) {
+                                        alert("Error updating Visite de suivi: " + errorThrown);
+                                    }
+                                });
+                            }
+
+                            $(document).ready(function(){
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateVisite.php",
+                                    type: "GET",
+                                    data: {
+                                        action: "get",
+                                        date: "<?= $date ?>",
+                                        client: "<?= $code ?>",
+                                        service: "<?= $service ?>"
+                                    },
+                                    success: function(response) {
+                                        if (response.status === 'success' && response.record) {
+                                            $("#pcm300").val(response.record.value);
+                                        }
+                                    },
+                                    error: function(jXHR, textStatus, errorThrown) {
+                                        console.log("Error retrieving Visite de suivi:", errorThrown);
+                                    }
+                                });
+                            });
+                        </script>
+                    </details>
                     </div>
                     <div class="col-md-4">
                       Réfère à,Visite de suivi (date),Fait le (date):resultats
@@ -1205,10 +1260,10 @@ include 'php/fun-pcmi.php';
               <div class="tab-pane fade" id="GroupName6Div" role="tabpanel" aria-labelledby="GroupName6Div-tab">
                 <section class="questions">
                   <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
                     </div>
                   </div>
