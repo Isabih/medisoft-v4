@@ -418,6 +418,8 @@ $(document).ready(function () {
       },
     });
   }
+  
+
   // second diag form
   $("#orderSecondDiagForm").submit(function (e) {
     e.preventDefault();
@@ -442,24 +444,21 @@ $(document).ready(function () {
     });
   });
 
-  
   // trial secdiag
- function loadSecDiagOrders(code, date, service) {
-   
+  function loadSecDiagOrders(code, date, service) {
+    $.ajax({
+      url: `http://localhost/medisoft/app/api/order_seconddiagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
+        ordersSecDiagTable.empty();
 
-   $.ajax({
-     url: `http://localhost/medisoft/app/api/order_seconddiagnostic.php?client_id=${code}&date=${date}&service=${service}`,
-     type: "GET",
-     success: function (response) {
-       var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
-       ordersSecDiagTable.empty();
+        response.forEach(function (second) {
+          let formattedTotal = parseFloat(second.tot)
+            .toFixed(2)
+            .replace(".", ",");
 
-       response.forEach(function (second) {
-         let formattedTotal = parseFloat(second.tot)
-           .toFixed(2)
-           .replace(".", ",");
-
-         ordersSecDiagTable.append(`
+          ordersSecDiagTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span><b class="text-dark">${second.diagnostic}</b></span>
             <button class="btn btn-sm btn-danger delete-secdiag"
@@ -468,55 +467,48 @@ $(document).ready(function () {
               data-date="${date}">X</button>
           </div>
         `);
-       });
+        });
 
-       // Bind click event AFTER rendering
-       $(".delete-secdiag").click(function () {
-         const diagId = $(this).data("id");
-         const clientId = $(this).data("client");
-         const diagDate = $(this).data("date");
+        // Bind click event AFTER rendering
+        $(".delete-secdiag").click(function () {
+          const diagId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const diagDate = $(this).data("date");
 
-         $.ajax({
-           url: "http://localhost/medisoft/app/api/update_seconddiag.php",
-           type: "POST",
-           data: {
-             action: "update_second_diag",
-             client_id: clientId,
-             diag_id: diagId,
-             date: diagDate,
-           },
-           success: function (res) {
-             try {
-               const json = typeof res === "object" ? res : JSON.parse(res);
-               if (json.status === "success") {
-                 loadSecDiagOrders(clientId, diagDate, service); // reload list
-               } else {
-                 alert("Failed to update: " + json.msg);
-               }
-             } catch (e) {
-               console.error("Invalid JSON from server:", res);
-               alert("Unexpected server response");
-             }
-           },
-           error: function (xhr, status, error) {
-             console.error("Update error:", status, error);
-             alert("Error during update");
-           },
-         });
-       });
-     },
-     error: function () {
-       alert("Error loading orders!");
-     },
-   });
- }
-
-
-
-
-
-
-
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/update_seconddiag.php",
+            type: "POST",
+            data: {
+              action: "update_second_diag",
+              client_id: clientId,
+              diag_id: diagId,
+              date: diagDate,
+            },
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadSecDiagOrders(clientId, diagDate, service); // reload list
+                } else {
+                  alert("Failed to update: " + json.msg);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+                alert("Unexpected server response");
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Update error:", status, error);
+              alert("Error during update");
+            },
+          });
+        });
+      },
+      error: function () {
+        alert("Error loading orders!");
+      },
+    });
+  }
 
   // referee
   $("#orderreferForm").submit(function (e) {
