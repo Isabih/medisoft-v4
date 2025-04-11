@@ -984,7 +984,72 @@ include 'php/fun-pcmi.php';
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-6">
-                      Conseilller la mère,Quand revenir Immédiatement
+                      <details class="border rounded shadow-sm p-4 bg-white mb-4">
+                        <summary class="fw-bold text-primary fs-5">Conseiller la mère</summary>
+                        <div class="row mt-3 g-3">
+                          <?php 
+                            $conseilMereIndicators = [
+                              290 => "Allaitement",
+                              291 => "Chauffer l'enfant",
+                              296 => "Espacement des naissances",
+                              292 => "Conseil sur l'alimentation, position du sein et du traitement à domicile"
+                            ];
+                          ?>
+                          <?php foreach ($conseilMereIndicators as $id => $label): ?>
+                            <div class="col-12 form-check">
+                              <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcmi<?= $id ?>" value="<?= $id ?>"
+                                onchange="toggleConseilMereCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                              <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                            </div>
+                          <?php endforeach; ?>
+                        </div>
+
+                        <script>
+                          function toggleConseilMereCheckbox(indicatorId, date, client, service, isChecked) {
+                            $.ajax({
+                              url: "http://localhost/medisoft/APIs/pcm-red/updateConseilMere.php",
+                              type: "GET",
+                              data: {
+                                value: indicatorId,
+                                date: date,
+                                client: client,
+                                service: service,
+                                checked: isChecked ? "true" : "false",
+                                type: "checkbox"
+                              },
+                              success: function(response) {
+                                console.log("Conseiller la mère indicator " + indicatorId + " update: " + response.message);
+                              },
+                              error: function(jXHR, textStatus, errorThrown) {
+                                alert("Error updating indicator " + indicatorId + ": " + errorThrown);
+                              }
+                            });
+                          }
+
+                          $(document).ready(function(){
+                            $.ajax({
+                              url: "http://localhost/medisoft/APIs/pcm-red/updateConseilMere.php",
+                              type: "GET",
+                              data: {
+                                action: "get",
+                                date: "<?= $date ?>",
+                                client: "<?= $code ?>",
+                                service: "<?= $service ?>"
+                              },
+                              success: function(response) {
+                                if(response.status === 'success' && response.selected) {
+                                  response.selected.forEach(function(indicatorId) {
+                                    $("#pcm" + indicatorId).prop("checked", true);
+                                  });
+                                }
+                              },
+                              error: function(jXHR, textStatus, errorThrown) {
+                                console.log("Error retrieving 'Conseiller la mère' records: " + errorThrown);
+                              }
+                            });
+                          });
+                        </script>
+                      </details>
                     </div>
                     <div class="col-md-6">
                       Conseilller la mère,Quand revenir Immédiatement
