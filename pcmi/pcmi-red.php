@@ -356,19 +356,26 @@ include 'php/fun-pcmi.php';
             <div class="nav flex-column nav-pills p-4 bg-danger me-3 rounded" id="v-pills-tab" role="tablist" aria-orientation="vertical">
               <div class="nav-link mb-1">dddddddddddddd</div>
               <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
-              <button class="nav-link mb-1" id="v-pills-profile-tab" data-bs-toggle="pill" data-bs-target="#v-pills-profile" type="button" role="tab" aria-controls="v-pills-profile" aria-selected="false">Dépistage TB, TB Screening</button>
-              <button class="nav-link mb-1" id="v-pills-messages-tab" data-bs-toggle="pill" data-bs-target="#v-pills-messages" type="button" role="tab" aria-controls="v-pills-messages" aria-selected="false">Dépistage VIH /HIV Screening</button>
-              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage OEIL /EYE Screening</button>
-              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Dépistage IST,IST SCREENING</button>
-              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Depistage NCDs/Screening NCDs</button>
+
+              <button class="nav-link mb-1" id="GroupName1Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName1Div" type="button" role="tab" aria-controls="GroupName1Div" aria-selected="false">Dépistage TB, TB Screening</button>
+
+              <button class="nav-link mb-1" id="GroupName2Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName2Div" type="button" role="tab" aria-controls="GroupName2Div" aria-selected="false">Dépistage VIH /HIV Screening</button>
+
+              <button class="nav-link mb-1" id="GroupName3Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName3Div" type="button" role="tab" aria-controls="GroupName3Div" aria-selected="false">Dépistage OEIL /EYE Screening</button>
+
+              <button class="nav-link mb-1" id="GroupName4Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName4Div" type="button" role="tab" aria-controls="GroupName4Div" aria-selected="false">Dépistage IST,IST SCREENING</button>
+
+              <button class="nav-link mb-1" id="GroupName5Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName5Div" type="button" role="tab" aria-controls="GroupName5Div" aria-selected="false">Depistage NCDs/Screening NCDs</button>
+
               <div class="nav-link mb-1">dddddddddddddd</div>
-              <button class="nav-link mb-1" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">
+              <button class="nav-link mb-1" id="GroupName6Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName6Div" type="button" role="tab" aria-controls="GroupName6Div" aria-selected="false">
                 Statut d'enregistrement,Etat Gravidique <br>
                 Resultat Ex Parasitologique (TDR ou GE)
               </button>
+
               <div class="nav-link mb-1">dddddddddddddd</div>
 
-              <button class="nav-link mb-1 bg-success" id="v-pills-settings-tab" data-bs-toggle="pill" data-bs-target="#v-pills-settings" type="button" role="tab" aria-controls="v-pills-settings" aria-selected="false">Historique</button>
+              <button class="nav-link mb-1 bg-success" id="GroupName7Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName7Div" type="button" role="tab" aria-controls="GroupName7Div" aria-selected="false">Historique</button>
             </div>
             <div class="tab-content ml-5" id="v-pills-tabContent">
               <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
@@ -376,15 +383,29 @@ include 'php/fun-pcmi.php';
                 require_once __DIR__ . '/../app/views/manage_consult.php';
                 ?>
               </div>
-              <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
-                <br><br>
+              <div class="tab-pane fade" id="GroupName1Div" role="tabpanel" aria-labelledby="GroupName1Div-tab">
+                Dépistage TB, TB Screening
+              <br><br>
               </div>
-              <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab">hhhhhhhhhhbr <br></div>
-              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
-              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab">...</div>
+              <div class="tab-pane fade" id="GroupName2Div" role="tabpanel" aria-labelledby="GroupName2Div-tab">
+                Dépistage VIH /HIV Screening
+              <br></div>
+              <div class="tab-pane fade" id="GroupName3Div" role="tabpanel" aria-labelledby="GroupName3Div-tab">
+                Dépistage OEIL /EYE Screening
+              </div>
+              <div class="tab-pane fade" id="GroupName4Div" role="tabpanel" aria-labelledby="GroupName4Div-tab">
+                Dépistage IST,IST SCREENING
+              </div>
+              <div class="tab-pane fade" id="GroupName5Div" role="tabpanel" aria-labelledby="GroupName5Div-tab">
+                Depistage NCDs/Screening NCDs
+              </div>
+              <div class="tab-pane fade" id="GroupName6Div" role="tabpanel" aria-labelledby="GroupName6Div-tab">
+                Statut d'enregistrement,Etat Gravidique <br>
+                Resultat Ex Parasitologique (TDR ou GE)
+              </div>
+              <div class="tab-pane fade" id="GroupName7Div" role="tabpanel" aria-labelledby="GroupName7Div-tab">
+                Historique
+              </div>
               <div class="border border-danger mt-1 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
