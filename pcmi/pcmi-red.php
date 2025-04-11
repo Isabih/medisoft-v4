@@ -1053,7 +1053,7 @@ include 'php/fun-pcmi.php';
                     </div>
                     <div class="col-md-6">
                       <details class="border rounded shadow-sm p-4 bg-light mb-4">
-                        <summary class="fw-bold text-danger fs-5">🚨 Quand revenir Immédiatement</summary>
+                        <summary class="fw-bold text-primary fs-5">Quand revenir Immédiatement</summary>
                         <div class="row mt-3">
                           <div class="col-12">
                             <?php 
@@ -1332,7 +1332,7 @@ include 'php/fun-pcmi.php';
                                 });
                             });
                         </script>
-                    </details>
+                      </details>
                     </div>
                   </div>
                 </section>
