@@ -445,16 +445,65 @@ $(document).ready(function () {
       success: function (response) {
         var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
         ordersSecDiagTable.empty();
-        response.forEach(function (diag) {
-          let formattedTotal = parseFloat(diag.tot)
+        response.forEach(function (second) {
+          let formattedTotal = parseFloat(second.tot)
             .toFixed(2)
             .replace(".", ",");
           ordersSecDiagTable.append(`
             <div class="border-bottom d-flex">
-              <b><span class="text-dark">${diag.english}</span></b>
-              (<span class="text-dark mx-1">${diag.quantity}</span> X
-              <span class="text-dark">${diag.unityp}</span>=
+              <b><span class="text-dark">${second.diagnostic}</span></b>
+              (<span class="text-dark mx-1">${second.quantity}</span> X
+              <span class="text-dark">${second.unityp}</span>=
               <b><span class="text-dark">${formattedTotal} Frw</span></b>)
+            </div>
+
+          `);
+        });
+      },
+      error: function () {
+        alert("Error loading orders!");
+      },
+    });
+  }
+  // referee
+  $("#orderreferForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/medisoft/app/api/order_reference.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // alert(response.message);
+        $("#orderreferForm")[0].reset();
+        loadReferOrders(code, date, service);
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
+  // load refer
+  function loadReferOrders(code, date, service) {
+    $.ajax({
+      url: `http://localhost/medisoft/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        var ordersReferTable = $("#ordersreferTable #refer-data");
+        ordersReferTable.empty();
+        response.forEach(function (refer) {
+          let formattedTotal = parseFloat(refer.tot)
+            .toFixed(2)
+            .replace(".", ",");
+          ordersreferTable.append(`
+            <div class="border-bottom d-flex">
+              <b><span class="text-dark">${refer.refer}</span></b>
+             
             </div>
 
           `);
