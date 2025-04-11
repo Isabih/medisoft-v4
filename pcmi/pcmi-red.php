@@ -31,6 +31,41 @@ $service = $client['service_id'];
 include 'php/fun-pcmi.php';
 ?>
 
+<?php
+  function red_input_box($date, $code, $pcmid)
+  {
+
+    if (isset($code)) {
+      include('../link.php');
+      echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
+                    onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
+      $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
+      $retval_select = mysqli_query($link, $select);
+      if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+        while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
+          echo 'value="' . $rowselect['value'] . '"';
+        }
+      }
+      echo '/>';
+    }
+  }
+
+  function red_check_box($date, $code, $checked, $disabled)
+  {
+    if (isset($code)) {
+      include('../link.php');
+      echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
+                    onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false)"';
+      $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";
+      $retval_select = mysqli_query($link, $select);
+      if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
+        echo 'checked';
+      }
+      echo '>';
+    }
+  }
+?>
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -357,20 +392,19 @@ include 'php/fun-pcmi.php';
               <div class="nav-link mb-1">dddddddddddddd</div>
               <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill" data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">Consultation (drugs,acts,diag,..)</button>
 
-              <button class="nav-link mb-1" id="GroupName1Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName1Div" type="button" role="tab" aria-controls="GroupName1Div" aria-selected="false">Dépistage TB, TB Screening</button>
+              <button class="nav-link mb-1" id="GroupName1Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName1Div" type="button" role="tab" aria-controls="GroupName1Div" aria-selected="false">Possibilité d'infection Bactérienne,Diarrhée</button>
 
-              <button class="nav-link mb-1" id="GroupName2Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName2Div" type="button" role="tab" aria-controls="GroupName2Div" aria-selected="false">Dépistage VIH /HIV Screening</button>
+              <button class="nav-link mb-1" id="GroupName2Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName2Div" type="button" role="tab" aria-controls="GroupName2Div" aria-selected="false">Problème d'alimentation,VIH/SIDA</button>
 
-              <button class="nav-link mb-1" id="GroupName3Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName3Div" type="button" role="tab" aria-controls="GroupName3Div" aria-selected="false">Dépistage OEIL /EYE Screening</button>
+              <button class="nav-link mb-1" id="GroupName3Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName3Div" type="button" role="tab" aria-controls="GroupName3Div" aria-selected="false">Etat vaccinal à jour,Autres problèmes &tem;</button>
 
-              <button class="nav-link mb-1" id="GroupName4Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName4Div" type="button" role="tab" aria-controls="GroupName4Div" aria-selected="false">Dépistage IST,IST SCREENING</button>
+              <button class="nav-link mb-1" id="GroupName4Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName4Div" type="button" role="tab" aria-controls="GroupName4Div" aria-selected="false">Conseilller la mère,Quand revenir Immédiatement</button>
 
-              <button class="nav-link mb-1" id="GroupName5Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName5Div" type="button" role="tab" aria-controls="GroupName5Div" aria-selected="false">Depistage NCDs/Screening NCDs</button>
+              <button class="nav-link mb-1" id="GroupName5Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName5Div" type="button" role="tab" aria-controls="GroupName5Div" aria-selected="false">Réfère à,Visite de suivi (date),Fait le (date):resultats</button>
 
               <div class="nav-link mb-1">dddddddddddddd</div>
               <button class="nav-link mb-1" id="GroupName6Div-tab" data-bs-toggle="pill" data-bs-target="#GroupName6Div" type="button" role="tab" aria-controls="GroupName6Div" aria-selected="false">
-                Statut d'enregistrement,Etat Gravidique <br>
-                Resultat Ex Parasitologique (TDR ou GE)
+                NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
               </button>
 
               <div class="nav-link mb-1">dddddddddddddd</div>
@@ -384,24 +418,115 @@ include 'php/fun-pcmi.php';
                 ?>
               </div>
               <div class="tab-pane fade" id="GroupName1Div" role="tabpanel" aria-labelledby="GroupName1Div-tab">
-                Dépistage TB, TB Screening
+                <section class="questions">
+                  <div class="row">
+                      <div class="col-md-6">
+                        <details class="border rounded shadow-sm p-3 mb-4 bg-white">
+                          <summary class="fw-bold text-primary fs-5">🦠 Possibilité d'infection Bactérienne ou maladie grave</summary>
+
+                          <div class="row mt-3 g-3">
+                              <div class="col-md-6">
+                                  <?php
+                                  $indicatorsCol1 = [
+                                      223 => "Incapacité de se nourrir",
+                                      224 => "Convulsion",
+                                      225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
+                                      226 => "Respiration rapide",
+                                      228 => "Tirage sous-costal grave",
+                                      229 => "Battements des ailes du nez",
+                                      230 => "Geignements",
+                                      231 => "Fontanelle bombée",
+                                      232 => "Écoulement du pus de l'oreille",
+                                      233 => "Rougeur ombilicale s'étendant à la peau",
+                                      234 => "Pustules cutanées nombreuses ou sévères",
+                                      235 => "Léthargique ou inconscient",
+                                      236 => "Mouvements inférieurs à la normale"
+                                  ];
+
+                                  foreach ($indicatorsCol1 as $id => $label):
+                                  ?>
+                                  <div class="form-check">
+                                      <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                          onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                      <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                  </div>
+                                  <?php endforeach; ?>
+                              </div>
+
+                              <div class="col-md-6">
+                                  <div class="mb-2 fw-bold">Classification :</div>
+                                  <?php
+                                  $classifications = [
+                                      237 => "Possibilité d'infection bactérienne grave ou maladie grave",
+                                      238 => "Infection bactérienne locale",
+                                      239 => "Infection bactérienne peu probable"
+                                  ];
+                                  foreach ($classifications as $id => $label):
+                                  ?>
+                                  <div class="form-check">
+                                      <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                          onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                      <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                  </div>
+                                  <?php endforeach; ?>
+                              </div>
+                          </div>
+
+                          <div class="mt-4 border-top pt-3 small text-muted">
+                              NOM, PRÉNOM ET SIGNATURE DU PRESTATAIRE
+                          </div>
+
+                          <script>
+                          function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
+                              $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                                  value: indicatorId,
+                                  date: date,
+                                  client: client,
+                                  service: service,
+                                  checked: isChecked ? "true" : "false",
+                                  type: "checkbox"
+                              }, function (response) {
+                                  console.log("Checkbox update:", response.message);
+                              });
+                          }
+
+                          $(document).ready(function () {
+                              $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                                  action: "get",
+                                  date: "<?= $date ?>",
+                                  client: "<?= $code ?>"
+                              }, function (response) {
+                                  if (response.status === 'success' && response.selected) {
+                                      response.selected.forEach(id => {
+                                          $("#pcm" + id).prop("checked", true);
+                                      });
+                                  }
+                              });
+                          });
+                          </script>
+                      </details>
+                      </div>
+                      <div class="col-md-6">
+                        Possibilité d'infection Bactérienne,Diarrhée
+                      </div>
+                    </div>
+                  </section>
               <br><br>
               </div>
               <div class="tab-pane fade" id="GroupName2Div" role="tabpanel" aria-labelledby="GroupName2Div-tab">
-                Dépistage VIH /HIV Screening
+                Problème d'alimentation,VIH/SIDA
               <br></div>
               <div class="tab-pane fade" id="GroupName3Div" role="tabpanel" aria-labelledby="GroupName3Div-tab">
-                Dépistage OEIL /EYE Screening
+                Etat vaccinal à jour,Autres problèmes &tem;
               </div>
               <div class="tab-pane fade" id="GroupName4Div" role="tabpanel" aria-labelledby="GroupName4Div-tab">
-                Dépistage IST,IST SCREENING
+                Conseilller la mère,Quand revenir Immédiatement
               </div>
               <div class="tab-pane fade" id="GroupName5Div" role="tabpanel" aria-labelledby="GroupName5Div-tab">
-                Depistage NCDs/Screening NCDs
+                Réfère à,Visite de suivi (date),Fait le (date):resultats
               </div>
               <div class="tab-pane fade" id="GroupName6Div" role="tabpanel" aria-labelledby="GroupName6Div-tab">
-                Statut d'enregistrement,Etat Gravidique <br>
-                Resultat Ex Parasitologique (TDR ou GE)
+                NOM, PRENOM ET SIGNATURE DU PRESTATAIRE
               </div>
               <div class="tab-pane fade" id="GroupName7Div" role="tabpanel" aria-labelledby="GroupName7Div-tab">
                 Historique
