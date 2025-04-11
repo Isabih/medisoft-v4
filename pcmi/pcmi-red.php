@@ -1137,10 +1137,66 @@ include 'php/fun-pcmi.php';
               <div class="tab-pane fade" id="GroupName5Div" role="tabpanel" aria-labelledby="GroupName5Div-tab">
                 <section class="questions">
                   <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                      <details class="border rounded shadow-sm p-3 mb-4 bg-white" style="width: 100%; max-width: 400px;">
+                        <summary class="fw-bold text-primary fs-5">Réfère à</summary>
+
+                        <div class="mt-3">
+                            <label for="pcm299" class="form-label">Entrez la structure ou destination :</label>
+                            <input type="text" id="pcm299" name="299" class="form-control form-control-sm"
+                                   placeholder="Entrez le texte ici"
+                                   onchange="updateRefer('<?= $date ?>','<?= $code ?>','<?= $service ?>', this.value)" />
+                        </div>
+
+                        <script>
+                            function updateRefer(date, client, service, value) {
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateRefer.php",
+                                    type: "GET",
+                                    data: {
+                                        value: 299,
+                                        date: date,
+                                        client: client,
+                                        service: service,
+                                        type: "text",
+                                        data: value
+                                    },
+                                    success: function(response) {
+                                        console.log("Réfère à updated:", response.message);
+                                    },
+                                    error: function(jXHR, textStatus, errorThrown) {
+                                        alert("Error updating Réfère à: " + errorThrown);
+                                    }
+                                });
+                            }
+
+                            $(document).ready(function() {
+                                $.ajax({
+                                    url: "http://localhost/medisoft/APIs/pcm-red/updateRefer.php",
+                                    type: "GET",
+                                    data: {
+                                        action: "get",
+                                        date: "<?= $date ?>",
+                                        client: "<?= $code ?>",
+                                        service: "<?= $service ?>"
+                                    },
+                                    success: function(response) {
+                                        if (response.status === 'success' && response.value !== null) {
+                                            $("#pcm299").val(response.value);
+                                        }
+                                    },
+                                    error: function(jXHR, textStatus, errorThrown) {
+                                        console.log("Error retrieving Réfère à:", errorThrown);
+                                    }
+                                });
+                            });
+                        </script>
+                    </details>
+                    </div>
+                    <div class="col-md-4">
                       Réfère à,Visite de suivi (date),Fait le (date):resultats
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                       Réfère à,Visite de suivi (date),Fait le (date):resultats
                     </div>
                   </div>
