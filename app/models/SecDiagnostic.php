@@ -43,7 +43,7 @@ class SecDiagnostic
         }
     }
 
-    public function updateDiagnostic($client_id, $diag_id, $date)
+    public function updateDiagnostic($data)
     {
         $this->db->beginTransaction();
     
@@ -51,9 +51,9 @@ class SecDiagnostic
             $sql = "UPDATE diag_client_s SET deleted = 1, deleted_at = NOW() WHERE client_id = :client_id AND id = :diag_id AND date = :date";
     
             $stmt = $this->db->prepare($sql);
-            $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
-            $stmt->bindParam(':diag_id', $diag_id, PDO::PARAM_INT);
-            $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+            $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+            $stmt->bindParam(':diag_id', $data['diag_id'], PDO::PARAM_INT);
+            $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
             $stmt->execute();
     
             $this->db->commit();
