@@ -30,7 +30,7 @@
     </div>
 
 </nav>
-<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px;">
+<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px; background:#daf0f0;">
     <div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
         <form id="orderConsultForm">
             <div class="d-flex">
