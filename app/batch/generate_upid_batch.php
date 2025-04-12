@@ -1,0 +1,22 @@
+<?php
+
+require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../models/PatientUPID.php';
+require_once __DIR__ . '/../controllers/UPIDController.php';
+
+$db = new Database();
+$conn = $db->connect();
+$model = new PatientUPID($conn);
+$controller = new UPIDController($model);
+
+$patients = $model->getPatientsWithoutUPID();
+
+foreach ($patients as $patient) {
+  $nida = $patient['nida'];
+  $pid = $patient['patient_id'];
+
+  if (!empty($nida)) {
+    $result = $controller->generateUPID("NID", $nida, $pid);
+    echo "Patient ID: $pid => " . ($result['success'] ? "UPID: " . $result['upid'] : "❌ " . $result['message']) . PHP_EOL;
+  }
+}
