@@ -418,7 +418,6 @@ $(document).ready(function () {
       },
     });
   }
-  
 
   // second diag form
   $("#orderSecondDiagForm").submit(function (e) {
@@ -446,12 +445,38 @@ $(document).ready(function () {
 
   // trial secdiag
   function loadSecDiagOrders(code, date, service) {
+    // Check for missing parameters before making the request
+    if (!code || !date || !service) {
+      alert("Missing required parameters (code, date, or service).");
+      console.error("loadSecDiagOrders called with invalid params:", {
+        code,
+        date,
+        service,
+      });
+      return;
+    }
+
+    // Encode URL parameters to avoid malformed URL
+    const encodedUrl = `http://localhost/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_seconddiagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      url: encodedUrl,
       type: "GET",
       success: function (response) {
-        var ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
+        const ordersSecDiagTable = $("#ordersSecDiagTable #secdiag-data");
         ordersSecDiagTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            alert("Server returned invalid data.");
+            return;
+          }
+        }
 
         response.forEach(function (second) {
           let formattedTotal = parseFloat(second.tot)
@@ -459,38 +484,38 @@ $(document).ready(function () {
             .replace(".", ",");
 
           ordersSecDiagTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span><b class="text-dark">${second.diagnostic}</b></span>
-            <button class="btn btn-sm btn-danger delete-secdiag"
-              data-id="${second.id}" 
-              data-client="${code}" 
-              data-date="${date}">X</button>
-          </div>
-        `);
+            <div class="border-bottom d-flex justify-content-between align-items-center">
+              <span><b class="text-dark">${second.diagnostic}</b></span>
+              <button class="btn btn-sm btn-danger delete-secdiag"
+                data-id="${second.id}" 
+                data-client="${code}" 
+                data-date="${date}">X</button>
+            </div>
+          `);
         });
 
-        // Bind click event AFTER rendering
+        // Rebind delete event after rendering
         $(".delete-secdiag").click(function () {
           const diagId = $(this).data("id");
           const clientId = $(this).data("client");
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/update_seconddiag.php",
-            type: "POST",
-            data: {
-              action: "update_second_diag",
+            url: "http://localhost/medisoft/app/api/order_seconddiagnostic.php",
+            type: "PUT",
+            contentType: "application/json", // This tells the server we're sending JSON
+            data: JSON.stringify({
               client_id: clientId,
               diag_id: diagId,
               date: diagDate,
-            },
+            }),
             success: function (res) {
               try {
                 const json = typeof res === "object" ? res : JSON.parse(res);
                 if (json.status === "success") {
                   loadSecDiagOrders(clientId, diagDate, service); // reload list
                 } else {
-                  alert("Failed to update: " + json.msg);
+                  alert("Failed to update: " + json.message);
                 }
               } catch (e) {
                 console.error("Invalid JSON from server:", res);
@@ -498,14 +523,15 @@ $(document).ready(function () {
               }
             },
             error: function (xhr, status, error) {
-              console.error("Update error:", status, error);
-              alert("Error during update");
+              console.error("Update error:", xhr.responseText, status, error);
+              alert("Error during update: " + xhr.responseText);
             },
           });
         });
       },
-      error: function () {
-        alert("Error loading orders!");
+      error: function (xhr, status, error) {
+        console.error("Load error:", xhr.responseText, status, error);
+        alert("Error loading secondary diagnostic orders: " + xhr.responseText);
       },
     });
   }

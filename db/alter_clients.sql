@@ -57,6 +57,7 @@ UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code 
 UPDATE clients SET section = 0513;
+UPDATE clients SET transfered = 0;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
