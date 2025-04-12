@@ -214,7 +214,13 @@ $service = $client['service_id'];
           <div class="row">
             <div class="col-md-2">
               <?php
-              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+              if ($client['service_id'] == $_GET['service']) {
+                echo $service_name;
+              } else {
+                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+              }
+              echo '</span>';
               ?>
             </div>
             <div class="col-md-9 d-flex justify-content-end flex-wrap">
