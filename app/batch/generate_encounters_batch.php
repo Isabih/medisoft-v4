@@ -1,18 +1,29 @@
 <?php
 
-require_once __DIR__ . '/../../link2.php';
-require_once __DIR__ . '/../controllers/EncounterController.php';
+require_once '../config/Database.php';
+require_once '../controllers/EncounterController.php';
+
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
 
 $controller = new EncounterController();
 
-echo "⏳ Starting batch generation for medicine encounters..." . PHP_EOL;
-$med = $controller->generateEncounters('2025-01-01', 'medicine');
-echo "✅ Medicine encounters: " . $med['message'] . PHP_EOL;
+echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 
-echo PHP_EOL;
+// --- MEDICINE ENCOUNTERS ---
+echo "🔸 Generating medicine encounters..." . PHP_EOL;
+$medResult = $controller->generateEncounters('2025-01-01', 'medicine');
+echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
 
-echo "⏳ Starting batch generation for lab encounters..." . PHP_EOL;
-$lab = $controller->generateEncounters('2025-01-01', 'lab');
-echo "✅ Lab encounters: " . $lab['message'] . PHP_EOL;
+// --- LAB ENCOUNTERS ---
+echo "🔸 Generating lab encounters..." . PHP_EOL;
+$labResult = $controller->generateEncounters('2025-01-01', 'lab');
+echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 
-echo PHP_EOL . "🎉 Batch process completed." . PHP_EOL;
+// --- OPTIONAL: More types like radiology, vitals etc.
+// echo "🔸 Generating radiology encounters..." . PHP_EOL;
+// $radResult = $controller->generateEncounters('2025-01-01', 'radiology');
+// echo "✅ Radiology: {$radResult['message']}" . PHP_EOL;
+
+echo "🎉 All batch encounter generations complete." . PHP_EOL;
+
