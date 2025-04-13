@@ -11,6 +11,8 @@ if ($type === 'lab') {
   $controller->generateLabEncounters($startDate);
 } elseif ($type === 'diagnostic') {
   $controller->generateDiagEncounters($startDate);
+} elseif ($type === 'vital_eval_old') {
+  $controller->generateVitalEvalOldEncounters($startDate);
 } elseif ($type === 'plaint_eval_old') {
   $controller->generatePlaintEvalOldEncounters($startDate);
 } else {
