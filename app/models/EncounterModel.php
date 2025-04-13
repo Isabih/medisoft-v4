@@ -28,7 +28,7 @@ class EncounterModel
 
   public function logEncounterProcess($orderId, $message, $status)
   {
-    $sql = "INSERT INTO encounter_logs (order_id, message, status, created_at) VALUES (?, ?, ?, NOW())";
+    $sql = "INSERT INTO encounter_patient_logs (order_id, message, status, created_at) VALUES (?, ?, ?, NOW())";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute([$orderId, $message, $status]);
   }
