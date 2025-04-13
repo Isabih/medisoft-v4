@@ -13,22 +13,40 @@ class EncounterController
     $this->model = new EncounterModel($this->db);
   }
 
-  public function generateEncounters($startDate = '2025-01-01')
+  // Generate encounters for medicines
+  public function generateMedicineEncounters($startDate = '2025-01-01')
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.type, o.item, o.client_id, u.upid
-              FROM orders o
-              JOIN upid_patients u ON o.client_id = u.client_id
-              WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE()
-              ORDER BY o.date, o.client_id, o.time";
+    $this->generateEncounters($startDate, 'medicine');
+  }
+
+  // Generate encounters for lab results
+  public function generateLabEncounters($startDate = '2025-01-01')
+  {
+    $this->generateEncounters($startDate, 'lab');
+  }
+
+  // Common function to generate encounters
+  private function generateEncounters($startDate, $type)
+  {
+    $table = ($type == 'medicine') ? 'orders' : 'lab_results';
+    $idColumn = ($type == 'medicine') ? 'order_id' : 'test_id';
+    $typeColumn = ($type == 'medicine') ? 'med' : 'lab';
+
+    // Query the correct table (orders or lab_results)
+    $sql = "SELECT $idColumn, l.date, NOW(), 2, NOW(), l.exam_id, l.client_id, u.upid
+                FROM $table l
+                JOIN upid_patients u ON l.client_id = u.client_id
+                WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+                ORDER BY l.time";
 
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
-    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
-    foreach ($orders as $order) {
-      $key = $order['client_id'] . '_' . $order['date'];
-      $grouped[$key][] = $order;
+    foreach ($results as $result) {
+      $key = $result['client_id'] . '_' . $result['date'];
+      $grouped[$key][] = $result;
     }
 
     $successCount = 0;
@@ -39,12 +57,13 @@ class EncounterController
       $date = $first['date'];
       $time = $first['time'];
 
-      // ✅ Check if main encounter already exists
-      if (!$this->model->checkMainEncounterExists($upid, $date)) {
-        $mainId = $this->generateUuid(); // Use $this->generateUuid() to call the private method
+      // Check if main encounter already exists
+      $mainType = ($type == 'medicine') ? 'encountermedicine' : 'encounterlabo';
+      if (!$this->model->checkMainEncounterExists($upid, $date, $mainType)) {
+        $mainId = $this->generateUuid();
         $mainInserted = $this->model->insertMainEncounter([
           $mainId,
-          'encountermedicine',
+          $mainType,
           $upid,
           $date,
           $time,
@@ -58,19 +77,20 @@ class EncounterController
         }
       }
 
-      foreach ($group as $order) {
+      foreach ($group as $result) {
         $this->model->insertEncounter([
-          $this->generateUuid(), // Use $this->generateUuid() to call the private method
-          'medicine',
+          $this->generateUuid(),
+          ($type == 'medicine' ? 'medicine' : 'lab'),
           $upid,
-          $order['order_id'],
-          $order['date'],
-          $order['time'],
+          $result[$idColumn],
+          $result['date'],
+          $result['time'],
           1,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markOrderAsUploaded($order['order_id']);
-        $this->model->logEncounterProcess($order['order_id'], "Inserted medicine encounter", 'success');
+
+        $this->model->markOrderAsUploaded($result[$idColumn], $type);
+        $this->model->logEncounterProcess($result[$idColumn], "Inserted $type encounter", 'success');
       }
 
       $successCount++;
@@ -78,11 +98,11 @@ class EncounterController
 
     return [
       'status' => 'success',
-      'message' => "$successCount main encounters created."
+      'message' => "$successCount $type encounters created."
     ];
   }
 
-  // Generate a UUID (Universally Unique Identifier)
+  // Generate UUID
   private function generateUuid()
   {
     return sprintf(
