@@ -13,17 +13,14 @@ class EncounterModel
 
   public function insertMainEncounter($data)
   {
-    $sql = "INSERT INTO encounter_main (encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE rhie_status=VALUES(rhie_status), rhie_uploaded_at=VALUES(rhie_uploaded_at)";
+    $sql = "INSERT INTO encounter_main (encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE rhie_status=VALUES(rhie_status), rhie_uploaded_at=VALUES(rhie_uploaded_at)";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute($data);
   }
 
   public function insertEncounter($data)
   {
-    $sql = "INSERT INTO encounter_patients (encount_id, type, upid, client_id, source_id,source_table, date, time, rhie_status, rhie_uploaded_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $sql = "INSERT INTO encounter_patients (encount_id, type, upid, client_id, source_id,source_table, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute($data);
   }
@@ -40,6 +37,13 @@ class EncounterModel
     $sql = "UPDATE lab_results SET rhie_status = 1 WHERE test_id = ?";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute([$test_id]);
+  }
+
+  public function markDiagAsUploaded($diag_id)
+  {
+    $sql = "UPDATE diag_client SET rhie_status = 1 WHERE id = ?";
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([$diag_id]);
   }
 
   public function checkMainEncounterExists($upid, $client_id, $date)

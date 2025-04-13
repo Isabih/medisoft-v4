@@ -33,23 +33,24 @@ WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN '2025-01-01' AND C
 ORDER BY o.time;
 
 -- lab results
-SELECT l.test_id,l.date,NOW(),2,NOW(),l.exam_id,l.client_id
+SELECT l.test_id, l.date, l.time, l.client_id, u.upid
 FROM lab_results l
 JOIN upid_patients u ON l.client_id = u.client_id
-WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
-ORDER BY l.time;
+WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+ORDER BY l.date, l.client_id, l.time;
 
 -- diagnostics
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
-SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
-FROM encounters e
-JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
-JOIN lab_results l ON e.client_id = l.client_id
-WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
-ORDER BY l.time;
+WITH ranked_diags AS ( 
+  SELECT u.upid, dc.client_id, dc.id AS source_id, dc.date AS source_date, LENGTH(d.english) AS diag_length, ROW_NUMBER() 
+  OVER (PARTITION BY dc.client_id ORDER BY LENGTH(d.english) DESC) AS rn 
+  FROM diag_client dc 
+  JOIN upid_patients u ON dc.client_id = u.client_id 
+  INNER JOIN diags d ON dc.diag_id = d.id 
+  WHERE dc.rhie_status = 0 AND dc.date BETWEEN '2025-01-01' AND CURRENT_DATE() 
+) 
+SELECT upid, client_id, source_id, source_date FROM ranked_diags WHERE rn = 1;
 
 -- plaints from evaluations
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -58,7 +59,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- plaints from evaluations_old
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -67,7 +67,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- plaints from evaluations_red
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -76,7 +75,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- plaints from evaluations_yellow
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -85,7 +83,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- vital sign from evaluations
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -94,7 +91,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- vital sign from evaluations_old
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -103,7 +99,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- vital sign from evaluations_red
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id
@@ -112,7 +107,6 @@ WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- vital sign from evaluations_yellow
-INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,time,rhie_status,rhie_uploaded_at)
 SELECT e.encount_id,e.type,e.upid,l.test_id,l.date,NOW(),2,NOW()
 FROM encounters e
 JOIN upid_patients u ON e.upid = u.upid AND e.client_id = u.client_id

@@ -85,12 +85,11 @@ class EncounterController
     }
 
     echo "✔️ Inserted encounter for order/test ID {$orders['order_id']}" . PHP_EOL;
-
   }
 
   public function generateLabEncounters($startDate = '2025-01-01')
   {
-    $sql = "SELECT l.test_id, l.date, l.time, l.exam_id, l.client_id, u.upid
+    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
             JOIN upid_patients u ON l.client_id = u.client_id
             WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
@@ -142,6 +141,67 @@ class EncounterController
       }
 
       echo "✔️ Inserted encounter for order/test ID {$lab['test_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generateDiagEncounters($startDate = '2025-01-01')
+  {
+    $sql = "WITH ranked_diags AS ( 
+    SELECT u.upid, dc.client_id, dc.id AS source_id, dc.date AS source_date, LENGTH(d.english) AS diag_length, ROW_NUMBER() 
+    OVER (PARTITION BY dc.client_id ORDER BY LENGTH(d.english) DESC) AS rn 
+    FROM diag_client dc 
+    JOIN upid_patients u ON dc.client_id = u.client_id 
+    INNER JOIN diags d ON dc.diag_id = d.id 
+    WHERE dc.rhie_status = 0 AND dc.date BETWEEN ? AND CURRENT_DATE() 
+    ) 
+    SELECT upid, client_id, source_id, source_date FROM ranked_diags WHERE rn = 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($diags as $diag) {
+      $key = $diag['client_id'] . '_' . $diag['source_date'];
+      $grouped[$key][] = $diag;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'consultation',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $diag) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'diagnostic',
+          $upid,
+          $client_id,
+          $diag['source_id'],
+          'diag_client',
+          $diag['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markDiagAsUploaded($diag['source_id']);
+      }
+
+      echo "✔️ Inserted encounter for order/test ID {$diag['source_id']}" . PHP_EOL;
     }
   }
 }

@@ -17,8 +17,13 @@ echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
 
 // --- LAB ENCOUNTERS ---
 echo "🔸 Generating lab encounters..." . PHP_EOL;
-$labResult = $controller->generateEncounters();
+$labResult = $controller->generateLabEncounters();
 echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
+
+// --- DIAG ENCOUNTERS ---
+echo "🔸 Generating diag encounters..." . PHP_EOL;
+$diagResult = $controller->generateDiagEncounters();
+echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
 
 // --- OPTIONAL: More types like radiology, vitals etc.
 // echo "🔸 Generating radiology encounters..." . PHP_EOL;
