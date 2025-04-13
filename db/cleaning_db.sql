@@ -144,3 +144,34 @@ WHERE o.type = 'med'
   status ENUM('success','failure'),
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Step 1: Create the new table for main encounters
+CREATE TABLE IF NOT EXISTS `encounter_main` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `encount_id` VARCHAR(250) NOT NULL,
+  `type` VARCHAR(30) NOT NULL DEFAULT 'encountermedicine',
+  `upid` VARCHAR(30) NOT NULL,
+  `date` DATE NOT NULL,
+  `time` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `rhie_status` INT NOT NULL DEFAULT '2' COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error',
+  `rhie_uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `upid_date_unique` (`upid`, `date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- Step 2: Create encounter_patients for medicine encounters
+CREATE TABLE IF NOT EXISTS `encounter_patients` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `encount_id` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `type` varchar(30) NOT NULL DEFAULT 'encounter',
+  `upid` varchar(30) NOT NULL,
+  `order_id` int NOT NULL,
+  `date` date NOT NULL,
+  `time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `rhie_status` int NOT NULL DEFAULT '2' COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error',
+  `rhie_uploaded_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `encount_id` (`encount_id`),
+  KEY `fk_encounter_patients_orders` (`order_id`),
+  CONSTRAINT `fk_encounter_patients_orders` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

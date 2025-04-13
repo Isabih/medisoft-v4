@@ -5,46 +5,46 @@ class EncounterModel
 {
   private $conn;
 
-  public function __construct()
+  public function __construct($db)
   {
-    $db = new Database();
-    $this->conn = $db->connect();
+    $this->conn = $db;
   }
 
-  public function getPendingMedicineOrders($startDate)
+  public function insertMainEncounter($data)
   {
-    $sql = "SELECT o.order_id, o.date, o.time, o.type, o.item, o.client_id, u.upid FROM orders o JOIN upid_patients u ON o.client_id = u.client_id WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() ORDER BY o.date, o.time";
-    $stmt = $this->conn->prepare($sql);
-    $stmt->execute([$startDate]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-  }
-
-  public function insertEncounter($data)
-  {
-    $sql = "INSERT INTO encounter_patients (encount_id, type, upid, order_id, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    $sql = "INSERT INTO encounter_main (encount_id, type, upid, date, time, rhie_status, rhie_uploaded_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?)";
     $stmt = $this->conn->prepare($sql);
     return $stmt->execute($data);
   }
 
-  public function checkMainEncounterExists($client_id, $date)
+  public function insertEncounter($data)
   {
-    $sql = "SELECT 1 FROM encounter_patients WHERE type = 'encountermedicine' AND date = ? AND upid = (SELECT upid FROM upid_patients WHERE client_id = ?)";
+    $sql = "INSERT INTO encounter_patients (encount_id, type, upid, order_id, date, time, rhie_status, rhie_uploaded_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt = $this->conn->prepare($sql);
-    $stmt->execute([$date, $client_id]);
-    return $stmt->fetchColumn() !== false;
+    return $stmt->execute($data);
   }
 
-  public function markOrderAsProcessed($order_id)
+  public function logEncounterProcess($orderId, $message, $status)
+  {
+    $sql = "INSERT INTO encounter_logs (order_id, message, status, created_at) VALUES (?, ?, ?, NOW())";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([$orderId, $message, $status]);
+  }
+
+  public function checkMainEncounterExists($upid, $date)
+  {
+    $sql = "SELECT COUNT(*) FROM encounter_main WHERE upid = ? AND date = ?";
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute([$upid, $date]);
+    return $stmt->fetchColumn() > 0;
+  }
+
+  public function markOrderAsUploaded($orderId)
   {
     $sql = "UPDATE orders SET rhie_status = 1 WHERE order_id = ?";
     $stmt = $this->conn->prepare($sql);
-    return $stmt->execute([$order_id]);
-  }
-
-  public function logEncounterProcess($order_id, $message, $status = 'success')
-  {
-    $sql = "INSERT INTO encounter_patient_logs (order_id, message, status) VALUES (?, ?, ?)";
-    $stmt = $this->conn->prepare($sql);
-    return $stmt->execute([$order_id, $message, $status]);
+    return $stmt->execute([$orderId]);
   }
 }
