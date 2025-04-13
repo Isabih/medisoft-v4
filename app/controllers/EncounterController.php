@@ -84,7 +84,7 @@ class EncounterController
       }
     }
 
-    echo "✔️ Inserted encounter for order/test ID {$orders['order_id']}" . PHP_EOL;
+    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
   }
 
   public function generateLabEncounters($startDate = '2025-01-01')
@@ -140,7 +140,7 @@ class EncounterController
         $this->model->markLabAsUploaded($lab['test_id']);
       }
 
-      echo "✔️ Inserted encounter for order/test ID {$lab['test_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for lab result ID {$lab['test_id']}" . PHP_EOL;
     }
   }
 
@@ -201,7 +201,63 @@ class EncounterController
         $this->model->markDiagAsUploaded($diag['source_id']);
       }
 
-      echo "✔️ Inserted encounter for order/test ID {$diag['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generatePlaintEvalOldEncounters($startDate = '2025-01-01')
+  {
+    $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
+    FROM evaluations_old evo 
+    JOIN upid_patients u ON evo.client_id = u.client_id 
+    WHERE evo.indicator_id = 9 AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE()";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($diags as $diag) {
+      $key = $diag['client_id'] . '_' . $diag['source_date'];
+      $grouped[$key][] = $diag;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'consultation',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $diag) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'plaint_eval_old',
+          $upid,
+          $client_id,
+          $diag['source_id'],
+          'evaluations_old',
+          $diag['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markPlaintEvalOldAsUploaded($diag['source_id']);
+      }
+
+      echo "✔️ Inserted encounter for Plaint Eval_old ID {$diag['source_id']}" . PHP_EOL;
     }
   }
 }

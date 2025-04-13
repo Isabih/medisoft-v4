@@ -25,6 +25,11 @@ echo "🔸 Generating diag encounters..." . PHP_EOL;
 $diagResult = $controller->generateDiagEncounters();
 echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
 
+// --- DIAG ENCOUNTERS ---
+echo "🔸 Generating diag encounters..." . PHP_EOL;
+$diagResult = $controller->generatePlaintEvalOldEncounters();
+echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
+
 // --- OPTIONAL: More types like radiology, vitals etc.
 // echo "🔸 Generating radiology encounters..." . PHP_EOL;
 // $radResult = $controller->generateEncounters('2025-01-01', 'radiology');
