@@ -1,16 +1,16 @@
 <?php
+require_once '../config/Database.php';
 require_once '../controllers/EncounterController.php';
 
-$action = $_GET['action'] ?? null;
-
 $controller = new EncounterController();
+$type = $_GET['type'] ?? 'medicine';
+$startDate = $_GET['start'] ?? '2025-01-01';
 
-if ($action == 'generate_medicine') {
-  $result = $controller->generateMedicineEncounters();
-  echo json_encode($result);
-} elseif ($action == 'generate_lab') {
-  $result = $controller->generateLabEncounters();
-  echo json_encode($result);
+if ($type === 'lab') {
+  $controller->generateLabEncounters($startDate);
 } else {
-  echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
+  $controller->generateEncounters($startDate);
 }
+
+echo json_encode(['status' => 'ok', 'type' => $type]);
+
