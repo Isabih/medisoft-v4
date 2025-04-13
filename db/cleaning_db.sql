@@ -36,7 +36,7 @@ ORDER BY o.time;
 SELECT l.test_id,l.date,NOW(),2,NOW(),l.exam_id,l.client_id
 FROM lab_results l
 JOIN upid_patients u ON l.client_id = u.client_id
-WHERE l.type = 'med' AND l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
+WHERE l.rhie_status = 0 AND l.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 ORDER BY l.time;
 
 -- diagnostics
