@@ -19,7 +19,6 @@ class EncounterController
     }
 
     $grouped = [];
-
     // Group orders by client_id + date
     foreach ($orders as $order) {
       $key = $order['client_id'] . '_' . $order['date'];
@@ -40,7 +39,7 @@ class EncounterController
           $mainId,
           'encountermedicine',
           $upid,
-          null,
+          0,
           $date,
           $time,
           1,
