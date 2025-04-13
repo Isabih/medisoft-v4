@@ -1,4 +1,5 @@
 <?php
+require_once '../../link2.php';
 class EncounterModel
 {
   private $db;
