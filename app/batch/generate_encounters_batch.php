@@ -12,12 +12,12 @@ echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 
 // --- MEDICINE ENCOUNTERS ---
 echo "🔸 Generating medicine encounters..." . PHP_EOL;
-$medResult = $controller->generateEncounters('2025-01-01', 'medicine');
+$medResult = $controller->generateEncounters();
 echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
 
 // --- LAB ENCOUNTERS ---
 echo "🔸 Generating lab encounters..." . PHP_EOL;
-$labResult = $controller->generateEncounters('2025-01-01', 'lab');
+$labResult = $controller->generateEncounters();
 echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 
 // --- OPTIONAL: More types like radiology, vitals etc.
