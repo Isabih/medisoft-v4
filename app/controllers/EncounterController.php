@@ -83,6 +83,9 @@ class EncounterController
         $this->model->markOrderAsUploaded($order['order_id']);
       }
     }
+
+    echo "✔️ Inserted encounter for order/test ID {$orders['order_id']}" . PHP_EOL;
+
   }
 
   public function generateLabEncounters($startDate = '2025-01-01')
@@ -137,6 +140,8 @@ class EncounterController
         ]);
         $this->model->markLabAsUploaded($lab['test_id']);
       }
+
+      echo "✔️ Inserted encounter for order/test ID {$lab['test_id']}" . PHP_EOL;
     }
   }
 }
