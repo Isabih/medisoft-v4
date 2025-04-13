@@ -9,43 +9,42 @@ class EncounterModel
     $this->db = $db;
   }
 
-  // Check if the main encounter for the lab or medicine already exists
-  public function checkMainEncounterExists($upid, $date, $type)
-  {
-    $stmt = $this->db->prepare("SELECT COUNT(*) FROM encounter_main WHERE upid = ? AND date = ? AND type = ?");
-    $stmt->execute([$upid, $date, $type]);
-    return $stmt->fetchColumn() > 0;
-  }
-
-  // Insert main encounter (medicine or lab)
   public function insertMainEncounter($data)
   {
-    $sql = "INSERT INTO encounter_main (encount_id, type, upid, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?)";
+    $sql = "INSERT INTO encounter_main (encount_id, type, upid, client_id, date, time, rhie_status, rhie_uploaded_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE rhie_status=VALUES(rhie_status), rhie_uploaded_at=VALUES(rhie_uploaded_at)";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute($data);
   }
 
-  // Insert medicine or lab encounter (into encounter_patients table)
   public function insertEncounter($data)
   {
-    $sql = "INSERT INTO encounter_patients (encount_id, type, upid, order_id, date, time, rhie_status, rhie_uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    $sql = "INSERT INTO encounter_patients (encount_id, type, upid, client_id, source_id,source_table, date, time, rhie_status, rhie_uploaded_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt = $this->db->prepare($sql);
     return $stmt->execute($data);
   }
 
-  // Mark lab result or medicine order as uploaded
-  public function markOrderAsUploaded($orderId, $type)
+  public function markOrderAsUploaded($order_id)
   {
-    $table = ($type == 'medicine') ? 'orders' : 'lab_results';
-    $stmt = $this->db->prepare("UPDATE $table SET rhie_status = 1 WHERE " . ($type == 'medicine' ? 'order_id' : 'test_id') . " = ?");
-    return $stmt->execute([$orderId]);
+    $sql = "UPDATE orders SET rhie_status = 1 WHERE order_id = ?";
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([$order_id]);
   }
 
-  // Log process result for encounters
-  public function logEncounterProcess($orderId, $message, $status)
+  public function markLabAsUploaded($test_id)
   {
-    $sql = "INSERT INTO encounter_patient_logs (order_id, message, status) VALUES (?, ?, ?)";
+    $sql = "UPDATE lab_results SET rhie_status = 1 WHERE test_id = ?";
     $stmt = $this->db->prepare($sql);
-    return $stmt->execute([$orderId, $message, $status]);
+    return $stmt->execute([$test_id]);
+  }
+
+  public function checkMainEncounterExists($upid, $client_id, $date)
+  {
+    $sql = "SELECT 1 FROM encounter_main WHERE upid = ? AND client_id = ? AND date = ?";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$upid, $client_id, $date]);
+    return $stmt->fetchColumn();
   }
 }
