@@ -41,7 +41,7 @@ class EncounterController
 
       // ✅ Check if main encounter already exists
       if (!$this->model->checkMainEncounterExists($upid, $date)) {
-        $mainId = generateUuid();
+        $mainId = $this->generateUuid(); // Use $this->generateUuid() to call the private method
         $mainInserted = $this->model->insertMainEncounter([
           $mainId,
           'encountermedicine',
@@ -60,7 +60,7 @@ class EncounterController
 
       foreach ($group as $order) {
         $this->model->insertEncounter([
-          generateUuid(),
+          $this->generateUuid(), // Use $this->generateUuid() to call the private method
           'medicine',
           $upid,
           $order['order_id'],
@@ -75,7 +75,6 @@ class EncounterController
 
       $successCount++;
     }
-
 
     return [
       'status' => 'success',
