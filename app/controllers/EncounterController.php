@@ -3,94 +3,83 @@ require_once '../models/EncounterModel.php';
 
 class EncounterController
 {
+  private $db;
   private $model;
 
   public function __construct()
   {
-    $this->model = new EncounterModel();
+    $database = new Database();
+    $this->db = $database->connect();
+    $this->model = new EncounterModel($this->db);
   }
 
   public function generateEncounters($startDate = '2025-01-01')
   {
-    $orders = $this->model->getPendingMedicineOrders($startDate);
+    $sql = "SELECT o.order_id, o.date, o.time, o.type, o.item, o.client_id, u.upid
+              FROM orders o
+              JOIN upid_patients u ON o.client_id = u.client_id
+              WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE()
+              ORDER BY o.date, o.client_id, o.time";
 
-    if (empty($orders)) {
-      return ['status' => 'info', 'message' => 'No new orders found.'];
-    }
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
-    // Group orders by client_id + date
     foreach ($orders as $order) {
       $key = $order['client_id'] . '_' . $order['date'];
       $grouped[$key][] = $order;
     }
 
+    $successCount = 0;
+
     foreach ($grouped as $key => $group) {
       $first = $group[0];
-      $client_id = $first['client_id'];
+      $upid = $first['upid'];
       $date = $first['date'];
       $time = $first['time'];
-      $upid = $first['upid'];
 
-      // Create main encounter if not exists
-      if (!$this->model->checkMainEncounterExists($client_id, $date)) {
-        $mainId = $this->generateUuid();
-        $mainInserted = $this->model->insertEncounter([
+      // ✅ Check if main encounter already exists
+      if (!$this->model->checkMainEncounterExists($upid, $date)) {
+        $mainId = generateUuid();
+        $mainInserted = $this->model->insertMainEncounter([
           $mainId,
           'encountermedicine',
           $upid,
-          0,
           $date,
           $time,
           1,
           date('Y-m-d H:i:s')
         ]);
 
-        if ($mainInserted) {
-          $this->model->logEncounterProcess(null, "Main encounter created for client $client_id on $date", 'success');
-        } else {
-          $this->model->logEncounterProcess(null, "Failed to create main encounter for client $client_id on $date", 'failure');
+        if (!$mainInserted) {
+          $this->model->logEncounterProcess(null, "Failed main encounter for upid $upid on $date", 'error');
+          continue; // skip this group
         }
       }
 
-      // Create medicine encounters for each order
       foreach ($group as $order) {
-        $encounterId = $this->generateUuid();
-        $inserted = $this->model->insertEncounter([
-          $encounterId,
+        $this->model->insertEncounter([
+          generateUuid(),
           'medicine',
-          $order['upid'],
+          $upid,
           $order['order_id'],
           $order['date'],
           $order['time'],
           1,
           date('Y-m-d H:i:s')
         ]);
-
-        if ($inserted) {
-          $this->model->markOrderAsProcessed($order['order_id']);
-          $this->model->logEncounterProcess($order['order_id'], 'Medicine encounter inserted', 'success');
-        } else {
-          $this->model->logEncounterProcess($order['order_id'], 'Failed to insert medicine encounter', 'failure');
-        }
+        $this->model->markOrderAsUploaded($order['order_id']);
+        $this->model->logEncounterProcess($order['order_id'], "Inserted medicine encounter", 'success');
       }
+
+      $successCount++;
     }
 
-    return ['status' => 'success', 'message' => 'Encounters processed successfully.'];
-  }
 
-  private function generateUuid()
-  {
-    return sprintf(
-      '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-      mt_rand(0, 0xffff),
-      mt_rand(0, 0xffff),
-      mt_rand(0, 0xffff),
-      mt_rand(0, 0x0fff) | 0x4000,
-      mt_rand(0, 0x3fff) | 0x8000,
-      mt_rand(0, 0xffff),
-      mt_rand(0, 0xffff),
-      mt_rand(0, 0xffff)
-    );
+    return [
+      'status' => 'success',
+      'message' => "$successCount main encounters created."
+    ];
   }
 }
