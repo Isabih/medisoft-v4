@@ -3,7 +3,8 @@
 require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../models/PatientUPID.php';
 require_once __DIR__ . '/../controllers/UPIDController.php';
-
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
 $db = new Database();
 $conn = $db->connect();
 $model = new PatientUPID($conn);

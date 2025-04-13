@@ -9,6 +9,8 @@ $startDate = $_GET['start'] ?? '2025-01-01';
 
 if ($type === 'lab') {
   $controller->generateLabEncounters($startDate);
+} elseif ($type === 'diagnostic') {
+  $controller->generateDiagEncounters($startDate);
 } else {
   $controller->generateEncounters($startDate);
 }
