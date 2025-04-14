@@ -128,7 +128,7 @@ WHERE o.type = 'med'
   AND o.rhie_status = 0
   AND o.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 
-  CREATE TABLE encounter_patient_logs (
+CREATE TABLE encounter_patient_logs (
   log_id INT AUTO_INCREMENT PRIMARY KEY,
   order_id INT,
   message TEXT,
