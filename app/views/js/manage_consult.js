@@ -334,8 +334,10 @@ function insertValueConsum(consum) {
   document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
   document.getElementById("insured-consum").value = consum.insured;
+  document.getElementById("availableQttyConsum").value = consum.qtty;
   document.getElementById("searchResultsConsum").style.display = "none";
 }
+
 function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
   document.getElementById("act_med_id").value = act.act_id;

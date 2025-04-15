@@ -15,13 +15,14 @@ class OrdersAPI
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
+    $consult = json_decode(file_get_contents("php://input"), true);
 
     switch ($method) {
       case 'POST':
         $this->insertOrder();
         break;
       case 'PUT':
-        $this->updateOrder();
+        $this->updateConsult($consult);
         break;
       case 'DELETE':
         $this->deleteOrder();
@@ -118,6 +119,30 @@ class OrdersAPI
 
     $orders = $this->ordersModel->getConsultOrders($client_id, $date);
     echo json_encode($orders);
+  }
+  private function updateConsult($consult)
+  {
+    if (!$consult) {
+      http_response_code(400);
+      echo json_encode(["status" => "error", "message" => "Invalid JSON input"]);
+      return;
+    }
+
+    $consultData = [
+      "client_id" => $consult['client_id'] ?? null,
+      "order_id" => $consult['order_id'] ?? null,
+      "date" => $consult['date'] ?? date('Y-m-d'),
+    ];
+
+    $result = $this->ordersModel->updateconsult($consultData);
+
+    if ($result) {
+      http_response_code(200);
+      echo json_encode(["status" => "success", "message" => "consult updated successfully"]);
+    } else {
+      http_response_code(500);
+      echo json_encode(["status" => "error", "message" => "Failed to update consult"]);
+    }
   }
 }
 

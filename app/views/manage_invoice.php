@@ -36,6 +36,7 @@
                 <div id="hosp-data"></div>
                 <strong>TOTAL:.. .</strong>
             </td>
+
         </tr>
     </tbody>
 </table>
@@ -50,7 +51,6 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td>X</td>
                         <td class="border-bottom" id="ordersDiagTable">
                             <div id="diag-data"></div>
                         </td>
