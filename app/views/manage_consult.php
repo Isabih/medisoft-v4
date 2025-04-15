@@ -133,7 +133,7 @@
             <div class="d-flex">
                 <input class="col-5 form-control border border-success" type="text" id="searchConsum"
                     placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
-                <input type="number" name="quantity" id="quantityConsum"
+                <input type="number" name="quantity" id="qttyConsum"
                     class="col-1 mx-2 form-control border border-success" placeholder="qtty"
                     oninput="checkQuantityConsum()">
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
@@ -148,7 +148,7 @@
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
             <input type="hidden" name="insured" value="1" readonly>
-            <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
+            <!-- <input type="hidden" name="availableqtty" id="qttyConsum" readonly> -->
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <div id="qtyconsum-feedback" class="col-5"></div>
         </form>

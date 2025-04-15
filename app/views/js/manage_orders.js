@@ -19,51 +19,118 @@ $(document).ready(function () {
   // Form submission with AJAX
   $("#orderDrugForm").submit(function (e) {
     e.preventDefault();
-    let code = $("#code").val(); // Get value of code input
-    let date = $("#date").val(); // Get value of date input
-    let service = $("#service").val(); // Get value of service input
-    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-    alert("Code: ", code, "Date: ", date, "Service: ", service);
+
+    let code = $("#code").val();
+    let date = $("#date").val();
+    let service = $("#service").val();
+
+    const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
     $.ajax({
       url: "http://localhost/medisoft/app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
+      beforeSend: function () {
+        // Optional: show a loader
+      },
       success: function (response) {
-        // alert(response.message);
         $("#orderDrugForm")[0].reset();
         loadDrugOrders(code, date, service);
       },
-      error: function () {
-        alert("Error submitting order!");
+      error: function (xhr) {
+        alert("Error submitting order! " + xhr.responseText);
       },
     });
   });
+
   function loadDrugOrders(code, date, service) {
+    if (!code || !date || !service) {
+      return;
+    }
+
+    const encodedUrl = `http://localhost/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url: encodedUrl,
       type: "GET",
       success: function (response) {
-        var ordersDrugTable = $("#ordersDrugTable #medicines-data");
+        const ordersDrugTable = $("#ordersDrugTable #medicines-data");
         ordersDrugTable.empty();
+
+        // Ensure the response is an array
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            return;
+          }
+        }
+
+        // Check if no drug orders are returned
+        if (response.length === 0) {
+          ordersDrugTable.append("<div>No drug orders found.</div>");
+        }
+
         response.forEach(function (order) {
+          if (!order.order_id) {
+            return; // Skip this iteration if order_id is missing
+          }
+
           let formattedTotal = parseFloat(order.tot)
             .toFixed(2)
             .replace(".", ",");
+
           ordersDrugTable.append(`
-              <div class="border-bottom d-flex">
-                <b><span class="text-dark">${order.description}</span></b>
-                (<span class="text-dark mx-1">${order.quantity}</span> X
-                <span class="text-dark">${order.unityp}</span>=
-                <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-                (<b><span class="text-danger">1-1-1</span></b>)
-              </div>
-  
-            `);
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${order.description}</b>
+              (<span class="text-dark">${order.quantity}</span> x 
+              <span class="text-dark">${order.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-drug"
+              data-id="${order.order_id}" 
+              data-client="${code}" 
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
+        });
+
+        // Attach delete handler after appending buttons
+        $(".delete-drug").click(function () {
+          const drugId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const drugDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: drugId,
+            date: drugDate,
+          };
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_drugs.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadDrugOrders(clientId, drugDate, service);
+              }
+            },
+            error: function () {
+              alert("Error deleting drug order!");
+            },
+          });
         });
       },
       error: function () {
-        // alert("Error loading orders!");
+        alert("Error loading drug orders!");
       },
     });
   }
@@ -97,19 +164,61 @@ $(document).ready(function () {
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
         ordersConsumTable.empty();
+
         response.forEach(function (consum) {
           let formattedTotal = parseFloat(consum.tot)
             .toFixed(2)
             .replace(".", ",");
+
           ordersConsumTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${consum.name_consommable}</span></b>
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${consum.name_consommable}</b>
               (<span class="text-dark mx-1">${consum.quantity}</span> X
               <span class="text-dark">${consum.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-            </div>
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-consum"
+              data-id="${consum.order_id}" 
+              data-client="${code}" 
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
+        });
 
-          `);
+        // Attach delete handler after appending buttons
+        $(".delete-consum").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const orderDate = $(this).data("date");
+
+          if (!orderId || !clientId || !orderDate) {
+            return; // Exit if required data is missing
+          }
+
+          // Send the soft-delete request
+          const deletePayload = {
+            order_id: orderId,
+            client_id: clientId,
+            date: orderDate,
+          };
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_consums.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              if (res.status === "success") {
+                loadConsumOrders(clientId, orderDate, service); // Reload orders after deletion
+              }
+            },
+            error: function () {
+              alert("Error deleting consumable order!");
+            },
+          });
         });
       },
       error: function () {
@@ -117,6 +226,7 @@ $(document).ready(function () {
       },
     });
   }
+
 
   $("#orderExamForm").submit(function (e) {
     e.preventDefault();
@@ -142,29 +252,94 @@ $(document).ready(function () {
     });
   });
   function loadExamOrders(code, date, service) {
+    if (!code || !date || !service) {
+      return; // Exit early if the parameters are invalid, no need for a console log here
+    }
+
+    const encodedUrl = `http://localhost/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      url: encodedUrl,
       type: "GET",
       success: function (response) {
-        var ordersExamTable = $("#ordersExamTable #exam-data");
+        const ordersExamTable = $("#ordersExamTable #exam-data");
         ordersExamTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response); // Ensure we handle the response correctly if not an array
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            return;
+          }
+        }
+
         response.forEach(function (exams) {
           let formattedTotal = parseFloat(exams.tot)
             .toFixed(2)
             .replace(".", ",");
-          ordersExamTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${exams.act}</span></b>
-              (<span class="text-dark mx-1">${exams.quantity}</span>x 
-              <span class="text-dark mx-1">${exams.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-            </div>
 
-          `);
+          ordersExamTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${exams.act}</b>
+              (<span class="text-dark">${exams.quantity}</span> x 
+              <span class="text-dark">${exams.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-exam"
+              data-id="${exams.order_id}" 
+              data-client="${code}" 
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
+        });
+
+        $(".delete-exam").click(function () {
+          const examId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const examDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: examId,
+            date: examDate,
+          };
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_exams.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadExamOrders(clientId, examDate, service); // Reload orders after deletion
+                } else {
+                  console.error("Failed to update:", json.message);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Delete error:", xhr.responseText, status, error);
+            },
+          });
         });
       },
-      error: function () {
-        alert("Error loading orders!");
+      error: function (xhr, status, error) {
+        console.error(
+          "Error loading exam orders:",
+          xhr.responseText,
+          status,
+          error
+        );
       },
     });
   }
@@ -193,32 +368,103 @@ $(document).ready(function () {
     });
   });
   function loadConsultOrders(code, date, service) {
+    if (!code || !date || !service) {
+      console.error("loadConsultOrders called with invalid params:", {
+        code,
+        date,
+        service,
+      });
+      return;
+    }
+
+    const encodedUrl = `http://localhost/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: encodedUrl,
       type: "GET",
       success: function (response) {
-        var ordersConsultTable = $("#ordersConsultTable #consultation-data");
+        const ordersConsultTable = $("#ordersConsultTable #consultation-data");
         ordersConsultTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            return;
+          }
+        }
+
         response.forEach(function (consult) {
           let formattedTotal = parseFloat(consult.tot)
             .toFixed(2)
             .replace(".", ",");
-          ordersConsultTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${consult.act}</span></b>
-              (<span class="text-dark mx-1">${consult.quantity}</span> X
-              <span class="text-dark">${consult.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-            </div>
 
-          `);
+          ordersConsultTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${consult.act}</b>
+              (<span class="text-dark">${consult.quantity}</span> x 
+              <span class="text-dark">${consult.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-consult"
+              data-id="${consult.order_id}" 
+              data-client="${code}" 
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
+        });
+
+        $(".delete-consult").click(function () {
+          const consultId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const consultDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: consultId,
+            date: consultDate,
+          };
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_consults.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadConsultOrders(clientId, consultDate, service);
+                } else {
+                  console.error("Failed to update:", json.message);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Delete error:", xhr.responseText, status, error);
+            },
+          });
         });
       },
-      error: function () {
-        alert("Error loading orders!");
+      error: function (xhr, status, error) {
+        console.error(
+          "Error loading consult orders:",
+          xhr.responseText,
+          status,
+          error
+        );
       },
     });
   }
+
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -251,26 +497,79 @@ $(document).ready(function () {
           "#ordersActMedicalTable #act-medical-data"
         );
         ordersActMedicalTable.empty();
-        response.forEach(function (act_med) {
-          let formattedTotal = parseFloat(act_med.tot)
-            .toFixed(2)
-            .replace(".", ",");
-          ordersActMedicalTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${act_med.act}</span></b>
-              (<span class="text-dark mx-1">${act_med.quantity}</span> X
-              <span class="text-dark">${act_med.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-            </div>
 
-          `);
-        });
+        if (response && Array.isArray(response)) {
+          response.forEach(function (act_med) {
+            let formattedTotal = parseFloat(act_med.tot)
+              .toFixed(2)
+              .replace(".", ",");
+            ordersActMedicalTable.append(`
+                        <div class="border-bottom d-flex justify-content-between align-items-center">
+                            <span>
+                                <b class="text-dark">${act_med.act}</b>
+                                (<span class="text-dark mx-1">${act_med.quantity}</span> X
+                                <span class="text-dark">${act_med.unityp}</span>=
+                                <b class="text-dark">${formattedTotal} Frw</b>)
+                            </span>
+                            <button class="btn btn-sm btn-danger delete-act"
+                                data-id="${act_med.order_id}"
+                                data-client="${code}"
+                                data-date="${date}">
+                                X
+                            </button>
+                        </div>
+                    `);
+          });
+
+          // Handle delete button clicks
+          $(".delete-act").click(function () {
+            const orderId = $(this).data("id");
+            const clientId = $(this).data("client");
+            const orderDate = $(this).data("date");
+
+            // Exit if necessary data is missing
+            if (!orderId || !clientId || !orderDate) {
+              return;
+            }
+
+            const deletePayload = {
+              order_id: orderId,
+              client_id: clientId,
+              date: orderDate,
+            };
+
+            $.ajax({
+              url: "http://localhost/medisoft/app/api/order_act_medicals.php",
+              type: "PUT",
+              contentType: "application/json",
+              data: JSON.stringify(deletePayload),
+              success: function (res) {
+                if (res.status === "success") {
+                  loadActsOrders(clientId, orderDate, service); // Reload orders after deletion
+                }
+              },
+              error: function (xhr, status, error) {
+                console.error(
+                  "Error deleting order:",
+                  xhr.responseText,
+                  status,
+                  error
+                );
+                alert("Error deleting order!");
+              },
+            });
+          });
+        } else {
+          alert("Invalid data received for orders.");
+        }
       },
-      error: function () {
+      error: function (xhr, status, error) {
+        console.error("Error loading orders:", xhr.responseText, status, error);
         alert("Error loading orders!");
       },
     });
   }
+
   $("#orderHospForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -294,32 +593,126 @@ $(document).ready(function () {
     });
   });
   function loadHospOrders(code, date, service) {
+    if (!code || !date || !service) {
+      console.error("Missing parameters:", { code, date, service });
+      return;
+    }
+
+    const url = `http://localhost/medisoft/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
+    console.log("Fetching hospitalized orders from:", url);
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      url: url,
       type: "GET",
       success: function (response) {
-        var ordersHospTable = $("#ordersHospTable #hosp-data");
+        console.log("Hospitalized order response:", response);
+
+        const ordersHospTable = $("#ordersHospTable #hosp-data");
         ordersHospTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            ordersHospTable.append(
+              "<div class='text-danger'>Failed to load data</div>"
+            );
+            return;
+          }
+        }
+
+        if (response.length === 0) {
+          ordersHospTable.append("<div>No hospitalized orders found.</div>");
+        }
+
         response.forEach(function (hosp) {
+          if (!hosp.order_id) {
+            console.warn("Missing order_id in record:", hosp);
+            return;
+          }
+
           let formattedTotal = parseFloat(hosp.tot)
             .toFixed(2)
             .replace(".", ",");
-          ordersHospTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${hosp.act}</span></b>
-              (<span class="text-dark mx-1">${hosp.quantity}</span> X
-              <span class="text-dark">${hosp.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-            </div>
 
-          `);
+          ordersHospTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${hosp.act}</b>
+              (<span class="text-dark mx-1">${hosp.quantity}</span> X
+              <span class="text-dark">${hosp.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-hosp"
+              data-id="${hosp.order_id}"
+              data-client="${code}"
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
+        });
+
+        // Handle delete
+        $(".delete-hosp").click(function () {
+          const orderId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const orderDate = $(this).data("date");
+
+          console.log("Attempting to delete:", {
+            orderId,
+            clientId,
+            orderDate,
+          });
+
+          if (!orderId || !clientId || !orderDate) {
+            console.error("Missing delete info:", {
+              orderId,
+              clientId,
+              orderDate,
+            });
+            return;
+          }
+
+          const deletePayload = {
+            order_id: orderId,
+            client_id: clientId,
+            date: orderDate,
+          };
+
+          console.log("Sending soft-delete payload:", deletePayload);
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              console.log("Delete response:", res);
+              if (res.status === "success") {
+                loadHospOrders(clientId, orderDate, service); // Reload after delete
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Delete error:", xhr.responseText, status, error);
+              alert("Error deleting order!");
+            },
+          });
         });
       },
-      error: function () {
+      error: function (xhr, status, error) {
+        console.error(
+          "Error loading hospitalized orders:",
+          xhr.responseText,
+          status,
+          error
+        );
         alert("Error loading orders!");
       },
     });
   }
+
   // amb
   $("#orderAmbForm").submit(function (e) {
     e.preventDefault();
@@ -394,27 +787,85 @@ $(document).ready(function () {
   });
   // load diag
   function loadDiagOrders(code, date, service) {
+    if (!code || !date || !service) {
+      console.error("loadDiagOrders called with invalid params:", {
+        code,
+        date,
+        service,
+      });
+      return;
+    }
+
+    const encodedUrl = `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      url: encodedUrl,
       type: "GET",
       success: function (response) {
-        var ordersDiagTable = $("#ordersDiagTable #diag-data");
+        const ordersDiagTable = $("#ordersDiagTable #diag-data");
         ordersDiagTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            return;
+          }
+        }
+
         response.forEach(function (diag) {
           let formattedTotal = parseFloat(diag.tot)
             .toFixed(2)
             .replace(".", ",");
-          ordersDiagTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${diag.english}</span></b>
-             
-            </div>
 
-          `);
+          ordersDiagTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span><b class="text-dark">${diag.english}</b></span>
+            <button class="btn btn-sm btn-danger delete-diag"
+              data-id="${diag.id}" 
+              data-client="${code}" 
+              data-date="${date}">X</button>
+          </div>
+        `);
+        });
+
+        $(".delete-diag").click(function () {
+          const diagId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const diagDate = $(this).data("date");
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_diagnostic.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify({
+              client_id: clientId,
+              diag_id: diagId,
+              date: diagDate,
+            }),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadDiagOrders(clientId, diagDate, service);
+                } else {
+                  console.error("Failed to update:", json.message);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Update error:", xhr.responseText, status, error);
+            },
+          });
         });
       },
-      error: function () {
-        alert("Error loading orders!");
+      error: function (xhr, status, error) {
+        console.error("Load error:", xhr.responseText, status, error);
       },
     });
   }
@@ -561,28 +1012,70 @@ $(document).ready(function () {
   });
   // load refer --green #a3f099, red #f9b2b1,
   function loadReferOrders(code, date, service) {
+    if (!code || !date || !service) return;
+
+    const encodedUrl = `http://localhost/medisoft/app/api/order_reference.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
     $.ajax({
-      url: `http://localhost/medisoft/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+      url: encodedUrl,
       type: "GET",
       success: function (response) {
-        var ordersReferTable = $("#ordersreferTable #refer-data");
+        const ordersReferTable = $("#ordersreferTable #refer-data");
         ordersReferTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            return;
+          }
+        }
+
         response.forEach(function (refer) {
           let formattedTotal = parseFloat(refer.tot)
             .toFixed(2)
             .replace(".", ",");
-          ordersReferTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${refer.ref}</span></b>
-             
-            </div>
 
-          `);
+          ordersReferTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span><b class="text-dark">${refer.ref}</b></span>
+            <button class="btn btn-sm btn-danger delete-refer"
+              data-id="${refer.id}" 
+              data-client="${code}" 
+              data-date="${date}">X</button>
+          </div>
+        `);
+        });
+
+        $(".delete-refer").click(function () {
+          const referId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const referDate = $(this).data("date");
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_reference.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify({
+              client_id: clientId,
+              id: referId,
+              date: referDate,
+            }),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadReferOrders(clientId, referDate, service);
+                }
+              } catch (e) {}
+            },
+            error: function () {},
+          });
         });
       },
-      error: function () {
-        alert("Error loading orders!");
-      },
+      error: function () {},
     });
   }
 });
