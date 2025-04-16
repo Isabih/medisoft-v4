@@ -18,19 +18,17 @@ class FHIRUploader
       "type" => "transaction",
       "entry" => []
     ];
-
-    // Use the first encounter in the array
-    $row = isset($data['data'][0]) ? $data['data'][0] : null;
-
-    // if (!$row) {
+  
+    $first = isset($data['data'][0]) ? $data['data'][0] : null;
+  
+    // if (!$first) {
     //   throw new Exception("No encounter data found");
     // }
-
-    $main_encounter_id = $row[0]['main_encount_id'];
-    $patient_reference = "Patient/" . $row[0]['upid'];
-    $encounter_reference = "Encounter/" . $main_encounter_id;
-
-    // Main Encounter resource
+  
+    $main_encounter_id = $first['main_encount_id'];
+    $patient_reference = "Patient/" . $first['upid'];
+  
+    // Main Encounter
     $bundle['entry'][] = [
       "resource" => [
         "resourceType" => "Encounter",
@@ -40,7 +38,7 @@ class FHIRUploader
           "reference" => $patient_reference
         ],
         "period" => [
-          "start" => $row[0]['main_date']
+          "start" => $first['main_date']
         ]
       ],
       "request" => [
@@ -58,54 +56,55 @@ class FHIRUploader
         ]
       ]
     ];
-
-    // Observations
-    foreach ($data as $obs) {
+  
+    // Add MedicationRequest entries
+    foreach ($data['data'] as $row) {
       $bundle['entry'][] = [
-        "resourceType" => "Observation",
-        "id" => $obs['med_encount_id'],
-        "text" => [
-          "status" => "generated",
-          "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
-        ],
-        "status" => "final",
-        "code" => [
-          "coding" => [
-            [
-              "system" => "http://loinc.org",
-              "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => "Medication"
+        "resource" => [
+          "resourceType" => "MedicationRequest",
+          "id" => $row['med_encount_id'],
+          "status" => "completed",
+          "intent" => "order",
+          "subject" => [
+            "reference" => $patient_reference
+          ],
+          "encounter" => [
+            "reference" => "Encounter/" . $main_encounter_id
+          ],
+          "authoredOn" => $row['order_time'],
+          "medicationCodeableConcept" => [
+            "text" => $row['full_desc'],
+            "coding" => [
+              [
+                "system" => "http://www.whocc.no/atc",
+                "code" => $row['code'],
+                "display" => $row['full_desc']
+              ]
             ]
-          ]
-        ],
-        "subject" => [
-          "reference" => "Patient/" . $obs['upid'],
-          "identifier" => [
-            "type" => [
-              "coding" => [["display" => "UPI"]],
-              "text" => "UPID"
+          ],
+          "dosageInstruction" => [
+            "text" => $row['posologie'] ?? "Not specified"
+          ],
+          "dispenseRequest" => [
+            "quantity" => [
+              "value" => $row['quantity']
             ],
-            "value" => $obs['upid']
-          ]
-        ],
-        "encounter" => [
-          "reference" => "Encounter/"  . $obs['main_encount_id']
-        ],
-        "effectiveDateTime" => $obs['order_time'],
-        "valueCodeableConcept" => [
-          "coding" => [
-            [
-              "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-              "display" => $obs['full_desc'] . " || " . $obs['posologie'] . " || " . $obs['duration'] . " days || " . $obs['quantity']
+            "expectedSupplyDuration" => [
+              "value" => $row['duration'] ?? 0,
+              "unit" => "days"
             ]
           ]
         ],
-        "basedOn" => [["reference" => "ServiceRequest/" . $obs['med_encount_id']]]
+        "request" => [
+          "method" => "PUT",
+          "url" => "MedicationRequest/" . $row['med_encount_id']
+        ]
       ];
     }
-
+  
     return $bundle;
   }
+  
 
   public function sendBundle($bundle)
   {
