@@ -18,14 +18,17 @@ class ClientRegistryController
   {
     $upids = $this->model->getUpidsByClient($clientID);
     if (empty($upids)) {
-      echo "No UPIDs found for client ID: $clientID\n";
+      echo json_encode(["message" => "No UPIDs found for client ID: $clientID"]);
       return;
     }
 
+    $log = "";
+
     foreach ($upids as $upid) {
-      $data = $this->model->getClientDataByUpid($upid);
+      $data = $this->getClientDataFromAPI($upid);
+
       if (!$data) {
-        echo "No data for UPID: $upid\n";
+        $log .= "No data for UPID: $upid\n";
         continue;
       }
 
@@ -38,7 +41,7 @@ class ClientRegistryController
       ];
 
       $province = $provinceNames[$data['state_id']] ?? '';
-      $gender = ($data['gender'] == 'm') ? 'male' : 'female';
+      $gender = ($data['gender'] == '1' || $data['gender'] == 'm') ? 'male' : 'female';
       $names = explode(' ', trim($data['full_names']));
       $given = $names[0];
       $family = count($names) > 1 ? implode(' ', array_slice($names, 1)) : '';
@@ -55,7 +58,7 @@ class ClientRegistryController
           ["country" => "Rwanda", "state" => $province, "district" => $data['district'], "line" => $data['line'] . "|RESIDENTIAL", "type" => "physical"]
         ],
         "identifier" => [
-          ["system" => "NID", "value" => $data['nid']],
+          ["system" => "NID", "value" => $data['nida']],
           ["system" => "UPI", "value" => $data['UPID']]
         ],
         "birthDate" => $data['birthdate']
@@ -65,22 +68,45 @@ class ClientRegistryController
 
       if ($result['success']) {
         $this->model->updateUpidStatus($upid, 2);
-        echo "UPID $upid successfully registered.\n";
+        $log .= "UPID $upid successfully registered.\n";
       } else {
         $this->model->updateUpidStatus($upid, 3);
-        echo "Failed to register UPID $upid: {$result['error']}\n";
+        $log .= "Failed to register UPID $upid: {$result['error']}\n";
       }
     }
+
+    echo json_encode(["message" => "Client registry process completed.", "log" => $log]);
+  }
+
+  private function getClientDataFromAPI($upid)
+  {
+    $url = "http://localhost/medisoft/app/api/view_upid_data.php?upid=" . urlencode($upid);
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_HTTPHEADER => ['Accept: application/json']
+    ]);
+
+    $response = curl_exec($ch);
+    curl_close($ch);
+
+    $decoded = json_decode($response, true);
+    if (!$decoded || !$decoded['success'] || empty($decoded['data'])) {
+      return null;
+    }
+
+    return $decoded['data'];
   }
 
   private function sendToHIE($data)
   {
-    $ch = curl_init("{$this->hie_url}/clientregistry/Patient");
+    $ch = curl_init("https://devhie.moh.gov.rw:5000/clientregistry/Patient");
     curl_setopt_array($ch, [
       CURLOPT_RETURNTRANSFER => true,
       CURLOPT_POST => true,
       CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
-      CURLOPT_USERPWD => "{$this->hie_username}:{$this->hie_password}",
+      CURLOPT_USERPWD => "MRS_MEDISOFT:Medisoft@hie2025",
       CURLOPT_POSTFIELDS => json_encode($data)
     ]);
 

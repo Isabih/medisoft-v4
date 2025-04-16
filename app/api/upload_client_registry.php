@@ -6,6 +6,10 @@ require '../config/hie_config.php';
 require '../models/ClientRegistryModel.php';
 require '../controllers/ClientRegistryController.php';
 
+// ✅ Create the DB connection instance
+$database = new Database();
+$dbh = $database->connect(); // This returns the PDO object
+
 // Accept POST request with JSON body
 $data = json_decode(file_get_contents('php://input'), true);
 
@@ -32,3 +36,5 @@ try {
   http_response_code(500);
   echo json_encode(["error" => $e->getMessage()]);
 }
+
+

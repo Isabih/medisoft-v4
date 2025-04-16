@@ -22,7 +22,7 @@ BEGIN
     u.document_number AS nid,
     c.beneficiary AS full_names
   FROM
-    upids u
+    upid_patients u
     INNER JOIN
     patients c ON u.client_id = c.client_id
     INNER JOIN
