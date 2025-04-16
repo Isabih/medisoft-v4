@@ -9,9 +9,8 @@ class EncounterModel {
         $this->conn = $db->connect();
     }
 
-    public function getEncounterData() {
-        $sql = "
-            SELECT 
+    public function getEncounterData($date, $client_id) {
+        $sql = "SELECT 
                 em.encount_id AS main_encount_id,
                 em.upid,
                 em.client_id,
@@ -43,7 +42,7 @@ class EncounterModel {
             LEFT JOIN products pr 
                 ON pr.prod_id = o.item
             WHERE em.rhie_status = 2 
-            AND em.type = 'encountermedicine'
+            AND em.type = 'encountermedicine' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
         $stmt = $this->conn->prepare($sql);
