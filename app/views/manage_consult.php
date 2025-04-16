@@ -147,8 +147,8 @@
             <input type="hidden" name="period" value="<?php echo $period; ?>">
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
-            <input type="hidden" name="insured" value="1" readonly>
-            <!-- <input type="hidden" name="availableqtty" id="qttyConsum" readonly> -->
+            <input type="hidden" name="insured" id="insured-consum" readonly>
+            <input type="hidden" name="availableqtty" id="qttyConsum" readonly>
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <div id="qtyconsum-feedback" class="col-5"></div>
         </form>
