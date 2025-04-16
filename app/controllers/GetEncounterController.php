@@ -10,9 +10,9 @@ class EncounterController
     $this->model = new EncounterModel();
   }
 
-  public function fetchEncounterDetails()
+  public function fetchEncounterDetails($date, $client_id)
   {
-    $data = $this->model->getEncounterData();
+    $data = $this->model->getEncounterData($date, $client_id);
     return $data;
   }
 }
