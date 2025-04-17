@@ -121,8 +121,8 @@ class UploadEncounterController
       "valueCodeableConcept" => [
         "coding" => [[
           "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-          "display" => $data['full_desc'] . " || " . $data['posologie'] . " || " . $data['duration'] . " days || " . $data['quantity']
-        ]]
+          "display" => $data['full_description']
+          ]]
       ],
       "basedOn" => [["reference" => "ServiceRequest/$encounter_id"]]
     ];
@@ -155,7 +155,7 @@ class UploadEncounterController
   function sendObservationToRHIE($resourceType,$data)
 {
 
-    $url = "{$this->hie_url}/shr/$resourceType";
+  $url = "{$this->hie_url}/shr/$resourceType";
 	$ch = curl_init($url);
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 	curl_setopt($ch, CURLOPT_POST, true);
