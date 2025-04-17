@@ -60,11 +60,11 @@ class EncounterModel
     return $stmt->execute([$vital_id]);
   }
 
-  public function checkMainEncounterExists($upid, $client_id, $date)
+  public function checkMainEncounterExists($upid, $client_id, $date, $type)
   {
-    $sql = "SELECT 1 FROM encounter_main WHERE upid = ? AND client_id = ? AND date = ?";
+    $sql = "SELECT 1 FROM encounter_main WHERE upid = ? AND client_id = ? AND date = ? AND type = ?";
     $stmt = $this->db->prepare($sql);
-    $stmt->execute([$upid, $client_id, $date]);
+    $stmt->execute([$upid, $client_id, $date, $type]);
     return $stmt->fetchColumn();
   }
 }

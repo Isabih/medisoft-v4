@@ -22,7 +22,7 @@ class UploadEncounterController
     $labo = $this->model->getLaboEncounterData($client_id, $date);
 
     // Combine all observation types
-    $allData = array_merge($medications, $vitals, $diagnostics, $plaint, $labo); // , $labs...
+    $allData = array_merge($medications, $vitals, $diagnostics, $labo, $plaint); // , $labs...
 
     if (empty($allData)) {
       echo "❌ No data found.\n";
@@ -81,7 +81,7 @@ class UploadEncounterController
         "coding" => [[
           "system" => "http://fhir.openmrs.org/code-system/encounter-type",
           "code" => "a4b7b206-da96-4c54-83bf-6fb31551a993",
-          "display" => "Prescription Encounter"
+          "display" => $data['main_display']
         ]]
       ]],
       "period" => ["start" => $data['main_date'] . "T00:00:00"],
@@ -109,14 +109,14 @@ class UploadEncounterController
       "id" => $data['med_encount_id'],
       "text" => [
         "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>".$data['div_display']."</div>"
       ],
       "status" => "final",
       "code" => [
         "coding" => [[
           "system" => "http://loinc.org",
           "code" => $data['code'],
-          "display" => "Medication"
+          "display" => $data['full_description']
         ]]
       ],
       "subject" => [
@@ -131,7 +131,7 @@ class UploadEncounterController
       "valueCodeableConcept" => [
         "coding" => [[
           "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-          "display" => $data['full_description']
+          "display" => $data['result']
         ]]
       ],
       "basedOn" => [["reference" => "ServiceRequest/$encounter_id"]]
