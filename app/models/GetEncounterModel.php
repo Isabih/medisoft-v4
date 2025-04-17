@@ -131,4 +131,35 @@ class EncounterModel
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function getLaboEncounterData($date, $client_id){
+        $sql = "SELECT
+            em.encount_id AS main_encount_id,
+            em.upid,
+            em.client_id,
+            em.date AS main_date,
+            ep.encount_id AS med_encount_id,
+            ep.source_id,
+            'encounterlabo' AS main_display,
+            'Vital Sign' AS display,
+            'Vital Sign' AS div_display,
+            a.act AS full_description,
+            CASE WHEN lr.pos_neg_result = '1' THEN 'Positif' 
+            WHEN lr.pos_neg_result = '3' THEN 'Negatif'  
+            ELSE lr.comment END AS result, 
+            lr.time AS order_time,
+            lr.lab_tech AS user,
+            'Lab-000' AS code
+            FROM encounter_main em
+            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'lab'
+            INNER JOIN lab_results lr ON lr.test_id = ep.source_id AND lr.client_id = em.client_id AND lr.date = em.date
+            LEFT JOIN acts a ON lr.exam_id = a.act_id
+            WHERE ep.rhie_status = 2
+            AND em.type = 'encounterlabo' AND em.date = '$date' AND em.client_id = $client_id
+
+        ";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
