@@ -14,8 +14,17 @@ class UploadEncounterController
 
   public function upload($client_id, $date)
   {
-    $data = $this->model->getEncounterData($client_id, $date);
-    if (empty($data)) {
+    // Fetch data from different encounter types
+    $medications = $this->model->getEncounterData($client_id, $date);
+    $vitals = $this->model->getVitalEncounterData($client_id, $date);
+    $diagnostics = $this->model->getDiagEncounterData($client_id, $date);
+    $plaint = $this->model->getPlaintEncounterData($client_id, $date);
+    $labo = $this->model->getLaboEncounterData($client_id, $date);
+
+    // Combine all observation types
+    $allData = array_merge($medications, $vitals, $diagnostics, $plaint, $labo); // , $labs...
+
+    if (empty($allData)) {
       echo "❌ No data found.\n";
       return;
     }
@@ -23,7 +32,8 @@ class UploadEncounterController
     $fosa = $this->model->getFosaDetails();
     $grouped = [];
 
-    foreach ($data as $row) {
+    // Group observations by their main encounter ID
+    foreach ($allData as $row) {
       $grouped[$row['main_encount_id']]['main'] = $row;
       $grouped[$row['main_encount_id']]['obs'][] = $row;
     }
@@ -32,7 +42,7 @@ class UploadEncounterController
       $main = $group['main'];
       $observations = $group['obs'];
 
-      // Upload Observations first
+      // Upload all observations first
       foreach ($observations as $obs) {
         $obsPayload = $this->prepareObservationPayload($obs, $main_id);
         $resp = $this->sendObservationToRHIE('Observation', $obsPayload);
@@ -45,10 +55,9 @@ class UploadEncounterController
           echo "➡ HTTP Status: {$resp['info_code']}\n";
           echo "➡ Response: {$resp['response']}\n";
         }
-        
       }
 
-      // Upload Encounter after
+      // Upload the main encounter
       $encounterPayload = $this->prepareEncounterPayload($main, $fosa);
       $response = $this->sendToRHIE('Encounter', $encounterPayload);
 
@@ -60,6 +69,7 @@ class UploadEncounterController
       }
     }
   }
+
 
   private function prepareEncounterPayload($data, $fosa)
   {
@@ -98,9 +108,9 @@ class UploadEncounterController
       "resourceType" => "Observation",
       "id" => $data['med_encount_id'],
       "text" => [
-				"status" => "generated",
-				"div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
-			],
+        "status" => "generated",
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Medications Orders</div>"
+      ],
       "status" => "final",
       "code" => [
         "coding" => [[
@@ -122,7 +132,7 @@ class UploadEncounterController
         "coding" => [[
           "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
           "display" => $data['full_description']
-          ]]
+        ]]
       ],
       "basedOn" => [["reference" => "ServiceRequest/$encounter_id"]]
     ];
@@ -152,30 +162,30 @@ class UploadEncounterController
     ];
   }
 
-  function sendObservationToRHIE($resourceType,$data)
-{
+  function sendObservationToRHIE($resourceType, $data)
+  {
 
-  $url = "{$this->hie_url}/shr/$resourceType";
-	$ch = curl_init($url);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-	curl_setopt($ch, CURLOPT_POST, true);
-	curl_setopt($ch, CURLOPT_HTTPHEADER, [
-		'Content-Type: application/json',
-		'Accept: application/json'
-	]);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-	curl_setopt($ch, CURLOPT_USERPWD, "{$this->hie_username}:{$this->hie_password}");
-	curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+    $url = "{$this->hie_url}/shr/$resourceType";
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+      'Content-Type: application/json',
+      'Accept: application/json'
+    ]);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_USERPWD, "{$this->hie_username}:{$this->hie_password}");
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
 
-	$response = curl_exec($ch);
-	$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-	curl_close($ch);
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
 
-	return [
-		'success' => $httpCode == 201,
-		'response' => $response,
-		'info_code' => $httpCode
-	];
-}
+    return [
+      'success' => $httpCode == 201,
+      'response' => $response,
+      'info_code' => $httpCode
+    ];
+  }
 }
