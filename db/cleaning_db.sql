@@ -51,16 +51,16 @@ WITH ranked_diags AS (
 SELECT upid, client_id, source_id, source_date FROM ranked_diags WHERE rn = 1;
 
 -- plaints from evaluations
-    SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
-    FROM evaluations_old evo 
-    JOIN upid_patients u ON evo.client_id = u.client_id 
-    WHERE evo.indicator_id = 9 AND evo.rhie_status = 0 AND evo.date BETWEEN '2025-01-01' AND CURRENT_DATE()
+SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
+FROM evaluations_old evo 
+JOIN upid_patients u ON evo.client_id = u.client_id 
+WHERE evo.indicator_id = 9 AND evo.rhie_status = 0 AND evo.date BETWEEN '2025-01-01' AND CURRENT_DATE()
 
 -- plaints from evaluations_old
 SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
-    FROM evaluations_old evo 
-    JOIN upid_patients u ON evo.client_id = u.client_id 
-    WHERE evo.indicator_id IN (3,7,8,38,39,45) AND evo.rhie_status = 0 AND evo.date BETWEEN '2025-01-01' AND CURRENT_DATE() 
+FROM evaluations_old evo 
+JOIN upid_patients u ON evo.client_id = u.client_id 
+WHERE evo.indicator_id IN (3,7,8,38,39,45) AND evo.rhie_status = 0 AND evo.date BETWEEN '2025-01-01' AND CURRENT_DATE() 
 
 
 -- plaints from evaluations_red
