@@ -54,7 +54,7 @@ class EncounterController
       $date = $first['date'];
       $time = $first['time'];
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountermedicine')) {
         $this->model->insertMainEncounter([
           $this->generateUuid(),
           'encountermedicine',
@@ -111,7 +111,7 @@ class EncounterController
       $date = $first['date'];
       $time = $first['time'];
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterlabo')) {
         $this->model->insertMainEncounter([
           $this->generateUuid(),
           'encounterlabo',
@@ -172,7 +172,7 @@ class EncounterController
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
         $this->model->insertMainEncounter([
           $this->generateUuid(),
           'consultation',
@@ -228,7 +228,7 @@ class EncounterController
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
         $this->model->insertMainEncounter([
           $this->generateUuid(),
           'consultation',
@@ -285,7 +285,7 @@ class EncounterController
       $date = $first['source_date'];
       $time = date('Y-m-d H:i:s');
 
-      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date)) {
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
         $this->model->insertMainEncounter([
           $this->generateUuid(),
           'encountervital',
