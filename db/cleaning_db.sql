@@ -176,3 +176,11 @@ ALTER TABLE `encounter_patients`
 ALTER TABLE diag_client ADD COLUMN time DATETIME;
 UPDATE diag_client
 SET time = CONCAT(DATE(date), ' ', DATE_FORMAT(NOW(), '%H:%i:%s'));
+
+ALTER TABLE diag_client ADD COLUMN time DATETIME;
+UPDATE diag_client
+SET time = CONCAT(DATE(date), ' ', DATE_FORMAT(NOW(), '%H:%i:%s'));
+
+ALTER TABLE evaluations_old ADD COLUMN time DATETIME;
+UPDATE evaluations_old
+SET time = CONCAT(DATE(date), ' ', DATE_FORMAT(NOW(), '%H:%i:%s'));
