@@ -1,10 +1,45 @@
 <?php
-require_once '../controllers/EncounterController.php';
+require_once '../models/UploadEncounterModel.php';
+require_once '../controllers/UploadEncounterController.php';
+require_once '../config/Database.php'; // DB connection
 
-$controller = new EncounterController();
-$data = $controller->fetchEncounterDetails();
+// Setup RHIE credentials
+$creds = [
+  'url' => 'https://devhie.moh.gov.rw:5000',
+  'username' => 'MRS_MEDISOFT',
+  'password' => 'Medisoft@hie2025'
+];
 
-// Example of batch output
-foreach ($data as $entry) {
-  echo "Main Encounter ID: {$entry['main_encount_id']} - Item: {$entry['item']} - Qty: {$entry['quantity']}\n";
+// Initialize DB and MVC
+$database = new Database();
+$db = $database->connect();
+$model = new UploadEncounterModel($db);
+$controller = new UploadEncounterController($model, $creds);
+
+// Step 1: Get all distinct client_id + date from encounter_main where rhie_status = 2
+$query = "
+    SELECT DISTINCT client_id, date 
+    FROM encounter_main 
+    WHERE rhie_status = 2 
+    ORDER BY date ASC
+";
+$stmt = $db->prepare($query);
+$stmt->execute();
+$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Step 2: Loop through each combination and call the upload function
+if (!$rows) {
+  echo "✅ No pending encounters to upload.\n";
+  exit;
 }
+
+foreach ($rows as $row) {
+  $client_id = $row['client_id'];
+  $date = $row['date'];
+
+  echo "🔄 Uploading for Client ID: $client_id | Date: $date\n";
+  $controller->upload($client_id, $date);
+  echo "-----------------------------\n";
+}
+
+echo "✅ Batch upload complete.\n";
