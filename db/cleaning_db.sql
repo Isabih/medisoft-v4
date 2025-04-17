@@ -41,7 +41,7 @@ ORDER BY l.date, l.client_id, l.time;
 
 -- diagnostics
 WITH ranked_diags AS ( 
-  SELECT u.upid, dc.client_id, dc.id AS source_id, dc.date AS source_date, LENGTH(d.english) AS diag_length, ROW_NUMBER() 
+  SELECT u.upid, dc.client_id, dc.id AS source_id, dc.date AS source_date,d.english, LENGTH(d.english) AS diag_length, ROW_NUMBER() 
   OVER (PARTITION BY dc.client_id ORDER BY LENGTH(d.english) DESC) AS rn 
   FROM diag_client dc 
   JOIN upid_patients u ON dc.client_id = u.client_id 
@@ -172,3 +172,7 @@ CREATE TABLE `encounter_patients` (
 ALTER TABLE `encounter_patients`
   DROP FOREIGN KEY `fk_encounter_patients_orders`,
   MODIFY `order_id` INT DEFAULT NULL;
+
+ALTER TABLE diag_client ADD COLUMN time DATETIME;
+UPDATE diag_client
+SET time = CONCAT(DATE(date), ' ', DATE_FORMAT(NOW(), '%H:%i:%s'));

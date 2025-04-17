@@ -15,6 +15,13 @@ class UploadEncounterModel
     return json_decode($response, true)['data'] ?? [];
   }
 
+  public function getDiagEncounterData($client_id, $date)
+  {
+    $url = "http://localhost/medisoft/app/api/get_diag_encounter_api.php?date=$date&client_id=$client_id";
+    $response = file_get_contents($url);
+    return json_decode($response, true)['data'] ?? [];
+  }
+
   public function getFosaDetails()
   {
     $stmt = $this->conn->query("SELECT hc, fosaid FROM address WHERE address_id = 1");
