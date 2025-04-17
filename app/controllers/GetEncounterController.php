@@ -33,4 +33,10 @@ class EncounterController
     $data = $this->model->getVitalEncounterData($date, $client_id);
     return $data;
   }
+
+  public function fetchLaboEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getLaboEncounterData($date, $client_id);
+    return $data;
+  }
 }
