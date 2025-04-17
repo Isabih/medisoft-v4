@@ -1,22 +1,37 @@
 <?php
-class EncounterModel
+class UploadEncounterModel
 {
-  private $dbh;
+  private $conn;
 
-  public function __construct($dbh)
+  public function __construct($db)
   {
-    $this->dbh = $dbh;
+    $this->conn = $db;
   }
 
-  public function markObservationUploaded($med_encount_id)
+  public function getEncounterData($client_id, $date)
   {
-    $stmt = $this->dbh->prepare("UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?");
-    $stmt->execute([$med_encount_id]);
+    $url = "http://localhost/medisoft/app/api/get_encounter_api.php?date=$date&client_id=$client_id";
+    $response = file_get_contents($url);
+    return json_decode($response, true)['data'] ?? [];
   }
 
-  public function markMainEncounterUploaded($main_encount_id)
+  public function getFosaDetails()
   {
-    $stmt = $this->dbh->prepare("UPDATE encounters SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?");
-    $stmt->execute([$main_encount_id]);
+    $stmt = $this->conn->query("SELECT hc, fosaid FROM address WHERE address_id = 1");
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+  }
+
+  public function markEncounterUploaded($encount_id)
+  {
+    $sql = "UPDATE encounter_main SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?";
+    $stmt = $this->conn->prepare($sql);
+    return $stmt->execute([$encount_id]);
+  }
+
+  public function markObservationUploaded($encount_id)
+  {
+    $sql = "UPDATE encounter_patients SET rhie_status = 1, rhie_uploaded_at = NOW() WHERE encount_id = ?";
+    $stmt = $this->conn->prepare($sql);
+    return $stmt->execute([$encount_id]);
   }
 }

@@ -2,7 +2,7 @@
 header('Content-Type: application/json');
 
 // Include DB connection and required classes
-require '../config/database.php';
+require '../config/Database.php';
 include '../models/ClientRegistryModel.php';
 
 // ✅ Create the DB connection instance
