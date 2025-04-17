@@ -67,7 +67,7 @@ class EncounterModel
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'diagnostic'
             INNER JOIN diag_client dc ON dc.id = ep.source_id AND dc.client_id = em.client_id AND dc.date = em.date
             LEFT JOIN diags d ON dc.diag_id = d.id 
-            WHERE em.rhie_status = 2 
+            WHERE ep.rhie_status = 2 
             AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
@@ -89,15 +89,14 @@ class EncounterModel
                 'Consultation' AS main_display,
                 'Chief Complaint' AS display,
                 'Chief Complaint' AS div_display,
-                d.english AS full_description,
-                dc.time AS order_time,
-                dc.user AS user,
+                evo.comment AS full_description,
+                evo.time AS order_time,
+                evo.user_id AS user,
                 'Complaint-000' AS code
             FROM encounter_main em
-            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'diagnostic'
-            INNER JOIN diag_client dc ON dc.id = ep.source_id AND dc.client_id = em.client_id AND dc.date = em.date
-            LEFT JOIN diags d ON dc.diag_id = d.id 
-            WHERE em.rhie_status = 2 
+            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'plaint_eval_old'
+            INNER JOIN evaluations_old evo ON evo.id = ep.source_id AND evo.client_id = em.client_id AND evo.date = em.date
+            WHERE ep.rhie_status = 2 
             AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
@@ -106,5 +105,30 @@ class EncounterModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-
+    public function getVitalEncounterData($date, $client_id){
+        $sql = "SELECT
+                em.encount_id AS main_encount_id,
+                em.upid,
+                em.client_id,
+                em.date AS main_date,
+                ep.encount_id AS med_encount_id,
+                ep.source_id,
+                'encountervital' AS main_display,
+                'Vital Sign' AS display,
+                'Vital Sign' AS div_display,
+                po.indicators AS full_description,
+                evo.time AS order_time,
+                evo.user_id AS user,
+                'Vital-000' AS code
+            FROM encounter_main em
+            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'vital_eval_old'
+            INNER JOIN evaluations_old evo ON evo.id = ep.source_id AND evo.client_id = em.client_id AND evo.date = em.date
+            LEFT JOIN pcm_old po ON evo.indicator_id = po.id
+            WHERE ep.rhie_status = 2
+            AND em.type = 'encountervital' AND em.date = '$date' AND em.client_id = $client_id
+        ";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

@@ -21,4 +21,16 @@ class EncounterController
     $data = $this->model->getDiagEncounterData($date, $client_id);
     return $data;
   }
+
+  public function fetchPlaintEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getPlaintEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchVitalEncounterDetails($date, $client_id)
+  {
+    $data = $this->model->getVitalEncounterData($date, $client_id);
+    return $data;
+  }
 }

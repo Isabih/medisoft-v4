@@ -239,7 +239,7 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-      }
+      } 
 
       foreach ($group as $diag) {
         $this->model->insertEncounter([
@@ -318,3 +318,7 @@ class EncounterController
     }
   }
 }
+
+
+
+
