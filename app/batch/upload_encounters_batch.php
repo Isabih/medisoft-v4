@@ -16,9 +16,9 @@ $db = $database->connect();
 $model = new UploadEncounterModel($db);
 $controller = new UploadEncounterController($model, $creds);
 
-// Step 1: Get all distinct client_id + date from encounter_main where rhie_status = 2
+// Step 1: Get all distinct client_id + date + type where rhie_status = 2
 $query = "
-    SELECT DISTINCT client_id, date 
+    SELECT DISTINCT client_id, date, type
     FROM encounter_main 
     WHERE rhie_status = 2 
     ORDER BY date ASC
@@ -36,9 +36,10 @@ if (!$rows) {
 foreach ($rows as $row) {
   $client_id = $row['client_id'];
   $date = $row['date'];
+  $type = $row['type']; // expected to be 'medication', 'lab', 'vital', etc.
 
-  echo "🔄 Uploading for Client ID: $client_id | Date: $date\n";
-  $controller->upload($client_id, $date);
+  echo "🔄 Uploading [$type] for Client ID: $client_id | Date: $date\n";
+  $controller->upload($client_id, $date, $type);
   echo "-----------------------------\n";
 }
 
