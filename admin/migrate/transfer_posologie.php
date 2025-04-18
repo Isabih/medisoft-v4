@@ -18,20 +18,21 @@ class PosologieTransfer
     $offset = 0;
     $inserted = 0;
 
-    $insert = $this->conn->prepare("
-          INSERT INTO posologies (order_id, client_id, prod_id, item, posologie, duration, date) 
+    $insert = $this->conn->prepare("INSERT INTO posologies (order_id, client_id, prod_id, item, posologie, duration, date) 
           VALUES (:order_id, :client_id, :prod_id, :item, :posologie, :duration, :date)
       ");
 
     do {
-      $sql = "SELECT o.order_id, o.client_id, p.prod_id, p.item, p.posologie, p.duration, p.date 
-                  FROM orders o
-                  JOIN posologie p ON o.client_id = p.client_id
-                  WHERE NOT EXISTS (
-                      SELECT 1 FROM posologies ps 
-                      WHERE ps.client_id = o.client_id AND ps.item = p.item AND ps.date = p.date
-                  )
-                  LIMIT $batchSize OFFSET $offset";
+      $sql = "SELECT DISTINCT o.order_id, o.client_id, p.prod_id, p.item, p.posologie, p.duration, p.date
+              FROM orders o
+              JOIN posologie p ON o.client_id = p.client_id
+              WHERE o.type = 'med'
+                AND NOT EXISTS (
+                    SELECT 1 FROM posologies ps 
+                    WHERE ps.order_id = o.order_id AND ps.date = p.date
+                )
+              LIMIT $batchSize OFFSET $offset
+          ";
 
       $stmt = $this->conn->prepare($sql);
       $stmt->execute();
@@ -39,13 +40,13 @@ class PosologieTransfer
 
       foreach ($rows as $row) {
         $insert->execute([
-          ':order_id' => $row['order_id'],
-          ':client_id' => $row['client_id'],
-          ':prod_id' => $row['prod_id'],
-          ':item' => $row['item'],
-          ':posologie' => $row['posologie'],
-          ':duration' => $row['duration'],
-          ':date' => $row['date']
+          ':order_id'   => $row['order_id'],
+          ':client_id'  => $row['client_id'],
+          ':prod_id'    => $row['prod_id'],
+          ':item'       => $row['item'],
+          ':posologie'  => $row['posologie'],
+          ':duration'   => $row['duration'],
+          ':date'       => $row['date']
         ]);
         $inserted++;
       }
