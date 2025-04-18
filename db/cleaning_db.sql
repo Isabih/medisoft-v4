@@ -10,7 +10,7 @@ UPDATE patients SET nida = famille
 DELETE p1
 FROM patients p1
   JOIN patients p2
-  ON p1.nida = p2.nida
+  ON p1.famille = p2.famille
     AND p1.patient_id > p2.patient_id;
 
 DELETE e1
@@ -184,3 +184,8 @@ SET time = CONCAT(DATE(date), ' ', DATE_FORMAT(NOW(), '%H:%i:%s'));
 ALTER TABLE evaluations_old ADD COLUMN time DATETIME;
 UPDATE evaluations_old
 SET time = CONCAT(DATE(date), ' ', DATE_FORMAT(NOW(), '%H:%i:%s'));
+
+SELECT famille, COUNT(*) AS count
+FROM patients
+GROUP BY famille
+HAVING COUNT(*) > 1;
