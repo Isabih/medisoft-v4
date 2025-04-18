@@ -177,8 +177,8 @@
 							</th>
 						</tr>
 						<?php
-							function fetchAPI1($url)
-							{
+						function fetchAPI1($url)
+						{
 							$ch = curl_init();
 							curl_setopt($ch, CURLOPT_URL, $url);
 							curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
@@ -186,12 +186,12 @@
 							$response = curl_exec($ch);
 							curl_close($ch);
 							return $response;
-							}
+						}
 
 
-							if ($code):
-							$response = fetchAPI("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
-							// $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
+						if ($code):
+							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
 							$data = json_decode($response, true);
 
 							$dobDateTime = new DateTime(htmlspecialchars($data['age']));
@@ -240,7 +240,7 @@
 							if ($years >= 5) {
 								echo '<form action="../opd/opd-adult.php?service=' . $service . '" method="post" target="_parent" name="form1">';
 							}
-							?>
+						?>
 							<!-- <form action="opd-adult.php?service=<?= $service ?>" method="post" target="_parent" name="form1"  >'; -->
 							<td>
 								<center><?= $i ?></center>
@@ -398,7 +398,8 @@
 						cellspacing="0" cellpadding="0">
 						<tr bgcolor="#CCCCCC">
 							<th colspan="5" style="font-size:20px;">
-								<center>Waiting Results <?//=$service?></center>
+								<center>Waiting Results <? //=$service
+																				?></center>
 							</th>
 						</tr>
 						<tr bgcolor="skyblue">
@@ -421,8 +422,8 @@
 						</tr>
 						<?php
 						$i = 0;
-							function fetchAPI($url)
-							{
+						function fetchAPI($url)
+						{
 							$ch = curl_init();
 							curl_setopt($ch, CURLOPT_URL, $url);
 							curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
@@ -430,12 +431,12 @@
 							$response = curl_exec($ch);
 							curl_close($ch);
 							return $response;
-							}
+						}
 
 
-							if (1==1):
-							$response = fetchAPI("http://localhost/medisoft/app/api/all_patients.php?code=" . $code);
-							// $response = file_get_contents("http://localhost/medisoft-API/APIs/all_patients.php?code=" . $code);
+						if (1 == 1):
+							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
 							$data = json_decode($response, true);
 
 							$dobDateTime = new DateTime(htmlspecialchars($data['age']));
@@ -454,7 +455,7 @@
 							$insu = $data['insurance'];
 							$service = $data['service_id'];
 							$i++;
-							 $liens = $data['client_id'];
+							$liens = $data['client_id'];
 							$benef = $data['beneficiary'];
 							$cache = $data['cache'];
 							$age = $data['age'];
@@ -499,13 +500,13 @@
 							echo '<td><center>' . $service . '</center></td>';
 							echo '<td>' . ucfirst($benef) . '</td>';
 							echo '<td><center>' . $liens . '</center></td>';
-							echo '<td><center>' ; 
+							echo '<td><center>';
 							if ($ageInDays <= 31) {
-								echo $ageInDays .'Days';
+								echo $ageInDays . 'Days';
 							} elseif ($ageInMonths <= 11) {
-								echo $ageInMonths.'Months' ;
+								echo $ageInMonths . 'Months';
 							} elseif ($ageInMonths >= 12) {
-								echo round(($ageInMonths/12),0).'Years' ;
+								echo round(($ageInMonths / 12), 0) . 'Years';
 							}
 							echo '</center></td>';
 							echo '<td>';
@@ -516,7 +517,7 @@
 							}
 							echo '</td>';
 							echo '<input type="hidden" name="code" value="' . $liens . '">';
-							echo'<input type="hidden" name="service" value="' . $service . '">';
+							echo '<input type="hidden" name="service" value="' . $service . '">';
 							echo ' <input type="hidden" name="date" value="' . $date12 . '"/>';
 							echo ' <td width="70"><center><button class="button1" onclick="run(' . $service . ',' . $liens . ',' . date('Ymd') . ')"><span>Ok </span></button></center></td>';
 							echo '</form>';
