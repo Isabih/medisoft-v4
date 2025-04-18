@@ -12,65 +12,48 @@ class UploadEncounterController
     $this->hie_password = $creds['password'];
   }
 
-  public function upload($client_id, $date, $type = 'all')
+  public function upload($client_id, $date,$type)
   {
-    $allData = [];
-  
-    if ($type === 'all' || $type === 'medication') {
-      $medications = $this->model->getEncounterData($client_id, $date);
-      $allData = array_merge($allData, $medications);
-    }
-  
-    if ($type === 'all' || $type === 'vital') {
-      $vitals = $this->model->getVitalEncounterData($client_id, $date);
-      $allData = array_merge($allData, $vitals);
-    }
-  
-    if ($type === 'all' || $type === 'diagnostic') {
-      $diagnostics = $this->model->getDiagEncounterData($client_id, $date);
-      $allData = array_merge($allData, $diagnostics);
-    }
-  
-    if ($type === 'all' || $type === 'plaint') {
-      $plaint = $this->model->getPlaintEncounterData($client_id, $date);
-      $allData = array_merge($allData, $plaint);
-    }
-  
-    if ($type === 'all' || $type === 'lab') {
-      $labo = $this->model->getLaboEncounterData($client_id, $date);
-      $allData = array_merge($allData, $labo);
-    }
-  
+    // Fetch data from different encounter types
+    if($type === "encountermedicine")
+    $allData = $this->model->getEncounterData($client_id, $date);
+    if($type === "encountervital")
+    $allData = $this->model->getVitalEncounterData($client_id, $date);
+    if($type === "consultation")
+    $allData = $this->model->getDiagEncounterData($client_id, $date);
+    if($type === "consultation")
+    $allData = $this->model->getPlaintEncounterData($client_id, $date);
+    if($type === "encounterlabo")
+    $allData = $this->model->getLaboEncounterData($client_id, $date);
+
+    // Combine all observation types
+    // $allData = array_merge($medications, $vitals, $diagnostics, $labo, $plaint); // , $labs...
+
     if (empty($allData)) {
-      echo "❌ No [$type] data found for client $client_id on $date.\n";
+      echo "❌ No data found.\n";
       return;
     }
-  
+
     $fosa = $this->model->getFosaDetails();
     $grouped = [];
-  
-    // Group observations by main encounter ID
+
+    // Group observations by their main encounter ID
     foreach ($allData as $row) {
-      $main_id = $row['main_encount_id'];
-      $grouped[$main_id]['obs'][] = $row;
-  
-      // Only assign the 'main' once
-      if (!isset($grouped[$main_id]['main'])) {
-        $grouped[$main_id]['main'] = $row;
-      }
+      $grouped[$row['main_encount_id']]['main'] = $row;
+      $grouped[$row['main_encount_id']]['obs'][] = $row;
     }
-  
+
     foreach ($grouped as $main_id => $group) {
       $main = $group['main'];
       $observations = $group['obs'];
-  
-      // Upload observations first
+
+      // Upload all observations first
       foreach ($observations as $obs) {
         $obsPayload = $this->prepareObservationPayload($obs, $main_id);
         $resp = $this->sendObservationToRHIE('Observation', $obsPayload);
-  
+
         if ($resp['success']) {
-          $this->model->markObservationUploaded($obs['med_encount_id'] ?? $obs['obs_id'] ?? null);
+          $this->model->markObservationUploaded($obs['med_encount_id']);
           echo "✅ Observation uploaded: {$obs['full_description']}\n";
         } else {
           echo "❌ Observation upload failed: {$obs['med_encount_id']}\n";
@@ -78,11 +61,11 @@ class UploadEncounterController
           echo "➡ Response: {$resp['response']}\n";
         }
       }
-  
+
       // Upload the main encounter
       $encounterPayload = $this->prepareEncounterPayload($main, $fosa);
       $response = $this->sendToRHIE('Encounter', $encounterPayload);
-  
+
       if ($response['success']) {
         $this->model->markEncounterUploaded($main_id);
         echo "✅ Encounter uploaded: $main_id\n";
@@ -91,7 +74,6 @@ class UploadEncounterController
       }
     }
   }
-  
 
   private function prepareEncounterPayload($data, $fosa)
   {
