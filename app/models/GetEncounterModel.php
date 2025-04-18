@@ -36,7 +36,7 @@ class EncounterModel
             FROM encounter_main em
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'medicine'
             INNER JOIN orders o ON o.order_id = ep.source_id AND o.client_id = em.client_id AND o.date = em.date AND o.type = 'med'
-            LEFT JOIN posologies p ON p.client_id = em.client_id AND p.date = em.date AND p.prod_id = o.item
+            LEFT JOIN posologies p ON p.order_id = ep.source_id 
             LEFT JOIN products pr ON pr.prod_id = o.item
             WHERE em.rhie_status = 2 
             AND em.type = 'encountermedicine' AND em.date = '$date' AND em.client_id = $client_id
