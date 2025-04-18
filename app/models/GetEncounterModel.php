@@ -117,6 +117,7 @@ class EncounterModel
                 'Vital Sign' AS display,
                 'Vital Sign' AS div_display,
                 po.indicators AS full_description,
+                evo.value AS result,
                 evo.time AS order_time,
                 evo.user_id AS user,
                 'Vital-000' AS code
