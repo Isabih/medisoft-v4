@@ -49,7 +49,7 @@ class UploadEncounterController
 
         if ($resp['success']) {
           $this->model->markObservationUploaded($obs['med_encount_id']);
-          echo "✅ Observation uploaded: {$obs['full_desc']}\n";
+          echo "✅ Observation uploaded: {$obs['full_description']}\n";
         } else {
           echo "❌ Observation upload failed: {$obs['med_encount_id']}\n";
           echo "➡ HTTP Status: {$resp['info_code']}\n";
@@ -104,6 +104,14 @@ class UploadEncounterController
 
   private function prepareObservationPayload($data, $encounter_id)
   {
+    if($data['display']==="Lab Result" || $data['display']==="Vital Sign")
+    {
+      $display=$data['full_description'];
+      $descript=$data['result'];
+    }else{
+      $display=$data['display'];
+      $descript=$data['full_description'];
+    }
     return [
       "resourceType" => "Observation",
       "id" => $data['med_encount_id'],
@@ -116,7 +124,7 @@ class UploadEncounterController
         "coding" => [[
           "system" => "http://loinc.org",
           "code" => $data['code'],
-          "display" => $data['full_description']
+          "display" => $display
         ]]
       ],
       "subject" => [
@@ -131,7 +139,7 @@ class UploadEncounterController
       "valueCodeableConcept" => [
         "coding" => [[
           "code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-          "display" => $data['result']
+          "display" => $descript
         ]]
       ],
       "basedOn" => [["reference" => "ServiceRequest/$encounter_id"]]
