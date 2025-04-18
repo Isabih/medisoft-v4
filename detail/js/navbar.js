@@ -51,7 +51,7 @@ $(document).ready(function () {
   async function fetchServices() {
     try {
       const response = await fetch(
-        "http://localhost/medisoft/app/api/get_services.php"
+        "http://localhost/hie/medisoft/app/api/get_services.php"
       );
       const data = await response.json();
       if (data.status === "success") {
@@ -73,7 +73,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: "http://localhost/medisoft/app/api/search_patients.php",
+        url: "http://localhost/hie/medisoft/app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -142,7 +142,7 @@ $(document).ready(function () {
 
     // Add service via API
     $.ajax({
-      url: "http://localhost/medisoft/app/api/add_service.php",
+      url: "http://localhost/hie/medisoft/app/api/add_service.php",
       type: "POST",
       data: {
         client_id: client_id,
@@ -209,7 +209,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_complete.php",
+      url: "http://localhost/hie/medisoft/app/api/search_patients_complete.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
@@ -294,7 +294,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_lab_results.php",
+      url: "http://localhost/hie/medisoft/app/api/search_patients_lab_results.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
