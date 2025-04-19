@@ -93,8 +93,6 @@ class Client
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-
-
   // Read a client by ID
   public function readById($client_id)
   {
@@ -133,7 +131,7 @@ class Client
     FROM patients p
     JOIN clientts c ON p.patient_id = c.client_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
-    LEFT JOIN upid_patients u ON p.patient_id = u.client_id
+    LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
     LEFT JOIN services s ON c.service_id = s.id
     WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
     $stmt = $this->link->prepare($sql);
