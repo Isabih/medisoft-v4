@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurance_patients ip ON p.insurance_id = i.id
     LEFT JOIN insurances i ON p.insurance_id = i.id
-    JOIN upids u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.client_id
     WHERE p.patient_id LIKE :code
     LIMIT 5";
 
