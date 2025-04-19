@@ -5,7 +5,8 @@ FROM patients
 WHERE CHAR_LENGTH(famille) = 16;
 
 -- all nnida must look like famille on this step
-UPDATE patients SET nida = famille
+UPDATE patients SET nida = famille WHERE CHAR_LENGTH(famille) = 16;
+UPDATE clients SET nida = famille WHERE CHAR_LENGTH(famille) = 16;
 
 DELETE p1
 FROM patients p1
