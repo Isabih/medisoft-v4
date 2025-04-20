@@ -15,8 +15,9 @@ document.getElementById("nida").addEventListener("input", compareInputs);
 
 function compareInputs() {
   var insuranceValue = document.getElementById("insurance_id").value;
-  
-  if (insuranceValue === "1") { // Ensure it's a string comparison
+
+  if (insuranceValue === "1") {
+    // Ensure it's a string comparison
     var familleValue = document.getElementById("famille").value;
     var nidaValue = document.getElementById("nida").value;
 
@@ -34,7 +35,6 @@ function compareInputs() {
     }
   }
 }
-
 
 function toggleInsurance() {
   let selectValue = parseInt(document.getElementById("insurance_id").value, 10);
@@ -90,7 +90,7 @@ function toggleInsurance() {
     ...prime,
     ...ubf,
     ...eden,
-    ...ur
+    ...ur,
   ];
 
   // Hide all fields initially
@@ -136,7 +136,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_any.php",
+      url: "http://localhost/hie/medisoft/app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
@@ -209,9 +209,10 @@ document.getElementById("documentNumber").addEventListener("blur", function () {
           ? data.entry[0]?.resource?.identifier[0]?.system
           : data.data?.documentType;
         let fname = data.entry
-          ? data.entry[0]?.resource?.name[0]?.family 
-          : data.data?.postNames ;
-        let lname = data.entry ? data.entry[0]?.resource?.name[0]?.given[0]
+          ? data.entry[0]?.resource?.name[0]?.family
+          : data.data?.postNames;
+        let lname = data.entry
+          ? data.entry[0]?.resource?.name[0]?.given[0]
           : data.data?.surName;
         let gender = data.entry
           ? data.entry[0]?.resource?.gender

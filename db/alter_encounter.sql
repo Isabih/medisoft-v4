@@ -29,6 +29,9 @@ UPDATE encounters SET rhie_status = 2 WHERE rhie_status = 3;
 
 UPDATE encounters SET rhie_status = 2;
 
+UPDATE patients SET rhie_status = 2;
+UPDATE orders SET rhie_status = 0;
+
 UPDATE encounters SET rhie_status = 2, upid = '250307-0025-2250' WHERE type = 12881;
 
 -- update where encounters does not have upid 
