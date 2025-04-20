@@ -219,6 +219,7 @@ $(document).ready(function () {
       },
     });
   }
+
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -241,7 +242,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadActsOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
@@ -271,6 +271,7 @@ $(document).ready(function () {
       },
     });
   }
+
   $("#orderHospForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -320,7 +321,7 @@ $(document).ready(function () {
       },
     });
   }
-  // amb
+
   $("#orderAmbForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -343,7 +344,6 @@ $(document).ready(function () {
       },
     });
   });
-  // loadAmb
   function loadAmbOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
@@ -369,7 +369,7 @@ $(document).ready(function () {
       },
     });
   }
-  // form Diagnostic
+
   $("#orderDiagForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -392,7 +392,6 @@ $(document).ready(function () {
       },
     });
   });
-  // load diag
   function loadDiagOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
@@ -419,7 +418,6 @@ $(document).ready(function () {
     });
   }
 
-  // second diag form
   $("#orderSecondDiagForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -442,12 +440,10 @@ $(document).ready(function () {
       },
     });
   });
-
-  // trial secdiag
   function loadSecDiagOrders(code, date, service) {
     // Check for missing parameters before making the request
     if (!code || !date || !service) {
-      alert("Missing required parameters (code, date, or service).");
+      // alert("Missing required parameters (code, date, or service).");
       console.error("loadSecDiagOrders called with invalid params:", {
         code,
         date,
@@ -457,9 +453,7 @@ $(document).ready(function () {
     }
 
     // Encode URL parameters to avoid malformed URL
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(code)}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
       url: encodedUrl,
@@ -559,7 +553,6 @@ $(document).ready(function () {
       },
     });
   });
-  // load refer --green #a3f099, red #f9b2b1,
   function loadReferOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
