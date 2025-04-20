@@ -6,7 +6,7 @@ ini_set('display_errors', 1);
 error_reporting(E_ALL);
 session_start();
 require 'link.php';
-$percent = $_SESSION['percentage'];
+$percent = $_SESSION['percentage']??0;
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -312,7 +312,10 @@ $percent = $_SESSION['percentage'];
                 $total_recept=0;
                 $remaining =0;
                 // receipt amount
-                $query = "SELECT unitp * qtty AS net_total FROM receipt WHERE date BETWEEN '$from_date' AND '$to_date'";
+                $query = "SELECT o.unityp * o.quantity AS net_total 
+                FROM orders o
+                JOIN receipts r ON o.order_id = r.order_id AND o.client_id = r.client_id
+                WHERE date BETWEEN '$from_date' AND '$to_date'";
                 $result = mysqli_query($link, $query);
                 while ($row = mysqli_fetch_array($result)) {
                     $total_recept += $row['net_total'];

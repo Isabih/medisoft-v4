@@ -8,13 +8,12 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
 // if (isset($_GET['code1'])) {
 // 	$code = $_GET['code1'];
-	include_once('../app/api/get_one_client_info.php');
-
-	$client = getClientInfo($code);
-
-	$service_name = htmlspecialchars($client['service']);
-	$service = $client['service_id'];
 // }
+include_once('../app/api/get_one_client_info.php');
+
+$client = getClientInfo($code);
+$service_name = htmlspecialchars($client['service']);
+$service = $client['service_id'];
 
 ?>
 

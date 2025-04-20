@@ -14,7 +14,7 @@ class Patient
   public function insertPatient($data)
   {
     if (!empty($data['upid'])) {
-      $check = $this->db->prepare("SELECT client_id FROM upids WHERE upid = ?");
+      $check = $this->db->prepare("SELECT patient_id FROM upid_patients WHERE upid = ?");
       $check->execute([$data['upid']]);
       $existing = $check->fetch(PDO::FETCH_ASSOC);
 
@@ -57,8 +57,8 @@ class Patient
 
       // Insert into upids
       if (!empty($data['upid'])) {
-        $sqlUpid = "INSERT INTO upids (upid, document_type, document_number, client_id, status) 
-                          VALUES (:upid, :doctype, :nida, :patient_id, :status)";
+        $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) 
+                          VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
         $stmtUpid = $this->db->prepare($sqlUpid);
 
         $stmtUpid->bindParam(':upid', $data['upid'], PDO::PARAM_STR);

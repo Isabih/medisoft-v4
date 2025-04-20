@@ -10,19 +10,13 @@ $message = ""; // Initialize notification message
 // Handle button click
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Step 1: Remove spaces from `famille` if its length exceeds 16 after removal
-    $sqlRemoveSpaces = "UPDATE clients 
-                        SET famille = REPLACE(famille, ' ', '') 
-                        WHERE LENGTH(REPLACE(famille, ' ', '')) > 16";
+    $sqlRemoveSpaces = "UPDATE clients SET famille = REPLACE(famille, ' ', '') WHERE LENGTH(REPLACE(famille, ' ', '')) > 16";
     
     $stmtRemoveSpaces = $pdo->prepare($sqlRemoveSpaces);
     $stmtRemoveSpaces->execute(); // Execute the first update
 
     // Step 2: Update `nida` where conditions are met
-    $sqlUpdateNIDA = "UPDATE clients 
-                      SET nida = famille 
-                      WHERE nida = '0' 
-                      AND LENGTH(famille) = 16 
-                      AND famille REGEXP '^[0-9]{16}$'";
+    $sqlUpdateNIDA = "UPDATE clients SET nida = famille WHERE nida = '0' AND LENGTH(famille) = 16 AND famille REGEXP '^[0-9]{16}$'";
     
     $stmtUpdateNIDA = $pdo->prepare($sqlUpdateNIDA);
     

@@ -1,7 +1,7 @@
 async function fetchConsults(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consultation";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -15,7 +15,7 @@ async function fetchConsults(query, insu) {
 async function fetchExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -27,7 +27,7 @@ async function fetchExam(query, insu) {
   }
 }
 async function fetchDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_diagnostic.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -39,7 +39,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic_sec.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -53,7 +53,7 @@ async function fetchSecondDiag(query) {
 async function fetchConsum(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = `http://localhost/medisoft/app/api/get_consumable.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_consumable.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -67,7 +67,7 @@ async function fetchConsum(query) {
 async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -81,7 +81,7 @@ async function fetchActs(query, insu) {
 async function fetchHosp(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "hospitalisation";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -95,7 +95,7 @@ async function fetchHosp(query, insu) {
 async function fetchAmb(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "ambulance";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -228,7 +228,7 @@ async function fetchDrugs(query) {
     return;
   }
 
-  const url = `http://localhost/medisoft/app/api/get_drug.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_drug.php?query=${query}`;
 
   try {
     const response = await fetch(url);

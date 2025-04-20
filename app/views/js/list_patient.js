@@ -7,7 +7,9 @@ let servicesList = [];
 // ✅ Fetch services and store them in servicesList
 async function fetchServices() {
   try {
-    const response = await fetch("http://localhost/medisoft/app/api/get_services.php");
+    const response = await fetch(
+      "http://localhost/hie/medisoft/app/api/get_services.php"
+    );
     const data = await response.json();
     if (data.status === "success") {
       servicesList = data.data;
@@ -23,7 +25,9 @@ async function fetchServices() {
 // ✅ Fetch patients by search query
 async function fetchPatients(query = "") {
   try {
-    const response = await fetch(`http://localhost/medisoft/app/api/get_client_by_any.php?any=${query}`);
+    const response = await fetch(
+      `http://localhost/hie/medisoft/app/api/get_client_by_any.php?any=${query}`
+    );
     const data = await response.json();
     if (data.status === "success") {
       displayPatients(data.data);
@@ -38,7 +42,9 @@ async function fetchPatients(query = "") {
 // ✅ Fetch patients by ID
 async function fetchPatientsCode(query = "") {
   try {
-    const response = await fetch(`http://localhost/medisoft/app/api/get_client_by_client_id.php?code=${query}`);
+    const response = await fetch(
+      `http://localhost/hie/medisoft/app/api/get_client_by_client_id.php?code=${query}`
+    );
     const data = await response.json();
     if (data.status === "success") {
       displayPatients(data.data);
@@ -76,6 +82,7 @@ function displayPatients(patients) {
       <td>${patient.nida}</td>
       <td>${patient.beneficiary}</td>
       <td>${patient.upid}</td>
+      <td>${patient.chef}</td>
       <td>${patient.age}</td>
       <td>${patient.sex}</td>
       <td>${patient.insurance}</td>
@@ -145,7 +152,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-
 $(document).on("click", ".go-btn", function () {
   let row = $(this).closest("tr");
   let client_id = row.find(".go-btn").data("id"); // Patient ID
@@ -159,7 +165,7 @@ $(document).on("click", ".go-btn", function () {
 
   // Send data to the backend via AJAX
   $.ajax({
-    url: "http://localhost/medisoft/app/api/add_service.php",
+    url: "http://localhost/hie/medisoft/app/api/add_service.php",
     type: "POST",
     data: {
       client_id: client_id,
@@ -180,4 +186,3 @@ $(document).on("click", ".go-btn", function () {
     },
   });
 });
-
