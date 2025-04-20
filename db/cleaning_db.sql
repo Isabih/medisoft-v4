@@ -190,3 +190,6 @@ SELECT famille, COUNT(*) AS count
 FROM patients
 GROUP BY famille
 HAVING COUNT(*) > 1;
+
+-- orders deleted and deleted_at
+ALTER TABLE `orders` ADD `deleted` INT NOT NULL DEFAULT '0' AFTER `discharge`, ADD `deleted_at` TIMESTAMP NOT NULL DEFAULT '0000-00-00' AFTER `deleted`;
