@@ -82,6 +82,7 @@ function displayPatients(patients) {
       <td>${patient.nida}</td>
       <td>${patient.beneficiary}</td>
       <td>${patient.upid}</td>
+      <td>${patient.chef}</td>
       <td>${patient.age}</td>
       <td>${patient.sex}</td>
       <td>${patient.insurance}</td>

@@ -18,8 +18,7 @@ class PosologieTransfer
     $offset = 0;
     $inserted = 0;
 
-    $insert = $this->conn->prepare("INSERT INTO posologies (order_id, client_id, prod_id, item, posologie, duration, date) 
-          VALUES (:order_id, :client_id, :prod_id, :item, :posologie, :duration, :date)
+    $insert = $this->conn->prepare("INSERT INTO posologies (order_id, client_id, prod_id, item, posologie, duration, date) VALUES (:order_id, :client_id, :prod_id, :item, :posologie, :duration, :date)
       ");
 
     do {
