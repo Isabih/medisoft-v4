@@ -1,4 +1,5 @@
 <?php
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : null;
 function fetchAPIOPDNew($url)
 {
   $ch = curl_init();
@@ -11,6 +12,7 @@ function fetchAPIOPDNew($url)
 }
 
 if ($code):
+  // echo $code;
   $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
