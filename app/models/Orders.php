@@ -439,7 +439,7 @@ class Orders
   }
   public function getHospitalOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act FROM orders o JOIN acts a ON o.item = a.act_id LEFT JOIN hospital h ON o.order_id = h.order_id WHERE o.type='hospitalisation' AND o.client_id = :client_id AND o.deleted=0";
+    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act FROM orders o JOIN acts a ON o.item = a.act_id LEFT JOIN hospitals h ON o.order_id = h.order_id WHERE o.type='hospitalisation' AND o.client_id = :client_id AND o.deleted=0";
     if ($date) {
       $sql .= " AND o.date = :date";
     }

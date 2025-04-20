@@ -13,21 +13,13 @@
 							}
 							?>
 			</p>
-			<!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
 		</div>
 		<div class="col-md-4 col-sm-6 col-xs-12 d-flex align-items-center justify-content-center gap-3 p-2 rounded">
-			<button class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient</button>
+			<button class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showSearchPatient()">Search Patient & Add New Service</button>
 			<button id="popupTrigger" class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showPatientNotcomplete()">
 				Not Completed
 				<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark h4">
 					7
-				</span>
-			</button>
-			<button id="popupLaboTrigger" type="button" style="opacity: 0.8;" class="btn btn-secondary position-relative m-2" onclick="showPatientLabresult()">
-				Lab Results
-				<span class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
-					700
-					<!-- <span class="visually-hidden">unread messages</span> -->
 				</span>
 			</button>
 		</div>
@@ -66,7 +58,6 @@
 					<thead>
 						<tr>
 							<th>Code</th>
-							<th>Service</th>
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>

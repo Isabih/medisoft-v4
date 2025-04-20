@@ -4,6 +4,7 @@
 session_start();
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
+$service = $_GET['service'];
 
 include '../link.php';
 include_once('../app/api/get_one_client_info.php');
@@ -27,8 +28,7 @@ if ($client['age_group'] == 'White') {
 }
 
 $service_name = htmlspecialchars($client['service']);
-$service = $client['service_id'];
-
+include 'php/fun-opd.php';
 ?>
 
 <head>
@@ -55,7 +55,7 @@ $service = $client['service_id'];
     }
   </style>
 </head>
-<?php include 'php/fun-opd.php'; ?>
+<?php  ?>
 
 <body>
   <div class="container-fluid">

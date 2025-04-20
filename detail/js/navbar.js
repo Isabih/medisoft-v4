@@ -88,12 +88,11 @@ $(document).ready(function () {
               // ✅ Dynamically build service options
               let serviceOptions = "<option value=''>Select Service</option>";
               servicesList.forEach((service) => {
-                serviceOptions += `<option value='${service.id}'>${service.name}</option>`;
+                serviceOptions += `<option value='${service.id}'>${service.service}</option>`;
               });
 
               output += `<tr>
-                <td>${client.client_id}</td>
-                <td>${client.service}</td>
+                <td>${client.patient_id}</td>
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
@@ -104,7 +103,7 @@ $(document).ready(function () {
                     ${serviceOptions}
                   </select>
                 </td>
-                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.patient_id}'>Go</a></td>
               </tr>`;
             });
           } else {
@@ -151,12 +150,16 @@ $(document).ready(function () {
       },
       success: function (response) {
         let data = JSON.parse(response);
-        if (data.status === "success" || data.status === "exists") {
-          alert("Service added successfully!");
-          if (data.service_id) {
-            window.location.href = `details.php?service=${data.service_id}&client_id=${client_id}&date=${date}`;
-          } else {
-            alert("Service ID missing in response!");
+        if (data.status === "success") {
+          if (data.status === "exists") {
+            alert("Service already exists!");
+          }
+          else {            
+            if (data.service_id) {
+              window.location.href = `details.php?client_id=${client_id}&service=${data.service_id}&date=${date}`;
+            } else {
+              alert("Service ID missing in response!");
+            }
           }
         } else {
           alert("Failed to add service: " + data.message);
