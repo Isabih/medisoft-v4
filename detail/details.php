@@ -72,13 +72,16 @@ $service = $client['service_id'];
 							?>
 						</div>
 						<div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
-							<?php if($insu =="MUSA"):?>
-							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-								class="btn btn-info m-2">
-								Fiche MUSA
-							</a>
+							<div id="result" class="mt-1"></div>
+							<?php if ($insu == "MUSA"): ?>
+								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+									class="btn btn-info m-2">
+									Fiche MUSA
+								</a>
 							<?php endif; ?>
-							<button class="btn btn-warning m-2">Complete</button>
+							<input type="text" name="code" value="<?= $code ?>" id="clientId">
+							<input type="text" name="date" value="<?= $date ?>" id="clientDate">
+							<button id="completeBtn" type="submit" name="complete" class="btn btn-warning m-2">Complete</button>
 							<a href="../homex.php" class="btn btn-primary m-2"> Suivant / Next </a>
 						</div>
 					</div>
@@ -93,7 +96,7 @@ $service = $client['service_id'];
 								?>
 							</div>
 						</div>
-						<div class="row bg-white p-1 m-1 rounded border border-success"
+						<div class=" row bg-white p-1 m-1 rounded border border-success"
 							style="width: 20%; overflow-x:hidden; overflow-y: auto; max-height: 310px;">
 							<?php
 							require_once __DIR__ . '/sections/receipt_on_right.php';
@@ -117,5 +120,6 @@ $service = $client['service_id'];
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/detail_btns.js"></script>
 
 </html>
