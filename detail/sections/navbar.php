@@ -42,7 +42,7 @@
 
 <div id="searchPatient" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 	<div class="modal-content" style="background-color: #fff; margin: 2% auto; padding: 20px; border: 1px solid #888; width: 70%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-		<div class="modal-content">
+		<div class="modal-content" style="background-color:rgb(239, 249, 250);">
 			<div class="modal-header">
 				<h5 class="modal-title">Search Patients </h5>
 				<button type="button" class="close" onclick="closeSearchPatient()">
@@ -80,7 +80,7 @@
 		<div class="modal-content" style="background-color:rgb(239, 249, 250);">
 			<div class="modal-header">
 				<h5 class="modal-title">Payment Status for <span id="selected-date-label"></span></h5>
-				<button type="button" class="btn-close" onclick="closeSearchPatient()" data-bs-dismiss="modal" aria-label="Close"></button>
+				<button type="button" class="btn-close" onclick="closePatientNotcomplete()" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
 			<div class="modal-body">
 				<div id="search-container"></div>

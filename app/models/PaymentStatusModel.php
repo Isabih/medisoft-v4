@@ -26,6 +26,7 @@ class PaymentStatusModel
     LEFT JOIN (
       SELECT client_id, MAX(receipt_id) as receipt_id
       FROM receipts
+      WHERE receipt_date = ?
       GROUP BY client_id
     ) r ON r.client_id = c.client_id
     LEFT JOIN upid_patients up ON up.patient_id = c.client_id
@@ -37,7 +38,14 @@ class PaymentStatusModel
     c.token_start ASC        
     ";
     $stmt = $this->conn->prepare($sql);
-    $stmt->execute([$date]);
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $stmt->execute([$date, $date]);
+    $stmt->setFetchMode(PDO::FETCH_ASSOC);
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if (empty($results)) {
+      return null; // No results found
+    }
+    return $results;
+
+    // return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 }
