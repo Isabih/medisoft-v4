@@ -66,23 +66,6 @@
 		<div class="col-md-4">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
-					<tr bgcolor="#D2E9FF">
-						<th colspan="2" class="fs-5">Assurance (<?= $insu ?>)</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr class="bg-light fs-6">
-						<td class="border-bottom" id="ordersSecDiagTable">
-							<div id="secdiag-data"></div>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-
-		<div class="col-md-4">
-			<table class="table table-bordered table-sm text-center align-middle">
-				<thead>
 					<tr bgcolor="#a3f099">
 						<th colspan="2" class="fs-5">Assurance (TICKET MODERATEUR) </th>
 					</tr>
