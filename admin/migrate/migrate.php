@@ -3,19 +3,13 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 // Establish database connection
 include_once '../../link.php';
-// $link = new mysqli("127.0.0.1", "root", "raymond1", "gihogwenew");
-// if ($link->connect_error) {
-//     die("Connection failed: " . $link->connect_error);
-// }
-// mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Select eligible clients
-$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND nida IN ( SELECT nida FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 )";
+$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND nida IN ( SELECT nida FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 ) LIMIT 100";
 
 $result = $link->query($query);
 $count = 0;
 $insertedData = [];
-
 while ($client = $result->fetch_assoc()) {
     $nida = trim($client['nida']);
     if (empty($nida) || $nida === "0") {

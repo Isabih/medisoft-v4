@@ -9,27 +9,27 @@ $message = ""; // Initialize notification message
 
 // Handle button click
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-  // Step 1: Remove spaces from `famille` if its length exceeds 16 after removal
-  $sqlRemoveSpaces = "UPDATE clients SET famille = REPLACE(famille, ' ', '') WHERE LENGTH(REPLACE(famille, ' ', '')) > 16";
+    // Step 1: Remove spaces from `famille` if its length exceeds 16 after removal
+    $sqlRemoveSpaces = "UPDATE clients SET famille = REPLACE(famille, ' ', '') WHERE LENGTH(REPLACE(famille, ' ', '')) > 16";
+    
+    $stmtRemoveSpaces = $pdo->prepare($sqlRemoveSpaces);
+    $stmtRemoveSpaces->execute(); // Execute the first update
 
-  $stmtRemoveSpaces = $pdo->prepare($sqlRemoveSpaces);
-  $stmtRemoveSpaces->execute(); // Execute the first update
-
-  // Step 2: Update `nida` where conditions are met
-  $sqlUpdateNIDA = "UPDATE clients SET nida = famille WHERE nida = '0' AND LENGTH(famille) = 16 AND famille REGEXP '^[0-9]{16}$'";
-
-  $stmtUpdateNIDA = $pdo->prepare($sqlUpdateNIDA);
-
-  if ($stmtUpdateNIDA->execute()) {
-    $rowsAffected = $stmtUpdateNIDA->rowCount();
-    if ($rowsAffected > 0) {
-      $message = "<div class='alert alert-success text-center'>✅ NIDA updated successfully! $rowsAffected records affected.</div>";
+    // Step 2: Update `nida` where conditions are met
+    $sqlUpdateNIDA = "UPDATE clients SET nida = famille WHERE nida = '0' AND LENGTH(famille) = 16 AND famille REGEXP '^[0-9]{16}$'";
+    
+    $stmtUpdateNIDA = $pdo->prepare($sqlUpdateNIDA);
+    
+    if ($stmtUpdateNIDA->execute()) {
+        $rowsAffected = $stmtUpdateNIDA->rowCount();
+        if ($rowsAffected > 0) {
+            $message = "<div class='alert alert-success text-center'>✅ NIDA updated successfully! $rowsAffected records affected.</div>";
+        } else {
+            $message = "<div class='alert alert-warning text-center'>⚠️ No records met the criteria.</div>";
+        }
     } else {
-      $message = "<div class='alert alert-warning text-center'>⚠️ No records met the criteria.</div>";
+        $message = "<div class='alert alert-danger text-center'>❌ Error updating NIDA.</div>";
     }
-  } else {
-    $message = "<div class='alert alert-danger text-center'>❌ Error updating NIDA.</div>";
-  }
 }
 ?>
 
