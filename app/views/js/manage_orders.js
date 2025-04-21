@@ -227,7 +227,6 @@ $(document).ready(function () {
     });
   }
 
-
   $("#orderExamForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -739,26 +738,77 @@ $(document).ready(function () {
       url: `http://localhost/hie/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
-        var ordersAmbTable = $("#ordersAmbTable #amb-data");
+        const ordersAmbTable = $("#ordersAmbTable #amb-data");
         ordersAmbTable.empty();
+
         response.forEach(function (amb) {
           let formattedTotal = parseFloat(amb.tot).toFixed(2).replace(".", ",");
-          ordersAmbTable.append(`
-            <div class="border-bottom d-flex">
-              <b><span class="text-dark">${amb.act}</span></b>
-              (<span class="text-dark mx-1">${amb.quantity}</span> X
-              <span class="text-dark">${amb.unityp}</span>=
-              <b><span class="text-dark">${formattedTotal} Frw</span></b>)
-            </div>
 
-          `);
+          ordersAmbTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${amb.act}</b>
+              (<span class="text-dark mx-1">${amb.quantity}</span> X
+              <span class="text-dark">${amb.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-amb"
+              data-id="${amb.order_id}" 
+              data-client="${code}" 
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
         });
       },
       error: function () {
-        alert("Error loading orders!");
+        alert("Error loading ambulance orders!");
       },
     });
   }
+
+  $(document).on("click", ".delete-amb", function () {
+    const orderId = $(this).data("id");
+    const clientId = $(this).data("client");
+    const orderDate = $(this).data("date");
+
+    // console.log("order_id:", orderId);
+    // console.log("client_id:", clientId);
+    // console.log("date:", orderDate);
+
+    if (!orderId || !clientId || !orderDate) {
+      return;
+    }
+
+    const deletePayload = {
+      order_id: orderId,
+      client_id: clientId,
+      date: orderDate,
+    };
+
+    $.ajax({
+      url: "http://localhost/hie/medisoft/app/api/order_ambulance.php",
+      type: "PUT",
+      contentType: "application/json",
+      data: JSON.stringify(deletePayload),
+      success: function (res) {
+        console.log("Response from server:", res);
+        if (res.status === "success") {
+          loadAmbOrders(clientId, orderDate); // Reload orders after deletion
+        } else {
+          alert("Failed to delete order: " + res.message);
+        }
+      },
+      error: function (xhr, status, error) {
+        // console.error("AJAX Error – Deleting Ambulance Order");
+        // console.error("XHR Response:", xhr.responseText);
+        // console.error("Status:", status);
+        // console.error("Error:", error);
+        alert("Error deleting ambulance order!");
+      },
+    });
+  });
 
   $("#orderDiagForm").submit(function (e) {
     e.preventDefault();
@@ -901,7 +951,9 @@ $(document).ready(function () {
     }
 
     // Encode URL parameters to avoid malformed URL
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(code)}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
       url: encodedUrl,
