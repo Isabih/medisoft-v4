@@ -1,10 +1,11 @@
 const clientId = document.getElementById("code").value;
 const date = document.getElementById("date").value;
 const insu = document.getElementById("insu").value;
+const percentage = document.getElementById("percentage").value;
 
 async function fetchOrders() {
   const response = await fetch(
-    `http://localhost/medisoft/app/api/make_receipt.php?client_id=${clientId}&date=${date}&insu=${insu}`
+    `http://localhost/medisoft/app/api/make_receipt.php?client_id=${clientId}&date=${date}&insu=${insu}&percentage=${percentage}`
   );
 
   const result = await response.json(); // parse once!
