@@ -47,9 +47,7 @@ class Client
     if (!empty($search)) {
       $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
     }
-
     $sql .= " ORDER BY c.token_start DESC LIMIT 50";
-
     $stmt = $this->link->prepare($sql);
     $stmt->bindParam(':service', $service, PDO::PARAM_INT);
 
