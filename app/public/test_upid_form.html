@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>UPID Generator</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+  </head>
+  <body class="bg-light py-5">
+    <div class="container">
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h4>Generate UPID for Patient</h4>
+        </div>
+        <div class="card-body">
+          <form id="upidForm">
+            <div class="mb-3">
+              <label for="documentType" class="form-label">Document Type</label>
+              <select class="form-select" id="documentType" name="documentType"
+                required>
+                <option value="NID">NID</option>
+                <option value="Passport">Passport</option>
+                <option value="UPI">UPI</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="documentNumber" class="form-label">Document
+                Number</label>
+              <input type="text" class="form-control" id="documentNumber"
+                name="documentNumber" required>
+            </div>
+            <div class="mb-3">
+              <label for="patientId" class="form-label">Patient ID</label>
+              <input type="number" class="form-control" id="patientId"
+                name="patientId" required>
+            </div>
+            <button type="submit" class="btn btn-success">Generate UPID</button>
+          </form>
+
+          <div id="response" class="mt-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    document.getElementById('upidForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const formData = new FormData(this);
+      const data = new URLSearchParams(formData);
+
+      const response = await fetch('../api/upid_api.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: data,
+      });
+
+      const result = await response.json();
+      const outputDiv = document.getElementById('response');
+
+      if (result.success) {
+        outputDiv.innerHTML = `<div class="alert alert-success"><strong>UPID:</strong> ${result.upid}<br>${result.message}</div>`;
+      } else {
+        outputDiv.innerHTML = `<div class="alert alert-danger">${result.message}</div>`;
+      }
+    });
+  </script>
+  </body>
+</html>

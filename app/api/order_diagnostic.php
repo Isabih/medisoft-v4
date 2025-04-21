@@ -22,12 +22,14 @@ class OrdersAPI
     {
         $method = $_SERVER['REQUEST_METHOD'];
         $input = json_decode(file_get_contents("php://input"), true);
+        $diag = json_decode(file_get_contents("php://input"), true);
 
         switch ($method) {
             case 'POST':
                 $this->handlePost($input);
                 break;
             case 'PUT':
+                $this->updateDiagnostic($diag);
                 // You can implement PUT logic if needed
                 break;
             case 'DELETE':
@@ -111,7 +113,7 @@ class OrdersAPI
         }
 
         // Get orders from the model (this assumes you have a method `getHospitalOrders`)
-        $orders = $this->ordersModel->getDiagOrders($client_id, $date, $service);
+        $orders = $this->diagModel->getDiagOrders($client_id, $date, $service);
 
         // Check if the orders were successfully fetched
         if ($orders === false) {
@@ -122,6 +124,32 @@ class OrdersAPI
 
         // Return the orders as JSON
         echo json_encode($orders);
+    }
+    private function updateDiagnostic($diag)
+    {
+        if (!$diag) {
+            http_response_code(400);
+            echo json_encode(["message" => "Invalid JSON input"]);
+            return;
+        }
+
+        $diagData = [
+            "client_id" => $diag['client_id'] ?? null,
+            "diag_id" => $diag['diag_id'] ?? null,
+            "date" => $diag['date'] ?? date('Y-m-d'),
+        ];
+
+        // Call model method to update
+        $result = $this->diagModel->updateDiagnostic($diagData);
+
+        // Send appropriate response
+        if ($result['status'] === 'success') {
+            http_response_code(200);
+            echo json_encode($result);
+        } else {
+            http_response_code(500);
+            echo json_encode($result);
+        }
     }
 }
 

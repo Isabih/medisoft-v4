@@ -28,14 +28,11 @@
 	<div class="tab-pane fade show active mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
 		<form id="orderConsumForm">
 			<div class="d-flex">
-				<input class="col-5 form-control border border-success" type="text" id="searchConsum"
-					placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
-				<input type="number" name="quantity" id="quantityConsum"
-					class="col-1 mx-2 form-control border border-success" placeholder="qtty"
-					oninput="checkQuantityConsum()">
+				<input class="col-5 form-control border border-success" type="text" id="searchConsum" placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
+				<input type="number" name="quantity" id="quantityConsum" class="col-1 mx-2 form-control border border-success" placeholder="qtty" oninput="checkQuantityConsum()">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
-			<div id="searchResultsConsum" class="suggestions-box"></div>
+			<div id="searchResultsConsum" class="suggestions-box col-5"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
 			<input type="hidden" name="item" id="consum_id" readonly>
 			<input type="hidden" name="type" value="consommable" readonly>
@@ -48,6 +45,7 @@
 			<input type="hidden" name="availableqtty" id="qttyConsum" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 			<div id="qtyconsum-feedback" class="col-5"></div>
+
 		</form>
 
 	</div>
@@ -58,7 +56,7 @@
 					placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value,<?= $insu_id ?>)">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
-			<div id="searchResultsActs" class="suggestions-box"></div>
+			<div id="searchResultsActs" class="suggestions-box col-5"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
 			<input type="hidden" name="item" id="act_med_id" readonly>
 			<input type="hidden" name="type" value="soins" readonly>
@@ -87,7 +85,7 @@
 					<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 				</div>
 			</div>
-			<div id="searchResultsAmb" class="suggestions-box"></div>
+			<div id="searchResultsAmb" class="suggestions-box col-5"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
 			<input type="hidden" name="item" id="act_amb_id" readonly>
 			<input type="hidden" name="type" value="ambulance" readonly>
@@ -103,7 +101,8 @@
 	</div>
 	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
 		<div class="d-flex align-items-start">
-			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
+			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe"
+				src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
 				style="border: none; max-width: 17%; "></iframe>
 
 			<div class="d-flex align-items-center justify-content-center" style="width: 6%; padding-left: 10px;">

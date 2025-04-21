@@ -189,7 +189,7 @@ function handleDocumentTypeChange() {
     nidaInput.value = "Generating...";
     upidInput.value = "Fetching...";
 
-    fetch("http://localhost/medisoft/app/api/generate_upid_tempid.php")
+    fetch("http://localhost/hie/medisoft/app/api/generate_upid_tempid.php")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
@@ -223,7 +223,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/medisoft/app/api/get_client_by_any.php",
+      url: "http://localhost/hie/medisoft/app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
@@ -548,8 +548,8 @@ function handleFetchedDataUPID(data) {
   nidaInput.value = nid || "";
   upidInput.value = upi || "";
   typeInput.value = doctype || "";
-  nameInput.value = `${fullName}`|| "";
-  phoneInput.value = `${phone}`|| "";
+  nameInput.value = `${fullName}` || "";
+  phoneInput.value = `${phone}` || "";
 }
 
 function handleFetchedDataFromNID(data) {
@@ -652,6 +652,5 @@ function handleFetchedDataFromNID(data) {
   nidaInput.value = nid || "";
   upidInput.value = upi || "";
   typeInput.value = doctype || "";
-  nameInput.value = `${postname} ${surname}`|| "";
-  
+  nameInput.value = `${postname} ${surname}` || "";
 }

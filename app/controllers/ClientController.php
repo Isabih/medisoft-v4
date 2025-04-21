@@ -34,22 +34,20 @@ class Client
   {
     $sql = "SELECT p.nida, p.patient_id AS client_id, p.beneficiary, p.insurance_code, 
     p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
-    i.insurance, u.upid, s.service, 
+    i.insurance, u.upid, s.service, c.token_start,
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
     LEFT JOIN services s ON c.service_id = s.id
-    JOIN upids u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.client_id
     WHERE s.id = :service";
 
     if (!empty($search)) {
       $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
     }
-
     $sql .= " ORDER BY c.token_start DESC LIMIT 50";
-
     $stmt = $this->link->prepare($sql);
     $stmt->bindParam(':service', $service, PDO::PARAM_INT);
 
@@ -67,12 +65,12 @@ class Client
   {
     $sql = "SELECT p.nida, p.patient_id AS client_id, p.beneficiary, p.insurance_code, 
     p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
-    i.insurance, u.upid, s.service
+    i.insurance, u.upid, s.service,c.token_start
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
     LEFT JOIN services s ON c.service_id = s.id
-    JOIN upids u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE s.id = :service";
 
     if (!empty($search)) {
@@ -93,8 +91,6 @@ class Client
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-
-
   // Read a client by ID
   public function readById($client_id)
   {
@@ -110,7 +106,7 @@ class Client
     LEFT JOIN cells_client cc ON p.cellule= cc.cell_id
     LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
-    JOIN upids u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE p.patient_id LIKE :code
     LIMIT 1";
     // $stmt = $this->link->prepare($sql);
@@ -133,7 +129,7 @@ class Client
     FROM patients p
     JOIN clientts c ON p.patient_id = c.client_id
     LEFT JOIN insurances i ON p.insurance_id = i.id
-    LEFT JOIN upids u ON p.patient_id = u.client_id
+    LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
     LEFT JOIN services s ON c.service_id = s.id
     WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
     $stmt = $this->link->prepare($sql);

@@ -8,13 +8,12 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
 // if (isset($_GET['code1'])) {
 // 	$code = $_GET['code1'];
-	include_once('../app/api/get_one_client_info.php');
-
-	$client = getClientInfo($code);
-
-	$service_name = htmlspecialchars($client['service']);
-	$service = $client['service_id'];
 // }
+include_once('../app/api/get_one_client_info.php');
+
+$client = getClientInfo($code);
+$service_name = htmlspecialchars($client['service']);
+$service = $client['service_id'];
 
 ?>
 
@@ -56,22 +55,13 @@ include '../link.php';
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
 						?>
-						<!-- <span class="badge bg-success text-light m-2 p-2 rounded">
-							<i class="fas fa-check-circle"></i> Paid
-						</span> -->
-						<span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
+						<!-- <span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-times-circle"></i> Not Paid
-						</span>
+						</span> -->
 						<!-- <span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-exclamation-circle"></i> Pending
 						</span> -->
-						<!-- <span class="badge bg-info text-light my-2 mr-3 p-2 rounded">
-							<i class="fas fa-info-circle"></i> Incomplete
-						</span> -->
 						<!-- did not pay last time -->
-						<!-- <span class="badge bg-warning text-light my-2 mr-3 p-2 rounded">
-							<i class="fas fa-question-circle"></i> Did not pay last time
-						</span> -->
 					</div>
 				</div>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
@@ -82,10 +72,12 @@ include '../link.php';
 							?>
 						</div>
 						<div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
+							<?php if($insu =="MUSA"):?>
 							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
 								class="btn btn-info m-2">
 								Fiche MUSA
 							</a>
+							<?php endif; ?>
 							<button class="btn btn-warning m-2">Complete</button>
 							<a href="../homex.php" class="btn btn-primary m-2"> Suivant / Next </a>
 						</div>
@@ -112,7 +104,7 @@ include '../link.php';
 					<div class="col-md-12 mt-1 mx-1 bg-white">
 						<div class="row ">
 							<?php
-							require_once __DIR__ . '/../app/views/manage_invoice.php';
+							require_once __DIR__ . '/../app/views/manage_invoice_details.php';
 							?>
 						</div>
 					</div>
