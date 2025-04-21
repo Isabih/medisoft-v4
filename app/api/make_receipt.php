@@ -13,6 +13,7 @@ if (!$pdo) {
 $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
+$percentage = $_GET['percentage'] ?? '';
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID and date and Insurance are required"]);
@@ -46,7 +47,7 @@ try {
     WHERE o.insured = 1 
     AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
-    AND o.date = :date AND o.status = 'finished'
+    AND o.date = :date AND o.status = 'finished' AND o.deleted=0
   ");
   $stmtInsured->bindParam(':client_id', $client_id);
   $stmtInsured->bindParam(':date', $date);
@@ -101,7 +102,9 @@ try {
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
 
   $total_not_insured = 0;
-  if ($insu == 'MUSA') {
+  $total_not_insured_line = 0;
+  $total_insured_line = 0;
+  if ($insu == 'MUSA' && $percentage == 0) {
     foreach ($ordersNotInsured as &$order) {
       $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
       $total_not_insured += $order['line_total_not_insured'];
@@ -110,12 +113,14 @@ try {
     $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
     foreach ($ordersInsured as &$order) {
       $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
-      $total_insured += $order['line_total_insured'];
+      $total_insured_line += $order['line_total_insured'];
     }
     foreach ($ordersNotInsured as &$order) {
       $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
-      $total_not_insured += $order['line_total_not_insured'];
+      $total_not_insured_line += $order['line_total_not_insured'];
     }
+    $total_not_insured = $total_not_insured_line* 0.10;
+    $total_insured = $total_not_insured_line * 0.10;
   }
 
   $tm_ambulance_amount = 0;
