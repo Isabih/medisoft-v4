@@ -30,6 +30,20 @@ SELECT * FROM `upids` WHERE `document_type` LIKE 'TEMPID' AND `client_id` = 0;
 
 SELECT e.client_id,e.upid FROM encounters e WHERE EXISTS (SELECT 1 FROM upids u WHERE u.client_id = e.client_id) AND e.rhie_status = 3;
 
+-- This query will select all encounters that have a matching client_id in the upids table
+-- It will return the client_id and upid columns from the encounters table
+SELECT e.client_id,e.upid FROM encounters e WHERE EXISTS (SELECT 1 FROM upids u WHERE u.client_id = e.client_id);
+
+-- i need query to select only client_id that have an empty upid in encounters that have a matching client_id in the upids table and where the upid is not null or empty into the encounters table
+-- It will return the client_id and upid columns from the encounters table and the upid from the upids table
+SELECT e.client_id, e.upid, u.upid AS upid_upids FROM encounters e JOIN upids u ON e.client_id = u.client_id WHERE e.upid ='' AND u.upid IS NOT NULL AND u.upid != '';
+
+-- can you update the select client_id from encounters with the upid found in the upids table
+UPDATE encounters e JOIN upids u ON e.client_id = u.client_id SET e.upid = u.upid WHERE e.upid = '' AND u.upid IS NOT NULL AND u.upid != '';
+
+
+
+
 
 -- Assuming you want to update the first matching upid from upids
 -- Optional: Only update where the upid is currently NULL in encounters
@@ -40,3 +54,12 @@ WHERE e.upid IS NULL AND EXISTS ( SELECT 1 FROM upids u WHERE u.client_id = e.cl
 SELECT client_id, document_number, upid_id, document_type FROM upids WHERE upid = '' AND document_number IS NOT NULL AND document_number NOT LIKE 'TP%';
 
 SELECT u.client_id, u.status AS upids_status, u.upid AS upids_upid, e.rhie_status AS encounters_rhie_status, e.upid AS encounters_upid, u.created_at AS upid_date,e.date AS encounter_date FROM upids u JOIN encounters e ON u.client_id = e.client_id;
+
+-- This query will select all upids that have duplicates based on document_number, upid, and client_id
+-- It will return the upid_id, upid, document_type, document_number, client_id, status, created_at, and updated_at columns
+
+SELECT upid_id, upid, document_type, document_number, client_id, status, created_at, updated_at FROM upids WHERE (document_number, upid, client_id) IN ( SELECT document_number, upid, client_id FROM upids GROUP BY document_number, upid, client_id HAVING COUNT(*) > 1 ) ORDER BY `upids`.`upid` ASC;
+
+-- This query will delete all but the first occurrence of each duplicate based on document_number, upid, and client_id
+-- It will keep the one with the minimum upid_id for each group of duplicates
+DELETE u1 FROM upids u1 JOIN ( SELECT MIN(upid_id) AS min_upid_id, document_number, upid, client_id FROM upids GROUP BY document_number, upid, client_id ) u2 ON u1.document_number = u2.document_number AND u1.upid = u2.upid AND u1.client_id = u2.client_id AND u1.upid_id != u2.min_upid_id;

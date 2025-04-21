@@ -48,16 +48,16 @@
                   <hr>
                   <div class="d-flex">
                     <p class="text-dark bg-light rounded">
-                      <i class="fas fa-check-circle text-success mx-2"></i>
+                      <i class="fas fa-check-circle text-success pl-2"></i>
                       <span class="bg-success text-white p-3 rounded"> ${encounter.uploaded}</span>
                     </p>
                     <p class="text-dark bg-light rounded mx-4">
-                      <i class="fas fa-sync-alt text-warning mx-2"></i>
+                      <i class="fas fa-sync-alt text-warning pl-2"></i>
                       <span class="bg-warning p-3 rounded"> ${encounter.processing}</span>
                     </p>
 
                     <p class="text-dark bg-light rounded ">
-                      <i class="fas fa-times-circle text-danger mx-2"></i>
+                      <i class="fas fa-times-circle text-danger pl-2"></i>
                       <span class="bg-danger text-white p-3 rounded"> ${encounter.notUploaded}</span>
                     </p>
                   </div>

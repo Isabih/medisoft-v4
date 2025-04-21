@@ -87,7 +87,7 @@ try {
 				"coding" => [
 					[
 						"code" => "3cce7a20-26fe-102b-80cb-0017a47871b2",
-						"display" => $item_description . " || " . $poso . " || " . $duration . " days || " . $item_quantity /*. " || Not taken"*/,
+						"display" => $item_description . " || " . $poso . " || " . $duration . " days || " . $item_quantity
 					]
 				]
 			],

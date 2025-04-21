@@ -101,14 +101,9 @@ try {
         $responseData = json_decode($response, true);
 
         if ($httpCode == 201) {
-            // Update the status to 2 (Uploaded)
             $updateStmt = $dbh->prepare("UPDATE upids SET status = 2 WHERE upid = :upid");
             $updateStmt->bindParam(':upid', $upid, PDO::PARAM_STR);
             $updateStmt->execute();
-
-            $updateEncounter = $dbh->prepare("UPDATE encounters SET rhie_status = 1 WHERE type ='encounter' AND upid =:upid");
-            $updateEncounter->bindParam(':upid', $upid, PDO::PARAM_STR);
-            $updateEncounter->execute();
 
             logMessage("Client with UPID: $upid successfully registered.");
         } else {
