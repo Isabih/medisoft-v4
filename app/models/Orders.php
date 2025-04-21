@@ -116,35 +116,64 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
-  public function getDrugOrders($client_id, $date = null,$service = null)
+  public function getDrugOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
-    FROM orders o
-    JOIN products p ON o.item = p.prod_id
-    WHERE o.type='med' AND o.client_id = :client_id";
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
+  FROM orders o JOIN products p ON o.item = p.prod_id WHERE o.type='med' AND o.client_id = :client_id AND o.deleted=0";
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+
+  // update drugs
+  public function updateMed($data)
+  {
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'";
+
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      $this->db->commit();
+
+      return ['status' => 'success', 'message' => 'Med updated successfully'];
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
   }
   public function getConsultOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o
-    JOIN acts a ON o.item = a.act_id
-    WHERE o.type='consultation' AND o.client_id = :client_id";
+    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type='consultation' AND o.client_id = :client_id AND o.deleted = 0";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
@@ -161,13 +190,39 @@ class Orders
     }
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  // update consultation
+  public function updateConsult($data)
+  {
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'consultation'";
+
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      $this->db->commit();
+
+      return ['status' => 'success', 'message' => 'Consultation updated successfully'];
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
   }
   public function getExamOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o
-    JOIN acts a ON o.item = a.act_id
-    WHERE o.type='laboratoire' AND o.client_id = :client_id";
+    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type='laboratoire' AND o.client_id = :client_id AND o.deleted = 0";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
@@ -185,12 +240,39 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  // update exams/ orders 
+  public function updateExam($data)
+  {
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'laboratoire'";
+
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      $this->db->commit();
+
+      return ['status' => 'success', 'message' => 'Exam updated successfully'];
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      return ['status' => 'error', 'message' => $e->getMessage()];
+    }
+  }
+
   public function getConsumOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable,o.insured
-    FROM orders o
-    JOIN consommables c ON o.item = c.id
-    WHERE o.type='consommable' AND o.client_id = :client_id";
+    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable,o.insured
+    FROM orders o JOIN consommables c ON o.item = c.id WHERE o.type='consommable' AND o.client_id = :client_id AND o.deleted=0";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
@@ -207,19 +289,66 @@ class Orders
     }
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  // update consum
+  public function updateConsums($data)
+  {
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'consommable' AND deleted = 0";
+      $stmtCheck = $this->db->prepare($sqlCheck);
+      $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $stmtCheck->execute();
+
+      // If no such order exists, return an error
+      if ($stmtCheck->rowCount() == 0) {
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already updated"]);
+        return;
+      }
+
+      // Perform the soft delete
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'consommable'";
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      if ($result) {
+        $this->db->commit();
+        return ['status' => 'success', 'message' => 'Consommable updated successfully'];
+      } else {
+        $this->db->rollBack();
+        http_response_code(500);
+        return ['status' => 'error', 'message' => 'Failed to update the act'];
+      }
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
+    }
   }
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o
-    JOIN acts a ON o.item = a.act_id
-    WHERE o.type='soins' AND o.client_id = :client_id";
+    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
+            FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type = 'soins' AND o.client_id = :client_id AND o.deleted = 0";  
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
     if ($date) {
@@ -229,8 +358,56 @@ class Orders
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
     $stmt->execute();
+
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
+  // update acts
+  public function updateActs($data)
+  {
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'soins' AND deleted = 0";
+      $stmtCheck = $this->db->prepare($sqlCheck);
+      $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $stmtCheck->execute();
+
+      if ($stmtCheck->rowCount() == 0) {
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already deleted"]);
+        return;
+      }
+
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'soins'";
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      if ($result) {
+        $this->db->commit();
+        return ['status' => 'success', 'message' => 'Acts updated successfully'];
+      } else {
+        $this->db->rollBack();
+        http_response_code(500);
+        return ['status' => 'error', 'message' => 'Failed to update the act'];
+      }
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
+    }
+  }
+
   public function deleteOrder($order_id)
   {
     $sql = "DELETE FROM orders WHERE id = :order_id";
@@ -262,11 +439,7 @@ class Orders
   }
   public function getHospitalOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o
-    JOIN acts a ON o.item = a.act_id
-    LEFT JOIN hospital h ON o.order_id = h.order_id
-    WHERE o.type='hospitalisation' AND o.client_id = :client_id";
+    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act FROM orders o JOIN acts a ON o.item = a.act_id LEFT JOIN hospitals h ON o.order_id = h.order_id WHERE o.type='hospitalisation' AND o.client_id = :client_id AND o.deleted=0";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
@@ -284,45 +457,51 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-  public function getDiagOrders($client_id, $date = null)
+  // update hosp
+  public function updateHosp($data)
   {
-    $sql = "SELECT d.english FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id";
-
-    if ($date) {
-      $sql .= " AND dc.date = :date";
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
     }
 
-    $stmt = $this->db->prepare($sql);
-    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    $this->db->beginTransaction();
 
-    if ($date) {
-      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+    try {
+      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'hospitalisation' AND deleted = 0";
+      $stmtCheck = $this->db->prepare($sqlCheck);
+      $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $stmtCheck->execute();
+
+      if ($stmtCheck->rowCount() == 0) {
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already deleted"]);
+        return;
+      }
+
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'hospitalisation'";
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      if ($result) {
+        $this->db->commit();
+        return ['status' => 'success', 'message' => 'Hosp updated successfully'];
+      } else {
+        $this->db->rollBack();
+        http_response_code(500);
+        return ['status' => 'error', 'message' => 'Failed to update the hosp'];
+      }
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
     }
-
-    $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-  public function getSecDiagOrders($client_id, $date = null)
-  {
-    $sql = "SELECT d.diagnostic FROM diagnostic d JOIN diag_client_s dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id";
-
-    if ($date) {
-      $sql .= " AND dc.date = :date";
-    }
-
-    $stmt = $this->db->prepare($sql);
-    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
-
-    if ($date) {
-      $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-    }
-
-    $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-  }
-
   public function getAmbOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act

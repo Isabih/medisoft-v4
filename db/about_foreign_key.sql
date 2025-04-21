@@ -48,7 +48,10 @@ DELETE FROM patients;
 ALTER TABLE patients AUTO_INCREMENT = 1;
 
 
+ 
+DELETE FROM posologies;
 
+ALTER TABLE posologies AUTO_INCREMENT = 1;
 
 
 DELETE FROM upid_patients;
