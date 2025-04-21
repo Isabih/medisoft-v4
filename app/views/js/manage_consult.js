@@ -214,7 +214,7 @@ function showAmb(amb) {
 
   amb.forEach((amb) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
     item.textContent = ` - ${amb.price} FRW -->${amb.act}`;
     item.onclick = () => insertValueAmb(amb);
     dropdown.appendChild(item);
