@@ -101,22 +101,16 @@
 	</div>
 	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
 		<div class="d-flex align-items-start">
-			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe"
-				src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
-				style="border: none; max-width: 17%; "></iframe>
+			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>" style="border: none; max-width: 29%; "></iframe>
 
-			<div class="d-flex align-items-center justify-content-center" style="width: 6%; padding-left: 10px;">
-
+			<div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
 				<input type="hidden" name="paid" id="paid" value="1">
 				<input type="hidden" name="client_id" id="client_id" value="<?= $code ?>">
 				<input type="hidden" name="date" id="date" value="<?= $date ?>">
 				<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
 				<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>
 				<iframe id="receipt-iframe" style="display: none;"></iframe>
-
 			</div>
 		</div>
 	</div>
-
-
 </div>

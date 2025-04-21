@@ -23,10 +23,10 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
 	<input type="hidden" id="date" value="<?php echo $date; ?>" />
 	<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
-	<div id="receipt-container" class="container mt-1">
+	<div id="receipt-container" class="container mt-1" style="overflow-x: hidden;">
 		<div class="row justify-content-center">
 			<!-- Receipt Box -->
-			<div class="col-md-6">
+			<div class="col-md-5 col-sm-12 col-xs-12">
 				<div class="bg-white p-3" id="printMe">
 					<font size="-2" face="Tahoma, Geneva, sans-serif">
 						<center>
