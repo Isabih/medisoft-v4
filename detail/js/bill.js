@@ -86,8 +86,8 @@ async function fetchOrders() {
   totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
 }
 
-setInterval(fetchOrders, 3000); // Refresh every 3 seconds
-fetchOrders();
+// setInterval(fetchOrders, 3000); // Refresh every 3 seconds
+// fetchOrders();
 // window.addEventListener("DOMContentLoaded", () => {
 // });
 
