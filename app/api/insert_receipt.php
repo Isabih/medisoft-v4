@@ -18,13 +18,13 @@ $pdo = $database->connect();
 
 try {
   // 1. Get new receipts ID
-  $stmt = $pdo->query("SELECT MAX(receipt_id) AS last_id FROM receipt");
+  $stmt = $pdo->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
   $last = $stmt->fetch(PDO::FETCH_ASSOC);
   $new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
 
   if ($all) {
     // 2. Fetch all orders for that client/date with status 'finished'
-    $orders = $pdo->prepare("SELECT item FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
+    $orders = $pdo->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
     $orders->execute([':client_id' => $client_id, ':date' => $receipt_date]);
     $orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
 

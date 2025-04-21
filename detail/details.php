@@ -94,7 +94,7 @@ $service = $client['service_id'];
 							</div>
 						</div>
 						<div class="row bg-white p-1 m-1 rounded border border-success"
-							style="width: 20%; overflow: auto; max-height: 310px;">
+							style="width: 20%; overflow-x:hidden; overflow-y: auto; max-height: 310px;">
 							<?php
 							require_once __DIR__ . '/sections/receipt_on_right.php';
 							?>
