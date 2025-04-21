@@ -84,7 +84,7 @@
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#a3f099">
-						<th colspan="2" class="fs-5">TICKET MODERATEUR </th>
+						<th colspan="2" class="fs-5">Assurance (TICKET MODERATEUR) </th>
 					</tr>
 				</thead>
 				<tbody>
