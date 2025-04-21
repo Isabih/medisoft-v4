@@ -1,7 +1,7 @@
 <input type="hidden" id="code" value="<?php echo $code; ?>" />
 <input type="hidden" id="date" value="<?php echo $date; ?>" />
 <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
-<input type="text" id="percentage" value="<?php echo $perc; ?>" />
+<input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
 <font size="-2" face="Tahoma, Geneva, sans-serif">
     <center>
         <strong>RECEIPT</strong><br />
