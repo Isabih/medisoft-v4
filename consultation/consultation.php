@@ -25,7 +25,7 @@ if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
   header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
   exit;
 }
-  $service_name = htmlspecialchars($client['service']);
+$service_name = htmlspecialchars($client['service']);
 
 ?>
 
@@ -90,7 +90,7 @@ if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -109,7 +109,7 @@ if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
                   // On page load, retrieve the existing zone selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -142,7 +142,7 @@ if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
                   // Function to update NAC selection via API.
                   function updateNACSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -161,7 +161,7 @@ if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
                   // On page load, retrieve the existing NAC selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -216,11 +216,11 @@ if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
             <div class="row">
               <div class="col-md-2">
                 <?php
-                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' ;
-                if($client['service_id'] == $_GET['service']){
-                  echo $service_name ;
-                }else{
-                  echo'<font size=2 color=white>Should be in </font>'.$service_name;
+                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                if ($client['service_id'] == $_GET['service']) {
+                  echo $service_name;
+                } else {
+                  echo '<font size=2 color=white>Should be in </font>' . $service_name;
                 }
                 echo '</span>';
                 ?>

@@ -56,7 +56,8 @@ END;
 UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code 
-UPDATE clients SET section = 0513;
+UPDATE clients SET section = 440;
+UPDATE patients SET section = 440;
 UPDATE clients SET transfered = 0;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
@@ -64,7 +65,7 @@ UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clie
 SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
-UPDATE clients SET nida = REPLACE(nida, '_', '') WHERE nida LIKE '%_%';
+UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
