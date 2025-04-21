@@ -101,7 +101,7 @@
 	</div>
 	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
 		<div class="d-flex align-items-start">
-			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>" style="border: none; max-width: 29%; "></iframe>
+			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; max-width: 29%; "></iframe>
 
 			<div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
 				<input type="hidden" name="paid" id="paid" value="1">

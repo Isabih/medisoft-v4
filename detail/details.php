@@ -79,8 +79,8 @@ $service = $client['service_id'];
 									Fiche MUSA
 								</a>
 							<?php endif; ?>
-							<input type="text" name="code" value="<?= $code ?>" id="clientId">
-							<input type="text" name="date" value="<?= $date ?>" id="clientDate">
+							<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
+							<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden>
 							<button id="completeBtn" type="submit" name="complete" class="btn btn-warning m-2">Complete</button>
 							<a href="../homex.php" class="btn btn-primary m-2"> Suivant / Next </a>
 						</div>
