@@ -1,7 +1,7 @@
-async function fetchConsults(query,insu) {
+async function fetchConsults(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consultation";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -12,10 +12,10 @@ async function fetchConsults(query,insu) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchExam(query,insu) {
+async function fetchExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -27,7 +27,7 @@ async function fetchExam(query,insu) {
   }
 }
 async function fetchDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_diagnostic.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -39,8 +39,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic
-  _sec.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -54,7 +53,7 @@ async function fetchSecondDiag(query) {
 async function fetchConsum(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = `http://localhost/medisoft/app/api/get_consumable.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_consumable.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -65,10 +64,10 @@ async function fetchConsum(query) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchActs(query,insu) {
+async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -79,10 +78,10 @@ async function fetchActs(query,insu) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchHosp(query,insu) {
+async function fetchHosp(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "hospitalisation";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -96,7 +95,7 @@ async function fetchHosp(query,insu) {
 async function fetchAmb(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "ambulance";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -156,7 +155,7 @@ function showSecondDiag(seconds) {
   seconds.forEach((second) => {
     const item = document.createElement("div");
     item.classList.add("suggestion-item");
-    item.textContent = ` - ${second.id} --:${second.english} / ${second.french}`;
+    item.textContent = ` - ${second.id} --:${second.diagnostic} `;
     item.onclick = () => insertValueSecondDiag(second);
     dropdown.appendChild(item);
   });
@@ -169,7 +168,9 @@ function showConsum(consums) {
 
   consums.forEach((consum) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
     item.textContent = ` - ${consum.unit_price} FRW -->${consum.name_consommable}`;
     item.onclick = () => insertValueConsum(consum);
     dropdown.appendChild(item);
@@ -183,7 +184,9 @@ function showActs(acts) {
 
   acts.forEach((act) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
     item.textContent = ` - ${act.price} FRW -->${act.act}`;
     item.onclick = () => insertValueActs(act);
     dropdown.appendChild(item);
@@ -211,7 +214,7 @@ function showAmb(amb) {
 
   amb.forEach((amb) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
     item.textContent = ` - ${amb.price} FRW -->${amb.act}`;
     item.onclick = () => insertValueAmb(amb);
     dropdown.appendChild(item);
@@ -225,7 +228,7 @@ async function fetchDrugs(query) {
     return;
   }
 
-  const url = `http://localhost/medisoft/app/api/get_drug.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_drug.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -285,7 +288,9 @@ function updateStockMessageConsum() {
 }
 function checkQuantityConsum() {
   let availableQty = parseInt(document.getElementById("qttyConsum").value || 0);
-  let enteredQty = parseInt(document.getElementById("quantityConsum").value || 0);
+  let enteredQty = parseInt(
+    document.getElementById("quantityConsum").value || 0
+  );
   let feedback = document.getElementById("qtyconsum-feedback");
 
   if (availableQty === 0) {
@@ -325,7 +330,7 @@ function insertValueDrug(drug) {
   updateStockMessage(); // Update stock message
 }
 function insertValueSecondDiag(second) {
-  document.getElementById("searchSecondDiag").value = second.english;
+  document.getElementById("searchSecondDiag").value = second.diagnostic;
   document.getElementById("secdiagid").value = second.id;
   document.getElementById("searchResultsSecondDiag").style.display = "none";
 }
@@ -335,8 +340,10 @@ function insertValueConsum(consum) {
   document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
   document.getElementById("insured-consum").value = consum.insured;
+  // document.getElementById("availableQttyConsum").value = consum.qtty;
   document.getElementById("searchResultsConsum").style.display = "none";
 }
+
 function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
   document.getElementById("act_med_id").value = act.act_id;

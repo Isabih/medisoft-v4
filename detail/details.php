@@ -2,13 +2,16 @@
 <html lang="en">
 <?php
 session_start();
+$service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-$code = isset($_GET['code1']) ? trim($_GET['code1']) : 1;
+$code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
+// if (isset($_GET['code1'])) {
+// 	$code = $_GET['code1'];
+// }
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 
@@ -25,7 +28,6 @@ $service = $client['service_id'];
 	<link rel="stylesheet" href="css/style.css">
 	<link href="css/bill.css" rel="stylesheet" type="text/css" />
 	<script src="../app/views/js/manage_consult.js"></script>
-	<script src="js/opd.js"></script>
 	<title>Medisoft OPD</title>
 	<style>
 		body {
@@ -53,22 +55,13 @@ $service = $client['service_id'];
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
 						?>
-						<span class="badge bg-success text-light m-2 p-2 rounded">
-							<i class="fas fa-check-circle"></i> Paid
-						</span>
 						<!-- <span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-times-circle"></i> Not Paid
-						</span>
-						<span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
+						</span> -->
+						<!-- <span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
 							<i class="fas fa-exclamation-circle"></i> Pending
-						</span>
-						<span class="badge bg-info text-light my-2 mr-3 p-2 rounded">
-							<i class="fas fa-info-circle"></i> Incomplete
 						</span> -->
 						<!-- did not pay last time -->
-						<!-- <span class="badge bg-warning text-light my-2 mr-3 p-2 rounded">
-							<i class="fas fa-question-circle"></i> Did not pay last time
-						</span> -->
 					</div>
 				</div>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
@@ -79,10 +72,12 @@ $service = $client['service_id'];
 							?>
 						</div>
 						<div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
+							<?php if($insu =="MUSA"):?>
 							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
 								class="btn btn-info m-2">
 								Fiche MUSA
 							</a>
+							<?php endif; ?>
 							<button class="btn btn-warning m-2">Complete</button>
 							<a href="../homex.php" class="btn btn-primary m-2"> Suivant / Next </a>
 						</div>
@@ -99,58 +94,17 @@ $service = $client['service_id'];
 							</div>
 						</div>
 						<div class="row bg-white p-1 m-1 rounded border border-success"
-							style="width: 20%; overflow: auto; max-height: 310px;">
-							<input type="hidden" id="code" value="<?php echo $code; ?>" />
-							<input type="hidden" id="date" value="<?php echo $date; ?>" />
-							<font size="-2" face="Tahoma, Geneva, sans-serif">
-								<center>
-									<strong>RECEIPT</strong><br />
-									-------------------------------------<br />
-									<!-- _________________________<br /> -->
-									<table class="table table-sm table-borderless mb-1">
-										<tbody id="orders-body" class=" justify-content-between "></tbody>
-									</table>
-									-------------------------------------<br />
-
-									<div class="d-flex justify-content-between ">
-										<span><strong>TOTAL</strong></span>
-										<span id="total-amount"><strong>0 RWF</strong></span>
-									</div>
-									<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-										<div class="d-flex justify-content-between">
-											<span><strong>Total (insured):</strong></span>
-											<span id="total-insured"><strong>0 RWF</strong></span>
-										</div>
-										<div class="d-flex justify-content-between">
-											<span><strong>Total (not insured):</strong></span>
-											<span id="total-not-insured"><strong>0 RWF</strong></span>
-										</div>
-										<div class="d-flex justify-content-between">
-											<span><strong>TM:</strong></span>
-											<span id="tm-amount"><strong>0 RWF</strong></span>
-										</div>
-										<div class="d-flex justify-content-between">
-											<span><strong>TM-Ambulance:</strong></span>
-											<span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
-										</div>
-										<div class="d-flex justify-content-between h6">
-											<span><strong>TOTAL DUE:</strong></span>
-											<span id="tot-due-amount"><strong>0 RWF</strong></span>
-										</div>
-									<?php endif; ?>
-
-									<hr style="border:1px solid #000;" />
-									Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
-									By: <?php echo $_SESSION['name'] ?? ''; ?><br />
-								</center>
-							</font>
+							style="width: 20%; overflow-x:hidden; overflow-y: auto; max-height: 310px;">
+							<?php
+							require_once __DIR__ . '/sections/receipt_on_right.php';
+							?>
 						</div>
 
 					</div>
 					<div class="col-md-12 mt-1 mx-1 bg-white">
 						<div class="row ">
 							<?php
-							require_once __DIR__ . '/../app/views/manage_invoice.php';
+							require_once __DIR__ . '/../app/views/manage_invoice_details.php';
 							?>
 						</div>
 					</div>
