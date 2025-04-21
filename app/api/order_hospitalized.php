@@ -22,12 +22,14 @@ class OrdersAPI
   {
     $method = $_SERVER['REQUEST_METHOD'];
     $input = json_decode(file_get_contents("php://input"), true);
+    $hosp = json_decode(file_get_contents("php://input"), true);
 
     switch ($method) {
       case 'POST':
         $this->handlePost($input);
         break;
       case 'PUT':
+        $this->updateHosp($hosp);
         // You can implement PUT logic if needed
         break;
       case 'DELETE':
@@ -154,6 +156,34 @@ class OrdersAPI
 
     // Return the orders as JSON
     echo json_encode($orders);
+  }
+  private function updateHosp($hosp)
+  {
+    if (!$hosp || empty($hosp['order_id']) || empty($hosp['client_id'])) {
+      http_response_code(400);
+      echo json_encode(["status" => "error", "message" => "Missing required fields: order_id and client_id"]);
+      return;
+    }
+
+    $hospData = [
+      "client_id" => $hosp['client_id'],
+      "order_id" => $hosp['order_id'],
+      "date" => $hosp['date'] ?? date('Y-m-d'),
+    ];
+
+    // Call the model method to perform the soft delete
+    $result = $this->ordersModel->updateHosp($hospData);
+
+    if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
+      http_response_code(200);
+      echo json_encode($result);
+    } else {
+      http_response_code(500);
+      echo json_encode([
+        "status" => "error",
+        "message" => $result['message'] ?? "Failed to update hosp"
+      ]);
+    }
   }
 }
 

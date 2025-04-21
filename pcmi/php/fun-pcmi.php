@@ -22,7 +22,7 @@ function input_box($link, $pcmid, $code, $date)
 {
     if (isset($code)) {
         // include('../link.php');
-        echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
+        echo ' <input type="text" style="width:45px;padding:6px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
                     onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
         $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
         $retval_select = mysqli_query($link, $select);
@@ -40,7 +40,7 @@ function plaintes($link, $date, $code, $ind_id)
 {
     // include('../link.php');
 
-    echo ' <textarea class="form-control h4" col="20" rows="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" value="' . $ind_id . '" placeholder="Plaintes....." onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',true,' . ')">';
+    echo ' <textarea class="form-control h4" style="padding:6px;border-radius:5px;border:1px solid #92f;" col="20" rows="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" value="' . $ind_id . '" placeholder="Plaintes....." onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',true,' . ')">';
     $select = "SELECT comment FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$ind_id";
     $retval_select = mysqli_query($link, $select);
     if ($qry_ret = mysqli_num_rows($retval_select) > 0) {

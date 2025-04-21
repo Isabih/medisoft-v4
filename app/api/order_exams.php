@@ -15,13 +15,14 @@ class OrdersAPI
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
+    $exam = json_decode(file_get_contents("php://input"), true);
 
     switch ($method) {
       case 'POST':
         $this->insertOrder();
         break;
       case 'PUT':
-        $this->updateOrder();
+        $this->updateExam($exam);
         break;
       case 'DELETE':
         $this->deleteOrder();
@@ -69,23 +70,31 @@ class OrdersAPI
     }
   }
 
-  private function updateOrder()
+  private function updateExam($exam)
   {
-    $input = json_decode(file_get_contents("php://input"), true);
-    if (!$input || !isset($input['id'])) {
+    if (!$exam) {
       http_response_code(400);
-      echo json_encode(["message" => "Invalid input, ID required"]);
+      echo json_encode(["status" => "error", "message" => "Invalid JSON input"]);
       return;
     }
 
-    $result = $this->ordersModel->updateOrder($input);
+    $examData = [
+      "client_id" => $exam['client_id'] ?? null,
+      "order_id" => $exam['order_id'] ?? null,
+      "date" => $exam['date'] ?? date('Y-m-d'),
+    ];
+
+    $result = $this->ordersModel->updateExam($examData);
+
     if ($result) {
-      echo json_encode(["message" => "Order updated successfully"]);
+      http_response_code(200);
+      echo json_encode(["status" => "success", "message" => "Exam updated successfully"]);
     } else {
       http_response_code(500);
-      echo json_encode(["message" => "Error updating order"]);
+      echo json_encode(["status" => "error", "message" => "Failed to update exam"]);
     }
   }
+
 
   private function deleteOrder()
   {
@@ -119,6 +128,8 @@ class OrdersAPI
     $orders = $this->ordersModel->getExamOrders($client_id, $date);
     echo json_encode($orders);
   }
+  // private function updateExam($exam)
+ 
 }
 
 $api = new OrdersAPI();
