@@ -340,7 +340,7 @@ class Orders
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
-            FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type = 'soins' AND o.client_id = :client_id AND o.deleted = 0";  
+            FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type = 'soins' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
@@ -504,10 +504,8 @@ class Orders
   }
   public function getAmbOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o
-    JOIN acts a ON o.item = a.act_id
-    WHERE o.type='ambulance' AND o.client_id = :client_id";
+    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
+    FROM orders o  JOIN acts a ON o.item = a.act_id  WHERE o.type='ambulance' AND o.client_id = :client_id AND o.deleted=0";
     if ($date) {
       $sql .= " AND o.date = :date";
     }
@@ -525,5 +523,51 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function updateAmb($data)
 
+  {
+    if (empty($data['order_id'])) {
+      // Return an error if order_id is empty
+      http_response_code(400);
+      echo json_encode(["message" => "order_id is required"]);
+      return;
+    }
+
+    $this->db->beginTransaction();
+
+    try {
+      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'ambulance' AND deleted = 0";
+      $stmtCheck = $this->db->prepare($sqlCheck);
+      $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $stmtCheck->execute();
+
+      // If no such order exists, return an error
+      if ($stmtCheck->rowCount() == 0) {
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already updated"]);
+        return;
+      }
+
+      // Perform the soft delete
+      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'ambulance'";
+      $stmt = $this->db->prepare($sql);
+      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+
+      $result = $stmt->execute();
+
+      if ($result) {
+        $this->db->commit();
+        return ['status' => 'success', 'message' => 'ambulance updated successfully'];
+      } else {
+        $this->db->rollBack();
+        http_response_code(500);
+        return ['status' => 'error', 'message' => 'Failed to update the act'];
+      }
+    } catch (Exception $e) {
+      $this->db->rollBack();
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
+    }
+  }
 }
