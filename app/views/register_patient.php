@@ -251,7 +251,7 @@
         <div id="suggestions" class="suggestions"></div>
         <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
             placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
-        <input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID" required >
+        <input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID" required>
         <input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required readonly>
         <div class="d-flex">
             <input type="text" id="d" name="d" class="form-control border border-secondary " placeholder="Day" required>
@@ -282,7 +282,7 @@
     // Function to fetch services and populate the select dropdown
     window.onload = function() {
         // API endpoint
-        const apiUrl = 'http://localhost/medisoft/app/api/get_services.php';
+        const apiUrl = 'http://localhost/hie/medisoft/app/api/get_services.php';
 
         // Fetch data from the API
         fetch(apiUrl)
