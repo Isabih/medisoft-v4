@@ -1,6 +1,7 @@
 <input type="hidden" id="code" value="<?php echo $code; ?>" />
 <input type="hidden" id="date" value="<?php echo $date; ?>" />
 <input type="hidden" id="service" value="<?php echo $service; ?>" />
+<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 <nav>
 	<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 		<button class="nav-link border border-info mr-1 active" id="nav-consum-tab" data-bs-toggle="tab"
@@ -33,17 +34,17 @@
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
 			<div id="searchResultsConsum" class="suggestions-box col-5"></div>
-			<input type="hidden" name="client_id" value="<?= $code ?>">
-			<input type="hidden" name="item" id="consum_id" readonly>
-			<input type="hidden" name="type" value="consommable" readonly>
-			<input type="hidden" name="unityp" id="priceConsum" readonly>
-			<input type="hidden" name="service" value="<?= $service ?>">
-			<input type="hidden" name="period" value="<?php echo $period; ?>">
-			<input type="hidden" name="date" value="<?= $date ?>">
-			<input type="hidden" name="status" value="finished" readonly>
-			<input type="hidden" name="insured" id="insured-consum" readonly>
-			<input type="hidden" name="availableqtty" id="qttyConsum" readonly>
-			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+			<input type="text" name="client_id" value="<?= $code ?>">
+			<input type="text" name="item" id="consum_id" readonly>
+			<input type="text" name="type" value="consommable" readonly>
+			<input type="text" name="unityp" id="priceConsum" readonly>
+			<input type="text" name="service" id="service" value="<?= $_GET['service'] ?>">
+			<input type="text" name="period" value="<?php echo $period; ?>">
+			<input type="text" name="date" value="<?= $date ?>">
+			<input type="text" name="status" value="finished" readonly>
+			<input type="text" name="insured" id="insured-consum" readonly>
+			<input type="text" name="availableqtty" id="qttyConsum" readonly>
+			<input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 			<div id="qtyconsum-feedback" class="col-5"></div>
 
 		</form>
