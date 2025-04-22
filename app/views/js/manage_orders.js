@@ -1,108 +1,120 @@
 $(document).ready(function () {
-  $(document).ready(function () {
-    var code = $("#code").val(); // Retrieve client ID from hidden input
-    var date = $("#date").val(); // Retrieve date from hidden input
-    var service = $("#service").val(); // Retrieve service from hidden input
-    var insu = $("#insu").val(); // Retrieve insu from hidden input
-    // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
+  // $(document).ready(function () {
+  var code = $("#code").val(); // Retrieve client ID from hidden input
+  var date = $("#date").val(); // Retrieve date from hidden input
+  var service = $("#service").val(); // Retrieve service from hidden input
+  var insu = $("#insu").val(); // Retrieve insu from hidden input
+  // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
 
-    // Load orders when the page loads
-    loadDrugOrders(code, date, service);
-    loadConsumOrders(code, date, service); 
-    loadExamOrders(code, date, service); 
-    loadConsultOrders(code, date, service); 
-    loadDiagOrders(code, date, service); 
-    loadSecDiagOrders(code, date, service); 
-    loadActsOrders(code, date, service); 
-    loadHospOrders(code, date, service); 
-    loadAmbOrders(code, date, service); 
-    loadReferOrders(code, date, service); 
-    fetchOrders(code, date, insu); 
+  // Load orders when the page loads
+  loadDrugOrders(code, date, service);
+  loadConsumOrders(code, date, service);
+  loadExamOrders(code, date, service);
+  loadConsultOrders(code, date, service);
+  loadDiagOrders(code, date, service);
+  loadSecDiagOrders(code, date, service);
+  loadActsOrders(code, date, service);
+  loadHospOrders(code, date, service);
+  loadAmbOrders(code, date, service);
+  loadReferOrders(code, date, service);
+  // ✅ Try to fetch orders on page load
+  try {
+    fetchOrders(code, date, insu);
+  } catch (err) {
+    console.error("Error fetching initial orders:", err);
+  }
 
-  });
+  // });
 
   async function fetchOrders(code, date, insu) {
-    const response = await fetch(
-      `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
-    );
+    try {
+      const response = await fetch(
+        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+      );
   
-    const result = await response.json(); // parse once!
+      const result = await response.json(); // parse once!
   
-    const tableBody = document.querySelector("#orders-body");
-    const totalElement = document.querySelector("#total-amount");
-    const insuredElement = document.querySelector("#total-insured");
-    const notinsuredElement = document.querySelector("#total-not-insured");
-    const tmElement = document.querySelector("#tm-amount");
-    const tmAmbulanceElement = document.querySelector("#tm-ambulance-amount");
-    const totDueElement = document.querySelector("#tot-due-amount");
+      const tableBody = document.querySelector("#orders-body");
+      const totalElement = document.querySelector("#total-amount");
+      const insuredElement = document.querySelector("#total-insured");
+      const notinsuredElement = document.querySelector("#total-not-insured");
+      const tmElement = document.querySelector("#tm-amount");
+      const tmAmbulanceElement = document.querySelector("#tm-ambulance-amount");
+      const totDueElement = document.querySelector("#tot-due-amount");
   
-    tableBody.innerHTML = "";
+      tableBody.innerHTML = "";
   
-    // Display insured orders
-    result.orders_insured.forEach((order) => {
-      const itemRow = document.createElement("tr");
-      itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-      tableBody.appendChild(itemRow);
+      // Display insured orders
+      if (Array.isArray(result.orders_insured)) {
+        result.orders_insured.forEach((order) => {
+          const itemRow = document.createElement("tr");
+          itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
+          tableBody.appendChild(itemRow);
   
-      const detailRow = document.createElement("tr");
-      detailRow.innerHTML = `
-        <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-        <td class="text-end">${Number(order.line_total_insured).toFixed(
-          0
-        )} RWF</td>
-      `;
-      tableBody.appendChild(detailRow);
-    });
+          const detailRow = document.createElement("tr");
+          detailRow.innerHTML = `
+            <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
+            <td class="text-end">${Number(order.line_total_insured).toFixed(0)} RWF</td>
+          `;
+          tableBody.appendChild(detailRow);
+        });
+      }
   
-    // Display not insured orders
-    result.orders_not_insured.forEach((order) => {
-      const itemRow = document.createElement("tr");
-      itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-      tableBody.appendChild(itemRow);
+      // Display not insured orders
+      if (Array.isArray(result.orders_not_insured)) {
+        result.orders_not_insured.forEach((order) => {
+          const itemRow = document.createElement("tr");
+          itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
+          tableBody.appendChild(itemRow);
   
-      const detailRow = document.createElement("tr");
-      detailRow.innerHTML = `
-        <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-        <td class="text-end">${Number(order.line_total_not_insured).toFixed(
-          0
-        )} RWF</td>
-      `;
-      tableBody.appendChild(detailRow);
-    });
+          const detailRow = document.createElement("tr");
+          detailRow.innerHTML = `
+            <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
+            <td class="text-end">${Number(order.line_total_not_insured).toFixed(0)} RWF</td>
+          `;
+          tableBody.appendChild(detailRow);
+        });
+      }
   
-    // Display ambulance orders
-    result.orders_ambulance.forEach((order) => {
-      const itemRow = document.createElement("tr");
-      itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-      tableBody.appendChild(itemRow);
+      // Display ambulance orders
+      if (Array.isArray(result.orders_ambulance)) {
+        result.orders_ambulance.forEach((order) => {
+          const itemRow = document.createElement("tr");
+          itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
+          tableBody.appendChild(itemRow);
   
-      const detailRow = document.createElement("tr");
-      detailRow.innerHTML = `
-        <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-        <td class="text-end">${Number(order.line_total_ambulance).toFixed(
-          0
-        )} RWF</td>
-      `;
-      tableBody.appendChild(detailRow);
-    });
+          const detailRow = document.createElement("tr");
+          detailRow.innerHTML = `
+            <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
+            <td class="text-end">${Number(order.line_total_ambulance).toFixed(0)} RWF</td>
+          `;
+          tableBody.appendChild(detailRow);
+        });
+      }
   
-    // Extract totals
-    const totalInsured = Number(result.total_insured) || 0;
-    const totalNotInsured = Number(result.total_not_insured) || 0;
-    const tm = totalInsured * 0.15 || 0;
-    const tmAmbulance = Number(result.total_ambulance) || 0;
+      // Extract totals safely
+      const totalInsured = Number(result.total_insured) || 0;
+      const totalNotInsured = Number(result.total_not_insured) || 0;
+      const tm = totalInsured * 0.15 || 0;
+      const tmAmbulance = Number(result.total_ambulance) || 0;
   
-    const totalAmount = totalInsured + totalNotInsured;
-    const totalDue = tm + totalNotInsured + tmAmbulance;
+      const totalAmount = totalInsured + totalNotInsured;
+      const totalDue = tm + totalNotInsured + tmAmbulance;
   
-    // Display values
-    totalElement.textContent = `${totalAmount.toFixed(0)} RWF`;
-    insuredElement.textContent = `${totalInsured.toFixed(0)} RWF`;
-    notinsuredElement.textContent = `${totalNotInsured.toFixed(0)} RWF`;
-    tmElement.textContent = `${tm.toFixed(0)} RWF`;
-    tmAmbulanceElement.textContent = `${tmAmbulance.toFixed(0)} RWF`;
-    totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
+      // Display values
+      totalElement.textContent = `${totalAmount.toFixed(0)} RWF`;
+      insuredElement.textContent = `${totalInsured.toFixed(0)} RWF`;
+      notinsuredElement.textContent = `${totalNotInsured.toFixed(0)} RWF`;
+      tmElement.textContent = `${tm.toFixed(0)} RWF`;
+      tmAmbulanceElement.textContent = `${tmAmbulance.toFixed(0)} RWF`;
+      totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
+  
+    } catch (error) {
+      console.error("Error fetching updated orders after receipt:", error);
+      alert("Une erreur est survenue lors du chargement des données.");
+    }
   }
+  
 
   // Form submission with AJAX
   $("#orderDrugForm").submit(function (e) {
@@ -126,14 +138,13 @@ $(document).ready(function () {
       success: function (response) {
         $("#orderDrugForm")[0].reset();
         loadDrugOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function (xhr) {
         alert("Error submitting order! " + xhr.responseText);
       },
     });
   });
-
   function loadDrugOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -242,7 +253,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderConsumForm")[0].reset();
         loadConsumOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -337,7 +348,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -455,7 +466,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderConsultForm")[0].reset();
         loadConsultOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -577,7 +588,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderActForm")[0].reset();
         loadActsOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -683,7 +694,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderHospForm")[0].reset();
         loadHospOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -828,7 +839,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderAmbForm")[0].reset();
         loadAmbOrders(code, date, service);
-        fetchOrders(code, date, insu); 
+        fetchOrders(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -1222,4 +1233,63 @@ $(document).ready(function () {
       error: function () {},
     });
   }
+
+  // ✅ Payer button click handler
+  $("#payer-btn").on("click", async function () {
+    const button = this;
+
+    // If already successful, just print
+    if (button.classList.contains("btn-success")) {
+      document.getElementById("receipt-iframe").contentWindow.print();
+      return;
+    }
+
+    const client_id = $('input[name="client_id"]').val();
+    const receipt_date = $('input[name="date"]').val();
+    const insu = $('select[name="insu"]').val() || "0";
+
+    button.disabled = true;
+    button.innerHTML = "<span>Processing...</span>";
+
+    try {
+      const response = await fetch("http://localhost/hie/medisoft/app/api/insert_receipt.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          client_id: client_id,
+          receipt_date: receipt_date,
+          all: 1,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.status === "success") {
+        // ✅ Fetch orders again after receipt is created
+        try {
+          await fetchOrders(client_id, receipt_date, insu);
+        } catch (fetchErr) {
+          console.error("Error fetching updated orders after receipt:", fetchErr);
+        }
+
+        button.classList.remove("btn-primary");
+        button.classList.add("btn-success");
+        button.innerHTML = "<span>PRINT</span>";
+        button.disabled = false;
+
+        $("#receipt-iframe").css("border", "2px solid green");
+      } else {
+        alert("Error: " + data.message);
+        button.innerHTML = "<span>PAYER</span>";
+        button.disabled = false;
+      }
+    } catch (err) {
+      console.error("Failed to insert receipt:", err);
+      alert("Failed to insert receipt");
+      button.innerHTML = "<span>PAYER</span>";
+      button.disabled = false;
+    }
+  });
 });
