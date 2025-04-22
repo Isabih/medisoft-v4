@@ -13,7 +13,6 @@ $(document).ready(function () {
   loadAmbOrders(code, date, service);
   // ✅ Try to fetch orders on page load
   try {
-    alert(insu);
     fetchOrders(code, date, insu);
   } catch (err) {
     console.error("Error fetching initial orders:", err);
@@ -22,6 +21,17 @@ $(document).ready(function () {
   // });
 
   async function fetchOrders(code, date, insu) {
+    alert(code + '~~' + insu + '---' + date);
+    // Check if required fields are present
+    if (!code || !date || !insu) {
+      const msgEl = document.getElementById("responseMsg");
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-warning">Missing URL parameters.</div>`;
+      }
+      return;
+    }
+
+    // Fetch data from the server
     try {
       const response = await fetch(
         `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
@@ -108,6 +118,7 @@ $(document).ready(function () {
       console.error("Error fetching updated orders after receipt:", error);
       // alert("Une erreur est survenue lors du chargement des données.");
     }
+
   }
   
   $("#orderConsumForm").submit(function (e) {
