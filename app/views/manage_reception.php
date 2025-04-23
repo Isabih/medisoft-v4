@@ -1,6 +1,7 @@
 <input type="hidden" id="code" value="<?php echo $code; ?>" />
 <input type="hidden" id="date" value="<?php echo $date; ?>" />
 <input type="hidden" id="service" value="<?php echo $service; ?>" />
+<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 <nav>
 	<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 		<button class="nav-link border border-info mr-1 active" id="nav-consum-tab" data-bs-toggle="tab"
@@ -65,13 +66,14 @@
 			<input type="hidden" name="item" id="consum_id" readonly>
 			<input type="hidden" name="type" value="consommable" readonly>
 			<input type="hidden" name="unityp" id="priceConsum" readonly>
-			<input type="hidden" name="service" value="<?= $service ?>">
+			<input type="hidden" name="service" id="service" value="<?= $_GET['service'] ?>">
 			<input type="hidden" name="period" value="<?php echo $period; ?>">
 			<input type="hidden" name="date" value="<?= $date ?>">
 			<input type="hidden" name="status" value="finished" readonly>
 			<input type="hidden" name="insured" id="insured-consum" readonly>
 			<input type="hidden" name="availableqtty" id="qttyConsum" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
 			<div id="qtyconsum-feedback" class="col-5"></div>
 
 		</form>
@@ -89,11 +91,12 @@
 			<input type="hidden" name="item" id="act_med_id" readonly>
 			<input type="hidden" name="type" value="soins" readonly>
 			<input type="hidden" name="unityp" id="priceActs" readonly>
-			<input type="hidden" name="service" value="<?= $service ?>">
+			<input type="hidden" name="service" id="service" value="<?= $_GET["service"] ?>">
 			<input type="hidden" name="period" value="<?php echo $period; ?>">
 			<input type="hidden" name="date" value="<?= $date ?>">
 			<input type="hidden" name="status" value="finished" readonly>
 			<input type="hidden" name="insured" id="insured_acts" readonly>
+			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
 			<input type="hidden" name="quantity" value="1" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 		</form>
@@ -118,26 +121,26 @@
 			<input type="hidden" name="item" id="act_amb_id" readonly>
 			<input type="hidden" name="type" value="ambulance" readonly>
 			<input type="hidden" name="unityp" id="priceAmb" readonly>
-			<input type="hidden" name="service" value="<?= $service ?>">
+			<input type="hidden" name="service" id="service" value="<?= $_GET["service"] ?>">
 			<input type="hidden" name="period" value="<?php echo $period; ?>">
 			<input type="hidden" name="date" value="<?= $date ?>">
 			<input type="hidden" name="status" value="finished" readonly>
 			<input type="hidden" name="insured" id="insured_amb" readonly>
+			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
 			<input type="hidden" name="quantity" value="1" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 		</form>
 	</div>
 	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
 		<div class="d-flex align-items-start">
-			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe"
-				src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>"
-				style="border: none; max-width: 29%; "></iframe>
+			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; max-width: 29%; "></iframe>
 
 			<div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
 				<input type="hidden" name="paid" id="paid" value="1">
 				<input type="hidden" name="client_id" id="client_id" value="<?= $code ?>">
 				<input type="hidden" name="date" id="date" value="<?= $date ?>">
 				<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
+				<input type="hidden" name="service" id="service" value="<?= $_GET["service"] ?>">
 				<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>
 				<iframe id="receipt-iframe" style="display: none;"></iframe>
 			</div>

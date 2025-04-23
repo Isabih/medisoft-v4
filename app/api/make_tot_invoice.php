@@ -101,22 +101,16 @@ try {
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
 
   $total_not_insured = 0;
-  // if ($insu == 'MUSA') {
-  //   foreach ($ordersNotInsured as &$order) {
-  //     $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
-  //     $total_not_insured += $order['line_total_not_insured'];
-  //   }
-  // } else {
-    $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
-    foreach ($ordersInsured as &$order) {
-      $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
-      $total_insured += $order['line_total_insured'];
-    }
-    foreach ($ordersNotInsured as &$order) {
-      $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
-      $total_not_insured += $order['line_total_not_insured'];
-    }
-  // }
+
+  $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
+  foreach ($ordersInsured as &$order) {
+    $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
+    $total_insured += $order['line_total_insured'];
+  }
+  foreach ($ordersNotInsured as &$order) {
+    $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
+    $total_not_insured += $order['line_total_not_insured'];
+  }
 
   $tm_ambulance_amount = 0;
   foreach ($ambulance as &$order) {
@@ -130,7 +124,7 @@ try {
     // "orders_not_insured" => $ordersNotInsured,
     "total_insured" => round($total_insured, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    // "orders_ambulance" => $ambulance,
+    "tm" => 0,
     "total_ambulance" => round($tm_ambulance_amount, 2),
     "insu" => $insu
   ]);
