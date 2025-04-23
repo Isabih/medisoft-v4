@@ -22,7 +22,6 @@
 				<div id="medicines-data"></div>
 				<strong>TOTAL: total</strong>
 				<hr>
-
 			</td>
 			<td id="ordersConsumTable">
 				<div id="consumable-data"></div>
@@ -51,21 +50,8 @@
 				</thead>
 				<tbody>
 					<tr class="bg-light fs-6">
-						<td class="border-bottom">
-							<div class="card p-3 shadow-sm mb-4">
-								<p><strong>Client ID:</strong> <span id="client_id">-</span></p>
-								<p><strong>Date:</strong> <span id="date">-</span></p>
-								<p><strong>Insurance:</strong> <span id="insu">-</span></p>
-								<hr>
-								<p><strong>Total Insured:</strong> <span id="insured">0</span> RWF</p>
-								<p><strong>Total Not Insured:</strong> <span id="not_insured">0</span> RWF</p>
-								<p><strong>Total Ambulance:</strong> <span id="ambulance">0</span> RWF</p>
-								<p><strong>TM:</strong> <span id="tm">0</span> RWF</p>
-								<hr>
-								<h5>Total Amount: <span id="total" class="text-success">0</span> RWF</h5>
-							</div>
-
-							<div id="responseMsg"></div>
+						<td class="border-bottom" id="ordersDiagTable">
+							<div id="diag-data"></div>
 						</td>
 					</tr>
 				</tbody>
@@ -83,7 +69,6 @@
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersSecDiagTable">
 							<div id="secdiag-data"></div>
-
 						</td>
 					</tr>
 				</tbody>
@@ -102,7 +87,6 @@
 						<td class="border-bottom" id="ordersreferTable">
 							<div id="refer-data"></div>
 						</td>
-
 					</tr>
 				</tbody>
 			</table>
