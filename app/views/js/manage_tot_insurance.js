@@ -30,7 +30,7 @@ if (code && date && insu) {
 
         const grandTotal =
           parseInt(data.total_insured || 0) +
-          parseInt(data.total_not_insured || 0) +
+          // parseInt(data.total_not_insured || 0) +
           parseInt(data.total_ambulance || 0) +
           parseInt(data.tm || 0);
 

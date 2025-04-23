@@ -93,14 +93,19 @@ $service = $client['service_id'];
 								</a>
 							<?php endif; ?>
 							<!-- tm musa -->
-							<input type="hidden" name="code" value="<?= $code ?>" id="clientId">
-							<input type="hidden" name="date" value="<?= $date ?>" id="clientDate">
-							<input type="hidden" name="service" value="<?= $service ?>" id="service">
-							<input type="hidden" name="user" value="<?= $use_id ?>" id="userId">
-							<input type="hidden" name="type" value="MUSA-TM" id="tmMusa">
-							<input type="hidden" name="unityp" value="200" id="unityp">
-							<button id="musaBtn" type="submit" name="tm-musa"
-								class="btn btn-primary m-2">TM-MUSA</button>
+							<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
+							<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
+							<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden> 
+							<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
+							<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
+							<input type="text" name="type" value="TM" id="tm_type" hidden>
+							<input type="text" name="unityp" value="200" id="unityp" hidden>
+							<input type="text" name="period" value="<?= $period ?>" id="period" hidden>
+							<input type="text" name="status" value="finished" id="status" hidden>
+							<input type="text" name="insured" value="1" id="insured" hidden>
+							<input type="text" name="quantity" value="1" id="quantity" hidden>
+							<input type="text" name="item" value="TM-<?=$insu?>" id="item" hidden>
+							<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary m-2">TM-MUSA</button>
 							<!-- complete -->
 							<input type="hidden" name="code" value="<?= $code ?>" id="clientId">
 							<input type="hidden" name="date" value="<?= $date ?>" id="clientDate">

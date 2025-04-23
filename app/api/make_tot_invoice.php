@@ -97,6 +97,24 @@ try {
   $ambulanceStmt->bindParam(':date', $date);
   $ambulanceStmt->execute();
 
+  $TMStmt = $pdo->prepare("SELECT       
+    o.order_id,
+    o.item,
+    o.type,
+    o.quantity,
+    o.unityp,
+    o.insured, 
+    a.act AS item_name
+   FROM orders o 
+   JOIN acts a ON o.item = a.act_id 
+   WHERE o.insured = 1 AND o.type = 'ambulance'
+   AND o.client_id = :client_id AND o.date = :date AND o.status = 'finished'
+  ");
+  $TMStmt->bindParam(':client_id', $client_id);
+  $TMStmt->bindParam(':date', $date);
+  $TMStmt->execute();
+
+  $tm = $TMStmt->fetchAll(PDO::FETCH_ASSOC);
   $ambulance = $ambulanceStmt->fetchAll(PDO::FETCH_ASSOC);
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
 
