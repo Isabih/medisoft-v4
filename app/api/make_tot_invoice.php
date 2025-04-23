@@ -46,7 +46,7 @@ try {
     WHERE o.insured = 1 
     AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
-    AND o.date = :date AND o.status = 'finished'
+    AND o.date = :date AND o.deleted=0
   ");
   $stmtInsured->bindParam(':client_id', $client_id);
   $stmtInsured->bindParam(':date', $date);
@@ -74,7 +74,7 @@ try {
     WHERE o.insured = 0 
     AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
-    AND o.date = :date AND o.status = 'finished'
+    AND o.date = :date AND o.deleted=0
   ");
   $stmtNotInsured->bindParam(':client_id', $client_id);
   $stmtNotInsured->bindParam(':date', $date);
@@ -91,7 +91,7 @@ try {
    FROM orders o 
    JOIN acts a ON o.item = a.act_id 
    WHERE o.insured = 1 AND o.type = 'ambulance'
-   AND o.client_id = :client_id AND o.date = :date AND o.status = 'finished'
+   AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
   ");
   $ambulanceStmt->bindParam(':client_id', $client_id);
   $ambulanceStmt->bindParam(':date', $date);
@@ -108,7 +108,7 @@ try {
    FROM orders o 
    JOIN acts a ON o.item = a.act_id 
    WHERE o.insured = 1 AND o.type = 'ambulance'
-   AND o.client_id = :client_id AND o.date = :date AND o.status = 'finished'
+   AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
   ");
   $TMStmt->bindParam(':client_id', $client_id);
   $TMStmt->bindParam(':date', $date);
@@ -136,13 +136,19 @@ try {
     $tm_ambulance_amount += $order['line_total_ambulance'];
   }
 
+  if($insu == 'MUSA'){
+    $tm = 200;
+  }else{
+    $tm = $total_insured * 0.10;
+  }
+
   echo json_encode([
     "status" => "success",
     // "orders_insured" => $ordersInsured,
     // "orders_not_insured" => $ordersNotInsured,
     "total_insured" => round($total_insured, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    "tm" => 0,
+    "tm" => $tm,
     "total_ambulance" => round($tm_ambulance_amount, 2),
     "insu" => $insu
   ]);

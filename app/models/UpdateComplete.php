@@ -48,17 +48,18 @@ class Complete
 			$service = $_POST['service'] ?? null;
 			$period = $_POST['period'] ?? '';
 			$date = $_POST['date'] ?? date('Y-m-d');
-			$status = $_POST['status'] ?? 'completed';
 			$user = $_POST['user'] ?? '';
 
 			if (!$client_id || !$date) {
 				throw new Exception("Missing client_id or date TM.");
 			}
 
-			$item = 'MUSA-TM';
-			$type = 'TM';
-			$unityp = 200;
-			$insured = 0;
+			$item = $_POST['item'] ?? 'TM-' . $_POST['insu'];
+			$type = $_POST['type'] ?? 'TM';
+			$unityp = $_POST['unityp'] ?? 200;
+			$insured = $_POST['insured'] ?? 1;
+			$quantity = $_POST['quantity'] ?? 1;
+			$status = $_POST['status'] ?? 'finished';
 
 			$checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
 			$checkStmt = $this->db->prepare($checkSql);
@@ -73,8 +74,8 @@ class Complete
 				return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
 			}
 
-			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, service, period, date, status, insured, user) 
-				VALUES (:client_id, :voucher_no, :item, :type, :unityp, :service, :period, :date, :status, :insured, :user)";
+			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) 
+				VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 
 			$stmt = $this->db->prepare($sql);
 
@@ -82,7 +83,8 @@ class Complete
 			$stmt->bindParam(':voucher_no', $voucher_no, PDO::PARAM_INT);
 			$stmt->bindParam(':item', $item, PDO::PARAM_STR);
 			$stmt->bindParam(':type', $type, PDO::PARAM_STR);
-			$stmt->bindParam(':unityp', $unityp, PDO::PARAM_STR);
+			$stmt->bindParam(':unityp', $unityp, PDO::PARAM_INT);
+			$stmt->bindParam(':quantity', $quantity, PDO::PARAM_INT);
 			$stmt->bindParam(':service', $service, PDO::PARAM_STR);
 			$stmt->bindParam(':period', $period, PDO::PARAM_STR);
 			$stmt->bindParam(':date', $date, PDO::PARAM_STR);

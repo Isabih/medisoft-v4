@@ -26,15 +26,16 @@ if (code && date && insu) {
         setText("insured", data.total_insured);
         setText("not_insured", data.total_not_insured);
         setText("ambulance", data.total_ambulance);
-        setText("tm", data.tm);
+        // make tm round to 2 decimal places
+        const tm = parseFloat(data.tm || 0).toFixed(2);
+        setText("tm", tm);
+        const insured_ambulance =  parseInt(data.total_insured || 0) + parseInt(data.total_ambulance || 0);
+        setText("insured_ambulance", insured_ambulance);
+        const assurance =
+          parseInt(data.total_insured || 0) -
+          parseInt(tm || 0);
 
-        const grandTotal =
-          parseInt(data.total_insured || 0) +
-          // parseInt(data.total_not_insured || 0) +
-          parseInt(data.total_ambulance || 0) +
-          parseInt(data.tm || 0);
-
-        setText("total", grandTotal);
+        setText("assurance", assurance);
       } else {
         const msgEl = document.getElementById("responseMsg");
         if (msgEl) {
