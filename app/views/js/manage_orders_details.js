@@ -1,142 +1,143 @@
 $(document).ready(function () {
-  // $(document).ready(function () {
-  var code = $("#code").val(); // Retrieve client ID from hidden input
-  var date = $("#date").val(); // Retrieve date from hidden input
-  var service = $("#service").val(); // Retrieve service from hidden input
-  var insu = $("#insu").val(); // Retrieve insu from hidden input
-  // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
+  $(document).ready(function () {
+    var code = $("#code").val(); // Retrieve client ID from hidden input
+    var date = $("#date").val(); // Retrieve date from hidden input
+    var service = $("#service").val(); // Retrieve service from hidden input
+    var insu = $("#insu").val(); // Retrieve insu from hidden input
+    // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
 
-  // Load orders when the page loads 
-  loadConsumOrders(code, date, service);
-  loadExamOrders(code, date, service);
-  loadActsOrders(code, date, service);
-  loadAmbOrders(code, date, service);
-  // ✅ Try to fetch orders on page load
-  try {
+    // Load orders when the page loads
+    loadConsumOrders(code, date, service);
+    loadExamOrders(code, date, service);
+    loadActsOrders(code, date, service);
+    loadAmbOrders(code, date, service);
     fetchOrders(code, date, insu);
-  } catch (err) {
-    console.error("Error fetching initial orders:", err);
-  }
-
-  // });
-
+    // ✅ Try to fetch orders on page load
+    // try {
+    // } catch (err) {
+    //   console.error("Error fetching initial orders:", err);
+    // }
+  });
   async function fetchOrders(code, date, insu) {
-    alert(code + '~~' + insu + '---' + date);
-    // Check if required fields are present
+    const msgEl = document.getElementById("responseMsg");
+    const tableBody = document.querySelector("#orders-body");
+
+    // DOM elements for totals
+    const elements = {
+      total: document.querySelector("#total-amount"),
+      insured: document.querySelector("#total-insured"),
+      notInsured: document.querySelector("#total-not-insured"),
+      tm: document.querySelector("#tm-amount"),
+      ambulance: document.querySelector("#tm-ambulance-amount"),
+      due: document.querySelector("#tot-due-amount"),
+    };
+
+    // Validate inputs
     if (!code || !date || !insu) {
-      const msgEl = document.getElementById("responseMsg");
       if (msgEl) {
         msgEl.innerHTML = `<div class="alert alert-warning">Missing URL parameters.</div>`;
       }
       return;
     }
 
-    // Fetch data from the server
     try {
+      if (msgEl)
+        msgEl.innerHTML = `<div class="alert alert-info">Loading orders...</div>`;
+      if (tableBody) tableBody.innerHTML = "";
+
+      // Optional: enable for debugging
+      // alert(`${code} ~~ ${insu} --- ${date}`);
+
       const response = await fetch(
         `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
-  
-      const result = await response.json(); // parse once!
-  
-      const tableBody = document.querySelector("#orders-body");
-      const totalElement = document.querySelector("#total-amount");
-      const insuredElement = document.querySelector("#total-insured");
-      const notinsuredElement = document.querySelector("#total-not-insured");
-      const tmElement = document.querySelector("#tm-amount");
-      const tmAmbulanceElement = document.querySelector("#tm-ambulance-amount");
-      const totDueElement = document.querySelector("#tot-due-amount");
-  
-      tableBody.innerHTML = "";
-  
-      // Display insured orders
-      if (Array.isArray(result.orders_insured)) {
-        result.orders_insured.forEach((order) => {
+
+      const result = await response.json();
+
+      // Render Orders
+      const renderOrders = (orders, key) => {
+        if (!Array.isArray(orders)) return;
+        orders.forEach((order) => {
           const itemRow = document.createElement("tr");
           itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
           tableBody.appendChild(itemRow);
-  
+
           const detailRow = document.createElement("tr");
+          const amount = Number(order[`line_total_${key}`]) || 0;
+          const unit = Number(order.unityp) || 0;
+
           detailRow.innerHTML = `
-            <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-            <td class="text-end">${Number(order.line_total_insured).toFixed(0)} RWF</td>
+            <td>${order.quantity} x ${unit.toFixed(0)}</td>
+            <td class="text-end">${amount.toFixed(0)} RWF</td>
           `;
           tableBody.appendChild(detailRow);
         });
-      }
-  
-      // Display not insured orders
-      if (Array.isArray(result.orders_not_insured)) {
-        result.orders_not_insured.forEach((order) => {
-          const itemRow = document.createElement("tr");
-          itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-          tableBody.appendChild(itemRow);
-  
-          const detailRow = document.createElement("tr");
-          detailRow.innerHTML = `
-            <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-            <td class="text-end">${Number(order.line_total_not_insured).toFixed(0)} RWF</td>
-          `;
-          tableBody.appendChild(detailRow);
-        });
-      }
-  
-      // Display ambulance orders
-      if (Array.isArray(result.orders_ambulance)) {
-        result.orders_ambulance.forEach((order) => {
-          const itemRow = document.createElement("tr");
-          itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-          tableBody.appendChild(itemRow);
-  
-          const detailRow = document.createElement("tr");
-          detailRow.innerHTML = `
-            <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-            <td class="text-end">${Number(order.line_total_ambulance).toFixed(0)} RWF</td>
-          `;
-          tableBody.appendChild(detailRow);
-        });
-      }
-  
-      // Extract totals safely
+      };
+
+      renderOrders(result.orders_insured, "insured");
+      renderOrders(result.orders_not_insured, "not_insured");
+      renderOrders(result.orders_ambulance, "ambulance");
+
+      // Totals
       const totalInsured = Number(result.total_insured) || 0;
       const totalNotInsured = Number(result.total_not_insured) || 0;
-      const tm = totalInsured * 0.15 || 0;
+      const tm = totalInsured * 0.15;
       const tmAmbulance = Number(result.total_ambulance) || 0;
-  
+
       const totalAmount = totalInsured + totalNotInsured;
       const totalDue = tm + totalNotInsured + tmAmbulance;
-  
-      // Display values
-      totalElement.textContent = `${totalAmount.toFixed(0)} RWF`;
-      insuredElement.textContent = `${totalInsured.toFixed(0)} RWF`;
-      notinsuredElement.textContent = `${totalNotInsured.toFixed(0)} RWF`;
-      tmElement.textContent = `${tm.toFixed(0)} RWF`;
-      tmAmbulanceElement.textContent = `${tmAmbulance.toFixed(0)} RWF`;
-      totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
-  
+
+      // Update DOM if elements exist
+      if (elements.total)
+        elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
+      if (elements.insured)
+        elements.insured.textContent = `${totalInsured.toFixed(0)} RWF`;
+      if (elements.notInsured)
+        elements.notInsured.textContent = `${totalNotInsured.toFixed(0)} RWF`;
+      if (elements.tm) elements.tm.textContent = `${tm.toFixed(0)} RWF`;
+      if (elements.ambulance)
+        elements.ambulance.textContent = `${tmAmbulance.toFixed(0)} RWF`;
+      if (elements.due) elements.due.textContent = `${totalDue.toFixed(0)} RWF`;
+
+      if (msgEl) msgEl.innerHTML = ""; // clear loading message
     } catch (error) {
       console.error("Error fetching updated orders after receipt:", error);
-      // alert("Une erreur est survenue lors du chargement des données.");
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-danger">Failed to load order data. Please try again later.</div>`;
+      }
+      // Optional: clear total values
+      Object.values(elements).forEach((el) => {
+        if (el) el.textContent = "-";
+      });
     }
-
   }
-  
+
   $("#orderConsumForm").submit(function (e) {
     e.preventDefault();
-    let code = $("#code").val(); // Get value of code input
-    let date = $("#date").val(); // Get value of date input
-    let service = $("#service").val(); // Get value of service input
-    let insu = $("#insu").val(); // Get value of service input
-    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-
+  
+    // Get values from form fields
+    const code = $("#code").val();
+    const date = $("#date").val();
+    const service = $("#service").val();
+    const insu = $("#insu").val();
+  
+    // Convert form data to JSON
+    const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+  
+    // Submit via AJAX
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
+        // Optionally display success message
         // alert(response.message);
+  
+        // Reset the form
         $("#orderConsumForm")[0].reset();
+  
+        // Reload orders in the UI
         loadConsumOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
@@ -144,7 +145,7 @@ $(document).ready(function () {
         alert("Error submitting order!");
       },
     });
-  });
+  });  
   function loadConsumOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
@@ -158,8 +159,7 @@ $(document).ready(function () {
             .toFixed(2)
             .replace(".", ",");
 
-          ordersConsumTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
+          ordersConsumTable.append(`<div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${consum.name_consommable}</b>
               (<span class="text-dark mx-1">${consum.quantity}</span> X
@@ -173,7 +173,7 @@ $(document).ready(function () {
               X
             </button>
           </div>
-        `);
+          `);
         });
 
         // Attach delete handler after appending buttons
@@ -181,6 +181,7 @@ $(document).ready(function () {
           const orderId = $(this).data("id");
           const clientId = $(this).data("client");
           const orderDate = $(this).data("date");
+          const insu = $(this).data("insu");
 
           if (!orderId || !clientId || !orderDate) {
             return; // Exit if required data is missing
@@ -333,7 +334,6 @@ $(document).ready(function () {
     });
   }
 
-
   $("#orderActForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -439,7 +439,6 @@ $(document).ready(function () {
       },
     });
   }
-
 
   $("#orderAmbForm").submit(function (e) {
     e.preventDefault();
@@ -560,17 +559,20 @@ $(document).ready(function () {
     button.innerHTML = "<span>Processing...</span>";
 
     try {
-      const response = await fetch("http://localhost/hie/medisoft/app/api/insert_receipt.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: client_id,
-          receipt_date: receipt_date,
-          all: 1,
-        }),
-      });
+      const response = await fetch(
+        "http://localhost/hie/medisoft/app/api/insert_receipt.php",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            client_id: client_id,
+            receipt_date: receipt_date,
+            all: 1,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -579,7 +581,10 @@ $(document).ready(function () {
         try {
           await fetchOrders(client_id, receipt_date, insu);
         } catch (fetchErr) {
-          console.error("Error fetching updated orders after receipt:", fetchErr);
+          console.error(
+            "Error fetching updated orders after receipt:",
+            fetchErr
+          );
         }
 
         button.classList.remove("btn-primary");
