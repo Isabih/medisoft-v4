@@ -37,7 +37,8 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
   const date = document.getElementById("clientDate").value;
   const service = document.getElementById("service").value;
   const user = document.getElementById("userId").value;
-  const tmMusa = document.getElementById("tmMusa").value;
+  const tm_type = document.getElementById("tm_type").value;
+  const tm_item = document.getElementById("tm_item").value;
   const unityp = document.getElementById("unityp").value;
   const resultDiv = document.getElementById("result");
   const musaBtn = document.getElementById("musaBtn");
@@ -53,7 +54,8 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
   formData.append("date", date);
   formData.append("service", service);
   formData.append("user", user);
-  formData.append("tmMusa", tmMusa);
+  formData.append("tm_type", tm_type);
+  formData.append("tm_item", tm_item);
   formData.append("unityp", unityp);
 
   fetch("http://localhost/hie/medisoft/app/api/insert_tm.php", {
@@ -80,37 +82,4 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
       console.error("Request failed:", error);
       resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
     });
-});
-// signature
-document.getElementById("saveSig").addEventListener("click", () => {
-  const dataURL = canvas.toDataURL("image/png");
-  const code = document.getElementById("clientId").value;
-  const date = document.getElementById("clientDate").value;
-
-  console.log("Sending signature data:", {
-    image: dataURL.substring(0, 50) + "...",
-    client: code,
-    date: date,
-  });
-
-  fetch("http://localhost/hie/medisoft/app/api/insert_signature.php", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({
-      image: dataURL,
-      client: code,
-      date: date,
-    }),
-  })
-    .then((response) => response.text())
-    .then((result) => {
-      alert(result);
-      const modal = bootstrap.Modal.getInstance(
-        document.getElementById("signatureModal")
-      );
-      if (modal) modal.hide();
-    })
-    .catch((err) => alert(" Error sending signature"));
 });

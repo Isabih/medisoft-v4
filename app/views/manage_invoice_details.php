@@ -56,7 +56,11 @@
 				<tbody>
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersDiagTable">
-							<div id="diag-data"></div>
+							<div class="card p-3 shadow-sm">
+								<h5>Total Amount: <span id="total" class="text-success">0</span> RWF</h5>
+							</div>
+
+							<!-- <div id="responseMsg"></div> -->
 						</td>
 					</tr>
 				</tbody>
