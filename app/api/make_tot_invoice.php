@@ -102,18 +102,18 @@ try {
     o.item,
     o.type,
     o.quantity,
-    o.unityp,
-    o.insured, 
-    a.act AS item_name
+    o.unityp
    FROM orders o 
-   JOIN acts a ON o.item = a.act_id 
-   WHERE o.insured = 1 AND o.type = 'ambulance'
-   AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
+   WHERE o.type = 'TM'
+   AND o.item = 'TM-MUSA' AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
   ");
   $TMStmt->bindParam(':client_id', $client_id);
   $TMStmt->bindParam(':date', $date);
   $TMStmt->execute();
 
+  // Check if TM-MUSA exists
+  $stmtTM = $TMStmt->fetch(PDO::FETCH_ASSOC);
+  
   $tm = $TMStmt->fetchAll(PDO::FETCH_ASSOC);
   $ambulance = $ambulanceStmt->fetchAll(PDO::FETCH_ASSOC);
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
@@ -137,7 +137,7 @@ try {
   }
 
   if($insu == 'MUSA'){
-    $tm = 200;
+    $tm = $stmtTM['unityp'];
   }else{
     $tm = $total_insured * 0.10;
   }

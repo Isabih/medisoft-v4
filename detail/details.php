@@ -103,8 +103,9 @@ $service = $client['service_id'];
 							<input type="text" name="period" value="<?= $period ?>" id="period" hidden>
 							<input type="text" name="status" value="finished" id="status" hidden>
 							<input type="text" name="insured" value="1" id="insured" hidden>
+							<input type="text" name="voucher_no" value="0" id="voucher_no" hidden>
 							<input type="text" name="quantity" value="1" id="quantity" hidden>
-							<input type="text" name="item" value="TM-<?=$insu?>" id="item" hidden>
+							<input type="text" name="tm_item" value="TM-<?=$insu?>" id="tm_item" hidden>
 							<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary m-2">TM-MUSA</button>
 							<!-- complete -->
 							<input type="hidden" name="code" value="<?= $code ?>" id="clientId">

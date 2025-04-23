@@ -54,7 +54,7 @@ class Complete
 				throw new Exception("Missing client_id or date TM.");
 			}
 
-			$item = $_POST['item'] ?? 'TM-' . $_POST['insu'];
+			$item = $_POST['tm_item'] ?? 'TM-' . $_POST['insu'];
 			$type = $_POST['type'] ?? 'TM';
 			$unityp = $_POST['unityp'] ?? 200;
 			$insured = $_POST['insured'] ?? 1;
