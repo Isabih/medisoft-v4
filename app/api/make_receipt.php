@@ -75,7 +75,7 @@ try {
     WHERE o.insured = 0 
     AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
-    AND o.date = :date AND o.status = 'finished'
+    AND o.date = :date AND o.status = 'finished' AND o.deleted=0
   ");
   $stmtNotInsured->bindParam(':client_id', $client_id);
   $stmtNotInsured->bindParam(':date', $date);
@@ -92,7 +92,7 @@ try {
    FROM orders o 
    JOIN acts a ON o.item = a.act_id 
    WHERE o.insured = 1 AND o.type = 'ambulance'
-   AND o.client_id = :client_id AND o.date = :date AND o.status = 'finished'
+   AND o.client_id = :client_id AND o.date = :date AND o.status = 'finished' AND o.deleted=0
   ");
   $ambulanceStmt->bindParam(':client_id', $client_id);
   $ambulanceStmt->bindParam(':date', $date);
