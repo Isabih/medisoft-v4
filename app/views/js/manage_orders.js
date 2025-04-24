@@ -7,15 +7,15 @@ $(document).ready(function () {
   // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
 
   // Load orders when the page loads
+  loadConsultOrders(code, date, service);
+  loadExamOrders(code, date, service);
   loadDrugOrders(code, date, service);
   loadConsumOrders(code, date, service);
-  loadExamOrders(code, date, service);
-  loadConsultOrders(code, date, service);
-  loadDiagOrders(code, date, service);
-  loadSecDiagOrders(code, date, service);
   loadActsOrders(code, date, service);
   loadHospOrders(code, date, service);
   loadAmbOrders(code, date, service);
+  loadDiagOrders(code, date, service);
+  loadSecDiagOrders(code, date, service);
   loadReferOrders(code, date, service);
   // ✅ Try to fetch orders on page load
   try {
@@ -115,6 +115,128 @@ $(document).ready(function () {
     }
   }
   
+  $("#orderConsultForm").submit(function (e) {
+    e.preventDefault();
+    let code = $("#code").val(); // Get value of code input
+    let date = $("#date").val(); // Get value of date input
+    let service = $("#service").val(); // Get value of service input
+    let insu = $("#insu").val(); // Get value of service input
+
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    $.ajax({
+      url: "http://localhost/hie/medisoft/app/api/order_consults.php",
+      type: "POST",
+      contentType: "application/json",
+      data: formData,
+      success: function (response) {
+        // alert(response.message);
+        $("#orderConsultForm")[0].reset();
+        loadConsultOrders(code, date, service);
+        fetchOrders(code, date, insu);
+      },
+      error: function () {
+        alert("Error submitting order!");
+      },
+    });
+  });
+  function loadConsultOrders(code, date, service) {
+    if (!code || !date || !service) {
+      console.error("loadConsultOrders called with invalid params:", {
+        code,
+        date,
+        service,
+      });
+      return;
+    }
+
+    const encodedUrl = `http://localhost/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
+      code
+    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+
+    $.ajax({
+      url: `http://localhost/hie/medisoft/app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      type: "GET",
+      success: function (response) {
+        const ordersConsultTable = $("#ordersConsultTable #consultation-data");
+        ordersConsultTable.empty();
+
+        if (!Array.isArray(response)) {
+          try {
+            response = JSON.parse(response);
+          } catch (e) {
+            console.error("Invalid JSON received:", response);
+            return;
+          }
+        }
+
+        response.forEach(function (consult) {
+          let formattedTotal = parseFloat(consult.tot)
+            .toFixed(2)
+            .replace(".", ",");
+
+          ordersConsultTable.append(`
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span>
+              <b class="text-dark">${consult.act}</b>
+              (<span class="text-dark">${consult.quantity}</span> x 
+              <span class="text-dark">${consult.unityp}</span> =
+              <b class="text-dark">${formattedTotal} Frw</b>)
+            </span>
+            <button class="btn btn-sm btn-danger delete-consult"
+              data-id="${consult.order_id}" 
+              data-client="${code}" 
+              data-date="${date}">
+              X
+            </button>
+          </div>
+        `);
+        });
+
+        $(".delete-consult").click(function () {
+          const consultId = $(this).data("id");
+          const clientId = $(this).data("client");
+          const consultDate = $(this).data("date");
+
+          const deletePayload = {
+            client_id: clientId,
+            order_id: consultId,
+            date: consultDate,
+          };
+
+          $.ajax({
+            url: "http://localhost/medisoft/app/api/order_consults.php",
+            type: "PUT",
+            contentType: "application/json",
+            data: JSON.stringify(deletePayload),
+            success: function (res) {
+              try {
+                const json = typeof res === "object" ? res : JSON.parse(res);
+                if (json.status === "success") {
+                  loadConsultOrders(clientId, consultDate, service);
+                } else {
+                  console.error("Failed to update:", json.message);
+                }
+              } catch (e) {
+                console.error("Invalid JSON from server:", res);
+              }
+            },
+            error: function (xhr, status, error) {
+              console.error("Delete error:", xhr.responseText, status, error);
+            },
+          });
+        });
+      },
+      error: function (xhr, status, error) {
+        console.error(
+          "Error loading consult orders:",
+          xhr.responseText,
+          status,
+          error
+        );
+      },
+    });
+  }
 
   // Form submission with AJAX
   $("#orderDrugForm").submit(function (e) {
@@ -440,129 +562,6 @@ $(document).ready(function () {
       error: function (xhr, status, error) {
         console.error(
           "Error loading exam orders:",
-          xhr.responseText,
-          status,
-          error
-        );
-      },
-    });
-  }
-
-  $("#orderConsultForm").submit(function (e) {
-    e.preventDefault();
-    let code = $("#code").val(); // Get value of code input
-    let date = $("#date").val(); // Get value of date input
-    let service = $("#service").val(); // Get value of service input
-    let insu = $("#insu").val(); // Get value of service input
-
-    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-
-    $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_consults.php",
-      type: "POST",
-      contentType: "application/json",
-      data: formData,
-      success: function (response) {
-        // alert(response.message);
-        $("#orderConsultForm")[0].reset();
-        loadConsultOrders(code, date, service);
-        fetchOrders(code, date, insu);
-      },
-      error: function () {
-        alert("Error submitting order!");
-      },
-    });
-  });
-  function loadConsultOrders(code, date, service) {
-    if (!code || !date || !service) {
-      console.error("loadConsultOrders called with invalid params:", {
-        code,
-        date,
-        service,
-      });
-      return;
-    }
-
-    const encodedUrl = `http://localhost/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
-
-    $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
-      type: "GET",
-      success: function (response) {
-        const ordersConsultTable = $("#ordersConsultTable #consultation-data");
-        ordersConsultTable.empty();
-
-        if (!Array.isArray(response)) {
-          try {
-            response = JSON.parse(response);
-          } catch (e) {
-            console.error("Invalid JSON received:", response);
-            return;
-          }
-        }
-
-        response.forEach(function (consult) {
-          let formattedTotal = parseFloat(consult.tot)
-            .toFixed(2)
-            .replace(".", ",");
-
-          ordersConsultTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span>
-              <b class="text-dark">${consult.act}</b>
-              (<span class="text-dark">${consult.quantity}</span> x 
-              <span class="text-dark">${consult.unityp}</span> =
-              <b class="text-dark">${formattedTotal} Frw</b>)
-            </span>
-            <button class="btn btn-sm btn-danger delete-consult"
-              data-id="${consult.order_id}" 
-              data-client="${code}" 
-              data-date="${date}">
-              X
-            </button>
-          </div>
-        `);
-        });
-
-        $(".delete-consult").click(function () {
-          const consultId = $(this).data("id");
-          const clientId = $(this).data("client");
-          const consultDate = $(this).data("date");
-
-          const deletePayload = {
-            client_id: clientId,
-            order_id: consultId,
-            date: consultDate,
-          };
-
-          $.ajax({
-            url: "http://localhost/medisoft/app/api/order_consults.php",
-            type: "PUT",
-            contentType: "application/json",
-            data: JSON.stringify(deletePayload),
-            success: function (res) {
-              try {
-                const json = typeof res === "object" ? res : JSON.parse(res);
-                if (json.status === "success") {
-                  loadConsultOrders(clientId, consultDate, service);
-                } else {
-                  console.error("Failed to update:", json.message);
-                }
-              } catch (e) {
-                console.error("Invalid JSON from server:", res);
-              }
-            },
-            error: function (xhr, status, error) {
-              console.error("Delete error:", xhr.responseText, status, error);
-            },
-          });
-        });
-      },
-      error: function (xhr, status, error) {
-        console.error(
-          "Error loading consult orders:",
           xhr.responseText,
           status,
           error

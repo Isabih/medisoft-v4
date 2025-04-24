@@ -44,7 +44,7 @@ try {
     LEFT JOIN products pr ON o.item = pr.prod_id
     LEFT JOIN acts a ON o.item = a.act_id
     WHERE o.insured = 1 
-    AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
+    AND o.type IN ('consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
     AND o.date = :date AND o.deleted=0
   ");

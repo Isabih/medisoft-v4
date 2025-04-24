@@ -91,7 +91,6 @@ $service = $client['service_id'];
 									class="btn btn-info m-2">
 									Fiche MUSA
 								</a>
-							<?php endif; ?>
 							<!-- tm musa -->
 							<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
 							<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
@@ -107,6 +106,8 @@ $service = $client['service_id'];
 							<input type="text" name="quantity" value="1" id="quantity" hidden>
 							<input type="text" name="tm_item" value="TM-<?=$insu?>" id="tm_item" hidden>
 							<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary m-2">TM-MUSA</button>
+							<?php endif; ?>
+
 							<!-- complete -->
 							<input type="hidden" name="code" value="<?= $code ?>" id="clientId">
 							<input type="hidden" name="date" value="<?= $date ?>" id="clientDate">

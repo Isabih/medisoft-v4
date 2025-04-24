@@ -93,7 +93,7 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	</center>
 	</font>
 	<!-- <script src="../js/bill.js"></script> -->
-	<!-- <script src="../../app/views/js/manage_orders_details.js"></script> -->
+	<script src="../../app/views/js/manage_orders_details.js"></script>
 </body>
 
 </html>
