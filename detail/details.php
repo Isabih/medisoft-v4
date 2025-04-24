@@ -87,10 +87,7 @@ $service = $client['service_id'];
 						<div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
 							<div id="result" class="mt-1"></div>
 							<?php if ($insu == "MUSA"): ?>
-								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-									class="btn btn-info m-2">
-									Fiche MUSA
-								</a>
+
 							<!-- tm musa -->
 							<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
 							<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
@@ -105,7 +102,11 @@ $service = $client['service_id'];
 							<input type="text" name="voucher_no" value="0" id="voucher_no" hidden>
 							<input type="text" name="quantity" value="1" id="quantity" hidden>
 							<input type="text" name="tm_item" value="TM-<?=$insu?>" id="tm_item" hidden>
-							<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary m-2">TM-MUSA</button>
+							<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>
+
+							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-info m-2">
+								Print Fiche MUSA
+							</a>
 							<?php endif; ?>
 
 							<!-- complete -->
