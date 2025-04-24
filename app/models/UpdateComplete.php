@@ -38,6 +38,7 @@ class Complete
 			return ['status' => 'error', 'message' => 'Missing code or date'];
 		}
 	}
+
 	public function insertTm()
 	{
 		$this->db->beginTransaction();
@@ -104,6 +105,7 @@ class Complete
 			return ['status' => 'error', 'message' => $e->getMessage()];
 		}
 	}
+
 	public function insertSignature()
 	{
 		$this->db->beginTransaction();
@@ -132,6 +134,27 @@ class Complete
 		} catch (PDOException $e) {
 			$this->db->rollBack();
 			echo "❌ Error: " . $e->getMessage();
+		}
+	}
+
+	public function checkTmExists($client_id, $item, $date)
+	{
+		try {
+			$sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			$stmt = $this->db->prepare($sql);
+			$stmt->execute([
+				':client_id' => $client_id,
+				':item' => $item,
+				':date' => $date
+			]);
+
+			if ($stmt->fetchColumn() > 0) {
+				return ['status' => 'exists'];
+			} else {
+				return ['status' => 'not_found'];
+			}
+		} catch (Exception $e) {
+			return ['status' => 'error', 'message' => $e->getMessage()];
 		}
 	}
 }
