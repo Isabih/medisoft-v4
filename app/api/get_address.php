@@ -12,7 +12,7 @@ function formatNumber($num)
 }
 
 // FOSA
-$fosaStmt = $pdo->query("SELECT fosaid FROM address WHERE address_id = 1");
+$fosaStmt = $pdo->query("SELECT fosaid,percentage FROM address WHERE address_id = 1");
 $fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
 $fosaid = formatNumber($fosaRow['fosaid'] ?? 0);
 
@@ -22,4 +22,5 @@ $facilityRow = $facilityStmt->fetch(PDO::FETCH_ASSOC);
 $facility = $facilityRow['hc'] ?? 'Unknown Facility';
 $hc = htmlspecialchars($facilityRow['hc']); // Escape special characters
 $ds = htmlspecialchars($facilityRow['district']); // Escape special characters
-
+$ds = htmlspecialchars($facilityRow['percen']); // Escape special characters
+$per= htmlspecialchars($facilityRow['percentage']); // Escape special characters

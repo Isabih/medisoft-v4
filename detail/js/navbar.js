@@ -60,7 +60,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: "http://localhost/hie/medisoft/app/api/payment_status.php",
+        url: "http://localhost/hie/medisoft/app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",

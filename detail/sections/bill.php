@@ -7,6 +7,8 @@ include_once('../../app/api/get_receipt.php');  // populates $no, $code, $name, 
 $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
 $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
+$service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
+$perc = htmlspecialchars($_GET['percentage']) ?? ''; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 ?>
 
@@ -16,17 +18,20 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	<!-- Bootstrap CSS -->
 	<link href="../../bootstrap/css/bootstrap.min.css" rel="stylesheet">
 	<link href="../css/bill.css" rel="stylesheet" type="text/css" />
-	<script src="js/bill.js"></script>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<!-- <script src="js/bill.js"></script> -->
 </head>
 
 <body>
-	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
-	<input type="hidden" id="date" value="<?php echo $date; ?>" />
-	<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
+	<input type="text" id="code" value="<?php echo $client_id; ?>" hidden/>
+	<input type="text" id="date" value="<?php echo $date; ?>" hidden/>
+	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden/>
+	<input type="text" id="service" value="<?php echo $service; ?>" hidden/>
+	<input type="hidden" id="percentage" value="<?php echo $per; ?>" />
 	<div id="receipt-container" class="container mt-1" style="overflow-x: hidden;">
 		<div class="row justify-content-center">
 			<!-- Receipt Box -->
-			<div class="col-md-5 col-sm-12 col-xs-12">
+			<div class="col-md-6">
 				<div class="bg-white p-3" id="printMe">
 					<font size="-2" face="Tahoma, Geneva, sans-serif">
 						<center>
@@ -40,7 +45,7 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 							-------------------------------------<br />
 							CLIENT (#:<?php echo $client_id; ?>) <br />
 							<strong><?php echo $name; ?><br /></strong>
-							INSURANCE #: <?php echo $insu; ?><br />
+							INSURANCE #: <?php echo $per; ?><br />
 							-------------------------------------<br />
 
 							<table class="table table-sm table-borderless mb-1">
@@ -87,7 +92,8 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	</div>
 	</center>
 	</font>
-	<script src="../js/bill.js"></script>
+	<!-- <script src="../js/bill.js"></script> -->
+	<script src="../../app/views/js/manage_orders_details.js"></script>
 </body>
 
 </html>
