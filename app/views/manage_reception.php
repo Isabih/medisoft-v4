@@ -16,12 +16,13 @@
 		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
 			data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
 			aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
-			
-		<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking" data-bs-toggle="modal"
-			data-bs-target="#signatureModal" style="text-decoration: none;">
-			<font size="-1">Click To Upload Client's Signature</font><br>
-			<font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
-		</a>
+		<?php if ($insu == "MUSA"): ?>
+			<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking" data-bs-toggle="modal"
+				data-bs-target="#signatureModal" style="text-decoration: none;">
+				<font size="-1">Click To Upload Client's Signature</font><br>
+				<font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
+			</a>
+		<?php endif; ?>
 	</div>
 </nav>
 <!-- signature -->
