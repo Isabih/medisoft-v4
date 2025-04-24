@@ -56,7 +56,11 @@
 				<tbody>
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersDiagTable">
-							<div id="diag-data"></div>
+							<div class="card p-3 shadow-sm">
+								<h5>Total Amount: <span id="insured_ambulance" class="text-success">0</span> RWF</h5>
+							</div>
+
+							<!-- <div id="responseMsg"></div> -->
 						</td>
 					</tr>
 				</tbody>
@@ -73,7 +77,9 @@
 				<tbody>
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersSecDiagTable">
-							<div id="secdiag-data"></div>
+							<div class="card p-3 shadow-sm">
+								<h5>Amount: <span id="assurance" class="text-success">0</span> RWF</h5>
+							</div>
 						</td>
 					</tr>
 				</tbody>
@@ -84,13 +90,15 @@
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#a3f099">
-						<th colspan="2" class="fs-5">Assurance (TICKET MODERATEUR) </th>
+						<th colspan="2" class="fs-5">TICKET MODERATEUR </th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersreferTable">
-							<div id="refer-data"></div>
+							<div class="card p-3 shadow-sm">
+								<h5>TM: <span id="tm" class="text-success">0</span> RWF</h5>
+							</div>
 						</td>
 					</tr>
 				</tbody>
