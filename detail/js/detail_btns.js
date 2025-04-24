@@ -29,6 +29,7 @@ document.getElementById("completeBtn").addEventListener("click", () => {
       resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
     });
 });
+
 // tm-musa
 document.getElementById("musaBtn").addEventListener("click", (e) => {
   e.preventDefault();
@@ -81,5 +82,29 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
     .catch((error) => {
       console.error("Request failed:", error);
       resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
+    });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const clientId = document.getElementById("clientId").value;
+  const date = document.getElementById("clientDate").value;
+  const item = document.getElementById("tm_item").value;
+  const musaBtn = document.getElementById("musaBtn");
+  // alert to check if no clientId or date and tm_item is selected
+  // alert(clientId + " " + date + " " + item);
+  fetch(`http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`)
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.status === "exists") {
+        musaBtn.classList.remove("btn-primary");
+        musaBtn.classList.add("btn-success");
+        musaBtn.style.background = "green";
+        musaBtn.style.color = "white";
+        musaBtn.innerText = "Already Submitted";
+        musaBtn.disabled = true;
+      }
+    })
+    .catch((error) => {
+      console.error("Error checking TM status:", error);
     });
 });
