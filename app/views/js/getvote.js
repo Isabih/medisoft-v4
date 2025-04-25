@@ -86,13 +86,13 @@ function getVote2(int) {
     xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
   }
   xmlhttp.onreadystatechange = function() {
+    if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
+      getVote5(int);
+    }
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
       document.getElementById("poll2").innerHTML = xmlhttp.responseText;
       // document.getElementById("rssb2").style.display='none';
       // document.getElementById("rssb").style.display='none';
-    }
-    if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
-      getVote5(int);
     }
   }
   xmlhttp.open("GET", "clid.php?codec=" + int, true);

@@ -80,8 +80,6 @@ class Consult
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
   
-  
-
   private function getPriceColumn($insu)
   {
     $validColumns = ['ta', 'tb', 'tc', 'td', 'te'];

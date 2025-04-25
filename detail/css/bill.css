@@ -49,7 +49,7 @@
   transition: all 0.5s;
   cursor: pointer;
   margin: 2px;
-  background-image: url(img/print-button.png);
+  background-image: url(../img/print-button.png);
   background-repeat: no-repeat;
 }
 

@@ -42,7 +42,7 @@ function getClientInfo($code) {
     LEFT JOIN cells_client cc ON p.cellule = cc.cell_id
     LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
-    JOIN upids u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.client_id
     WHERE p.patient_id LIKE :code
     LIMIT 1";
 
