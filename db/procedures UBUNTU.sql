@@ -21,11 +21,10 @@ BEGIN
     CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line,
     u.document_number AS nid,
     c.beneficiary AS full_names
-  -- CONCAT(c.beneficiary, ' ', c.chef) AS full_names
   FROM
-    upids u
+    upid_patients u
     INNER JOIN
-    clients c ON u.client_id = c.client_id
+    patients c ON u.client_id = c.client_id
     INNER JOIN
     districts_client d ON c.district = d.district_id
     INNER JOIN

@@ -145,9 +145,7 @@ error_reporting(0);
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="insurance" value="MUSA" />
-					<button class="btn btn-primary mb-3 mt-2"
-						onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
-
+					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
 				</div>
 			</form>
 		</div>

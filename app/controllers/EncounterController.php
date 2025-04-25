@@ -1,0 +1,324 @@
+<?php
+
+require_once '../models/EncounterModel.php';
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
+class EncounterController
+{
+  private $db;
+  private $model;
+
+  public function __construct()
+  {
+    $database = new Database();
+    $this->db = $database->connect();
+    $this->model = new EncounterModel($this->db);
+  }
+
+  private function generateUuid()
+  {
+    return sprintf(
+      '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+      mt_rand(0, 0xffff),
+      mt_rand(0, 0xffff),
+      mt_rand(0, 0xffff),
+      mt_rand(0, 0x0fff) | 0x4000,
+      mt_rand(0, 0x3fff) | 0x8000,
+      mt_rand(0, 0xffff),
+      mt_rand(0, 0xffff),
+      mt_rand(0, 0xffff)
+    );
+  }
+
+  public function generateEncounters($startDate = '2025-01-01')
+  {
+    $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
+            FROM orders o
+            JOIN upid_patients u ON o.client_id = u.client_id
+            WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE()
+            ORDER BY o.date, o.client_id, o.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($orders as $order) {
+      $key = $order['client_id'] . '_' . $order['date'];
+      $grouped[$key][] = $order;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['date'];
+      $time = $first['time'];
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountermedicine')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'encountermedicine',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $order) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'medicine',
+          $upid,
+          $client_id,
+          $order['order_id'],
+          'orders',
+          $order['date'],
+          $order['time'],
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markOrderAsUploaded($order['order_id']);
+      }
+    }
+
+    echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
+  }
+
+  public function generateLabEncounters($startDate = '2025-01-01')
+  {
+    $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
+            FROM lab_results l
+            JOIN upid_patients u ON l.client_id = u.client_id
+            WHERE l.rhie_status = 0 AND l.date BETWEEN ? AND CURRENT_DATE()
+            ORDER BY l.date, l.client_id, l.time";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $labs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($labs as $lab) {
+      $key = $lab['client_id'] . '_' . $lab['date'];
+      $grouped[$key][] = $lab;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['date'];
+      $time = $first['time'];
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterlabo')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'encounterlabo',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $lab) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'lab',
+          $upid,
+          $client_id,
+          $lab['test_id'],
+          'lab_results',
+          $lab['date'],
+          $lab['time'],
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markLabAsUploaded($lab['test_id']);
+      }
+
+      echo "✔️ Inserted encounter for lab result ID {$lab['test_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generateDiagEncounters($startDate = '2025-01-01')
+  {
+    $sql = "WITH ranked_diags AS ( 
+    SELECT u.upid, dc.client_id, dc.id AS source_id, dc.date AS source_date, LENGTH(d.english) AS diag_length, ROW_NUMBER() 
+    OVER (PARTITION BY dc.client_id ORDER BY LENGTH(d.english) DESC) AS rn 
+    FROM diag_client dc 
+    JOIN upid_patients u ON dc.client_id = u.client_id 
+    INNER JOIN diags d ON dc.diag_id = d.id 
+    WHERE dc.rhie_status = 0 AND dc.date BETWEEN ? AND CURRENT_DATE() 
+    ) 
+    SELECT upid, client_id, source_id, source_date FROM ranked_diags WHERE rn = 1";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($diags as $diag) {
+      $key = $diag['client_id'] . '_' . $diag['source_date'];
+      $grouped[$key][] = $diag;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'consultation',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $diag) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'diagnostic',
+          $upid,
+          $client_id,
+          $diag['source_id'],
+          'diag_client',
+          $diag['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markDiagAsUploaded($diag['source_id']);
+      }
+
+      echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generatePlaintEvalOldEncounters($startDate = '2025-01-01')
+  {
+    $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
+    FROM evaluations_old evo 
+    JOIN upid_patients u ON evo.client_id = u.client_id 
+    WHERE evo.indicator_id = 9 AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE()";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($diags as $diag) {
+      $key = $diag['client_id'] . '_' . $diag['source_date'];
+      $grouped[$key][] = $diag;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'consultation')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'consultation',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      } 
+
+      foreach ($group as $diag) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'plaint_eval_old',
+          $upid,
+          $client_id,
+          $diag['source_id'],
+          'evaluations_old',
+          $diag['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markPlaintEvalOldAsUploaded($diag['source_id']);
+      }
+
+      echo "✔️ Inserted encounter for Plaint Eval_old ID {$diag['source_id']}" . PHP_EOL;
+    }
+  }
+
+  public function generateVitalEvalOldEncounters($startDate = '2025-01-01')
+  {
+    $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
+    FROM evaluations_old evo 
+    JOIN upid_patients u ON evo.client_id = u.client_id 
+    WHERE evo.indicator_id IN (7,8,38,45) AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE() 
+    ";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($diags as $diag) {
+      $key = $diag['client_id'] . '_' . $diag['source_date'];
+      $grouped[$key][] = $diag;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encountervital')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'encountervital',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $diag) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'vital_eval_old',
+          $upid,
+          $client_id,
+          $diag['source_id'],
+          'evaluations_old',
+          $diag['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markPlaintEvalOldAsUploaded($diag['source_id']);
+      }
+
+      echo "✔️ Inserted encounter for Plaint Eval_old ID {$diag['source_id']}" . PHP_EOL;
+    }
+  }
+}
+
+
+
+

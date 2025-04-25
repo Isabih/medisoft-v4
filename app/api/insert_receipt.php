@@ -17,14 +17,14 @@ $database = new Database();
 $pdo = $database->connect();
 
 try {
-  // 1. Get new receipt ID
-  $stmt = $pdo->query("SELECT MAX(receipt_id) AS last_id FROM receipt");
+  // 1. Get new receipts ID
+  $stmt = $pdo->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
   $last = $stmt->fetch(PDO::FETCH_ASSOC);
   $new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
 
   if ($all) {
     // 2. Fetch all orders for that client/date with status 'finished'
-    $orders = $pdo->prepare("SELECT item FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
+    $orders = $pdo->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
     $orders->execute([':client_id' => $client_id, ':date' => $receipt_date]);
     $orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
 
@@ -33,9 +33,9 @@ try {
       exit;
     }
 
-    // 3. Insert each order into receipt table with the same receipt_id
+    // 3. Insert each order into receipts table with the same receipt_id
     $pdo->beginTransaction();
-    $insert = $pdo->prepare("INSERT INTO receipt (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
+    $insert = $pdo->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
 
     foreach ($orderList as $order_id) {
       $insert->execute([
@@ -54,7 +54,7 @@ try {
 
     echo json_encode([
       "status" => "success",
-      "message" => "All orders inserted into receipt and status updated",
+      "message" => "All orders inserted into receipts and status updated",
       "receipt_id" => $new_receipt_id,
       "total_items" => count($orderList)
     ]);
@@ -66,7 +66,7 @@ try {
     }
 
     $order_id = $data['order_id'];
-    $stmt = $pdo->prepare("INSERT INTO receipt (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
+    $stmt = $pdo->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
     $stmt->execute([
       ':receipt_id' => $new_receipt_id,
       ':client_id' => $client_id,
@@ -84,7 +84,7 @@ try {
 
     echo json_encode([
       "status" => "success",
-      "message" => "Single order inserted into receipt and status updated",
+      "message" => "Single order inserted into receipts and status updated",
       "receipt_id" => $new_receipt_id
     ]);
   }

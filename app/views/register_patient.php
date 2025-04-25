@@ -39,15 +39,15 @@
             if (file_exists($file)):
             ?>
             <?php
-                $id = $familyInfo[0]->id;
+                $id = $familyInfo[0]->id??'';
                 if (empty($id))
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
                 else
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
             else:
             ?>
                 <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value=""
-                    type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"
+                    type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"
                     placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
             <?php endif; ?>
             <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
@@ -251,7 +251,7 @@
         <div id="suggestions" class="suggestions"></div>
         <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
             placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
-        <input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID" required >
+        <input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID" required>
         <input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required readonly>
         <div class="d-flex">
             <input type="text" id="d" name="d" class="form-control border border-secondary " placeholder="Day" required>
@@ -282,7 +282,7 @@
     // Function to fetch services and populate the select dropdown
     window.onload = function() {
         // API endpoint
-        const apiUrl = 'http://localhost/medisoft/app/api/get_services.php';
+        const apiUrl = 'http://localhost/hie/medisoft/app/api/get_services.php';
 
         // Fetch data from the API
         fetch(apiUrl)

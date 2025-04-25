@@ -15,13 +15,14 @@ class OrdersAPI
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
+    $med = json_decode(file_get_contents("php://input"), true);
 
     switch ($method) {
       case 'POST':
         $this->handleFullInsert(); // 🔄 Our new combined method
         break;
       case 'PUT':
-        $this->updateOrder();
+        $this->updateMed($med);
         break;
       case 'DELETE':
         $this->deleteOrder();
@@ -119,23 +120,35 @@ class OrdersAPI
     ]);
   }
 
-  private function updateOrder()
+  private function updateMed($med)
   {
-    $input = json_decode(file_get_contents("php://input"), true);
-    if (!$input || !isset($input['id'])) {
+    if (!$med || empty($med['order_id']) || empty($med['client_id'])) {
       http_response_code(400);
-      echo json_encode(["message" => "Invalid input, ID required"]);
+      echo json_encode(["status" => "error", "message" => "Missing required fields: order_id and client_id"]);
       return;
     }
 
-    $result = $this->ordersModel->updateOrder($input);
-    if ($result) {
-      echo json_encode(["message" => "Order updated successfully"]);
+    $medData = [
+      "client_id" => $med['client_id'],
+      "order_id" => $med['order_id'],
+      "date" => $med['date'] ?? date('Y-m-d'),
+    ];
+
+    // Call the model method to perform the soft delete
+    $result = $this->ordersModel->updateMed($medData);
+
+    if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
+      http_response_code(200);
+      echo json_encode($result);
     } else {
       http_response_code(500);
-      echo json_encode(["message" => "Error updating order"]);
+      echo json_encode([
+        "status" => "error",
+        "message" => $result['message'] ?? "Failed to update med"
+      ]);
     }
   }
+
 
   private function deleteOrder()
   {
@@ -203,6 +216,7 @@ class OrdersAPI
     // Return the orders as JSON
     echo json_encode($orders);
   }
+  
 }
 
 $api = new OrdersAPI();
