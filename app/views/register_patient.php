@@ -117,7 +117,6 @@
             placeholder="Noms de l'adherant" style="display: none;">
 
         <!-- insurance MMI  -->
-
         <?php $mmi_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 4"); ?>
         <select id="mmi_percentages" name="categorie" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">
