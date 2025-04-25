@@ -418,222 +418,222 @@ include 'php/fun-pcmi.php';
                 ?>
               </div>
               <div class="tab-pane fade" id="GroupName1Div" role="tabpanel" aria-labelledby="GroupName1Div-tab">
-                <section class="questions">
+                <section class="col-md-12 questions">
                   <div class="row">
-                      <div class="col-md-6">
-                        <details class="border rounded shadow-sm p-3 mb-4 bg-white">
-                          <summary class="fw-bold text-primary fs-5">Possibilité d'infection Bactérienne ou maladie grave</summary>
+                    <div class="col-md-6" style="width: 70vh !important;">
+                      <details class="border rounded shadow-sm p-3 mb-4 bg-white">
+                        <summary class="fw-bold text-primary fs-5">Possibilité d'infection Bactérienne ou maladie grave</summary>
 
-                          <div class="row mt-3 g-3">
+                        <div class="row mt-3 g-3">
+                            <div class="col-md-6">
+                                <?php
+                                $indicatorsCol1 = [
+                                    223 => "Incapacité de se nourrir",
+                                    224 => "Convulsion",
+                                    225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
+                                    226 => "Respiration rapide",
+                                    228 => "Tirage sous-costal grave",
+                                    229 => "Battements des ailes du nez",
+                                    230 => "Geignements",
+                                    231 => "Fontanelle bombée",
+                                    232 => "Écoulement du pus de l'oreille",
+                                    233 => "Rougeur ombilicale s'étendant à la peau",
+                                    234 => "Pustules cutanées nombreuses ou sévères",
+                                    235 => "Léthargique ou inconscient",
+                                    236 => "Mouvements inférieurs à la normale"
+                                ];
+
+                                foreach ($indicatorsCol1 as $id => $label):
+                                ?>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                        onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                    <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-2 fw-bold">Classification :</div>
+                                <?php
+                                $classifications = [
+                                    237 => "Possibilité d'infection bactérienne grave ou maladie grave",
+                                    238 => "Infection bactérienne locale",
+                                    239 => "Infection bactérienne peu probable"
+                                ];
+                                foreach ($classifications as $id => $label):
+                                ?>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                        onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
+                                    <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 border-top pt-3 small text-muted">
+                            NOM, PRÉNOM ET SIGNATURE DU PRESTATAIRE
+                        </div>
+
+                        <script>
+                        function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
+                            $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                                value: indicatorId,
+                                date: date,
+                                client: client,
+                                service: service,
+                                checked: isChecked ? "true" : "false",
+                                type: "checkbox"
+                            }, function (response) {
+                                console.log("Checkbox update:", response.message);
+                            });
+                        }
+
+                        $(document).ready(function () {
+                            $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                                action: "get",
+                                date: "<?= $date ?>",
+                                client: "<?= $code ?>"
+                            }, function (response) {
+                                if (response.status === 'success' && response.selected) {
+                                    response.selected.forEach(id => {
+                                        $("#pcm" + id).prop("checked", true);
+                                    });
+                                }
+                            });
+                        });
+                        </script>
+                      </details>
+                    </div>
+                    <div class="col-md-6" style="width: 70vh !important;">
+                      <details class="border rounded shadow-sm p-3 mb-4 bg-white">
+                          <summary class="fw-bold text-info fs-5">Diarrhée</summary>
+
+                          <div class="row mt-3 g-4">
                               <div class="col-md-6">
-                                  <?php
-                                  $indicatorsCol1 = [
-                                      223 => "Incapacité de se nourrir",
-                                      224 => "Convulsion",
-                                      225 => "Fréquence respiratoire: " . red_input_box($date, $code, 225) . " /Minute",
-                                      226 => "Respiration rapide",
-                                      228 => "Tirage sous-costal grave",
-                                      229 => "Battements des ailes du nez",
-                                      230 => "Geignements",
-                                      231 => "Fontanelle bombée",
-                                      232 => "Écoulement du pus de l'oreille",
-                                      233 => "Rougeur ombilicale s'étendant à la peau",
-                                      234 => "Pustules cutanées nombreuses ou sévères",
-                                      235 => "Léthargique ou inconscient",
-                                      236 => "Mouvements inférieurs à la normale"
-                                  ];
-
-                                  foreach ($indicatorsCol1 as $id => $label):
-                                  ?>
-                                  <div class="form-check">
-                                      <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
-                                          onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
-                                      <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                  <label class="form-label fw-semibold">Diarrhée?</label><br />
+                                  <div class="form-check form-check-inline">
+                                      <input type="radio" class="form-check-input" id="diarrhee_oui" name="diarrhee_group" value="oui"
+                                          onclick="updateDiarrheeOuiNo('oui', '')" />
+                                      <label class="form-check-label" for="diarrhee_oui">Oui</label>
                                   </div>
+                                  <div class="form-check form-check-inline">
+                                      <input type="radio" class="form-check-input" id="diarrhee_no" name="diarrhee_group" value="no"
+                                          onclick="updateDiarrheeOuiNo('no', $('#diarrhee_days').val())" />
+                                      <label class="form-check-label" for="diarrhee_no">Non</label>
+                                  </div>
+
+                                  <div class="mt-2">
+                                      <input type="text" id="diarrhee_days" class="form-control form-control-sm w-50 d-inline-block"
+                                          placeholder="Nombre de jours"
+                                          onchange="if($('#diarrhee_no').is(':checked')) { updateDiarrheeOuiNo('no', this.value); }" />
+                                  </div>
+
+                                  <div class="form-check mt-3">
+                                      <?= red_input_box($date, $code, 242, '') ?>
+                                      <label for="Signes2" class="form-check-label ms-2">Diarrhée durant 14 jours ou plus</label>
+                                  </div>
+
+                                  <?php
+                                  $diarrheeCol1 = [
+                                      243 => "Sang dans les selles",
+                                      244 => "Léthargique ou inconscient",
+                                      245 => "Agité et irritable",
+                                      246 => "Les yeux enfoncés",
+                                      247 => "Boit avidement, pli cutané s'efface",
+                                      248 => "Très lentement",
+                                      249 => "Lentement"
+                                  ];
+                                  foreach ($diarrheeCol1 as $id => $label): ?>
+                                      <div class="form-check">
+                                          <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                              onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                          <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                      </div>
                                   <?php endforeach; ?>
                               </div>
 
                               <div class="col-md-6">
-                                  <div class="mb-2 fw-bold">Classification :</div>
+                                  <label class="fw-semibold d-block mb-2">Classification</label>
                                   <?php
-                                  $classifications = [
-                                      237 => "Possibilité d'infection bactérienne grave ou maladie grave",
-                                      238 => "Infection bactérienne locale",
-                                      239 => "Infection bactérienne peu probable"
+                                  $diarrheeCol2 = [
+                                      250 => "Déshydratation Sévère",
+                                      251 => "Signes Évidents de Déshydratation",
+                                      252 => "Pas de Déshydratation",
+                                      253 => "Diarrhée Persistante Grave",
+                                      254 => "Diarrhée Sanglante"
                                   ];
-                                  foreach ($classifications as $id => $label):
-                                  ?>
-                                  <div class="form-check">
-                                      <input class="form-check-input" type="checkbox" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
-                                          onchange="toggleBactCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)">
-                                      <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
-                                  </div>
+                                  foreach ($diarrheeCol2 as $id => $label): ?>
+                                      <div class="form-check">
+                                          <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
+                                              onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
+                                          <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
+                                      </div>
                                   <?php endforeach; ?>
                               </div>
-                          </div>
-
-                          <div class="mt-4 border-top pt-3 small text-muted">
-                              NOM, PRÉNOM ET SIGNATURE DU PRESTATAIRE
                           </div>
 
                           <script>
-                          function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
-                              $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
-                                  value: indicatorId,
-                                  date: date,
-                                  client: client,
-                                  service: service,
-                                  checked: isChecked ? "true" : "false",
-                                  type: "checkbox"
-                              }, function (response) {
-                                  console.log("Checkbox update:", response.message);
-                              });
-                          }
+                              function updateDiarrheeOuiNo(option, days) {
+                                  const daysVal = option === 'no' ? days : '';
+                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                      value: 240,
+                                      date: "<?= $date ?>",
+                                      client: "<?= $code ?>",
+                                      service: "<?= $service ?>",
+                                      type: "radio_oui_no",
+                                      days: daysVal
+                                  }, function (res) {
+                                      console.log("Diarrhée Oui/No update:", res.message);
+                                  });
+                              }
 
-                          $(document).ready(function () {
-                              $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
-                                  action: "get",
-                                  date: "<?= $date ?>",
-                                  client: "<?= $code ?>"
-                              }, function (response) {
-                                  if (response.status === 'success' && response.selected) {
-                                      response.selected.forEach(id => {
-                                          $("#pcm" + id).prop("checked", true);
-                                      });
-                                  }
+                              function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
+                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                      value: id,
+                                      date: date,
+                                      client: client,
+                                      service: service,
+                                      checked: isChecked ? "true" : "false"
+                                  }, function (res) {
+                                      console.log("Checkbox", id, ":", res.message);
+                                  });
+                              }
+
+                              $(document).ready(function () {
+                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                      action: "get",
+                                      date: "<?= $date ?>",
+                                      client: "<?= $code ?>"
+                                  }, function (res) {
+                                      if (res.status === 'success' && res.selected) {
+                                          res.selected.forEach(rec => {
+                                              if (rec.pcmid == 240) {
+                                                  if (rec.value && rec.value.trim() !== '') {
+                                                      $("#diarrhee_no").prop("checked", true);
+                                                      $("#diarrhee_days").val(rec.value);
+                                                  } else {
+                                                      $("#diarrhee_oui").prop("checked", true);
+                                                  }
+                                              } else {
+                                                  $("#pcm" + rec.pcmid).prop("checked", true);
+                                              }
+                                          });
+                                      }
+                                  });
                               });
-                          });
                           </script>
-                        </details>
-                      </div>
-                      <div class="col-md-6">
-                        <details class="border rounded shadow-sm p-3 mb-4 bg-white">
-                            <summary class="fw-bold text-info fs-5">Diarrhée</summary>
-
-                            <div class="row mt-3 g-4">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Diarrhée?</label><br />
-                                    <div class="form-check form-check-inline">
-                                        <input type="radio" class="form-check-input" id="diarrhee_oui" name="diarrhee_group" value="oui"
-                                            onclick="updateDiarrheeOuiNo('oui', '')" />
-                                        <label class="form-check-label" for="diarrhee_oui">Oui</label>
-                                    </div>
-                                    <div class="form-check form-check-inline">
-                                        <input type="radio" class="form-check-input" id="diarrhee_no" name="diarrhee_group" value="no"
-                                            onclick="updateDiarrheeOuiNo('no', $('#diarrhee_days').val())" />
-                                        <label class="form-check-label" for="diarrhee_no">Non</label>
-                                    </div>
-
-                                    <div class="mt-2">
-                                        <input type="text" id="diarrhee_days" class="form-control form-control-sm w-50 d-inline-block"
-                                            placeholder="Nombre de jours"
-                                            onchange="if($('#diarrhee_no').is(':checked')) { updateDiarrheeOuiNo('no', this.value); }" />
-                                    </div>
-
-                                    <div class="form-check mt-3">
-                                        <?= red_input_box($date, $code, 242, '') ?>
-                                        <label for="Signes2" class="form-check-label ms-2">Diarrhée durant 14 jours ou plus</label>
-                                    </div>
-
-                                    <?php
-                                    $diarrheeCol1 = [
-                                        243 => "Sang dans les selles",
-                                        244 => "Léthargique ou inconscient",
-                                        245 => "Agité et irritable",
-                                        246 => "Les yeux enfoncés",
-                                        247 => "Boit avidement, pli cutané s'efface",
-                                        248 => "Très lentement",
-                                        249 => "Lentement"
-                                    ];
-                                    foreach ($diarrheeCol1 as $id => $label): ?>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
-                                                onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                            <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="fw-semibold d-block mb-2">Classification</label>
-                                    <?php
-                                    $diarrheeCol2 = [
-                                        250 => "Déshydratation Sévère",
-                                        251 => "Signes Évidents de Déshydratation",
-                                        252 => "Pas de Déshydratation",
-                                        253 => "Diarrhée Persistante Grave",
-                                        254 => "Diarrhée Sanglante"
-                                    ];
-                                    foreach ($diarrheeCol2 as $id => $label): ?>
-                                        <div class="form-check">
-                                            <input type="checkbox" class="form-check-input" id="pcm<?= $id ?>" name="pcm<?= $id ?>" value="<?= $id ?>"
-                                                onchange="toggleDiarrheeCheckbox(<?= $id ?>, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>', this.checked)" />
-                                            <label class="form-check-label" for="pcm<?= $id ?>"><?= $label ?></label>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-
-                            <script>
-                                function updateDiarrheeOuiNo(option, days) {
-                                    const daysVal = option === 'no' ? days : '';
-                                    $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
-                                        value: 240,
-                                        date: "<?= $date ?>",
-                                        client: "<?= $code ?>",
-                                        service: "<?= $service ?>",
-                                        type: "radio_oui_no",
-                                        days: daysVal
-                                    }, function (res) {
-                                        console.log("Diarrhée Oui/No update:", res.message);
-                                    });
-                                }
-
-                                function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
-                                    $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
-                                        value: id,
-                                        date: date,
-                                        client: client,
-                                        service: service,
-                                        checked: isChecked ? "true" : "false"
-                                    }, function (res) {
-                                        console.log("Checkbox", id, ":", res.message);
-                                    });
-                                }
-
-                                $(document).ready(function () {
-                                    $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
-                                        action: "get",
-                                        date: "<?= $date ?>",
-                                        client: "<?= $code ?>"
-                                    }, function (res) {
-                                        if (res.status === 'success' && res.selected) {
-                                            res.selected.forEach(rec => {
-                                                if (rec.pcmid == 240) {
-                                                    if (rec.value && rec.value.trim() !== '') {
-                                                        $("#diarrhee_no").prop("checked", true);
-                                                        $("#diarrhee_days").val(rec.value);
-                                                    } else {
-                                                        $("#diarrhee_oui").prop("checked", true);
-                                                    }
-                                                } else {
-                                                    $("#pcm" + rec.pcmid).prop("checked", true);
-                                                }
-                                            });
-                                        }
-                                    });
-                                });
-                            </script>
-                        </details>
-                      </div>
+                      </details>
                     </div>
-                  </section>
+                  </div>
+                </section>
               <br><br>
               </div>
               <div class="tab-pane fade" id="GroupName2Div" role="tabpanel" aria-labelledby="GroupName2Div-tab">
                 <section class="questions">
                   <div class="row">
-                      <div class="col-md-6">
+                      <div class="col-md-6" style="width: 70vh !important;">
                         <details class="border rounded shadow-sm p-4 bg-white mb-4">
                           <summary class="fw-bold text-primary fs-5">Problème d'alimentation et d'insuffisance pondérale</summary>
                           <div class="row mt-3 g-4">
@@ -767,7 +767,7 @@ include 'php/fun-pcmi.php';
                           </script>
                         </details>
                       </div>
-                      <div class="col-md-6">
+                      <div class="col-md-6" style="width: 70vh !important;">
                         <details class="border rounded shadow-sm p-4 bg-white mb-4" style="width: 100%;">
                           <summary class="fw-bold text-danger fs-5">VIH / SIDA</summary>
                           <div class="row mt-3 g-4">
@@ -847,7 +847,7 @@ include 'php/fun-pcmi.php';
               <div class="tab-pane fade" id="GroupName3Div" role="tabpanel" aria-labelledby="GroupName3Div-tab">
                 <section class="questions">
                   <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-6" style="width: 70vh !important;">
                       <details class="border rounded shadow-sm p-4 bg-white mb-4">
                         <summary class="fw-bold text-success fs-5">État vaccinal à jour</summary>
                         <div class="row mt-3 g-4">
@@ -921,7 +921,7 @@ include 'php/fun-pcmi.php';
                         </script>
                       </details>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6" style="width: 70vh !important;">
                       <details class="border rounded shadow-sm p-4 bg-light mb-4" style="width: 100%; max-width: 480px;">
                         <summary class="fw-bold text-dark fs-5">Autres problèmes</summary>
                         <div class="mt-3">
@@ -983,7 +983,7 @@ include 'php/fun-pcmi.php';
               <div class="tab-pane fade" id="GroupName4Div" role="tabpanel" aria-labelledby="GroupName4Div-tab">
                 <section class="questions">
                   <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-6" style="width: 70vh !important;">
                       <details class="border rounded shadow-sm p-4 bg-white mb-4">
                         <summary class="fw-bold text-primary fs-5">Conseiller la mère</summary>
                         <div class="row mt-3 g-3">
@@ -1051,7 +1051,7 @@ include 'php/fun-pcmi.php';
                         </script>
                       </details>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6" style="width: 70vh !important;">
                       <details class="border rounded shadow-sm p-4 bg-light mb-4">
                         <summary class="fw-bold text-primary fs-5">Quand revenir Immédiatement</summary>
                         <div class="row mt-3">
@@ -1137,7 +1137,7 @@ include 'php/fun-pcmi.php';
               <div class="tab-pane fade" id="GroupName5Div" role="tabpanel" aria-labelledby="GroupName5Div-tab">
                 <section class="questions">
                   <div class="row">
-                    <div class="col-md-4">
+                    <div class="col-md-4" style="width: 40vh !important;">
                       <details class="border rounded shadow-sm p-3 mb-4 bg-white" style="width: 100%; max-width: 400px;">
                         <summary class="fw-bold text-primary fs-5">Réfère à</summary>
 
@@ -1193,7 +1193,7 @@ include 'php/fun-pcmi.php';
                         </script>
                     </details>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4" style="width: 40vh !important;">
                       <details class="border rounded shadow-sm p-3 bg-light w-100 mb-4">
                         <summary class="fw-bold text-primary fs-6">Visite de suivi (date)</summary>
 
@@ -1251,7 +1251,7 @@ include 'php/fun-pcmi.php';
                         </script>
                       </details>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-4" style="width: 40vh !important;">
                       <details class="card shadow-sm border rounded mb-4 p-3" style="width: 100%; float: left;">
                         <summary class="fw-bold d-flex align-items-center gap-2">
                             Fait le (date): 
