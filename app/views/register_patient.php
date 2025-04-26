@@ -7,8 +7,8 @@
             <label for="documentType">Identification Type <font color=red>*</font></label>
             <select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
                 <option value="">Select Identification Type</option>
-                <option value="nid">NIDA</option>
-                <option value="upi">UPID</option>
+                <option value="NID">NIDA</option>
+                <option value="UPI">UPID</option>
                 <option value="TEMPID">Unknown</option>
             </select>
         </div>
