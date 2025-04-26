@@ -93,8 +93,6 @@ function getVote2(int) {
 
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
       document.getElementById("poll2").innerHTML = xmlhttp.responseText;
-      // document.getElementById("rssb2").style.display='none';
-      // document.getElementById("rssb").style.display='none';
     }
 
   }
@@ -142,16 +140,6 @@ function getVote5(int) {
   } else { // code for IE6, IE5
     xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
   }
-  //     checkFileUpdated(function(result) {
-  //   // console.log('Returned value:', result);
-  //   if(result===1){
-  //     document.getElementById('loader').style.display = 'block';
-  //     var interval = setInterval(checkFileUpdated, 1000);
-  //   }else{
-  //     document.getElementById('loader').style.display = 'none';
-  //     clearInterval(interval);
-  //   }
-  // });
   function startChecking() {
     var interval = setInterval(function() {
       checkFileUpdated(function(result) {
@@ -164,9 +152,6 @@ function getVote5(int) {
       });
     }, 1000);
   }
-
-  // Start the interval
-  // startChecking();
 
   // code for IE7+, Firefox, Chrome, Opera, Safari
   if (window.XMLHttpRequest) {
