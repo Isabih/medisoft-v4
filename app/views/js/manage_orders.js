@@ -246,38 +246,48 @@ $(document).ready(function () {
   $("#orderDrugForm").submit(function (e) {
     e.preventDefault();
 
+    let availableQty = parseInt($("#qtty").val() || 0);
+    let enteredQty = parseInt($("#quantity").val() || 0);
+
+    let submitBtn = $("#okConsult");
+    let posologieInput = $("input[name='posologie']");
+    let durationInput = $("input[name='duration']");
+
+    if (availableQty === 0 || enteredQty === 0 || enteredQty > availableQty) {
+      submitBtn.prop("disabled", true);
+      posologieInput.prop("disabled", true);
+      durationInput.prop("disabled", true);
+      alert("Stock out or invalid quantity!");
+      return;
+    }
+
+    submitBtn.prop("disabled", false);
+    posologieInput.prop("disabled", false);
+    durationInput.prop("disabled", false);
+
     let code = $("#code").val();
     let date = $("#date").val();
     let service = $("#service").val();
     let insu = $("#insu").val();
 
-    const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
-      beforeSend: function () {},
       success: function (response) {
-        if (response.success) {
-          $("#quantity").val(response.new_stock);
-
-          checkQuantity();
-
-          $("#orderDrugForm")[0].reset();
-
-          loadDrugOrders(code, date, service);
-          fetchOrders(code, date, insu);
-        } else {
-          alert("Error: " + (response.message || "Unknown error"));
-        }
+        $("#orderDrugForm")[0].reset();
+        loadDrugOrders(code, date, service);
+        fetchOrders(code, date, insu);
       },
-      error: function (xhr) {
-        alert("Error submitting order! " + xhr.responseText);
+      error: function () {
+        alert("Error submitting order!");
       },
     });
   });
+
   function loadDrugOrders(code, date, service) {
     if (!code || !date || !service) {
       return;
@@ -371,11 +381,36 @@ $(document).ready(function () {
 
   $("#orderConsumForm").submit(function (e) {
     e.preventDefault();
-    let code = $("#code").val(); // Get value of code input
-    let date = $("#date").val(); // Get value of date input
-    let service = $("#service").val(); // Get value of service input
-    let insu = $("#insu").val(); // Get value of service input
-    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+
+    let availableQty = parseInt($("#qttyConsum").val() || 0);
+    let enteredQty = parseInt($("#quantityConsum").val() || 0);
+    let feedback = $("#qtyconsum-feedback");
+    let submitBtn = $("#okConsult");
+
+    // Validate
+    if (availableQty <= 0) {
+      feedback.html(`<div class="alert alert-danger">🚨 Stock Out!</div>`);
+      submitBtn.prop("disabled", true); // Disable submit
+      return false;
+    } else if (enteredQty > availableQty) {
+      feedback.html(
+        `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`
+      );
+      submitBtn.prop("disabled", true);
+      return false;
+    } else {
+      feedback.html(
+        `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`
+      );
+      submitBtn.prop("disabled", false);
+    }
+
+    // If validation passed, continue AJAX
+    let code = $("#code").val();
+    let date = $("#date").val();
+    let service = $("#service").val();
+    let insu = $("#insu").val();
+    let formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/order_consums.php",
@@ -383,16 +418,20 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
         $("#orderConsumForm")[0].reset();
         loadConsumOrders(code, date, service);
         fetchOrders(code, date, insu);
+        submitBtn.prop("disabled", false); // Reset button enabled after success
       },
       error: function () {
-        alert("Error submitting order!");
+        feedback.html(
+          `<div class="alert alert-danger">❌ Error submitting order!</div>`
+        );
+        submitBtn.prop("disabled", false); // Reset button enabled after error
       },
     });
   });
+
   function loadConsumOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
