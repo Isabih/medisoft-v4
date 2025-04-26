@@ -18,7 +18,7 @@ setText("insu", insu);
 // Check if required fields are present
 if (code && date && insu) {
   fetch(
-    `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${code}&date=${date}&insu=${insu}`
+    `http://localhost/hie/app/api/make_tot_invoice.php?client_id=${code}&date=${date}&insu=${insu}`
   )
     .then((response) => response.json())
     .then((data) => {

@@ -190,7 +190,7 @@
 
 
 						if ($code):
-							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+							$response = fetchAPI("http://localhost/hie/app/api/all_patients.php?code=" . $code);
 							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
 							$data = json_decode($response, true);
 
@@ -435,7 +435,7 @@
 
 
 						if (1 == 1):
-							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+							$response = fetchAPI("http://localhost/hie/app/api/all_patients.php?code=" . $code);
 							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
 							$data = json_decode($response, true);
 

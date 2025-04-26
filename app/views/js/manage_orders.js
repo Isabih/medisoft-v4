@@ -29,7 +29,7 @@ $(document).ready(function () {
   async function fetchOrders(code, date, insu) {
     try {
       const response = await fetch(
-        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+        `http://localhost/hie/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
   
       const result = await response.json(); // parse once!
@@ -125,7 +125,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_consults.php",
+      url: "http://localhost/hie/app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -150,12 +150,12 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/app/api/order_consults.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -205,7 +205,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_consults.php",
+            url: "http://localhost/hie/app/api/order_consults.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -250,7 +250,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
+      url: "http://localhost/hie/app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -272,12 +272,12 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/app/api/order_drugs.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDrugTable = $("#ordersDrugTable #medicines-data");
@@ -337,7 +337,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_drugs.php",
+            url: "http://localhost/hie/app/api/order_drugs.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -367,7 +367,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_consums.php",
+      url: "http://localhost/hie/app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -384,7 +384,7 @@ $(document).ready(function () {
   });
   function loadConsumOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
@@ -431,7 +431,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_consums.php",
+            url: "http://localhost/hie/app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -462,7 +462,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_exams.php",
+      url: "http://localhost/hie/app/api/order_exams.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -482,12 +482,12 @@ $(document).ready(function () {
       return; // Exit early if the parameters are invalid, no need for a console log here
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/app/api/order_exams.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -537,7 +537,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_exams.php",
+            url: "http://localhost/hie/app/api/order_exams.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -579,7 +579,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_act_medicals.php",
+      url: "http://localhost/hie/app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -596,7 +596,7 @@ $(document).ready(function () {
   });
   function loadActsOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -645,7 +645,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: "http://localhost/medisoft/app/api/order_act_medicals.php",
+              url: "http://localhost/hie/app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -685,7 +685,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_hospitalized.php",
+      url: "http://localhost/hie/app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -706,11 +706,11 @@ $(document).ready(function () {
       return;
     }
 
-    const url = `http://localhost/hie/medisoft/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
+    const url = `http://localhost/hie/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
     console.log("Fetching hospitalized orders from:", url);
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         console.log("Hospitalized order response:", response);
@@ -792,7 +792,7 @@ $(document).ready(function () {
           console.log("Sending soft-delete payload:", deletePayload);
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+            url: "http://localhost/hie/app/api/order_hospitalized.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -830,7 +830,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_ambulance.php",
+      url: "http://localhost/hie/app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -847,7 +847,7 @@ $(document).ready(function () {
   });
   function loadAmbOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -900,7 +900,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_ambulance.php",
+      url: "http://localhost/hie/app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
@@ -930,7 +930,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_diagnostic.php",
+      url: "http://localhost/hie/app/api/order_diagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -954,12 +954,12 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/app/api/order_diagnostic.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDiagTable = $("#ordersDiagTable #diag-data");
@@ -996,7 +996,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_diagnostic.php",
+            url: "http://localhost/hie/app/api/order_diagnostic.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1036,7 +1036,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php",
+      url: "http://localhost/hie/app/api/order_seconddiagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1063,7 +1063,7 @@ $(document).ready(function () {
     }
 
     // Encode URL parameters to avoid malformed URL
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -1107,7 +1107,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php",
+            url: "http://localhost/hie/app/api/order_seconddiagnostic.php",
             type: "PUT",
             contentType: "application/json", // This tells the server we're sending JSON
             data: JSON.stringify({
@@ -1151,7 +1151,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_reference.php",
+      url: "http://localhost/hie/app/api/order_reference.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -1168,12 +1168,12 @@ $(document).ready(function () {
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_reference.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/app/api/order_reference.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+      url: `http://localhost/hie/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersReferTable = $("#ordersreferTable #refer-data");
@@ -1209,7 +1209,7 @@ $(document).ready(function () {
           const referDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_reference.php",
+            url: "http://localhost/hie/app/api/order_reference.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1251,7 +1251,7 @@ $(document).ready(function () {
     button.innerHTML = "<span>Processing...</span>";
 
     try {
-      const response = await fetch("http://localhost/hie/medisoft/app/api/insert_receipt.php", {
+      const response = await fetch("http://localhost/hie/app/api/insert_receipt.php", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
