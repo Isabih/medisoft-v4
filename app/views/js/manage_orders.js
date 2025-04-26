@@ -425,7 +425,7 @@ $(document).ready(function () {
       },
       error: function () {
         feedback.html(
-          `<div class="alert alert-danger">❌ Error submitting order!</div>`
+          `<div class="alert alert-danger"> Error submitting order!</div>`
         );
         submitBtn.prop("disabled", false); // Reset button enabled after error
       },
