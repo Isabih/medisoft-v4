@@ -31,9 +31,9 @@ $(document).ready(function () {
       const response = await fetch(
         `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
-  
+
       const result = await response.json(); // parse once!
-  
+
       const tableBody = document.querySelector("#orders-body");
       const totalElement = document.querySelector("#total-amount");
       const insuredElement = document.querySelector("#total-insured");
@@ -41,66 +41,72 @@ $(document).ready(function () {
       const tmElement = document.querySelector("#tm-amount");
       const tmAmbulanceElement = document.querySelector("#tm-ambulance-amount");
       const totDueElement = document.querySelector("#tot-due-amount");
-  
+
       tableBody.innerHTML = "";
-  
+
       // Display insured orders
       if (Array.isArray(result.orders_insured)) {
         result.orders_insured.forEach((order) => {
           const itemRow = document.createElement("tr");
           itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
           tableBody.appendChild(itemRow);
-  
+
           const detailRow = document.createElement("tr");
           detailRow.innerHTML = `
             <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-            <td class="text-end">${Number(order.line_total_insured).toFixed(0)} RWF</td>
+            <td class="text-end">${Number(order.line_total_insured).toFixed(
+              0
+            )} RWF</td>
           `;
           tableBody.appendChild(detailRow);
         });
       }
-  
+
       // Display not insured orders
       if (Array.isArray(result.orders_not_insured)) {
         result.orders_not_insured.forEach((order) => {
           const itemRow = document.createElement("tr");
           itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
           tableBody.appendChild(itemRow);
-  
+
           const detailRow = document.createElement("tr");
           detailRow.innerHTML = `
             <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-            <td class="text-end">${Number(order.line_total_not_insured).toFixed(0)} RWF</td>
+            <td class="text-end">${Number(order.line_total_not_insured).toFixed(
+              0
+            )} RWF</td>
           `;
           tableBody.appendChild(detailRow);
         });
       }
-  
+
       // Display ambulance orders
       if (Array.isArray(result.orders_ambulance)) {
         result.orders_ambulance.forEach((order) => {
           const itemRow = document.createElement("tr");
           itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
           tableBody.appendChild(itemRow);
-  
+
           const detailRow = document.createElement("tr");
           detailRow.innerHTML = `
             <td>${order.quantity} x ${Number(order.unityp).toFixed(0)}</td>
-            <td class="text-end">${Number(order.line_total_ambulance).toFixed(0)} RWF</td>
+            <td class="text-end">${Number(order.line_total_ambulance).toFixed(
+              0
+            )} RWF</td>
           `;
           tableBody.appendChild(detailRow);
         });
       }
-  
+
       // Extract totals safely
       const totalInsured = Number(result.total_insured) || 0;
       const totalNotInsured = Number(result.total_not_insured) || 0;
       const tm = totalInsured * 0.15 || 0;
       const tmAmbulance = Number(result.total_ambulance) || 0;
-  
+
       const totalAmount = totalInsured + totalNotInsured;
       const totalDue = tm + totalNotInsured + tmAmbulance;
-  
+
       // Display values
       totalElement.textContent = `${totalAmount.toFixed(0)} RWF`;
       insuredElement.textContent = `${totalInsured.toFixed(0)} RWF`;
@@ -108,13 +114,12 @@ $(document).ready(function () {
       tmElement.textContent = `${tm.toFixed(0)} RWF`;
       tmAmbulanceElement.textContent = `${tmAmbulance.toFixed(0)} RWF`;
       totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
-  
     } catch (error) {
       console.error("Error fetching updated orders after receipt:", error);
       alert("Une erreur est survenue lors du chargement des données.");
     }
   }
-  
+
   $("#orderConsultForm").submit(function (e) {
     e.preventDefault();
     let code = $("#code").val(); // Get value of code input
@@ -238,7 +243,6 @@ $(document).ready(function () {
     });
   }
 
-  // Form submission with AJAX
   $("#orderDrugForm").submit(function (e) {
     e.preventDefault();
 
@@ -254,13 +258,20 @@ $(document).ready(function () {
       type: "POST",
       contentType: "application/json",
       data: formData,
-      beforeSend: function () {
-        // Optional: show a loader
-      },
+      beforeSend: function () {},
       success: function (response) {
-        $("#orderDrugForm")[0].reset();
-        loadDrugOrders(code, date, service);
-        fetchOrders(code, date, insu);
+        if (response.success) {
+          $("#quantity").val(response.new_stock);
+
+          checkQuantity();
+
+          $("#orderDrugForm")[0].reset();
+
+          loadDrugOrders(code, date, service);
+          fetchOrders(code, date, insu);
+        } else {
+          alert("Error: " + (response.message || "Unknown error"));
+        }
       },
       error: function (xhr) {
         alert("Error submitting order! " + xhr.responseText);
@@ -1251,17 +1262,20 @@ $(document).ready(function () {
     button.innerHTML = "<span>Processing...</span>";
 
     try {
-      const response = await fetch("http://localhost/hie/medisoft/app/api/insert_receipt.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: client_id,
-          receipt_date: receipt_date,
-          all: 1,
-        }),
-      });
+      const response = await fetch(
+        "http://localhost/hie/medisoft/app/api/insert_receipt.php",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            client_id: client_id,
+            receipt_date: receipt_date,
+            all: 1,
+          }),
+        }
+      );
 
       const data = await response.json();
 
@@ -1270,7 +1284,10 @@ $(document).ready(function () {
         try {
           await fetchOrders(client_id, receipt_date, insu);
         } catch (fetchErr) {
-          console.error("Error fetching updated orders after receipt:", fetchErr);
+          console.error(
+            "Error fetching updated orders after receipt:",
+            fetchErr
+          );
         }
 
         button.classList.remove("btn-primary");

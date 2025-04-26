@@ -13,43 +13,68 @@ class Orders
 
   public function insertOrder($data)
   {
-    $this->db->beginTransaction(); // Start a transaction
+    $this->db->beginTransaction();
 
     try {
-      // Insert into orders
-      $sql = "INSERT INTO orders (client_id,item, type, quantity, unityp, service, period, time,date, status, insured, user) VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+      $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
+            VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
 
       $stmt = $this->db->prepare($sql);
-      // Bind parameters using PDO's named parameters
-      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
-      $stmt->bindParam(':item', $data['item'], PDO::PARAM_STR); //2
-      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //3
-      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); //4
-      $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR); //5
-      //time is now
+
       $now = date('Y-m-d H:i:s');
+      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+      $stmt->bindParam(':item', $data['item'], PDO::PARAM_STR);
+      $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR);
+      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT);
+      $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR);
+      $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR);
+      $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);
       $stmt->bindParam(':time', $now, PDO::PARAM_STR);
-      $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR); //7
-      $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);  //8
-      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
-      $stmt->bindParam(':status', $data['status'], PDO::PARAM_STR); //10
-      $stmt->bindParam(':insured', $data['insured'], PDO::PARAM_STR); //11
-      $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
+      $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
+      $stmt->bindParam(':status', $data['status'], PDO::PARAM_STR);
+      $stmt->bindParam(':insured', $data['insured'], PDO::PARAM_STR);
+      $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR);
 
-      // Execute the query
       $stmt->execute();
-      $order_id = $this->db->lastInsertId();  // Get the last inserted ID
+      $order_id = $this->db->lastInsertId();
 
-      // Commit the transaction
+      $itemId = $data['item'];
+      $orderedQty = (int) ($data['quantity'] ?? 1);
+
+      $stockStmt = $this->db->prepare("SELECT qtty FROM products WHERE prod_id = :item");
+      $stockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
+      $stockStmt->execute();
+      $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
+
+      if (!$product) {
+        throw new Exception('Product not found for stock update.');
+      }
+
+      $currentStock = (int) $product['qtty'];
+      $newStock = $currentStock - $orderedQty;
+
+      if ($newStock < 0) {
+        $newStock = 0;
+      }
+
+      $updateStmt = $this->db->prepare("UPDATE products SET qtty = :newStock WHERE prod_id = :item");
+      $updateStmt->bindParam(':newStock', $newStock, PDO::PARAM_INT);
+      $updateStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
+      $updateStmt->execute();
+
       $this->db->commit();
 
-      return ['status' => 'success', 'order_id' => $order_id];
+      return [
+        'status' => 'success',
+        'order_id' => $order_id,
+        'new_stock' => $newStock
+      ];
     } catch (Exception $e) {
-      // Rollback the transaction in case of error
       $this->db->rollBack();
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
   public function insertEncounter($data)
   {
@@ -118,8 +143,9 @@ class Orders
   }
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
+
     $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
-  FROM orders o JOIN products p ON o.item = p.prod_id WHERE o.type='med' AND o.client_id = :client_id AND o.deleted=0";
+    FROM orders o JOIN products p ON o.item = p.prod_id WHERE o.type='med' AND o.client_id = :client_id AND o.deleted=0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
