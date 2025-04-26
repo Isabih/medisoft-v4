@@ -7,7 +7,7 @@ class Orders
 
   public function __construct()
   {
-    $database = new Database(true);  // Use PDO for the database connection
+    $database = new Database(true);
     $this->db = $database->connect();
   }
 
@@ -17,7 +17,7 @@ class Orders
 
     try {
       $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
-            VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+              VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
 
       $stmt = $this->db->prepare($sql);
 
@@ -41,13 +41,24 @@ class Orders
       $itemId = $data['item'];
       $orderedQty = (int) ($data['quantity'] ?? 1);
 
-      $stockStmt = $this->db->prepare("SELECT qtty FROM products WHERE prod_id = :item");
+      if ($data['type'] === 'med') {
+        $stockTable = 'products';
+        $idField = 'prod_id';
+      } elseif ($data['type'] === 'consommable') {
+        $stockTable = 'consommables';
+        $idField = 'id';
+      } else {
+        throw new Exception('Unknown item type for stock update.');
+      }
+
+      // Fetch current stock
+      $stockStmt = $this->db->prepare("SELECT qtty FROM $stockTable WHERE $idField = :item");
       $stockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
       $stockStmt->execute();
       $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
 
       if (!$product) {
-        throw new Exception('Product not found for stock update.');
+        throw new Exception('Product/Consumable not found for stock update.');
       }
 
       $currentStock = (int) $product['qtty'];
@@ -57,7 +68,8 @@ class Orders
         $newStock = 0;
       }
 
-      $updateStmt = $this->db->prepare("UPDATE products SET qtty = :newStock WHERE prod_id = :item");
+      // Update stock
+      $updateStmt = $this->db->prepare("UPDATE $stockTable SET qtty = :newStock WHERE $idField = :item");
       $updateStmt->bindParam(':newStock', $newStock, PDO::PARAM_INT);
       $updateStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
       $updateStmt->execute();
@@ -74,6 +86,7 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
 
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
   public function insertEncounter($data)
