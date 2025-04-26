@@ -87,7 +87,6 @@ function getVote2(int) {
   }
   xmlhttp.onreadystatechange = function () {
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
-    alert(int);
 
       getVote5(int);
     }
@@ -165,6 +164,8 @@ function getVote5(int) {
       console.log(xmlhttp.responseText);
     }
   }
+  alert(int);
+
   xmlhttp.open("GET", "scrape_login/sending.php?idx=" + int, true);
   xmlhttp.send();
 }
