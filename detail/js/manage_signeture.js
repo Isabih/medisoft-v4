@@ -28,7 +28,7 @@ document.getElementById("saveSig").addEventListener("click", () => {
   const code = document.getElementById("clientId").value;
   const date = document.getElementById("clientDate").value;
 
-  fetch("http://localhost/hie/medisoft/app/api/insert_signature.php", {
+  fetch("http://localhost/hie/app/api/insert_signature.php", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const date = document.getElementById("clientDate").value;
   const sigLink = document.getElementById("signatureLink");
 
-  fetch(`http://localhost/hie/medisoft/app/api/check_signature.php?client=${clientId}&date=${date}`)
+  fetch(`http://localhost/hie/app/api/check_signature.php?client=${clientId}&date=${date}`)
     .then(response => response.text())
     .then(result => {
       if (result.trim() === "exists") {

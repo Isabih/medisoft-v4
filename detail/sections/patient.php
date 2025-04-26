@@ -13,7 +13,7 @@ function fetchAPIOPDNew($url)
 
 if ($code):
   // echo $code;
-  $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+  $response = fetchAPIOPDNew("http://localhost/hie/app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error

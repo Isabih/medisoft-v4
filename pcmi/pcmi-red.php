@@ -119,7 +119,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 // Function to update zone selection via API.
                 function updateZoneSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                    url: "http://localhost/hie/APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
@@ -138,7 +138,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 // On page load, retrieve the existing zone selection and pre-check the radio button.
                 $(document).ready(function() {
                   $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                    url: "http://localhost/hie/APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "action=get" +
                       "&date=" + "<?= $date_opd ?>" +
@@ -171,7 +171,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 // Function to update NAC selection via API.
                 function updateNACSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                    url: "http://localhost/hie/APIs/opd/updateNACSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
@@ -190,7 +190,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
                 $(document).ready(function() {
                   $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                    url: "http://localhost/hie/APIs/opd/updateNACSelection.php",
                     type: "GET",
                     data: "action=get" +
                       "&date=" + "<?= $date_opd ?>" +
@@ -219,7 +219,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 const date = '<?= $date ?>';
 
                 function updateTailleAPI(val) {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateTaille.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateTaille.php`, {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -230,7 +230,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchTaille() {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateTaille.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateTaille.php`, {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -251,7 +251,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
               <script>
                 function updateTemperatureAPI(val) {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateTemperature.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateTemperature.php`, {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -262,7 +262,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchTemperature() {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateTemperature.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateTemperature.php`, {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -284,7 +284,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
               <script>
                 function updateOxygenAPI(val) {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateOxygen.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateOxygen.php`, {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -295,7 +295,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchOxygen() {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateOxygen.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateOxygen.php`, {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -316,7 +316,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
               <script>
                 function updateChwTransfer(checked) {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateChwTransfer.php`, {
                     value: checked ? 1 : 0,
                     client: clientId,
                     service: serviceId,
@@ -327,7 +327,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchChwTransfer() {
-                  $.get(`http://localhost/hie/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                  $.get(`http://localhost/hie/APIs/pcm/updateChwTransfer.php`, {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -479,7 +479,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                         <script>
                         function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
-                            $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                            $.get("http://localhost/hie/APIs/pcm/updateBact.php", {
                                 value: indicatorId,
                                 date: date,
                                 client: client,
@@ -492,7 +492,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         }
 
                         $(document).ready(function () {
-                            $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                            $.get("http://localhost/hie/APIs/pcm/updateBact.php", {
                                 action: "get",
                                 date: "<?= $date ?>",
                                 client: "<?= $code ?>"
@@ -606,7 +606,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           <script>
                               function updateDiarrheeOuiNo(option, days) {
                                   const daysVal = option === 'no' ? days : '';
-                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                  $.get("http://localhost/hie/APIs/pcm-red/updateDiarrhee.php", {
                                       value: 240,
                                       date: "<?= $date ?>",
                                       client: "<?= $code ?>",
@@ -619,7 +619,7 @@ function red_check_box($date, $code, $checked, $disabled)
                               }
 
                               function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
-                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                  $.get("http://localhost/hie/APIs/pcm-red/updateDiarrhee.php", {
                                       value: id,
                                       date: date,
                                       client: client,
@@ -631,7 +631,7 @@ function red_check_box($date, $code, $checked, $disabled)
                               }
 
                               $(document).ready(function () {
-                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                  $.get("http://localhost/hie/APIs/pcm-red/updateDiarrhee.php", {
                                       action: "get",
                                       date: "<?= $date ?>",
                                       client: "<?= $code ?>"
@@ -679,7 +679,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                         <script>
                           function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
-                            $.get("http://localhost/hie/medisoft/APIs/pcm/updateBact.php", {
+                            $.get("http://localhost/hie/APIs/pcm/updateBact.php", {
                               value: indicatorId,
                               date: date,
                               client: client,
@@ -692,7 +692,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           }
 
                           $(document).ready(function() {
-                            $.get("http://localhost/hie/medisoft/APIs/pcm/updateBact.php", {
+                            $.get("http://localhost/hie/APIs/pcm/updateBact.php", {
                               action: "get",
                               date: "<?= $date ?>",
                               client: "<?= $code ?>"
@@ -778,7 +778,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function updateDiarrheeOuiNo(option, days) {
                             const daysVal = option === 'no' ? days : '';
-                            $.get("http://localhost/hie/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                            $.get("http://localhost/hie/APIs/pcm-red/updateDiarrhee.php", {
                               value: 240,
                               date: "<?= $date ?>",
                               client: "<?= $code ?>",
@@ -791,7 +791,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           }
 
                           function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
-                            $.get("http://localhost/hie/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                            $.get("http://localhost/hie/APIs/pcm-red/updateDiarrhee.php", {
                               value: id,
                               date: date,
                               client: client,
@@ -803,7 +803,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           }
 
                           $(document).ready(function() {
-                            $.get("http://localhost/hie/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                            $.get("http://localhost/hie/APIs/pcm-red/updateDiarrhee.php", {
                               action: "get",
                               date: "<?= $date ?>",
                               client: "<?= $code ?>"
@@ -896,7 +896,7 @@ function red_check_box($date, $code, $checked, $disabled)
                             // On page load, retrieve all saved alimentation records and pre-populate the controls.
                             $(document).ready(function(){
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateAlim.php",
+                                    url: "http://localhost/hie/APIs/pcm-red/updateAlim.php",
                                     type: "GET",
                                     data: {
                                         action: "get",
@@ -991,7 +991,7 @@ function red_check_box($date, $code, $checked, $disabled)
                               params.checked = data ? "true" : "false";
                             }
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateAlim.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateAlim.php",
                               type: "GET",
                               data: params,
                               success: function(response) {
@@ -1006,7 +1006,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           // On page load, retrieve all saved alimentation records and pre-populate the controls.
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateAlim.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateAlim.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1066,7 +1066,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateVIHSida.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateVIHSida.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1087,7 +1087,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateVIHSida.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateVIHSida.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1146,7 +1146,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateVaccStatus.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1167,7 +1167,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateVaccStatus.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1203,7 +1203,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           // Function to update "Autres problèmes" text input via API.
                           function updateAutresProblemes(indicatorId, date, client, service, text) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateAutresProblemes.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateAutresProblemes.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1225,7 +1225,7 @@ function red_check_box($date, $code, $checked, $disabled)
                           // On page load, retrieve the saved "Autres problèmes" record and populate the input box.
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateAutresProblemes.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateAutresProblemes.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1276,7 +1276,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function toggleConseilMereCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateConseilMere.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateConseilMere.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1297,7 +1297,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateConseilMere.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateConseilMere.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1354,7 +1354,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function toggleRevenirCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateRevenirImmediatement.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateRevenirImmediatement.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1375,7 +1375,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateRevenirImmediatement.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateRevenirImmediatement.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1418,7 +1418,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function updateRefer(date, client, service, value) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateRefer.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateRefer.php",
                               type: "GET",
                               data: {
                                 value: 299,
@@ -1439,7 +1439,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateRefer.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateRefer.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1476,7 +1476,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function updateVisite(indicatorId, date, client, service, data) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateVisite.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateVisite.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1497,7 +1497,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateVisite.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateVisite.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1557,7 +1557,7 @@ function red_check_box($date, $code, $checked, $disabled)
                         <script>
                           function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateFaitLe.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateFaitLe.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1578,7 +1578,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/hie/medisoft/APIs/pcm-red/updateFaitLe.php",
+                              url: "http://localhost/hie/APIs/pcm-red/updateFaitLe.php",
                               type: "GET",
                               data: {
                                 action: "get",

@@ -189,7 +189,7 @@ function handleDocumentTypeChange() {
     nidaInput.value = "Generating...";
     upidInput.value = "Fetching...";
 
-    fetch("http://localhost/hie/medisoft/app/api/generate_upid_tempid.php")
+    fetch("http://localhost/hie/app/api/generate_upid_tempid.php")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
@@ -223,7 +223,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/get_client_by_any.php",
+      url: "http://localhost/hie/app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",

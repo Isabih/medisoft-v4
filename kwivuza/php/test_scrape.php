@@ -27,7 +27,7 @@ $latency = checkLatency($urlToCheck);
 if ($latency !== false && $latency <= 60000) {
   // echo "Latency to $urlToCheck is approximately {$latency}ms."; 
   // error_reporting(1|0);
-//  require "C:xampp/htdocs/medisoft/link.php";
+//  require "C:xampp/htdocs/hie/link.php";
 
 define ("DB_HOST", "localhost"); // set database host 
 define ("DB_USER", "root"); // set database user
@@ -36,7 +36,7 @@ define ("DB_NAME","jaramanew"); // set database name
 
 $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection." . mysqli_connect_error());
 $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli_error($link));
- $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
+ $file = 'C:xampp/htdocs/hie/scrape_login/.env_rssb_test1';
  file_put_contents($file, '');
 //  $date=date('Y-m-d', strtotime("-1 day"));
  $date=date('Y-m-d');
@@ -198,20 +198,20 @@ $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli
 
  array_push($entries,$client);
  $jsonData = "client".$i."=".json_encode($entries)."\n";
- $existingData = file_get_contents('C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1');
+ $existingData = file_get_contents('C:xampp/htdocs/hie/scrape_login/.env_rssb_test1');
  $updatedData = $existingData . "\n" . $jsonData;
- $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
+ $file = 'C:xampp/htdocs/hie/scrape_login/.env_rssb_test1';
  file_put_contents($file, $updatedData);
  }
  }
 
- $srcfile = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1'; 
- $destfile = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test';   
+ $srcfile = 'C:xampp/htdocs/hie/scrape_login/.env_rssb_test1'; 
+ $destfile = 'C:xampp/htdocs/hie/scrape_login/.env_rssb_test';   
  if (copy($srcfile, $destfile)) { echo "File has been copied!"; } else { echo "File cannot be copied! \n"; } 
  
 } else {
   echo "Unable to reach $urlToCheck.";
-  $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
+  $file = 'C:xampp/htdocs/hie/scrape_login/.env_rssb_test1';
  file_put_contents($file, '');
 }
 ?>

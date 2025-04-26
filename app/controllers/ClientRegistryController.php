@@ -80,7 +80,7 @@ class ClientRegistryController
 
   private function getClientDataFromAPI($upid)
   {
-    $url = "http://localhost/hie/medisoft/app/api/view_upid_data.php?upid=" . urlencode($upid);
+    $url = "http://localhost/hie/app/api/view_upid_data.php?upid=" . urlencode($upid);
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [

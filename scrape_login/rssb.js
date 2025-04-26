@@ -413,7 +413,7 @@ async function run(
       console.log("Voucher saved !");
     });
     ///
-    const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(
+    const url = `http://localhost/hie/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(
       name
     )}&date=${date}&nurse=${encodeURIComponent(
       JSON.stringify(nurse)

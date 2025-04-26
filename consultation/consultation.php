@@ -90,7 +90,7 @@ $service_name = htmlspecialchars($client['service']);
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/hie/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -109,7 +109,7 @@ $service_name = htmlspecialchars($client['service']);
                   // On page load, retrieve the existing zone selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/hie/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -142,7 +142,7 @@ $service_name = htmlspecialchars($client['service']);
                   // Function to update NAC selection via API.
                   function updateNACSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/hie/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -161,7 +161,7 @@ $service_name = htmlspecialchars($client['service']);
                   // On page load, retrieve the existing NAC selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/hie/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +

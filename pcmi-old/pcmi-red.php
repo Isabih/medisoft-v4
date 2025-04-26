@@ -786,7 +786,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 									// Function to update NC/AC selection via API.
 									function updateNCACSelection(selectedValue, date, client) {
 										$.ajax({
-											url: "http://localhost/hie/medisoft/APIs/pcm/updateNCACSelection.php",
+											url: "http://localhost/hie/APIs/pcm/updateNCACSelection.php",
 											type: "GET",
 											data: {
 												value: selectedValue,
@@ -806,7 +806,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 									// On page load, retrieve the existing NC/AC selection and pre-check the appropriate radio button.
 									$(document).ready(function() {
 										$.ajax({
-											url: "http://localhost/hie/medisoft/APIs/pcm/updateNCACSelection.php",
+											url: "http://localhost/hie/APIs/pcm/updateNCACSelection.php",
 											type: "GET",
 											data: {
 												action: "get",
@@ -971,7 +971,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 									// Function to update bacterial infection checkboxes via API.
 									function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
 										$.ajax({
-											url: "http://localhost/hie/medisoft/APIs/pcm/updateBact.php",
+											url: "http://localhost/hie/APIs/pcm/updateBact.php",
 											type: "GET",
 											data: {
 												value: indicatorId,
@@ -993,7 +993,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 									// On page load, retrieve all checked bacterial infection indicator IDs and mark the corresponding checkboxes as checked.
 									$(document).ready(function() {
 										$.ajax({
-											url: "http://localhost/hie/medisoft/APIs/pcm/updateBact.php",
+											url: "http://localhost/hie/APIs/pcm/updateBact.php",
 											type: "GET",
 											data: {
 												action: "get",
@@ -1095,7 +1095,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								function updateDiarrheeOuiNo(option, days) {
 									var daysVal = (option === 'no') ? days : '';
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateDiarrhee.php",
+										url: "http://localhost/hie/APIs/pcm/updateDiarrhee.php",
 										type: "GET",
 										data: {
 											value: 240, // Always use indicator 240 for this record.
@@ -1117,7 +1117,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve the Diarrhée records and pre-check the radio buttons for indicator 240.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateDiarrhee.php",
+										url: "http://localhost/hie/APIs/pcm/updateDiarrhee.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1248,7 +1248,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 										params.checked = data ? "true" : "false";
 									}
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateAlim.php",
+										url: "http://localhost/hie/APIs/pcm/updateAlim.php",
 										type: "GET",
 										data: params,
 										success: function(response) {
@@ -1263,7 +1263,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved alimentation records and pre-populate the controls.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateAlim.php",
+										url: "http://localhost/hie/APIs/pcm/updateAlim.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1336,7 +1336,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update VIH/SIDA checkbox via API.
 								function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateVIHSida.php",
+										url: "http://localhost/hie/APIs/pcm/updateVIHSida.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1358,7 +1358,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved VIH/SIDA records and pre-check the corresponding checkboxes.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateVIHSida.php",
+										url: "http://localhost/hie/APIs/pcm/updateVIHSida.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1425,7 +1425,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update vaccination status checkbox via API.
 								function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateVaccStatus.php",
+										url: "http://localhost/hie/APIs/pcm/updateVaccStatus.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1447,7 +1447,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved vaccination status records and pre-check the corresponding checkboxes.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateVaccStatus.php",
+										url: "http://localhost/hie/APIs/pcm/updateVaccStatus.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1485,7 +1485,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update "Autres problèmes" text input via API.
 								function updateAutresProblemes(indicatorId, date, client, service, text) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateAutresProblemes.php",
+										url: "http://localhost/hie/APIs/pcm/updateAutresProblemes.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1507,7 +1507,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve the saved "Autres problèmes" record and populate the input box.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateAutresProblemes.php",
+										url: "http://localhost/hie/APIs/pcm/updateAutresProblemes.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1556,7 +1556,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update "Conseiller la mère" checkboxes via API.
 								function toggleConseilMereCheckbox(indicatorId, date, client, service, isChecked) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateConseilMere.php",
+										url: "http://localhost/hie/APIs/pcm/updateConseilMere.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1578,7 +1578,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved "Conseiller la mère" records and pre-check the corresponding checkboxes.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateConseilMere.php",
+										url: "http://localhost/hie/APIs/pcm/updateConseilMere.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1631,7 +1631,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update "Quand revenir Immédiatement" checkbox via API.
 								function toggleRevenirCheckbox(indicatorId, date, client, service, isChecked) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateRevenirImmediatement.php",
+										url: "http://localhost/hie/APIs/pcm/updateRevenirImmediatement.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1653,7 +1653,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved "Quand revenir Immédiatement" records and pre-check the corresponding checkboxes.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateRevenirImmediatement.php",
+										url: "http://localhost/hie/APIs/pcm/updateRevenirImmediatement.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1695,7 +1695,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							<script>
 								function updateRefer(date, client, service, value) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateRefer.php",
+										url: "http://localhost/hie/APIs/pcm/updateRefer.php",
 										type: "GET",
 										data: {
 											value: 299,
@@ -1717,7 +1717,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve the saved value for "Réfère à" and populate the input box.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateRefer.php",
+										url: "http://localhost/hie/APIs/pcm/updateRefer.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1752,7 +1752,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update Visite de suivi via API.
 								function updateVisite(indicatorId, date, client, service, data) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateVisite.php",
+										url: "http://localhost/hie/APIs/pcm/updateVisite.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1774,7 +1774,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve the saved Visite de suivi value and pre-populate the input.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateVisite.php",
+										url: "http://localhost/hie/APIs/pcm/updateVisite.php",
 										type: "GET",
 										data: {
 											action: "get",
@@ -1827,7 +1827,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// Function to update "Fait le" checkboxes via API.
 								function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateFaitLe.php",
+										url: "http://localhost/hie/APIs/pcm/updateFaitLe.php",
 										type: "GET",
 										data: {
 											value: indicatorId,
@@ -1849,7 +1849,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 								// On page load, retrieve all saved "Fait le" records and pre-check the corresponding checkboxes.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/pcm/updateFaitLe.php",
+										url: "http://localhost/hie/APIs/pcm/updateFaitLe.php",
 										type: "GET",
 										data: {
 											action: "get",
