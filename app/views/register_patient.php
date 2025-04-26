@@ -39,15 +39,15 @@
             if (file_exists($file)):
             ?>
             <?php
-                $id = $familyInfo[0]->id??'';
+                $id = $familyInfo[0]->id;
                 if (empty($id))
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
                 else
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
             else:
             ?>
                 <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value=""
-                    type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"
+                    type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"
                     placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
             <?php endif; ?>
             <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
@@ -117,7 +117,6 @@
             placeholder="Noms de l'adherant" style="display: none;">
 
         <!-- insurance MMI  -->
-
         <?php $mmi_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 4"); ?>
         <select id="mmi_percentages" name="categorie" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">

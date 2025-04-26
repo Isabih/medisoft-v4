@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
   $(document).ready(function () {
     var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -5,7 +6,6 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
-
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
     loadExamOrders(code, date, service);
@@ -15,7 +15,7 @@ $(document).ready(function () {
     loadHospOrders(code, date, service);
     loadAmbOrders(code, date, service);
     fetchOrders(code, date, insu);
-
+    fetchAndDisplayInvoiceData(code, date, insu);
   });
   async function fetchOrders(code, date, insu) {
     const msgEl = document.getElementById("responseMsg");
@@ -253,6 +253,8 @@ $(document).ready(function () {
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
         fetchOrders(code, date, insu);
+        fetchAndDisplayInvoiceData(code, date, insu);
+
       },
       error: function () {
         alert("Error submitting order!");
@@ -473,16 +475,16 @@ $(document).ready(function () {
 
   $("#orderConsumForm").submit(function (e) {
     e.preventDefault();
-  
+
     // Get values from form fields
     const code = $("#code").val();
     const date = $("#date").val();
     const service = $("#service").val();
     const insu = $("#insu").val();
-  
+
     // Convert form data to JSON
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
-  
+
     // Submit via AJAX
     $.ajax({
       url: "http://localhost/hie/app/api/order_consums.php",
@@ -492,19 +494,20 @@ $(document).ready(function () {
       success: function (response) {
         // Optionally display success message
         // alert(response.message);
-  
+
         // Reset the form
         $("#orderConsumForm")[0].reset();
-  
+
         // Reload orders in the UI
         loadConsumOrders(code, date, service);
         fetchOrders(code, date, insu);
+        fetchAndDisplayInvoiceData(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
       },
     });
-  });  
+  });
   function loadConsumOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
@@ -593,6 +596,7 @@ $(document).ready(function () {
         $("#orderActForm")[0].reset();
         loadActsOrders(code, date, service);
         fetchOrders(code, date, insu);
+        fetchAndDisplayInvoiceData(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -845,6 +849,7 @@ $(document).ready(function () {
         $("#orderAmbForm")[0].reset();
         loadAmbOrders(code, date, service);
         fetchOrders(code, date, insu);
+        fetchAndDisplayInvoiceData(code, date, insu);
       },
       error: function () {
         alert("Error submitting order!");
@@ -914,7 +919,8 @@ $(document).ready(function () {
         console.log("Response from server:", res);
         if (res.status === "success") {
           loadAmbOrders(clientId, orderDate); // Reload orders after deletion
-        } else {
+          fetchAndDisplayInvoiceData(code, date, insu);
+      } else {
           alert("Failed to delete order: " + res.message);
         }
       },
@@ -992,4 +998,77 @@ $(document).ready(function () {
       button.disabled = false;
     }
   });
+
+  // Helper function to safely set text content
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value ?? "-";
+  }
+  
+  // Async function to fetch and display invoice data
+  async function fetchAndDisplayInvoiceData(clientId, date, insurance) {
+    // Display initial values
+    setText("client_id", clientId);
+    setText("date", date);
+    setText("insu", insurance);
+  
+    // Validate required fields
+    if (!clientId || !date || !insurance) {
+      const msgEl = document.getElementById("responseMsg");
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-warning">Missing required parameters.</div>`;
+      }
+      return;
+    }
+  
+    // Construct the API URL
+    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+      clientId
+    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
+  
+    try {
+      // Fetch data from the API
+      const response = await fetch(apiUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+  
+      const data = await response.json();
+  
+      if (data.status === "success") {
+        // Display fetched data
+        setText("insured", data.total_insured);
+        setText("not_insured", data.total_not_insured);
+        setText("ambulance", data.total_ambulance);
+  
+        // Calculate and display total medical cost (tm)
+        const tm = parseFloat(data.tm || 0).toFixed(2);
+        setText("tm", tm);
+  
+        // Calculate and display insured ambulance total
+        const insuredAmbulance =
+          parseInt(data.total_insured || 0) +
+          parseInt(data.total_ambulance || 0);
+        setText("insured_ambulance", insuredAmbulance);
+  
+        // Calculate and display assurance amount
+        const assurance =
+          parseInt(data.total_insured || 0) - parseInt(tm || 0);
+        setText("assurance", assurance);
+      } else {
+        // Display error message from API
+        const msgEl = document.getElementById("responseMsg");
+        if (msgEl) {
+          msgEl.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+        }
+      }
+    } catch (error) {
+      // Handle fetch errors
+      const msgEl = document.getElementById("responseMsg");
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+      }
+    }
+  }
+
 });
