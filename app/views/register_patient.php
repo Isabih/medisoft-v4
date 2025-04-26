@@ -39,7 +39,7 @@
             if (file_exists($file)):
             ?>
             <?php
-                $id = $familyInfo[0]->id;
+                $id = $familyInfo[0]->id ?? null;
                 if (empty($id))
                     echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
                 else
