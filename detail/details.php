@@ -151,7 +151,7 @@ $service = $client['service_id'];
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>
-<script src="../app/views/js/manage_tot_insurance.js"></script>
+<!-- <script src="../app/views/js/manage_tot_insurance.js"></script> -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
 

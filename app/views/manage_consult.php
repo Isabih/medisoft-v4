@@ -58,8 +58,8 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
 		<input type="hidden" id="code" value="<?php echo $code; ?>" />
 		<input type="hidden" id="date" value="<?php echo $date; ?>" />
 		<input type="hidden" id="service" value="<?php echo $service; ?>" />
-		<input type="text" id="insu" value="<?php echo $insu; ?>" />
-		<input type="text" id="percentage" value="<?php echo 0; ?>" />
+		<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
+		<input type="hidden" id="percentage" value="<?php echo 0; ?>" />
 	</div>
 	<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
 		<form id="orderExamForm">
@@ -80,7 +80,7 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
 			<input type="hidden" name="insured" id="insured_exam" readonly>
 			<input type="hidden" name="quantity" value="1" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-			<input type="text" id="insu" value="<?php echo $insu; ?>" />
+			<input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 		</form>
 
 	</div>
@@ -93,14 +93,14 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
 			<div id="searchResultsDiag" class="suggestions-box"></div>
-			<input type="text" name="client_id" value="<?= $code ?>">
-			<input type="text" name="diag_id" id="diagid" readonly>
-			<input type="text" name="diag_id_sec" value="0" readonly>
-			<input type="text" name="date" value="<?= $date ?>">
-			<input type="text" name="ref" value="none" readonly>
-			<input type="text" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-			<input type="text" name="online" value="0" readonly>
-			<input type="text" name="rhie_status" value="0" readonly>
+			<input type="hidden" name="client_id" value="<?= $code ?>">
+			<input type="hidden" name="diag_id" id="diagid" readonly>
+			<input type="hidden" name="diag_id_sec" value="0" readonly>
+			<input type="hidden" name="date" value="<?= $date ?>">
+			<input type="hidden" name="ref" value="none" readonly>
+			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+			<input type="hidden" name="online" value="0" readonly>
+			<input type="hidden" name="rhie_status" value="0" readonly>
 		</form>
 	</div>
 	<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
