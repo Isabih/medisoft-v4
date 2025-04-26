@@ -13,9 +13,7 @@
 		<button class="nav-link border border-info mr-1" id="nav-ambulance-tab" data-bs-toggle="tab"
 			data-bs-target="#nav-ambulance" type="button" role="tab" aria-controls="nav-ambulance"
 			aria-selected="true"><?= substr('AMBULANCE', 0, 12); ?></button>
-		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
-			data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
-			aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
+		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab" data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture" aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
 		<?php if ($insu == "MUSA"): ?>
 			<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking" data-bs-toggle="modal"
 				data-bs-target="#signatureModal" style="text-decoration: none;">
@@ -33,7 +31,6 @@
 				<h5 class="modal-title" id="signatureModalLabel">Client Signature</h5>
 				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 			</div>
-
 			<div class="modal-body text-center">
 				<input type="hidden" id="clientId" value="<?= $code ?>">
 				<input type="hidden" id="clientDate" value="<?= $date ?>">
@@ -44,7 +41,7 @@
 
 				<div class="mt-3 d-flex justify-content-center gap-2">
 					<button type="button" class="btn btn-sm btn-secondary" id="clearSig">Clear</button>
-					<button type="button" class="btn btn-sm btn-success" id="saveSig">Save</button>
+					<button type="button" class="btn btn-sm btn-success" data-bs-dismiss="modal" aria-label="Close" id="saveSig">Save</button>
 				</div>
 			</div>
 		</div>

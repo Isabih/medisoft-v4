@@ -63,18 +63,10 @@ $service = $client['service_id'];
 			<div class="row">
 				<div class="col-md-12 rounded" style="background-color: #6be3e9;">
 					<div class="row h6 bg-light m-2 border border-light p-2 rounded">
-						<!-- <div class="bg-white m-2 d-flex"> -->
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
 						?>
-						<!-- <span class="badge bg-danger text-light my-2 mr-3 p-2 rounded">
-							<i class="fas fa-times-circle"></i> Not Paid
-						</span> -->
-						<!-- <span class="badge bg-secondary text-light my-2 mr-3 p-2 rounded">
-							<i class="fas fa-exclamation-circle"></i> Pending
-						</span> -->
-						<!-- did not pay last time -->
 					</div>
 				</div>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
@@ -151,7 +143,7 @@ $service = $client['service_id'];
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>
-<script src="../app/views/js/manage_tot_insurance.js"></script>
+<!-- <script src="../app/views/js/manage_tot_insurance.js"></script> -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
 
