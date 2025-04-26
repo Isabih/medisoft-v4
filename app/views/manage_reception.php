@@ -41,7 +41,7 @@
 
 				<div class="mt-3 d-flex justify-content-center gap-2">
 					<button type="button" class="btn btn-sm btn-secondary" id="clearSig">Clear</button>
-					<button type="button" class="btn btn-sm btn-success" id="saveSig">Save</button>
+					<button type="button" class="btn btn-sm btn-success" data-bs-dismiss="modal" aria-label="Close" id="saveSig">Save</button>
 				</div>
 			</div>
 		</div>
