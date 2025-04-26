@@ -79,7 +79,6 @@ function getVote1(int) {
 }
 
 function getVote2(int) {
-  alert(int);
   if (window.XMLHttpRequest) {
     // code for IE7+, Firefox, Chrome, Opera, Safari
     xmlhttp = new XMLHttpRequest();
@@ -88,6 +87,8 @@ function getVote2(int) {
   }
   xmlhttp.onreadystatechange = function () {
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
+    alert(int);
+
       getVote5(int);
     }
 
@@ -185,6 +186,7 @@ function tryit() {
 
 function countId(id) {
   if (id.length == 16) {
+
     getVote5(id);
   }
 }

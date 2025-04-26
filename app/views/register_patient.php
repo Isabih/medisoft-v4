@@ -41,23 +41,17 @@
             <?php
                 $id = $familyInfo[0]->id;
                 if (empty($id))
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
                 else
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
             else:
             ?>
-                <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value=""
-                    type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"
-                    placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
+                <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
             <?php endif; ?>
-            <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
-                placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
-            <div id="bene_suggestions" class="list-group position-fixed"
-                style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
-            <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
-                placeholder="SELECT A NAME">
-            <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2"
-                placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
+            <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2" placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
+            <div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
+            <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+            <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
         </div>
         <?php location(); ?>
         <input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
