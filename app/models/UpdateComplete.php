@@ -112,7 +112,8 @@ class Complete
 
 		$id = $_POST['client'] ?? null;
 		$img = $_POST['image'] ?? null; // base64-encoded string
-		$today = $_POST['date'] ?? date('Y-m-d');
+		$today = $_POST['date'] ?? date('Y-m-d H:i:s');
+
 
 		try {
 			// Check if already exists

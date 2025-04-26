@@ -77,6 +77,9 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
       ) {
         musaBtn.disabled = true;
         musaBtn.innerText = "Already Submitted";
+        musaBtn.style.color = "white";
+        musaBtn.style.backgroundColor = "green";
+        musaBtn.style.borderColor = "green";
       }
     })
     .catch((error) => {
@@ -92,7 +95,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const musaBtn = document.getElementById("musaBtn");
   // alert to check if no clientId or date and tm_item is selected
   // alert(clientId + " " + date + " " + item);
-  fetch(`http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`)
+  fetch(
+    `http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
+  )
     .then((response) => response.json())
     .then((data) => {
       if (data.status === "exists") {
