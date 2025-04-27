@@ -1111,6 +1111,9 @@ include 'php/fun-opd.php';
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 </body>
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
