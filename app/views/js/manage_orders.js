@@ -155,7 +155,7 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -210,7 +210,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_consults.php",
+            url: "http://localhost/hie/medisoft/app/api/order_consults.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -293,7 +293,7 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -358,7 +358,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_drugs.php",
+            url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -481,7 +481,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_consums.php",
+            url: "http://localhost/hie/medisoft/app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -532,7 +532,7 @@ $(document).ready(function () {
       return; // Exit early if the parameters are invalid, no need for a console log here
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -587,7 +587,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_exams.php",
+            url: "http://localhost/hie/medisoft/app/api/order_exams.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -695,7 +695,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: "http://localhost/medisoft/app/api/order_act_medicals.php",
+              url: "http://localhost/hie/medisoft/app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -842,7 +842,7 @@ $(document).ready(function () {
           console.log("Sending soft-delete payload:", deletePayload);
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_hospitalized.php",
+            url: "http://localhost/hie/medisoft/app/api/order_hospitalized.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -1004,7 +1004,7 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_diagnostic.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_diagnostic.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -1046,7 +1046,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_diagnostic.php",
+            url: "http://localhost/hie/medisoft/app/api/order_diagnostic.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1218,7 +1218,7 @@ $(document).ready(function () {
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 
-    const encodedUrl = `http://localhost/medisoft/app/api/order_reference.php?client_id=${encodeURIComponent(
+    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_reference.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -1259,7 +1259,7 @@ $(document).ready(function () {
           const referDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/medisoft/app/api/order_reference.php",
+            url: "http://localhost/hie/medisoft/app/api/order_reference.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
