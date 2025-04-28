@@ -264,16 +264,20 @@ function updateStockMessage() {
   }
 }
 function checkQuantity() {
-  let availableQty = parseInt(document.getElementById("qtty").value || 0);
-  let enteredQty = parseInt(document.getElementById("quantity").value || 0);
-  let feedback = document.getElementById("qty-feedback");
+  let availableQty = parseInt($("#qtty").val() || 0);
+  let enteredQty = parseInt($("#quantity").val() || 0);
+  let submitBtn = $("#okConsult");
+  let posologieInput = $("input[name='posologie']");
+  let durationInput = $("input[name='duration']");
 
-  if (availableQty === 0) {
-    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
-  } else if (enteredQty > availableQty) {
-    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`;
+  if (availableQty === 0 || enteredQty === 0 || enteredQty > availableQty) {
+    submitBtn.prop("disabled", true);
+    posologieInput.prop("disabled", true);
+    durationInput.prop("disabled", true);
   } else {
-    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`;
+    submitBtn.prop("disabled", false);
+    posologieInput.prop("disabled", false);
+    durationInput.prop("disabled", false);
   }
 }
 function updateStockMessageConsum() {
@@ -287,20 +291,32 @@ function updateStockMessageConsum() {
   }
 }
 function checkQuantityConsum() {
-  let availableQty = parseInt(document.getElementById("qttyConsum").value || 0);
+  let availableQty = parseInt(
+    document.getElementById("qttyConsum").value || "0",
+    10
+  );
   let enteredQty = parseInt(
-    document.getElementById("quantityConsum").value || 0
+    document.getElementById("quantityConsum").value || "0",
+    10
   );
   let feedback = document.getElementById("qtyconsum-feedback");
+  let submitBtn = document.getElementById("okConsum");
 
-  if (availableQty === 0) {
-    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
+  if (availableQty <= 0) {
+    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out! No items left.</div>`;
+    submitBtn.disabled = true;
+  } else if (enteredQty <= 0) {
+    feedback.innerHTML = `<div class="alert alert-info">ℹ️ Please enter a valid quantity to order.</div>`;
+    submitBtn.disabled = true;
   } else if (enteredQty > availableQty) {
-    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`;
+    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> available.</div>`;
+    submitBtn.disabled = true;
   } else {
-    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`;
+    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> available.</div>`;
+    submitBtn.disabled = false;
   }
 }
+
 function insertValueConsult(consult) {
   document.getElementById("searchConsult").value = consult.act;
   document.getElementById("price").value = consult.price;
