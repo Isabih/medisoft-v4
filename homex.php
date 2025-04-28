@@ -94,8 +94,9 @@ $users = $_SESSION['user_id'] ?? '';
 
                         <!-- Eligibility -->
                         <div class="tab-pane fade" id="eligibility" role="tabpanel" aria-labelledby="eligibility-tab">
-                            <div class="p-3">
-                                <h5> Eligibility</h5>
+
+                            <div class="row mt-3" id="patientList">
+                                <?php include 'app/views/list_patients.php'; ?>
                             </div>
                         </div>
 
@@ -111,7 +112,7 @@ $users = $_SESSION['user_id'] ?? '';
                             <div class="p-3">
                                 <h5> New Service</h5>
                                 <div class="row mt-3" id="patientList">
-                                    <?php include 'app/views/list_patients.php'; ?>
+                                    <?php include 'app/views/new_service.php'; ?>
                                 </div>
 
                             </div>
