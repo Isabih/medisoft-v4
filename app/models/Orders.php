@@ -17,7 +17,7 @@ class Orders
 
     try {
       $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
-              VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+            VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
 
       $stmt = $this->db->prepare($sql);
 
@@ -38,54 +38,56 @@ class Orders
       $stmt->execute();
       $order_id = $this->db->lastInsertId();
 
-      $itemId = $data['item'];
-      $orderedQty = (int) ($data['quantity'] ?? 1);
+      // Now handle stock update ONLY if type is 'med' or 'consommable'
+      if ($data['type'] === 'med' || $data['type'] === 'consommable') {
+        $itemId = $data['item'];
+        $orderedQty = (int) ($data['quantity'] ?? 1);
 
-      if ($data['type'] === 'med') {
-        $stockTable = 'products';
-        $idField = 'prod_id';
-      } elseif ($data['type'] === 'consommable') {
-        $stockTable = 'consommables';
-        $idField = 'id';
-      } else {
-        throw new Exception('Unknown item type for stock update.');
+        if ($data['type'] === 'med') {
+          $stockTable = 'products';
+          $idField = 'prod_id';
+        } else { // consommable
+          $stockTable = 'consommables';
+          $idField = 'id';
+        }
+
+        // Fetch current stock
+        $stockStmt = $this->db->prepare("SELECT qtty FROM $stockTable WHERE $idField = :item");
+        $stockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
+        $stockStmt->execute();
+        $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$product) {
+          throw new Exception('Product/Consumable not found for stock update.');
+        }
+
+        $currentStock = (int) $product['qtty'];
+        $newStock = $currentStock - $orderedQty;
+
+        if ($newStock < 0) {
+          $newStock = 0;
+        }
+
+        // Update stock
+        $updateStmt = $this->db->prepare("UPDATE $stockTable SET qtty = :newStock WHERE $idField = :item");
+        $updateStmt->bindParam(':newStock', $newStock, PDO::PARAM_INT);
+        $updateStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
+        $updateStmt->execute();
       }
-
-      // Fetch current stock
-      $stockStmt = $this->db->prepare("SELECT qtty FROM $stockTable WHERE $idField = :item");
-      $stockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
-      $stockStmt->execute();
-      $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
-
-      if (!$product) {
-        throw new Exception('Product/Consumable not found for stock update.');
-      }
-
-      $currentStock = (int) $product['qtty'];
-      $newStock = $currentStock - $orderedQty;
-
-      if ($newStock < 0) {
-        $newStock = 0;
-      }
-
-      // Update stock
-      $updateStmt = $this->db->prepare("UPDATE $stockTable SET qtty = :newStock WHERE $idField = :item");
-      $updateStmt->bindParam(':newStock', $newStock, PDO::PARAM_INT);
-      $updateStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
-      $updateStmt->execute();
 
       $this->db->commit();
 
       return [
         'status' => 'success',
         'order_id' => $order_id,
-        'new_stock' => $newStock
+        'new_stock' => isset($newStock) ? $newStock : null
       ];
     } catch (Exception $e) {
       $this->db->rollBack();
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
 
 
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
