@@ -1560,40 +1560,29 @@
 					<u><b>N/A</b></u>
 				<?php endif; ?>
 			</th>
-			<?php 
-				// Assuming $link is already a valid MySQLi connection
-				// Use prepared statements to avoid SQL injection
-				
-				if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE id = ?")) {
-					// Bind the input parameter
-					$stmt->bind_param("i", $nurse_id);
-					// Execute the statement
-					$stmt->execute();
-					// Bind the result variables
-					$stmt->bind_result($nurse, $signature);
-					// Fetch the result
-					if ($stmt->fetch()) {
-						// Process the nurse's name and signature
-						$nurse = strtoupper($nurse);
-						$z = explode('=', $signature);
-						$y = $z[1] ?? '';
-						$w = explode('&', $y);
-						$imageSrc = $w[0] ?? '';
-					} else {
-						// Handle case where no data is found
-						$nurse = 'Unknown';
-						$imageSrc = '';
-					}
-					// Close the statement
-					$stmt->close();
+			<?php
+				$nurse_names = $_POST['nurse_name'] ?? ''; // Make sure this is set
+
+				if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
+						$stmt->bind_param("s", $nurse_names);
+						$stmt->execute();
+						$stmt->bind_result($nurse, $signature);
+						if ($stmt->fetch()) {
+								$nurse = strtoupper($nurse);
+								// Try using signature directly if it's a full data URI
+								$imageSrc = $signature;
+						} else {
+								$nurse = 'Unknown';
+								$imageSrc = '';
+						}
+						$stmt->close();
 				} else {
-					die('Error preparing statement: ' . $link->error);
+						die('Error preparing statement: ' . $link->error);
 				}
-				
-				// Output nurse's name and signature image
 			?>
+
 			<th colspan="3" width="449">
-				Nurse name: <u><b><?php echo htmlspecialchars($nurse); ?></b></u>
+				<!-- Nurse name: <u><b><?php echo htmlspecialchars($nurse); ?></b></u> -->
 				<?php if ($imageSrc): ?>
 					<img style="width:120px; height:49px;border:0px solid #f00;" src="<?php echo htmlspecialchars($imageSrc); ?>" />
 					
