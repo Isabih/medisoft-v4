@@ -91,7 +91,7 @@ $users = $_SESSION['user_id'] ?? '';
 								<?php include 'app/views/list_patients.php'; ?>
 							</div>
 						</div>
-						
+
 						<!-- Add New Patient -->
 						<div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
 							<div id="addPatientForm" onmousemove="compareInputs()">
@@ -101,18 +101,25 @@ $users = $_SESSION['user_id'] ?? '';
 
 						<!-- Eligibility -->
 						<div class="tab-pane fade" id="eligibility" role="tabpanel" aria-labelledby="eligibility-tab">
-							<div class="p-3">
-								<h5> Eligibility</h5>
+
+							<div class="row mt-3" id="patientList">
+								<?php include 'app/views/list_patients.php'; ?>
 							</div>
 						</div>
 
+						<!-- Add New Patient -->
+						<div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+							<div id="addPatientForm" onmousemove="compareInputs()">
+								<?php include 'app/views/register_patient.php'; ?>
+							</div>
+						</div>
 
 						<!-- Get New Service -->
 						<div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
 							<div class="p-3">
 								<h5> New Service</h5>
 								<div class="row mt-3" id="patientList">
-									<?php include 'app/views/list_patients.php'; ?>
+									<?php include 'app/views/new_service.php'; ?>
 								</div>
 
 							</div>
@@ -124,10 +131,27 @@ $users = $_SESSION['user_id'] ?? '';
 			</div>
 
 
+			<!-- Get New Service -->
+			<div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
+				<div class="p-3">
+					<h5> New Service</h5>
+					<div class="row mt-3" id="patientList">
+						<?php include 'app/views/list_patients.php'; ?>
+					</div>
+
+				</div>
+
+			</div>
+
 		</div>
-		<?php if (!empty($error)) : ?>
-			<div class="alert alert-danger"><?= $error ?></div>
-		<?php endif; ?>
+	</div>
+	</div>
+
+
+	</div>
+	<?php if (!empty($error)) : ?>
+		<div class="alert alert-danger"><?= $error ?></div>
+	<?php endif; ?>
 
 	</div>
 	</div>
