@@ -6,7 +6,7 @@
 </head>
 <body>
 <?php
-// Database connection
+// Establish database connection and fetch receipt data
 $receipt = $row1['receipt_id'];
 $client_id = $row1['client_id'];
 $cname = $row1['client_name'];
@@ -43,15 +43,15 @@ CLIENT(#:<?php echo $client_id; ?>) <br />
 $med = 0;
 $tot_not = 0;
 
-// Fetch the products using proper joins between receipts and orders
+// Fetch the products from the orders table using order_id from receipts
 $productQuery = "
-    SELECT r.order_id, o.item AS order_item, o.type AS order_type, o.unityp AS order_unityp
+    SELECT o.item AS order_item, o.type AS order_type, o.quantity AS order_quantity, o.unityp AS order_unityp, r.order_id
     FROM receipts r
     INNER JOIN orders o ON r.order_id = o.order_id
     WHERE r.receipt_id = ? AND o.unityp > 0
 ";
 $stmt = mysqli_prepare($link, $productQuery);
-mysqli_stmt_bind_param($stmt, 'i', $receipt);  // 'i' is for integer type
+mysqli_stmt_bind_param($stmt, 'i', $receipt);  // 'i' for integer type
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 if (!$result) {
@@ -59,21 +59,22 @@ if (!$result) {
 }
 
 while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-    $type = $row['order_type']; // Fetching 'type' from orders table
-    $item = $row['order_item'];  // Fetching 'item' from orders table
-    $order_unityp = $row['order_unityp'];  // Fetching 'unityp' from orders table
-    $oid = $row['order_id'];  // Using order_id for reference
+    $type = $row['order_type'];
+    $item = $row['order_item'];
+    $order_quantity = $row['order_quantity'];
+    $order_unityp = $row['order_unityp'];
+    $oid = $row['order_id'];
 
     // Handle 'consommable' type
     if ($type == 'consommable') {
         $consommableQuery = "
-            SELECT c.name_consommable, c.qtty, c.unit_price
+            SELECT c.name_consommable, c.unit_price, r.qtty
             FROM receipts r
             INNER JOIN consommables c ON r.item = c.id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
         ";
         $stmtConsommable = mysqli_prepare($link, $consommableQuery);
-        mysqli_stmt_bind_param($stmtConsommable, 'sii', $item, $receipt, $oid);  // 's' for string, 'i' for integer
+        mysqli_stmt_bind_param($stmtConsommable, 'sii', $item, $receipt, $oid);
         mysqli_stmt_execute($stmtConsommable);
         $consommableResult = mysqli_stmt_get_result($stmtConsommable);
         while ($rw = mysqli_fetch_array($consommableResult, MYSQLI_ASSOC)) {
@@ -84,7 +85,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     // Handle 'med' type
     if ($type == 'med') {
         $medQuery = "
-            SELECT p.description, p.qtty, p.unit_price
+            SELECT p.description, p.unit_price, r.qtty
             FROM receipts r
             INNER JOIN products p ON r.item = p.prod_id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
@@ -117,7 +118,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     // Handle other 'TM' types
     if ($type == 'TM' && $item !== 'MUSA-TM') {
         $actsQuery = "
-            SELECT a.act, r.qtty, r.unitp
+            SELECT a.act_old, r.qtty, r.unitp
             FROM receipts r
             INNER JOIN acts a ON r.item = a.act_id
             WHERE r.type = 'TM' AND r.item = ? AND r.receipt_id = ? AND r.active = ?
@@ -127,7 +128,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
         mysqli_stmt_execute($stmtActs);
         $actsResult = mysqli_stmt_get_result($stmtActs);
         while ($rw = mysqli_fetch_array($actsResult, MYSQLI_ASSOC)) {
-            echo 'TM-' . $rw['act'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
+            echo 'TM-' . $rw['act_old'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
         }
     }
 
@@ -150,7 +151,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     // Handle 'soins', 'ambulance', 'consultation', 'laboratoire', and 'hospitalisation'
     if (in_array($type, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation'])) {
         $actsOtherQuery = "
-            SELECT a.act, r.qtty, r.unitp
+            SELECT a.act_old, r.qtty, r.unitp
             FROM receipts r
             INNER JOIN acts a ON r.item = a.act_id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
@@ -160,7 +161,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
         mysqli_stmt_execute($stmtActsOther);
         $actsOtherResult = mysqli_stmt_get_result($stmtActsOther);
         while ($rw = mysqli_fetch_array($actsOtherResult, MYSQLI_ASSOC)) {
-            echo $rw['act'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
+            echo $rw['act_old'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
         }
     }
 
