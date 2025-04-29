@@ -48,7 +48,7 @@ $productQuery = "
     SELECT r.order_id, o.item AS order_item, o.type AS order_type, o.unityp AS order_unityp
     FROM receipts r
     INNER JOIN orders o ON r.order_id = o.order_id
-    WHERE r.receipt_id = ? AND r.unitp > 0
+    WHERE r.receipt_id = ? AND o.unityp > 0
 ";
 $stmt = mysqli_prepare($link, $productQuery);
 mysqli_stmt_bind_param($stmt, 'i', $receipt);  // 'i' is for integer type
