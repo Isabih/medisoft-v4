@@ -88,8 +88,6 @@ class Orders
     }
   }
 
-
-
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
   public function insertEncounter($data)
   {
@@ -156,6 +154,7 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
 
@@ -211,6 +210,7 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
   public function getConsultOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
@@ -260,6 +260,7 @@ class Orders
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
   }
+
   public function getExamOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
@@ -281,6 +282,7 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
   // update exams/ orders 
   public function updateExam($data)
   {
@@ -331,6 +333,7 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
   // update consum
   public function updateConsums($data)
   {
@@ -378,6 +381,7 @@ class Orders
       return;
     }
   }
+
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
@@ -456,6 +460,7 @@ class Orders
     $stmt->bindParam(':order_id', $order_id, PDO::PARAM_INT);
     return $stmt->execute();
   }
+
   //update order all fields
   public function updateOrder($data)
   {
@@ -478,6 +483,7 @@ class Orders
 
     return $stmt->execute();
   }
+
   public function getHospitalOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act FROM orders o JOIN acts a ON o.item = a.act_id LEFT JOIN hospitals h ON o.order_id = h.order_id WHERE o.type='hospitalisation' AND o.client_id = :client_id AND o.deleted=0";
@@ -498,6 +504,7 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
   // update hosp
   public function updateHosp($data)
   {
@@ -543,6 +550,7 @@ class Orders
       return;
     }
   }
+
   public function getAmbOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
@@ -564,8 +572,8 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-  public function updateAmb($data)
 
+  public function updateAmb($data)
   {
     if (empty($data['order_id'])) {
       // Return an error if order_id is empty

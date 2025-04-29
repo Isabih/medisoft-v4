@@ -1,6 +1,6 @@
 <?php require 'manage_adress.php' ?>
 
-<form method="POST" action="app/controllers/PatientController.php" class="row g-6 mx-1 p-4 rounded">
+<form method="POST" action="app/controllers/PatientController.php" class="row g-2 mx-1 p-1 rounded">
     <div class="col-md-12 d-flex rounded mb-2">
         <div id="documentNumberContainer" class="position-relative col-md-4">
             <!-- Identification Type select option -->
@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-3">
         <input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *">
         <input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *">
 
@@ -221,7 +221,7 @@
             No<input type="checkbox" value="no" name="prisoner" class="mx-2">
         </div>
     </div>
-    <fieldset class="col-md-4 mx-1 rounded">
+    <fieldset class="col-md-3 mx-1 rounded">
         <legend id="leg_musa" style="display: none;">Mutuel de Sante (CBHI)</legend>
         <legend id="leg_rssb" style="display: none;">RSSB</legend>
         <legend id="prive" style="display: none;">PRIVE</legend>
@@ -260,6 +260,9 @@
             <option value="">Select a Service</option>
         </select>
 
+    </fieldset>
+    <fieldset class="col-md-3 mx-1 rounded">
+        <legend>Register Information</legend>
     </fieldset>
     <fieldset class="col-md-3 mx-1 rounded">
         <legend>Register Information</legend>
