@@ -7,9 +7,29 @@
 <body>
 <?php
 // Establish database connection and fetch receipt data
-$receipt = $row1['receipt_id'];
-$client_id = $row1['client_id'];
-$cname = $row1['client_name'];
+$receipt = isset($row1['receipt_id']) ? $row1['receipt_id'] : (isset($_GET['receipt_id']) ? $_GET['receipt_id'] : 0);
+$client_id = isset($row1['client_id']) ? $row1['client_id'] : '';
+$cname = isset($row1['client_name']) ? $row1['client_name'] : '';
+
+// If client details aren't available, fetch them from the database
+if (empty($client_id) || empty($cname)) {
+    $clientQuery = "
+        SELECT c.client_id, c.name AS client_name
+        FROM clients c
+        JOIN receipts r ON c.client_id = r.client_id
+        WHERE r.receipt_id = ?
+    ";
+    $stmtClient = mysqli_prepare($link, $clientQuery);
+    mysqli_stmt_bind_param($stmtClient, 'i', $receipt);
+    mysqli_stmt_execute($stmtClient);
+    $clientResult = mysqli_stmt_get_result($stmtClient);
+    
+    if ($clientRow = mysqli_fetch_array($clientResult, MYSQLI_ASSOC)) {
+        $client_id = $clientRow['client_id'];
+        $cname = $clientRow['client_name'];
+    }
+    mysqli_stmt_close($stmtClient);
+}
 
 // Fetch district and health center data
 $districtQuery = "SELECT * FROM address";
@@ -40,147 +60,107 @@ CLIENT(#:<?php echo $client_id; ?>) <br />
 -------------------------------------<br />
 
 <?php
-$med = 0;
-$tot_not = 0;
+$totalAmount = 0;
 
-// Fetch the products from the orders table using order_id from receipts
-$productQuery = "
-    SELECT o.item AS order_item, o.type AS order_type, o.quantity AS order_quantity, o.unityp AS order_unityp, r.order_id
-    FROM receipts r
-    INNER JOIN orders o ON r.order_id = o.order_id
-    WHERE r.receipt_id = ? AND o.unityp > 0
+// Fetch order_id associated with the receipt
+$orderQuery = "
+    SELECT order_id
+    FROM receipts
+    WHERE receipt_id = ?
 ";
-$stmt = mysqli_prepare($link, $productQuery);
-mysqli_stmt_bind_param($stmt, 'i', $receipt);  // 'i' for integer type
+
+$stmt = mysqli_prepare($link, $orderQuery);
+mysqli_stmt_bind_param($stmt, 'i', $receipt);
 mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
-if (!$result) {
-    die('Could not retrieve product data: ' . mysqli_error($link));
+$orderResult = mysqli_stmt_get_result($stmt);
+
+if (!$orderResult) {
+    die('Could not retrieve order data: ' . mysqli_error($link));
 }
 
-while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-    $type = $row['order_type'];
-    $item = $row['order_item'];
-    $order_quantity = $row['order_quantity'];
-    $order_unityp = $row['order_unityp'];
-    $oid = $row['order_id'];
+if (mysqli_num_rows($orderResult) == 0) {
+    echo '<strong style="color:red;">No orders found for this receipt.</strong><br>';
+} else {
+    // Fetch order details using order_id
+    while ($orderRow = mysqli_fetch_array($orderResult, MYSQLI_ASSOC)) {
+        $order_id = $orderRow['order_id'];
 
-    // Handle 'consommable' type
-    if ($type == 'consommable') {
-        $consommableQuery = "
-            SELECT c.name_consommable, c.unit_price, r.qtty
-            FROM receipts r
-            INNER JOIN consommables c ON r.item = c.id
-            WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
+        // Now retrieve the order details using order_id
+        $detailsQuery = "
+            SELECT o.item, o.type, o.quantity, o.unityp, o.date, o.user
+            FROM orders o
+            WHERE o.order_id = ?
         ";
-        $stmtConsommable = mysqli_prepare($link, $consommableQuery);
-        mysqli_stmt_bind_param($stmtConsommable, 'sii', $item, $receipt, $oid);
-        mysqli_stmt_execute($stmtConsommable);
-        $consommableResult = mysqli_stmt_get_result($stmtConsommable);
-        while ($rw = mysqli_fetch_array($consommableResult, MYSQLI_ASSOC)) {
-            echo $rw['name_consommable'] . ' (' . $rw['qtty'] . ' * ' . $rw['unit_price'] . ') = ' . $rw['unit_price'] * $rw['qtty'] . '<br>';
+
+        $stmtDetails = mysqli_prepare($link, $detailsQuery);
+        mysqli_stmt_bind_param($stmtDetails, 'i', $order_id);
+        mysqli_stmt_execute($stmtDetails);
+        $detailsResult = mysqli_stmt_get_result($stmtDetails);
+
+        if (!$detailsResult) {
+            die('Could not retrieve order details: ' . mysqli_error($link));
+        }
+
+        while ($row = mysqli_fetch_array($detailsResult, MYSQLI_ASSOC)) {
+            $type = $row['type'];
+            $item = $row['item'];
+            $quantity = $row['quantity'];
+            $unityp = $row['unityp'];
+            $date = $row['date'];
+            $user = $row['user'];
+            
+            $itemName = '';
+            $itemPrice = $unityp;
+
+            // Determine item name based on type
+            if ($type == 'med') {
+                $item_id = is_numeric($item) ? intval($item) : $item;
+                $prodQuery = "SELECT description FROM products WHERE prod_id = ?";
+                $stmtProd = mysqli_prepare($link, $prodQuery);
+                mysqli_stmt_bind_param($stmtProd, 's', $item_id);
+                mysqli_stmt_execute($stmtProd);
+                $prodResult = mysqli_stmt_get_result($stmtProd);
+                
+                if ($prodRow = mysqli_fetch_array($prodResult, MYSQLI_ASSOC)) {
+                    $itemName = $prodRow['description'];
+                } else {
+                    $itemName = "Product #" . $item . " (not found)";
+                }
+                mysqli_stmt_close($stmtProd);
+            } elseif ($type == 'consommable') {
+                $item_id = is_numeric($item) ? intval($item) : $item;
+                $consQuery = "SELECT name_consommable FROM consommables WHERE id = ?";
+                $stmtCons = mysqli_prepare($link, $consQuery);
+                mysqli_stmt_bind_param($stmtCons, 's', $item_id);
+                mysqli_stmt_execute($stmtCons);
+                $consResult = mysqli_stmt_get_result($stmtCons);
+                
+                if ($consRow = mysqli_fetch_array($consResult, MYSQLI_ASSOC)) {
+                    $itemName = $consRow['name_consommable'];
+                } else {
+                    $itemName = "Consumable #" . $item . " (not found)";
+                }
+                mysqli_stmt_close($stmtCons);
+            } else {
+                $itemName = $item;
+            }
+
+            // Calculate item total
+            $itemTotal = $quantity * $itemPrice;
+            $totalAmount += $itemTotal;
+
+            // Display item information
+            echo htmlspecialchars($itemName) . ' (' . $quantity . ' * ' . number_format($itemPrice, 0) . ') = ' . number_format($itemTotal, 0) . ' FRW<br>';
         }
     }
-
-    // Handle 'med' type
-    if ($type == 'med') {
-        $medQuery = "
-            SELECT p.description, p.unit_price, r.qtty
-            FROM receipts r
-            INNER JOIN products p ON r.item = p.prod_id
-            WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
-        ";
-        $stmtMed = mysqli_prepare($link, $medQuery);
-        mysqli_stmt_bind_param($stmtMed, 'sii', $item, $receipt, $oid);
-        mysqli_stmt_execute($stmtMed);
-        $medResult = mysqli_stmt_get_result($stmtMed);
-        while ($rw = mysqli_fetch_array($medResult, MYSQLI_ASSOC)) {
-            echo $rw['description'] . ' (' . $rw['qtty'] . ' * ' . $rw['unit_price'] . ') = ' . $rw['unit_price'] * $rw['qtty'] . '<br>';
-        }
-    }
-
-    // Handle 'TM' type (specific item 'MUSA-TM')
-    if ($type == 'TM' && $item == 'MUSA-TM') {
-        $tmQuery = "
-            SELECT r.item, r.qtty, r.unitp
-            FROM receipts r
-            WHERE r.type = 'TM' AND r.item = 'MUSA-TM' AND r.receipt_id = ? AND r.active = ?
-        ";
-        $stmtTM = mysqli_prepare($link, $tmQuery);
-        mysqli_stmt_bind_param($stmtTM, 'ii', $receipt, $oid);
-        mysqli_stmt_execute($stmtTM);
-        $tmResult = mysqli_stmt_get_result($stmtTM);
-        while ($rw = mysqli_fetch_array($tmResult, MYSQLI_ASSOC)) {
-            echo $rw['item'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
-        }
-    }
-
-    // Handle other 'TM' types
-    if ($type == 'TM' && $item !== 'MUSA-TM') {
-        $actsQuery = "
-            SELECT a.act_old, r.qtty, r.unitp
-            FROM receipts r
-            INNER JOIN acts a ON r.item = a.act_id
-            WHERE r.type = 'TM' AND r.item = ? AND r.receipt_id = ? AND r.active = ?
-        ";
-        $stmtActs = mysqli_prepare($link, $actsQuery);
-        mysqli_stmt_bind_param($stmtActs, 'sii', $item, $receipt, $oid);
-        mysqli_stmt_execute($stmtActs);
-        $actsResult = mysqli_stmt_get_result($stmtActs);
-        while ($rw = mysqli_fetch_array($actsResult, MYSQLI_ASSOC)) {
-            echo 'TM-' . $rw['act_old'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
-        }
-    }
-
-    // Handle 'TM' types with pattern matching
-    if ($type == 'TM' && strpos($item, 'TM') !== false) {
-        $tmPatternQuery = "
-            SELECT r.item, r.qtty, r.unitp
-            FROM receipts r
-            WHERE r.type = 'TM' AND r.item LIKE '%TM-%' AND r.receipt_id = ? AND r.active = ?
-        ";
-        $stmtTMPattern = mysqli_prepare($link, $tmPatternQuery);
-        mysqli_stmt_bind_param($stmtTMPattern, 'ii', $receipt, $oid);
-        mysqli_stmt_execute($stmtTMPattern);
-        $tmPatternResult = mysqli_stmt_get_result($stmtTMPattern);
-        while ($rw = mysqli_fetch_array($tmPatternResult, MYSQLI_ASSOC)) {
-            echo $rw['item'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
-        }
-    }
-
-    // Handle 'soins', 'ambulance', 'consultation', 'laboratoire', and 'hospitalisation'
-    if (in_array($type, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation'])) {
-        $actsOtherQuery = "
-            SELECT a.act_old, r.qtty, r.unitp
-            FROM receipts r
-            INNER JOIN acts a ON r.item = a.act_id
-            WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
-        ";
-        $stmtActsOther = mysqli_prepare($link, $actsOtherQuery);
-        mysqli_stmt_bind_param($stmtActsOther, 'sii', $item, $receipt, $oid);
-        mysqli_stmt_execute($stmtActsOther);
-        $actsOtherResult = mysqli_stmt_get_result($stmtActsOther);
-        while ($rw = mysqli_fetch_array($actsOtherResult, MYSQLI_ASSOC)) {
-            echo $rw['act_old'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
-        }
-    }
-
-    // Total calculation
-    $tot = $row['qtty'] * $order_unityp;  // Using unityp from orders table for the price
-    $med += $tot;
-    $date = $row['date'];
-    $user = $row['user'];
 }
+
 ?>           
-<strong>TOTAL: <?php 
-echo $med + $tot_not;  
-$bt = $med + $tot_not;
-$bigt += $bt;  
-?> FRW</strong><br />
+<strong>TOTAL: <?php echo number_format($totalAmount, 0); ?> FRW</strong><br />
 -------------------------------------<br />
-Date: <?php  echo $date; ?><br />
+Date: <?php echo $date; ?><br />
 -------------------------------------<br />
-By:<?php  echo $user; ?><br />
+By: <?php echo $user; ?><br />
 </font>
 </center>
 </body>
