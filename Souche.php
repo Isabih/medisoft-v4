@@ -43,7 +43,7 @@ CLIENT(#:<?php echo $client_id; ?>) <br />
 $med = 0;
 $tot_not = 0;
 
-// Fetch products using joins between receipts and orders
+// Fetch products using proper joins between receipts and orders
 $productQuery = "
     SELECT r.order_id, o.item AS order_item, o.type AS order_type, r.unitp
     FROM receipts r
@@ -66,7 +66,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     // Handle 'consommable' type
     if ($type == 'consommable') {
         $consommableQuery = "
-            SELECT c.name_consommable, c.qtty, r.unitp
+            SELECT c.name_consommable, c.qtty, c.unit_price
             FROM receipts r
             INNER JOIN consommables c ON r.item = c.id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
@@ -76,14 +76,14 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
         mysqli_stmt_execute($stmtConsommable);
         $consommableResult = mysqli_stmt_get_result($stmtConsommable);
         while ($rw = mysqli_fetch_array($consommableResult, MYSQLI_ASSOC)) {
-            echo $rw['name_consommable'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
+            echo $rw['name_consommable'] . ' (' . $rw['qtty'] . ' * ' . $rw['unit_price'] . ') = ' . $rw['unit_price'] * $rw['qtty'] . '<br>';
         }
     }
 
     // Handle 'med' type
     if ($type == 'med') {
         $medQuery = "
-            SELECT p.description, p.qtty, r.unitp
+            SELECT p.description, p.qtty, p.unit_price
             FROM receipts r
             INNER JOIN products p ON r.item = p.prod_id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
@@ -93,7 +93,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
         mysqli_stmt_execute($stmtMed);
         $medResult = mysqli_stmt_get_result($stmtMed);
         while ($rw = mysqli_fetch_array($medResult, MYSQLI_ASSOC)) {
-            echo $rw['description'] . ' (' . $rw['qtty'] . ' * ' . $rw['unitp'] . ') = ' . $rw['unitp'] * $rw['qtty'] . '<br>';
+            echo $rw['description'] . ' (' . $rw['qtty'] . ' * ' . $rw['unit_price'] . ') = ' . $rw['unit_price'] * $rw['qtty'] . '<br>';
         }
     }
 
