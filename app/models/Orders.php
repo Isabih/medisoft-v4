@@ -186,7 +186,6 @@ class Orders
   public function updateMed($data)
   {
     if (empty($data['order_id'])) {
-      // Return an error if order_id is empty
       http_response_code(400);
       echo json_encode(["message" => "order_id is required"]);
       return;
@@ -195,21 +194,43 @@ class Orders
     $this->db->beginTransaction();
 
     try {
-      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'";
+      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0";
+      $fetchStmt = $this->db->prepare($fetchSql);
+      $fetchStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $fetchStmt->execute();
+      $order = $fetchStmt->fetch(PDO::FETCH_ASSOC);
 
-      $stmt = $this->db->prepare($sql);
-      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      if (!$order) {
+        http_response_code(404);
+        echo json_encode(["message" => "Order not found or already updated"]);
+        return;
+      }
 
-      $result = $stmt->execute();
+      $itemId = $order['item'];
+      $quantity = (int) $order['quantity'];
+
+      $updateStockSql = "UPDATE products SET qtty = qtty + :qty WHERE prod_id = :item";
+      $updateStockStmt = $this->db->prepare($updateStockSql);
+      $updateStockStmt->bindParam(':qty', $quantity, PDO::PARAM_INT);
+      $updateStockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
+      $updateStockStmt->execute();
+
+      $deleteSql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'med'";
+      $deleteStmt = $this->db->prepare($deleteSql);
+      $deleteStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $deleteStmt->execute();
 
       $this->db->commit();
 
-      return ['status' => 'success', 'message' => 'Med updated successfully'];
+      return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
     } catch (Exception $e) {
       $this->db->rollBack();
-      return ['status' => 'error', 'message' => $e->getMessage()];
+      http_response_code(500);
+      echo json_encode(["message" => "Error: " . $e->getMessage()]);
+      return;
     }
   }
+
 
   public function getConsultOrders($client_id, $date = null, $service = null)
   {
@@ -338,7 +359,6 @@ class Orders
   public function updateConsums($data)
   {
     if (empty($data['order_id'])) {
-      // Return an error if order_id is empty
       http_response_code(400);
       echo json_encode(["message" => "order_id is required"]);
       return;
@@ -347,33 +367,35 @@ class Orders
     $this->db->beginTransaction();
 
     try {
-      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'consommable' AND deleted = 0";
-      $stmtCheck = $this->db->prepare($sqlCheck);
-      $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
-      $stmtCheck->execute();
+      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'consommable' AND deleted = 0";
+      $fetchStmt = $this->db->prepare($fetchSql);
+      $fetchStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $fetchStmt->execute();
+      $order = $fetchStmt->fetch(PDO::FETCH_ASSOC);
 
-      // If no such order exists, return an error
-      if ($stmtCheck->rowCount() == 0) {
+      if (!$order) {
         http_response_code(404);
         echo json_encode(["message" => "Order not found or already updated"]);
         return;
       }
 
-      // Perform the soft delete
-      $sql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'consommable'";
-      $stmt = $this->db->prepare($sql);
-      $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $itemId = $order['item'];
+      $quantity = (int) $order['quantity'];
 
-      $result = $stmt->execute();
+      $updateStockSql = "UPDATE consommables SET qtty = qtty + :qty WHERE id = :item";
+      $updateStockStmt = $this->db->prepare($updateStockSql);
+      $updateStockStmt->bindParam(':qty', $quantity, PDO::PARAM_INT);
+      $updateStockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
+      $updateStockStmt->execute();
 
-      if ($result) {
-        $this->db->commit();
-        return ['status' => 'success', 'message' => 'Consommable updated successfully'];
-      } else {
-        $this->db->rollBack();
-        http_response_code(500);
-        return ['status' => 'error', 'message' => 'Failed to update the act'];
-      }
+      $deleteSql = "UPDATE orders SET deleted = 1, deleted_at = NOW() WHERE order_id = :order_id AND type = 'consommable'";
+      $deleteStmt = $this->db->prepare($deleteSql);
+      $deleteStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
+      $deleteStmt->execute();
+
+      $this->db->commit();
+
+      return ['status' => 'success', 'message' => 'Consommable deleted and stock updated.'];
     } catch (Exception $e) {
       $this->db->rollBack();
       http_response_code(500);
@@ -381,6 +403,7 @@ class Orders
       return;
     }
   }
+
 
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
