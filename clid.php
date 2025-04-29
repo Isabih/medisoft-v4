@@ -7,11 +7,6 @@ $code = $_REQUEST['codec']; ?>
 		<td>BENEFICARY</td>
 		<td>CODE</td>
 		<td>INSURANCE CODE </td>
-		<td colspan="">CAT</td>
-		<td colspan="">CHEF DE F.</td>
-		<td colspan="">AGE</td>
-		<td colspan="">SEXE</td>
-		<!--<td colspan="">REG DATE</td>	-->
 		<td colspan="">&nbsp;</td>
 		<?php
 		include 'encounters/hie_credential.php';
@@ -82,10 +77,6 @@ $code = $_REQUEST['codec']; ?>
 			echo '<td>' . $defrowper['beneficiary'] . '</td>';
 			echo '<td>' . $id . '</td>';
 			echo '<td>' . $defrowper['insurance_code'] . '</td>';
-			echo '<td>' . $defrowper['categorie'] . '</td>';
-			echo '<td>' . $defrowper['chef'] . '</td>';
-			echo '<td>' . $defrowper['age'] . '</td>';
-			echo '<td>' . $defrowper['sex'] . '</td>';
 			echo ' <td>
 					<a target="_parent" href="../details.php?code1=' . $id . '&date=' . date('Y-m-d') . '">
 						<span class="btn bg-success text-white m-1 px-2 py-1 rounded">Ok</span>
