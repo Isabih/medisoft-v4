@@ -64,6 +64,20 @@ async function fetchConsum(query) {
     console.error("Error fetching data:", error);
   }
 }
+async function fetchConsumDetails(query) {
+  // const insu = 2; // Change this dynamically if needed
+  const type = "consommable";
+  const url = `http://localhost/hie/medisoft/app/api/get_consumable_no_med.php?query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showConsumDetails(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
 async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
@@ -161,6 +175,22 @@ function showSecondDiag(seconds) {
   });
 
   dropdown.style.display = seconds.length > 0 ? "block" : "none";
+}
+function showConsumDetails(consums) {
+  const dropdown = document.getElementById("searchResultsConsumDetails");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  consums.forEach((consum) => {
+    const item = document.createElement("div");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
+    item.textContent = ` - ${consum.unit_price} FRW -->${consum.name_consommable}`;
+    item.onclick = () => insertValueConsumDetails(consum);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = consums.length > 0 ? "block" : "none";
 }
 function showConsum(consums) {
   const dropdown = document.getElementById("searchResultsConsum");
@@ -359,7 +389,15 @@ function insertValueConsum(consum) {
   // document.getElementById("availableQttyConsum").value = consum.qtty;
   document.getElementById("searchResultsConsum").style.display = "none";
 }
-
+function insertValueConsumDetails(consum) {
+  document.getElementById("searchConsumDetail").value = consum.name_consommable;
+  document.getElementById("priceConsumDetail").value = consum.unit_price;
+  document.getElementById("consum_id_detail").value = consum.id;
+  document.getElementById("qttyConsumDetail").value = consum.qtty;
+  document.getElementById("insured-consum_detail").value = consum.insured;
+  // document.getElementById("availableQttyConsum").value = consum.qtty;
+  document.getElementById("searchResultsConsumDetails").style.display = "none";
+}
 function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
   document.getElementById("act_med_id").value = act.act_id;

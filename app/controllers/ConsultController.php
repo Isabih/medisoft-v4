@@ -45,5 +45,11 @@ class ConsultController
     echo json_encode($consum);
   }
 
+  public function searchConsummablesNoMed($query = '')
+  {
+    $consum = $this->consultModel->getConsummablesNoMed($query);
+    echo json_encode($consum);
+  }
+
 
 }

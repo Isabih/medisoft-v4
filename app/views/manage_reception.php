@@ -53,24 +53,24 @@
 	<div class="tab-pane fade show active mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
 		<form id="orderConsumForm">
 			<div class="d-flex">
-				<input class="col-5 form-control border border-success" type="text" id="searchConsum"
-					placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
+				<input class="col-5 form-control border border-success" type="text" id="searchConsumDetail"
+					placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsumDetails(this.value)">
 				<input type="number" name="quantity" id="quantityConsum"
 					class="col-1 mx-2 form-control border border-success" placeholder="qtty"
 					oninput="checkQuantityConsum()">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
-			<div id="searchResultsConsum" class="suggestions-box col-5"></div>
+			<div id="searchResultsConsumDetails" class="suggestions-box col-5"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
-			<input type="hidden" name="item" id="consum_id" readonly>
+			<input type="hidden" name="item" id="consum_id_detail" readonly>
 			<input type="hidden" name="type" value="consommable" readonly>
-			<input type="hidden" name="unityp" id="priceConsum" readonly>
+			<input type="hidden" name="unityp" id="priceConsumDetail" readonly>
 			<input type="hidden" name="service" id="service" value="<?= $_GET['service'] ?>">
 			<input type="hidden" name="period" value="<?php echo $period; ?>">
 			<input type="hidden" name="date" value="<?= $date ?>">
 			<input type="hidden" name="status" value="finished" readonly>
-			<input type="hidden" name="insured" id="insured-consum" readonly>
-			<input type="hidden" name="availableqtty" id="qttyConsum" readonly>
+			<input type="hidden" name="insured" id="insured-consum_detail" readonly>
+			<input type="hidden" name="availableqtty" id="qttyConsumDetail" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
 			<div id="qtyconsum-feedback" class="col-5"></div>
