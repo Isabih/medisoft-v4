@@ -2,24 +2,22 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<title>Receipt</title>
+<title>Receipt Document</title>
 </head>
 <body>
 <?php
-// Fetch receipt and client details
-$receipt = isset($row1['receipt_id']) ? $row1['receipt_id'] : (isset($_GET['receipt_id']) ? $_GET['receipt_id'] : 0);
-$client_id = isset($row1['client_id']) ? $row1['client_id'] : '';
-$cname = isset($row1['client_name']) ? $row1['client_name'] : '';
+$receipt = $row1['receipt_id'];
+$client_id = $row1['client_id'];
+$cname = $row1['client_name'];
 
-// Fetch district and health center data
-$districtQuery = "SELECT * FROM address";
-$districtResult = mysqli_query($link, $districtQuery);
-if (!$districtResult) {
-    die('Could not retrieve district data: ' . mysqli_error($link));
-}
-while ($districtRow = mysqli_fetch_array($districtResult, MYSQLI_ASSOC)) {
-    $ds = $districtRow['district'];
-    $hc = $districtRow['hc'];
+$med1 = "SELECT * FROM address ";
+$retvalmed1 = mysqli_query($link, $med1);
+if (! $retvalmed1) {
+    die('Could not get data: '.mysqli_error($link));  
+}                         
+while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
+    $ds = $rowmed1['district'];
+    $hc = $rowmed1['hc'];
 }
 ?>
 <center>
@@ -32,83 +30,127 @@ MINISTRY OF HEALTH<br />
 <?php echo strtoupper($ds); ?> DISTRICT<br />
 <?php echo strtoupper($hc); ?> HC<br />
 -------------------------------------<br />
-    RECEIPT #: <?php echo $receipt; ?><br />
+RECEIPT #: <?php echo $receipt; ?><br />
 -------------------------------------<br />
 CLIENT(#:<?php echo $client_id; ?>) <br />
 <?php echo $cname; ?><br />
-
 -------------------------------------<br />
+<?php                 
+$med = 0;
+$tot_not = 0;
 
-<?php
-$totalAmount = 0;
-
-// Fetch orders associated with this receipt using `receipt_id`
-$orderQuery = "
-    SELECT o.item, o.type, o.quantity, o.unitp, o.date, o.user, r.active
-    FROM receipt r
-    JOIN orders o ON r.order_id = o.order_id
-    WHERE r.receipt_id = ? AND r.unitp > 0
-";
-$stmt = mysqli_prepare($link, $orderQuery);
-mysqli_stmt_bind_param($stmt, 'i', $receipt);
-mysqli_stmt_execute($stmt);
-$orderResult = mysqli_stmt_get_result($stmt);
-
-if (!$orderResult) {
-    die('Could not retrieve order data: ' . mysqli_error($link));
-}
-
-if (mysqli_num_rows($orderResult) == 0) {
-    echo '<strong style="color:red;">No orders found for this receipt.</strong><br>';
-} else {
-    // Loop through order results and process each type
-    while ($row = mysqli_fetch_array($orderResult, MYSQLI_ASSOC)) {
-        $type = $row['type'];
-        $item = $row['item'];
-        $quantity = $row['quantity'];
-        $unitp = $row['unitp'];
-        $date = $row['date'];
-        $user = $row['user'];
-        $active = $row['active'];
-
-        // Determine item details based on type
-        if ($type == 'consommable') {
-            $producQuery = "SELECT consommables.name_consommable FROM consommables WHERE consommables.id = ? LIMIT 1";
-            $stmtProduc = mysqli_prepare($link, $producQuery);
-            mysqli_stmt_bind_param($stmtProduc, 's', $item);
-            mysqli_stmt_execute($stmtProduc);
-            $producResult = mysqli_stmt_get_result($stmtProduc);
-            $itemName = mysqli_fetch_assoc($producResult)['name_consommable'] ?? 'Consumable not found';
-        } elseif ($type == 'med') {
-            $producQuery = "SELECT products.description FROM products WHERE products.prod_id = ? LIMIT 1";
-            $stmtProduc = mysqli_prepare($link, $producQuery);
-            mysqli_stmt_bind_param($stmtProduc, 's', $item);
-            mysqli_stmt_execute($stmtProduc);
-            $producResult = mysqli_stmt_get_result($stmtProduc);
-            $itemName = mysqli_fetch_assoc($producResult)['description'] ?? 'Product not found';
-        } elseif ($type == 'TM' && $item == 'MUSA-TM') {
-            $itemName = 'MUSA-TM';
-        } elseif ($type == 'TM' && strpos($item, 'TM-') !== false) {
-            $itemName = $item;
-        } else {
-            $itemName = $item;
+// Retrieve receipt and orders data
+$products = "SELECT r.receipt_id, r.client_id, r.order_id, r.receipt_date, r.active, o.item, o.type, o.unityp AS order_unityp, o.quantity AS order_quantity
+             FROM receipts r
+             LEFT JOIN orders o ON r.order_id = o.order_id
+             WHERE r.receipt_id = $receipt AND r.active = 1 AND o.item IS NOT NULL";
+$retval = mysqli_query($link, $products);
+if (! $retval) {
+    die('Could not get data: '.mysqli_error($link));    
+}                         
+while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {  
+    $type = $row['type'];
+    $item = $row['item'];
+    $oid = $row['active'];
+    
+    // Check type and fetch relevant product details
+    if ($type == 'consommable') {
+        $produc = "SELECT consommables.name_consommable, o.quantity, o.unityp 
+                   FROM orders o
+                   JOIN consommables ON o.item = consommables.id
+                   WHERE o.item = '$item' AND o.order_id = {$row['order_id']}";
+        $retv = mysqli_query($link, $produc);
+        if (! $retv) {
+            die('Could not get data: '.mysqli_error($link));  
+        }                         
+        while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+            echo $rw['name_consommable'].'('.$rw['quantity'].'*'.$rw['unityp'].')='.$rw['unityp'] * $rw['quantity'].'<br>';  
         }
-
-        // Calculate the item total
-        $itemTotal = $quantity * $unitp;
-        $totalAmount += $itemTotal;
-
-        // Display item information
-        echo htmlspecialchars($itemName) . ' (' . $quantity . ' * ' . number_format($unitp, 0) . ') = ' . number_format($itemTotal, 0) . ' FRW<br>';
     }
-}
 
+    if ($type == 'med') {
+        $produc = "SELECT products.description, o.quantity, o.unityp 
+                   FROM orders o
+                   JOIN products ON o.item = products.prod_id
+                   WHERE o.item = '$item' AND o.order_id = {$row['order_id']}";
+        $retv = mysqli_query($link, $produc);
+        if (! $retv) {
+            die('Could not get data: '.mysqli_error($link));  
+        }                         
+        while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+            echo $rw['description'].'('.$rw['quantity'].'*'.$rw['unityp'].')='.$rw['unityp'] * $rw['quantity'].'<br>';
+        }
+    }
+
+    if ($type == 'TM' && $item == 'MUSA-TM') {
+        $produc = "SELECT o.item, o.quantity, o.unityp
+                   FROM orders o
+                   WHERE o.type = 'TM' AND o.item = 'MUSA-TM' AND o.order_id = {$row['order_id']}";
+        $retv = mysqli_query($link, $produc);
+        if (! $retv) {
+            die('Could not get data: '.mysqli_error($link));  
+        }                         
+        while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+            echo $rw['item'].'('.$rw['quantity'].'*'.$rw['unityp'].')='.$rw['unityp'] * $rw['quantity'].'<br>';
+        }
+    }
+
+    if ($type == 'TM' && $item != 'MUSA-TM') {
+        $produc = "SELECT o.item, o.quantity, o.unityp, acts.act 
+                   FROM orders o
+                   JOIN acts ON o.item = acts.act_id
+                   WHERE o.type = 'TM' AND o.item = '$item' AND o.order_id = {$row['order_id']}";
+        $retv = mysqli_query($link, $produc);
+        if (! $retv) {
+            die('Could not get data: '.mysqli_error($link));  
+        }                         
+        while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+            echo 'TM-'.$rw['act'].'('.$rw['quantity'].'*'.$rw['unityp'].')='.$rw['unityp'] * $rw['quantity'].'<br>';
+        }
+    }
+
+    if ($type == 'TM' && strpos($item, 'TM') !== false) {
+        $produc = "SELECT o.item, o.quantity, o.unityp
+                   FROM orders o
+                   WHERE o.type = 'TM' AND o.item LIKE '%TM-%' AND o.order_id = {$row['order_id']}";
+        $retv = mysqli_query($link, $produc);
+        if (! $retv) {
+            die('Could not get data: '.mysqli_error($link));  
+        }                         
+        while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+            echo $rw['item'].'('.$rw['quantity'].'*'.$rw['unityp'].')='.$rw['unityp'] * $rw['quantity'].'<br>';
+        }
+    }
+
+    if ($type == 'soins' || $type == 'ambulance' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
+        $produc = "SELECT acts.act, o.quantity, o.unityp 
+                   FROM orders o
+                   JOIN acts ON o.item = acts.act_id
+                   WHERE o.item = '$item' AND o.order_id = {$row['order_id']}";
+        $retv = mysqli_query($link, $produc);
+        if (! $retv) {
+            die('Could not get data: '.mysqli_error($link));  
+        }                         
+        while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+            echo $rw['act'].'('.$rw['quantity'].'*'.$rw['unityp'].')='.$rw['unityp'] * $rw['quantity'].'<br>';
+        }
+    }    
+
+    $tot = $row['quantity'] * $row['unityp'];
+    $med += $tot;
+    $date = $row['receipt_date'];
+    $user = $row['user'];
+} 
 ?>           
-<strong>TOTAL: <?php echo number_format($totalAmount, 0); ?> FRW</strong><br />
+<strong>TOTAL: <?php 
+    echo $med + $tot_not;  
+    $bt = $med + $tot_not;
+    $bigt += $bt;  
+ ?> FRW</strong><br />
 -------------------------------------<br />
-Date: <?php echo $date; ?><br />
+Date: <?php  echo $date; ?><br />
 -------------------------------------<br />
-By: <?php echo $user; ?><br />
+By:<?php  echo $user; ?><br />
 </font>
 </center>
 </body>
