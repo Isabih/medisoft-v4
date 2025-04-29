@@ -6,30 +6,10 @@
 </head>
 <body>
 <?php
-// Establish database connection and fetch receipt data
+// Fetch receipt and client details
 $receipt = isset($row1['receipt_id']) ? $row1['receipt_id'] : (isset($_GET['receipt_id']) ? $_GET['receipt_id'] : 0);
 $client_id = isset($row1['client_id']) ? $row1['client_id'] : '';
 $cname = isset($row1['client_name']) ? $row1['client_name'] : '';
-
-// If client details aren't available, fetch them from the database
-if (empty($client_id) || empty($cname)) {
-    $clientQuery = "
-        SELECT c.client_id, c.name AS client_name
-        FROM clients c
-        JOIN receipts r ON c.client_id = r.client_id
-        WHERE r.receipt_id = ?
-    ";
-    $stmtClient = mysqli_prepare($link, $clientQuery);
-    mysqli_stmt_bind_param($stmtClient, 'i', $receipt);
-    mysqli_stmt_execute($stmtClient);
-    $clientResult = mysqli_stmt_get_result($stmtClient);
-    
-    if ($clientRow = mysqli_fetch_array($clientResult, MYSQLI_ASSOC)) {
-        $client_id = $clientRow['client_id'];
-        $cname = $clientRow['client_name'];
-    }
-    mysqli_stmt_close($stmtClient);
-}
 
 // Fetch district and health center data
 $districtQuery = "SELECT * FROM address";
@@ -62,13 +42,13 @@ CLIENT(#:<?php echo $client_id; ?>) <br />
 <?php
 $totalAmount = 0;
 
-// Fetch order_id associated with the receipt
+// Fetch orders associated with this receipt using `receipt_id`
 $orderQuery = "
-    SELECT order_id
-    FROM receipts
-    WHERE receipt_id = ?
+    SELECT o.item, o.type, o.quantity, o.unitp, o.date, o.user, r.active
+    FROM receipt r
+    JOIN orders o ON r.order_id = o.order_id
+    WHERE r.receipt_id = ? AND r.unitp > 0
 ";
-
 $stmt = mysqli_prepare($link, $orderQuery);
 mysqli_stmt_bind_param($stmt, 'i', $receipt);
 mysqli_stmt_execute($stmt);
@@ -81,77 +61,45 @@ if (!$orderResult) {
 if (mysqli_num_rows($orderResult) == 0) {
     echo '<strong style="color:red;">No orders found for this receipt.</strong><br>';
 } else {
-    // Fetch order details using order_id
-    while ($orderRow = mysqli_fetch_array($orderResult, MYSQLI_ASSOC)) {
-        $order_id = $orderRow['order_id'];
+    // Loop through order results and process each type
+    while ($row = mysqli_fetch_array($orderResult, MYSQLI_ASSOC)) {
+        $type = $row['type'];
+        $item = $row['item'];
+        $quantity = $row['quantity'];
+        $unitp = $row['unitp'];
+        $date = $row['date'];
+        $user = $row['user'];
+        $active = $row['active'];
 
-        // Now retrieve the order details using order_id
-        $detailsQuery = "
-            SELECT o.item, o.type, o.quantity, o.unityp, o.date, o.user
-            FROM orders o
-            WHERE o.order_id = ?
-        ";
-
-        $stmtDetails = mysqli_prepare($link, $detailsQuery);
-        mysqli_stmt_bind_param($stmtDetails, 'i', $order_id);
-        mysqli_stmt_execute($stmtDetails);
-        $detailsResult = mysqli_stmt_get_result($stmtDetails);
-
-        if (!$detailsResult) {
-            die('Could not retrieve order details: ' . mysqli_error($link));
+        // Determine item details based on type
+        if ($type == 'consommable') {
+            $producQuery = "SELECT consommables.name_consommable FROM consommables WHERE consommables.id = ? LIMIT 1";
+            $stmtProduc = mysqli_prepare($link, $producQuery);
+            mysqli_stmt_bind_param($stmtProduc, 's', $item);
+            mysqli_stmt_execute($stmtProduc);
+            $producResult = mysqli_stmt_get_result($stmtProduc);
+            $itemName = mysqli_fetch_assoc($producResult)['name_consommable'] ?? 'Consumable not found';
+        } elseif ($type == 'med') {
+            $producQuery = "SELECT products.description FROM products WHERE products.prod_id = ? LIMIT 1";
+            $stmtProduc = mysqli_prepare($link, $producQuery);
+            mysqli_stmt_bind_param($stmtProduc, 's', $item);
+            mysqli_stmt_execute($stmtProduc);
+            $producResult = mysqli_stmt_get_result($stmtProduc);
+            $itemName = mysqli_fetch_assoc($producResult)['description'] ?? 'Product not found';
+        } elseif ($type == 'TM' && $item == 'MUSA-TM') {
+            $itemName = 'MUSA-TM';
+        } elseif ($type == 'TM' && strpos($item, 'TM-') !== false) {
+            $itemName = $item;
+        } else {
+            $itemName = $item;
         }
 
-        while ($row = mysqli_fetch_array($detailsResult, MYSQLI_ASSOC)) {
-            $type = $row['type'];
-            $item = $row['item'];
-            $quantity = $row['quantity'];
-            $unityp = $row['unityp'];
-            $date = $row['date'];
-            $user = $row['user'];
-            
-            $itemName = '';
-            $itemPrice = $unityp;
+        // Calculate the item total
+        $itemTotal = $quantity * $unitp;
+        $totalAmount += $itemTotal;
 
-            // Determine item name based on type
-            if ($type == 'med') {
-                $item_id = is_numeric($item) ? intval($item) : $item;
-                $prodQuery = "SELECT description FROM products WHERE prod_id = ?";
-                $stmtProd = mysqli_prepare($link, $prodQuery);
-                mysqli_stmt_bind_param($stmtProd, 's', $item_id);
-                mysqli_stmt_execute($stmtProd);
-                $prodResult = mysqli_stmt_get_result($stmtProd);
-                
-                if ($prodRow = mysqli_fetch_array($prodResult, MYSQLI_ASSOC)) {
-                    $itemName = $prodRow['description'];
-                } else {
-                    $itemName = "Product #" . $item . " (not found)";
-                }
-                mysqli_stmt_close($stmtProd);
-            } elseif ($type == 'consommable') {
-                $item_id = is_numeric($item) ? intval($item) : $item;
-                $consQuery = "SELECT name_consommable FROM consommables WHERE id = ?";
-                $stmtCons = mysqli_prepare($link, $consQuery);
-                mysqli_stmt_bind_param($stmtCons, 's', $item_id);
-                mysqli_stmt_execute($stmtCons);
-                $consResult = mysqli_stmt_get_result($stmtCons);
-                
-                if ($consRow = mysqli_fetch_array($consResult, MYSQLI_ASSOC)) {
-                    $itemName = $consRow['name_consommable'];
-                } else {
-                    $itemName = "Consumable #" . $item . " (not found)";
-                }
-                mysqli_stmt_close($stmtCons);
-            } else {
-                $itemName = $item;
-            }
-
-            // Calculate item total
-            $itemTotal = $quantity * $itemPrice;
-            $totalAmount += $itemTotal;
-
-            // Display item information
-            echo htmlspecialchars($itemName) . ' (' . $quantity . ' * ' . number_format($itemPrice, 0) . ') = ' . number_format($itemTotal, 0) . ' FRW<br>';
-        }
+        // Display item information
+        echo htmlspecialchars($itemName) . ' (' . $quantity . ' * ' . number_format($unitp, 0) . ') = ' . number_format($itemTotal, 0) . ' FRW<br>';
     }
 }
 
