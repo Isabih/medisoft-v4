@@ -47,7 +47,7 @@ $tot_not = 0;
 $products = "
     SELECT r.item, r.type, r.qtty, r.unitp, o.item AS order_item, o.type AS order_type
     FROM receipts r
-    JOIN orders o ON r.item = o.item
+    JOIN orders o ON r.order_id = o.order_id  // Using order_id to join with orders table
     WHERE r.receipt_id = $receipt AND r.unitp > 0
 ";
 $retval = mysqli_query($link, $products);
@@ -57,7 +57,7 @@ if (!$retval) {
 
 while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
     $type = $row['type'];
-    $item = $row['item'];
+    $item = $row['order_item'];  // Correctly fetching item from orders table
     $oid = $row['active'];
 
     if ($type == 'consommable') {
