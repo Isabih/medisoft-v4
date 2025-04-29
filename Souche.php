@@ -43,9 +43,9 @@ CLIENT(#:<?php echo $client_id; ?>) <br />
 $med = 0;
 $tot_not = 0;
 
-// Fetch products using proper joins between receipts and orders
+// Fetch the products using proper joins between receipts and orders
 $productQuery = "
-    SELECT r.order_id, o.item AS order_item, o.type AS order_type, r.unitp
+    SELECT r.order_id, o.item AS order_item, o.type AS order_type, o.unityp AS order_unityp
     FROM receipts r
     INNER JOIN orders o ON r.order_id = o.order_id
     WHERE r.receipt_id = ? AND r.unitp > 0
@@ -61,6 +61,7 @@ if (!$result) {
 while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     $type = $row['order_type']; // Fetching 'type' from orders table
     $item = $row['order_item'];  // Fetching 'item' from orders table
+    $order_unityp = $row['order_unityp'];  // Fetching 'unityp' from orders table
     $oid = $row['order_id'];  // Using order_id for reference
 
     // Handle 'consommable' type
@@ -164,7 +165,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     }
 
     // Total calculation
-    $tot = $row['qtty'] * $row['unitp'];
+    $tot = $row['qtty'] * $order_unityp;  // Using unityp from orders table for the price
     $med += $tot;
     $date = $row['date'];
     $user = $row['user'];
