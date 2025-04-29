@@ -349,29 +349,23 @@ function updateStockMessageConsum() {
   }
 }
 function checkQuantityConsum() {
-  let availableQty = parseInt(
-    document.getElementById("qttyConsum").value || "0",
-    10
-  );
-  let enteredQty = parseInt(
-    document.getElementById("quantityConsum").value || "0",
-    10
-  );
-  let feedback = document.getElementById("qtyconsum-feedback");
-  let submitBtn = document.getElementById("okConsum");
+  let availableQty = parseInt($("#qttyConsum").val() || 0);
+  let enteredQty = parseInt($("#quantityConsum").val() || 0);
+  let feedback = $("#qtyconsum-feedback");
 
-  if (availableQty <= 0) {
-    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out! No items left.</div>`;
-    submitBtn.disabled = true;
-  } else if (enteredQty <= 0) {
-    feedback.innerHTML = `<div class="alert alert-info">ℹ️ Please enter a valid quantity to order.</div>`;
-    submitBtn.disabled = true;
-  } else if (enteredQty > availableQty) {
-    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> available.</div>`;
-    submitBtn.disabled = true;
+  if (enteredQty > availableQty) {
+    feedback.html(
+      `<div class="alert alert-warning">⚠ Only ${availableQty} available.</div>`
+    );
+    $("#okConsult").prop("disabled", true);
+  } else if (availableQty > 0 && enteredQty > 0) {
+    feedback.html(
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQty}</strong> available.</div>`
+    );
+    $("#okConsult").prop("disabled", false);
   } else {
-    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> available.</div>`;
-    submitBtn.disabled = false;
+    feedback.html("");
+    $("#okConsult").prop("disabled", true);
   }
 }
 
@@ -413,9 +407,12 @@ function insertValueConsum(consum) {
   document.getElementById("priceConsum").value = consum.unit_price;
   document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
-  document.getElementById("insured-consum").value = consum.insured;
-  // document.getElementById("availableQttyConsum").value = consum.qtty;
-  document.getElementById("searchResultsConsum").style.display = "none";
+  document.getElementById("searchResultsConsum").innerHTML = "";
+  document
+    .getElementById("searchResultsConsum")
+    .style.setProperty("display", "none", "important");
+  document.getElementById("quantityConsum").value = ""; // Reset quantity input
+  $("#okConsult").prop("disabled", true);
 }
 function insertValueConsumDetails(consum) {
   document.getElementById("searchConsumDetail").value = consum.name_consommable;
