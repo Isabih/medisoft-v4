@@ -387,30 +387,24 @@ $(document).ready(function () {
     let feedback = $("#qtyconsum-feedback");
     let submitBtn = $("#okConsult");
 
-    // Validate
     if (availableQty <= 0) {
       feedback.html(`<div class="alert alert-danger">🚨 Stock Out!</div>`);
-      submitBtn.prop("disabled", true); // Disable submit
+      submitBtn.prop("disabled", true);
       return false;
     } else if (enteredQty > availableQty) {
       feedback.html(
-        `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`
+        `<div class="alert alert-warning">⚠ Only <strong>${availableQty}</strong> left.</div>`
       );
       submitBtn.prop("disabled", true);
       return false;
     } else {
       feedback.html(
-        `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`
+        `<div class="alert alert-success">✅ Stock Sufficient</div>`
       );
       submitBtn.prop("disabled", false);
     }
 
-    // If validation passed, continue AJAX
-    let code = $("#code").val();
-    let date = $("#date").val();
-    let service = $("#service").val();
-    let insu = $("#insu").val();
-    let formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/order_consums.php",
@@ -419,15 +413,19 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderConsumForm")[0].reset();
-        loadConsumOrders(code, date, service);
-        fetchOrders(code, date, insu);
-        submitBtn.prop("disabled", false); // Reset button enabled after success
+        $("#searchResultsConsum").hide();
+        $("#qtyconsum-feedback").empty();
+        loadConsumOrders(
+          $("#code").val(),
+          $("#date").val(),
+          $("#service").val()
+        );
+        fetchOrders($("#code").val(), $("#date").val(), $("#insu").val());
       },
       error: function () {
         feedback.html(
-          `<div class="alert alert-danger"> Error submitting order!</div>`
+          `<div class="alert alert-danger">❌ Error submitting order!</div>`
         );
-        submitBtn.prop("disabled", false); // Reset button enabled after error
       },
     });
   });
@@ -1101,21 +1099,13 @@ $(document).ready(function () {
     });
   });
   function loadSecDiagOrders(code, date, service) {
-    // Check for missing parameters before making the request
     if (!code || !date || !service) {
-      // alert("Missing required parameters (code, date, or service).");
-      console.error("loadSecDiagOrders called with invalid params:", {
-        code,
-        date,
-        service,
-      });
       return;
     }
 
-    // Encode URL parameters to avoid malformed URL
     const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
       code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    )}&date=${encodeURIComponent(date)}`;
 
     $.ajax({
       url: encodedUrl,
@@ -1128,29 +1118,34 @@ $(document).ready(function () {
           try {
             response = JSON.parse(response);
           } catch (e) {
-            console.error("Invalid JSON received:", response);
             alert("Server returned invalid data.");
             return;
           }
         }
 
+        if (!Array.isArray(response) || response.length === 0) {
+          ordersSecDiagTable.append(
+            `<div class="text-muted">No data available</div>`
+          );
+          return;
+        }
+
         response.forEach(function (second) {
-          let formattedTotal = parseFloat(second.tot)
+          let formattedTotal = parseFloat(second.tot || 0)
             .toFixed(2)
             .replace(".", ",");
 
           ordersSecDiagTable.append(`
-            <div class="border-bottom d-flex justify-content-between align-items-center">
-              <span><b class="text-dark">${second.diagnostic}</b></span>
-              <button class="btn btn-sm btn-danger delete-secdiag"
-                data-id="${second.id}" 
-                data-client="${code}" 
-                data-date="${date}">X</button>
-            </div>
-          `);
+          <div class="border-bottom d-flex justify-content-between align-items-center">
+            <span><b class="text-dark">${second.diagnostic}</b></span>
+            <button class="btn btn-sm btn-danger delete-secdiag"
+              data-id="${second.id}" 
+              data-client="${code}" 
+              data-date="${date}">X</button>
+          </div>
+        `);
         });
 
-        // Rebind delete event after rendering
         $(".delete-secdiag").click(function () {
           const diagId = $(this).data("id");
           const clientId = $(this).data("client");
@@ -1159,7 +1154,7 @@ $(document).ready(function () {
           $.ajax({
             url: "http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php",
             type: "PUT",
-            contentType: "application/json", // This tells the server we're sending JSON
+            contentType: "application/json",
             data: JSON.stringify({
               client_id: clientId,
               diag_id: diagId,
@@ -1169,24 +1164,21 @@ $(document).ready(function () {
               try {
                 const json = typeof res === "object" ? res : JSON.parse(res);
                 if (json.status === "success") {
-                  loadSecDiagOrders(clientId, diagDate, service); // reload list
+                  loadSecDiagOrders(clientId, diagDate, service);
                 } else {
                   alert("Failed to update: " + json.message);
                 }
               } catch (e) {
-                console.error("Invalid JSON from server:", res);
                 alert("Unexpected server response");
               }
             },
             error: function (xhr, status, error) {
-              console.error("Update error:", xhr.responseText, status, error);
               alert("Error during update: " + xhr.responseText);
             },
           });
         });
       },
       error: function (xhr, status, error) {
-        console.error("Load error:", xhr.responseText, status, error);
         alert("Error loading secondary diagnostic orders: " + xhr.responseText);
       },
     });
