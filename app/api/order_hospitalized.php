@@ -157,6 +157,7 @@ class OrdersAPI
     // Return the orders as JSON
     echo json_encode($orders);
   }
+  
   private function updateHosp($hosp)
   {
     if (!$hosp || empty($hosp['order_id']) || empty($hosp['client_id'])) {
