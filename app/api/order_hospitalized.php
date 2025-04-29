@@ -52,13 +52,19 @@ class OrdersAPI
       echo json_encode(["message" => "Invalid JSON input"]);
       return;
     }
-
+  
+    // Calculate quantity as the number of days between entry_date and exit_date (inclusive)
+    $entryDate = isset($input['entry_date']) ? new DateTime($input['entry_date']) : new DateTime();
+    $exitDate = isset($input['exit_date']) ? new DateTime($input['exit_date']) : new DateTime();
+    $interval = $entryDate->diff($exitDate);
+    $days = $interval->days + 1; // add 1 to include the entry date itself
+  
     // First insert the order
     $orderData = [
       "client_id" => $input['client_id'] ?? null,
       "item" => $input['item'] ?? null,
       "type" => $input['type'] ?? null,
-      "quantity" => $input['quantity'] ?? 1,
+      "quantity" => $days, // calculated quantity
       "unityp" => $input['unityp'] ?? null,
       "service" => $input['service'] ?? null,
       "period" => $input['period'] ?? date('F-Y'),
@@ -67,29 +73,29 @@ class OrdersAPI
       "insured" => $input['insured'] ?? '',
       "user" => $input['user'] ?? null,
     ];
-
+  
     $orderResult = $this->ordersModel->insertOrder($orderData);
-
+  
     if ($orderResult['status'] !== 'success') {
       http_response_code(500);
       echo json_encode(["message" => "Error inserting order", "error" => $orderResult['message']]);
       return;
     }
-
+  
     $order_id = $orderResult['order_id'];
-
+  
     // Then insert the hospital record with order_id
     $hospitalData = [
-      "entry_date" => $input['entry_date'] ?? date('Y-m-d'),
-      "exit_date" => $input['exit_date'] ?? date('Y-m-d'),
+      "entry_date" => $entryDate->format('Y-m-d'),
+      "exit_date" => $exitDate->format('Y-m-d'),
       "client_id" => $input['client_id'] ?? null,
       "order_id" => $order_id,
       "date" => $input['date'] ?? date('Y-m-d'),
       "user" => $input['user'] ?? null,
     ];
-
+  
     $hospitalResult = $this->hospitalModel->insertHospital($hospitalData);
-
+  
     if ($hospitalResult['status'] !== 'success') {
       http_response_code(500);
       echo json_encode([
@@ -99,7 +105,7 @@ class OrdersAPI
       ]);
       return;
     }
-
+  
     // Success response
     http_response_code(201);
     echo json_encode([
@@ -108,7 +114,7 @@ class OrdersAPI
       "id_hosp" => $hospitalResult['id_hosp'] ?? null
     ]);
   }
-
+  
   private function getOrders()
   {
     // Check if the client_id is set in the GET request
@@ -157,7 +163,7 @@ class OrdersAPI
     // Return the orders as JSON
     echo json_encode($orders);
   }
-  
+
   private function updateHosp($hosp)
   {
     if (!$hosp || empty($hosp['order_id']) || empty($hosp['client_id'])) {
