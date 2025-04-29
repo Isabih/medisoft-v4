@@ -78,6 +78,18 @@ async function fetchConsumDetails(query) {
     console.error("Error fetching data:", error);
   }
 }
+async function fetchActsDetails(query, insu) {
+  const url = `http://localhost/hie/medisoft/app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showActsDetails(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
 async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
@@ -207,6 +219,22 @@ function showConsum(consums) {
   });
 
   dropdown.style.display = consums.length > 0 ? "block" : "none";
+}
+function showActsDetails(acts) {
+  const dropdown = document.getElementById("searchResultsActsDetails");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  acts.forEach((act) => {
+    const item = document.createElement("div");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
+    item.textContent = ` - ${act.price} FRW -->${act.act}`;
+    item.onclick = () => insertValueActsDetails(act);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = acts.length > 0 ? "block" : "none";
 }
 function showActs(acts) {
   const dropdown = document.getElementById("searchResultsActs");
@@ -404,6 +432,13 @@ function insertValueActs(act) {
   document.getElementById("priceActs").value = act.price;
   document.getElementById("insured_acts").value = act.insured;
   document.getElementById("searchResultsActs").style.display = "none";
+}
+function insertValueActsDetails(act) {
+  document.getElementById("searchActsDetails").value = act.act;
+  document.getElementById("act_med_id_details").value = act.act_id;
+  document.getElementById("priceActsDetails").value = act.price;
+  document.getElementById("insured_acts_details").value = act.insured;
+  document.getElementById("searchResultsActsDetails").style.display = "none";
 }
 function insertValueHosp(hosp) {
   document.getElementById("searchHosp").value = hosp.act;
