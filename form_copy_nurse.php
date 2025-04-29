@@ -905,7 +905,7 @@
             <?php              
           if (!empty($id))
           {
-          $products = "SELECT * FROM hospital WHERE client_id=$id AND date='$date'";
+          $products = "SELECT * FROM hospitals WHERE client_id=$id AND date='$date'";
           $retval = mysqli_query($link,$products);
           if(! $retval )
           { die('Could not get data: ' . mysqli_error($link));} 
@@ -920,7 +920,7 @@
             <?php              
           if (!empty($id))
           {
-          $products = "SELECT * FROM hospital WHERE client_id=$id AND date='$date'";
+          $products = "SELECT * FROM hospitals WHERE client_id=$id AND date='$date'";
           $retval = mysqli_query($link,$products);
           if(! $retval )
           { die('Could not get data: ' . mysqli_error($link));}
