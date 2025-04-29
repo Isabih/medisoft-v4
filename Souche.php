@@ -6,7 +6,7 @@
 </head>
 <body>
 <?php
-// Establishing database connection
+// Database connection
 $receipt = $row1['receipt_id'];
 $client_id = $row1['client_id'];
 $cname = $row1['client_name'];
@@ -43,9 +43,9 @@ CLIENT(#:<?php echo $client_id; ?>) <br />
 $med = 0;
 $tot_not = 0;
 
-// Fetch the products using proper joins between receipts and orders
+// Fetch products using joins between receipts and orders
 $productQuery = "
-    SELECT r.item, r.type, r.qtty, r.unitp, o.item AS order_item, o.type AS order_type
+    SELECT r.order_id, o.item AS order_item, o.type AS order_type, r.unitp
     FROM receipts r
     INNER JOIN orders o ON r.order_id = o.order_id
     WHERE r.receipt_id = ? AND r.unitp > 0
@@ -59,14 +59,14 @@ if (!$result) {
 }
 
 while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-    $type = $row['type'];
-    $item = $row['order_item'];  // Correctly fetching 'item' from orders table
-    $oid = $row['active'];
+    $type = $row['order_type']; // Fetching 'type' from orders table
+    $item = $row['order_item'];  // Fetching 'item' from orders table
+    $oid = $row['order_id'];  // Using order_id for reference
 
     // Handle 'consommable' type
     if ($type == 'consommable') {
         $consommableQuery = "
-            SELECT c.name_consommable, r.qtty, r.unitp
+            SELECT c.name_consommable, c.qtty, r.unitp
             FROM receipts r
             INNER JOIN consommables c ON r.item = c.id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
@@ -83,7 +83,7 @@ while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
     // Handle 'med' type
     if ($type == 'med') {
         $medQuery = "
-            SELECT p.description, r.qtty, r.unitp
+            SELECT p.description, p.qtty, r.unitp
             FROM receipts r
             INNER JOIN products p ON r.item = p.prod_id
             WHERE r.item = ? AND r.receipt_id = ? AND r.active = ?
