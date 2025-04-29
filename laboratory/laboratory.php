@@ -102,7 +102,8 @@ if (!$_SESSION['valid_user']) {
           <div class="row">
             <div class="col-md-12 border border-primary rounded bg-white mt-0" style="height: 570px;overflow:auto;">
               <?php
-              identification($code, $link, $date); // sections manage laboratory
+              // identification($code, $link, $date); // sections manage laboratory
+              require_once __DIR__ . '/sections/patient.php';
 
               card_laboratory($link, $insu, $code, $date, $service); // sections manage laboratory
 

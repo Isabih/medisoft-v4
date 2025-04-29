@@ -47,7 +47,7 @@ class Complete
 			$client_id = $_POST['client_id'] ?? null;
 			$voucher_no = $_POST['voucher_no'] ?? 0;
 			$service = $_POST['service'] ?? null;
-			$period = $_POST['period'] ?? '';
+			$period = $_POST['date'] ?? date('F-Y', strtotime($_POST['date'] ?? date('Y-m-d')));
 			$date = $_POST['date'] ?? date('Y-m-d');
 			$user = $_POST['user'] ?? '';
 
@@ -58,9 +58,9 @@ class Complete
 			$item = $_POST['tm_item'] ?? 'TM-' . $_POST['insu'];
 			$type = $_POST['type'] ?? 'TM';
 			$unityp = $_POST['unityp'] ?? 200;
-			$insured = $_POST['insured'] ?? 1;
+			$insured = 0;
 			$quantity = $_POST['quantity'] ?? 1;
-			$status = $_POST['status'] ?? 'finished';
+			$status = 'finished';
 
 			$checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
 			$checkStmt = $this->db->prepare($checkSql);

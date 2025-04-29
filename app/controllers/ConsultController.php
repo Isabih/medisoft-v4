@@ -22,6 +22,12 @@ class ConsultController
     echo json_encode($acts);
   }
 
+  public function searchActsNoInsured($insu, $query = '')
+  {
+    $acts = $this->consultModel->getActsNoInsured($insu, $query);
+    echo json_encode($acts);
+  }
+
   public function searchDiagnostics($query = '')
   {
     $diags = $this->consultModel->getDiagnostics($query);
@@ -42,6 +48,12 @@ class ConsultController
   public function searchConsummables($query = '')
   {
     $consum = $this->consultModel->getConsummables($query);
+    echo json_encode($consum);
+  }
+
+  public function searchConsummablesNoMed($query = '')
+  {
+    $consum = $this->consultModel->getConsummablesNoMed($query);
     echo json_encode($consum);
   }
 

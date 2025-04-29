@@ -134,8 +134,6 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
             <div id="qty-feedback" class="col-5"></div>
-            <div id="drugOrderMessage" class="text-danger mt-2"></div>
-
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
@@ -169,6 +167,8 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
             <div class="d-flex">
                 <input class="col-5 form-control border border-success" type="text" id="searchActs"
                     placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value,<?= $insu_id ?>)">
+                <input type="number" name="quantity" id="" class="col-1 mx-2 form-control border border-success"
+                    placeholder="qtty">
                 <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
             </div>
             <div id="searchResultsActs" class="suggestions-box"></div>
@@ -181,7 +181,6 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
             <input type="hidden" name="date" value="<?= $date ?>">
             <input type="hidden" name="status" value="finished" readonly>
             <input type="hidden" name="insured" id="insured_acts" readonly>
-            <input type="hidden" name="quantity" value="1" readonly>
             <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
             <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
         </form>
