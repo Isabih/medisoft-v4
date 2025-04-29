@@ -387,30 +387,24 @@ $(document).ready(function () {
     let feedback = $("#qtyconsum-feedback");
     let submitBtn = $("#okConsult");
 
-    // Validate
     if (availableQty <= 0) {
       feedback.html(`<div class="alert alert-danger">🚨 Stock Out!</div>`);
-      submitBtn.prop("disabled", true); // Disable submit
+      submitBtn.prop("disabled", true);
       return false;
     } else if (enteredQty > availableQty) {
       feedback.html(
-        `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`
+        `<div class="alert alert-warning">⚠ Only <strong>${availableQty}</strong> left.</div>`
       );
       submitBtn.prop("disabled", true);
       return false;
     } else {
       feedback.html(
-        `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`
+        `<div class="alert alert-success">✅ Stock Sufficient</div>`
       );
       submitBtn.prop("disabled", false);
     }
 
-    // If validation passed, continue AJAX
-    let code = $("#code").val();
-    let date = $("#date").val();
-    let service = $("#service").val();
-    let insu = $("#insu").val();
-    let formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/order_consums.php",
@@ -419,15 +413,19 @@ $(document).ready(function () {
       data: formData,
       success: function (response) {
         $("#orderConsumForm")[0].reset();
-        loadConsumOrders(code, date, service);
-        fetchOrders(code, date, insu);
-        submitBtn.prop("disabled", false); // Reset button enabled after success
+        $("#searchResultsConsum").hide();
+        $("#qtyconsum-feedback").empty();
+        loadConsumOrders(
+          $("#code").val(),
+          $("#date").val(),
+          $("#service").val()
+        );
+        fetchOrders($("#code").val(), $("#date").val(), $("#insu").val());
       },
       error: function () {
         feedback.html(
-          `<div class="alert alert-danger"> Error submitting order!</div>`
+          `<div class="alert alert-danger">❌ Error submitting order!</div>`
         );
-        submitBtn.prop("disabled", false); // Reset button enabled after error
       },
     });
   });
