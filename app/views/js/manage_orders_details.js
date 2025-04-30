@@ -766,11 +766,18 @@ $(document).ready(function () {
     });
   });
 
-  // ✅ Payer button click handler
+  // Function to get URL query parameters
+  function getUrlParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+  }
+
+  const service = getUrlParam("service"); // Get service from URL
+
   $("#payer-btn").on("click", async function () {
     const button = this;
 
-    // If already successful, just print
+    // If already successful, print receipt
     if (button.classList.contains("btn-success")) {
       document.getElementById("receipt-iframe").contentWindow.print();
       return;
@@ -778,19 +785,17 @@ $(document).ready(function () {
 
     const client_id = $('input[name="client_id"]').val();
     const receipt_date = $('input[name="date"]').val();
-    const insu = $('select[name="insu"]').val() || "0";
 
     button.disabled = true;
     button.innerHTML = "<span>Processing...</span>";
 
     try {
+      // Step 1: Insert receipt
       const response = await fetch(
         "http://localhost/hie/medisoft/app/api/insert_receipt.php",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             client_id: client_id,
             receipt_date: receipt_date,
@@ -802,9 +807,8 @@ $(document).ready(function () {
       const data = await response.json();
 
       if (data.status === "success") {
-        // ✅ Fetch orders again after receipt is created
         try {
-          await fetchOrders(client_id, receipt_date, insu);
+          await fetchOrders(client_id, receipt_date, null); // fetch updated orders
         } catch (fetchErr) {
           console.error(
             "Error fetching updated orders after receipt:",
@@ -816,18 +820,79 @@ $(document).ready(function () {
         button.classList.add("btn-success");
         button.innerHTML = "<span>PRINT</span>";
         button.disabled = false;
-
         $("#receipt-iframe").css("border", "2px solid green");
       } else {
         alert("Error: " + data.message);
         button.innerHTML = "<span>PAYER</span>";
         button.disabled = false;
+        return;
       }
     } catch (err) {
       console.error("Failed to insert receipt:", err);
       alert("Failed to insert receipt");
       button.innerHTML = "<span>PAYER</span>";
       button.disabled = false;
+      return;
+    }
+
+    // Step 2: Fetch TM values from make_receipt.php
+    try {
+      const tmResponse = await fetch(
+        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+      );
+      const tmData = await tmResponse.json();
+
+      if (tmData.status === "success") {
+        const total_tm = parseFloat(tmData.total_tm || 0);
+        const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
+        const insutype = tmData.insutype || "RSSB"; // Default fallback
+        const insertedOrderIds = [];
+
+        async function insertTM(unityp, insuType) {
+          const tmPayload = {
+            client_id: client_id,
+            service: service,
+            date: receipt_date,
+            user: "system",
+            quantity: 1,
+            unityp: unityp,
+            type: "TM",
+            tm_item: `TM-${insuType}`,
+            insu: insuType,
+          };
+
+          const insertResp = await fetch(
+            "http://localhost/hie/medisoft/app/api/insert_tm.php",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(tmPayload),
+            }
+          );
+
+          const insertData = await insertResp.json();
+
+          if (insertData.status === "success") {
+            insertedOrderIds.push(insertData.order_id);
+          } else if (!insertData.message.includes("Duplicate entry")) {
+            throw new Error("TM Insert Error: " + insertData.message);
+          }
+        }
+
+        if (total_tm > 0) {
+          await insertTM(total_tm, insutype);
+        }
+
+        if (tm_ambulance > 0) {
+          await insertTM(tm_ambulance, insutype);
+        }
+
+        console.log("Inserted TM order IDs:", insertedOrderIds);
+      } else {
+        console.error("TM data fetch failed:", tmData.message);
+      }
+    } catch (error) {
+      console.error("Error in TM processing:", error);
     }
   });
 
@@ -888,7 +953,8 @@ $(document).ready(function () {
         setText("assurance", assurance);
 
         // Calculate and display TOTAL to be paid amount
-        const to_be_paid = parseInt(data.total_not_insured || 0) + parseInt(tm || 0);
+        const to_be_paid =
+          parseInt(data.total_not_insured || 0) + parseInt(tm || 0);
         setText("to_be_paid", to_be_paid);
       } else {
         // Display error message from API
