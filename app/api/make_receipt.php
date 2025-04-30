@@ -21,6 +21,8 @@ function fetchOrders($pdo, $client_id, $date, $insured)
             WHEN o.type = 'consommable' THEN co.name_consommable
             WHEN o.type = 'laboratoire' THEN a.act
             WHEN o.type = 'soins' THEN a.act
+            WHEN o.type = 'consultation' THEN a.act
+            WHEN o.type = 'ambulance' THEN a.act
             WHEN o.type = 'hospitalisation' THEN a.act
             ELSE o.item
         END AS item_name
@@ -29,7 +31,7 @@ function fetchOrders($pdo, $client_id, $date, $insured)
     LEFT JOIN products pr ON o.item = pr.prod_id
     LEFT JOIN acts a ON o.item = a.act_id
     WHERE o.insured = :insured
-      AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
+      AND o.type IN ('ambulance','consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
       AND o.date = :date
       AND o.status = 'finished'
@@ -47,21 +49,22 @@ function fetchOrders($pdo, $client_id, $date, $insured)
 function fetchAmbulance($pdo, $client_id, $date)
 {
   $stmt = $pdo->prepare("SELECT 
-        o.order_id,
-        o.item,
-        o.type,
-        o.quantity,
-        o.unityp,
-        o.insured,
-        a.act AS item_name
+      o.order_id,
+      o.item,
+      o.type,
+      o.quantity,
+      o.unityp,
+      o.insured,
+      a.act AS item_name
     FROM orders o
     JOIN acts a ON o.item = a.act_id
     WHERE o.insured = 1
-      AND o.type = 'ambulance'
-      AND o.client_id = :client_id
-      AND o.date = :date
-      AND o.status = 'finished'
-      AND o.deleted = 0");
+    AND o.type = 'ambulance'
+    AND o.client_id = :client_id
+    AND o.date = :date
+    AND o.status = 'finished'
+    AND o.deleted = 0"
+  );
 
   $stmt->execute([':client_id' => $client_id, ':date' => $date]);
   return $stmt->fetch(PDO::FETCH_ASSOC);
@@ -137,15 +140,29 @@ try {
   }
 
   $tm_ambulance_amount = 0;
-  if ($ambulance) {
-    $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
-    $tm_ambulance_amount = $ambulance['line_total_ambulance'];
-  }
-
   $tm_amount = 0;
-  if ($tmOrder) {
-    $tmOrder['line_total_tm'] = calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']);
-    $tm_amount = $tmOrder['line_total_tm'];
+  $ambulanceData = null;
+  $tmData = null;
+
+  if ($insu === 'MUSA') {
+
+    if ($ambulance) {
+      $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
+      $tm_ambulance_amount = $ambulance['line_total_ambulance'];
+      $ambulanceData = $ambulance;
+    }
+
+    if ($tmOrder) {
+      $tmOrder['line_total_tm'] = calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']);
+      $tm_amount = $tmOrder['line_total_tm'];
+      $tmData = $tmOrder;
+    }
+  }else{
+    if ($ambulance) {
+      $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
+      $tm_ambulance_amount = $ambulance['line_total_ambulance'];
+      $ambulanceData = $ambulance;
+    }
   }
 
   echo json_encode([
@@ -154,8 +171,8 @@ try {
     "orders_not_insured" => $ordersNotInsured,
     "total_insured" => round($total_insured, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    "orders_ambulance" => $ambulance,
-    "orders_tm" => $tmOrder,
+    "orders_ambulance" => $ambulanceData,
+    "orders_tm" => $tmData,
     "total_ambulance" => round($tm_ambulance_amount, 2),
     "total_tm" => round($tm_amount, 2),
     "insu" => $insu
@@ -166,3 +183,4 @@ try {
     "message" => $e->getMessage()
   ]);
 }
+?>
