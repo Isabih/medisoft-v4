@@ -77,12 +77,12 @@ $(document).ready(function () {
       renderOrders(result.orders_ambulance, "ambulance");
 
       // Totals
+      const totalAmount = Number(result.total_global) || 0;
+      const tm = Number(result.total_tm) || 0;
       const totalInsured = Number(result.total_insured) || 0;
       const totalNotInsured = Number(result.total_not_insured) || 0;
-      const tm = totalInsured * 0.15;
-      const tmAmbulance = Number(result.total_ambulance) || 0;
+      const tmAmbulance = Number(result.tm_ambulance) || 0;
 
-      const totalAmount = totalInsured + totalNotInsured;
       const totalDue = tm + totalNotInsured + tmAmbulance;
 
       // Update DOM if elements exist

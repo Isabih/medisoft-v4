@@ -36,6 +36,7 @@ try {
       WHEN o.type = 'consommable' THEN co.name_consommable
       WHEN o.type = 'laboratoire' THEN a.act
       WHEN o.type = 'soins' THEN a.act
+      WHEN o.type = 'consultation' THEN a.act
       WHEN o.type = 'hospitalisation' THEN a.act
       ELSE o.item
     END AS item_name
