@@ -119,24 +119,7 @@ $users = $_SESSION['user_id'] ?? '';
                     </div>
                 </div>
 
-                <ul class="nav nav-tabs" id="myTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link active" id="existing-tab" data-bs-toggle="tab" href="#existing" role="tab"
-                            aria-controls="existing" aria-selected="true">Existing Patients</a>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link" id="add-patient-tab" data-bs-toggle="tab" href="#addPatient" role="tab"
-                            aria-controls="addPatient" aria-selected="false">Add New Patient</a>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link" id="eligibility-tab" data-bs-toggle="tab" href="#eligibility" role="tab"
-                            aria-controls="eligibility" aria-selected="false">Eligibility</a>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <a class="nav-link" id="new-service-tab" data-bs-toggle="tab" href="#newService" role="tab"
-                            aria-controls="newService" aria-selected="false">New Service</a>
-                    </li>
-                </ul>
+
 
             </div>
 
