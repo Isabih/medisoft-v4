@@ -886,6 +886,10 @@ $(document).ready(function () {
         // Calculate and display assurance amount
         const assurance = parseInt(data.total_insured || 0) - parseInt(tm || 0);
         setText("assurance", assurance);
+
+        // Calculate and display TOTAL to be paid amount
+        const to_be_paid = parseInt(data.total_not_insured || 0) + parseInt(tm || 0);
+        setText("to_be_paid", to_be_paid);
       } else {
         // Display error message from API
         const msgEl = document.getElementById("responseMsg");
