@@ -246,44 +246,71 @@ $(document).ready(function () {
   $("#orderDrugForm").submit(function (e) {
     e.preventDefault();
 
-    let availableQty = parseInt($("#qtty").val() || 0);
-    let enteredQty = parseInt($("#quantity").val() || 0);
+    const client_id = $("#code").val();
+    const date = $("#date").val();
+    const service = $("#service").val();
+    const insu = $("#insu").val();
+    const submitBtn = $("#okConsult");
 
-    let submitBtn = $("#okConsult");
-    let posologieInput = $("input[name='posologie']");
-    let durationInput = $("input[name='duration']");
-
-    if (availableQty === 0 || enteredQty === 0 || enteredQty > availableQty) {
-      submitBtn.prop("disabled", true);
-      posologieInput.prop("disabled", true);
-      durationInput.prop("disabled", true);
-      alert("Stock out or invalid quantity!");
-      return;
-    }
-
-    submitBtn.prop("disabled", false);
-    posologieInput.prop("disabled", false);
-    durationInput.prop("disabled", false);
-
-    let code = $("#code").val();
-    let date = $("#date").val();
-    let service = $("#service").val();
-    let insu = $("#insu").val();
-
-    var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
+    submitBtn.prop("disabled", true); // prevent double-clicks
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
+      url: "http://localhost/hie/medisoft/app/api/check_diagnostic.php",
       type: "POST",
       contentType: "application/json",
-      data: formData,
-      success: function (response) {
-        $("#orderDrugForm")[0].reset();
-        loadDrugOrders(code, date, service);
-        fetchOrders(code, date, insu);
+      dataType: "json",
+      data: JSON.stringify({ client_id, date }),
+      success: function (resp) {
+        console.log("Diagnostic check response:", resp);
+
+        const diagExists = resp.exists === true;
+
+        if (diagExists) {
+          const formData = JSON.stringify(
+            Object.fromEntries(new FormData($("#orderDrugForm")[0]))
+          );
+
+          $.ajax({
+            url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
+            type: "POST",
+            contentType: "application/json",
+            data: formData,
+            success: function (response) {
+              console.log("Drug order submitted:", response);
+              $("#orderDrugForm")[0].reset();
+              loadDrugOrders(client_id, date, service);
+              fetchOrders(client_id, date, insu);
+              $("#drugOrderMessage")
+                .text("Drug order submitted successfully.")
+                .removeClass("text-danger")
+                .addClass("text-success");
+            },
+            error: function (xhr) {
+              console.error("Drug order failed:", xhr.responseText);
+              $("#drugOrderMessage")
+                .text("Failed to submit drug order.")
+                .removeClass("text-success")
+                .addClass("text-danger");
+            },
+            complete: function () {
+              submitBtn.prop("disabled", false);
+            },
+          });
+        } else {
+          console.warn("Diagnostic missing for client:", client_id, "on", date);
+          $("#drugOrderMessage")
+            .text("Diagnostic required before inserting medication.")
+            .removeClass("text-success")
+            .addClass("text-danger");
+          submitBtn.prop("disabled", false);
+        }
       },
       error: function () {
-        alert("Error submitting order!");
+        $("#drugOrderMessage")
+          .text("Error checking diagnostic.")
+          .removeClass("text-success")
+          .addClass("text-danger");
+        submitBtn.prop("disabled", false);
       },
     });
   });

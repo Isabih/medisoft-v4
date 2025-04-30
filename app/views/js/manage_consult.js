@@ -368,6 +368,27 @@ function checkQuantityConsum() {
     $("#okConsult").prop("disabled", true);
   }
 }
+//
+function checkQuantityConsumDetail() {
+  let availableQtyDetail = parseInt($("#availableQtyDetail").val() || 0);
+  let enteredQty = parseInt($("#quantityConsum").val() || 0);
+  let feedback = $("#qtyconsum-feedback");
+
+  if (enteredQty > availableQtyDetail) {
+    feedback.html(
+      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`
+    );
+    $("#okConsult").prop("disabled", true);
+  } else if (availableQtyDetail > 0 && enteredQty > 0) {
+    feedback.html(
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`
+    );
+    $("#okConsult").prop("disabled", false);
+  } else {
+    feedback.html("");
+    $("#okConsult").prop("disabled", true);
+  }
+}
 
 function insertValueConsult(consult) {
   document.getElementById("searchConsult").value = consult.act;
@@ -406,7 +427,7 @@ function insertValueConsum(consum) {
   document.getElementById("searchConsum").value = consum.name_consommable;
   document.getElementById("priceConsum").value = consum.unit_price;
   document.getElementById("consum_id").value = consum.id;
-  document.getElementById("qttyConsum").value = consum.qtty;
+  document.getElementById("qttyConsumDetail").value = consum.qtty;
   document.getElementById("searchResultsConsum").innerHTML = "";
   document
     .getElementById("searchResultsConsum")
@@ -418,11 +439,11 @@ function insertValueConsumDetails(consum) {
   document.getElementById("searchConsumDetail").value = consum.name_consommable;
   document.getElementById("priceConsumDetail").value = consum.unit_price;
   document.getElementById("consum_id_detail").value = consum.id;
-  document.getElementById("qttyConsumDetail").value = consum.qtty;
+  document.getElementById("availableQtyDetail").value = consum.qtty;
   document.getElementById("insured-consum_detail").value = consum.insured;
-  // document.getElementById("availableQttyConsum").value = consum.qtty;
   document.getElementById("searchResultsConsumDetails").style.display = "none";
 }
+
 function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
   document.getElementById("act_med_id").value = act.act_id;
