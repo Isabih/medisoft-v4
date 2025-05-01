@@ -94,6 +94,7 @@
 							<th>CODE</th>
 							<th>Beneficiary</th>
 							<th>UPID</th>
+							<th>insurance</th>
 							<th>Orientation</th>
 							<th>Served At</th>
 							<th>Status</th>
