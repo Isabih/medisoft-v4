@@ -960,6 +960,8 @@ $(document).ready(function () {
     setText("date", date);
     setText("insu", insurance);
 
+    // alert(`Fetching invoice data for Client ID: ${clientId}, Date: ${date}, Insurance: ${insurance}`);
+
     // Validate required fields
     if (!clientId || !date || !insurance) {
       const msgEl = document.getElementById("responseMsg");
@@ -985,28 +987,63 @@ $(document).ready(function () {
 
       if (data.status === "success") {
         // Display fetched data
-        setText("insured", data.total_insured);
+
         setText("not_insured", data.total_not_insured);
         setText("ambulance", data.total_ambulance);
 
         // Calculate and display total medical cost (tm)
-        const tm = parseFloat(data.tm || 0).toFixed(2);
-        setText("tm", tm);
+        if (insurance === "PRIVE") {
+          const tm =
+          parseInt(data.total_insured || 0) +
+          parseInt(data.total_ambulance || 0) +
+          parseInt(data.total_not_insured || 0);
+          setText("insured", tm);
+        } else {
+          const tm = parseFloat(data.total_insured || 0).toFixed(2);
+          setText("insured", tm);
+        }
+
+        if (insurance === "PRIVE") {
+          const tm =
+          parseInt(data.total_insured || 0) +
+          parseInt(data.total_ambulance || 0) +
+          parseInt(data.total_not_insured || 0);
+          setText("tm", tm);
+        } else {
+          // If insurance is not "prive", calculate tm as total insured - total ambulance
+          const tm = parseFloat(data.tm || 0).toFixed(2);
+          setText("tm", tm);
+        }
 
         // Calculate and display insured ambulance total
         const insuredAmbulance =
-          parseInt(data.total_insured || 0) +
-          parseInt(data.total_ambulance || 0);
+        parseInt(data.total_insured || 0) +
+        parseInt(data.total_ambulance || 0);
         setText("insured_ambulance", insuredAmbulance);
 
         // Calculate and display assurance amount
-        const assurance = parseInt(data.total_insured || 0) - parseInt(tm || 0);
-        setText("assurance", assurance);
-
+        if (insurance === "PRIVE") {
+          const assurance =
+          parseInt(data.total_insured || 0) +
+          parseInt(data.total_ambulance || 0) +
+          parseInt(data.total_not_insured || 0);
+          setText("assurance", assurance);
+        } else {
+          const assurance = parseInt(data.total_insured || 0) - parseInt(data.tm || 0);
+          setText("assurance", assurance);
+        }
         // Calculate and display TOTAL to be paid amount
-        const to_be_paid =
-          parseInt(data.total_not_insured || 0) + parseInt(tm || 0);
-        setText("to_be_paid", to_be_paid);
+        if (insurance === "PRIVE") {
+          const to_be_paid =
+          parseInt(data.total_insured || 0) +
+          parseInt(data.total_ambulance || 0) +
+          parseInt(data.total_not_insured || 0);
+          setText("to_be_paid", to_be_paid);
+        } else {
+          const to_be_paid =
+          parseInt(data.total_not_insured || 0) + parseInt(data.tm || 0);
+          setText("to_be_paid", to_be_paid);
+        }
       } else {
         // Display error message from API
         const msgEl = document.getElementById("responseMsg");
