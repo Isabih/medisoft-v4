@@ -13,86 +13,93 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 ?>
 
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>Health Center Receipt</title>
-	<!-- Bootstrap CSS -->
-	<link href="../../bootstrap/css/bootstrap.min.css" rel="stylesheet">
-	<link href="../css/bill.css" rel="stylesheet" type="text/css" />
-	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-	<!-- <script src="js/bill.js"></script> -->
+	<meta charset="utf-8">
+	<title>Print Receipt</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			font-family: 'Courier New', monospace;
+			font-size: 10px;
+		}
+
+		body {
+			width: 80mm;
+		}
+
+		#receipt {
+			width: 100%;
+			padding: 15px;
+		}
+
+		.center {
+			text-align: center;
+		}
+
+		.right {
+			text-align: right;
+		}
+
+		hr {
+			border: none;
+			border-top: 1px dashed black;
+			margin: 4px 0;
+		}
+
+		table {
+			width: 100%;
+		}
+
+		td {
+			padding: 1px 0;
+		}
+	</style>
 </head>
 
 <body>
-	<input type="text" id="code" value="<?php echo $client_id; ?>" hidden/>
-	<input type="text" id="date" value="<?php echo $date; ?>" hidden/>
-	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden/>
-	<input type="text" id="service" value="<?php echo $service; ?>" hidden/>
+	<input type="text" id="code" value="<?php echo $client_id; ?>" hidden />
+	<input type="text" id="date" value="<?php echo $date; ?>" hidden />
+	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
+	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
 	<input type="hidden" id="percentage" value="<?php echo $per; ?>" />
-	<div id="receipt-container" class="container mt-1" style="overflow-x: hidden;">
-		<div class="row justify-content-center">
-			<!-- Receipt Box -->
-			<div class="col-md-6">
-				<div class="bg-white p-3" id="printMe">
-					<font size="-2" face="Tahoma, Geneva, sans-serif">
-						<center>
-							REPUBLIC OF RWANDA <br />
-							MINISTRY OF HEALTH<br />
-							<?php echo strtoupper($ds); ?> DISTRICT<br />
-							<?php echo strtoupper($hc); ?> HC<br />
-							<hr class="border border-dark my-1" />
-
-							RECEIPT #: <?php echo $no; ?><br />
-							-------------------------------------<br />
-							CLIENT (#:<?php echo $client_id; ?>) <br />
-							<strong><?php echo $name; ?><br /></strong>
-							INSURANCE #: <?php echo $per; ?><br />
-							-------------------------------------<br />
-
-							<table class="table table-sm table-borderless mb-1">
-								<tbody id="orders-body"></tbody>
-							</table>
-							-------------------------------------<br />
-
-							<div class="d-flex justify-content-between">
-								<span><strong>TOTAL</strong></span>
-								<span id="total-amount"><strong>0 RWF</strong></span>
-							</div>
-
-							<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-								<div class="d-flex justify-content-between">
-									<span><strong>Total (insured):</strong></span>
-									<span id="total-insured"><strong>0 RWF</strong></span>
-								</div>
-								<div class="d-flex justify-content-between">
-									<span><strong>Total (not insured):</strong></span>
-									<span id="total-not-insured"><strong>0 RWF</strong></span>
-								</div>
-								<div class="d-flex justify-content-between">
-									<span><strong>TM:</strong></span>
-									<span id="tm-amount"><strong>0 RWF</strong></span>
-								</div>
-								<div class="d-flex justify-content-between">
-									<span><strong>TM-Ambulance:</strong></span>
-									<span id="tm-ambulance-amount"><strong>0 RWF</strong></span>
-								</div>
-								<div class="d-flex justify-content-between ">
-									<span><strong>TOTAL DUE:</strong></span>
-									<span id="tot-due-amount"><strong>0 RWF</strong></span>
-								</div>
-							<?php endif; ?>
-
-							<hr class="border border-dark my-1" />
-							Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
-							By: <?php echo $_SESSION['name']; ?><br />
-						</center>
-					</font>
-				</div>
-			</div>
+	<div id="receipt">
+		<div class="center">
+			REPUBLIC OF RWANDA<br>
+			MINISTRY OF HEALTH<br>
+			<?php echo strtoupper($ds); ?> DISTRICT<br>
+			<?php echo strtoupper($hc); ?> HC<br>
+			<hr>
+			RECEIPT #: <?php echo $no; ?><br>
+			CLIENT (#:<?php echo $client_id; ?>)<br>
+			<strong><?php echo $name; ?></strong><br>
+			INSURANCE #: <?php echo $per; ?><br>
+			<hr>
 		</div>
+
+		<table>
+			<tbody id="orders-body">
+				<!-- Insert order rows here via JS or PHP -->
+			</tbody>
+		</table>
+		<hr>
+
+		<div>
+			<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
+
+			<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+				<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
+				<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
+				<div><strong>TM:</strong> <span id="tm-amount">0 RWF</span></div>
+				<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
+				<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
+			<?php endif; ?>
+		</div>
+
+		<hr>
+		Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
+		By: <?php echo $_SESSION['name']; ?><br>
 	</div>
-	</center>
-	</font>
-	<!-- <script src="../js/bill.js"></script> -->
+
 	<script src="../../app/views/js/manage_orders_details.js"></script>
 </body>
 
