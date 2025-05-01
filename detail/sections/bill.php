@@ -8,13 +8,19 @@ $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
 $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
 $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
-$perc = htmlspecialchars($_GET['percentage']) ?? ''; // Escape special characters
+$perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 ?>
 
 <head>
 	<meta charset="utf-8">
 	<title>Print Receipt</title>
+	<!-- refresh -->
+	<!-- <meta http-equiv="refresh" content="5;url=?code=<?php echo $client_id; ?>&date=<?php echo $date; ?>&insu=<?php echo $insu; ?>&service=<?php echo $service; ?>&name=<?php echo $name; ?>" /> -->
+	<link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
+	<!-- <link href="../../bootstrap/css/bootstrap.min.css" rel="stylesheet"> -->
+	<!-- <link href="../css/bill.css" rel="stylesheet" type="text/css" /> -->
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<style>
 		* {
 			margin: 0;
