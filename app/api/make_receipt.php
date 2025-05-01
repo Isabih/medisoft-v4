@@ -111,7 +111,6 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
-  $ordersInsured = fetchOrders($pdo, $client_id, $date, 1);
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0);
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
   $tmOrder = fetchTM($pdo, $client_id, $date);
@@ -129,6 +128,7 @@ try {
       $total_not_insured += $order['line_total_not_insured'];
     }
   } else {
+    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1);
     foreach ($ordersInsured as &$order) {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_insured_line += $order['line_total_insured'];
