@@ -1,4 +1,5 @@
 $(document).ready(function () {
+  
   $(document).ready(function () {
     var code = $("#code").val(); // Retrieve client ID from hidden input
     var date = $("#date").val(); // Retrieve date from hidden input
@@ -442,7 +443,6 @@ $(document).ready(function () {
       },
     });
   });
-
   function loadConsumOrders(code, date, service) {
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
@@ -827,19 +827,26 @@ $(document).ready(function () {
 
   $("#payer-btn").on("click", async function () {
     const button = this;
-
-    // If already successful, print receipt
+    const client_id = $('input[name="client_id"]').val();
+    const receipt_date = $('input[name="date"]').val();
+    const service = $('input[name="service"]').val();
+  
+    // If already successful, fetch orders again and print receipt
     if (button.classList.contains("btn-success")) {
+      try {
+        // await fetchOrders(client_id, receipt_date, null); // Fetch updated orders before printing
+      } catch (err) {
+        console.error("Failed to re-fetch orders before print:", err);
+      }
+  
+      // Print the receipt from the iframe
       document.getElementById("receipt-iframe").contentWindow.print();
       return;
     }
-
-    const client_id = $('input[name="client_id"]').val();
-    const receipt_date = $('input[name="date"]').val();
-
+  
     button.disabled = true;
     button.innerHTML = "<span>Processing...</span>";
-
+  
     try {
       // Step 1: Insert receipt
       const response = await fetch(
@@ -854,19 +861,16 @@ $(document).ready(function () {
           }),
         }
       );
-
+  
       const data = await response.json();
-
+  
       if (data.status === "success") {
         try {
-          await fetchOrders(client_id, receipt_date, null); // fetch updated orders
+          await fetchOrders(client_id, receipt_date, null); // Fetch updated orders
         } catch (fetchErr) {
-          console.error(
-            "Error fetching updated orders after receipt:",
-            fetchErr
-          );
+          console.error("Error fetching updated orders after receipt:", fetchErr);
         }
-
+  
         button.classList.remove("btn-primary");
         button.classList.add("btn-success");
         button.innerHTML = "<span>PRINT</span>";
@@ -885,20 +889,20 @@ $(document).ready(function () {
       button.disabled = false;
       return;
     }
-
-    // Step 2: Fetch TM values from make_receipt.php
+  
+    // Step 2: Fetch TM values and insert orders
     try {
       const tmResponse = await fetch(
         `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
       );
       const tmData = await tmResponse.json();
-
+  
       if (tmData.status === "success") {
         const total_tm = parseFloat(tmData.total_tm || 0);
         const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
-        const insutype = tmData.insutype || "RSSB"; // Default fallback
+        const insutype = tmData.insutype || "RSSB";
         const insertedOrderIds = [];
-
+  
         async function insertTM(unityp, insuType) {
           const tmPayload = {
             client_id: client_id,
@@ -911,7 +915,7 @@ $(document).ready(function () {
             tm_item: `TM-${insuType}`,
             insu: insuType,
           };
-
+  
           const insertResp = await fetch(
             "http://localhost/hie/medisoft/app/api/insert_tm.php",
             {
@@ -920,24 +924,24 @@ $(document).ready(function () {
               body: JSON.stringify(tmPayload),
             }
           );
-
+  
           const insertData = await insertResp.json();
-
+  
           if (insertData.status === "success") {
             insertedOrderIds.push(insertData.order_id);
           } else if (!insertData.message.includes("Duplicate entry")) {
             throw new Error("TM Insert Error: " + insertData.message);
           }
         }
-
+  
         if (total_tm > 0) {
           await insertTM(total_tm, insutype);
         }
-
+  
         if (tm_ambulance > 0) {
           await insertTM(tm_ambulance, insutype);
         }
-
+  
         console.log("Inserted TM order IDs:", insertedOrderIds);
       } else {
         console.error("TM data fetch failed:", tmData.message);
@@ -946,6 +950,7 @@ $(document).ready(function () {
       console.error("Error in TM processing:", error);
     }
   });
+  
 
   // Helper function to safely set text content
   function setText(id, value) {
