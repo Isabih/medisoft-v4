@@ -116,7 +116,7 @@
 					<tr class="bg-light fs-6">
 						<td class="border-bottom">
 							<div class="card p-3 shadow-sm">
-								<h5>TM: <span id="to_be_paid" class="text-success">0</span> RWF</h5>
+								<h5>TOTAL: <span id="to_be_paid" class="text-success">0</span> RWF</h5>
 							</div>
 						</td>
 					</tr>
