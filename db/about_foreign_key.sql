@@ -53,6 +53,11 @@ DELETE FROM orders;
 ALTER TABLE orders AUTO_INCREMENT = 1;
 
  
+DELETE FROM receipts;
+
+ALTER TABLE receipts AUTO_INCREMENT = 1;
+
+ 
 DELETE FROM posologies;
 
 ALTER TABLE posologies AUTO_INCREMENT = 1;
