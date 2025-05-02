@@ -9,29 +9,23 @@ function calculateLineTotal($quantity, $price)
 
 function fetchOrders($pdo, $client_id, $date, $insured)
 {
-  $query = "SELECT 
-        o.order_id,
-        o.item,
-        o.type,
-        o.quantity,
-        o.unityp,
-        o.insured,
-        CASE 
-            WHEN o.type = 'med' THEN pr.description
-            WHEN o.type = 'consommable' THEN co.name_consommable
-            WHEN o.type = 'laboratoire' THEN a.act
-            WHEN o.type = 'soins' THEN a.act
-            WHEN o.type = 'consultation' THEN a.act
-            WHEN o.type = 'ambulance' THEN a.act
-            WHEN o.type = 'hospitalisation' THEN a.act
-            ELSE o.item
-        END AS item_name
+  $query = "SELECT o.order_id, o.item, o.type, o.quantity, o.unityp, o.insured,
+    CASE 
+      WHEN o.type = 'med' THEN pr.description
+      WHEN o.type = 'consommable' THEN co.name_consommable
+      WHEN o.type = 'laboratoire' THEN a.act
+      WHEN o.type = 'soins' THEN a.act
+      WHEN o.type = 'consultation' THEN a.act
+      WHEN o.type = 'ambulance' THEN a.act
+      WHEN o.type = 'hospitalisation' THEN a.act
+      ELSE o.item
+    END AS item_name
     FROM orders o
     LEFT JOIN consommables co ON o.item = co.id
     LEFT JOIN products pr ON o.item = pr.prod_id
     LEFT JOIN acts a ON o.item = a.act_id
     WHERE o.insured = :insured
-      AND o.type IN ('ambulance','consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
+      AND o.type IN ('TM','ambulance','consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
       AND o.date = :date
       AND o.status = 'finished'
@@ -48,7 +42,8 @@ function fetchOrders($pdo, $client_id, $date, $insured)
 
 function fetchAmbulance($pdo, $client_id, $date)
 {
-  $stmt = $pdo->prepare("SELECT 
+  $stmt = $pdo->prepare(
+    "SELECT 
       o.order_id,
       o.item,
       o.type,
@@ -70,25 +65,29 @@ function fetchAmbulance($pdo, $client_id, $date)
   return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function fetchTM($pdo, $client_id, $date)
+function fetchTM($pdo, $client_id, $date, $insurance)
 {
-  $stmt = $pdo->prepare("SELECT 
-        o.order_id,
-        o.item,
-        o.item AS item_name,
-        o.type,
-        o.quantity,
-        o.unityp
+  $stmt = $pdo->prepare("SELECT o.order_id, o.item, o.item AS item_name, o.type, o.quantity, o.unityp
     FROM orders o
     WHERE o.type = 'TM'
-      AND o.item = 'TM-MUSA'
-      AND o.client_id = :client_id
-      AND o.date = :date
-      AND o.deleted = 0");
+    AND o.item = :item
+    AND o.client_id = :client_id
+    AND o.date = :date
+    AND o.deleted = 0
+    AND o.status = 'finished'
+  ");
 
-  $stmt->execute([':client_id' => $client_id, ':date' => $date]);
+  $item = 'TM-' . $insurance;
+
+  $stmt->execute([
+    ':item' => $item,
+    ':client_id' => $client_id,
+    ':date' => $date
+  ]);
+
   return $stmt->fetch(PDO::FETCH_ASSOC);
 }
+
 
 // Database connection
 $database = new Database();
@@ -113,7 +112,7 @@ if (!$client_id || !$date || !$insu) {
 try {
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0);
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
-  $tmOrder = fetchTM($pdo, $client_id, $date);
+  $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
 
   $gr_total = 0;
   $total_insured = 0;
@@ -152,7 +151,7 @@ try {
     if ($ambulance) {
       $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
       $tm_ambulance_amount_line = $ambulance['line_total_ambulance'];
-      $tm_ambulance_amount = $tm_ambulance_amount_line * 0.15;
+      $tm_ambulance_amount = $tm_ambulance_amount_line * 0.10;
       $ambulanceData = $ambulance;
     }
 
@@ -161,7 +160,7 @@ try {
       $tm_amount = $tmOrder['line_total_tm'];
       $tmData = $tmOrder;
     }
-  }else{
+  } else {
     if ($ambulance) {
       $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
       $tm_ambulance_amount_line = $ambulance['line_total_ambulance'];
@@ -192,4 +191,3 @@ try {
     "message" => $e->getMessage()
   ]);
 }
-?>

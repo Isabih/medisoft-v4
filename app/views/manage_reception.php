@@ -157,5 +157,5 @@
 		</div>
 	</div>
 </div>
-<script src="../detail/js/detail_btns.js"></script>
+<!-- <script src="../detail/js/detail_btns.js"></script> -->
 <script src="js/manage_signeture.js"></script>
