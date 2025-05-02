@@ -43,6 +43,7 @@ function closePatientLabresult() {
     popup.style.display = "none"; // Hide the modal
   }
 }
+
 // serching patient to be seen
 $(document).ready(function () {
   $("#search").on("keyup", function () {
@@ -122,27 +123,30 @@ $(document).ready(function () {
   $("#popupTrigger").on("click", function () {
     // When popup button is clicked
     let serviceId = getQueryParam("service"); // Fetch fresh service ID
+    let date = getQueryParam("date"); // Ensure we have the correct service ID
 
     if (serviceId) {
-      loadClientList(serviceId, ""); // Load patients on popup open
+      loadClientList(serviceId, date, ""); // Load patients on popup open
     }
   });
 
   $("#searchNotcomplete").on("keyup", function () {
     let query = $(this).val();
     let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
+    let date = getQueryParam("date"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
-      loadClientList(serviceId, query);
+      alert(date);
+      loadClientList(serviceId, date, query);
     }
   });
 
-  function loadClientList(serviceId, searchQuery) {
+  function loadClientList(serviceId, date, searchQuery) {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/search_patients_complete.php",
       method: "GET",
-      data: { service: serviceId, search: searchQuery },
+      data: { service: serviceId, date: date, search: searchQuery },
       dataType: "json",
       success: function (response) {
         let output = "";

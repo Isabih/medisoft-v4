@@ -13,9 +13,10 @@ $client = new Client($db);
 
 $service = isset($_GET['service']) ? trim($_GET['service']) : '';
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+$date = isset($_GET['date']) ? trim($_GET['date']) : '';
 
 if (!empty($service)) {
-    $data = $client->readWaiting($service, $search);
+    $data = $client->readNotComplete($service, $date, $search);
     if (!empty($data)) {
         echo json_encode(["status" => "success", "data" => $data]);
     } else {
