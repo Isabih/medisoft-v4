@@ -62,13 +62,13 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	</style>
 </head>
 
-<body>
+<body style="overflow-x:hidden;">
 	<input type="text" id="code" value="<?php echo $client_id; ?>" hidden />
 	<input type="text" id="date" value="<?php echo $date; ?>" hidden />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
 	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
 	<input type="hidden" id="percentage" value="<?php echo $per; ?>" />
-	<div id="receipt">
+	<div id="receipt" >
 		<div class="center">
 			REPUBLIC OF RWANDA<br>
 			MINISTRY OF HEALTH<br>
