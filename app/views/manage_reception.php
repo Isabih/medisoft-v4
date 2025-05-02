@@ -156,12 +156,16 @@
 <script src="../detail/js/detail_btns.js"></script>
 <script src="js/manage_signeture.js"></script>
 <script>
-document.getElementById("nav-facture-tab").addEventListener("click", function () {
-    const iframe = document.getElementById("receipt-iframe");
-    if (iframe) {
-        const currentSrc = iframe.src;
-        // Force refresh by resetting the src
-        iframe.src = currentSrc;
-    }
+document.addEventListener('DOMContentLoaded', function () {
+    const factureTab = document.getElementById('nav-facture-tab');
+    const iframe = document.querySelector('#nav-facture iframe');
+
+    factureTab.addEventListener('shown.bs.tab', function () {
+        if (iframe) {
+            // Force refresh the iframe by resetting the src
+            iframe.src = iframe.src;
+        }
+    });
 });
 </script>
+
