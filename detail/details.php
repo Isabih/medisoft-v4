@@ -6,9 +6,6 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
-// if (isset($_GET['code1'])) {
-// 	$code = $_GET['code1'];
-// }
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
@@ -66,6 +63,8 @@ $service = $client['service_id'];
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
+						include_once('../app/logics/check_if_paid.php');
+
 						?>
 					</div>
 				</div>
