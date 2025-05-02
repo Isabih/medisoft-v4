@@ -499,6 +499,7 @@ $(document).ready(function () {
             success: function (res) {
               if (res.status === "success") {
                 loadConsumOrders(clientId, orderDate, service); // Reload orders after deletion
+                fetchAndDisplayInvoiceData(clientId, orderDate, insu); // optional
               }
             },
             error: function () {
@@ -596,6 +597,7 @@ $(document).ready(function () {
               success: function (res) {
                 if (res.status === "success") {
                   loadActsOrders(clientId, orderDate, service); // Reload orders after deletion
+                  fetchAndDisplayInvoiceData(clientId, orderDate, insu); // optional
                 }
               },
               error: function (xhr, status, error) {
@@ -802,7 +804,7 @@ $(document).ready(function () {
         console.log("Response from server:", res);
         if (res.status === "success") {
           loadAmbOrders(clientId, orderDate); // Reload orders after deletion
-          fetchAndDisplayInvoiceData(code, date, insu);
+          fetchAndDisplayInvoiceData(clientId, clientId, insu);
         } else {
           alert("Failed to delete order: " + res.message);
         }
