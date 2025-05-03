@@ -13,10 +13,12 @@
 		<button class="nav-link border border-info mr-1" id="nav-ambulance-tab" data-bs-toggle="tab"
 			data-bs-target="#nav-ambulance" type="button" role="tab" aria-controls="nav-ambulance"
 			aria-selected="true"><?= substr('AMBULANCE', 0, 12); ?></button>
-		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab" data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture" aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
+		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
+			data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
+			aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
 		<?php if ($insu == "MUSA"): ?>
-			<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking" data-bs-toggle="modal"
-				data-bs-target="#signatureModal" style="text-decoration: none;">
+			<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
+				data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
 				<font size="-1">Click To Upload Client's Signature</font><br>
 				<font size="-4"><strong>NB:</strong> NI ICYAHA GIHANWA N'AMATEGEKO GUSINYIRA UNDI</font>
 			</a>
@@ -41,7 +43,8 @@
 
 				<div class="mt-3 d-flex justify-content-center gap-2">
 					<button type="button" class="btn btn-sm btn-secondary" id="clearSig">Clear</button>
-					<button type="button" class="btn btn-sm btn-success" data-bs-dismiss="modal" aria-label="Close" id="saveSig">Save</button>
+					<button type="button" class="btn btn-sm btn-success" data-bs-dismiss="modal" aria-label="Close"
+						id="saveSig">Save</button>
 				</div>
 			</div>
 		</div>
@@ -53,50 +56,54 @@
 	<div class="tab-pane fade show active mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
 		<form id="orderConsumForm">
 			<div class="d-flex">
-				<input class="col-5 form-control border border-success" type="text" id="searchConsum"
-					placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsum(this.value)">
+				<input class="col-5 form-control border border-success" type="text" id="searchConsumDetail"
+					placeholder="Search Consummables..." autocomplete="off" onkeyup="fetchConsumDetails(this.value)">
 				<input type="number" name="quantity" id="quantityConsum"
 					class="col-1 mx-2 form-control border border-success" placeholder="qtty"
-					oninput="checkQuantityConsum()">
+					oninput="checkQuantityConsumDetail()">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
-			<div id="searchResultsConsum" class="suggestions-box col-5"></div>
+			<div id="searchResultsConsumDetails" class="suggestions-box col-5"></div>
+
 			<input type="hidden" name="client_id" value="<?= $code ?>">
-			<input type="hidden" name="item" id="consum_id" readonly>
+			<input type="hidden" name="item" id="consum_id_detail" readonly>
 			<input type="hidden" name="type" value="consommable" readonly>
-			<input type="hidden" name="unityp" id="priceConsum" readonly>
+			<input type="hidden" name="unityp" id="priceConsumDetail" readonly>
 			<input type="hidden" name="service" id="service" value="<?= $_GET['service'] ?>">
 			<input type="hidden" name="period" value="<?php echo $period; ?>">
 			<input type="hidden" name="date" value="<?= $date ?>">
 			<input type="hidden" name="status" value="finished" readonly>
-			<input type="hidden" name="insured" id="insured-consum" readonly>
-			<input type="hidden" name="availableqtty" id="qttyConsum" readonly>
+			<input type="hidden" name="insured" id="insured-consum_detail" readonly>
+			<input type="hidden" name="availableqtty" id="availableQtyDetail" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
-			<div id="qtyconsum-feedback" class="col-5"></div>
 
+			<div id="qtyconsum-feedback" class="col-5"></div>
 		</form>
+
 
 	</div>
 	<div class="tab-pane fade mx-2 m-3" id="nav-act-med" role="tabpanel" aria-labelledby="nav-act-med-tab">
 		<form id="orderActForm">
 			<div class="d-flex">
-				<input class="col-5 form-control border border-success" type="text" id="searchActs"
-					placeholder="Search Acts..." autocomplete="off" onkeyup="fetchActs(this.value,<?= $insu_id ?>)">
+				<input class="col-5 form-control border border-success" type="text" id="searchActsDetails"
+					placeholder="Search Acts..." autocomplete="off"
+					onkeyup="fetchActsDetails(this.value,<?= $insu_id ?>)">
+				<input type="number" name="quantity" id="" class="col-1 mx-2 form-control border border-success"
+					placeholder="qtty">
 				<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 			</div>
-			<div id="searchResultsActs" class="suggestions-box col-5"></div>
+			<div id="searchResultsActsDetails" class="suggestions-box col-5"></div>
 			<input type="hidden" name="client_id" value="<?= $code ?>">
-			<input type="hidden" name="item" id="act_med_id" readonly>
+			<input type="hidden" name="item" id="act_med_id_details" readonly>
 			<input type="hidden" name="type" value="soins" readonly>
-			<input type="hidden" name="unityp" id="priceActs" readonly>
+			<input type="hidden" name="unityp" id="priceActsDetails" readonly>
 			<input type="hidden" name="service" id="service" value="<?= $_GET["service"] ?>">
 			<input type="hidden" name="period" value="<?php echo $period; ?>">
 			<input type="hidden" name="date" value="<?= $date ?>">
 			<input type="hidden" name="status" value="finished" readonly>
-			<input type="hidden" name="insured" id="insured_acts" readonly>
+			<input type="hidden" name="insured" id="insured_acts_details" readonly>
 			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
-			<input type="hidden" name="quantity" value="1" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 		</form>
 	</div>
@@ -132,19 +139,23 @@
 	</div>
 	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
 		<div class="d-flex align-items-start">
-			<iframe class="rounded-bill border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; max-width: 29%; "></iframe>
+			<iframe class="bg-white border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; max-width: 34%; height: 180px; "></iframe>
 
 			<div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
 				<input type="hidden" name="paid" id="paid" value="1">
 				<input type="hidden" name="client_id" id="client_id" value="<?= $code ?>">
 				<input type="hidden" name="date" id="date" value="<?= $date ?>">
 				<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
-				<input type="hidden" name="service" id="service" value="<?= $_GET["service"] ?>">
-				<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>
+				<input type="hidden" name="service" id="service" value="<?= $service ?>">
+				<?php if ($showPayerButton): ?>
+					<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>
+				<?php endif; ?>
 				<iframe id="receipt-iframe" style="display: none;"></iframe>
+				<input type="hidden" id="showPayerButton" value="<?= $showPayerButton ? '1' : '0' ?>">
+
 			</div>
 		</div>
 	</div>
 </div>
-<script src="../detail/js/detail_btns.js"></script>
+<!-- <script src="../detail/js/detail_btns.js"></script> -->
 <script src="js/manage_signeture.js"></script>

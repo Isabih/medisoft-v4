@@ -79,7 +79,6 @@ function getVote1(int) {
 }
 
 function getVote2(int) {
-  alert(int);
   if (window.XMLHttpRequest) {
     // code for IE7+, Firefox, Chrome, Opera, Safari
     xmlhttp = new XMLHttpRequest();
@@ -87,12 +86,12 @@ function getVote2(int) {
     xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
   }
   xmlhttp.onreadystatechange = function () {
-    if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
-      getVote5(int);
-    }
-
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
       document.getElementById("poll2").innerHTML = xmlhttp.responseText;
+    }
+
+    if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
+      getVote5(int);
     }
 
   }
@@ -164,6 +163,8 @@ function getVote5(int) {
       console.log(xmlhttp.responseText);
     }
   }
+  alert(int);
+
   xmlhttp.open("GET", "scrape_login/sending.php?idx=" + int, true);
   xmlhttp.send();
 }
@@ -185,6 +186,7 @@ function tryit() {
 
 function countId(id) {
   if (id.length == 16) {
+
     getVote5(id);
   }
 }

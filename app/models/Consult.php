@@ -27,6 +27,22 @@ class Consult
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  public function getActsNoInsured($insu, $search = '')
+  {
+    $priceColumn = $this->getPriceColumn($insu);
+    $sql = "SELECT act_id, act, code, $priceColumn AS price,insured FROM acts WHERE act LIKE :search AND insured = 0 LIMIT 5";
+    
+    $stmt = $this->db->prepare($sql);
+    
+    // $stmt->bindParam(':type', $type, PDO::PARAM_STR);
+    
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
   public function getDiagnostics($search = '')
   {
     $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 5";
@@ -68,7 +84,20 @@ class Consult
   }
   public function getConsummables($search = '')
   {
-    $sql = "SELECT id,name_consommable,unit_price,qtty,insured FROM consommables WHERE name_consommable	 LIKE :search LIMIT 5";
+    $sql = "SELECT id,name_consommable,unit_price,qtty,insured,type FROM consommables WHERE name_consommable	 LIKE :search LIMIT 5";
+    
+    $stmt = $this->db->prepare($sql);
+    
+    // Always bind :search, even if empty
+    $searchTerm = empty($search) ? '%' : "%$search%";
+    $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+  }
+  public function getConsummablesNoMed($search = '')
+  {
+    $sql = "SELECT id,name_consommable,unit_price,qtty,insured,type FROM consommables WHERE name_consommable	 LIKE :search AND type='non-med' LIMIT 5";
     
     $stmt = $this->db->prepare($sql);
     

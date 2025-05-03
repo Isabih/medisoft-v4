@@ -22,6 +22,7 @@ if (!$client_id || !$date || !$insu) {
 // Initialize to avoid undefined errors
 $ordersInsured = [];
 $total_insured = 0;
+$insuType = 'TM-'.$insu;
 
 try {
   $stmtInsured = $pdo->prepare("SELECT 
@@ -36,6 +37,7 @@ try {
       WHEN o.type = 'consommable' THEN co.name_consommable
       WHEN o.type = 'laboratoire' THEN a.act
       WHEN o.type = 'soins' THEN a.act
+      WHEN o.type = 'consultation' THEN a.act
       WHEN o.type = 'hospitalisation' THEN a.act
       ELSE o.item
     END AS item_name
@@ -105,10 +107,11 @@ try {
     o.unityp
    FROM orders o 
    WHERE o.type = 'TM'
-   AND o.item = 'TM-MUSA' AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
+   AND o.item = :item AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
   ");
   $TMStmt->bindParam(':client_id', $client_id);
   $TMStmt->bindParam(':date', $date);
+  $TMStmt->bindParam(':item', $insuType);
   $TMStmt->execute();
 
   // Check if TM-MUSA exists
@@ -119,16 +122,21 @@ try {
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
 
   $total_not_insured = 0;
+  $total_insured_line = 0;
+  $total_not_insured_line = 0;
 
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   foreach ($ordersInsured as &$order) {
     $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
     $total_insured += $order['line_total_insured'];
   }
+  $total_insured_line = $total_insured;
+
   foreach ($ordersNotInsured as &$order) {
     $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
     $total_not_insured += $order['line_total_not_insured'];
   }
+  $total_not_insured_line = $total_not_insured;
 
   $tm_ambulance_amount = 0;
   foreach ($ambulance as &$order) {
@@ -136,7 +144,9 @@ try {
     $tm_ambulance_amount += $order['line_total_ambulance'];
   }
 
-  if($insu == 'MUSA'){
+  if($insu == 'PRIVE'){
+    $tm = 0;
+  }elseif($insu == 'MUSA'){
     $tm = $stmtTM['unityp'];
   }else{
     $tm = $total_insured * 0.10;
@@ -144,10 +154,8 @@ try {
 
   echo json_encode([
     "status" => "success",
-    // "orders_insured" => $ordersInsured,
-    // "orders_not_insured" => $ordersNotInsured,
-    "total_insured" => round($total_insured, 2),
-    "total_not_insured" => round($total_not_insured, 2),
+    "total_insured" => round($total_insured_line, 2),
+    "total_not_insured" => round($total_not_insured_line, 2),
     "tm" => $tm,
     "total_ambulance" => round($tm_ambulance_amount, 2),
     "insu" => $insu

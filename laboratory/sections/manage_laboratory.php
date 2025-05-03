@@ -51,7 +51,7 @@ function identification($code, $link, $date)
       <div class="col-md-4 col-lg-11 text-sm bg-light mb-3 border border-light rounded bg-name">
         <?php
         global $link;
-        $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM clients WHERE client_id='$code'");
+        $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM patients WHERE client_id='$code'");
         if (!$client_identity) {
           die('Could not get data: 6' . mysqli_error($link));
         }
