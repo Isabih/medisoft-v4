@@ -112,8 +112,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 						</div>
 					</div>
 					<div class="row m-3 p-3">
-
-
 					</div>
 				</div>
 			</div>
