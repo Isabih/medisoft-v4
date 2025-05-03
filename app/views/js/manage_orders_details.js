@@ -946,11 +946,14 @@ $(document).ready(function () {
   
   factureTab.addEventListener("click", function () {
     const showPayerButton = document.getElementById("showPayerButton").value === "1";
-    const client_id = document.getElementById("client_id").value;
-    const date = document.getElementById("date").value;
-    const insu = document.getElementById("insu").value;
-    const service = document.getElementById("service").value;
-    
+    // const client_id = document.getElementById("client_id").value;
+    // const date = document.getElementById("date").value;
+    // const insu = document.getElementById("insu").value;
+    // const service = document.getElementById("service").value;
+    var code = $("#code").val(); // Retrieve client ID from hidden input
+    var date = $("#date").val(); // Retrieve date from hidden input
+    var service = $("#service").val(); // Retrieve service from hidden input
+    var insu = $("#insu").val(); // Retrieve insu from hidden input
     let payerButtonHTML = "";
     if (showPayerButton) {
       payerButtonHTML = '<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>';
@@ -1043,31 +1046,36 @@ $(document).ready(function () {
         // Step 2: TM insert
         try {
           const tmResponse = await fetch(
-            `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+            `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}`,
           );
           const tmData = await tmResponse.json();
 
           if (tmData.status === "success") {
-            const total_tm = parseFloat(tmData.total_tm || 0);
+            const total_tm = parseFloat(tmData.total_tm_not_printed || 0);
             const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
             const insutype = tmData.insutype || "RSSB";
             const insertedOrderIds = [];
 
             async function insertTM(unityp, insuType) {
+              alert(
+                `Total TM: ${total_tm}, TM Ambulance: ${tm_ambulance}, Insutype: ${insutype}, Client ID: ${client_id}, Date: ${receipt_date}, Service: ${service}, Insu: ${insu}`
+              );
               const tmPayload = {
                 client_id: client_id,
                 service: service,
                 date: receipt_date,
-                user: "system",
+                user: 1,
                 quantity: 1,
                 unityp: unityp,
                 type: "TM",
                 tm_item: `TM-${insuType}`,
                 insu: insuType,
               };
+              
+              console.log("TM Payload:", tmPayload);
 
               const insertResp = await fetch(
-                "http://localhost/hie/medisoft/app/api/insert_tm.php",
+                "http://localhost/hie/medisoft/app/api/insert_tm_other_insurance.php",
                 {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },

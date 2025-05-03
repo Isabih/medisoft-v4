@@ -112,3 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Error checking TM status:", error);
     });
 });
+
+document.getElementById("payer-btn").addEventListener("click", (e) => {
+  alert("Button clicked!");
+});
