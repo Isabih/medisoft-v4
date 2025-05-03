@@ -17,15 +17,16 @@ class SecDiagnostic
 
 		try {
 			// Insert into hospital
+			$time = date('Y-m-d H:i:s'); // Get the current time
 
-			$sql = "INSERT INTO diag_client_s (client_id , diag_id,  date, user, online, rhie_status) VALUES (:client_id, :diag_id,  :date, :user,:online,:rhie_status)";
+			$sql = "INSERT INTO diag_client_s (client_id , diag_id,  date, user, time, rhie_status) VALUES (:client_id, :diag_id,  :date, :user,:time,:rhie_status)";
 			$stmt = $this->db->prepare($sql);
 			// Bind parameters using PDO's named parameters
 			$stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
 			$stmt->bindParam(':diag_id', $data['diag_id'], PDO::PARAM_INT); //1
 			$stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
 			$stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
-			$stmt->bindParam(':online', $data['online'], PDO::PARAM_STR); //12
+			$stmt->bindParam(':time', $time, PDO::PARAM_STR); //12
 			$stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //12
 
 			// Execute the query
@@ -101,7 +102,7 @@ class SecDiagnostic
 	public function getSecDiag($client_id, $date = null, $deleted = 0)
 	{
 		$sql = "SELECT d.diagnostic,dc.id,dc.deleted FROM diagnostic d JOIN diag_client_s dc ON dc.diag_id = d.id 
-          WHERE dc.client_id = :client_id";
+          WHERE dc.client_id = :client_id AND dc.deleted = 0";
 
 		if ($date) {
 			$sql .= " AND dc.date = :date";

@@ -35,7 +35,7 @@ class PatientController
         'disability' => (int) $_POST["disability"] ?? '',
         'prisoner' => (int) $_POST["prisoner"] ?? '',
         'user_id' => (int) $_POST["user_id"],
-        'doctype' => htmlspecialchars($_POST["doctype"]),
+        'doctype' => htmlspecialchars($_POST["documentType"]),
         'upid' => htmlspecialchars($_POST["upid"]),
         'service_id' => (int) $_POST["service_id"], // Capture the service ID
         'date' => $_POST["date"] // Capture the date

@@ -380,6 +380,7 @@ $("#viewStatusBtn").on("click", function () {
               <td>${client.client_id}</td>
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
+              <td>${client.insurance}</td>
               <td>${client.service}</td>
               <td>${servedAt}</td>
               <td>${badge}</td><input type='hidden' class='form-control visit-date' value='${selectedDate}'>

@@ -1,14 +1,14 @@
 <?php require 'manage_adress.php' ?>
 
-<form method="POST" action="app/controllers/PatientController.php" class="row g-6 mx-1 p-4 rounded">
+<form method="POST" action="app/controllers/PatientController.php" class="row g-2 mx-1 p-1 rounded">
     <div class="col-md-12 d-flex rounded mb-2">
         <div id="documentNumberContainer" class="position-relative col-md-4">
             <!-- Identification Type select option -->
             <label for="documentType">Identification Type <font color=red>*</font></label>
             <select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
                 <option value="">Select Identification Type</option>
-                <option value="nid">NIDA</option>
-                <option value="upi">UPID</option>
+                <option value="NID">NIDA</option>
+                <option value="UPI">UPID</option>
                 <option value="TEMPID">Unknown</option>
             </select>
         </div>
@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-3">
         <input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *">
         <input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *">
 
@@ -39,25 +39,19 @@
             if (file_exists($file)):
             ?>
             <?php
-                $id = $familyInfo[0]->id;
+                $id = $familyInfo[0]->id ?? null;
                 if (empty($id))
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
                 else
-                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" />';
+                    echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
             else:
             ?>
-                <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value=""
-                    type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)"
-                    placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
+                <input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
             <?php endif; ?>
-            <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
-                placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
-            <div id="bene_suggestions" class="list-group position-fixed"
-                style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
-            <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
-                placeholder="SELECT A NAME">
-            <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2"
-                placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
+            <input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2" placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
+            <div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
+            <input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2" placeholder="SELECT A NAME">
+            <input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
         </div>
         <?php location(); ?>
         <input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
@@ -227,7 +221,7 @@
             No<input type="checkbox" value="no" name="prisoner" class="mx-2">
         </div>
     </div>
-    <fieldset class="col-md-4 mx-1 rounded">
+    <fieldset class="col-md-3 mx-1 rounded">
         <legend id="leg_musa" style="display: none;">Mutuel de Sante (CBHI)</legend>
         <legend id="leg_rssb" style="display: none;">RSSB</legend>
         <legend id="prive" style="display: none;">PRIVE</legend>
@@ -266,6 +260,9 @@
             <option value="">Select a Service</option>
         </select>
 
+    </fieldset>
+    <fieldset class="col-md-3 mx-1 rounded">
+        <legend>Register Information</legend>
     </fieldset>
     <fieldset class="col-md-3 mx-1 rounded">
         <legend>Register Information</legend>

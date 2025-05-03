@@ -1695,7 +1695,7 @@ if ($_SESSION['doc'] == 'doctor' || $_SESSION['nurse'] == 'nurse' || $_SESSION['
 							<script>
 								function updateRefer(date, client, service, value) {
 									$.ajax({
-										url: "http://localhost/hie/APIs/pcm/updateRefer.php",
+										url: "http://localhost/hie/medisoft/APIs/pcm/updateRefer.php",
 										type: "GET",
 										data: {
 											value: 299,

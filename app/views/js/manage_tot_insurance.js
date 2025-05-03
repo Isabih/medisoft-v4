@@ -20,12 +20,19 @@ function fetchAndDisplayInvoiceData(clientId, date, insurance) {
     return;
   }
 
-// Check if required fields are present
-if (code && date && insu) {
-  fetch(
-    `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${code}&date=${date}&insu=${insu}`
-  )
-    .then((response) => response.json())
+  // Construct the API URL
+  const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+    clientId
+  )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
+
+  // Fetch data from the API
+  fetch(apiUrl)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      return response.json();
+    })
     .then((data) => {
       if (data.status === "success") {
         // Display fetched data
