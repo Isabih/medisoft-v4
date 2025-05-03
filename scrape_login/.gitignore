@@ -2,5 +2,5 @@ login.js
 .env_login
 browserWSEndpoint.json
 .env_data
-# familyInfo.json
-# familyMembers.json
+familyInfo.json
+familyMembers.json

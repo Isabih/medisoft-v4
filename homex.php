@@ -125,10 +125,7 @@ $users = $_SESSION['user_id'] ?? '';
 
 		</div>
 	</div>
-	</div>
 
-
-	</div>
 	<?php if (!empty($error)) : ?>
 		<div class="alert alert-danger"><?= $error ?></div>
 	<?php endif; ?>

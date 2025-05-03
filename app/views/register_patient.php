@@ -1,6 +1,7 @@
 <?php require 'manage_adress.php' ?>
 
-<form method="POST" action="app/controllers/PatientController.php" class="row g-2 mx-1 p-1 rounded">
+<form method="POST" action="app/controllers/PatientController.php">
+    <div  class="row g-2 mx-1 p-1 rounded">
     <div class="col-md-12 d-flex rounded mb-2">
         <div id="documentNumberContainer" class="position-relative col-md-4">
             <!-- Identification Type select option -->
@@ -239,11 +240,9 @@
         <div id="benes_eligibility" class="form-control mb-4"
             style="background: none;border:none;color:green;height:20px;display:none;"></div>
 
-        <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2"
-            placeholder="BENEFICIARY NAME" style="display: none;" required>
+        <input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
         <div id="suggestions" class="suggestions"></div>
-        <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
-            placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
+        <input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2" placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
         <input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID" required>
         <input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required readonly>
         <div class="d-flex">
@@ -261,18 +260,18 @@
         </select>
 
     </fieldset>
-    <fieldset class="col-md-3 mx-1 rounded">
-        <legend>Existing family</legend>
-        <div id="poll2">
-        </div>
-    </fieldset>
-    <fieldset class="col-md-3 mx-1 rounded">
-        <legend>Register Information</legend>
+    <fieldset class="col-md-6 mx-1 d-flex rounded">
+        <legend>Existing family and Information from RHIE or NIDA</legend>
+        <div id="poll2" class="mt-3 mx-1"></div>
+    <!-- </fieldset>
+    <fieldset class="col-md-3 mx-1 rounded"> -->
+        <!-- <legend>Information from RHIE or NIDA</legend> -->
         <div id="searchResult" class="mt-3"></div>
     </fieldset>
     <div class="col-md-12">
         <button type="submit" class="btn btn-success">Save</button>
         <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
     </div>
 </form>
 
