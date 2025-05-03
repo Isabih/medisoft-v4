@@ -45,8 +45,7 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
   const musaBtn = document.getElementById("musaBtn");
 
   if (!code || !date || !service || !user) {
-    resultDiv.innerHTML =
-      '<div class="alert alert-warning">Please fill all required fields.</div>';
+    resultDiv.innerHTML = '<div class="alert alert-warning">Please fill all required fields.</div>';
     return;
   }
 
@@ -66,26 +65,26 @@ document.getElementById("musaBtn").addEventListener("click", (e) => {
     },
     body: formData.toString(),
   })
-    .then((response) => response.json())
-    .then((data) => {
-      const alertType = data.status === "success" ? "success" : "danger";
-      resultDiv.innerHTML = `<div class="alert alert-${alertType}">${data.message}</div>`;
+  .then((response) => response.json())
+  .then((data) => {
+    const alertType = data.status === "success" ? "success" : "danger";
+    resultDiv.innerHTML = `<div class="alert alert-${alertType}">${data.message}</div>`;
 
-      if (
-        data.status === "success" ||
-        (data.status === "error" && data.message.includes("Duplicate entry"))
-      ) {
-        musaBtn.disabled = true;
-        musaBtn.innerText = "Already Submitted";
-        musaBtn.style.color = "white";
-        musaBtn.style.backgroundColor = "green";
-        musaBtn.style.borderColor = "green";
-      }
-    })
-    .catch((error) => {
-      console.error("Request failed:", error);
-      resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
-    });
+    if (
+      data.status === "success" ||
+      (data.status === "error" && data.message.includes("Duplicate entry"))
+    ) {
+      musaBtn.disabled = true;
+      musaBtn.innerText = "Already Submitted";
+      musaBtn.style.color = "white";
+      musaBtn.style.backgroundColor = "green";
+      musaBtn.style.borderColor = "green";
+    }
+  })
+  .catch((error) => {
+    console.error("Request failed:", error);
+    resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
