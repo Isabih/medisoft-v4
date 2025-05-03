@@ -262,7 +262,9 @@
 
     </fieldset>
     <fieldset class="col-md-3 mx-1 rounded">
-        <legend>Register Information</legend>
+        <legend>Existing family</legend>
+        <div id="poll2">
+        </div>
     </fieldset>
     <fieldset class="col-md-3 mx-1 rounded">
         <legend>Register Information</legend>
