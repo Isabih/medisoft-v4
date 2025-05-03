@@ -186,3 +186,84 @@ $(document).on("click", ".go-btn", function () {
     },
   });
 });
+
+// unpaid / new service
+$(document).ready(function () {
+  loadPaymentStatus(); // <-- automatically call it when page is ready
+});
+
+function loadPaymentStatus() {
+  const selectedDate =
+    getUrlParam("date") || new Date().toISOString().split("T")[0];
+  $("#selected-date-label").text(selectedDate);
+
+  $.ajax({
+    url: "http://localhost/hie/medisoft/app/api/payment_status.php",
+    method: "GET",
+    data: {
+      date: selectedDate,
+    },
+    dataType: "json",
+    success: function (response) {
+      let paid = 0;
+      let unpaid = 0;
+      let rows = "";
+
+      if (Array.isArray(response)) {
+        response.forEach((client, index) => {
+          const isPaid = client.payment_status === "Paid";
+          const badge = isPaid
+            ? "<span class='badge bg-success p-2 text-white'>Paid</span>"
+            : "<span class='badge bg-danger p-2 text-white'>Not Paid</span>";
+
+          if (isPaid) paid++;
+          else unpaid++;
+
+          const servedAt = new Date(client.token_start).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          });
+
+          rows += `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${client.client_id}</td>
+              <td>${client.beneficiary}</td>
+              <td>${client.upid}</td>
+              <td>${client.service}</td>
+              <td>${servedAt}</td>
+              <td>${badge}</td>
+              
+            </tr>
+          `;
+        });
+      } else {
+        rows = `
+          <tr>
+            <td colspan="8" class="text-center text-muted">No data found</td>
+          </tr>
+        `;
+      }
+
+      $("#payment-status-body").html(rows);
+      $("#payment-summary").html(`
+        <span class="badge bg-success me-2 p-2 text-white">Paid: <font size="+1">${paid}</font></span>
+        <span class="badge bg-danger p-2 text-white">Not Paid: <font size="+1">${unpaid}</font></span>
+      `);
+    },
+    error: function (xhr, status, error) {
+      alert("Failed to load payment status.\n" + xhr.responseText);
+    },
+  });
+}
+
+function getUrlParam(key) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(key);
+}
+
+function getQueryParam(key) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(key);
+}

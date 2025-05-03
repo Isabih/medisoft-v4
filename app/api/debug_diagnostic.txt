@@ -1,0 +1,22 @@
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 2150
+    [date] => 2025-04-30
+)
+
+Checking client_id: 2150, date: 2025-04-30
+Running query with: [2150, 2025-04-30]
+Row count: 0
+Exists result: false
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 2150
+    [date] => 2025-04-30
+)
+
+Checking client_id: 2150, date: 2025-04-30
+Running query with: [2150, 2025-04-30]
+Row count: 1
+Exists result: true
