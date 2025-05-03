@@ -90,3 +90,66 @@ DELIMITER
 ;
 
 -- =========== End upid - client id============
+
+-- 5) ===========Request Diagnostics============
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS GetItemDetailsDiagnosticWithEncounters$$
+
+CREATE PROCEDURE GetItemDetailsDiagnosticWithEncounters(IN input_client_id INT, IN input_date DATE)
+BEGIN
+  -- Skip client_id if they have any encounter with rhie_status = 1 on or before the given date
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND rhie_status = 1 
+        AND type = 'diagnostic'
+        AND date <= input_date
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+
+  -- Fetch the longest item description for eligible client_id on the given date
+  SELECT 
+      d.code AS item_code,
+      d.english AS item_description,
+      dc.client_id,
+      dc.diag_id AS service_item_id,
+      dc.user AS Practitioner,
+      dc.date AS item_date,
+      e.time AS item_time,
+      enc.Diagnostics_encount_id,
+      COALESCE(enc.upid, '') AS upid
+  FROM diag_client dc
+  INNER JOIN diags d 
+      ON dc.diag_id = d.id
+  LEFT JOIN encounters e
+      ON e.client_id = dc.client_id
+      AND e.date = dc.date
+      AND e.item_id = dc.diag_id
+      AND e.rhie_status = 3
+  LEFT JOIN (
+      SELECT 
+          client_id,
+          encount_id AS Diagnostics_encount_id,
+          upid
+      FROM encounters
+      WHERE type = 'diagnostic'
+          AND rhie_status <> 1  -- Exclude rhie_status = 1
+          AND client_id = input_client_id
+          AND date <= input_date  -- Consider only encounters on or before input_date
+      ORDER BY date DESC, time DESC
+      LIMIT 1
+  ) AS enc
+      ON enc.client_id = dc.client_id
+  WHERE dc.client_id = input_client_id
+    AND dc.date = input_date  -- Filter by input date
+  ORDER BY LENGTH(d.english) DESC  -- Get the longest description
+  LIMIT 1;
+  
+END$$
+
+DELIMITER ;
+
+-- =========== End Diagnostics========

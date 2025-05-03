@@ -29,36 +29,49 @@ class Client
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  // Read all clients waiting
-  public function readWaiting($service, $search = '')
+  public function readNotComplete($service, $date, $search = '')
   {
-    $sql = "SELECT p.nida, p.patient_id AS client_id, p.beneficiary, p.insurance_code, 
-    p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
-    i.insurance, u.upid, s.service, c.token_start,
-    CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
-    CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
-    FROM clientts c
-    LEFT JOIN patients p ON c.client_id = p.patient_id
-    LEFT JOIN insurances i ON p.insurance_id = i.id
-    LEFT JOIN services s ON c.service_id = s.id
-    JOIN upid_patients u ON p.patient_id = u.client_id
-    WHERE s.id = :service";
-
+    $sql = "SELECT 
+        p.nida, 
+        p.patient_id AS client_id, 
+        p.beneficiary, 
+        p.insurance_code, 
+        p.age, 
+        CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, 
+        p.tel, 
+        i.insurance, 
+        u.upid, 
+        s.service, 
+        c.token_start,
+        CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
+        CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
+      FROM clientts c
+      LEFT JOIN patients p ON c.client_id = p.patient_id
+      LEFT JOIN insurances i ON p.insurance_id = i.id
+      LEFT JOIN services s ON c.service_id = s.id
+      JOIN upid_patients u ON p.patient_id = u.client_id
+      WHERE s.id = :service AND c.date = :date
+    ";
+  
     if (!empty($search)) {
       $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
     }
+  
     $sql .= " ORDER BY c.token_start DESC LIMIT 50";
+  
     $stmt = $this->link->prepare($sql);
     $stmt->bindParam(':service', $service, PDO::PARAM_INT);
-
+    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+  
     if (!empty($search)) {
       $searchTerm = "%$search%";
       $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
     }
-
+  
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+  
 
   // Read all clients waiting
   public function readLabo($service, $search = '')
@@ -94,7 +107,7 @@ class Client
   // Read a client by ID
   public function readById($client_id)
   {
-    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age,  
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age, p.chef, p.famille, 
     CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, 
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village,c.user_id
