@@ -12,17 +12,17 @@ $code = $_REQUEST['codec']; ?>
 		include 'encounters/hie_credential.php';
 
 		$i = 0;
-		$defper = "SELECT * FROM clients WHERE insurance_code LIKE'%$code%'  ORDER BY client_id DESC LIMIT 20 ";
+		$defper = "SELECT * FROM patients WHERE insurance_code LIKE'%$code%'  ORDER BY patient_id DESC LIMIT 20 ";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
 		}
 		while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-			$id = $defrowper['client_id'];
+			$id = $defrowper['patient_id'];
 			$insuranceCode = $defrowper['insurance_code'];
 
-			// Check if the client has a UPI
-			$upiQuery = "SELECT * FROM upids WHERE client_id = '$id'";
+			// Check if the patient has a UPI
+			$upiQuery = "SELECT * FROM upid_patients WHERE patient_id = '$id'";
 			$upiResult = mysqli_query($link, $upiQuery);
 			$upiExists = mysqli_num_rows($upiResult) > 0;
 
@@ -59,11 +59,11 @@ $code = $_REQUEST['codec']; ?>
 						$upi = $apiResponse['data']['upi'];
 
 						// Insert the UPI into `upids`
-						$insertUpidQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upi', 'NID', '$insuranceCode', $id, 1)";
+						$insertUpidQuery = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES ('$upi', 'NID', '$insuranceCode', $id, $id, 1)";
 						mysqli_query($link, $insertUpidQuery);
 
-						// Update `nida` field in `clients`
-						$updateClientQuery = "UPDATE clients SET nida = '$insuranceCode' WHERE client_id = '$id'";
+						// Update `nida` field in `patients`
+						$updateClientQuery = "UPDATE patients SET nida = '$insuranceCode' WHERE patient_id = '$id'";
 						mysqli_query($link, $updateClientQuery);
 					}
 				}

@@ -111,21 +111,16 @@ class Complete
 		$this->db->beginTransaction();
 
 		try {
-			// Read JSON input
-			$data = json_decode(file_get_contents("php://input"), true);
+			// Decode JSON input
+			$json = file_get_contents("php://input");
+			$data = json_decode($json, true);
 
-			// Extract values from JSON
 			$client_id = $data['client_id'] ?? null;
 			$voucher_no = $data['voucher_no'] ?? 0;
 			$service = $data['service'] ?? null;
-			$period = $data['date'] ?? date('F-Y', strtotime($data['date'] ?? date('Y-m-d')));
+			$period = $data['date'] ?? date('F-Y');
 			$date = $data['date'] ?? date('Y-m-d');
 			$user = $data['user'] ?? '';
-
-			if (!$client_id || !$date) {
-				throw new Exception("Missing client_id or date TM.");
-			}
-
 			$item = $data['tm_item'] ?? 'TM-' . ($data['insu'] ?? 'RSSB');
 			$type = $data['type'] ?? 'TM';
 			$unityp = $data['unityp'] ?? 200;
@@ -133,7 +128,11 @@ class Complete
 			$quantity = $data['quantity'] ?? 1;
 			$status = 'finished';
 
-			// Check for duplicate TM order
+			if (!$client_id || !$date) {
+				throw new Exception("Missing client_id or date TM.");
+			}
+
+			// Check for duplicate
 			$checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
 			$checkStmt = $this->db->prepare($checkSql);
 			$checkStmt->execute([
@@ -147,37 +146,63 @@ class Complete
 				return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
 			}
 
-			// Insert TM order
+			// Insert into orders
 			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) 
-                VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
-
+									VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 			$stmt = $this->db->prepare($sql);
+			$stmt->execute([
+				':client_id' => $client_id,
+				':voucher_no' => $voucher_no,
+				':item' => $item,
+				':type' => $type,
+				':unityp' => $unityp,
+				':quantity' => $quantity,
+				':service' => $service,
+				':period' => $period,
+				':date' => $date,
+				':status' => $status,
+				':insured' => $insured,
+				':user' => $user
+			]);
 
-			$stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
-			$stmt->bindParam(':voucher_no', $voucher_no, PDO::PARAM_INT);
-			$stmt->bindParam(':item', $item, PDO::PARAM_STR);
-			$stmt->bindParam(':type', $type, PDO::PARAM_STR);
-			$stmt->bindParam(':unityp', $unityp, PDO::PARAM_INT);
-			$stmt->bindParam(':quantity', $quantity, PDO::PARAM_INT);
-			$stmt->bindParam(':service', $service, PDO::PARAM_STR);
-			$stmt->bindParam(':period', $period, PDO::PARAM_STR);
-			$stmt->bindParam(':date', $date, PDO::PARAM_STR);
-			$stmt->bindParam(':status', $status, PDO::PARAM_STR);
-			$stmt->bindParam(':insured', $insured, PDO::PARAM_INT);
-			$stmt->bindParam(':user', $user, PDO::PARAM_STR);
-
-			$stmt->execute();
-
+			// Get inserted order_id
 			$order_id = $this->db->lastInsertId();
+
+			// Generate new receipt ID
+			$lastStmt = $this->db->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
+			$last = $lastStmt->fetch(PDO::FETCH_ASSOC);
+			$new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
+
+			// Insert into receipts
+			$receiptStmt = $this->db->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
+			$receiptStmt->execute([
+				':receipt_id' => $new_receipt_id,
+				':client_id' => $client_id,
+				':order_id' => $order_id,
+				':receipt_date' => $date
+			]);
+
+			// Update order status to paid
+			$updateStmt = $this->db->prepare("UPDATE orders SET status = 1 WHERE order_id = :order_id AND client_id = :client_id AND date = :date");
+			$updateStmt->execute([
+				':order_id' => $order_id,
+				':client_id' => $client_id,
+				':date' => $date
+			]);
 
 			$this->db->commit();
 
-			return ['status' => 'success', 'order_id' => $order_id];
+			return [
+				'status' => 'success',
+				'order_id' => $order_id,
+				'receipt_id' => $new_receipt_id
+			];
 		} catch (Exception $e) {
 			$this->db->rollBack();
 			return ['status' => 'error', 'message' => $e->getMessage()];
 		}
 	}
+
 
 	public function insertSignature()
 	{
