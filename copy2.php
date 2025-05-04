@@ -64,7 +64,6 @@
 					}
 				}
 
-
 				if ($type == 'med') {
 					$produc = "SELECT pr.description, o.quantity, o.unityp 
 					FROM orders o
@@ -80,7 +79,6 @@
 						echo '' . $rw['description'] . '(' . $rw['quantity'] . '*' . $rw['unityp'] . ')=' . $rw['unityp'] * $rw['quantity'] . '<br>';
 					}
 				}
-
 
 				if ($type == 'TM') {
 					$produc = "SELECT o.item, o.quantity, o.unityp FROM orders o

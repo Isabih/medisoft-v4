@@ -74,7 +74,7 @@
   <div class="row">
     <div class="col-md-5">
       <h3> Find an invoice</h3>
-      <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+      <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;"  cellspacing="0" cellpadding="0">
         <form action="d.php" method="post">
           <tr>
             <th>RECEIPT#</th>
@@ -86,7 +86,6 @@
     </div>
     <div class="col-md-6">
       <h3> Receipt printed </h3>
-
       <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;padding: 3px;" cellspacing="0" cellpadding="0">
         <form action="" method="post">
           <tr>
