@@ -89,7 +89,7 @@
 						die('Could not get data: ' . mysqli_error($link));
 					}
 					while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-						if ($item == 'MUSA-TM')
+						if ($item == 'TM-MUSA')
 							echo '' . $rw['item'] . '(' . $rw['quantity'] . '*' . $rw['unityp'] . ')=' . $rw['unityp'] * $rw['quantity'] . '<br>';
 						elseif ($insu !== 'MUSA')
 							echo 'TM-' . $insu . '(' . $rw['quantity'] . '*' . $rw['unityp'] . ')=' . $rw['unityp'] * $rw['quantity'] . '<br>';
