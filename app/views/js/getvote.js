@@ -109,13 +109,13 @@ function getVote2(int) {
             try {
               data = JSON.parse(response);
             } catch (e) {
-              alert("Invalid response from server.");
+              // alert("Invalid response from server.");
               return;
             }
             if (data.status === "success") {
               window.location.href = `detail/details.php?client_id=${clientId}&date=${date}&service=${serviceId}`;
             } else {
-              alert("Failed to add service: " + (data.message || "Unknown error"));
+              // alert("Failed to add service: " + (data.message || "Unknown error"));
             }
           },
           error: function () {
