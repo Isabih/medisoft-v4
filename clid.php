@@ -1,45 +1,83 @@
-<?php
-include('link.php');
-$code = $_REQUEST['codec']; ?>
-<table width="98%" border="1" style="font-size:15px; border-collapse: collapse;" bgcolor="#FFFFFF" cellspacing="0"
-	cellpadding="0">
-	<tr bgcolor="#CCCCCC">
-		<td>BENEFICARY</td>
-		<td>CODE</td>
-		<td>UPID</td>
-		<td>INSURANCE CODE </td>
-		<td colspan="">&nbsp;</td>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Select Service and Go to Details</title>
+	<!-- jQuery (required for AJAX) -->
+	<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+	<!-- Optional: Bootstrap CSS (for better styling) -->
+	<!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"> -->
+</head>
+<body>
+
+<div class="container-fluid mt-4">
+	<!-- <h4 class="mb-3">Select a Service for Patient</h4> -->
+
+	<table class="table table-bordered table-striped table-sm">
+		<thead class="thead-light">
+			<tr>
+				<th>BENEFICIARY</th>
+				<th>CODE</th>
+				<th>UPID</th>
+				<th>INSURANCE CODE</th>
+				<th>SERVICE</th>
+				<th>ACTION</th>
+			</tr>
+		</thead>
+		<tbody>
 		<?php
+		include 'link.php';
 		include 'encounters/hie_credential.php';
 
-		$i = 0;
-		$defper = "SELECT p.beneficiary, p.patient_id, p.insurance_code, u.upid FROM patients p 
-		LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
-		WHERE p.insurance_code LIKE '%$code%' AND p.insurance_code != ''
-		AND p.insurance_code IS NOT NULL ORDER BY p.patient_id DESC LIMIT 10 ";
-		$retvalper = mysqli_query($link, $defper);
-		if (!$retvalper) {
+		$code = $_REQUEST['codec'];
+		$services = $link->query("SELECT id, service FROM services");
+
+		$sql = "SELECT p.beneficiary, p.patient_id, p.insurance_code, u.upid 
+				FROM patients p 
+				LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
+				WHERE p.insurance_code LIKE '%$code%' 
+				AND p.insurance_code != '' AND p.insurance_code IS NOT NULL 
+				ORDER BY p.patient_id DESC LIMIT 10";
+
+		$result = mysqli_query($link, $sql);
+		if (!$result) {
 			die('Could not get data: ' . mysqli_error($link));
 		}
-		while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-			$id = $defrowper['patient_id'];
-			$insuranceCode = $defrowper['insurance_code'];
 
+		$i = 0;
+		while ($row = mysqli_fetch_assoc($result)) {
+			$clientId = $row['patient_id'];
+			$date = date('Y-m-d');
 			$i++;
-			if ($i % 2 == 0)
-				echo '<tr bgcolor="#D9FFD9">';
-			else
-				echo '<tr>';
-			echo '<td>' . $defrowper['beneficiary'] . '</td>';
-			echo '<td>' . $id . '</td>';
-			echo '<td>' . $defrowper['upid'] . '</td>';
-			echo '<td>' . $defrowper['insurance_code'] . '</td>';
-			echo ' <td>
-					<a target="_parent" href="details.php?code1=' . $id . '&date=' . date('Y-m-d') . '">
-						<span class="btn bg-success text-white m-1 px-2 py-1 rounded">Ok</span>
-					</a>
-				   </td>';
-			echo '</tr>';
-		}
 		?>
-</table>
+			<tr>
+				<td><?= htmlspecialchars($row['beneficiary']) ?></td>
+				<td><?= htmlspecialchars($clientId) ?></td>
+				<td><?= htmlspecialchars($row['upid']) ?></td>
+				<td><?= htmlspecialchars($row['insurance_code']) ?></td>
+				<td>
+					<select id="serviceSelect<?= $i ?>" class="form-control form-control-sm">
+						<option value="">Select Service</option>
+						<?php foreach ($services as $service): ?>
+							<option value="<?= $service['id'] ?>"><?= htmlspecialchars($service['service']) ?></option>
+						<?php endforeach; ?>
+					</select>
+				</td>
+				<td>
+					<button class="btn btn-success btn-sm go-btn"
+						data-client-id="<?= $clientId ?>"
+						data-date="<?= $date ?>"
+						data-select-id="serviceSelect<?= $i ?>"
+					>Go</button>
+				</td>
+			</tr>
+		<?php } ?>
+		</tbody>
+	</table>
+</div>
+
+<!-- JavaScript -->
+
+</body>
+</html>
