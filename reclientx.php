@@ -32,14 +32,14 @@ if(!$_SESSION['valid_user']){
   <tr>
     <td>        
      <?php 
-        $products = "SELECT DISTINCT user  FROM receipt  ORDER BY user ASC  ";
+        $products = "SELECT DISTINCT user,fullname  FROM orders,receipts,users  ORDER BY user ASC  ";
         echo '<select class="form-control" style="width:230px;" name="user">
               <option  value="souche">... Select a User ...</option>';
                 $retval = mysqli_query($link,$products);
                 if(! $retval )
                   { die('Could not get data: ' . mysqli_error($link));  }                         
                 while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-                    { echo'<option  value="'.$row['user'].'">'.$row['user'].'</option>'; }        
+                    { echo'<option  value="'.$row['user'].'">'.$row['fullname'].'</option>'; }        
         echo '</select>';   
      ?>                
     </td>        
