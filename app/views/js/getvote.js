@@ -79,25 +79,61 @@ function getVote1(int) {
 }
 
 function getVote2(int) {
-  if (window.XMLHttpRequest) {
-    // code for IE7+, Firefox, Chrome, Opera, Safari
-    xmlhttp = new XMLHttpRequest();
-  } else { // code for IE6, IE5
-    xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
-  }
+  const xmlhttp = new XMLHttpRequest();
   xmlhttp.onreadystatechange = function () {
-    if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
+    if (xmlhttp.readyState === 4 && xmlhttp.status === 200) {
       document.getElementById("poll2").innerHTML = xmlhttp.responseText;
+
+      // Rebind Go button logic after dynamic load
+      $(".go-btn").off("click").on("click", function () {
+        const clientId = $(this).data("client-id");
+        const date = $(this).data("date");
+        const selectId = $(this).data("select-id");
+        const serviceId = $("#" + selectId).val();
+
+        if (!serviceId) {
+          alert("Please select a service.");
+          return;
+        }
+
+        $.ajax({
+          url: "http://localhost/hie/medisoft/app/api/add_service.php",
+          type: "POST",
+          data: {
+            client_id: clientId,
+            service_id: serviceId,
+            date: date
+          },
+          success: function (response) {
+            let data;
+            try {
+              data = JSON.parse(response);
+            } catch (e) {
+              alert("Invalid response from server.");
+              return;
+            }
+            if (data.status === "success") {
+              window.location.href = `detail/details.php?client_id=${clientId}&date=${date}&service=${serviceId}`;
+            } else {
+              alert("Failed to add service: " + (data.message || "Unknown error"));
+            }
+          },
+          error: function () {
+            alert("Error connecting to the server.");
+          }
+        });
+      });
     }
 
-    if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
+    if (xmlhttp.readyState === 4 && xmlhttp.status === 200 && int.length === 16) {
       getVote5(int);
     }
+  };
 
-  }
   xmlhttp.open("GET", "clid.php?codec=" + int, true);
   xmlhttp.send();
 }
+
 
 function getVote3(int) {
   if (window.XMLHttpRequest) {

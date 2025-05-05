@@ -260,12 +260,9 @@
         </select>
 
     </fieldset>
-    <fieldset class="col-md-6 mx-1 d-flex rounded">
+    <fieldset class="col-md-6 mx-1 rounded">
         <legend>Existing family and Information from RHIE or NIDA</legend>
         <div id="poll2" class="mt-3 mx-1"></div>
-    <!-- </fieldset>
-    <fieldset class="col-md-3 mx-1 rounded"> -->
-        <!-- <legend>Information from RHIE or NIDA</legend> -->
         <div id="searchResult" class="mt-3"></div>
     </fieldset>
     <div class="col-md-12">
