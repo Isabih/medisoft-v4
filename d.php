@@ -137,11 +137,11 @@
 			$typ = $row['type'];
 			$oid = $row['active'];
 			if ($typ == 'consommable') {
-				$produc = "SELECT consommables.name_consommable, o.quantity, o.unityp 
+				$produc = "SELECT co.name_consommable, o.quantity, o.unityp 
 				FROM orders o
 				INNER JOIN receipts r ON o.order_id=r.order_id
 				JOIN consommables co ON co.id = o.item 
-				WHERE o.item=consommables.id AND o.item='$item' AND r.receipt_id=$receipt AND r.active=$oid AND o.deleted=0 ";
+				WHERE o.item=co.id AND o.item='$item' AND r.receipt_id=$receipt AND r.active=$oid AND o.deleted=0 ";
 				$retv = mysqli_query($link, $produc);
 				if (! $retv) {
 					die('Could not get data: ' . mysqli_error($link));
