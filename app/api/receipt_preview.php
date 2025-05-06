@@ -14,8 +14,7 @@ $pdo = $database->connect();
 
 try {
   // Get receipt orders
-  $stmt = $pdo->prepare("
-    SELECT 
+  $stmt = $pdo->prepare("SELECT 
       o.item,
       o.type,
       o.quantity,

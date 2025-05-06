@@ -31,7 +31,8 @@ class PaymentStatusModel
     ) r ON r.client_id = c.client_id
     LEFT JOIN upid_patients up ON up.patient_id = c.client_id
     LEFT JOIN patients p ON p.patient_id = up.patient_id
-    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
     LEFT JOIN services s ON s.id = c.service_id
     WHERE c.date = ?
     ORDER BY 

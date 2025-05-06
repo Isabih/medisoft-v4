@@ -67,10 +67,13 @@ SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
 UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
+UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
+UPDATE clients SET nida = famille WHERE insurance = "MUSA";
 
 UPDATE clients SET nida = '0' WHERE clients.nida = '';
+UPDATE clients SET nida = '0' WHERE insurance = "MUSA";
 -- 
 UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save the Children';
 
