@@ -262,7 +262,7 @@
           $produc = "SELECT DISTINCT c.name_consommable 
           FROM orders o
           INNER JOIN receipts r ON o.order_id = r.order_id
-          INNER JOIN consommables c ON r.item = c.id
+          INNER JOIN consommables c ON o.item = c.id
           WHERE o.item='$item' AND o.type='$type' AND o.date BETWEEN '$p1' AND '$p2' AND r.active NOT IN(0,2) "; 
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
