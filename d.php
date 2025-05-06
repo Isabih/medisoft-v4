@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -256,7 +257,8 @@
 			echo '<span style="color:green; font-size:20px;"><b>To Cancel a Receipt or to Register a Debt, Ask permission from The Accountant or Titulaire!</b></span>';
 	}
 	?>
-	<div class="coment" style=" padding: 5px; border-radius: 10px; box-shadow: 20px; position: absolute; left: 383px; top: 6px;">
+	<div class="coment"
+		style=" padding: 5px; border-radius: 10px; box-shadow: 20px; position: absolute; left: 383px; top: 6px;">
 		<?php
 		if (isset($_POST['cancel'])) {
 			$creceipt = $_POST['creceipt'];
@@ -306,64 +308,119 @@
 			$creceipt = $_POST['creceipt'];
 			$gt = $_POST['gt'];
 			$id = $_POST['client_id'];
-			?>
-			<strong>ENREGISTRER UNE DETTE</strong><hr>
-			<table width="" border="0">
-			<form action="d.php" method="post">
-		  <tr>
-			<td>No.ID</td>
-			<td><input type="text" name="nid">
-			<input type="hidden" name="receipt" value="<?= $creceipt ?>">
-			<input type="hidden" name="client_id" value="<?= $id ?>">
-			</td>
-		  </tr>
-		  <tr>
-			<td>Tel</td>
-			<td><input type="text" name="tel"></td>
-		  </tr>
-		  <tr>
-			<td>District</td>    
-			<td><input type="text" name="district"></td>    
-		  </tr>
-		  <tr style="">
-			<td>Secteur</td>
-			<td><input type="text" name="sec"></td>
-		  </tr>
-		  <tr>
-			<td>Cellule</td>
-			<td><input type="text" name="cell"></td>
-		  </tr>
-		  <tr>
-			<td>Village</td>
-			<td><input type="text" name="village"></td>
-		  </tr>
-		  <tr>
-			<td>Montant total à payer</td>
-			<td><input type="text" size="15"  value="<?= $gt ?>" name="amount"></td>
-		  </tr>
-		  <tr>
-			<td>Montant disponible</td>
-			<td><input type="text" size="15" name="dispo" required></td>
-		  </tr>
-		  <tr>
-			<td>Date </td>
-			<td>	
-			<input type="text" size="15" value="<?= date('Y-m-d') ?>" name="date">	
-			</td>
-		  </tr>  
-		  <tr>
-			<td>Date de payement</td>
-			<td>		
-			<input type="text" size="15" value="<?= date('Y-m-d') ?>" name="pdate">		
-			</td>
-		  </tr>      
-		  <tr>
-			<td></td>
-			<td><button class="button" ><span>Enregistrer</span></button></td>
-		  </tr>
-		 </form>
-			</table> 
+		?>
+			<strong>ENREGISTRER UNE DETTE</strong>
+			<hr>
 			<?php
+			$client_id = $id;
+
+			$sql = "SELECT p.beneficiary, p.nida, p.tel, p.district, p.sector, p.cellule, p.village, o.client_id, o.item, r.receipt_id, r.receipt_date FROM orders o LEFT JOIN receipts r ON o.order_id = r.order_id LEFT JOIN patients p ON o.client_id = p.patient_id WHERE o.client_id = $client_id ORDER BY r.receipt_date DESC LIMIT 1";
+
+			$prev_data = mysqli_query($link, $sql);
+			$prev = mysqli_fetch_assoc($prev_data);
+
+			$prev_district = $prev['district'] ?? '';
+			$prev_sector   = $prev['sector'] ?? '';
+			$prev_cell     = $prev['cellule'] ?? '';
+			$prev_village  = $prev['village'] ?? '';
+
+			$district_name = '';
+			$sector_name = '';
+			$cell_name = '';
+			$village_name = '';
+
+			$dist_q = mysqli_query($link, "SELECT district FROM districts_client WHERE district_id = '$prev_district'");
+			if ($row = mysqli_fetch_assoc($dist_q)) {
+				$district_name = $row['district'];
+			}
+
+			$sect_q = mysqli_query($link, "SELECT sector FROM sectors_client WHERE sector_id = '$prev_sector'");
+			if ($row = mysqli_fetch_assoc($sect_q)) {
+				$sector_name = $row['sector'];
+			}
+
+			$cell_q = mysqli_query($link, "SELECT cell FROM cells_client WHERE cell_id = '$prev_cell'");
+			if ($row = mysqli_fetch_assoc($cell_q)) {
+				$cell_name = $row['cell'];
+			}
+
+			$vill_q = mysqli_query($link, "SELECT village FROM villages WHERE village_id = '$prev_village'");
+			if ($row = mysqli_fetch_assoc($vill_q)) {
+				$village_name = $row['village'];
+			}
+			?>
+
+			<table border="0">
+				<form action="d.php" method="post">
+					<tr>
+						<td>No.ID</td>
+						<td>
+							<input type="text" name="nid" value="<?= htmlspecialchars($prev['nida'] ?? '') ?>">
+							<input type="hidden" name="receipt" value="<?= $creceipt ?>">
+							<input type="hidden" name="client_id" value="<?= $client_id ?>">
+						</td>
+					</tr>
+					<tr>
+						<td>Tel</td>
+						<td><input type="text" name="tel" value="<?= htmlspecialchars($prev['tel'] ?? '') ?>"></td>
+					</tr>
+					<tr>
+						<td>District</td>
+						<td>
+							<input type="hidden" name="district" value="<?= $prev_district ?>">
+							<?= htmlspecialchars($district_name) ?>
+						</td>
+					</tr>
+					<tr>
+						<td>Secteur</td>
+						<td>
+							<input type="hidden" name="sec" value="<?= $prev_sector ?>">
+							<?= htmlspecialchars($sector_name) ?>
+						</td>
+					</tr>
+					<tr>
+						<td>Cellule</td>
+						<td>
+							<input type="hidden" name="cell" value="<?= $prev_cell ?>">
+							<?= htmlspecialchars($cell_name) ?>
+						</td>
+					</tr>
+					<tr>
+						<td>Village</td>
+						<td>
+							<input type="hidden" name="village" value="<?= $prev_village ?>">
+							<?= htmlspecialchars($village_name) ?>
+						</td>
+					</tr>
+
+					</tr>
+
+					<tr>
+						<td>Montant total à payer</td>
+						<td><input type="text" size="15" value="<?= $gt ?>" name="amount"></td>
+					</tr>
+					<tr>
+						<td>Montant disponible</td>
+						<td><input type="text" size="15" name="dispo" required></td>
+					</tr>
+					<tr>
+						<td>Date</td>
+						<td><input type="text" size="15" value="<?= date('Y-m-d') ?>" name="date"></td>
+					</tr>
+					<tr>
+						<td>Date de payement</td>
+						<td><input type="text" size="15" value="<?= date('Y-m-d') ?>" name="pdate"></td>
+					</tr>
+					<tr>
+						<td></td>
+						<td><button class="button"><span>Enregistrer</span></button></td>
+					</tr>
+				</form>
+			</table>
+
+
+
+		<?php
 		} elseif (isset($_POST['dispo'])) {
 			$client_id = $_POST['client_id'];
 			$receipt = $_POST['receipt'];
@@ -380,19 +437,41 @@
 			$date = $_POST['date'];
 			$user = $_SESSION['name'];
 			$period = date("F-Y", strtotime($date));
-			$a = mysqli_query($link, "INSERT INTO dettes2 (client_id, receipt_id, nid, tel, district, sector, cell, village, total, paid, reste, pdate, period, date, user) 
-                         VALUES ($client_id, $receipt, '$nid', '$tel', '$district', '$sec', '$cell', '$village', $amount, $dispo, $reste , '$pdate', '$period' , '$date','$user')");
+
+			$a = mysqli_query($link, "INSERT INTO dettes2 (receipt_id,client_id, nid, tel, district, sector, cell, village, total, paid, reste, pdate, period, date, user) 
+        VALUES ($receipt,$client_id, '$nid', '$tel', '$district', '$sec', '$cell', '$village', $amount, $dispo, $reste, '$pdate', '$period', '$date', '$user')");
+
 			if (!$a) {
-				die('Could not Insert data: ' . mysqli_error($link));
-			} else
-				$b = mysqli_query($link, "UPDATE receipts SET deleted = 3, deleted_at=now(),active ='2'  WHERE receipt_id =$receipt");
-			if (!$b) {
-				die('Could not get data: ' . mysqli_error($link));
+				die('Could not insert into dettes2: ' . mysqli_error($link));
 			}
+
+			$new_receipt_id = mysqli_insert_id($link);
+
+			$item = 'debts';
+			$type = 'debts';
+			$unityp = $amount - $dispo;
+
+			$c = mysqli_query($link, "INSERT INTO orders (client_id, item, type, unityp, date, period) 
+    VALUES ($client_id, '$item', '$type', $unityp, '$date', '$period')");
+
+			if (!$c) {
+				die('Could not insert into orders: ' . mysqli_error($link));
+			}
+
+			$order_id = mysqli_insert_id($link);
+
+			$b = mysqli_query($link, "INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date, active, deleted) 
+    VALUES ($receipt, $client_id, $order_id, '$date', 3, 3)");
+
+			if (!$b) {
+				die('Could not insert into receipts: ' . mysqli_error($link));
+			}
+
+
 
 			// $c = mysqli_query($link, "INSERT INTO receipt (receipt_id,client_id, client_name, item, type, unityp, quantity, date, active, user,why) VALUES ($receipt,$client_id, '$cname', 'Remboursement-dette', 'Remboursement', $dispo, 1, '$date', 1,'$user','')");
 			// if (!$c) {
-			// 	die('Could not Insert data: ' . mysqli_error($link));
+			// die('Could not Insert data: ' . mysqli_error($link));
 			// }
 
 			echo '<p style="font-size:20px; background-color:#F00;">Une dette de:<b>' . $reste . '</b> a été éffectué avec succés!</p>';
