@@ -36,7 +36,8 @@ function getClientInfo($code) {
     c.date
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
-    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
     LEFT JOIN districts_client dc ON p.district = dc.district_id
     LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
     LEFT JOIN cells_client cc ON p.cellule = cc.cell_id

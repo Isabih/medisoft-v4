@@ -5,13 +5,15 @@ ini_set('max_execution_time', 0);
 include_once '../../link.php';
 
 // Select eligible clients
-$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND nida IN ( SELECT nida FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 ) LIMIT 100";
+$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, categorie FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND insurance='MUSA' AND nida IN ( SELECT nida FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 ) LIMIT 100";
 
 $result = $link->query($query);
 $count = 0;
 $insertedData = [];
 while ($client = $result->fetch_assoc()) {
     $nida = trim($client['nida']);
+    $categorie = $client['categorie'];
+
     if (empty($nida) || $nida === "0") {
         echo "⚠️ Skipping client: Invalid NIDA ({$nida})<br>";
         continue;
@@ -28,30 +30,17 @@ while ($client = $result->fetch_assoc()) {
         continue;
     }
 
-    // Fetch insu_id from insurances table
-    $insurance_name = $client['insurance'];
-    $insuranceQuery = "SELECT id FROM insurances WHERE insurance = ?";
-    $stmtInsurance = $link->prepare($insuranceQuery);
-    $stmtInsurance->bind_param("s", $insurance_name);
-    $stmtInsurance->execute();
-    $insuranceResult = $stmtInsurance->get_result();
-    $insuranceRow = $insuranceResult->fetch_assoc();
-    $insu_id = $insuranceRow ? (int)$insuranceRow['id'] : NULL;
-    if ($insu_id === NULL) {
-        echo "⚠️ Skipping client with NIDA {$nida}: Insurance '{$insurance_name}' not found.<br>";
-        continue;
-    }
 
     // Fetch insurance_id from insurance_patients
-    $insurancePatientQuery = "SELECT id FROM insurance_patients WHERE insu_id = ?";
+    $insurancePatientQuery = "SELECT id FROM insurance_patients WHERE categorie = ?";
     $stmtInsurancePatient = $link->prepare($insurancePatientQuery);
-    $stmtInsurancePatient->bind_param("i", $insu_id);
+    $stmtInsurancePatient->bind_param("i", $categorie);
     $stmtInsurancePatient->execute();
     $insurancePatientResult = $stmtInsurancePatient->get_result();
     $insurancePatientRow = $insurancePatientResult->fetch_assoc();
     $insurance_id = $insurancePatientRow ? (int)$insurancePatientRow['id'] : NULL;
     if ($insurance_id === NULL) {
-        echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for insu_id {$insu_id}.<br>";
+        echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for categorie {$categorie}.<br>";
         continue;
     }
 
