@@ -1,4 +1,6 @@
+#!/usr/bin/php
 <?php
+
 // Master batch runner
 
 file_put_contents(__DIR__ . '/batch_log.txt', "Starting batches...\n", FILE_APPEND);
