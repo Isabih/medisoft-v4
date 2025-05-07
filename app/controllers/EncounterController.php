@@ -1,6 +1,6 @@
 <?php
 
-require_once '../models/EncounterModel.php';
+require_once __DIR__ . '/../models/EncounterModel.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 class EncounterController
