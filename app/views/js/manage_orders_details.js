@@ -850,7 +850,9 @@ $(document).ready(function () {
     }
 
     // Construct the API URL
-    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(clientId)}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
+    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+      clientId
+    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
 
     try {
       // Fetch data from the API
@@ -936,23 +938,25 @@ $(document).ready(function () {
       }
     }
   }
-  
+
   const factureTab = document.getElementById("nav-facture-tab");
   const factureContainer = document.getElementById("nav-facture");
   const src = document.querySelector("#nav-facture iframe").getAttribute("src");
-  
+
   factureTab.addEventListener("click", function () {
-    const showPayerButton = document.getElementById("showPayerButton").value === "1";
+    const showPayerButton =
+      document.getElementById("showPayerButton").value === "1";
     const code = $("#code").val();
     const date = $("#date").val();
     const service = $("#service").val();
     const insu = $("#insu").val();
     let payerButtonHTML = "";
-  
+
     if (showPayerButton) {
-      payerButtonHTML = '<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>';
+      payerButtonHTML =
+        '<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>';
     }
-  
+
     // Rebuild facture tab content
     factureContainer.innerHTML = `
       <div class="d-flex align-items-start">
@@ -967,23 +971,25 @@ $(document).ready(function () {
         </div>
       </div>
     `;
-  
+
     const payerBtn = factureContainer.querySelector("#payer-btn");
     if (payerBtn) {
       payerBtn.addEventListener("click", async function () {
         const button = this;
-        const client_id = document.querySelector('input[name="client_id"]').value;
+        const client_id = document.querySelector(
+          'input[name="client_id"]'
+        ).value;
         const receipt_date = document.querySelector('input[name="date"]').value;
         const service = document.querySelector('input[name="service"]').value;
         const insu = document.querySelector('input[name="insu"]').value;
         const iframe = document.getElementById("receipt-iframe");
-  
+
         // If already processed, trigger print
         if (button.classList.contains("btn-success")) {
           const printAfterLoad = () => {
             iframe.contentWindow.focus();
             iframe.contentWindow.print();
-  
+
             // Optional: delay fetchOrders to ensure print finishes
             setTimeout(() => {
               try {
@@ -993,34 +999,37 @@ $(document).ready(function () {
               }
             }, 1000);
           };
-  
+
           if (iframe.contentWindow.document.readyState === "complete") {
             printAfterLoad();
           } else {
             iframe.onload = printAfterLoad;
             iframe.src = iframe.src;
           }
-  
+
           return;
         }
-  
+
         // First time: insert receipt
         button.disabled = true;
         button.innerHTML = "<span>Processing...</span>";
-  
+
         try {
-          const response = await fetch("http://localhost/hie/medisoft/app/api/insert_receipt.php", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              client_id: client_id,
-              receipt_date: receipt_date,
-              all: 1,
-            }),
-          });
-  
+          const response = await fetch(
+            "http://localhost/hie/medisoft/app/api/insert_receipt.php",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                client_id: client_id,
+                receipt_date: receipt_date,
+                all: 1,
+              }),
+            }
+          );
+
           const data = await response.json();
-  
+
           if (data.status === "success") {
             button.classList.remove("btn-primary");
             button.classList.add("btn-success");
@@ -1040,20 +1049,20 @@ $(document).ready(function () {
           button.disabled = false;
           return;
         }
-  
+
         // TM Insertion
         try {
           const tmResponse = await fetch(
             `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}`
           );
           const tmData = await tmResponse.json();
-  
+
           if (tmData.status === "success") {
             const total_tm = parseFloat(tmData.total_tm_not_printed || 0);
             const tm_ambulance = parseFloat(tmData.tm_ambulance || 0);
             const insutype = tmData.insutype || "RSSB";
             const insertedOrderIds = [];
-  
+
             async function insertTM(unityp, insuType) {
               const tmPayload = {
                 client_id: client_id,
@@ -1066,30 +1075,33 @@ $(document).ready(function () {
                 tm_item: `TM-${insuType}`,
                 insu: insuType,
               };
-  
-              const insertResp = await fetch("http://localhost/hie/medisoft/app/api/insert_tm_other_insurance.php", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(tmPayload),
-              });
-  
+
+              const insertResp = await fetch(
+                "http://localhost/hie/medisoft/app/api/insert_tm_other_insurance.php",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(tmPayload),
+                }
+              );
+
               const insertData = await insertResp.json();
-  
+
               if (insertData.status === "success") {
                 insertedOrderIds.push(insertData.order_id);
               } else if (!insertData.message.includes("Duplicate entry")) {
                 throw new Error("TM Insert Error: " + insertData.message);
               }
             }
-  
+
             if (total_tm > 0) {
               await insertTM(total_tm, insutype);
             }
-  
+
             if (tm_ambulance > 0) {
               await insertTM(tm_ambulance, insutype);
             }
-  
+
             console.log("Inserted TM order IDs:", insertedOrderIds);
           } else {
             console.error("TM data fetch failed:", tmData.message);
@@ -1100,67 +1112,68 @@ $(document).ready(function () {
       });
     }
   });
-  
-// tm-musa
+
+  // tm-musa
   document.getElementById("musaBtn").addEventListener("click", (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const code = document.getElementById("clientId").value;
-  const insu = document.getElementById("insu").value;
-  const date = document.getElementById("clientDate").value;
-  const service = document.getElementById("service").value;
-  const user = document.getElementById("userId").value;
-  const tm_type = document.getElementById("tm_type").value;
-  const tm_item = document.getElementById("tm_item").value;
-  const unityp = document.getElementById("unityp").value;
-  const resultDiv = document.getElementById("result");
-  const musaBtn = document.getElementById("musaBtn");
+    const code = document.getElementById("clientId").value;
+    const insu = document.getElementById("insu").value;
+    const date = document.getElementById("clientDate").value;
+    const service = document.getElementById("service").value;
+    const user = document.getElementById("userId").value;
+    const tm_type = document.getElementById("tm_type").value;
+    const tm_item = document.getElementById("tm_item").value;
+    const unityp = document.getElementById("unityp").value;
+    const resultDiv = document.getElementById("result");
+    const musaBtn = document.getElementById("musaBtn");
 
-  if (!code || !date || !service || !user) {
-    resultDiv.innerHTML = '<div class="alert alert-warning">Please fill all required fields.</div>';
-    return;
-  }
+    if (!code || !date || !service || !user) {
+      resultDiv.innerHTML =
+        '<div class="alert alert-warning">Please fill all required fields.</div>';
+      return;
+    }
 
-  const formData = new URLSearchParams();
-  formData.append("client_id", code);
-  formData.append("insu", insu);
-  formData.append("date", date);
-  formData.append("service", service);
-  formData.append("user", user);
-  formData.append("tm_type", tm_type);
-  formData.append("tm_item", tm_item);
-  formData.append("unityp", unityp);
+    const formData = new URLSearchParams();
+    formData.append("client_id", code);
+    formData.append("insu", insu);
+    formData.append("date", date);
+    formData.append("service", service);
+    formData.append("user", user);
+    formData.append("tm_type", tm_type);
+    formData.append("tm_item", tm_item);
+    formData.append("unityp", unityp);
 
-  fetch("http://localhost/hie/medisoft/app/api/insert_tm.php", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: formData.toString(),
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      const alertType = data.status === "success" ? "success" : "danger";
-      resultDiv.innerHTML = `<div class="alert alert-${alertType}">${data.message}</div>`;
-
-      if (
-        data.status === "success" ||
-        (data.status === "error" && data.message.includes("Duplicate entry"))
-      ) {
-        musaBtn.disabled = true;
-        musaBtn.innerText = "Already Submitted";
-        musaBtn.style.color = "white";
-        musaBtn.style.backgroundColor = "green";
-        musaBtn.style.borderColor = "green";
-
-        // ✅ REFRESH ORDERS + INVOICE
-        fetchOrders(code, date, insu);
-        fetchAndDisplayInvoiceData(code, date, insu);
-      }
+    fetch("http://localhost/hie/medisoft/app/api/insert_tm.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: formData.toString(),
     })
-    .catch((error) => {
-      console.error("Request failed:", error);
-      resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
-    });
+      .then((response) => response.json())
+      .then((data) => {
+        const alertType = data.status === "success" ? "success" : "danger";
+        resultDiv.innerHTML = `<div class="alert alert-${alertType}">${data.message}</div>`;
+
+        if (
+          data.status === "success" ||
+          (data.status === "error" && data.message.includes("Duplicate entry"))
+        ) {
+          musaBtn.disabled = true;
+          musaBtn.innerText = "Already Submitted";
+          musaBtn.style.color = "white";
+          musaBtn.style.backgroundColor = "green";
+          musaBtn.style.borderColor = "green";
+
+          // ✅ REFRESH ORDERS + INVOICE
+          fetchOrders(code, date, insu);
+          fetchAndDisplayInvoiceData(code, date, insu);
+        }
+      })
+      .catch((error) => {
+        console.error("Request failed:", error);
+        resultDiv.innerHTML = `<div class="alert alert-danger">Request failed: ${error}</div>`;
+      });
   });
 });

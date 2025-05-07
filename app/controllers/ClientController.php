@@ -31,6 +31,9 @@ class Client
 
   public function readNotComplete($service, $date, $search = '')
   {
+    if( empty($date)) {
+      $date = date('Y-m-d');
+    }
     $sql = "SELECT 
         p.nida, 
         p.patient_id AS client_id, 
@@ -47,7 +50,8 @@ class Client
         CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability
       FROM clientts c
       LEFT JOIN patients p ON c.client_id = p.patient_id
-      LEFT JOIN insurances i ON p.insurance_id = i.id
+      LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+      LEFT JOIN insurances i ON ip.insu_id = i.id
       LEFT JOIN services s ON c.service_id = s.id
       JOIN upid_patients u ON p.patient_id = u.client_id
       WHERE s.id = :service AND c.date = :date
@@ -81,7 +85,8 @@ class Client
     i.insurance, u.upid, s.service,c.token_start
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
-    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
     LEFT JOIN services s ON c.service_id = s.id
     JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE s.id = :service";
@@ -108,12 +113,13 @@ class Client
   public function readById($client_id)
   {
     $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age, p.chef, p.famille, 
-    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, 
+    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, ip.categorie, ip.percentage,
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village,c.user_id
     FROM clientts c
     LEFT JOIN patients p ON c.client_id = p.patient_id
-    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id    
     LEFT JOIN districts_client dc ON p.district = dc.district_id
     LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
     LEFT JOIN cells_client cc ON p.cellule= cc.cell_id
@@ -141,7 +147,8 @@ class Client
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,s.service
     FROM patients p
     JOIN clientts c ON p.patient_id = c.client_id
-    LEFT JOIN insurances i ON p.insurance_id = i.id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id    
     LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
     LEFT JOIN services s ON c.service_id = s.id
     WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";

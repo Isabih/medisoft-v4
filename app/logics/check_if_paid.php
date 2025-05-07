@@ -3,7 +3,10 @@
 $showPayerButton = false;
 
 // Step 1: Get insurance name via JOIN with patients and insurance tables
-$query = "SELECT i.insurance AS insurance_name FROM patients p JOIN insurances i ON p.insurance_id = i.id WHERE p.patient_id = '$code'  ";
+$query = "SELECT i.insurance AS insurance_name FROM patients p 
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+LEFT JOIN insurances i ON ip.insu_id = i.id
+WHERE p.patient_id = '$code'  ";
 $query .= " AND p.insurance_id = '$insu_id' LIMIT 1";
 $result = mysqli_query($link, $query);
 $insurance = mysqli_fetch_assoc($result);

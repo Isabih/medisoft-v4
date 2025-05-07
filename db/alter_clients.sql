@@ -59,6 +59,7 @@ UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 UPDATE clients SET section = 440;
 UPDATE patients SET section = 440;
 UPDATE clients SET transfered = 0;
+UPDATE posologie SET transfered = 0;
 UPDATE receipts SET deleted = 1,deleted_at = now() WHERE order_id = 2;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
@@ -67,10 +68,13 @@ SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
 UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
+UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
+UPDATE clients SET nida = famille WHERE insurance = "MUSA";
 
 UPDATE clients SET nida = '0' WHERE clients.nida = '';
+UPDATE clients SET nida = '0' WHERE insurance = "MUSA";
 -- 
 UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save the Children';
 

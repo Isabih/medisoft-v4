@@ -1,5 +1,5 @@
 <?php
-require_once '../rhie/FHIRUploader.php';
+require_once __DIR__ . '/../rhie/FHIRUploader.php';
 
 class EncounterUploader
 {
