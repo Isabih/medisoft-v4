@@ -1,35 +1,39 @@
 <?php
 /**
  * plaintes.php
- * Multi-select complaints input with live search, insert & delete
+ * Multi‐select “plaintes” input with live‐search (prefix match), insert & delete,
+ * and initial load of today’s comments for this client/service/indicator.
  */
 
 include('../link.php');  // your DB connection
 
 // —————————————————————————————————————————————————————————————
-// 1) Context: client, date, service, indicator
-$code     = isset($_GET['code'])    ? $_GET['code']    : ($_POST['code']    ?? null);
-$date_raw = isset($_GET['date'])    ? $_GET['date']    : ($_POST['date']    ?? null);
-$service  = isset($_GET['service']) ? $_GET['service'] : ($_POST['service'] ?? null);
-$ind_id   = isset($_GET['ind_id'])  ? (int)$_GET['ind_id']  : 9;
+// 1) Context: client, service, indicator
+$code    = $_GET['code']    ?? $_POST['code']    ?? null;
+$service = $_GET['service'] ?? $_POST['service'] ?? null;
+$ind_id  = isset($_GET['ind_id'])
+           ? (int)$_GET['ind_id']
+           : (isset($_POST['ind_id']) ? (int)$_POST['ind_id'] : 9);
 
-// normalize date
-$date_sql = date('Y-m-d', strtotime($date_raw));
+// Use today’s date for all operations
+$date_sql = date('Y-m-d');
 
 // —————————————————————————————————————————————————————————————
-// 2) AJAX: fetch suggestions
+// 2) AJAX: fetch suggestions (prefix match)
 if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
     header('Content-Type: application/json');
-    $q = "%". mysqli_real_escape_string($link, $_GET['q'] ?? '') ."%";
+    $q_raw = $_GET['q'] ?? '';
+    $q     = mysqli_real_escape_string($link, $q_raw) . '%';
 
     $stmt = mysqli_prepare($link,
         "SELECT DISTINCT comment
            FROM evaluations_old
-          WHERE client_id = ?
-            AND date      = ?
+          WHERE client_id    = ?
+            AND date         = ?
             AND indicator_id = ?
-            AND service   = ?
-            AND comment   LIKE ?
+            AND service      = ?
+            AND comment LIKE ?
+          ORDER BY comment ASC
           LIMIT 10"
     );
     mysqli_stmt_bind_param($stmt, "ssiss", $code, $date_sql, $ind_id, $service, $q);
@@ -47,22 +51,21 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
 // 3) AJAX: insert or delete
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
     header('Content-Type: application/json');
-    $comment = $_POST['comment'] ?? '';
+    $comment = trim($_POST['comment'] ?? '');
     $mode    = $_POST['mode'];
 
-    if ($mode === 'insert') {
+    if ($mode === 'insert' && $comment !== '') {
         $stmt = mysqli_prepare($link,
-            "INSERT INTO evaluations_old 
+            "INSERT INTO evaluations_old
                (client_id, date, indicator_id, service, comment)
              VALUES (?, ?, ?, ?, ?)"
         );
         mysqli_stmt_bind_param($stmt, "ssiss", $code, $date_sql, $ind_id, $service, $comment);
         $ok = mysqli_stmt_execute($stmt);
 
-    } elseif ($mode === 'delete') {
+    } elseif ($mode === 'delete' && $comment !== '') {
         $stmt = mysqli_prepare($link,
-            "DELETE
-               FROM evaluations_old
+            "DELETE FROM evaluations_old
               WHERE client_id    = ?
                 AND date         = ?
                 AND indicator_id = ?
@@ -73,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
         $ok = mysqli_stmt_execute($stmt);
 
     } else {
-        echo json_encode(['status' => 'error', 'message' => 'Invalid mode']);
+        echo json_encode(['status' => 'error', 'message' => 'Invalid mode or empty comment']);
         exit;
     }
 
@@ -85,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
     exit;
 }
 
-// 4) On initial page load: fetch existing comments
+// 4) Initial load: fetch today’s comments for this client/service/indicator
 $initial = [];
 $stmt0 = mysqli_prepare($link,
     "SELECT comment
@@ -93,7 +96,8 @@ $stmt0 = mysqli_prepare($link,
       WHERE client_id    = ?
         AND date         = ?
         AND indicator_id = ?
-        AND service      = ?"
+        AND service      = ?
+      ORDER BY comment ASC"
 );
 mysqli_stmt_bind_param($stmt0, "ssii", $code, $date_sql, $ind_id, $service);
 mysqli_stmt_execute($stmt0);
@@ -106,53 +110,60 @@ while ($r = mysqli_fetch_assoc($res0)) {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Complaints Input</title>
-  <!-- Tom Select CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+  <title>Plaintes</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css"
+    rel="stylesheet"
+  />
   <style>
-    .complaints-container { margin: 1rem auto; max-width: 85%; }
-    .form-label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+    .complaints-container {
+      margin: 1rem auto;
+      max-width: 85%;
+    }
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
   <div class="complaints-container">
     <label class="form-label" for="complaints-select">Plaintes</label>
-    <select id="complaints-select" multiple placeholder="Type or select plaintes"></select>
+    <select
+      id="complaints-select"
+      multiple
+      placeholder="Tapez ou sélectionnez des plaintes…"
+    ></select>
   </div>
 
-  <!-- Tom Select JS -->
   <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
   <script>
-  (function(){
-    const endpoint = new URL(window.location.href);
+  (function() {
+    const params = new URLSearchParams({
+      code:    '<?= addslashes($code) ?>',
+      date:    '<?= addslashes($date_sql) ?>',
+      service: '<?= addslashes($service) ?>',
+      ind_id:  '<?= addslashes($ind_id) ?>'
+    });
 
-    /**
-     * Send insert/delete requests
-     */
     async function sendComplaint(mode, comment) {
+      const body = new URLSearchParams({ mode, comment, ...Object.fromEntries(params) });
       try {
         const resp = await fetch('plaintes.php', {
           method: 'POST',
-          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-          body: new URLSearchParams({
-            mode, 
-            comment,
-            code:   endpoint.searchParams.get('code'),
-            date:   endpoint.searchParams.get('date'),
-            service:endpoint.searchParams.get('service'),
-            ind_id: endpoint.searchParams.get('ind_id')
-          })
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body
         });
         const json = await resp.json();
         if (json.status !== 'success') {
           console.error('Server error:', json.message);
         }
-      } catch(err) {
+      } catch (err) {
         console.error('Network error:', err);
       }
     }
 
-    // Initialize Tom Select
     new TomSelect('#complaints-select', {
       plugins: ['remove_button'],
       create: true,
@@ -164,9 +175,10 @@ while ($r = mysqli_fetch_assoc($res0)) {
 
       load: function(query, callback) {
         if (!query.length) return callback();
-        endpoint.searchParams.set('mode', 'fetch');
-        endpoint.searchParams.set('q', query);
-        fetch(endpoint)
+        const fetchParams = new URLSearchParams(params);
+        fetchParams.set('mode', 'fetch');
+        fetchParams.set('q', query);
+        fetch('plaintes.php?' + fetchParams)
           .then(r => r.json())
           .then(data => callback(data))
           .catch(() => callback());
