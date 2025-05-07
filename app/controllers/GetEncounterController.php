@@ -1,5 +1,5 @@
 <?php
-require_once '../models/GetEncounterModel.php';
+require_once __DIR__ . '/../models/GetEncounterModel.php';
 
 class EncounterController
 {
