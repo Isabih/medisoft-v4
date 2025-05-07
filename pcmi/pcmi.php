@@ -322,7 +322,7 @@ include 'php/fun-pcmi.php';
 						</label>
 						<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 					</div>
-					<?php include 'plaintes.php' ?>
+					<?php include './plaintes.php' ?>
 					<!-- <div class="m-2"><br></div> -->
 					<!-- <div class="m-2"><br></div> -->
 				</div>
