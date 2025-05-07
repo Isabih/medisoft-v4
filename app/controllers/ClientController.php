@@ -31,6 +31,9 @@ class Client
 
   public function readNotComplete($service, $date, $search = '')
   {
+    if( empty($date)) {
+      $date = date('Y-m-d');
+    }
     $sql = "SELECT 
         p.nida, 
         p.patient_id AS client_id, 
@@ -108,7 +111,7 @@ class Client
   public function readById($client_id)
   {
     $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age, p.chef, p.famille, 
-    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, 
+    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, ip.categorie, ip.percentage,
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village,c.user_id
     FROM clientts c

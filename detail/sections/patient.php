@@ -53,8 +53,12 @@ if ($code):
     $code = htmlspecialchars($data['client_id']);
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
-    $categorie = 0;
     $name = htmlspecialchars($data['beneficiary']);
+    if($insu == 'MUSA'){
+      $categorie = $data['categorie'];
+    }else{
+      $percentage = $data['percentage'];
+    }
 ?>
 
     <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
@@ -73,6 +77,9 @@ if ($code):
 
         echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
         ?>&nbsp;
+    </div>
+    <div class="p-2 bd-highlight d-none d-md-block">
+      <?php if($insu == 'MUSA'){echo "<strong>CAT:</strong> ".$categorie;}else{echo $percentage ."<strong>%</strong>";} ?>&nbsp;
     </div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
     <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>

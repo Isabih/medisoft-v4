@@ -91,7 +91,7 @@
         <!-- insurance rssb  -->
 
         <?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2"); ?>
-        <select id="rssb_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="rssb_percentages" name="rssb_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Insurance</option>
             <?php foreach ($rssb_percentages as $percentage): ?>
@@ -112,7 +112,7 @@
 
         <!-- insurance MMI  -->
         <?php $mmi_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 4"); ?>
-        <select id="mmi_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="mmi_percentages" name="mmi_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($mmi_percentages as $percentage): ?>
@@ -130,7 +130,7 @@
         <!-- insurance PRIME  -->
 
         <?php $prime_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 6"); ?>
-        <select id="prime_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="prime_percentages" name="prime_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($prime_percentages as $percentage): ?>
@@ -144,7 +144,7 @@
         <!-- insurance UBF  -->
 
         <?php $ubf_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 7"); ?>
-        <select id="ubf_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="ubf_percentages" name="ubf_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ubf_percentages as $percentage): ?>
@@ -158,7 +158,7 @@
         <!-- insurance EDEN  -->
 
         <?php $eden_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 8"); ?>
-        <select id="eden_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="eden_percentages" name="eden_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($eden_percentages as $percentage): ?>
@@ -171,7 +171,7 @@
 
         <!-- insurance UR  -->
         <?php $ur_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 9"); ?>
-        <select id="ur_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="ur_percentages" name="ur_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2 mr-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ur_percentages as $percentage): ?>
@@ -189,7 +189,7 @@
         </div>
         <!-- insurance SANLAM  -->
         <?php $ur_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 16"); ?>
-        <select id="san_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="san_percentages" name="san_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2 mr-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ur_percentages as $percentage): ?>
@@ -207,7 +207,7 @@
         </div>
         <!-- insurance RADIANT  -->
         <?php $ur_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 17"); ?>
-        <select id="rad_percentages" name="categorie" onchange="toggleInsurance()"
+        <select id="rad_percentages" name="rad_percentages" onchange="toggleInsurance()"
             class="form-control border border-secondary my-2 mr-2" style="display: none;">
             <option value="">Select Percentage</option>
             <?php foreach ($ur_percentages as $percentage): ?>
