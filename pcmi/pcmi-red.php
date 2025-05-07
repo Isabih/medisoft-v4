@@ -351,7 +351,7 @@ include 'php/fun-pcmi.php';
             </label>
             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
           </div>
-          <?php include '../opd/plaintes.php' ?>
+          <?php include './plaintes-red.php' ?>
         </div>
         <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
           <!-- doctor's note -->
