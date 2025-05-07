@@ -19,22 +19,26 @@ class PosologieTransfer
     $offset = 0;
     $inserted = 0;
 
+    // Prepare insert and update statements
     $insert = $this->conn->prepare("INSERT INTO posologies (order_id, client_id, prod_id, item, posologie, duration, date) 
       VALUES (:order_id, :client_id, :prod_id, :item, :posologie, :duration, :date)");
 
     $update = $this->conn->prepare("UPDATE posologie 
       SET transfered = 1 
-      WHERE client_id = :client_id AND prod_id = :prod_id AND item = :item AND posologie = :posologie 
-        AND duration = :duration AND date = :date");
+      WHERE client_id = :client_id AND prod_id = :prod_id AND item = :item 
+        AND posologie = :posologie AND duration = :duration AND date = :date");
 
     do {
-      $sql = "SELECT DISTINCT o.order_id, o.client_id, p.prod_id, p.item, p.posologie, p.duration, p.date
+      // Fetch posologie entries not yet transferred and not already in posologies table
+      $sql = "SELECT o.order_id, o.client_id, p.prod_id, p.item, p.posologie, p.duration, o.date
               FROM orders o
               JOIN posologie p ON o.client_id = p.client_id AND p.transfered = 0
-              WHERE o.type = 'med'
+              WHERE o.type = 'med' AND  o.item = p.prod_id
                 AND NOT EXISTS (
                     SELECT 1 FROM posologies ps 
-                    WHERE ps.order_id = o.order_id AND ps.date = p.date
+                    WHERE ps.order_id = o.order_id 
+                      AND ps.prod_id = p.prod_id 
+                      AND ps.date = oPp.date
                 )
               LIMIT $batchSize OFFSET $offset";
 
@@ -43,6 +47,7 @@ class PosologieTransfer
       $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
       foreach ($rows as $row) {
+        // Insert into new posologies table
         $insert->execute([
           ':order_id'   => $row['order_id'],
           ':client_id'  => $row['client_id'],
@@ -53,7 +58,7 @@ class PosologieTransfer
           ':date'       => $row['date']
         ]);
 
-        // Update the source table to mark as transferred
+        // Mark original row as transferred
         $update->execute([
           ':client_id'  => $row['client_id'],
           ':prod_id'    => $row['prod_id'],

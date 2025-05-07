@@ -31,6 +31,9 @@ class Client
 
   public function readNotComplete($service, $date, $search = '')
   {
+    if( empty($date)) {
+      $date = date('Y-m-d');
+    }
     $sql = "SELECT 
         p.nida, 
         p.patient_id AS client_id, 
