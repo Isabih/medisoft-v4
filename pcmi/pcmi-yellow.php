@@ -348,9 +348,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 							</label>
 							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 						</div>
-						<div class="m-2" style="width:85% !important;">
-							<?= plaintes($link, $date, $code, 215); ?>
-						</div>
+						<?php include './plaintes-yellow.php' ?>
 					</div>
 					<div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
 						<!-- doctor's note -->
