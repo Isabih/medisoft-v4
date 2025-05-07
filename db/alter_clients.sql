@@ -59,8 +59,11 @@ UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 UPDATE clients SET section = 440;
 UPDATE patients SET section = 440;
 UPDATE clients SET transfered = 0;
+<<<<<<< HEAD
 UPDATE posologie SET transfered = 0;
 UPDATE receipts SET deleted = 1,deleted_at = now() WHERE order_id = 2;
+=======
+>>>>>>> bec75eb8cb2ac37bf3eecdcdd91722c34a3ccff6
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
