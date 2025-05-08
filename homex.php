@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 $title = "Register Patient";
 include 'app/views/layouts/header.php';
 session_start();
@@ -119,7 +121,7 @@ $users = $_SESSION['user_id'] ?? '';
 
 					</div>
 				</div>
-				
+
 			</div>
 
 
