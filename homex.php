@@ -1,6 +1,6 @@
 <?php
-error_reporting(1 | 0);
-// ini_set('display_errors', 1);
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 $title = "Register Patient";
 include __DIR__ . '/app/views/layouts/header.php';
 session_start();
