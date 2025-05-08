@@ -19,7 +19,7 @@ class Patient
       $existing = $check->fetch(PDO::FETCH_ASSOC);
 
       if ($existing) {
-        return $existing['client_id'];
+        return $existing['patient_id'];
       }
     }
 
