@@ -7,7 +7,7 @@ function calculateLineTotal($quantity, $price)
   return $quantity * $price;
 }
 
-function fetchOrders($pdo, $client_id, $date, $insured,$status)
+function fetchOrders($pdo, $client_id, $date, $insured, $status)
 {
   $query = "SELECT o.order_id, o.item, o.type, o.quantity, o.unityp, o.insured,
     CASE 
@@ -104,6 +104,7 @@ $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
 $percentage = $_GET['percentage'] ?? 0;
+$categorie = $_GET['categorie'] ?? 0;
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID, date and Insurance are required"]);
@@ -157,6 +158,14 @@ try {
   $ambulanceData = null;
   $tmData = null;
 
+  if ($insu === 'MUSA' && $categorie == 1) {
+    if ($ambulance) {
+      $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
+      $tm_ambulance_amount_line = $ambulance['line_total_ambulance'];
+      $tm_ambulance_amount = $tm_ambulance_amount_line;
+      $ambulanceData = $ambulance;
+    }
+  }
   if ($insu === 'MUSA') {
 
     if ($ambulance) {
@@ -181,7 +190,6 @@ try {
 
     $tm_amount = $total_insured;
     $tm_amount_not_printed = $total_insured_not_printed;
-
   }
   $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount_line + $tm_amount;
 

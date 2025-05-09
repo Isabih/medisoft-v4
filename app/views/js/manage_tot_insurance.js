@@ -5,11 +5,12 @@ function setText(id, value) {
 }
 
 // Function to fetch and display invoice data
-function fetchAndDisplayInvoiceData(clientId, date, insurance) {
+function fetchAndDisplayInvoiceData(clientId, date, insurance, categorie) {
   // Display initial values
   setText("client_id", clientId);
   setText("date", date);
   setText("insu", insurance);
+  setText("cat", categorie);
 
   // Validate required fields
   if (!clientId || !date || !insurance) {
@@ -51,8 +52,7 @@ function fetchAndDisplayInvoiceData(clientId, date, insurance) {
         setText("insured_ambulance", insuredAmbulance);
 
         // Calculate and display assurance amount
-        const assurance =
-          parseInt(data.total_insured || 0) - parseInt(tm || 0);
+        const assurance = parseInt(data.total_insured || 0) - parseInt(tm || 0);
         setText("assurance", assurance);
       } else {
         // Display error message from API
@@ -76,7 +76,7 @@ $(function () {
   const clientId = $("#code").val();
   const date = $("#date").val();
   const insurance = $("#insu").val();
+  const categorie = $("#categorie").val();
 
-  fetchAndDisplayInvoiceData(clientId, date, insurance);
+  fetchAndDisplayInvoiceData(clientId, date, insurance, categorie);
 });
-
