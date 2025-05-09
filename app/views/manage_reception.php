@@ -2,6 +2,7 @@
 <input type="hidden" id="date" value="<?php echo $date; ?>" />
 <input type="hidden" id="service" value="<?php echo $service; ?>" />
 <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
+<input type="hidden" id="categorie" value="<?php echo $cat; ?>" />
 <nav>
 	<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 		<button class="nav-link border border-info mr-1 active" id="nav-consum-tab" data-bs-toggle="tab"
@@ -115,10 +116,10 @@
 						placeholder="Search ambulance..." autocomplete="off"
 						onkeyup="fetchAmb(this.value,<?= $insu_id ?>)">
 				</div>
-				<input type="number" name="quantity" id="" class="col-1 mx-2 form-control border border-success"
-					placeholder="KM">
+				<input type="number" name="quantity" id="qtty_amb" class="col-1 mx-2 form-control border border-success"
+					placeholder="KM" required min="1">
 
-				<div class=" col-1">
+				<div class="col-1">
 					<button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
 				</div>
 			</div>
@@ -133,13 +134,15 @@
 			<input type="hidden" name="status" value="finished" readonly>
 			<input type="hidden" name="insured" id="insured_amb" readonly>
 			<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
-			<input type="hidden" name="quantity" value="1" readonly>
 			<input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
 		</form>
 	</div>
+
 	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
 		<div class="d-flex align-items-start">
-			<iframe class="bg-white border border-dark rounded shadow" id="receipt-iframe" src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; max-width: 34%; height: 180px; "></iframe>
+			<iframe class="bg-white border border-dark rounded shadow" id="receipt-iframe"
+				src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>"
+				style="border: none; max-width: 34%; height: 180px; "></iframe>
 
 			<div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
 				<input type="hidden" name="paid" id="paid" value="1">
