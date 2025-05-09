@@ -73,10 +73,6 @@ class InsertMissingPatientsModel
       $clid = $client['client_id'];
       if (empty($nida) || $nida === '0') {
         $datePart = date("ymd");
-        // $result = $conn->query("SELECT MAX(client_id) AS last_id FROM clients");
-        // $row = $result->fetch(PDO::FETCH_ASSOC);
-        // $lastId = $row['last_id'] ?? 0;
-        // $nextId = $lastId + 1;
         $nida = "TP" . $datePart . $this->formatNumberTemp($clid);
       } else {
         // Check if NIDA already exists
@@ -122,6 +118,11 @@ class InsertMissingPatientsModel
         ($client['prisoner'] == 'yes' ? 1 : 0),
         $client['client_id']
       ]);
+
+      // ✅ Update transfered_by = 1
+      $updateClient = "UPDATE clients SET transfered = 1 WHERE client_id = ?";
+      $updateStmt = $conn->prepare($updateClient);
+      $updateStmt->execute([$client['client_id']]);
 
       $inserted++;
     }
