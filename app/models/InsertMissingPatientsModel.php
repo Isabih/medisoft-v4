@@ -41,7 +41,7 @@ class InsertMissingPatientsModel
       } else {
         $insuPatientQuery = "SELECT id FROM insurance_patients WHERE insu_id = ? AND percentage = ?";
         $stmtInsuPat = $conn->prepare($insuPatientQuery);
-        $stmtInsuPat->execute([$insurance_id, $client['insurance_code']]);
+        $stmtInsuPat->execute([$insurance_id, $client['categorie']]);
       }
 
       $insurance_patient = $stmtInsuPat->fetch(PDO::FETCH_ASSOC);
