@@ -68,6 +68,10 @@ DELETE FROM upid_patients;
 ALTER TABLE upid_patients AUTO_INCREMENT = 1;
 
 
+DELETE FROM upid_patients;
+
+ALTER TABLE upid_patients AUTO_INCREMENT = 1;
+
 DELETE FROM clientts;
 
 ALTER TABLE clientts AUTO_INCREMENT = 1;
