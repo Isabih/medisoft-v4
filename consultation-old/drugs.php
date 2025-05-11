@@ -96,7 +96,9 @@ $service = $_GET['service'];
         echo '<font color="red" size="+2">Item already added !</font>';
       } else {
         mysqli_query($link, "INSERT INTO orders(client_id,item,quantity,unityp,period,date,service,insured,status,type,user)VALUES($id,$item_id,$qtty,$tarif,'$period','$date',$service,$insured,'$status','$type',$user_id)");
-        $xz = mysqli_query($link, "INSERT INTO posologie (client_id,prod_id, date,item, posologie,duration) VALUES ($id,'$item_id', '$date','$description','$poso','$dure')");
+        //last id
+        $last_order_id = mysqli_insert_id($link);
+        $xz = mysqli_query($link, "INSERT INTO posologie (client_id,order_id,prod_id, date,item, posologie,duration) VALUES ($id,'$last_order_id','$item_id', '$date','$description','$poso','$dure')");
         $b = mysqli_query($link, "UPDATE products SET qtty =$newq  WHERE description ='$description'"); //update the stock qtty
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
