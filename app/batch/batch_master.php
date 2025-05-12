@@ -13,5 +13,5 @@ while (true) {
     file_put_contents(__DIR__ . '/batch_log.txt', "Batches done at " . date('Y-m-d H:i:s') . "\n", FILE_APPEND);
 
     // Wait 5 minutes before running again
-    sleep(300);
+    sleep(1800);
 }
