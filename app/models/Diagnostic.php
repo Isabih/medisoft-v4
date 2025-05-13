@@ -105,7 +105,7 @@ class Diagnostic
     public function getDiagOrders($client_id, $date = null)
     {
         $sql = "SELECT d.english,dc.id FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id AND dc.deleted=0";
+          WHERE dc.client_id = :client_id AND dc.deleted=0 LIMIT 15";
 
         if ($date) {
             $sql .= " AND dc.date = :date";
@@ -124,7 +124,7 @@ class Diagnostic
     public function getSecDiagOrders($client_id, $date = null)
     {
         $sql = "SELECT d.diagnostic FROM diagnostic d JOIN diag_client_s dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id";
+          WHERE dc.client_id = :client_id LIMIT 15";
 
         if ($date) {
             $sql .= " AND dc.date = :date";
@@ -143,7 +143,7 @@ class Diagnostic
 
     public function getReferOrders($client_id, $date = null)
     {
-        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0" ;
+        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0 LIMIT 15" ;
 
         if ($date) {
             $sql .= " AND date = :date";

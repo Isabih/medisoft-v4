@@ -29,7 +29,7 @@ function fetchOrders($pdo, $client_id, $date, $insured, $status)
       AND o.client_id = :client_id
       AND o.date = :date
       AND o.status = :status
-      AND o.deleted = 0";
+      AND o.deleted = 0 LIMIT 50";
 
   $stmt = $pdo->prepare($query);
   $stmt->execute([
@@ -59,7 +59,7 @@ function fetchAmbulance($pdo, $client_id, $date)
     AND o.client_id = :client_id
     AND o.date = :date
     AND o.status = 'finished'
-    AND o.deleted = 0"
+    AND o.deleted = 0 LIMIT 1"
   );
 
   $stmt->execute([':client_id' => $client_id, ':date' => $date]);
@@ -75,7 +75,7 @@ function fetchTM($pdo, $client_id, $date, $insurance)
     AND o.client_id = :client_id
     AND o.date = :date
     AND o.deleted = 0
-    AND o.status = 'finished'
+    AND o.status = 'finished' LIMIT 5
   ");
 
   $item = 'TM-' . $insurance;
@@ -191,7 +191,7 @@ try {
     $tm_amount = $total_insured;
     $tm_amount_not_printed = $total_insured_not_printed;
   }
-  $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount_line;
+  $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
 
   echo json_encode([
     "status" => "success",
@@ -199,7 +199,7 @@ try {
     "orders_not_insured" => $ordersNotInsured,
     "total_insured" => round($total_insurance, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    "orders_ambulance" => $ambulanceData,
+    "orders_ambulance" => $ambulance,
     "orders_tm" => $tmData,
     "tm_ambulance" => round($tm_ambulance_amount, 2),
     "total_tm" => round($tm_amount, 2),

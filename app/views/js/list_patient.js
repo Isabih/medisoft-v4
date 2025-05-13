@@ -119,17 +119,17 @@ async function loadData() {
 }
 
 // Delegate event to dynamically created "Go" buttons
-$(document).on("click", ".go-btn", function (e) {
-  e.preventDefault();
-  let client_id = $(this).data("id"); // Get patient ID
-  let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-  let service_id = $(this).closest("tr").find(".service").val(); // Get selected service
-  if (!service_id) {
-    alert("Please select a service before proceeding!");
-    return;
-  }
-  window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
-});
+// $(document).on("click", ".go-btn", function (e) {
+//   e.preventDefault();
+//   let client_id = $(this).data("id"); // Get patient ID
+//   let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
+//   let service_id = $(this).closest("tr").find(".service").val(); // Get selected service
+//   if (!service_id) {
+//     alert("Please select a service before proceeding!");
+//     return;
+//   }
+//   window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
+// });
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {
   alert("Updating patient with ID: " + clientId);
@@ -152,9 +152,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-$(document).on("click", ".go-btn", function () {
+$(document).on("click", ".go-btn", function (e) {
+  e.preventDefault();
+
   let row = $(this).closest("tr");
-  let client_id = row.find(".go-btn").data("id"); // Patient ID
+  let client_id = $(this).data("id"); // Patient ID
   let service_id = row.find(".service").val(); // Selected Service
   let date = row.find(".visit-date").val(); // Selected Date
 
@@ -163,7 +165,7 @@ $(document).on("click", ".go-btn", function () {
     return;
   }
 
-  // Send data to the backend via AJAX
+  // First, insert the service via AJAX
   $.ajax({
     url: "http://localhost/hie/medisoft/app/api/add_service.php",
     type: "POST",
@@ -175,8 +177,8 @@ $(document).on("click", ".go-btn", function () {
     success: function (response) {
       let data = JSON.parse(response);
       if (data.status === "success") {
-        alert("Service added successfully!");
-        fetchPatients(); // Refresh the table
+        // Redirect to details page after successful insert
+        window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
       } else {
         alert("Failed to add service: " + data.message);
       }
@@ -186,6 +188,7 @@ $(document).on("click", ".go-btn", function () {
     },
   });
 });
+
 
 // unpaid / new service
 $(document).ready(function () {
