@@ -18,17 +18,14 @@ class Orders
     try {
       // Check for existing ambulance entry for the same client and date
       if ($data['type'] === 'ambulance') {
-        $checkSql = "SELECT COUNT(*) FROM orders 
-                     WHERE client_id = :client_id 
-                     AND type = 'ambulance' 
-                     AND date = :date 
+        $checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND type = 'ambulance' AND date = :date 
                      AND deleted = 0";
         $checkStmt = $this->db->prepare($checkSql);
         $checkStmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
         $checkStmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
         $checkStmt->execute();
         $existingAmbulance = $checkStmt->fetchColumn();
-    
+
         if ($existingAmbulance > 0) {
           return [
             'status' => 'exists',
@@ -36,17 +33,17 @@ class Orders
           ];
         }
       }
-    
+
       // Proceed with insert
       $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
               VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
       $stmt = $this->db->prepare($sql);
-    
+
       $now = date('Y-m-d H:i:s');
       $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
       $stmt->bindParam(':item', $data['item'], PDO::PARAM_INT);
       $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR);
-      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT);
+      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); // Recommended
       $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR);
       $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR);
       $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);
@@ -55,40 +52,40 @@ class Orders
       $stmt->bindParam(':status', $data['status'], PDO::PARAM_STR);
       $stmt->bindParam(':insured', $data['insured'], PDO::PARAM_STR);
       $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR);
-    
+
       $stmt->execute();
       $order_id = $this->db->lastInsertId();
-    
+
       // Handle stock update only for 'med' or 'consommable'
       if ($data['type'] === 'med' || $data['type'] === 'consommable') {
         $itemId = $data['item'];
         $orderedQty = (int) ($data['quantity'] ?? 1);
-    
+
         $stockTable = ($data['type'] === 'med') ? 'products' : 'consommables';
         $idField = ($data['type'] === 'med') ? 'prod_id' : 'id';
-    
+
         // Fetch current stock
         $stockStmt = $this->db->prepare("SELECT qtty FROM $stockTable WHERE $idField = :item");
         $stockStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
         $stockStmt->execute();
         $product = $stockStmt->fetch(PDO::FETCH_ASSOC);
-    
+
         if (!$product) {
           throw new Exception('Product/Consumable not found for stock update.');
         }
-    
+
         $currentStock = (int) $product['qtty'];
         $newStock = max(0, $currentStock - $orderedQty);
-    
+
         // Update stock
         $updateStmt = $this->db->prepare("UPDATE $stockTable SET qtty = :newStock WHERE $idField = :item");
         $updateStmt->bindParam(':newStock', $newStock, PDO::PARAM_INT);
         $updateStmt->bindParam(':item', $itemId, PDO::PARAM_INT);
         $updateStmt->execute();
       }
-    
+
       $this->db->commit();
-    
+
       return [
         'status' => 'success',
         'order_id' => $order_id,
@@ -98,7 +95,6 @@ class Orders
       $this->db->rollBack();
       return ['status' => 'error', 'message' => $e->getMessage()];
     }
-    
   }
 
   //create insertEncounter method encount_id,type,upid,order_id,date,rhie_status
