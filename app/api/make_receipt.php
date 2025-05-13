@@ -191,7 +191,7 @@ try {
     $tm_amount = $total_insured;
     $tm_amount_not_printed = $total_insured_not_printed;
   }
-  $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount_line + $tm_amount;
+  $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount_line;
 
   echo json_encode([
     "status" => "success",

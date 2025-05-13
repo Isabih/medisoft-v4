@@ -872,6 +872,7 @@ $(document).ready(function () {
 
         setText("not_insured", data.total_not_insured);
         setText("ambulance", data.total_ambulance);
+        setText("total_insured", data.total_insured);
 
         // Calculate and display total medical cost (tm)
         if (insurance === "PRIVE") {
