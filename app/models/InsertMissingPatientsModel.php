@@ -46,7 +46,7 @@ class InsertMissingPatientsModel
 
       $insurance_patient = $stmtInsuPat->fetch(PDO::FETCH_ASSOC);
       if ($client['insurance'] == 'PRIVE')
-      $final_insurance_id = 61; // Default insurance ID for PRIVE
+      $final_insurance_id = 62; // Default insurance ID for PRIVE
       else
       $final_insurance_id = $insurance_patient ? $insurance_patient['id'] : $insurance_id;
 

@@ -93,7 +93,7 @@ function displayPatients(patients) {
         </select>
       </td>
       <td>
-        <a href='#' class='btn btn-primary btn-sm go-rec-btn h6' data-id='${patient.patient_id}'>OK</a>
+        <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>OK</a>
         <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
       </td>
     `;
@@ -119,7 +119,7 @@ async function loadData() {
 }
 
 // Delegate event to dynamically created "Go" buttons
-$(document).on("click", ".go-rec-btn", function (e) {
+$(document).on("click", ".go-btn", function (e) {
   e.preventDefault();
   let client_id = $(this).data("id"); // Get patient ID
   let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
@@ -152,9 +152,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-$(document).on("click", ".go-rec-btn", function () {
+$(document).on("click", ".go-btn", function () {
   let row = $(this).closest("tr");
-  let client_id = row.find(".go-rec-btn").data("id"); // Patient ID
+  let client_id = row.find(".go-btn").data("id"); // Patient ID
   let service_id = row.find(".service").val(); // Selected Service
   let date = row.find(".visit-date").val(); // Selected Date
 
