@@ -1,6 +1,7 @@
 <?php
 
-function getClientInfo($code) {
+function getClientInfo($code)
+{
   require_once '../link2.php';
 
   try {
@@ -43,8 +44,7 @@ function getClientInfo($code) {
     LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
     JOIN upid_patients u ON p.patient_id = u.client_id
-    WHERE p.patient_id LIKE :code
-    LIMIT 1";
+    WHERE p.patient_id LIKE :code LIMIT 1";
 
     $stmt = $conn->prepare($sql);
     $searchTerm = "$code%";
@@ -52,6 +52,27 @@ function getClientInfo($code) {
     $stmt->execute();
 
     return $stmt->fetch(PDO::FETCH_ASSOC);
+  } catch (PDOException $e) {
+    return ["error" => "DB error: " . $e->getMessage()];
+  }
+}
+function getClientService($code)
+{
+  require_once '../link2.php';
+
+  try {
+    $db = new Database();
+    $conn = $db->connect();
+
+    $sql = "SELECT DISTINCT s.service FROM clientts c
+            LEFT JOIN services s ON c.service_id = s.id LEFT JOIN patients p ON c.client_id = p.patient_id
+
+            WHERE p.patient_id = :code";
+
+    $stmt = $conn->prepare($sql);
+    $stmt->execute([':code' => $code]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
   } catch (PDOException $e) {
     return ["error" => "DB error: " . $e->getMessage()];
   }

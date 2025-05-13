@@ -59,9 +59,9 @@ if ($httpCode === 200) {
     $upid = htmlspecialchars($res['data']['upi']);
 
     // Save to DB
-    // $insert = $pdo->prepare("INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, 0, 1)");
-    // $docType = "TEMPID";
-    // $insert->execute([$upid, $docType, $temp]);
+    $insert = $pdo->prepare("INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, 0, 1)");
+    $docType = "TEMPID";
+    $insert->execute([$upid, $docType, $temp]);
 
     echo json_encode([
       "success" => true,
