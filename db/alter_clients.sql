@@ -80,3 +80,16 @@ UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save th
 
 ALTER TABLE clients
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 2 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+UPDATE patients c
+JOIN (
+    SELECT famille
+    FROM patients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM patients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;
