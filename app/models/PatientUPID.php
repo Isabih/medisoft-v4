@@ -13,7 +13,7 @@ class PatientUPID
 
   public function getPatientsWithoutUPID()
   {
-    $sql = "SELECT * FROM patients WHERE rhie_status = 0 AND patient_id NOT IN (SELECT patient_id FROM upid_patients)";
+    $sql = "SELECT * FROM patients WHERE rhie_status = 0";
     return $this->db->query($sql);
   }
 
