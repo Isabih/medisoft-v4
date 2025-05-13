@@ -1,5 +1,6 @@
 
--- update patients set the section to a fosaid from the address table
+UPDATE patients SET district = LEFT(CAST(sector AS CHAR), 2);
+
 UPDATE patients SET section = (SELECT fosaid FROM address) WHERE section = 0;
 
 UPDATE patients p JOIN (SELECT c.sector_id, MIN(c.cell_id) AS min_cell_id FROM cells_client c GROUP BY c.sector_id) AS cc ON cc.sector_id = p.sector SET p.cellule = cc.min_cell_id WHERE p.cellule = 0;
@@ -7,12 +8,18 @@ UPDATE patients p JOIN (SELECT c.sector_id, MIN(c.cell_id) AS min_cell_id FROM c
 
 UPDATE patients p JOIN(SELECT v.cell_id, MIN(v.village_id) AS min_village_id FROM villages v GROUP BY v.cell_id) AS vv ON vv.cell_id = p.cellule SET p.village = vv.min_village_id WHERE p.village = 0;
 
-SELECT *
-FROM patients
-WHERE LENGTH(famille) = 16 AND famille
-REGEXP '^[0-9]{16}$' AND rhie_status = 0;
-
-UPDATE patients SET nida = famille WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' AND rhie_status = 0
+UPDATE patients c
+JOIN (
+    SELECT famille
+    FROM patients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM patients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;
 
 UPDATE patients p
 JOIN (
