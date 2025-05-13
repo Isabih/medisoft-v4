@@ -17,7 +17,7 @@ class Diagnostic
 
         try {
             // Insert into hospital
-            $diag_sec = $data['diag_id_sec'] ?? 0; 
+            $diag_sec = $data['diag_id_sec'] ?? 0;
             $ref = $data['ref'] ?? ''; // Default value for ref if not provided
             $user = $_SESSION['name'] ?? ''; // session user name
             $user = $user; // Default value for user if not provided
@@ -143,7 +143,7 @@ class Diagnostic
 
     public function getReferOrders($client_id, $date = null)
     {
-        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0 LIMIT 15" ;
+        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0 LIMIT 15";
 
         if ($date) {
             $sql .= " AND date = :date";
@@ -170,7 +170,7 @@ class Diagnostic
 
             $stmt = $this->db->prepare($sql);
             $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
-            $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT); 
+            $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT);
             $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
             $stmt->execute();
 

@@ -2,7 +2,7 @@
 header("Content-Type: application/json");
 header("Access-Control-Allow-Origin: *");
 
-require_once '../../config/database.php'; // adjust to your DB connection file
+require_once '../../config/Database.php'; // adjust to your DB connection file
 
 try {
   // Get POST data
