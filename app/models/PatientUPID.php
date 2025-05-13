@@ -27,7 +27,7 @@ class PatientUPID
 
   public function getClientIdByPatientId($patientId)
   {
-    $sql = "SELECT client_id FROM patients WHERE patient_id = :patientId";
+    $sql = "SELECT client_id FROM patients WHERE patient_id = :patientId LIMIT 1";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([':patientId' => $patientId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);

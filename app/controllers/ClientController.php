@@ -125,6 +125,34 @@ class Client
     LEFT JOIN cells_client cc ON p.cellule= cc.cell_id
     LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
+    LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
+    WHERE p.patient_id = :code
+    LIMIT 1";
+    // $stmt = $this->link->prepare($sql);
+    // $stmt->execute(['client_id' => $client_id]);
+    $stmt = $this->link->prepare($sql);
+    $searchTerm = "$client_id%";  // Allow partial matches
+    $stmt->bindParam(':code', $client_id, PDO::PARAM_INT);
+    $stmt->execute();
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+  }
+
+  // Read a client by ID
+  public function readPatientById($client_id)
+  {
+    $sql = "SELECT p.nida,p.patient_id AS client_id, p.beneficiary, p.insurance_code, p.age, p.chef, p.famille, 
+    CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.id AS insu_id, i.insurance,u.upid,s.service, ip.categorie, ip.percentage,
+    CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
+    CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,c.service_id,dc.district,cc.cell,sc.sector,v.village,c.user_id
+    FROM clientts c
+    LEFT JOIN patients p ON c.client_id = p.patient_id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id    
+    LEFT JOIN districts_client dc ON p.district = dc.district_id
+    LEFT JOIN sectors_client sc ON p.sector = sc.sector_id
+    LEFT JOIN cells_client cc ON p.cellule= cc.cell_id
+    LEFT JOIN villages v ON p.village = v.village_id
+    LEFT JOIN services s ON c.service_id = s.id
     JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE p.patient_id LIKE :code
     LIMIT 1";
