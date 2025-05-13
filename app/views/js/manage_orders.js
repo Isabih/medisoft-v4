@@ -910,7 +910,6 @@ $(document).ready(function () {
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
         $("#orderAmbForm")[0].reset();
         loadAmbOrders(code, date, service);
         fetchOrders(code, date, insu);

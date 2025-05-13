@@ -4,6 +4,8 @@ $(document).ready(function () {
     var date = $("#date").val(); // Retrieve date from hidden input
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
+    var cat = $("#categorie").val(); // Retrieve insu from hidden input
+    alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -14,7 +16,7 @@ $(document).ready(function () {
     loadHospOrders(code, date, service);
     loadAmbOrders(code, date, service);
     fetchOrders(code, date, insu);
-    fetchAndDisplayInvoiceData(code, date, insu);
+    fetchAndDisplayInvoiceData(code, date, insu, cat);
   });
   async function fetchOrders(code, date, insu) {
     const msgEl = document.getElementById("responseMsg");
@@ -229,10 +231,11 @@ $(document).ready(function () {
         const date = $("input[name='date']").val();
         const service = $("#service").val();
         const insu = $("#insu").val();
+        const cat = $("#categorie").val();
 
         loadConsumOrders(code, date, service);
         fetchOrders(code, date, insu);
-        fetchAndDisplayInvoiceData(code, date, insu);
+        fetchAndDisplayInvoiceData(code, date, insu, cat);
       },
       error: function () {
         feedback.html(
@@ -497,7 +500,7 @@ $(document).ready(function () {
             success: function (res) {
               if (res.status === "success") {
                 loadConsumOrders(clientId, orderDate, service); // Reload orders after deletion
-                fetchAndDisplayInvoiceData(clientId, orderDate, insu); // optional
+                fetchAndDisplayInvoiceData(code, date, insu);
               }
             },
             error: function () {
@@ -595,7 +598,7 @@ $(document).ready(function () {
               success: function (res) {
                 if (res.status === "success") {
                   loadActsOrders(clientId, orderDate, service); // Reload orders after deletion
-                  fetchAndDisplayInvoiceData(clientId, orderDate, insu); // optional
+                  fetchAndDisplayInvoiceData(code, date, insu);
                 }
               },
               error: function (xhr, status, error) {
@@ -802,7 +805,8 @@ $(document).ready(function () {
         console.log("Response from server:", res);
         if (res.status === "success") {
           loadAmbOrders(clientId, orderDate); // Reload orders after deletion
-          fetchAndDisplayInvoiceData(clientId, clientId, insu);
+          // fetchAndDisplayInvoiceData(clientId, clientId, insu);
+          fetchAndDisplayInvoiceData(code, date, insu);
         } else {
           alert("Failed to delete order: " + res.message);
         }

@@ -1,4 +1,9 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<?php
+session_start();
+$service = $_GET['service'];
+?>
+<!DOCTYPE html
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -9,32 +14,33 @@
 	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
 	<script type="text/javascript">
 		hs.graphicsDir = 'highslide/graphics    /';
-    hs.outlineType = 'rounded-    white';
-    hs.wrapperClassName = 'draggable-header';
+		hs.outlineType = 'rounded-    white';
+		hs.wrapperClassName = 'draggable-header';
 	</script>
 	<style>
 		@page {
 			size: 25cm 31.7cm;
 			margin: 25mm 35mm 25mm 35mm;
-    }
-		
-    body {
+		}
+
+		body {
 			font-family: verdana, sans-serif;
 			font-size: 10px;
-    }
-		
-    p {
+		}
+
+		p {
 			font-size: 1.5em;
-    }
-    .dropdown {
+		}
+
+		.dropdown {
 			position: absolute;
 			display: inline-block;
 			z-index: 1;
 			top: 350px;
 			left: -150px;
-    }
-		
-    .dropdown-content {
+		}
+
+		.dropdown-content {
 			position: absolute;
 			display: block;
 			background-color: #f1f1f1;
@@ -45,80 +51,84 @@
 			border-radius: 0px 10% 10% 0%;
 			top: 350px;
 			position: fixed;
-    }
-		
-    .dropdown-content a {
+		}
+
+		.dropdown-content a {
 			color: black;
 			padding: 12px 16px;
 			text-decoration: none;
 			display: block;
-    }
-		
-    .dropdown-content a:hover {
+		}
+
+		.dropdown-content a:hover {
 			background-color: #ddd;
 			border-radius: 30%;
-    }
-		
-    .dropdown:hover .dropdown-content {
+		}
+
+		.dropdown:hover .dropdown-content {
 			display: block;
 			left: 0px;
-    }
-		
-    .dropdown:hover .dropbtn {
+		}
+
+		.dropdown:hover .dropbtn {
 			background-color: #3e8e41;
-    }
+		}
 	</style>
 	<?php
-		include ('link.php');
-		session_start();
-		$percentage = $_SESSION['percentage'];
-		
-		error_reporting(E_ERROR | E_PARSE);
-		$date = $_GET['date'];
-		$id = $_GET['client_id'];
-		$vn = $_GET['vn'];
-		$section = "SELECT date,voucher_rssb FROM orders WHERE client_id='$id' AND date='$date' ORDER BY time ASC LIMIT 1";// get the location 
-		$retval = mysqli_query($link,$section);
-		if(! $retval )
-		{ die('Could not get data: ' . mysqli_error($link)); }    
-		while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-		{ $tim=$row['date']; $rssb_vn=$row['voucher_rssb'];}
-		
-		$qry="UPDATE orders SET printed=1 WHERE client_id='$id' AND date='$date'";							
-		$qry_run=mysqli_query($link,$qry);
-		if(!$qry_run){ die('Could not Update data :'.mysqli_error($link)); }
+	include('link.php');
+	session_start();
+	$percentage = $_SESSION['percentage'];
+
+	error_reporting(E_ERROR | E_PARSE);
+	$date = $_GET['date'];
+	$id = $_GET['client_id'];
+	$vn = $_GET['vn'];
+	$section = "SELECT date,voucher_rssb,service FROM orders WHERE client_id='$id' AND date='$date'  AND service = '$service'  ORDER BY time ASC LIMIT 1"; // get the location 
+	$retval = mysqli_query($link, $section);
+	if (! $retval) {
+		die('Could not get data: ' . mysqli_error($link));
+	}
+	while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+		$tim = $row['date'];
+		$rssb_vn = $row['voucher_rssb'];
+	}
+
+	$qry = "UPDATE orders SET printed=1 WHERE client_id='$id' AND date='$date'";
+	$qry_run = mysqli_query($link, $qry);
+	if (!$qry_run) {
+		die('Could not Update data :' . mysqli_error($link));
+	}
 	?>
 	<?php
-		$section = "SELECT * FROM clients WHERE client_id='$id'";// get the location 
-		$retval = mysqli_query($link,$section);
-		if(! $retval )
-		{
-			die('Could not get data: ' . mysqli_error($link));
-		}    
-		while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-		{                  
-			$client_id=$row['client_id'];
-			$insurance=$row['insurance'];
-			$insurance_code=$row['insurance_code'];
-			$cate=$row['categorie'];
-			$famille=$row['famille'];
-			$chef=$row['chef'];
-			$beneficiary=$row['beneficiary'];
-			$serie=$row['serie'];
-			$adherent=$row['adherent'];
-			$department_aff=$row['department_aff'];
-			$age=$row['age'];
-			$sex=$row['sex'];				  
-			$prisoner=$row['prisoner'];				  
-			$police=$row['police'];
-			$tel=$row['tel'];
-			$date1=$row['date'];
-			$mois=$row['mois'];
-			$time=$row['time'];
-		}                               
+	$section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
+	$retval = mysqli_query($link, $section);
+	if (! $retval) {
+		die('Could not get data: ' . mysqli_error($link));
+	}
+	while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+		$client_id = $row['client_id'];
+		$insurance = $row['insurance'];
+		$insurance_code = $row['insurance_code'];
+		$cate = $row['categorie'];
+		$famille = $row['famille'];
+		$chef = $row['chef'];
+		$beneficiary = $row['beneficiary'];
+		$serie = $row['serie'];
+		$adherent = $row['adherent'];
+		$department_aff = $row['department_aff'];
+		$age = $row['age'];
+		$sex = $row['sex'];
+		$prisoner = $row['prisoner'];
+		$police = $row['police'];
+		$tel = $row['tel'];
+		$date1 = $row['date'];
+		$mois = $row['mois'];
+		$time = $row['time'];
+	}
 	?>
-	<title>MUSA FORM | <?php echo $insurance_code; ?> | CLIENT ID: <?php echo $id; ?> | DATE: <?php echo $date; ?></title>
-	
+	<title>MUSA FORM | <?php echo $insurance_code; ?> | CLIENT ID: <?php echo $id; ?> | DATE: <?php echo $date; ?>
+	</title>
+
 </head>
 
 <body style="background-color:#666;">
@@ -149,7 +159,7 @@
 				<th></th>
 				<th></th>
 				<th colspan="6" width="549">HEALTH CARE INVOICE/FACTURE POUR SOINS DE SANTE
-					Nº<?php echo '<u><b style="color:#07B029; font-size:34px">&nbsp;'.$rssb_vn.'</b></u><i><font color="blue">&nbsp;&nbsp;CODE:'.$id.'</font></i><br>'; ?>
+					Nº<?php echo '<u><b style="color:#07B029; font-size:34px">&nbsp;' . $rssb_vn . '</b></u><i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>'; ?>
 				</th>
 			</tr>
 		</table>
@@ -165,26 +175,24 @@
 				<tr>
 					<th scope="row" colspan="5">Health facility name/Nom de la formation sanitaire: </th>
 					<th style="width:16%;" colspan="5">
-						<?php 
-							$section = "SELECT * FROM address  LIMIT 1";// get the location 
-							$retval = mysqli_query($link,$section);
-							if(! $retval )
-							{
-								die('Could not get data: ' . mysqli_error($link));
-							}    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$district=$row['district'];
-								$section1=$row['hc'];
-								echo strtoupper($row['hc']);
-							}
+						<?php
+						$section = "SELECT * FROM address  LIMIT 1"; // get the location 
+						$retval = mysqli_query($link, $section);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$district = $row['district'];
+							$section1 = $row['hc'];
+							echo strtoupper($row['hc']);
+						}
 						?>
 						HC
 					</th>
 					<th style="width:6%;"></th>
 					<th style="width:30%;"></th>
 				</tr>
-				
+
 				<tr>
 					<th scope="row" colspan="3">District name/Nom du District: <?php echo strtoupper($district); ?></th>
 					<th style="width:6%;" colspan=""></th>
@@ -204,7 +212,7 @@
 					<th>
 						<table border="1" class=" mt-1 ml-1">
 							<tr>
-								<th style="width:20px;"> <?php echo '&nbsp;<b>&#10004;</b>';?> </th>
+								<th style="width:20px;"> <?php echo '&nbsp;<b>&#10004;</b>'; ?> </th>
 							</tr>
 						</table>
 					</th>
@@ -221,12 +229,14 @@
 			</tbody>
 		</table>
 		<!-- =======================END HEALTH FACILITY INFORMATION====================== -->
-		
+
 		<!-- ============================PATIENT INFORMATION================================ -->
-		<table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0" cellspacing="0" border="1">
+		<table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0"
+			cellspacing="0" border="1">
 			<tr style="border:2px solid #000;">
 				<th style="padding-left:1px;" colspan="5">
-					<div style="background-color:#CCC;"><strong>II. PATIENT INFORMATION/INFORMATION SUR LE PATIENT</strong></div>
+					<div style="background-color:#CCC;"><strong>II. PATIENT INFORMATION/INFORMATION SUR LE
+							PATIENT</strong></div>
 					<table border="0" class="border border-white" style="width:100%;" cellspacing="0" cellpadding="0">
 						<col width="81" />
 						<col width="100" />
@@ -246,7 +256,7 @@
 							<th colspan="3" width="449">
 								<table border="1" class=" mt-1 ml-1">
 									<tr class="border border-left-0 border-right-0 border-bottom-0">
-										<th style="width:280px;"> <?php echo '&nbsp;'.$insurance_code;?> </th>
+										<th style="width:280px;"> <?php echo '&nbsp;' . $insurance_code; ?> </th>
 									</tr>
 								</table>
 							</th>
@@ -274,13 +284,13 @@
 						</tr>
 						<tr>
 							<th colspan="3">Beneficiary name/Nom du
-								bénéficiaire:<b><u><?php echo '&nbsp;'.strtoupper($beneficiary);?></u></b></th>
-								<th colspan="" style="width:14%;">ID Number : <br> (If exists)
+								bénéficiaire:<b><u><?php echo '&nbsp;' . strtoupper($beneficiary); ?></u></b></th>
+							<th colspan="" style="width:14%;">ID Number : <br> (If exists)
 							</th>
 							<th colspan="2">
 								<table border="1" class=" mt-1 ml-1">
 									<tr class="border border-left-0 border-right-0 border-bottom-0">
-										<th style="width:280px;"> <?php echo '&nbsp;'.$famille;?> </th>
+										<th style="width:280px;"> <?php echo '&nbsp;' . $famille; ?> </th>
 									</tr>
 								</table>
 							</th>
@@ -305,7 +315,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($department_aff=='Z') {echo '<b>&nbsp;&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($department_aff == 'Z') {
+												echo '<b>&nbsp;&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -315,7 +329,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($department_aff=='HZ') {echo '<b>&nbsp;&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($department_aff == 'HZ') {
+												echo '<b>&nbsp;&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -325,14 +343,22 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($department_aff=='HD') {echo '<b>&nbsp;&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($department_aff == 'HD') {
+												echo '<b>&nbsp;&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
 							</th>
 							<th colspan="7" style="width:40%;">
 								&nbsp;&nbsp;&nbsp;Telephone number/Numéro de
-								téléphone:<?php if ($tel!=='') {echo '&nbsp;<u><b>'.$tel.'</b></u>';}else{echo '________________';}?>
+								téléphone:<?php if ($tel !== '') {
+												echo '&nbsp;<u><b>' . $tel . '</b></u>';
+											} else {
+												echo '________________';
+											} ?>
 							</th>
 						</tr>
 						<tr>
@@ -342,7 +368,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($sex=='F') {echo '&nbsp;<b>&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($sex == 'F') {
+												echo '&nbsp;<b>&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -352,7 +382,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($sex=='M') {echo '&nbsp;<b>&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($sex == 'M') {
+												echo '&nbsp;<b>&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -365,14 +399,14 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:30px;">
-											<center> <?php echo $cate;?> </center>
+											<center> <?php echo $cate; ?> </center>
 										</th>
 									</tr>
 								</table>
 							</th>
 						</tr>
 						<tr>
-							<th colspan="6" style="width:47%;">Age:&nbsp;&nbsp;<b><?php echo $age;?></b></th>
+							<th colspan="6" style="width:47%;">Age:&nbsp;&nbsp;<b><?php echo $age; ?></b></th>
 							<th colspan="">
 								&nbsp;&nbsp;&nbsp;&nbsp;Prisonner/Prisonnier:
 							</th>
@@ -383,7 +417,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($prisoner=='Oui') {echo '<b>&nbsp;&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($prisoner == 'Oui') {
+												echo '<b>&nbsp;&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -395,7 +433,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($prisoner=='Non') {echo '<b>&nbsp;&#10004;</b>';}else{echo '<b>&nbsp;&#10004;</b>';}?>
+											<?php if ($prisoner == 'Non') {
+												echo '<b>&nbsp;&#10004;</b>';
+											} else {
+												echo '<b>&nbsp;&#10004;</b>';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -408,12 +450,14 @@
 			</tr>
 		</table>
 		<!-- ===========================END PATIENT INFORMATION ===========================  -->
-						
+
 		<!-- =========================== DETAILS OF MEDICAL ============================= -->
-		<table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0" cellspacing="0" border="1">
+		<table class="ml-4 mr-2 mt-1" style="border-collapse:collapse; border:2px solid #000; width:95%" cellpadding="0"
+			cellspacing="0" border="1">
 			<tr style="border:2px solid #000;">
 				<th style="padding-left:1px;" colspan="5">
-					<div style="background-color:#CCC;"><strong>III. DETAILS OF MEDICAL CARE RECEIVED/DETAILS DES SOINS RECUS</strong></div>
+					<div style="background-color:#CCC;"><strong>III. DETAILS OF MEDICAL CARE RECEIVED/DETAILS DES SOINS
+							RECUS</strong></div>
 					<table border="0" class="mt-1 border border-white">
 						<tr>
 							<th colspan="4">Type of medical visit/Type de visite médicale:</th>
@@ -421,16 +465,13 @@
 						</tr>
 						<tr>
 							<?php
-							if (!empty($id))
-							{
+							if (!empty($id)) {
 								$products = "SELECT client_id FROM orders WHERE client_id=$id AND type='hospitalisation' AND date='$date'";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
 									die('Could not get data: ' . mysqli_error($link));
-								}    
-								if($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)>0)
-								{              
+								}
+								if ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC) > 0) {
 									echo '<th colspan="">Outpatient/Ambulatoire</th>
 									<th colspan="">
 									<table border="1" class=" mt-1 ml-1">
@@ -448,9 +489,7 @@
 									</table>
 									</th>
 									<th colspan="15"></th>';
-								}
-								else
-								{
+								} else {
 									echo '<th colspan="">Outpatient/Ambulatoire</th>
 									<th colspan="">
 									<table border="1" class=" mt-1 ml-1">
@@ -482,22 +521,23 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<?php
-											$pos = "SELECT cases FROM orders WHERE date='$date' AND client_id='$id' AND cases=1";
-											$retval1 = mysqli_query($link,$pos);
-											if(! $retval1 )
-											{
-												die('Could not get data: ' . mysqli_error($link));
-											}    
-											if(mysqli_num_rows($retval1)>0)
-											{
-												while($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC))
-												{
-													$cas=$rowp['cases'];			 			 
-												}
+										$pos = "SELECT cases FROM orders WHERE date='$date' AND client_id='$id' AND cases=1";
+										$retval1 = mysqli_query($link, $pos);
+										if (! $retval1) {
+											die('Could not get data: ' . mysqli_error($link));
+										}
+										if (mysqli_num_rows($retval1) > 0) {
+											while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+												$cas = $rowp['cases'];
 											}
+										}
 										?>
 										<th style="width:20px;">
-											<?php if ($cas==0) {echo '&nbsp;<b>&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($cas == 0) {
+												echo '&nbsp;<b>&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -507,7 +547,11 @@
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($cas==1) {echo '&nbsp;<b>&#10004;</b>';}else{echo '&nbsp;&nbsp;';}?>
+											<?php if ($cas == 1) {
+												echo '&nbsp;<b>&#10004;</b>';
+											} else {
+												echo '&nbsp;&nbsp;';
+											} ?>
 										</th>
 									</tr>
 								</table>
@@ -569,68 +613,63 @@
 			</tr>
 		</table>
 		<?php
-			$query="SELECT COUNT(*) AS cnt FROM orders WHERE client_id=$id AND insured=1 AND date='$date'";
-			$retval = mysqli_query($link,$query);
-			if(! $retval )
-			{ die('Could not get data: ' . mysqli_error($link)); }                         
-			while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-			{ $cnt=$row['cnt'];
-				if($cnt>=20 && $cnt<=23)
-				{
-					echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:8.5px;">';
-				}elseif($cnt>=24 && $cnt<=28)
-				{
-					echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:7.5px;">';
-				}elseif($cnt>=29)
-				{
-					echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:7px;">';
-				}
-				else
-				{
-					echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;">';		
-				} 
-			}             
+		$query = "SELECT COUNT(*) AS cnt FROM orders WHERE client_id=$id AND insured=1 AND date='$date'";
+		$retval = mysqli_query($link, $query);
+		if (! $retval) {
+			die('Could not get data: ' . mysqli_error($link));
+		}
+		while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+			$cnt = $row['cnt'];
+			if ($cnt >= 20 && $cnt <= 23) {
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:8.5px;">';
+			} elseif ($cnt >= 24 && $cnt <= 28) {
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:7.5px;">';
+			} elseif ($cnt >= 29) {
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;font-size:7px;">';
+			} else {
+				echo '<center><div style="background-color:#FFF;position:inherit;width:95%;height:537px;border:1px solid #000;margin-left:-5px;">';
+			}
+		}
 		?>
 		<div style="background-color:#CCC;text-align:left;"><strong>DIAGNOSIS/DIAGNOSTIC</strong></div>
 		<?php
-			if (!empty($id))
-			{
-				$products = "SELECT dc.user AS nurse, d.english FROM diag_client dc INNER JOIN diags d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date'";
-				$retval = mysqli_query($link, $products);
-				if (!$retval) {
-					die('Could not get data: ' . mysqli_error($link));
+		if (!empty($id)) {
+			$products = "SELECT dc.user AS nurse, d.english FROM diag_client dc INNER JOIN diags d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date'";
+			$retval = mysqli_query($link, $products);
+			if (!$retval) {
+				die('Could not get data: ' . mysqli_error($link));
+			}
+
+			$isFirstRow = true;
+			while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+				if ($isFirstRow) {
+					echo '<b><i>First</i></b>';
+					$isFirstRow = false;
+				} else {
+					echo ' ,';
 				}
-				
-				$isFirstRow = true;
-				while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-					if ($isFirstRow) {
-						echo '<b><i>First</i></b>'; 
-						$isFirstRow = false;
-					} else {
-						echo ' ,'; 
-					}
-					echo '<i><b>- <font color="blue">' . $row['english'] . '</font></b></i>  / ';
+				echo '<i><b>- <font color="blue">' . $row['english'] . '</font></b></i>  / ';
+			}
+
+			$products1 = "SELECT dc.user AS nurse, d.diagnostic FROM diag_client_s dc INNER JOIN diagnostic d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date'";
+
+			$retval2 = mysqli_query($link, $products1);
+
+			if (!$retval2) {
+				die('Could not get data: ' . mysqli_error($link));
+			}
+
+			$isFirstRow = true;
+			while ($row = mysqli_fetch_array($retval2, MYSQLI_ASSOC)) {
+				if ($isFirstRow) {
+					echo '<b><i>Second</i></b>';
+					$isFirstRow = false;
+				} else {
+					echo ' , ';
 				}
-				
-				$products1 = "SELECT dc.user AS nurse, d.diagnostic FROM diag_client_s dc INNER JOIN diagnostic d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date'";
-				
-				$retval2 = mysqli_query($link, $products1);
-				
-				if (!$retval2) {
-					die('Could not get data: ' . mysqli_error($link));
-				}
-				
-				$isFirstRow = true;
-				while ($row = mysqli_fetch_array($retval2, MYSQLI_ASSOC)) {
-					if ($isFirstRow) {
-						echo '<b><i>Second</i></b>';
-						$isFirstRow = false;
-					} else {
-						echo ' , '; 
-					}
-					echo '<i><b>- <font color="blue">' . $row['diagnostic'] . '</font></b></i></td></tr>';
-				}
-			}	 		  
+				echo '<i><b>- <font color="blue">' . $row['diagnostic'] . '</font></b></i></td></tr>';
+			}
+		}
 		?>
 		<table border="1">
 			<tr style="border:2px solid #000;">
@@ -643,522 +682,509 @@
 			<tr>
 				<th style="width:8%">Consultation</th>
 				<th>
-					<?php 
-						$cons=0;
-						$tot=0;
-						if (!empty($id))
-						{
-							// use join to get the act name from acts table and orders table
-							$products = "SELECT o.user,o.unityp,a.act FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='$date' AND o.deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link));   }                         
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$nurse_id=$row['user'];
-								$cons+=$row['unityp'];
-								echo '<b>&nbsp;'.$row['act'].'</b><br>';
+					<?php
+					$cons = 0;
+					$tot = 0;
+					if (!empty($id)) {
+						// use join to get the act name from acts table and orders table
+						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='$date' AND o.deleted=0 AND o.service = '$service'";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$nurse_id = $row['user'];
+							$cons += $row['unityp'];
+							echo '<b>&nbsp;' . $row['act'] . '</b><br>';
+						}
+					}
+					?>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+								$products = "SELECT quantity FROM orders WHERE client_id=$id AND type='consultation' AND date='$date' AND deleted=0";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									echo '&nbsp;' . $row['quantity'] . '<br>';
+								}
 							}
-						}
-					?>
+							?>
+							<b></center>
 				</th>
 				<th>
 					<center><b>
-					<?php 
-						if (!empty($id))
-						{
-							$products = "SELECT quantity FROM orders WHERE client_id=$id AND type='consultation' AND date='$date' AND deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{  die('Could not get data: ' . mysqli_error($link)); }                         
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{  echo '&nbsp;'.$row['quantity'].'<br>';  }
-						}
-					?>
-					<b></center>
-				</th>
-				<th>
-					<center><b>
-					<?php 
-						if (!empty($id))
-						{
-							$products = "SELECT unityp FROM orders WHERE client_id=$id AND type='consultation' AND date='$date' AND deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link)); }                         
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{  echo '&nbsp;'.$row['unityp'].'Frw<br>';   }
-						}
-					?>
-					<b></center>
-				</th>
-				<th>
-					<center><b>
-					<?php 
-						if (!empty($id))
-						{
-							$products = "SELECT unityp,quantity FROM orders WHERE client_id=$id AND type='consultation' AND date='$date' AND deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{
-								die('Could not get data: ' . mysqli_error($link));
-							}                         
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{              
-								echo '<b>&nbsp;'.$row['unityp']*$row['quantity'].'Frw</b><br>';
+							<?php
+							if (!empty($id)) {
+								$products = "SELECT unityp FROM orders WHERE client_id=$id AND type='consultation' AND date='$date' AND deleted=0";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									echo '&nbsp;' . $row['unityp'] . 'Frw<br>';
+								}
 							}
-						}		  
-						echo '<div style=" border-top:1px solid #000;">'.$cons.'Frw</div>'
-					?>
-					</b></center>
+							?>
+							<b></center>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+								$products = "SELECT unityp,quantity FROM orders WHERE client_id=$id AND type='consultation' AND date='$date' AND deleted=0";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									echo '<b>&nbsp;' . $row['unityp'] * $row['quantity'] . 'Frw</b><br>';
+								}
+							}
+							echo '<div style=" border-top:1px solid #000;">' . $cons . 'Frw</div>'
+							?>
+						</b></center>
 				</th>
 			</tr>
-			
+
 			<tr>
 				<th>Laboratory tests/Examens de laboratoire</th>
 				<th>
-					<?php 
-						$lab=0;
-						$lab_not=0;//lab not covered by the insurance 
-						$i=0;
-						$total=0;
-						if (!empty($id))
-						{
-							// use join to get the act name from acts table and orders table
-							$products = "SELECT o.unityp,o.item,a.act_id,o.insured,a.act FROM orders o
-							INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='laboratoire' AND o.date='$date' AND o.deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval ){ die('Could not get data: ' . mysqli_error($link));  }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								// $i++;
-								$actid=$row['act_id'];
-								$unitpl=$row['unityp'];
-								$itm=$row['item'];
-								$qttyl=$row['quantity'];
-								if ($row['insured']=='1')
-								{                
-									$retval1s = mysqli_query($link,"SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$actid' AND client_id='$id' AND date='$date'");
-									if(! $retval1s ){  die('Could not get data: ' . mysqli_error($link)); }    
-									while($rowz = mysqli_fetch_array($retval1s, MYSQLI_ASSOC))
-									{
-										$azjm=$rowz['cn'];			               	
-										if($azjm<1){
-											$lab+=0;                
-										}else{ 
-											$lab+=$row['unityp'];                			 				  
-										}
-									}
-								}//calculation for insured services 
-								else
-								{$lab_not+=$row['unityp'];}//calculation for not insured services 
-								if($actid==10 || $actid==11 || $actid==12 || $actid==113 || $actid==114 || $actid==115 || $actid==110 || $actid==111 || $actid==112 || $actid==127 || $actid==125 || $actid==124 || $actid==126 || $actid==133 || $actid==130 || $actid==131 || $actid==132){
-									echo '<b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;'.$row['act'];	
-								}else{
-									$i++;
-									echo '<b>&nbsp;'.$i.'-'.$row['act'];	
-								}
-								
-								$pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$id' AND date='$date'";
-								$retval1 = mysqli_query($link,$pos);
-								if(! $retval1 ){  die('Could not get data: ' . mysqli_error($link)); }    
-								while($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC))
-								{
-									$azm=$rowp['pos_neg_result'];			 
-									$azc=$rowp['comment'];			 
-									// }
-									if($azm==1){
-										echo'<b>(<font color="red">Positive</font>)</b>';
-										'</b><br>';				 				  
-									}elseif($azm==3){
-										echo'<b>(<font color="green">Negative</font>)</b>';
-										'</b><br>';	
-									}elseif($azm==4){
-										echo'<b>(<font color="red">Not Done</font>)</b>';
-										'</b><br>';	
-									}else{
-										if($azm==2){
-											echo'<b>(<font color="blue">'.$azc.'</font>)</b>';
-											'</b><br>';	
-										}else{
-											echo'<b>(<font color="red">'.$azm.'</font>)</b>';
-											'</b><br>';	
-										}
-									}
-								}
-								echo'<br>';			 				  
-							}
-							$total+=$lab;				  
+					<?php
+					$lab = 0;
+					$lab_not = 0; //lab not covered by the insurance 
+					$i = 0;
+					$total = 0;
+					if (!empty($id)) {
+						// use join to get the act name from acts table and orders table
+						$products = "SELECT o.unityp,o.item,a.act_id,o.insured,a.act, o.service FROM orders o
+							INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='laboratoire' AND o.date='$date' AND o.deleted=0 AND o.service = '$service'";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
 						}
-					?>
-				</th>
-				<th>
-					<center><b>
-					<?php 
-						if (!empty($id))
-						{
-							$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date' AND deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{  die('Could not get data: ' . mysqli_error($link));    }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							// $i++;
+							$actid = $row['act_id'];
+							$unitpl = $row['unityp'];
+							$itm = $row['item'];
+							$qttyl = $row['quantity'];
+							if ($row['insured'] == '1') {
+								$retval1s = mysqli_query($link, "SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$actid' AND client_id='$id' AND date='$date'");
+								if (! $retval1s) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($rowz = mysqli_fetch_array($retval1s, MYSQLI_ASSOC)) {
+									$azjm = $rowz['cn'];
+									if ($azjm < 1) {
+										$lab += 0;
+									} else {
+										$lab += $row['unityp'];
+									}
+								}
+							} //calculation for insured services 
+							else {
+								$lab_not += $row['unityp'];
+							} //calculation for not insured services 
+							if ($actid == 10 || $actid == 11 || $actid == 12 || $actid == 113 || $actid == 114 || $actid == 115 || $actid == 110 || $actid == 111 || $actid == 112 || $actid == 127 || $actid == 125 || $actid == 124 || $actid == 126 || $actid == 133 || $actid == 130 || $actid == 131 || $actid == 132) {
+								echo '<b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;' . $row['act'];
+							} else {
 								$i++;
-								$unitpl=$row['unityp'];
-								$qttyl=$row['quantity'];
-								if ($row['insured']=='1')
-								$lab+=$row['unityp'];//calculation for insured services 
-								else
-								$lab_not+=$row['unityp'];//calculation for not insured services 
-								echo '&nbsp;'.$row['quantity'].'<br>';				 				  
-							}			  
+								echo '<b>&nbsp;' . $i . '-' . $row['act'];
+							}
+
+							$pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$id' AND date='$date'";
+							$retval1 = mysqli_query($link, $pos);
+							if (! $retval1) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+								$azm = $rowp['pos_neg_result'];
+								$azc = $rowp['comment'];
+								// }
+								if ($azm == 1) {
+									echo '<b>(<font color="red">Positive</font>)</b>';
+									'</b><br>';
+								} elseif ($azm == 3) {
+									echo '<b>(<font color="green">Negative</font>)</b>';
+									'</b><br>';
+								} elseif ($azm == 4) {
+									echo '<b>(<font color="red">Not Done</font>)</b>';
+									'</b><br>';
+								} else {
+									if ($azm == 2) {
+										echo '<b>(<font color="blue">' . $azc . '</font>)</b>';
+										'</b><br>';
+									} else {
+										echo '<b>(<font color="red">' . $azm . '</font>)</b>';
+										'</b><br>';
+									}
+								}
+							}
+							echo '<br>';
 						}
+						$total += $lab;
+					}
 					?>
-					</b></center>
 				</th>
 				<th>
 					<center><b>
-						<?php 
-							if (!empty($id))
-							{
-								$products = "SELECT item,unityp,quantity,insured FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date' AND deleted=0";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link));  }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
+							<?php
+							if (!empty($id)) {
+								$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date' AND deleted=0";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 									$i++;
-									$ite=$row['item'];
-									$unitpl=$row['unityp'];
-									$qttyl=$row['quantity'];
-									if ($row['insured']=='1')
-									{$lab+=$row['unityp'];}//calculation for insured services 
+									$unitpl = $row['unityp'];
+									$qttyl = $row['quantity'];
+									if ($row['insured'] == '1')
+										$lab += $row['unityp']; //calculation for insured services 
 									else
-									{$lab_not+=$row['unityp'];}//calculation for not insured services 
-									
-									$retval1s = mysqli_query($link,"SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$ite' AND client_id='$id' AND date='$date'");
-									if(! $retval1s ){  die('Could not get data: ' . mysqli_error($link)); }    
-									while($rowz = mysqli_fetch_array($retval1s, MYSQLI_ASSOC))
-									{
-										$azjm=$rowz['cn'];			               	
-										if($azjm<1){
+										$lab_not += $row['unityp']; //calculation for not insured services 
+									echo '&nbsp;' . $row['quantity'] . '<br>';
+								}
+							}
+							?>
+						</b></center>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+								$products = "SELECT item,unityp,quantity,insured FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date' AND deleted=0";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									$i++;
+									$ite = $row['item'];
+									$unitpl = $row['unityp'];
+									$qttyl = $row['quantity'];
+									if ($row['insured'] == '1') {
+										$lab += $row['unityp'];
+									} //calculation for insured services 
+									else {
+										$lab_not += $row['unityp'];
+									} //calculation for not insured services 
+
+									$retval1s = mysqli_query($link, "SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$ite' AND client_id='$id' AND date='$date'");
+									if (! $retval1s) {
+										die('Could not get data: ' . mysqli_error($link));
+									}
+									while ($rowz = mysqli_fetch_array($retval1s, MYSQLI_ASSOC)) {
+										$azjm = $rowz['cn'];
+										if ($azjm < 1) {
 											echo '&nbsp;0Frw<br>';
-										}else{
-											echo '&nbsp;'.$row['unityp'].'Frw<br>';
+										} else {
+											echo '&nbsp;' . $row['unityp'] . 'Frw<br>';
 										}
 									}
-								}			  
+								}
 							}
-						?>
-					</b></center>
+							?>
+						</b></center>
 				</th>
 				<th>
 					<center>
-					<?php 		  
-						if (!empty($id))
-						{
+						<?php
+						if (!empty($id)) {
 							$products = "SELECT item FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date' AND deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval ){ die('Could not get data: ' . mysqli_error($link)); }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{            
-								$ite=$row['item'];
-								$retval1s = mysqli_query($link,"SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$ite' AND client_id='$id' AND date='$date'");
-								if(! $retval1s ){  die('Could not get data: ' . mysqli_error($link)); }    
-								while($rowz = mysqli_fetch_array($retval1s, MYSQLI_ASSOC))
-								{
-									$azjm=$rowz['cn'];			               	
-									if($azjm<1){
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$ite = $row['item'];
+								$retval1s = mysqli_query($link, "SELECT count(pos_neg_result) AS cn FROM lab_results WHERE exam_id='$ite' AND client_id='$id' AND date='$date'");
+								if (! $retval1s) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($rowz = mysqli_fetch_array($retval1s, MYSQLI_ASSOC)) {
+									$azjm = $rowz['cn'];
+									if ($azjm < 1) {
 										echo '&nbsp;0Frw<br>';
-									}else{ 
-										echo '<b>&nbsp;'.$row['quantity']*$row['unityp'].'Frw</b><br>';				 				  
+									} else {
+										echo '<b>&nbsp;' . $row['quantity'] * $row['unityp'] . 'Frw</b><br>';
 									}
 								}
-							}			  
+							}
 						}
-						echo'<div style=" border-top:1px solid #000;"><strong>'.$total.'Frw</strong></div>'; 
-					?>
+						echo '<div style=" border-top:1px solid #000;"><strong>' . $total . 'Frw</strong></div>';
+						?>
 					</center>
 				</th>
 			</tr>
 
 			<tr>
 				<th>Hospitalization/Hospitalisation <br> From/Du
-					<?php              
-						if (!empty($id))
-						{
-							$products = "SELECT entry_date FROM hospitals WHERE client_id=$id AND date='$date' /*AND deleted = 0*/";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link));} 
-							if(mysqli_num_rows($retval)>0)
-							{				     
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{ echo ':<b><u>&nbsp;'.$row['entry_date'].'</u></b>'; } 
-							}else{ echo ': ...................'; }			              		  
-							
-						}
-					?>
-					<br> To/Au
-					<?php              
-						if (!empty($id))
-						{
-							$products = "SELECT exit_date FROM hospitals WHERE client_id=$id AND date='$date' /*AND deleted = 0*/";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link));}
-							if(mysqli_num_rows($retval)>0)
-							{	
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{ echo ':<b><u>&nbsp;'.$row['exit_date'].'</u></b>'; }             		  
-							}else{ echo ': ...................'; }			  
-							
-						}
-					?>
-				</th>
-				<th>
-					<?php 
-						$i=0;
-						$tot=0;
-						$hosp=0;
-						$hosp_not=0;
-						$total3=0;
-						if (!empty($id)):
-							// use join to get the act name from acts table and hospitals table
-							$products="SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 "; 
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{  die('Could not get data: ' . mysqli_error($link));  }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$unitph=$row['unityp'];
-								$qttyh=$row['quantity'];
-								$tot=$row['quantity']*$row['unityp'];
-								if ($row['insured']=='1')
-									$hosp+=$tot;
-								else
-									$hosp_not+=$tot;
-									$i++;
-								echo '<b>&nbsp;'.$i.'-'.$row['act'].'</b><br>';
-							}
-							$total3+=$hosp;				  
-						endif;
-					?>
-				</th>
-				<th>
-					<center><b>
-					<?php 
-						if (!empty($id))
-						{
-							// use join to get the act name from acts table and hospitals table
-							$products="SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{  die('Could not get data: ' . mysqli_error($link));  }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$unitph=$row['unityp'];
-								$qttyh=$row['quantity'];
-								$tot=$row['quantity']*$row['unityp'];
-								if ($row['insured']=='1')
-									$hosp+=$tot;
-								else
-									$hosp_not+=$tot;
-									$i++;
-								echo '&nbsp;'.$row['quantity'].'<br>';
-							}		  
-					
-						}
-					?>
-					</b></center>
-				</th>
-				<th>
-					<center><b>
-					<?php 
-						if (!empty($id))
-						{
-	
-							// use join to get the act name from acts table and hospitals table
-							$products="SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link)); }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$unitph=$row['unityp'];
-								$qttyh=$row['quantity'];
-								$tot=$row['quantity']*$row['unityp'];
-								if ($row['insured']=='1')
-									$hosp+=$tot;
-								else
-									$hosp_not+=$tot;
-								$i++;
-								echo '&nbsp;'.$row['unityp'].'Frw<br>';
-							}		  
-							
-						}
-					?>
-					</b></center>
-				</th>
-				<th>
-					<center><b>
-					<?php 		  
-					if (!empty($id))
-					{
-						// use join to get the act name from acts table and hospitals table
-						$products="SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
-						
-						$retval = mysqli_query($link,$products);
-						if(! $retval )
-						{
+					<?php
+					if (!empty($id)) {
+						$products = "SELECT entry_date FROM hospitals WHERE client_id=$id AND date='$date' /*AND deleted = 0*/";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
 							die('Could not get data: ' . mysqli_error($link));
-						}    
-						while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-						{             
-							$tot=$row['quantity']*$row['unityp'];
-							echo '<b>&nbsp;'.$tot.'Frw</b><br>';
+						}
+						if (mysqli_num_rows($retval) > 0) {
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								echo ':<b><u>&nbsp;' . $row['entry_date'] . '</u></b>';
+							}
+						} else {
+							echo ': ...................';
 						}
 					}
-					echo '<div style=" border-top:1px solid #000;">'.$total3.'Frw</div>'; 
 					?>
-					</b></center>
+					<br> To/Au
+					<?php
+					if (!empty($id)) {
+						$products = "SELECT exit_date FROM hospitals WHERE client_id=$id AND date='$date' /*AND deleted = 0*/";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						if (mysqli_num_rows($retval) > 0) {
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								echo ':<b><u>&nbsp;' . $row['exit_date'] . '</u></b>';
+							}
+						} else {
+							echo ': ...................';
+						}
+					}
+					?>
+				</th>
+				<th>
+					<?php
+					$i = 0;
+					$tot = 0;
+					$hosp = 0;
+					$hosp_not = 0;
+					$total3 = 0;
+					if (!empty($id)):
+						// use join to get the act name from acts table and hospitals table
+						$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$unitph = $row['unityp'];
+							$qttyh = $row['quantity'];
+							$tot = $row['quantity'] * $row['unityp'];
+							if ($row['insured'] == '1')
+								$hosp += $tot;
+							else
+								$hosp_not += $tot;
+							$i++;
+							echo '<b>&nbsp;' . $i . '-' . $row['act'] . '</b><br>';
+						}
+						$total3 += $hosp;
+					endif;
+					?>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+								// use join to get the act name from acts table and hospitals table
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									$unitph = $row['unityp'];
+									$qttyh = $row['quantity'];
+									$tot = $row['quantity'] * $row['unityp'];
+									if ($row['insured'] == '1')
+										$hosp += $tot;
+									else
+										$hosp_not += $tot;
+									$i++;
+									echo '&nbsp;' . $row['quantity'] . '<br>';
+								}
+							}
+							?>
+						</b></center>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+
+								// use join to get the act name from acts table and hospitals table
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									$unitph = $row['unityp'];
+									$qttyh = $row['quantity'];
+									$tot = $row['quantity'] * $row['unityp'];
+									if ($row['insured'] == '1')
+										$hosp += $tot;
+									else
+										$hosp_not += $tot;
+									$i++;
+									echo '&nbsp;' . $row['unityp'] . 'Frw<br>';
+								}
+							}
+							?>
+						</b></center>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+								// use join to get the act name from acts table and hospitals table
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id JOIN hospitals h ON o.client_id=h.client_id WHERE o.client_id=$id AND o.type='hospitalisation' AND o.date='$date' AND o.deleted = 0 ";
+
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									$tot = $row['quantity'] * $row['unityp'];
+									echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
+								}
+							}
+							echo '<div style=" border-top:1px solid #000;">' . $total3 . 'Frw</div>';
+							?>
+						</b></center>
 				</th>
 			</tr>
-			
+
 			<tr>
 				<th>Medical procedures & consumables/Actes & consommables médicaux</th>
 				<th>
-					<?php 
-						$i=0;
-						$totc=0;
-						$conso=0;
-						$conso_not=0;
-						$total1=0;
-						if (!empty($id))
-						{
-							$products = "SELECT item,type,unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link)); }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$ity=$row['item'];
-								$tp=$row['type'];
-								$unitpc=$row['unityp'];
-								$qttyc=$row['quantity'];
-								$totc=$row['quantity']*$row['unityp'];
-								if ($row['insured']=='1')
-								$conso+=$totc;
-								else
-								$conso_not+=$totc;             
-								if ($row['insured']=='1')
-								{
-									if($tp=='soins')
-									{
-										$pr="SELECT act FROM acts WHERE act_id='$ity'";
-										$re = mysqli_query($link,$pr);
-										if(! $re )
-										{  die('Could not get data: ' . mysqli_error($link));  }    
-										while($rxow = mysqli_fetch_array($re, MYSQLI_ASSOC))
-										{
-											$i++;
-											echo '<b>&nbsp;'.$i.'-'.$rxow['act'].'</b><br>';
-										}
+					<?php
+					$i = 0;
+					$totc = 0;
+					$conso = 0;
+					$conso_not = 0;
+					$total1 = 0;
+					if (!empty($id)) {
+						$products = "SELECT item,type,unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$ity = $row['item'];
+							$tp = $row['type'];
+							$unitpc = $row['unityp'];
+							$qttyc = $row['quantity'];
+							$totc = $row['quantity'] * $row['unityp'];
+							if ($row['insured'] == '1')
+								$conso += $totc;
+							else
+								$conso_not += $totc;
+							if ($row['insured'] == '1') {
+								if ($tp == 'soins') {
+									$pr = "SELECT act FROM acts WHERE act_id='$ity'";
+									$re = mysqli_query($link, $pr);
+									if (! $re) {
+										die('Could not get data: ' . mysqli_error($link));
 									}
-									
-									if($tp=='consommable')
-									{
-										$pr="SELECT name_consommable FROM consommables WHERE id='$ity'";
-										$re = mysqli_query($link,$pr);
-										if(! $re )
-										{  die('Could not get data: ' . mysqli_error($link));  }    
-										while($rxow = mysqli_fetch_array($re, MYSQLI_ASSOC))
-										{
-											$i++;
-											echo '<b>&nbsp;'.$i.'-'.$rxow['name_consommable'].'</b><br>';
-										}
+									while ($rxow = mysqli_fetch_array($re, MYSQLI_ASSOC)) {
+										$i++;
+										echo '<b>&nbsp;' . $i . '-' . $rxow['act'] . '</b><br>';
+									}
+								}
+
+								if ($tp == 'consommable') {
+									$pr = "SELECT name_consommable FROM consommables WHERE id='$ity'";
+									$re = mysqli_query($link, $pr);
+									if (! $re) {
+										die('Could not get data: ' . mysqli_error($link));
+									}
+									while ($rxow = mysqli_fetch_array($re, MYSQLI_ASSOC)) {
+										$i++;
+										echo '<b>&nbsp;' . $i . '-' . $rxow['name_consommable'] . '</b><br>';
 									}
 								}
 							}
-							$total1+=$conso;				  
-						}				
+						}
+						$total1 += $conso;
+					}
 					?>
 				</th>
 				<th>
 					<center>
-						<?php 
-							if (!empty($id))
-							{
-								$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$unitpc=$row['unityp'];
-									$qttyc=$row['quantity'];
-									$totc=$row['quantity']*$row['unityp'];
-									if ($row['insured']=='1')
-									$conso+=$totc;
-									else
-									$conso_not+=$totc;
-									$i++;
-									if ($row['insured']=='1')
-									echo '<b>&nbsp;'.$row['quantity'].'</b><br>';
-								}	
+						<?php
+						if (!empty($id)) {
+							$products = "SELECT unityp,quantity,insured,service FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0 AND service = '$service'";
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
 							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$unitpc = $row['unityp'];
+								$qttyc = $row['quantity'];
+								$totc = $row['quantity'] * $row['unityp'];
+								if ($row['insured'] == '1')
+									$conso += $totc;
+								else
+									$conso_not += $totc;
+								$i++;
+								if ($row['insured'] == '1')
+									echo '<b>&nbsp;' . $row['quantity'] . '</b><br>';
+							}
+						}
 						?>
 					</center>
 				</th>
 				<th>
 					<center>
-						<?php 
-							if (!empty($id))
-							{
-								$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$unitpc=$row['unityp'];
-									$qttyc=$row['quantity'];
-									$totc=$row['quantity']*$row['unityp'];
-									if ($row['insured']=='1')
-									$conso+=$totc;
-									else
-									$conso_not+=$totc;
-									$i++;
-									if ($row['insured']=='1')
-									echo '<b>&nbsp;'.$row['unityp'].'Frw</b><br>';
-								}				  
+						<?php
+						if (!empty($id)) {
+							$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
 							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$unitpc = $row['unityp'];
+								$qttyc = $row['quantity'];
+								$totc = $row['quantity'] * $row['unityp'];
+								if ($row['insured'] == '1')
+									$conso += $totc;
+								else
+									$conso_not += $totc;
+								$i++;
+								if ($row['insured'] == '1')
+									echo '<b>&nbsp;' . $row['unityp'] . 'Frw</b><br>';
+							}
+						}
 						?>
 					</center>
 				</th>
 				<th>
 					<center>
-						<?php 		  
-							if (!empty($id))
-							{
-								$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{
-									die('Could not get data: ' . mysqli_error($link));
-								}    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$unitpc=$row['unityp'];
-									$qttyc=$row['quantity'];
-									$totc=$row['quantity']*$row['unityp'];           
-									if ($row['insured']=='1')
-									{
-										echo '<b>&nbsp;'.$totc.'Frw</b><br>';
-									}
-								}			  
-							}				
-							echo'<div style=" border-top:1px solid #000;"><strong>'.$total1.'Frw</strong></div>'; 
+						<?php
+						if (!empty($id)) {
+							$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0";
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$unitpc = $row['unityp'];
+								$qttyc = $row['quantity'];
+								$totc = $row['quantity'] * $row['unityp'];
+								if ($row['insured'] == '1') {
+									echo '<b>&nbsp;' . $totc . 'Frw</b><br>';
+								}
+							}
+						}
+						echo '<div style=" border-top:1px solid #000;"><strong>' . $total1 . 'Frw</strong></div>';
 						?>
 					</center>
 				</th>
@@ -1167,242 +1193,227 @@
 			<tr>
 				<th>Medicines/Médicaments (Form/Forme & dosage)</th>
 				<th>
-					<?php 
-						$i=0;
-						$tot=0;
-						$med=0;
-						$med_not=0;//not insured medecines 
-						$total2=0;
-						$a=0;
-						$b=0;
-						if (!empty($id))
-						{
-							// use join to get the act name from acts table and products table
-							$products = "SELECT o.unityp, o.quantity, p.description, o.insured FROM orders o JOIN products p ON o.item=p.prod_id WHERE o.client_id=$id AND o.type='med' AND o.date='$date' AND o.deleted = 0 ";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{  die('Could not get data: ' . mysqli_error($link)); }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$unitpm=$row['unityp'];
-								$itm=$row['description'];
-								$qtty=$row['quantity'];
-								$tot=$row['quantity']*$row['unityp'];
-								if ($row['insured']=='1')
-								$med+=$tot;
-								else
-								$med_not+=$tot;
-								$i++;
-								echo '<b>&nbsp;'.$i.'-'.$row['description'].'</b>';	
-								$pos = "SELECT posologie 
-								FROM orders o
-								INNER JOIN posologies po ON o.order_id=po.order_id 
-								WHERE o.client_id=$id AND o.date='$date'";
-								$retval1 = mysqli_query($link,$pos);
-								if(! $retval1 )
-								{
-									die('Could not get data: ' . mysqli_error($link));
-								}    
-								while($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC))
-								{
-									$posol=$rowp['posologie'];			 
-								}
-								echo'<b>(<font color="green">'.$posol.'</font>)</b><br>';			 
-								// }				
+					<?php
+					$i = 0;
+					$tot = 0;
+					$med = 0;
+					$med_not = 0; //not insured medecines 
+					$total2 = 0;
+					$a = 0;
+					$b = 0;
+					if (!empty($id)) {
+						// use join to get the act name from acts table and products table
+						$products = "SELECT o.unityp, o.quantity, p.description, o.insured, o.service FROM orders o JOIN products p ON o.item=p.prod_id WHERE o.client_id=$id AND o.type='med' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service'";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
+						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$unitpm = $row['unityp'];
+							$itm = $row['description'];
+							$qtty = $row['quantity'];
+							$tot = $row['quantity'] * $row['unityp'];
+							if ($row['insured'] == '1')
+								$med += $tot;
+							else
+								$med_not += $tot;
+							$i++;
+							echo '<b>&nbsp;' . $i . '-' . $row['description'] . '</b>';
+							$pos = "SELECT posologie, service FROM orders o	INNER JOIN posologies po ON o.order_id=po.order_id 
+								WHERE o.client_id=$id AND o.date='$date' AND o.service = '$service'";
+							$retval1 = mysqli_query($link, $pos);
+							if (! $retval1) {
+								die('Could not get data: ' . mysqli_error($link));
 							}
-							$total2+=$med;
-						}			  						   
+							while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+								$posol = $rowp['posologie'];
+							}
+							echo '<b>(<font color="green">' . $posol . '</font>)</b><br>';
+							// }				
+						}
+						$total2 += $med;
+					}
 					?>
 				</th>
 				<th>
 					<center>
-						<?php 
-							if (!empty($id))
-							{
-								$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted=0";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$unitpm=$row['unityp'];
-									$qtty=$row['quantity'];
-									$tot=$row['quantity']*$row['unityp'];
-									if ($row['insured']=='1')
-									$med+=$tot;
-									else
-									$med_not+=$tot;
-									$i++;
-									echo '<b>&nbsp;'.$row['quantity'].'</b><br>';			 		
-								}				  
-							} 
-						?>
-					</center>
-				</th>
-				<th>
-					<center>
-						<?php 
-							if (!empty($id))
-							{
-								$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$unitpm=$row['unityp'];
-									$qtty=$row['quantity'];
-									$tot=$row['quantity']*$row['unityp'];
-									if ($row['insured']=='1')
-									$med+=$tot;
-									else
-									$med_not+=$tot;
-									$i++;
-									echo '<b>&nbsp;'.$row['unityp'].'Frw</b><br>';			 		
-								}				  
+						<?php
+						if (!empty($id)) {
+							$products = "SELECT unityp,quantity,insured,service FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted=0 AND service = '$service'";
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
 							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$unitpm = $row['unityp'];
+								$qtty = $row['quantity'];
+								$tot = $row['quantity'] * $row['unityp'];
+								if ($row['insured'] == '1')
+									$med += $tot;
+								else
+									$med_not += $tot;
+								$i++;
+								echo '<b>&nbsp;' . $row['quantity'] . '</b><br>';
+							}
+						}
 						?>
 					</center>
 				</th>
 				<th>
 					<center>
-						<?php 
-							if (!empty($id))
-							{
-								$products = "SELECT unityp,quantity FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted=0";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{
-									die('Could not get data: ' . mysqli_error($link));
-								}    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$unitpm=$row['unityp'];
-									$qtty=$row['quantity'];
-									$tot=$row['quantity']*$row['unityp'];              
-									echo '<b>&nbsp;'.$tot.'Frw</b><br>';			 
-								}
-							}			  
-							echo'<div style=" border-top:1px solid #000;"><strong>'.$total2.'Frw</strong></div>'; 
+						<?php
+						if (!empty($id)) {
+							$products = "SELECT unityp,quantity,insured FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1";
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$unitpm = $row['unityp'];
+								$qtty = $row['quantity'];
+								$tot = $row['quantity'] * $row['unityp'];
+								if ($row['insured'] == '1')
+									$med += $tot;
+								else
+									$med_not += $tot;
+								$i++;
+								echo '<b>&nbsp;' . $row['unityp'] . 'Frw</b><br>';
+							}
+						}
 						?>
 					</center>
-					
+				</th>
+				<th>
+					<center>
+						<?php
+						if (!empty($id)) {
+							$products = "SELECT unityp,quantity FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted=0";
+							$retval = mysqli_query($link, $products);
+							if (! $retval) {
+								die('Could not get data: ' . mysqli_error($link));
+							}
+							while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+								$unitpm = $row['unityp'];
+								$qtty = $row['quantity'];
+								$tot = $row['quantity'] * $row['unityp'];
+								echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
+							}
+						}
+						echo '<div style=" border-top:1px solid #000;"><strong>' . $total2 . 'Frw</strong></div>';
+						?>
+					</center>
+
 				</th>
 			</tr>
 
 			<tr>
 				<th>Ambulance <br> Date:.........................</th>
 				<th>
-					<?php 
-						$i=0;
-						$tot=0;
-						$amb=0;
-						$amb_not=0;
-						if (!empty($id))
-						{
-							// use join to get the act name from acts table and orders table
-							$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 ";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link));  }    
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{
-								$qttya=$row['quantity'];
-								$unitpa=$row['unityp'];
-								$tot=$row['quantity']*$row['unityp'];
-								if ($row['insured']=='1')
-								$amb+=$tot;
-								else
-								$amb_not+=$tot;
-								if ($row['insured']=='1')
-								{
-									$i++;
-									echo '<b>&nbsp;'.$i.'-'.$row['act'].'</b><br>';
-								}
-							}				 		
+					<?php
+					$i = 0;
+					$tot = 0;
+					$amb = 0;
+					$amb_not = 0;
+					if (!empty($id)) {
+						// use join to get the act name from acts table and orders table
+						$products = "SELECT o.unityp, o.quantity, a.act, o.insured, o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service'";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
 						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$qttya = $row['quantity'];
+							$unitpa = $row['unityp'];
+							$tot = $row['quantity'] * $row['unityp'];
+							if ($row['insured'] == '1')
+								$amb += $tot;
+							else
+								$amb_not += $tot;
+							if ($row['insured'] == '1') {
+								$i++;
+								echo '<b>&nbsp;' . $i . '-' . $row['act'] . '</b><br>';
+							}
+						}
+					}
 					?>
 				</th>
 				<th>
 					<center><b>
-						<?php 
-							if (!empty($id))
-							{
+							<?php
+							if (!empty($id)) {
 								// use join to get the act name from acts table and orders table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 ";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$qttya=$row['quantity'];
-									$unitpa=$row['unityp'];
-									$tot=$row['quantity']*$row['unityp'];
-									if ($row['insured']=='1')
-									$amb+=$tot;
-									else
-									$amb_not+=$tot;                
-									if ($row['insured']=='1')
-									{
-										$i++;
-										echo '&nbsp;'.$row['quantity'].'KM<br>';
-									}
-								}				 		
-							}
-						?>
-					</b></center>
-				</th>
-				<th>
-					<center><b>
-						<?php 
-							if (!empty($id))
-							{
-								$qttya=0;
-								$unitpa=0;
-								// use join to get the act name from acts table and orders table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 ";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									$qttya=$row['quantity'];
-									$unitpa=$row['unityp'];
-									$tot=$row['quantity']*$row['unityp'];
-									if ($row['insured']=='1')
-									$amb+=$tot;
-									else
-									$amb_not+=$tot;
-									if ($row['insured']=='1')
-									{
-										$i++;
-										echo '&nbsp;'.$row['unityp'].'Frw<br>';
-									}
-								}				 		
-							}
-						?>
-					</b></center>
-				</th>
-				<th>
-					<center><b>
-						<?php 
-							$total4=$qttya*$unitpa;
-							if (!empty($id))
-							{
-								$qttya=0;
-								$unitpa=0;
-								$products = "SELECT insured FROM orders WHERE client_id=$id AND type='ambulance' AND date='$date'";
-								$retval = mysqli_query($link,$products);
-								if(! $retval )
-								{  die('Could not get data: ' . mysqli_error($link)); }    
-								while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-								{
-									if ($row['insured']=='1')
-									{  echo $total4.'Frw'; 	}
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured,o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service' ";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
 								}
-							} 
-						?>
-					</b></center>
+
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									$qttya = $row['quantity'];
+									$unitpa = $row['unityp'];
+									$tot = $row['quantity'] * $row['unityp'];
+									if ($row['insured'] == '1')
+										$amb += $tot;
+									else
+										$amb_not += $tot;
+									if ($row['insured'] == '1') {
+										$i++;
+										echo '&nbsp;' . $row['quantity'] . 'KM<br>';
+									}
+								}
+							}
+							?>
+						</b></center>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							if (!empty($id)) {
+								$qttya = 0;
+								$unitpa = 0;
+								// use join to get the act name from acts table and orders table
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured, o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service' ";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									$qttya = $row['quantity'];
+									$unitpa = $row['unityp'];
+									$tot = $row['quantity'] * $row['unityp'];
+									if ($row['insured'] == '1')
+										$amb += $tot;
+									else
+										$amb_not += $tot;
+									if ($row['insured'] == '1') {
+										$i++;
+										echo '&nbsp;' . $row['unityp'] . 'Frw<br>';
+									}
+								}
+							}
+							?>
+						</b></center>
+				</th>
+				<th>
+					<center><b>
+							<?php
+							$total4 = $qttya * $unitpa;
+							if (!empty($id)) {
+								$qttya = 0;
+								$unitpa = 0;
+								$products = "SELECT insured FROM orders WHERE client_id=$id AND type='ambulance' AND date='$date'";
+								$retval = mysqli_query($link, $products);
+								if (! $retval) {
+									die('Could not get data: ' . mysqli_error($link));
+								}
+								while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+									if ($row['insured'] == '1') {
+										echo $total4 . 'Frw';
+									}
+								}
+							}
+							?>
+						</b></center>
 				</th>
 			</tr>
 
@@ -1410,15 +1421,16 @@
 				<th>Other/Autre <br> (to specify/à spécifier)</th>
 				<th>
 					<?php
-						if (!empty($id))
-						{
-							$products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
-							$retval = mysqli_query($link,$products);
-							if(! $retval )
-							{ die('Could not get data: ' . mysqli_error($link)); }                         
-							while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-							{  echo '<i>&nbsp;- '.$row['ref'].'</i><br>'; }
+					if (!empty($id)) {
+						$products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+						$retval = mysqli_query($link, $products);
+						if (! $retval) {
+							die('Could not get data: ' . mysqli_error($link));
 						}
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							echo '<i>&nbsp;- ' . $row['ref'] . '</i><br>';
+						}
+					}
 					?>
 				</th>
 				<th></th>
@@ -1434,10 +1446,10 @@
 							<th colspan="16">Total amount billed/Montant total facture (100%)</th>
 							<th>
 								<center><b>
-									<?php 
-									$gt=$cons+$total+$total3+$total1+$total2+$total4;
-									echo $gt; 
-									?> Rwf</b>
+										<?php
+										$gt = $cons + $total + $total3 + $total1 + $total2 + $total4;
+										echo $gt;
+										?> Rwf</b>
 								</center>
 							</th>
 						</tr>
@@ -1445,51 +1457,54 @@
 							<th colspan="16">Patient contribution/Ticket modérateur (200 Rwf/0 Rwf)</th>
 							<th>
 								<center><b>
-									<?php
-										$tm=0;
-										$ttm=0;
-										
+										<?php
+										$tm = 0;
+										$ttm = 0;
+
 										$products = "SELECT unityp FROM orders WHERE client_id='$id' AND type='TM' AND date='$date' AND deleted=0";
-										$retval = mysqli_query($link,$products);
-										if(! $retval )
-										{ die('Could not get data: ' . mysqli_error($link)); }              
-										while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-										{	$tm=$row['unityp']; } 
+										$retval = mysqli_query($link, $products);
+										if (! $retval) {
+											die('Could not get data: ' . mysqli_error($link));
+										}
+										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+											$tm = $row['unityp'];
+										}
 										/////////////
 										$products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date' AND deleted=0";
-										$retval = mysqli_query($link,$products);
-										if(! $retval ){  die('Could not get data: ' . mysqli_error($link)); }              
-										while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-										{	
-											if($cate!=1){
-												$tma=($row['unityp']*$row['quantity'])/10; 
-											}else{
-												$tma=0;
+										$retval = mysqli_query($link, $products);
+										if (! $retval) {
+											die('Could not get data: ' . mysqli_error($link));
+										}
+										while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+											if ($cate != 1) {
+												$tma = ($row['unityp'] * $row['quantity']) / 10;
+											} else {
+												$tma = 0;
 											}
-										} 
-										if ($percentage==1) {
-											$ttm=$gt*0.1;
-											echo $ttm; 
-											
+										}
+										if ($percentage == 1) {
+											$ttm = $gt * 0.1;
+											echo $ttm;
 										} else {
-											
-											$ttm=$tma+$tm;
-											echo $ttm;            
-										}          
-									?>
-									Rwf</b>
+
+											$ttm = $tma + $tm;
+											echo $ttm;
+										}
+										?>
+										Rwf</b>
 								</center>
 							</th>
 						</tr>
 						<tr>
 							<th colspan="15">Amount to be paid by RSSB-CBHI/Montant à payer par RSSB-CBHI </th>
 							<th colspan="5">
-								<center><b><?php echo $gt-$ttm;?> Rwf</b></center>
+								<center><b><?php echo $gt - $ttm; ?> Rwf</b></center>
 							</th>
 						</tr>
 					</table><br />
 				</th>
-				<th colspan="3"> <br>&nbsp;&nbsp; Date: <u><b><?php echo date('d/m/Y',strtotime($date));?></b></u></th>
+				<th colspan="3"> <br>&nbsp;&nbsp; Date: <u><b><?php echo date('d/m/Y', strtotime($date)); ?></b></u>
+				</th>
 			</tr>
 		</table>
 	</div>
@@ -1507,50 +1522,51 @@
 			<th colspan="6" width="381">Beneficiary name & signature/Nom et signature du bénéficiaire:
 				<u><b><?php echo strtoupper($beneficiary); ?></b></u>
 				<?php
-					$sig = "SELECT * FROM signatures WHERE client_id=$id AND date='$date' ";
-					
-					$retval = mysqli_query($link,$sig);
-					if(! $retval ){ die('Could not get data: ' . mysqli_error($link)); }      
-					if(mysqli_num_rows($retval)>0){
-						echo '&nbsp;&nbsp;<font color="blue" style="display:block;" id="sign">Signed</font>';
-					}else{
-						echo '&nbsp;&nbsp;<font color="red" style="display:block;" id="nosign">No Signature</font>';
-					}
-					
-					while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-					{	
-						$sign=$row['signature'];
-						echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" id="signature" src="'.$sign.'"/>';
-					} 
+				$sig = "SELECT * FROM signatures WHERE client_id=$id AND date='$date' ";
+
+				$retval = mysqli_query($link, $sig);
+				if (! $retval) {
+					die('Could not get data: ' . mysqli_error($link));
+				}
+				if (mysqli_num_rows($retval) > 0) {
+					echo '&nbsp;&nbsp;<font color="blue" style="display:block;" id="sign">Signed</font>';
+				} else {
+					echo '&nbsp;&nbsp;<font color="red" style="display:block;" id="nosign">No Signature</font>';
+				}
+
+				while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+					$sign = $row['signature'];
+					echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" id="signature" src="' . $sign . '"/>';
+				}
 				?>
 			</th><br>
 		</tr>
 		<tr>
 			<?php
-				$query = "SELECT DISTINCT user FROM `diag_client` WHERE client_id = ? AND date = ?";
-				
-				$stmt = mysqli_prepare($link, $query);
-				
-				if ($stmt === false) {
-					die('Prepare failed: ' . mysqli_error($link));
-				}
-				
-				mysqli_stmt_bind_param($stmt, 'is', $client_id, $date);
-				
-				mysqli_stmt_execute($stmt);
-				
-				$result = mysqli_stmt_get_result($stmt);
-				
-				if ($result === false) {
-					die('Could not get data: ' . mysqli_error($link));
-				}
-				
-				$nurse_names = [];
-				while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-					$nurse_names[] = $row['user'];
-				}
-				
-				mysqli_stmt_close($stmt);
+			$query = "SELECT DISTINCT user FROM `diag_client` WHERE client_id = ? AND date = ?";
+
+			$stmt = mysqli_prepare($link, $query);
+
+			if ($stmt === false) {
+				die('Prepare failed: ' . mysqli_error($link));
+			}
+
+			mysqli_stmt_bind_param($stmt, 'is', $client_id, $date);
+
+			mysqli_stmt_execute($stmt);
+
+			$result = mysqli_stmt_get_result($stmt);
+
+			if ($result === false) {
+				die('Could not get data: ' . mysqli_error($link));
+			}
+
+			$nurse_names = [];
+			while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
+				$nurse_names[] = $row['user'];
+			}
+
+			mysqli_stmt_close($stmt);
 			?>
 			<th colspan="3" width="449">
 				Treated By:
@@ -1561,31 +1577,32 @@
 				<?php endif; ?>
 			</th>
 			<?php
-				$nurse_names = $_POST['nurse_name'] ?? ''; // Make sure this is set
+			$nurse_names = $_POST['nurse_name'] ?? ''; // Make sure this is set
 
-				if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
-						$stmt->bind_param("s", $nurse_names);
-						$stmt->execute();
-						$stmt->bind_result($nurse, $signature);
-						if ($stmt->fetch()) {
-								$nurse = strtoupper($nurse);
-								// Try using signature directly if it's a full data URI
-								$imageSrc = $signature;
-						} else {
-								$nurse = 'Unknown';
-								$imageSrc = '';
-						}
-						$stmt->close();
+			if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
+				$stmt->bind_param("s", $nurse_names);
+				$stmt->execute();
+				$stmt->bind_result($nurse, $signature);
+				if ($stmt->fetch()) {
+					$nurse = strtoupper($nurse);
+					// Try using signature directly if it's a full data URI
+					$imageSrc = $signature;
 				} else {
-						die('Error preparing statement: ' . $link->error);
+					$nurse = 'Unknown';
+					$imageSrc = '';
 				}
+				$stmt->close();
+			} else {
+				die('Error preparing statement: ' . $link->error);
+			}
 			?>
 
 			<th colspan="3" width="449">
 				<!-- Nurse name: <u><b><?php echo htmlspecialchars($nurse); ?></b></u> -->
 				<?php if ($imageSrc): ?>
-					<img style="width:120px; height:49px;border:0px solid #f00;" src="<?php echo htmlspecialchars($imageSrc); ?>" />
-					
+					<img style="width:120px; height:49px;border:0px solid #f00;"
+						src="<?php echo htmlspecialchars($imageSrc); ?>" />
+
 				<?php endif; ?>
 			</th>
 			<th colspan="7" width="849">
@@ -1602,12 +1619,12 @@
 			<th></th>
 			<th></th>
 		</tr>
-	</table> 
+	</table>
 	<br>
 	<!--//pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp//-->
 	<div class="dropdown">
 		<div class="dropdown-content">
-			<?php $period=date('F-Y',strtotime($date)); ?>
+			<?php $period = date('F-Y', strtotime($date)); ?>
 			<!-- <a href="addcoment_back.php?cid=<?php echo $id ?>&odate=<?php echo $date ?>&period=<?php echo $period ?>&name=<?php echo $beneficiary ?>&insu=<?php echo $insurance_code ?>" onClick="return hs.htmlExpand(this, { objectType:'iframe', width:1400})">Add a Comment</a>     -->
 		</div>
 	</div>
@@ -1616,22 +1633,22 @@
 
 </html>
 <script type="text/javascript">
-let a = document.getElementById('sign')
-let b = document.getElementById('nosign')
-let c = document.getElementById('signature')
+	let a = document.getElementById('sign')
+	let b = document.getElementById('nosign')
+	let c = document.getElementById('signature')
 
-window.print();
-window.addEventListener('beforeprint', (event) => {
-	if (a) {
-		a.style.display = 'none'
-		c.style.display = 'block'
-	}
-});
+	window.print();
+	window.addEventListener('beforeprint', (event) => {
+		if (a) {
+			a.style.display = 'none'
+			c.style.display = 'block'
+		}
+	});
 
-window.addEventListener('afterprint', (event) => {
-	if (a) {
-		a.style.display = 'block'
-		c.style.display = 'none'
-	}
-});
+	window.addEventListener('afterprint', (event) => {
+		if (a) {
+			a.style.display = 'block'
+			c.style.display = 'none'
+		}
+	});
 </script>

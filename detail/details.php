@@ -5,12 +5,15 @@ session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
+$cat = isset($_GET['categorie']) ? trim($_GET['categorie']) : 1;
 include '../link.php';
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
+
+$services = getClientService($code);
 
 ?>
 
@@ -70,34 +73,49 @@ $service = $client['service_id'];
 				</div>
 				<div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
 					<div class="row">
-						<div class="col-md-2">
+						<div class="col-md-4">
 							<?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
+							if (isset($services['error'])) {
+								echo '<span class="error">' . $services['error'] . '</span>';
+							} else {
+								foreach ($services as $serviceRow) {
+									echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px;">' . strtoupper(htmlspecialchars($serviceRow['service'])) . '</span>';
+								}
+							}
+							// echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_list) . '</span>';
 							?>
 						</div>
-						<div class="col-md-10 d-flex align-items-center justify-content-end gap-3 rounded">
+						<div class="col-md-8 d-flex align-items-center justify-content-end gap-3 rounded">
 							<div id="result" class="mt-1"></div>
 							<?php if ($insu == "MUSA"): ?>
 
-							<!-- tm musa -->
-							<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
-							<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
-							<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden> 
-							<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
-							<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
-							<input type="text" name="type" value="TM" id="tm_type" hidden>
-							<input type="text" name="unityp" value="200" id="unityp" hidden>
-							<input type="text" name="period" value="<?= $period ?>" id="period" hidden>
-							<input type="text" name="status" value="finished" id="status" hidden>
-							<input type="text" name="insured" value="1" id="insured" hidden>
-							<input type="text" name="voucher_no" value="0" id="voucher_no" hidden>
-							<input type="text" name="quantity" value="1" id="quantity" hidden>
-							<input type="text" name="tm_item" value="TM-<?=$insu?>" id="tm_item" hidden>
-							<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>
+								<!-- tm musa -->
+								<input type="text" name="code" value="<?= $code ?>" id="clientId" hidden>
+								<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
+								<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden>
+								<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
+								<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
+								<input type="text" name="type" value="TM" id="tm_type" hidden>
+								<input type="text" name="unityp" value="200" id="unityp" hidden>
+								<input type="text" name="period" value="<?= $period ?>" id="period" hidden>
+								<input type="text" name="status" value="finished" id="status" hidden>
+								<input type="text" name="insured" value="1" id="insured" hidden>
+								<input type="text" name="voucher_no" value="0" id="voucher_no" hidden>
+								<input type="text" name="quantity" value="1" id="quantity" hidden>
+								<input type="text" name="tm_item" value="TM-<?= $insu ?>" id="tm_item" hidden>
 
-							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-info m-2">
-								Print Fiche MUSA
-							</a>
+								<?php
+								if ($cat == 1) {
+									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
+								} else {
+									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
+								}
+								?>
+
+								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
+									target="_blank" class="btn btn-info m-2">
+									Print Fiche MUSA
+								</a>
 							<?php endif; ?>
 
 							<!-- complete -->
