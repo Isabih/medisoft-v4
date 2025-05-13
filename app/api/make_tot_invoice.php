@@ -13,6 +13,7 @@ if (!$pdo) {
 $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
+$categorie = $_GET['categorie'] ?? '';
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID and date and Insurance are required"]);
@@ -22,7 +23,7 @@ if (!$client_id || !$date || !$insu) {
 // Initialize to avoid undefined errors
 $ordersInsured = [];
 $total_insured = 0;
-$insuType = 'TM-'.$insu;
+$insuType = 'TM-' . $insu;
 
 try {
   $stmtInsured = $pdo->prepare("SELECT 
@@ -116,7 +117,7 @@ try {
 
   // Check if TM-MUSA exists
   $stmtTM = $TMStmt->fetch(PDO::FETCH_ASSOC);
-  
+
   $tm = $TMStmt->fetchAll(PDO::FETCH_ASSOC);
   $ambulance = $ambulanceStmt->fetchAll(PDO::FETCH_ASSOC);
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
@@ -144,11 +145,11 @@ try {
     $tm_ambulance_amount += $order['line_total_ambulance'];
   }
 
-  if($insu == 'PRIVE'){
+  if ($insu == 'PRIVE') {
     $tm = 0;
-  }elseif($insu == 'MUSA'){
+  } elseif ($insu == 'MUSA') {
     $tm = $stmtTM['unityp'];
-  }else{
+  } else {
     $tm = $total_insured * 0.10;
   }
 

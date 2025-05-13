@@ -20,17 +20,7 @@ class UpidPatientsModel {
 
 	// Get best UPID with 6-digit date prefix preferred
 	public function getBestUpid($client_id) {
-		$sql = "SELECT * FROM upids
-			WHERE client_id = ?
-			  AND upid != ''
-			  AND CHAR_LENGTH(document_number) <= 16
-			ORDER BY 
-			  CASE 
-			    WHEN LEFT(upid, 6) REGEXP '^[0-9]{6}$' THEN 0 
-			    ELSE 1 
-			  END,
-			  upid ASC
-			LIMIT 1
+		$sql = "SELECT * FROM upids WHERE client_id = ? AND upid != '' AND CHAR_LENGTH(document_number) <= 16 ORDER BY CASE WHEN LEFT(upid, 6) REGEXP '^[0-9]{6}$' THEN 0 ELSE 1 END, upid ASC LIMIT 1
 		";
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute([$client_id]);
@@ -52,9 +42,7 @@ class UpidPatientsModel {
 	}
 
 	public function insertUpidPatient($upidData, $patient_id, $client_id) {
-		$sql = "INSERT INTO upid_patients (upid_id, upid, document_type, document_number, patient_id, client_id, status)
-			VALUES (?, ?, ?, ?, ?, ?, 1)
-			ON DUPLICATE KEY UPDATE upid = VALUES(upid), updated_at = CURRENT_TIMESTAMP
+		$sql = "INSERT INTO upid_patients (upid_id, upid, document_type, document_number, patient_id,client_id, status) VALUES (?, ?, ?, ?, ?, ?, 1) ON DUPLICATE KEY UPDATE upid = VALUES(upid), updated_at = CURRENT_TIMESTAMP
 		";
 		$stmt = $this->conn->prepare($sql);
 		return $stmt->execute([
