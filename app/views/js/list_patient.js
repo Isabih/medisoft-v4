@@ -130,6 +130,7 @@ async function loadData() {
 //   }
 //   window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
 // });
+
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {
   alert("Updating patient with ID: " + clientId);
@@ -175,10 +176,13 @@ $(document).on("click", ".go-btn", function (e) {
       date: date,
     },
     success: function (response) {
-      let data = JSON.parse(response);
-      if (data.status === "success") {
+      // let data = JSON.parse(response);
+      if (response.status === "success") {
         // Redirect to details page after successful insert
         window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
+      } else if (response.status === "exists") {
+        // redirect manually or show a message
+        window.location.href = `detail/details.php?client_id=${response.client_id}&date=${response.date}&service=${response.service_id}`;
       } else {
         alert("Failed to add service: " + data.message);
       }
@@ -188,7 +192,6 @@ $(document).on("click", ".go-btn", function (e) {
     },
   });
 });
-
 
 // unpaid / new service
 $(document).ready(function () {

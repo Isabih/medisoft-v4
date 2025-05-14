@@ -1,5 +1,7 @@
 <?php
 require_once '../config/Database.php'; // Make sure the path is correct
+header('Content-Type: application/json');
+ob_start(); // optional, to catch unexpected output
 
 // Initialize database connection
 $database = new Database();
@@ -28,8 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$count = $stmt->fetchColumn();
 
 		if ($count > 0) {
-			header("Location: ../../detail/details.php?client_id=$client_id&date=$date&service_id=$service_id");
-			exit();
+			echo json_encode([
+				"status" => "exists",
+				"message" => "Service already assigned",
+				"client_id" => $client_id,
+				"service_id" => $service_id,
+				"date" => $date
+			]);
+			exit;
 		}
 
 		// 2. Get the number of services the client has already selected for this day
