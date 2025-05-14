@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/database.php';
+require_once '../config/Database.php';
 
 $database = new Database();
 $pdo = $database->connect();
@@ -49,7 +49,7 @@ try {
     WHERE o.insured = 1 
     AND o.type IN ('consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
-    AND o.date = :date AND o.deleted=0
+    AND o.date = :date AND o.deleted=0 LIMIT 50
   ");
   $stmtInsured->bindParam(':client_id', $client_id);
   $stmtInsured->bindParam(':date', $date);
@@ -77,7 +77,7 @@ try {
     WHERE o.insured = 0 
     AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
     AND o.client_id = :client_id
-    AND o.date = :date AND o.deleted=0
+    AND o.date = :date AND o.deleted=0 LIMIT 50
   ");
   $stmtNotInsured->bindParam(':client_id', $client_id);
   $stmtNotInsured->bindParam(':date', $date);
@@ -94,7 +94,7 @@ try {
    FROM orders o 
    JOIN acts a ON o.item = a.act_id 
    WHERE o.insured = 1 AND o.type = 'ambulance'
-   AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
+   AND o.client_id = :client_id AND o.date = :date AND o.deleted=0 LIMIT 50
   ");
   $ambulanceStmt->bindParam(':client_id', $client_id);
   $ambulanceStmt->bindParam(':date', $date);
@@ -108,7 +108,7 @@ try {
     o.unityp
    FROM orders o 
    WHERE o.type = 'TM'
-   AND o.item = :item AND o.client_id = :client_id AND o.date = :date AND o.deleted=0
+   AND o.item = :item AND o.client_id = :client_id AND o.date = :date AND o.deleted=0 LIMIT 5
   ");
   $TMStmt->bindParam(':client_id', $client_id);
   $TMStmt->bindParam(':date', $date);

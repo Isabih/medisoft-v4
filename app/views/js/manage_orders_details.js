@@ -5,7 +5,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    alert(cat);
+    // alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -133,7 +133,8 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        // alert("Error submitting order!");
+        console.error("Error submitting order!");
       },
     });
   });
@@ -323,7 +324,8 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function (xhr) {
-        alert("Error submitting order! " + xhr.responseText);
+        // alert("Error submitting order! " + xhr.responseText);
+        console.error("Error submitting order!", xhr.responseText);
       },
     });
   });
@@ -382,7 +384,8 @@ $(document).ready(function () {
         // Attach delete handler after appending buttons
       },
       error: function () {
-        alert("Error loading drug orders!");
+        // alert("Error loading drug orders!");
+        console.error("Error loading drug orders!");
       },
     });
   }
@@ -504,13 +507,15 @@ $(document).ready(function () {
               }
             },
             error: function () {
-              alert("Error deleting consumable order!");
+              // alert("Error deleting consumable order!");
+              console.error("Error deleting consumable order!");
             },
           });
         });
       },
       error: function () {
-        alert("Error loading orders!");
+        // alert("Error loading orders!");
+        console.error("Error loading consumable orders!");
       },
     });
   }
@@ -536,7 +541,8 @@ $(document).ready(function () {
         fetchAndDisplayInvoiceData(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        // alert("Error submitting order!");
+        console.error("Error submitting order!");
       },
     });
   });
@@ -608,17 +614,19 @@ $(document).ready(function () {
                   status,
                   error
                 );
-                alert("Error deleting order Act!");
+                // alert("Error deleting order Act!");
+                console.error("Error deleting order Act!");
               },
             });
           });
         } else {
-          alert("Invalid data received for orders.");
+          // alert("Invalid data received for orders.");
+          console.error("Invalid data received for orders:", response);
         }
       },
       error: function (xhr, status, error) {
         console.error("Error loading orders:", xhr.responseText, status, error);
-        alert("Error loading orders!");
+        // alert("Error loading orders!");
       },
     });
   }
@@ -643,7 +651,8 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        // alert("Error submitting order!");
+        console.error("Error submitting order!");
       },
     });
   });
@@ -711,7 +720,8 @@ $(document).ready(function () {
           status,
           error
         );
-        alert("Error loading orders!");
+        // alert("Error loading orders!");
+        console.error("Error loading orders!");
       },
     });
   }
@@ -738,7 +748,8 @@ $(document).ready(function () {
         fetchAndDisplayInvoiceData(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order Amb!");
+        // alert("Error submitting order Amb!");
+        console.error("Error submitting order Amb!");
       },
     });
   });
@@ -772,7 +783,8 @@ $(document).ready(function () {
         });
       },
       error: function () {
-        alert("Error loading ambulance orders!");
+        // alert("Error loading ambulance orders!");
+        console.error("Error loading ambulance orders!");
       },
     });
   }
@@ -808,7 +820,8 @@ $(document).ready(function () {
           // fetchAndDisplayInvoiceData(clientId, clientId, insu);
           fetchAndDisplayInvoiceData(code, date, insu);
         } else {
-          alert("Failed to delete order: " + res.message);
+          // alert("Failed to delete order: " + res.message);
+          console.error("Failed to delete order:", res.message);
         }
       },
       error: function (xhr, status, error) {
@@ -816,7 +829,8 @@ $(document).ready(function () {
         // console.error("XHR Response:", xhr.responseText);
         // console.error("Status:", status);
         // console.error("Error:", error);
-        alert("Error deleting ambulance order!");
+        // alert("Error deleting ambulance order!");
+        console.error("Error deleting ambulance order!");
       },
     });
   });
@@ -872,6 +886,7 @@ $(document).ready(function () {
 
         setText("not_insured", data.total_not_insured);
         setText("ambulance", data.total_ambulance);
+        setText("total_insured", data.total_insured);
 
         // Calculate and display total medical cost (tm)
         if (insurance === "PRIVE") {

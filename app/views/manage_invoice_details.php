@@ -57,7 +57,7 @@
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersDiagTable">
 							<div class="card p-3 shadow-sm">
-								<h5>Total Amount: <span id="insured" class="text-success">0</span> RWF</h5>
+								<h5>Total Amount: <span id="total_insured" class="text-success">0</span> RWF</h5>
 							</div>
 
 							<!-- <div id="responseMsg"></div> -->

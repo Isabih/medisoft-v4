@@ -48,7 +48,7 @@ class Hospitalized
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
     FROM orders o
     JOIN products p ON o.item = p.prod_id
-    WHERE o.type='med' AND o.client_id = :client_id";
+    WHERE o.type='med' AND o.client_id = :client_id LIMIT 5";
     if ($date) {
       $sql .= " AND o.date = :date";
     }

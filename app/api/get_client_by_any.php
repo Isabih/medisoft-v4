@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     FROM patients p
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id
-    JOIN upid_patients u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
     ORDER BY p.patient_id DESC
     LIMIT :limit OFFSET :offset ";
@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $countSql = "SELECT COUNT(*) as total FROM patients p 
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id
-    JOIN upid_patients u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
     OR p.patient_id LIKE :any";
     $countStmt = $conn->prepare($countSql);

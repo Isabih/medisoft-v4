@@ -24,9 +24,11 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	<style>
 		* {
 			margin: 0;
-			padding: 0;
-			font-family: 'Courier New', monospace;
+			padding: 2px;
+			font-family: 'Times New Roman', monospace;
 			font-size: 10px;
+			background-color: #CCC;
+			color: #000;
 		}
 
 		body {

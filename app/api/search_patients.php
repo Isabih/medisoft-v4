@@ -77,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
       ]);
     } else {
       echo json_encode([
-        "status" => "error", 
+        "status" => "error",
         "message" => "No clients found: use NIDA / UPID / NAME / Patient ID"
       ]);
     }

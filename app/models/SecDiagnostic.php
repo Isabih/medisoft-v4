@@ -102,7 +102,7 @@ class SecDiagnostic
 	public function getSecDiag($client_id, $date = null, $deleted = 0)
 	{
 		$sql = "SELECT d.diagnostic,dc.id,dc.deleted FROM diagnostic d JOIN diag_client_s dc ON dc.diag_id = d.id 
-          WHERE dc.client_id = :client_id AND dc.deleted = 0";
+          WHERE dc.client_id = :client_id AND dc.deleted = 0 LIMIT 15";
 
 		if ($date) {
 			$sql .= " AND dc.date = :date";
