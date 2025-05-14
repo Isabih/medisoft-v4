@@ -4,6 +4,10 @@ require '../encounters/hie_credential.php';
 // $upid = "250215-0022-1505";
 $upid = $_GET['upid'];
 
+if(isset($_POST['search'])){
+    $upid = $_POST['upid'];
+}
+
 // Pagination setup
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 $perPage = 10;

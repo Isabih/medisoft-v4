@@ -197,7 +197,7 @@ include 'php/fun-opd.php';
             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
           </div>
           <div class="m-2" style="width:85% !important;">
-            <?= plaintes($link, $date, $code, 9, $service); ?>
+            <?php include './plaintes.php' ?>
           </div>
         </div>
         <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"

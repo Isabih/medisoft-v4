@@ -20,4 +20,3 @@ if ($type === 'lab') {
 }
 
 echo json_encode(['status' => 'ok', 'type' => $type]);
-
