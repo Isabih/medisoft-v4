@@ -1,4 +1,6 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 require_once __DIR__ . '/../models/Orders.php';
 
 header("Content-Type: application/json");
@@ -127,8 +129,9 @@ class OrdersAPI
 
     $client_id = $_GET['client_id'];
     $date = $_GET['date'] ?? null;
+    $service = $_GET['service'] ?? null;
 
-    $orders = $this->ordersModel->getConsumOrders($client_id, $date);
+    $orders = $this->ordersModel->getConsumOrders($client_id, $date, $service);
     echo json_encode($orders);
   }
 }
