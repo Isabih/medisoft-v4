@@ -101,29 +101,42 @@ class SecDiagnostic
 
 	public function getSecDiag($client_id, $date = null, $deleted = 0)
 	{
-		$sql = "SELECT d.diagnostic,dc.id,dc.deleted FROM diagnostic d JOIN diag_client_s dc ON dc.diag_id = d.id 
-          WHERE dc.client_id = :client_id AND dc.deleted = 0 LIMIT 15";
+		$sql = "SELECT d.diagnostic, dc.id, dc.deleted 
+            FROM diagnostic d 
+            JOIN diag_client_s dc ON dc.diag_id = d.id 
+            WHERE dc.client_id = :client_id";
 
 		if ($date) {
 			$sql .= " AND dc.date = :date";
 		}
-		if ($deleted) {
+
+		if ($deleted !== null) {
 			$sql .= " AND dc.deleted = :deleted";
 		}
 
-		$stmt = $this->db->prepare($sql);
-		$stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+		$sql .= " LIMIT 15";
 
-		if ($date) {
-			$stmt->bindParam(':date', $date, PDO::PARAM_STR);
-		}
-		if ($deleted) {
-			$stmt->bindParam(':deleted', $deleted, PDO::PARAM_INT);
-		}
+		try {
+			$stmt = $this->db->prepare($sql);
+			$stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
 
-		$stmt->execute();
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+			if ($date) {
+				$stmt->bindParam(':date', $date, PDO::PARAM_STR);
+			}
+
+			if ($deleted !== null) {
+				$stmt->bindParam(':deleted', $deleted, PDO::PARAM_INT);
+			}
+
+			$stmt->execute();
+
+			return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		} catch (PDOException $e) {
+			echo "Error: " . $e->getMessage();
+			return [];
+		}
 	}
+
 
 
 	public function updateHospital($data)
