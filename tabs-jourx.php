@@ -119,7 +119,7 @@
             tab_iframe_full_size('Debts', 'debt2x.php');
             tab_iframe_full_size('Users', 'usersx.php');
             tab_iframe_full_size('Deleted', 'deletedx.php');
-            tab_iframe_full_size('Received', 'reclientx .php');
+            tab_iframe_full_size('Received', 'reclientx.php');
             ?>
         </div>
      </div>

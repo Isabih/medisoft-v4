@@ -1,50 +1,50 @@
-<?php include ('link.php'); //include('head.php');
+<?php include('link.php'); //include('head.php');
 error_reporting(E_ERROR | E_PARSE); ?>
 <!DOCTYPE html>
 <html dir="ltr" lang="en">
 
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <link rel="shortcut icon" href="img/icon.jpg" type="image/x-icon" />
-  <link href="dist/css/style.min.css" rel="stylesheet">
-  <!-- <link rel="stylesheet" href="css/medisoft.css"> -->
-  <title>.::FICHE::.</title>
-  <style>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="shortcut icon" href="img/icon.jpg" type="image/x-icon" />
+    <link href="dist/css/style.min.css" rel="stylesheet">
+    <!-- <link rel="stylesheet" href="css/medisoft.css"> -->
+    <title>.::FICHE::.</title>
+    <style>
     .section1 {
-      width: 30%;
-      display: inline-block;
-      float: left;
+        width: 30%;
+        display: inline-block;
+        float: left;
 
     }
 
     .second {
-      margin-top: 20px;
-      width: 50%;
+        margin-top: 20px;
+        width: 50%;
 
-      float: left;
+        float: left;
     }
 
     .third {
-      margin-top: 11%;
-      width: 20%;
+        margin-top: 11%;
+        width: 20%;
 
-      float: left;
+        float: left;
 
     }
 
     @page {
-      size: 25cm 27.7cm;
-      margin: 25mm 35mm 25mm 35mm;
+        size: 25cm 27.7cm;
+        margin: 25mm 35mm 25mm 35mm;
     }
-  </style>
+    </style>
 </head>
 
 <body style="background-color:#777;">
-  <div class="container" style="background-color:#FFF;">
-    <div style="position:relative;width:95%;left:20px;">
-      <div class="section1">
+    <div class="container" style="background-color:#FFF;">
+        <div style="position:relative;width:95%;left:20px;">
+            <div class="section1">
 
-        <?php
+                <?php
         $med1 = "SELECT *  FROM address ";
         $retvalmed1 = mysqli_query($link, $med1);
         if (!$retvalmed1) {
@@ -69,7 +69,7 @@ error_reporting(E_ERROR | E_PARSE); ?>
         // echo'<br />Tel:0788 539 875 / 0781 838 110';
         // echo'<br />TIN: 103438696<br />
         echo '</strong>
-</div>
+           </div>
                   <div class="second">';
 
         if (isset($_GET['client'])) {
@@ -85,37 +85,37 @@ error_reporting(E_ERROR | E_PARSE); ?>
             echo "<br><h3><u>FICHE DU PATIENT </u><font color='blue'>/" . $id . "</font></h3><br>";
             $sql = "SELECT * FROM clients WHERE client_id = ?";
             if ($stmt = mysqli_prepare($link, $sql)) {
-                // Bind the integer parameter
-                mysqli_stmt_bind_param($stmt, "i", $id);
-                mysqli_stmt_execute($stmt);
-                $result = mysqli_stmt_get_result($stmt);
-                
-                while ($row = mysqli_fetch_assoc($result)) {
-                    // Check and handle 'chef' value
-                    if ($row['chef'] == '0') {
-                        $row['chef'] = 'N/A';
-                    }
-            
-                    $sector = $row['sector'];
-                    $village = $row['village'];
-                    $cellule = $row['cellule'];
-            
-                    // Fetch sector name
-                    $address1 = "SELECT sector FROM sectors_client WHERE sector_id = ?";
-                    if ($stmt1 = mysqli_prepare($link, $address1)) {
-                        mysqli_stmt_bind_param($stmt1, "s", $sector);
-                        mysqli_stmt_execute($stmt1);
-                        $result_add = mysqli_stmt_get_result($stmt1);
-                        if ($row_add = mysqli_fetch_assoc($result_add)) {
-                            $section = $row_add['sector'];
-                        } else {
-                            $section = 'Unknown'; 
-                        }
-                    }
-            
-                    // Fetch village name
-                    
-                    /*
+              // Bind the integer parameter
+              mysqli_stmt_bind_param($stmt, "i", $id);
+              mysqli_stmt_execute($stmt);
+              $result = mysqli_stmt_get_result($stmt);
+
+              while ($row = mysqli_fetch_assoc($result)) {
+                // Check and handle 'chef' value
+                if ($row['chef'] == '0') {
+                  $row['chef'] = 'N/A';
+                }
+
+                $sector = $row['sector'];
+                $village = $row['village'];
+                $cellule = $row['cellule'];
+
+                // Fetch sector name
+                $address1 = "SELECT sector FROM sectors_client WHERE sector_id = ?";
+                if ($stmt1 = mysqli_prepare($link, $address1)) {
+                  mysqli_stmt_bind_param($stmt1, "s", $sector);
+                  mysqli_stmt_execute($stmt1);
+                  $result_add = mysqli_stmt_get_result($stmt1);
+                  if ($row_add = mysqli_fetch_assoc($result_add)) {
+                    $section = $row_add['sector'];
+                  } else {
+                    $section = 'Unknown';
+                  }
+                }
+
+                // Fetch village name
+
+                /*
                     $address2 = "SELECT village FROM villages WHERE village_id = ?";
                     if ($stmt2 = mysqli_prepare($link, $address2)) {
                         mysqli_stmt_bind_param($stmt2, "s", $village);
@@ -128,107 +128,107 @@ error_reporting(E_ERROR | E_PARSE); ?>
                         }
                     }
                     */
-            
-                    // Fetch cell name
-                    $address3 = "SELECT cell FROM cells_client WHERE cell_id = ?";
-                    if ($stmt3 = mysqli_prepare($link, $address3)) {
-                        mysqli_stmt_bind_param($stmt3, "s", $cellule);
-                        mysqli_stmt_execute($stmt3);
-                        $result_cellule = mysqli_stmt_get_result($stmt3);
-                        if ($row_cellule = mysqli_fetch_assoc($result_cellule)) {
-                            $cellule = $row_cellule['cell'];
-                        } else {
-                            $cellule = 'Unknown'; // Handle case where cell is not found
-                        }
-                    
-                mysqli_stmt_close($stmt);
-            }
+
+                // Fetch cell name
+                $address3 = "SELECT cell FROM cells_client WHERE cell_id = ?";
+                if ($stmt3 = mysqli_prepare($link, $address3)) {
+                  mysqli_stmt_bind_param($stmt3, "s", $cellule);
+                  mysqli_stmt_execute($stmt3);
+                  $result_cellule = mysqli_stmt_get_result($stmt3);
+                  if ($row_cellule = mysqli_fetch_assoc($result_cellule)) {
+                    $cellule = $row_cellule['cell'];
+                  } else {
+                    $cellule = 'Unknown'; // Handle case where cell is not found
+                  }
+
+                  mysqli_stmt_close($stmt);
+                }
                 // if($row['father']=='0'){$row['father']=' N/A';}
                 //if($row['sex']=='0'){$row['sex']=' N/A';}  
-        
-                ?>
+
+        ?>
 
                 <table style=" border-collapse: collapse;" width="90%" border="0" bordercolor="#999999" cellspacing="0"
-                  cellpadding="0">
-                  <tr>
-                    <td width="">
-                      <table style=" border-collapse: collapse;" width="" border="0" bordercolor="#999999" cellspacing="0"
-                        cellpadding="0">
-                        <tr>
-                          <td><strong>&nbsp;</strong></td>
-                          <td><strong>&nbsp;</strong></td>
-                        </tr>
-                        <tr>
-                          <td><strong>&nbsp;</strong></td>
-                          <td><strong>&nbsp;</strong></td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td>
-                      <table style="font-size:15px; border-collapse: collapse;" width="90%" border="0" bordercolor="#999999"
-                        cellspacing="0" cellpadding="0">
-                        <tr>
-                          <td width="120"><strong>Nom et prenom :</strong></td>
-                          <td width="200"><strong><?php echo $row['beneficiary']; ?></strong></td>
-                        </tr>
-                        <tr>
-                          <td><strong>Chef de famille :</strong></td>
-                          <td><strong><?php echo $row['chef']; ?></strong></td>
-                        </tr>
+                    cellpadding="0">
+                    <tr>
+                        <td width="">
+                            <table style=" border-collapse: collapse;" width="" border="0" bordercolor="#999999"
+                                cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td><strong>&nbsp;</strong></td>
+                                    <td><strong>&nbsp;</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>&nbsp;</strong></td>
+                                    <td><strong>&nbsp;</strong></td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td>
+                            <table style="font-size:15px; border-collapse: collapse;" width="90%" border="0"
+                                bordercolor="#999999" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td width="120"><strong>Nom et prenom :</strong></td>
+                                    <td width="200"><strong><?php echo $row['beneficiary']; ?></strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Chef de famille :</strong></td>
+                                    <td><strong><?php echo $row['chef']; ?></strong></td>
+                                </tr>
 
-                        <tr>
-                          <td><strong>No :</strong></td>
-                          <td><strong><?php echo $row['tel']; ?></strong></td>
-                        </tr>
-                        <tr>
-                          <td><strong>Age :</strong></td>
-                          <td><strong><?php echo $row['age']; ?></strong></td>
-                        </tr>
-                        <tr>
-                          <td width="20"><strong>Sex :</strong></td>
-                          <td width="100"><strong><?php echo $row['sex']; ?></strong></td>
-                        </tr>
-                      </table>
+                                <tr>
+                                    <td><strong>No :</strong></td>
+                                    <td><strong><?php echo $row['tel']; ?></strong></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Age :</strong></td>
+                                    <td><strong><?php echo $row['age']; ?></strong></td>
+                                </tr>
+                                <tr>
+                                    <td width="20"><strong>Sex :</strong></td>
+                                    <td width="100"><strong><?php echo $row['sex']; ?></strong></td>
+                                </tr>
+                            </table>
                 </table>
-              </div>
-              <div class="third">
+            </div>
+            <div class="third">
                 <table>
-                  <table>
-                    <tr>
-                      <td><strong>District :</strong></td>
-                      <td><strong><?php echo $row['district']; ?></strong></td>
-                    </tr>
-                    <tr>
-                      <td><strong>Sector :</strong></td>
-                      <td><strong><?php echo $section; ?></strong></td>
+                    <table>
+                        <tr>
+                            <td><strong>District :</strong></td>
+                            <td><strong><?php echo $row['district']; ?></strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sector :</strong></td>
+                            <td><strong><?php echo $section; ?></strong></td>
 
+                        </tr>
+                        <tr>
+                            <td><strong>Cellule :</strong></td>
+                            <td><strong><?php echo $cellule; ?></strong></td>
+                        </tr>
+                    </table>
+                    </td>
                     </tr>
-                    <tr>
-                      <td><strong>Cellule :</strong></td>
-                      <td><strong><?php echo $cellule; ?></strong></td>
-                    </tr>
-                  </table>
-                  </td>
-                  </tr>
                 </table>
 
-              </div>
+            </div>
 
-              <br>
-              <?php
+            <br>
+            <?php
               }
             }
           }
         }
 
         echo '<center><table width="90%" style="overflow:auto;" class="table table-striped table-hover table-sm table-bordered text-dark" cellspacing="0" cellpadding="0">
-<thead bgcolor="#000" style="color:#FFF;">
-<th>Date<br>Lab Tech<br>User</th>
-<th>Interrogatoire + Diagnostic<br>&nbsp;</th>	
-<th>Examens complemantaires<br>&nbsp;</th>	
-<th>Traitment<br>&nbsp;</th>					
-            
-</thead>';
+        <thead bgcolor="#000" style="color:#FFF;">
+        <th>Date<br>Lab Tech<br>User</th>
+        <th>Interrogatoire + Diagnostic<br>&nbsp;</th>	
+        <th>Examens complemantaires<br>&nbsp;</th>	
+        <th>Traitment<br>&nbsp;</th>					
+                    
+        </thead>';
         $sqlh1 = mysqli_query($link, "SELECT DISTINCT date FROM orders WHERE client_id='$id' ORDER BY date DESC");
         while ($row = mysqli_fetch_assoc($sqlh1)) {
           $date = $row['date'];
@@ -238,7 +238,7 @@ error_reporting(E_ERROR | E_PARSE); ?>
           // $datez=$row['date'];                                                            
           echo "<tr>";
           echo "<td style='text-align:center;'>
-<div style='border-bottom:1px solid rgb(222,226,230);'>" . $date . "</div>";
+          <div style='border-bottom:1px solid rgb(222,226,230);'>" . $date . "</div>";
           $products = "SELECT * FROM acts,lab_results WHERE acts.act_id=lab_results.exam_id AND lab_results.client_id=$id AND lab_results.date='$date' LIMIT 1";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
@@ -326,10 +326,9 @@ error_reporting(E_ERROR | E_PARSE); ?>
         }
         echo "</table>";
 
-        ?>
+?>
+        </div>
     </div>
-  </div>
 </body>
 
 </html>
-

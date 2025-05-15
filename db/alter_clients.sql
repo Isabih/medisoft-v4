@@ -42,28 +42,54 @@ UPDATE clients
 SET cellule = LEFT(CAST(village AS CHAR), LENGTH(CAST(village AS CHAR)) - 2);
 
 UPDATE clients 
+SET cellule = CONCAT(CAST(sector AS CHAR), '01'),
+    village = CONCAT(CAST(sector AS CHAR), '0101');
+
+
+
+UPDATE clients 
 SET cellule = CASE 
     WHEN LENGTH(CAST(village AS CHAR)) = 6 THEN LEFT(CAST(village AS CHAR), 4)
     WHEN LENGTH(CAST(village AS CHAR)) = 7 THEN LEFT(CAST(village AS CHAR), 5)
 END;
 
-UPDATE clients SET district = LEFT(CAST(village AS CHAR), 2);
+UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code 
-UPDATE clients SET section = 0513;
+UPDATE clients SET section = 440;
+UPDATE patients SET section = 552;
+UPDATE clients SET transfered = 0;
+UPDATE posologie SET transfered = 0;
+UPDATE receipts SET deleted = 1,deleted_at = now() WHERE order_id = 2;
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
 SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
+UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
+UPDATE clients SET nida = famille WHERE insurance = "MUSA";
 
 UPDATE clients SET nida = '0' WHERE clients.nida = '';
+UPDATE clients SET nida = '0' WHERE insurance = "MUSA";
 -- 
 UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save the Children';
 
 ALTER TABLE clients
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 2 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+UPDATE patients c
+JOIN (
+    SELECT famille
+    FROM patients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM patients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;

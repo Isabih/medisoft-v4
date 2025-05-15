@@ -1,8 +1,8 @@
 <?php
 require_once '../config/Database.php';
 require_once '../models/Patient.php';
-require_once '../models/InsurancePatient.php';
-require_once '../models/Client.php';
+// require_once '../models/InsurancePatient.php';
+// require_once '../models/Client.php';
 
 header('Content-Type: application/json');
 
@@ -25,7 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
                 LEFT JOIN patients p ON c.client_id = p.patient_id
                 LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
                 LEFT JOIN insurances i ON ip.insu_id = i.id
-                JOIN upids u ON c.client_id = u.client_id
+                JOIN upid_patients u ON c.client_id = u.client_id
                 WHERE p.beneficiary LIKE :beneficiary
                 LIMIT 5";
 

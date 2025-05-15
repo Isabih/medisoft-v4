@@ -177,24 +177,41 @@
 							</th>
 						</tr>
 						<?php
-						$products1 = "SELECT DISTINCT client_id FROM orders WHERE date='$date1' AND done=0 ";
-						$retval1 = mysqli_query($link, $products1);
-						if (!$retval1) {
-							die('Could not get data: ' . mysqli_error($link));
+						function fetchAPI1($url)
+						{
+							$ch = curl_init();
+							curl_setopt($ch, CURLOPT_URL, $url);
+							curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+							curl_setopt($ch, CURLOPT_TIMEOUT, 5); // Set timeout to 5 seconds
+							$response = curl_exec($ch);
+							curl_close($ch);
+							return $response;
 						}
-						while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-							$clien = $row1['client_id'];
-						}
-						$i = 0;
-						$clients = "SELECT DISTINCT beneficiary,orders.client_id,service,age FROM clients,orders WHERE clients.client_id=orders.client_id AND orders.type NOT IN ('med','laboratoire') AND orders.done=0 AND orders.date='$date1' AND orders.service='$service'";
-						$qry_run = mysqli_query($link, $clients);
-						if (!$qry_run) {
-							die('Could not get data:' . mysqli_error($link));
-						}
-						while ($rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC)) {
+
+
+						if ($code):
+							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
+							$data = json_decode($response, true);
+
+							$dobDateTime = new DateTime(htmlspecialchars($data['age']));
+							$currentDate = new DateTime();
+							$diff = $currentDate->diff($dobDateTime);
+							$nowyear = date('Y');
+
+							$day = $dobDateTime->format('d');
+							$mon = $dobDateTime->format('F');
+							$year = $dobDateTime->format('Y');
+							$years = $diff->y;
+							$mons = $diff->m;
+							$gender = htmlspecialchars($data['sex']);
+							$nida = htmlspecialchars($data['nida']);
+							$upid = $data['upid'];
+							$insu = $data['insurance'];
 							$i++;
-							$clie = $rows['client_id'];
-							$agedate = $rows['age'];
+							$clie = $data['client_id'];
+							// $agedate = $data['age'];
+							$agedate = '2023-04-03';
 							$age = strtotime($agedate);
 							$today = date('Y-m-d');
 							$period = date("F-Y", strtotime($today));
@@ -223,12 +240,12 @@
 							if ($years >= 5) {
 								echo '<form action="../opd/opd-adult.php?service=' . $service . '" method="post" target="_parent" name="form1">';
 							}
-							?>
+						?>
 							<!-- <form action="opd-adult.php?service=<?= $service ?>" method="post" target="_parent" name="form1"  >'; -->
 							<td>
 								<center><?= $i ?></center>
 							</td>
-							<td><?= ucfirst($rows['beneficiary']) ?></td>
+							<td><?= ucfirst($data['beneficiary']) ?></td>
 							<td>
 								<center><?= $clie ?></center>
 							</td>
@@ -241,7 +258,7 @@
 										</span></button></center>
 							</td>
 							</form>
-						<?php } ?>
+						<?php endif; ?>
 						</tr>
 					</table>
 				</center>
@@ -381,7 +398,8 @@
 						cellspacing="0" cellpadding="0">
 						<tr bgcolor="#CCCCCC">
 							<th colspan="5" style="font-size:20px;">
-								<center>Waiting Results <?=$service?></center>
+								<center>Waiting Results <? //=$service
+																				?></center>
 							</th>
 						</tr>
 						<tr bgcolor="skyblue">
@@ -404,17 +422,43 @@
 						</tr>
 						<?php
 						$i = 0;
-						$date12 = date('Y-m-d');
-						$qry_runs = mysqli_query($link, "SELECT DISTINCT beneficiary,age,clients.client_id,orders.cache FROM clients,orders WHERE orders.cache IN (0,2) AND orders.service='$service' AND orders.date='$date12' AND clients.client_id=orders.client_id");
-						if (!$qry_runs) {
-							die('Could not get data:' . mysqli_error($link));
+						function fetchAPI($url)
+						{
+							$ch = curl_init();
+							curl_setopt($ch, CURLOPT_URL, $url);
+							curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+							curl_setopt($ch, CURLOPT_TIMEOUT, 5); // Set timeout to 5 seconds
+							$response = curl_exec($ch);
+							curl_close($ch);
+							return $response;
 						}
-						while ($rowss = mysqli_fetch_array($qry_runs, MYSQLI_ASSOC)) {
+
+
+						if (1 == 1):
+							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
+							$data = json_decode($response, true);
+
+							$dobDateTime = new DateTime(htmlspecialchars($data['age']));
+							$currentDate = new DateTime();
+							$diff = $currentDate->diff($dobDateTime);
+							$nowyear = date('Y');
+
+							$day = $dobDateTime->format('d');
+							$mon = $dobDateTime->format('F');
+							$year = $dobDateTime->format('Y');
+							$years = $diff->y;
+							$mons = $diff->m;
+							$gender = htmlspecialchars($data['sex']);
+							$nida = htmlspecialchars($data['nida']);
+							$upid = $data['upid'];
+							$insu = $data['insurance'];
+							$service = $data['service_id'];
 							$i++;
-							$liens = $rowss['client_id'];
-							$benef = $rowss['beneficiary'];
-							$cache = $rowss['cache'];
-							$age = $rowss['age'];
+							$liens = $data['client_id'];
+							$benef = $data['beneficiary'];
+							$cache = $data['cache'];
+							$age = $data['age'];
 							if ($age instanceof DateTime) {
 								$birthDate = $age;
 							} elseif (is_string($age)) {
@@ -453,16 +497,16 @@
 
 
 
-							echo '<td><center>' . $i . '</center></td>';
+							echo '<td><center>' . $service . '</center></td>';
 							echo '<td>' . ucfirst($benef) . '</td>';
 							echo '<td><center>' . $liens . '</center></td>';
-							echo '<td><center>' ; 
+							echo '<td><center>';
 							if ($ageInDays <= 31) {
-								echo $ageInDays .'Days';
+								echo $ageInDays . 'Days';
 							} elseif ($ageInMonths <= 11) {
-								echo $ageInMonths.'Months' ;
+								echo $ageInMonths . 'Months';
 							} elseif ($ageInMonths >= 12) {
-								echo round(($ageInMonths/12),0).'Years' ;
+								echo round(($ageInMonths / 12), 0) . 'Years';
 							}
 							echo '</center></td>';
 							echo '<td>';
@@ -473,12 +517,12 @@
 							}
 							echo '</td>';
 							echo '<input type="hidden" name="code" value="' . $liens . '">';
-							echo'<input type="hidden" name="service" value="' . $service . '">';
+							echo '<input type="hidden" name="service" value="' . $service . '">';
 							echo ' <input type="hidden" name="date" value="' . $date12 . '"/>';
 							echo ' <td width="70"><center><button class="button1" onclick="run(' . $service . ',' . $liens . ',' . date('Ymd') . ')"><span>Ok </span></button></center></td>';
 							echo '</form>';
 							echo '</tr>';
-						}
+						endif;
 						$today = date('Y-m-d');
 						$period = date("F-Y", strtotime($today));
 						$time = date('Y-m-d H:i:s');

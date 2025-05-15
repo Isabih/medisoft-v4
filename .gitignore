@@ -15,14 +15,14 @@
 
 # # # Log files
 # # *.log
-
+notes
 # # # Package files
 # # *.jar
 # uselater/
 # # # Maven
 # # target/
 # # dist/
-
+notes
 # # # JetBrains IDE
 # # .idea/
 notes
@@ -76,3 +76,4 @@ crosscheck/
 opd01/
 kwivuza01/
 
+app/api/debug_diagnostic.txt

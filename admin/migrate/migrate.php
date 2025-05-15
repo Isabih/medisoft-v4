@@ -2,21 +2,18 @@
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 // Establish database connection
-$mysqli = new mysqli("127.0.0.1", "root", "raymond1", "gihogwenew");
-if ($mysqli->connect_error) {
-    die("Connection failed: " . $mysqli->connect_error);
-}
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+include_once '../../link.php';
 
 // Select eligible clients
-$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND nida IN ( SELECT nida FROM clients WHERE LENGTH(nida) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 )";
+$query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, categorie FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND insurance='MUSA' AND nida IN ( SELECT nida FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 ) LIMIT 2000";
 
-$result = $mysqli->query($query);
+$result = $link->query($query);
 $count = 0;
 $insertedData = [];
-
 while ($client = $result->fetch_assoc()) {
     $nida = trim($client['nida']);
+    $categorie = $client['categorie'];
+
     if (empty($nida) || $nida === "0") {
         echo "⚠️ Skipping client: Invalid NIDA ({$nida})<br>";
         continue;
@@ -24,7 +21,7 @@ while ($client = $result->fetch_assoc()) {
 
     // Check if NIDA already exists in patients
     $checkQuery = "SELECT 1 FROM patients WHERE nida = ?";
-    $stmtCheck = $mysqli->prepare($checkQuery);
+    $stmtCheck = $link->prepare($checkQuery);
     $stmtCheck->bind_param("s", $nida);
     $stmtCheck->execute();
     $stmtCheck->store_result();
@@ -33,30 +30,17 @@ while ($client = $result->fetch_assoc()) {
         continue;
     }
 
-    // Fetch insu_id from insurances table
-    $insurance_name = $client['insurance'];
-    $insuranceQuery = "SELECT id FROM insurances WHERE insurance = ?";
-    $stmtInsurance = $mysqli->prepare($insuranceQuery);
-    $stmtInsurance->bind_param("s", $insurance_name);
-    $stmtInsurance->execute();
-    $insuranceResult = $stmtInsurance->get_result();
-    $insuranceRow = $insuranceResult->fetch_assoc();
-    $insu_id = $insuranceRow ? (int)$insuranceRow['id'] : NULL;
-    if ($insu_id === NULL) {
-        echo "⚠️ Skipping client with NIDA {$nida}: Insurance '{$insurance_name}' not found.<br>";
-        continue;
-    }
 
     // Fetch insurance_id from insurance_patients
-    $insurancePatientQuery = "SELECT id FROM insurance_patients WHERE insu_id = ?";
-    $stmtInsurancePatient = $mysqli->prepare($insurancePatientQuery);
-    $stmtInsurancePatient->bind_param("i", $insu_id);
+    $insurancePatientQuery = "SELECT id FROM insurance_patients WHERE categorie = ?";
+    $stmtInsurancePatient = $link->prepare($insurancePatientQuery);
+    $stmtInsurancePatient->bind_param("i", $categorie);
     $stmtInsurancePatient->execute();
     $insurancePatientResult = $stmtInsurancePatient->get_result();
     $insurancePatientRow = $insurancePatientResult->fetch_assoc();
     $insurance_id = $insurancePatientRow ? (int)$insurancePatientRow['id'] : NULL;
     if ($insurance_id === NULL) {
-        echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for insu_id {$insu_id}.<br>";
+        echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for categorie {$categorie}.<br>";
         continue;
     }
 
@@ -88,9 +72,9 @@ while ($client = $result->fetch_assoc()) {
         (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, client_id) 
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-    $stmt = $mysqli->prepare($insertQuery);
+    $stmt = $link->prepare($insertQuery);
     if ($stmt === false) {
-        die("❌ Error in prepare: " . $mysqli->error);
+        die("❌ Error in prepare: " . $link->error);
     }
 
     $stmt->bind_param(
@@ -133,13 +117,13 @@ while ($client = $result->fetch_assoc()) {
 
         // ✅ Update transfered field in clients table
         $updateQuery = "UPDATE clients SET transfered = 1 WHERE nida = ?";
-        $stmtUpdate = $mysqli->prepare($updateQuery);
+        $stmtUpdate = $link->prepare($updateQuery);
         if ($stmtUpdate) {
             $stmtUpdate->bind_param("s", $nida);
             $stmtUpdate->execute();
             $stmtUpdate->close();
         } else {
-            echo "❌ Error updating transfered field: " . $mysqli->error . "<br>";
+            echo "❌ Error updating transfered field: " . $link->error . "<br>";
         }
     } else {
         echo "❌ Error inserting client with NIDA {$nida}: " . $stmt->error . "<br>";

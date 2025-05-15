@@ -28,12 +28,15 @@
     {
       include('link1.php');
       $gtotal=0;
-      $products = "SELECT unitp, qtty FROM receipt WHERE  date BETWEEN '$date1' AND '$date2' AND active NOT IN(0,2)";
+      $products = "SELECT o.unityp, o.quantity 
+      FROM orders o
+      INNER JOIN receipts r ON o.order_id = r.order_id 
+      WHERE o.date BETWEEN '$date1' AND '$date2' AND r.active NOT IN(0,2)";
       $retval = mysqli_query($con,$products);
       if(! $retval )
       { die('Could not get data: ' . mysqli_error($con));  }    
       while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-      { $total2= $row['unitp']*$row['qtty']; $gtotal+=$total2; }
+      { $total2= $row['unityp']*$row['quantity']; $gtotal+=$total2; }
       if ($gtotal>0)
       echo $gtotal.'  FRW';
       else 
@@ -62,15 +65,18 @@
     include('link1.php'); 
     $gtotal=0;
     $number=0;
-    $products = "SELECT unitp, qtty FROM receipt WHERE item='$item'  AND date BETWEEN '$p11' AND '$p22' AND active NOT IN(0,2)";
+    $products = "SELECT o.unityp, o.quantity 
+      FROM orders o
+      INNER JOIN receipts r ON o.order_id = r.order_id 
+      WHERE o.date BETWEEN '$p11' AND '$p22' AND r.active NOT IN(0,2)";
     $retval = mysqli_query($con,$products);
     if(! $retval )
     { die('Could not get data: ' . mysqli_error($con)); }    
     while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
     {
-    $total2= $row['unitp']*$row['qtty'];
+    $total2= $row['unityp']*$row['quantity'];
     $gtotal+=$total2;
-    $number+=$row['qtty'];
+    $number+=$row['quantity'];
     }
     if ($gtotal>0)
     echo '<strong>'.$item.'</strong>(<font color="#FF0000"><strong>'.$number.'</strong></font>):<strong>'.$gtotal.'</strong>  FRW';

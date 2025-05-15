@@ -4,6 +4,18 @@
 ALTER TABLE orders
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
+-- Add rhie_status column to users table
+ALTER TABLE evaluations_old
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to users table
+ALTER TABLE lab_results
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+-- Add rhie_status column to users table
+ALTER TABLE diag_client
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
 -- Update rhie_status to 0 for all rows in orders table
 UPDATE orders SET rhie_status = 2;
 
@@ -15,6 +27,10 @@ ADD COLUMN online INT NOT NULL DEFAULT 0 ;
 
 -- ======================= clients =========================
 
+
+-- Add rhie_status column to users table
+ALTER TABLE patients
+ADD COLUMN rhie_status INT NOT NULL DEFAULT 0 COMMENT '0: old data, 1: generated, 2: uploaded, 3: error';
 
 -- Add rhie_status column to users table
 ALTER TABLE users

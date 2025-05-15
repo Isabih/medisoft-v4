@@ -26,7 +26,12 @@ include('link.php');
 	<script type="text/javascript" src="highslide/highslide-with-html.js"></script>
 	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
 	<link rel="stylesheet" href="styles.css">
-	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+	<link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+	<!-- Bootstrap CSS -->
+	<!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+
+	<!-- Bootstrap JavaScript (required for modal) -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 	<script src="http://code.jquery.com/jquery-latest.min.js" type="text/javascript"></script>
 	<script src="script.js"></script>
@@ -38,7 +43,7 @@ include('link.php');
 			} else { // code for IE6, IE5
 				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
 			}
-			xmlhttp.onreadystatechange = function () {
+			xmlhttp.onreadystatechange = function() {
 				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
 					document.getElementById("poll").innerHTML = xmlhttp.responseText;
 				}
@@ -101,7 +106,7 @@ include('link.php');
 	}
 	// if ($bkp>=30)
 	// { include('bkp.php'); }
-	
+
 	$user = $_SESSION['user'];
 	if (isset($_POST['nida']) && ($_POST['beneficiary'])) {
 		$insurance = $_POST['insurance'];
@@ -163,10 +168,10 @@ include('link.php');
 					die('ErRoR: ' . mysqli_error($link));
 				} else
 					$get_last_id = mysqli_insert_id($link);
-					if(strlen($nida) >= 16)
-					mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number='$nida'");
-					else
-					mysqli_query($link, "UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
+				// if(strlen($nida) >= 16)
+				// mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number='$nida'");
+				// else
+				// mysqli_query($link, "UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
 
 			}
 		} else {
@@ -190,11 +195,11 @@ include('link.php');
 				if (!$p) {
 					die('Could not insert data: 3' . mysqli_error($link));
 				} else
-				$get_last_id = mysqli_insert_id($link);
-				if(strlen($nida) >= 16)
-				mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number='$nida'");
-				else
-				mysqli_query($link,"UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
+					$get_last_id = mysqli_insert_id($link);
+				// if(strlen($nida) >= 16)
+				// mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_number='$nida'");
+				// else
+				// mysqli_query($link,"UPDATE upids AS u JOIN (SELECT MAX(created_at) AS latest_created_at FROM upids WHERE document_type = 'TEMPID') AS subquery ON u.created_at = subquery.latest_created_at SET u.client_id = $get_last_id WHERE u.document_type = 'TEMPID'");
 				// $sql =
 
 				// mysqli_query($link, "UPDATE upids SET client_id = $get_last_id WHERE document_type='TEMPID' AND created_at = (SELECT MAX(created_at) FROM upids WHERE document_type = 'TEMPID')");
@@ -207,6 +212,29 @@ include('link.php');
 </head>
 
 <body id="home" class="text-dark">
+				<!-- Bootstrap service Modal -->
+				<div class="modal fade" id="updateServiceModal" tabindex="-1" aria-labelledby="updateServiceModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="updateServiceModalLabel">Update Service</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<form action="update_service.php" method="POST">
+							<input type="hidden" name="service_id" id="service_id">
+
+							<div class="mb-3">
+								<label for="service_name" class="form-label">Service Name</label>
+								<input type="text" class="form-control" id="service_name" name="service_name" required>
+							</div>
+
+							<button type="submit" class="btn btn-primary">Update Service</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
 	<nav class="navbar navbar-expand-sm bg-primary navbar-dark fixed-top show">
 		<div class="container">
 
@@ -220,7 +248,6 @@ include('link.php');
 					$code = $_GET['code1'];
 					$date = $_GET['date'];
 					$real_date = $_GET['date'];
-
 				}
 			}
 			if ($loss == 0) {
@@ -236,7 +263,7 @@ include('link.php');
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-								?>
+			?>
 								<a style="color:white;font-size:18px;"
 									href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
 									onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
@@ -244,7 +271,7 @@ include('link.php');
 									<img src="img/edit1.png" width="20" height="20" />Modifier
 								</a>
 
-								<?php
+							<?php
 							}
 						}
 					} else {
@@ -259,14 +286,14 @@ include('link.php');
 						while ($rowid = mysqli_fetch_array($retvalid, MYSQLI_ASSOC)) {
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
-								?>
+							?>
 								<a style="color:white;font-size:18px;"
 									href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
 									onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
 									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 									<img src="img/edit1.png" width="20" height="20" />Modifier
 								</a>
-								<?php
+						<?php
 							}
 						}
 					}
@@ -285,7 +312,7 @@ include('link.php');
 							onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
 							<img src="img/edit1.png" width="20" height="20" />Modifier
 						</a>
-						<?php
+			<?php
 					}
 				}
 			}
@@ -352,6 +379,7 @@ include('link.php');
 	</nav>
 
 	<div class="container-fluid mt-4">
+
 		<div class="card">
 			<div class="card-body">
 				<?php
@@ -418,7 +446,7 @@ include('link.php');
 									$day = date('d', strtotime($rowlast['age']));
 									$mon = date('F', strtotime($rowlast['age']));
 									$year = date('Y', strtotime($rowlast['age']));
-									$nowyear= date('Y');
+									$nowyear = date('Y');
 									$dobDateTime = new DateTime($rowlast['age']);
 									$currentDate = new DateTime();
 									$diff = $currentDate->diff($dobDateTime);
@@ -426,18 +454,26 @@ include('link.php');
 									$years = $diff->y;
 									$gender = $rowlast['sex'];
 
-									?>
-									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
-									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
-									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date ;?></div>
-									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
+									echo '<div class="row h4 bg-light m-2 border border-light p-2 rounded">';
+									require_once __DIR__ . '/app/views/layouts/patient.php';
+									echo '</div>';
+							?>
+									<!-- <div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']); ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille']; ?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
+									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if (($nowyear - $year) < 1) {
+																																												echo $mons . ' mons';
+																																											} else {
+																																												echo $years . ' yrs';
+																																											}
+																																											echo ' </font>' ?>&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
-									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
-									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
-									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
-									<?php
-									echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
-									break;
+									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id']; ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div> -->
+								<?php
+									// echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+									// break;
 								}
 
 								// if (empty($id)) {
@@ -445,19 +481,19 @@ include('link.php');
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
-									if(strlen($nida) >= 16)
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
-									else
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
-									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-									if ($upid == 0) {
-										echo '<script>alert("This Patient has no UPID")</script>';
-									} else {
-										$type_encounter = "encounter";
-										include "encounters/create_encounters.php";
-									}
+								// if(strlen($nida) >= 16)
+								// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+								// else
+								// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
+								// $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+								// if ($upid == 0) {
+								// 	// echo '<script>alert("This Patient has no UPID")</script>';
+								// } else {
+								// 	$type_encounter = "encounter";
+								// 	include "encounters/create_encounters.php";
 								// }
-									// echo $date;
+								// }
+								// echo $date;
 							} else {
 								$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
 								$result = $link->query($sql);
@@ -477,7 +513,7 @@ include('link.php');
 									$day = date('d', strtotime($rowlast['age']));
 									$mon = date('F', strtotime($rowlast['age']));
 									$year = date('Y', strtotime($rowlast['age']));
-									$nowyear= date('Y');
+									$nowyear = date('Y');
 									$dobDateTime = new DateTime($rowlast['age']);
 									$currentDate = new DateTime();
 									$diff = $currentDate->diff($dobDateTime);
@@ -485,37 +521,44 @@ include('link.php');
 									$years = $diff->y;
 									$gender = $rowlast['sex'];
 
-									?>
-									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']);?></b></div>
-									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille'];?></div>
-									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date ;?></div>
-									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>'?>&nbsp;</div>
+								?>
+									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']); ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille']; ?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
+									<div class="p-2 bd-highlight"><b>AGE:</b>
+										<font color=salmon size=+1><?php if (($nowyear - $year) < 1) {
+																									echo $mons . ' mons';
+																								} else {
+																									echo $years . ' yrs';
+																								}
+																								echo ' </font>' ?>&nbsp;
+									</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
-									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id'];?></b></div>
-									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'].' </strong>: '.$rowlast['insurance_code'] ?>)&nbsp;</div>
+									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id']; ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
-									<?php
-									echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
+							<?php
+									echo '||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
 
 								// var_dump("id to be check by condition" . $id);
-							
+
 								// if (empty($id)) {
 								// 	header("Location: homex.php");
 								// 	exit;
 								// } else {
-									if(strlen($nida) >= 16)
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
-									else
-									$upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
-									$upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
-									if ($upid == 0) {
-										echo '<script>alert("This Patient has no UPID")</script>';
-									} else {
-										$type_encounter = "encounter";
-										include "encounters/create_encounters.php";
-									}
+								// if(strlen($nida) >= 16)
+								// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_number='$nida'");
+								// else
+								// $upids = mysqli_query($link, "SELECT upid FROM upids WHERE document_type='TEMPID' AND client_id = $id");
+								// $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
+								// if ($upid == 0) {
+								// 	echo '<script>alert("This Patient has no UPID")</script>';
+								// } else {
+								// 	$type_encounter = "encounter";
+								// 	include "encounters/create_encounters.php";
+								// }
 								// }
 
 							}
@@ -527,53 +570,55 @@ include('link.php');
 									<span> SUIVANT/NEXT</span>
 								</button>
 							</form>
-						<!-- </div> -->
-					</div>
-					<span class="shadow p-3 mt-2 " style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
-						||| 
-						<!-- <font size="+2" color="salmon"><?= $dayts ?> -->
-					<!-- </font> days ago. -->
-					<?php
-					function convertDaysToYearsMonthsDays($dayts) {
-							$years = intdiv($dayts, 365); // Get the number of full years
-							$remaining_days = $dayts % 365; // Remaining days after extracting years
-							$months = intdiv($remaining_days, 30); // Approximate months (assuming 30 days per month)
-							$days = $remaining_days % 30; // Remaining days after extracting months
+							<!-- </div> -->
+						</div>
+						<a href="#" class="p-2 h3 m-2 bd-highlight shadow-sm text-decoration-none" style="background-color: salmon; border-radius: 0px 10px 0px 10px; " data-bs-toggle="modal" data-bs-target="#updateServiceModal" data-service="<?= htmlspecialchars($data['service']); ?>"><?= strtoupper(htmlspecialchars($data['service'])); ?>:</a>
+						<span class="shadow p-3 mt-2 " style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
+							|||
+							<!-- <font size="+2" color="salmon"><?= $dayts ?> -->
+							<!-- </font> days ago. -->
+							<?php
+							function convertDaysToYearsMonthsDays($dayts)
+							{
+								$years = intdiv($dayts, 365); // Get the number of full years
+								$remaining_days = $dayts % 365; // Remaining days after extracting years
+								$months = intdiv($remaining_days, 30); // Approximate months (assuming 30 days per month)
+								$days = $remaining_days % 30; // Remaining days after extracting months
 
-							return [
+								return [
 									'years' => $years,
 									'months' => $months,
 									'days' => $days,
-							];
-					}
+								];
+							}
 
-					// Example usage
-					// $dayts = 20097;
-					$result = convertDaysToYearsMonthsDays($dayts);
-					if($dayts <=365){
-						if($result['years']==0 && $result['months'] == 0 && $result['days']==0)
-						echo "First time";
-						elseif($result['years']==0 && $result['months'] == 0 && $result['days']==1)
-						echo"was here Yesterday";
-						elseif($result['years']==0 && $result['months'] == 0 )
-						echo"was here ". $result['days']." days ago";
-						elseif($result['years']==0 && $result['months'] == 1 )
-						echo"was here Last month";
-						elseif($result['years']==0 )
-						echo"was here ". $result['months']." months ago";
-						else
-						echo "was here {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
-					}
-					else
-					echo "More than Year";
-					?>
+							// Example usage
+							// $dayts = 20097;
+							$result = convertDaysToYearsMonthsDays($dayts);
+							if ($dayts <= 365) {
+								if ($result['years'] == 0 && $result['months'] == 0 && $result['days'] == 0)
+									echo "First time";
+								elseif ($result['years'] == 0 && $result['months'] == 0 && $result['days'] == 1)
+									echo "was here Yesterday";
+								elseif ($result['years'] == 0 && $result['months'] == 0)
+									echo "was here " . $result['days'] . " days ago";
+								elseif ($result['years'] == 0 && $result['months'] == 1)
+									echo "was here Last month";
+								elseif ($result['years'] == 0)
+									echo "was here " . $result['months'] . " months ago";
+								else
+									echo "was here {$result['years']} years, {$result['months']} months, and {$result['days']} days.";
+							} else
+								echo "More than Year";
+							?>
 
-					</span>
+						</span>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
+	
 	<div class="row">
 		<div class="col-8 ml-3">
 			<br /><br /><br />
@@ -585,7 +630,7 @@ include('link.php');
 				die('Could not get data: 314' . mysqli_error($link));
 			}
 			if (mysqli_num_rows($rtvalmed) == 0) {
-				?>
+			?>
 				<a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
 					onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
 					<div class="blink2" style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:470px;text-align:center;left:700px;top:42px;">
@@ -604,19 +649,18 @@ include('link.php');
 			<?php } ?>
 
 			<?php // echo $real_date; 
-			if ($percentage ==1) {
-			 ?>
-			 <iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-				src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
-				<?php } else { ?>
+			if ($percentage == 1) {
+			?>
+				<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
+					src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
+			<?php } else { ?>
 
-			<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-				src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
+				<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
+					src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
 			<?php }	?>
 
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
-			<iframe
-				style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
+			<iframe style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
 				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $real_date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
 			<!-- </div> -->
 			<!-- <div
@@ -635,7 +679,8 @@ include('link.php');
 					<?php
 					echo '<tr bgcolor="#FFFFFF"><td colspan="7"> <font color="#FF0000"><strong><center>TODAY\'S NOT PAID ITEMS</center></strong></font></td></tr>';
 					?>
-					<?php // echo 'ni hano'. $real_date?>
+					<?php // echo 'ni hano'. $real_date
+					?>
 					<tr bgcolor="#CCCCCC">
 						<td><strong>No</strong></td>
 						<td><strong>CODE</strong></td>
@@ -704,24 +749,9 @@ include('link.php');
 				</table>
 			</div><br />
 		</div>
-		<?php
-		////////////////////////voucher-numbering///////////////////////////////////////   
-		$az = mysqli_query($link, "SELECT DISTINCT voucher_no FROM orders WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1");
-		if (!$az) {
-			die('Could not Insert data: 8' . mysqli_error($link));
-		}
-		while ($rowv = mysqli_fetch_array($az, MYSQLI_ASSOC)) {
-			$numb = $rowv['voucher_no'];
-		}
-
-		if ($insu == 'MUSA') {
-			// echo '<iframe style="position:absolute; border: 1px solid #F00; height: 50px; width: 178px; background-color: #FFF; top:292px; left:50%;" src="details/numbering.php?id=' . $id . '&date=' . $date . '&insu=' . $insu . '"></iframe>';
-		}
-
-		//////////////////////////end-of-voucher-numbering///////////////////////////////////////
-		?>
 	</div>
 	</div>
+
 	<?php
 	$_SESSION['id'] = $id;
 	$_SESSION['date'] = $date;
@@ -732,7 +762,7 @@ include('link.php');
 		const searchInput = document.getElementById('searchInput');
 		const tableBody = document.getElementById('tableBody');
 
-		searchInput.addEventListener('input', function () {
+		searchInput.addEventListener('input', function() {
 			const searchValue = this.value.toLowerCase();
 
 			// Loop through each row in the table body
@@ -759,9 +789,21 @@ include('link.php');
 				}
 			}
 		});
+
+		// a pop up for the services
+		document.addEventListener("DOMContentLoaded", function() {
+			var updateModal = document.getElementById('updateServiceModal');
+			updateModal.addEventListener('show.bs.modal', function(event) {
+				var button = event.relatedTarget;
+				var serviceName = button.getAttribute('data-service');
+
+				// Set modal input values
+				document.getElementById('service_name').value = serviceName;
+			});
+		});
 	</script>
-	<script type="text/javascript" src="../js/jquery.js"></script>
-	<script type="text/javascript" src="../js/bootstrap.js"></script>
+	<script type="text/javascript" src="js/jquery.js"></script>
+	<script type="text/javascript" src="js/bootstrap.js"></script>
 	<!-- <script type="text/javascript" src="../lib/search.js"></script> -->
 </body>
 
