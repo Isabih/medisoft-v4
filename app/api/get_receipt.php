@@ -6,7 +6,7 @@ require_once '../../link2.php'; // Make sure the path is correct
 $database = new Database();
 $pdo = $database->connect();
 
-$stmt = $pdo->query("SELECT MAX(receipt_id) AS last_id FROM receipt");
+$stmt = $pdo->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 $lastId = $row['last_id'] ?? 0;
 $no = $lastId + 1;
