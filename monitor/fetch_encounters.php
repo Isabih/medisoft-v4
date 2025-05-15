@@ -10,7 +10,7 @@ $types = [
     'encountervital' => 'Encounter Vital',
     'observationvital' => 'Vital',
     'encounterlabo' => 'Encounter Lab',
-    'observationlabo' => 'Lab Test' 
+    'observationlabo' => 'Lab Test'
 ];
 
 $data = [];
@@ -35,25 +35,25 @@ foreach ($types as $key => $label) {
 echo json_encode($data);
 
 function tot($link, $ty) {
-    $query = "SELECT COUNT(*) as count FROM encounters WHERE type ='$ty'";
+    $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty'";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
 function uploaded($link, $ty) {
-    $query = "SELECT COUNT(*) as count FROM encounters WHERE type ='$ty' AND rhie_status = 1";
+    $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty' AND rhie_status = 1";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
 function notuploaded($link, $ty) {
-    $query = "SELECT COUNT(*) as count FROM encounters WHERE type ='$ty' AND rhie_status = 2";
+    $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty' AND rhie_status = 2";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
 function processing($link, $ty) {
-    $query = "SELECT COUNT(*) as count FROM encounters WHERE type ='$ty' AND rhie_status = 3";
+    $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty' AND rhie_status = 3";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;

@@ -1,108 +1,155 @@
-<div id="historyPopup" class="modal"
-				style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 
-				<?php
-				$upid = "250215-0022-1505";
+-- with these tables i want a MVC with API and batch to check clients who are not in patients table 
+-- but in clients table and then insert them into patients table but first check insurance in clients table compare with insurance in insurances table and check if its id is equal to insu_id in insurance_patients table and check categorie from clients table if insurance is MUSA check categorie else check percentage if they are equal then instead of inserting insurance from clients table, insert the id from insurance_patients table 
 
-				function fetchApiData($url)
-				{
-					require '../encounters/hie_credential.php';
-					$ch = curl_init($url);
-					curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-					curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-					curl_setopt($ch, CURLOPT_USERPWD, "$hie_username:$hie_password");
-					curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-					curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-					curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
-					$response = curl_exec($ch);
-					$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-					curl_close($ch);
+-- and i want to test from postman if the api is working and also test the batch to check if the clients are inserted into patients table and also check if the insurance is inserted into insurance_patients table
 
-					return ($httpCode === 200) ? json_decode($response, true) : [];
-				}
+CREATE TABLE `clients` (
+  `client_id` int NOT NULL,
+  `district` varchar(50) DEFAULT NULL,
+  `section` varchar(50) DEFAULT NULL,
+  `sector` int DEFAULT '0',
+  `cellule` varchar(30) DEFAULT NULL,
+  `nida` varchar(30) NOT NULL DEFAULT '0',
+  `insurance` varchar(20) NOT NULL,
+  `insurance_code` varchar(30) NOT NULL,
+  `num_affiliation` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `categorie` varchar(30) NOT NULL,
+  `famille` varchar(30) NOT NULL,
+  `chef` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `beneficiary` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `serie` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,
+  `adherent` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci DEFAULT NULL,
+  `department_aff` varchar(30) DEFAULT NULL,
+  `age` date DEFAULT NULL,
+  `sex` varchar(2) DEFAULT NULL,
+  `tel` varchar(20) NOT NULL,
+  `police` varchar(20) DEFAULT NULL,
+  `date` date NOT NULL,
+  `mois` varchar(30) NOT NULL,
+  `time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `user` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `village` varchar(5000) NOT NULL,
+  `cache` int NOT NULL DEFAULT '0',
+  `prisoner` varchar(500) NOT NULL,
+  `disability` varchar(500) NOT NULL,
+  `online` int DEFAULT '0',
+  `rhie_status` int NOT NULL DEFAULT '2' COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-				// Fetch Patient Details
-				$clientUrl = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
-				$patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
+CREATE TABLE `upids` (
+  `upid_id` int NOT NULL,
+  `upid` varchar(50) NOT NULL,
+  `document_type` varchar(50) NOT NULL,
+  `document_number` varchar(100) NOT NULL,
+  `client_id` int NOT NULL,
+  `status` int DEFAULT '0' COMMENT '0.''Pending'',1.''Generated'',2.''Uploaded'',3.''Error''',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-				// Fetch Encounters
-				$encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=10000";
-				$encountersData = fetchApiData($encountersUrl);
-				?>
+CREATE TABLE `patients` (
+  `patient_id` int NOT NULL,
+  `district` int NOT NULL,
+  `section` int NOT NULL,
+  `sector` int NOT NULL,
+  `cellule` int NOT NULL,
+  `village` int NOT NULL,
+  `nida` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `famille` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `insurance_code` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `insurance_id` int NOT NULL,
+  `department_aff` varchar(80) DEFAULT NULL,
+  `beneficiary` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `chef` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `age` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `sex` int NOT NULL COMMENT '1: M, 2:F',
+  `tel` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `num_affiliation` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `serie` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `adherent` varchar(200) DEFAULT NULL,
+  `disability` int NOT NULL DEFAULT '0',
+  `prisoner` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `client_id` int NOT NULL DEFAULT '0',
+  `rhie_status` int NOT NULL DEFAULT '0' COMMENT '0: old data, 1: generated, 2: uploaded, 3: error'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-				<div class="modal-content"
-					style="background-color: #fff; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
-					<span class="close" style="color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer;"
-						onclick="closePopup()">&times;</span>
+CREATE TABLE `upid_patients` (
+  `upid_id` int NOT NULL,
+  `upid` varchar(50) NOT NULL,
+  `document_type` varchar(50) NOT NULL,
+  `document_number` varchar(100) NOT NULL,
+  `patient_id` int NOT NULL,
+  `client_id` int NOT NULL,
+  `status` int DEFAULT '0' COMMENT '0.''Pending'',1.''Generated'',2.''Uploaded'',3.''Error''',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-					<div>
-						<h4 class="text-primary">Rwanda Health Information Exchange - History Details</h4>
-						<p class="text-warning"><strong>Note:</strong> This is a global patient history fetched from the
-							Ministry of Health system (RHIE).</p>
-						<hr>
-					</div>
+INSERT INTO `insurances` (`id`, `insurance`) VALUES
+(1, 'MUSA'),
+(2, 'RSSB'),
+(3, 'PRIVE'),
+(4, 'MMI'),
+(5, 'INDIGENT'),
+(6, 'PRIME'),
+(7, 'UBF'),
+(8, 'EDEN CARE'),
+(9, 'UR'),
+(16, 'SANLAM'),
+(17, 'RADIANT'),
+(18, 'PRISONER'),
+(19, 'SAVE THE CHILDREN');
 
-					<!-- Client Data -->
-					<?php if ($patientData): ?>
-						<div class="d-flex justify-content-between align-items-center mb-3">
-							<div class="p-2 bg-light rounded">
-								<strong>Client: </strong>
-								<?= htmlspecialchars($patientData['name'][0]['family'] ?? 'N/A') ?>
-								<?= htmlspecialchars($patientData['name'][0]['given'][0] ?? 'N/A') ?> |
-								<strong>Gender:</strong> <?= htmlspecialchars($patientData['gender'] ?? 'N/A') ?> |
-								<strong>DOB:</strong> <?= htmlspecialchars($patientData['birthDate'] ?? 'N/A') ?>
-							</div>
-							<div>
-								<input type="text" id="searchInput" class="form-control d-inline-block w-auto"
-									placeholder="Search..." onkeyup="searchTable()">
-								<input type="date" id="fromDate" class="form-control d-inline-block w-auto">
-								<input type="date" id="toDate" class="form-control d-inline-block w-auto">
-								<button class="btn btn-primary btn-sm" onclick="applyFilter()">Filter</button>
-								<button class="btn btn-secondary btn-sm" onclick="resetFilter()">Reset</button>
-								<button class="btn btn-success btn-sm" onclick="printPopupContent()"><i class="fa fa-print"></i>
-									Print</button>
-							</div>
-						</div>
-					<?php endif; ?>
 
-					<!-- Encounters Grouped by Date and Location -->
-					<h5>Encounters</h5>
-					<?php if (!empty($encountersData['entry'])): ?>
-						<?php
-						$groupedEncounters = [];
+CREATE TABLE `insurance_patients` (
+  `id` int NOT NULL,
+  `categorie` int NOT NULL,
+  `percentage` int NOT NULL DEFAULT '100',
+  `insu_id` int NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-						// Group encounters by date and location
-						foreach ($encountersData['entry'] as $entry) {
-							$encounter = $entry['resource'];
-							$startDate = isset($encounter['period']['start']) ? date('Y-m-d', strtotime($encounter['period']['start'])) : "Unknown Date";
-							$location = $encounter['location'][0]['location']['display'] ?? "Unknown Location";
+<!-- i want to generate upid from these table but first check if patient_id from patient table may have the upid into upid_patients table, we have an MVC with API and Batch but only with patients that have nida, so now we need to make upid with patients that their nida starts with TP as TEMPID and the document type will be TEMPID, i will attache those files i use -->
+CREATE TABLE `patients` (
+  `patient_id` int NOT NULL,
+  `district` int NOT NULL,
+  `section` int NOT NULL,
+  `sector` int NOT NULL,
+  `cellule` int NOT NULL,
+  `village` int NOT NULL,
+  `nida` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `famille` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `insurance_code` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `insurance_id` int NOT NULL,
+  `department_aff` varchar(80) DEFAULT NULL,
+  `beneficiary` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `chef` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `age` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  `sex` int NOT NULL COMMENT '1: M, 2:F',
+  `tel` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `num_affiliation` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `serie` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `adherent` varchar(200) DEFAULT NULL,
+  `disability` int NOT NULL DEFAULT '0',
+  `prisoner` int NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `client_id` int NOT NULL DEFAULT '0',
+  `rhie_status` int NOT NULL DEFAULT '0' COMMENT '0: old data, 1: generated, 2: uploaded, 3: error'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-							$groupedEncounters[$startDate][$location][] = $encounter;
-						}
-
-						// Sort encounters by date (Descending Order)
-						krsort($groupedEncounters);
-						?>
-
-						<div class="accordion" id="encounterAccordion">
-							<?php foreach ($groupedEncounters as $date => $locations): ?>
-								<?php foreach ($locations as $location => $encounters): ?>
-									<div class="card">
-										<div class="card-header bg-info h3">
-											<h5 class="mb-0">
-												<button class="btn btn-link text-white" type="button" data-toggle="collapse" data-target="#collapse<?= md5($date . $location) ?>" style="text-decoration: none;" aria-expanded="true">
-													📍 <font size=+1><?= htmlspecialchars($location) ?></font> | 📅
-													<font size=+1><?= htmlspecialchars($date) ?></font> | <strong>(<?= count($encounters) ?>
-														Encounter<?= count($encounters) > 1 ? 's' : '' ?>)</strong>
-												</button>
-											</h5>
-										</div>
-									</div>
-								<?php endforeach; ?>
-							<?php endforeach; ?>
-						</div>
-					<?php else: ?>
-						<p>No Encounters found for UPID <?= htmlspecialchars($upid) ?>.</p>
-					<?php endif; ?>
-				</div>
-			</div>
+CREATE TABLE `upid_patients` (
+  `upid_id` int NOT NULL,
+  `upid` varchar(50) NOT NULL,
+  `document_type` varchar(50) NOT NULL,
+  `document_number` varchar(100) NOT NULL,
+  `patient_id` int NOT NULL,
+  `client_id` int NOT NULL,
+  `status` int DEFAULT '0' COMMENT '0.''Pending'',1.''Generated'',2.''Uploaded'',3.''Error''',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

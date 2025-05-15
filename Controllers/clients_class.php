@@ -56,8 +56,7 @@ class Client
     $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
-
+  }
 
   // Update client record
   public function update($client_id, $data)

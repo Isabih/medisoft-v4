@@ -1,0 +1,121 @@
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 2150
+    [date] => 2025-04-30
+)
+
+Checking client_id: 2150, date: 2025-04-30
+Running query with: [2150, 2025-04-30]
+Row count: 0
+Exists result: false
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 2150
+    [date] => 2025-04-30
+)
+
+Checking client_id: 2150, date: 2025-04-30
+Running query with: [2150, 2025-04-30]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 2150
+    [date] => 2025-05-03
+)
+
+Checking client_id: 2150, date: 2025-05-03
+Running query with: [2150, 2025-05-03]
+Row count: 0
+Exists result: false
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 2150
+    [date] => 2025-05-03
+)
+
+Checking client_id: 2150, date: 2025-05-03
+Running query with: [2150, 2025-05-03]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-12
+)
+
+Checking client_id: 308, date: 2025-05-12
+Running query with: [308, 2025-05-12]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-12
+)
+
+Checking client_id: 308, date: 2025-05-12
+Running query with: [308, 2025-05-12]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-12
+)
+
+Checking client_id: 308, date: 2025-05-12
+Running query with: [308, 2025-05-12]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-12
+)
+
+Checking client_id: 308, date: 2025-05-12
+Running query with: [308, 2025-05-12]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-12
+)
+
+Checking client_id: 308, date: 2025-05-12
+Running query with: [308, 2025-05-12]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-12
+)
+
+Checking client_id: 308, date: 2025-05-12
+Running query with: [308, 2025-05-12]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 
+    [date] => 2025-05-12
+)
+
+Checking client_id: , date: 2025-05-12
+Running query with: [, 2025-05-12]
+Row count: 0
+Exists result: false
