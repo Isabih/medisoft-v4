@@ -14,9 +14,7 @@
 		<button class="nav-link border border-info mr-1" id="nav-ambulance-tab" data-bs-toggle="tab"
 			data-bs-target="#nav-ambulance" type="button" role="tab" aria-controls="nav-ambulance"
 			aria-selected="true"><?= substr('AMBULANCE', 0, 12); ?></button>
-		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
-			data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
-			aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
+		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab" data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture" aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
 		<?php if ($insu == "MUSA"): ?>
 			<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
 				data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
@@ -138,10 +136,13 @@
 		</form>
 	</div>
 
-	<iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab" src="../detail/bill.php?id=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; width: 94%; height: 220px; top: -2px;"></iframe>
+	<iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab" src="../detail/bill.php?id=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
-
-
-
-<!-- <script src="../detail/js/detail_btns.js"></script> -->
+<!-- Add this JavaScript -->
+<script>
+	document.getElementById("nav-facture-tab").addEventListener("click", function() {
+		const iframe = document.getElementById("nav-facture");
+		iframe.src = iframe.src;
+	});
+</script>
 <script src="js/manage_signeture.js"></script>
