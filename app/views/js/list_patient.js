@@ -79,9 +79,9 @@ function displayPatients(patients) {
     let row = document.createElement("tr");
     row.innerHTML = `
       <td>${patient.patient_id}</td>
-      <td>${patient.nida}</td>
+      <td style="white-space: nowrap;">${patient.nida}</td>
       <td>${patient.beneficiary}</td>
-      <td>${patient.upid}</td>
+      <td style="white-space: nowrap;">${patient.upid}</td>
       <td>${patient.chef}</td>
       <td>${patient.age}</td>
       <td>${patient.sex}</td>
@@ -117,19 +117,6 @@ async function loadData() {
   await fetchServices(); // Make sure services are ready before fetching patients
   fetchPatients(); // Now fetch and display patients
 }
-
-// Delegate event to dynamically created "Go" buttons
-// $(document).on("click", ".go-btn", function (e) {
-//   e.preventDefault();
-//   let client_id = $(this).data("id"); // Get patient ID
-//   let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-//   let service_id = $(this).closest("tr").find(".service").val(); // Get selected service
-//   if (!service_id) {
-//     alert("Please select a service before proceeding!");
-//     return;
-//   }
-//   window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
-// });
 
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {

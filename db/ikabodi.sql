@@ -11,6 +11,21 @@ UPDATE patients p JOIN(SELECT v.cell_id, MIN(v.village_id) AS min_village_id FRO
 UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
+-- transfer national ID
+UPDATE clients c
+JOIN (
+    SELECT famille
+    FROM clients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM clients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;
+
+-- transfer national ID
 UPDATE patients c
 JOIN (
     SELECT famille
