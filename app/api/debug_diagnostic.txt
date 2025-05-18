@@ -119,3 +119,113 @@ Checking client_id: , date: 2025-05-12
 Running query with: [, 2025-05-12]
 Row count: 0
 Exists result: false
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 300
+    [date] => 2025-05-13
+)
+
+Checking client_id: 300, date: 2025-05-13
+Running query with: [300, 2025-05-13]
+Row count: 0
+Exists result: false
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 300
+    [date] => 2025-05-13
+)
+
+Checking client_id: 300, date: 2025-05-13
+Running query with: [300, 2025-05-13]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 0
+Exists result: false
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 308
+    [date] => 2025-05-14
+)
+
+Checking client_id: 308, date: 2025-05-14
+Running query with: [308, 2025-05-14]
+Row count: 1
+Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 295
+    [date] => 2025-05-17
+)
+
+Checking client_id: 295, date: 2025-05-17
+Running query with: [295, 2025-05-17]
+Row count: 1
+Exists result: true

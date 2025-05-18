@@ -1,5 +1,5 @@
 <?php
-require_once '../config/database.php';
+require_once '../config/Database.php';
 
 $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
@@ -48,18 +48,46 @@ try {
 
 <!DOCTYPE html>
 <html>
+
 <head>
   <meta charset="UTF-8">
   <title>Receipt</title>
   <style>
-    body { font-family: Arial, sans-serif; font-size: 14px; padding: 20px; }
-    h2 { text-align: center; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #333; padding: 8px; text-align: left; }
-    th { background-color: #f2f2f2; }
-    .total { text-align: right; font-weight: bold; }
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th,
+    td {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    .total {
+      text-align: right;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
   <h2>Patient Receipt</h2>
   <p><strong>Client ID:</strong> <?= htmlspecialchars($client_id) ?> | <strong>Date:</strong> <?= htmlspecialchars($date) ?></p>
@@ -75,7 +103,7 @@ try {
       </tr>
     </thead>
     <tbody>
-      <?php foreach ($orders as $order): 
+      <?php foreach ($orders as $order):
         $total += $order['total'];
       ?>
         <tr>
@@ -93,4 +121,5 @@ try {
     </tbody>
   </table>
 </body>
+
 </html>

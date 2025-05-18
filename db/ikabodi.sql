@@ -7,7 +7,25 @@ UPDATE patients p JOIN (SELECT c.sector_id, MIN(c.cell_id) AS min_cell_id FROM c
 
 
 UPDATE patients p JOIN(SELECT v.cell_id, MIN(v.village_id) AS min_village_id FROM villages v GROUP BY v.cell_id) AS vv ON vv.cell_id = p.cellule SET p.village = vv.min_village_id WHERE p.village = 0;
+-- remove underscoll national ID 
+UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
+UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
+-- transfer national ID
+UPDATE clients c
+JOIN (
+    SELECT famille
+    FROM clients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM clients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;
+
+-- transfer national ID
 UPDATE patients c
 JOIN (
     SELECT famille

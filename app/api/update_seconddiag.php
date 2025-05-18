@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/database.php'; 
+require_once '../config/Database.php';
 
 function jsonResponse($status, $msg = '')
 {
@@ -26,7 +26,7 @@ function updateSecondDiag($link)
     $diag_id = $_POST['diag_id'] ?? null;
     $date = $_POST['date'] ?? null;
 
-    
+
 
     if (!$client_id || !$diag_id || !$date) {
         jsonResponse('invalid', 'Missing parameters');
