@@ -1,5 +1,5 @@
 <?php
-require_once '../config/database.php'; // adjust path
+require_once '../config/Database.php'; // adjust path
 
 $database = new Database();
 $db = $database->connect();
@@ -10,7 +10,7 @@ if ($client) {
     $stmt = $db->prepare("SELECT COUNT(*) FROM signatures WHERE client_id = ? AND date = ?");
     $stmt->execute([$client, $date]);
     $exists = $stmt->fetchColumn();
-    
+
     echo $exists > 0 ? 'exists' : 'missing';
 } else {
     echo 'missing';

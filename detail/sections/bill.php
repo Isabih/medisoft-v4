@@ -74,13 +74,13 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 		<div class="center">
 			REPUBLIC OF RWANDA<br>
 			MINISTRY OF HEALTH<br>
-			<?php echo strtoupper($ds); ?> DISTRICT<br>
+			<?php echo strtoupper($district); ?> DISTRICT<br>
 			<?php echo strtoupper($hc); ?> HC<br>
 			<hr>
 			RECEIPT #: <?php echo $no; ?><br>
 			CLIENT (#:<?php echo $client_id; ?>)<br>
 			<strong><?php echo $name; ?></strong><br>
-			INSURANCE #: <?php echo $per; ?><br>
+			<!-- INSURANCE #: <?php //echo $per; ?><br> -->
 			<hr>
 		</div>
 

@@ -55,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
       FROM patients p
       LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
       LEFT JOIN insurances i ON ip.insu_id = i.id
-      JOIN upid_patients u ON p.patient_id = u.client_id
+      JOIN upid_patients u ON p.patient_id = u.patient_id
       WHERE p.patient_id LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any OR u.upid LIKE :any
     ";
 
@@ -77,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
       ]);
     } else {
       echo json_encode([
-        "status" => "error", 
+        "status" => "error",
         "message" => "No clients found: use NIDA / UPID / NAME / Patient ID"
       ]);
     }

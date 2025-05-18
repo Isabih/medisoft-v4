@@ -252,8 +252,9 @@ $(document).ready(function () {
     const insu = $("#insu").val();
     const submitBtn = $("#okConsult");
 
-    submitBtn.prop("disabled", true); // prevent double-clicks
+    submitBtn.prop("disabled", true); // Prevent multiple submissions
 
+    // Step 1: Check if diagnostic exists before submitting
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/check_diagnostic.php",
       type: "POST",
@@ -263,18 +264,22 @@ $(document).ready(function () {
       success: function (resp) {
         console.log("Diagnostic check response:", resp);
 
-        const diagExists = resp.exists === true;
+        if (resp.exists === true) {
+          // Step 2: Submit the drug order
+          const rawForm = $("#orderDrugForm").serializeArray();
+          const formObj = {};
 
-        if (diagExists) {
-          const formData = JSON.stringify(
-            Object.fromEntries(new FormData($("#orderDrugForm")[0]))
-          );
+          rawForm.forEach((field) => {
+            formObj[field.name] = field.value;
+          });
 
+          // Convert form data to JSON and send it to the server
           $.ajax({
             url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
             type: "POST",
-            contentType: "application/json",
-            data: formData,
+            contentType: "application/json", // Sending JSON
+            dataType: "json",
+            data: JSON.stringify(formObj), // Send form data as JSON
             success: function (response) {
               console.log("Drug order submitted:", response);
               $("#orderDrugForm")[0].reset();
@@ -286,14 +291,14 @@ $(document).ready(function () {
                 .addClass("text-success");
             },
             error: function (xhr) {
-              console.error("Drug order failed:", xhr.responseText);
+              console.error("Drug order failed:", xhr.status, xhr.responseText); // Log full error for debugging
               $("#drugOrderMessage")
                 .text("Failed to submit drug order.")
                 .removeClass("text-success")
                 .addClass("text-danger");
             },
             complete: function () {
-              submitBtn.prop("disabled", false);
+              submitBtn.prop("disabled", false); // Re-enable button after the request is complete
             },
           });
         } else {
@@ -302,15 +307,16 @@ $(document).ready(function () {
             .text("Diagnostic required before inserting medication.")
             .removeClass("text-success")
             .addClass("text-danger");
-          submitBtn.prop("disabled", false);
+          submitBtn.prop("disabled", false); // Re-enable button after diagnostic check
         }
       },
       error: function () {
+        console.error("Error checking diagnostic.");
         $("#drugOrderMessage")
           .text("Error checking diagnostic.")
           .removeClass("text-success")
           .addClass("text-danger");
-        submitBtn.prop("disabled", false);
+        submitBtn.prop("disabled", false); // Re-enable button on error
       },
     });
   });

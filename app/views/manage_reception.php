@@ -14,9 +14,7 @@
 		<button class="nav-link border border-info mr-1" id="nav-ambulance-tab" data-bs-toggle="tab"
 			data-bs-target="#nav-ambulance" type="button" role="tab" aria-controls="nav-ambulance"
 			aria-selected="true"><?= substr('AMBULANCE', 0, 12); ?></button>
-		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab"
-			data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture"
-			aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
+		<button class="nav-link border border-info mr-1" id="nav-facture-tab" data-bs-toggle="tab" data-bs-target="#nav-facture" type="button" role="tab" aria-controls="nav-facture" aria-selected="false"><?= substr('FACTURE', 0, 15); ?></button>
 		<?php if ($insu == "MUSA"): ?>
 			<a href="#" id="signatureLink" class="bg-danger text-white text-center rounded p-1 mr-1 blinking"
 				data-bs-toggle="modal" data-bs-target="#signatureModal" style="text-decoration: none;">
@@ -51,8 +49,7 @@
 		</div>
 	</div>
 </div>
-<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-	style="height: 220px; background:#daf0f0;">
+<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 250px; background:#daf0f0;">
 
 	<div class="tab-pane fade show active mx-2 m-3" id="nav-consum" role="tabpanel" aria-labelledby="nav-consum-tab">
 		<form id="orderConsumForm">
@@ -138,27 +135,13 @@
 		</form>
 	</div>
 
-	<div class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab">
-		<div class="d-flex align-items-start">
-			<iframe class="bg-white border border-dark rounded shadow" id="receipt-iframe"
-				src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>"
-				style="border: none; max-width: 34%; height: 180px; "></iframe>
-
-			<div class="d-flex align-items-center justify-content-center" style="width: 9%; padding-left: 10px;">
-				<input type="hidden" name="paid" id="paid" value="1">
-				<input type="hidden" name="client_id" id="client_id" value="<?= $code ?>">
-				<input type="hidden" name="date" id="date" value="<?= $date ?>">
-				<input type="hidden" name="insu" id="insu" value="<?= $insu ?>">
-				<input type="hidden" name="service" id="service" value="<?= $service ?>">
-				<?php if ($showPayerButton): ?>
-					<button type="button" class="btn btn-primary btn-sm w-100" id="payer-btn"><span>PAYER</span></button>
-				<?php endif; ?>
-				<iframe id="receipt-iframe" style="display: none;"></iframe>
-				<input type="hidden" id="showPayerButton" value="<?= $showPayerButton ? '1' : '0' ?>">
-
-			</div>
-		</div>
-	</div>
+	<iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab" src="../detail/bill.php?id=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
-<!-- <script src="../detail/js/detail_btns.js"></script> -->
+<!-- Add this JavaScript -->
+<script>
+	document.getElementById("nav-facture-tab").addEventListener("click", function() {
+		const iframe = document.getElementById("nav-facture");
+		iframe.src = iframe.src;
+	});
+</script>
 <script src="js/manage_signeture.js"></script>

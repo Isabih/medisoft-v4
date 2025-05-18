@@ -30,7 +30,6 @@ document.getElementById("completeBtn").addEventListener("click", () => {
     });
 });
 
-
 document.addEventListener("DOMContentLoaded", () => {
   const clientId = document.getElementById("clientId").value;
   const date = document.getElementById("clientDate").value;
@@ -57,6 +56,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-document.getElementById("payer-btn").addEventListener("click", (e) => {
-  alert("Button clicked!");
-});
+// document.getElementById("payer-btn").addEventListener("click", (e) => {
+//   alert("Button clicked!");
+// });
