@@ -13,7 +13,7 @@ class PatientUPID
 
   public function getPatientsWithoutUPID()
   {
-    $sql = "SELECT * FROM patients WHERE rhie_status = 0";
+    $sql = "SELECT * FROM patients WHERE rhie_status = 0 AND DATE(created_at) BETWEEN DATE('2025-04-18') AND CURRENT_DATE()";
     return $this->db->query($sql);
   }
 
