@@ -58,6 +58,7 @@ UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 -- update District name with it's code 
 UPDATE clients SET section = 440;
 UPDATE patients SET section = 552;
+UPDATE patients SET status = 0;
 UPDATE clients SET transfered = 0;
 UPDATE posologie SET transfered = 0;
 UPDATE receipts SET deleted = 1,deleted_at = now() WHERE order_id = 2;
