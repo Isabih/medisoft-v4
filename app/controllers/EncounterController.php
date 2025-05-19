@@ -30,7 +30,7 @@ class EncounterController
     );
   }
 
-  public function generateEncounters($startDate = '2025-01-01')
+  public function generateEncounters($startDate = '2025-04-18')
   {
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
@@ -87,7 +87,7 @@ class EncounterController
     echo "✔️ Inserted encounter for Medicine ID {$orders['order_id']}" . PHP_EOL;
   }
 
-  public function generateLabEncounters($startDate = '2025-01-01')
+  public function generateLabEncounters($startDate = '2025-04-18')
   {
     $sql = "SELECT l.test_id, l.date, l.time, l.client_id, u.upid
             FROM lab_results l
@@ -144,7 +144,7 @@ class EncounterController
     }
   }
 
-  public function generateDiagEncounters($startDate = '2025-01-01')
+  public function generateDiagEncounters($startDate = '2025-04-18')
   {
     $sql = "WITH ranked_diags AS ( 
     SELECT u.upid, dc.client_id, dc.id AS source_id, dc.date AS source_date, LENGTH(d.english) AS diag_length, ROW_NUMBER() 
@@ -205,7 +205,7 @@ class EncounterController
     }
   }
 
-  public function generatePlaintEvalOldEncounters($startDate = '2025-01-01')
+  public function generatePlaintEvalOldEncounters($startDate = '2025-04-18')
   {
     $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
     FROM evaluations_old evo 
@@ -261,7 +261,7 @@ class EncounterController
     }
   }
 
-  public function generateVitalEvalOldEncounters($startDate = '2025-01-01')
+  public function generateVitalEvalOldEncounters($startDate = '2025-04-18')
   {
     $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
     FROM evaluations_old evo 
