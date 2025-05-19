@@ -3,7 +3,7 @@
 // $url_for_testing = "http://197.243.24.138:5001";
 $official_url = "https://devhie.moh.gov.rw:5000";
 
-// $password_for_testing = "medisoft@hie2024";
+// $password_for_testing = "suitch to production";
 $official_password = "Medisoft@hie2025";
 
 // $username_for_testing = "medisoft";
