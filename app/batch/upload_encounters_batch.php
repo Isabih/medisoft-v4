@@ -17,10 +17,11 @@ $model = new UploadEncounterModel($db);
 $controller = new UploadEncounterController($model, $creds);
 
 // Step 1: Get all distinct client_id + date + type where rhie_status = 2
-$query = "
-    SELECT DISTINCT client_id, date, type,upid
+$query = "SELECT DISTINCT client_id, date, type, upid
     FROM encounter_main 
-    WHERE rhie_status = 2 
+    WHERE 
+      (type = 'consultation' AND rhie_status IN (1, 2)) OR 
+      (type != 'consultation' AND rhie_status = 2)
     ORDER BY date ASC
 ";
 $stmt = $db->prepare($query);
