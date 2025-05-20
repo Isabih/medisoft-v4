@@ -11,6 +11,7 @@ if (isset($_POST['paid'])) {
 $client_id = $_GET['id'];
 $client_idd = $_GET['id'];
 $date = $_GET['date'];
+$catt = $_GET['cat'];
 $clientinfo = "SELECT p.beneficiary, ip.categorie, i.insurance FROM patients p
 LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
 LEFT JOIN insurances i ON ip.insu_id = i.id
@@ -440,6 +441,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 					CLIENT(#:<?php echo $client_id; ?>) <br />
 					<strong><?php echo $name; ?><br /></strong>
 					INSURANCE #: <?php echo $insu; ?><br />
+					CATEGORY #: <?php echo $catt; ?><br />
 					-------------------------------------<br />
 					_________________________<br />
 					<?php

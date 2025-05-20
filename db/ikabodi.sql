@@ -1,5 +1,6 @@
 
 UPDATE patients SET district = LEFT(CAST(sector AS CHAR), 2);
+UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 UPDATE patients SET section = (SELECT fosaid FROM address) WHERE section = 0;
 

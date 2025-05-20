@@ -5,7 +5,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    // alert(cat);
+    alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -15,10 +15,10 @@ $(document).ready(function () {
     loadActsOrders(code, date, service);
     loadHospOrders(code, date, service);
     loadAmbOrders(code, date, service);
-    fetchOrders(code, date, insu);
+    fetchOrders(code, date, insu, cat);
     fetchAndDisplayInvoiceData(code, date, insu, cat);
   });
-  async function fetchOrders(code, date, insu) {
+  async function fetchOrders(code, date, insu, cat) {
     const msgEl = document.getElementById("responseMsg");
     const tableBody = document.querySelector("#orders-body");
 
@@ -49,7 +49,7 @@ $(document).ready(function () {
       // alert(`${code} ~~ ${insu} --- ${date}`);
 
       const response = await fetch(
-        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`,
       );
 
       const result = await response.json();
@@ -118,6 +118,7 @@ $(document).ready(function () {
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
+    let cat = $("#categorie").val(); // Get value of service input
 
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
@@ -130,7 +131,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderConsultForm")[0].reset();
         loadConsultOrders(code, date, service);
-        fetchOrders(code, date, insu);
+        fetchOrders(code, date, insu, cat);
       },
       error: function () {
         // alert("Error submitting order!");
@@ -235,7 +236,7 @@ $(document).ready(function () {
         const cat = $("#categorie").val();
 
         loadConsumOrders(code, date, service);
-        fetchOrders(code, date, insu);
+        fetchOrders(code, date, insu, cat);
         fetchAndDisplayInvoiceData(code, date, insu, cat);
       },
       error: function () {
@@ -307,6 +308,7 @@ $(document).ready(function () {
     let date = $("#date").val();
     let service = $("#service").val();
     let insu = $("#insu").val();
+    let cat = $("#categorie").val();
 
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
@@ -321,7 +323,7 @@ $(document).ready(function () {
       success: function (response) {
         $("#orderDrugForm")[0].reset();
         loadDrugOrders(code, date, service);
-        fetchOrders(code, date, insu);
+        fetchOrders(code, date, insu, cat);
       },
       error: function (xhr) {
         // alert("Error submitting order! " + xhr.responseText);
@@ -435,9 +437,10 @@ $(document).ready(function () {
         const date = $("input[name='date']").val();
         const service = $("#service").val();
         const insu = $("#insu").val();
+        const cat = $("#categorie").val();
 
         loadConsumOrders(code, date, service);
-        fetchOrders(code, date, insu);
+        fetchOrders(code, date, insu, cat);
         fetchAndDisplayInvoiceData(code, date, insu); // optional
       },
       error: function () {
@@ -550,6 +553,7 @@ $(document).ready(function () {
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
+    let cat = $("#categorie").val(); // Get value of service input
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
@@ -561,8 +565,8 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderActForm")[0].reset();
         loadActsOrders(code, date, service);
-        fetchOrders(code, date, insu);
-        fetchAndDisplayInvoiceData(code, date, insu);
+        fetchOrders(code, date, insu, cat);
+        fetchAndDisplayInvoiceData(code, date, insu, cat);
       },
       error: function () {
         // alert("Error submitting order!");
@@ -661,6 +665,7 @@ $(document).ready(function () {
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
+    let cat = $("#categorie").val(); // Get value of service input
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
@@ -672,7 +677,7 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderHospForm")[0].reset();
         loadHospOrders(code, date, service);
-        fetchOrders(code, date, insu);
+        fetchOrders(code, date, insu, cat);
       },
       error: function () {
         // alert("Error submitting order!");
@@ -757,6 +762,7 @@ $(document).ready(function () {
     let date = $("#date").val(); // Get value of date input
     let service = $("#service").val(); // Get value of service input
     let insu = $("#insu").val(); // Get value of service input
+    let cat = $("#categorie").val(); // Get value of service input
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
@@ -768,8 +774,8 @@ $(document).ready(function () {
         // alert(response.message);
         $("#orderAmbForm")[0].reset();
         loadAmbOrders(code, date, service);
-        fetchOrders(code, date, insu);
-        fetchAndDisplayInvoiceData(code, date, insu);
+        fetchOrders(code, date, insu, cat);
+        fetchAndDisplayInvoiceData(code, date, insu, cat);
       },
       error: function () {
         // alert("Error submitting order Amb!");
@@ -874,7 +880,7 @@ $(document).ready(function () {
   }
 
   // Async function to fetch and display invoice data
-  async function fetchAndDisplayInvoiceData(clientId, date, insurance) {
+  async function fetchAndDisplayInvoiceData(clientId, date, insurance, cat) {
     // Display initial values
     setText("client_id", clientId);
     setText("date", date);
@@ -892,9 +898,7 @@ $(document).ready(function () {
     }
 
     // Construct the API URL
-    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
-      clientId
-    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}`;
+    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(clientId)}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}&cat=${encodeURIComponent(cat)}`;
 
     try {
       // Fetch data from the API
@@ -1055,7 +1059,7 @@ $(document).ready(function () {
 
                 setTimeout(() => {
                   try {
-                    fetchOrders(client_id, receipt_date, null);
+                    fetchOrders(client_id, receipt_date, null, cat);
                   } catch (err) {
                     console.error("Error fetching orders after print:", err);
                   }
@@ -1258,8 +1262,8 @@ $(document).ready(function () {
               musaBtn.style.borderColor = "green";
 
               // ✅ REFRESH ORDERS + INVOICE
-              fetchOrders(code, date, insu);
-              fetchAndDisplayInvoiceData(code, date, insu);
+              fetchOrders(code, date, insu, cat);
+              fetchAndDisplayInvoiceData(code, date, insu, cat);
             }
           })
           .catch((error) => {
