@@ -9,6 +9,7 @@ $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
 $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special characters
 $perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
+$perc = htmlspecialchars($_GET['categorie']) ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
 ?>
 

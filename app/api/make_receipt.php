@@ -205,7 +205,8 @@ try {
     "total_tm" => round($tm_amount, 2),
     "total_tm_not_printed" => round($tm_amount_not_printed, 2),
     "total_global" => round($gr_total, 2),
-    "insu" => $insu
+    "insu" => $insu,
+    "categorie" => $categorie
   ]);
 } catch (Exception $e) {
   echo json_encode([

@@ -135,7 +135,7 @@
 		</form>
 	</div>
 
-	<iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab" src="../detail/bill.php?id=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>" style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
+	<iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel" aria-labelledby="nav-facture-tab" src="../detail/bill.php?id=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>" style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
 <!-- Add this JavaScript -->
 <script>

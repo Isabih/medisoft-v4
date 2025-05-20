@@ -2,6 +2,7 @@
 <input type="hidden" id="date" value="<?php echo $date; ?>" />
 <input type="hidden" id="insu" value="<?php echo $insu; ?>" />
 <input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
+<input type="hidden" id="categorie" value="<?php echo $cat; ?>" />
 <font size="-2" face="Tahoma, Geneva, sans-serif">
     <center>
         <strong>RECEIPT</strong><br />
