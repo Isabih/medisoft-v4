@@ -57,3 +57,4 @@ JOIN (
 ) AS iip ON iip.client_id = p.client_id
 SET p.insurance_id = iip.insurance_patient_id
 WHERE p.insurance_id IS NOT NULL;
+
