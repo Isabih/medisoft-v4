@@ -5,7 +5,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    alert(cat);
+    alert(code);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -49,7 +49,7 @@ $(document).ready(function () {
       // alert(`${code} ~~ ${insu} --- ${date}`);
 
       const response = await fetch(
-        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`,
+        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
       );
 
       const result = await response.json();
@@ -85,7 +85,7 @@ $(document).ready(function () {
       const totalNotInsured = Number(result.total_not_insured) || 0;
       const tmAmbulance = Number(result.tm_ambulance) || 0;
 
-      const totalDue = tm + totalNotInsured + tmAmbulance;
+      const totalDue = tm + totalNotInsured;
 
       // Update DOM if elements exist
       if (elements.total)
@@ -452,6 +452,7 @@ $(document).ready(function () {
   });
   function loadConsumOrders(code, date, service) {
     if (!code || !date || !service) {
+      alert(code);
       console.warn("Missing parameters:", { code, date, service });
       return;
     }
@@ -873,22 +874,16 @@ $(document).ready(function () {
 
   const service = getUrlParam("service"); // Get service from URL
 
-  // Helper function to safely set text content
   function setText(id, value) {
     const el = document.getElementById(id);
     if (el) el.textContent = value ?? "-";
   }
 
-  // Async function to fetch and display invoice data
   async function fetchAndDisplayInvoiceData(clientId, date, insurance, cat) {
-    // Display initial values
     setText("client_id", clientId);
     setText("date", date);
     setText("insu", insurance);
 
-    // alert(`Fetching invoice data for Client ID: ${clientId}, Date: ${date}, Insurance: ${insurance}`);
-
-    // Validate required fields
     if (!clientId || !date || !insurance) {
       const msgEl = document.getElementById("responseMsg");
       if (msgEl) {
@@ -897,11 +892,15 @@ $(document).ready(function () {
       return;
     }
 
-    // Construct the API URL
-    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(clientId)}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(insurance)}&cat=${encodeURIComponent(cat)}`;
+    const catPercent = parseFloat(cat) || 0;
+
+    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+      clientId
+    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
+      insurance
+    )}&cat=${encodeURIComponent(cat)}`;
 
     try {
-      // Fetch data from the API
       const response = await fetch(apiUrl);
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
@@ -910,75 +909,54 @@ $(document).ready(function () {
       const data = await response.json();
 
       if (data.status === "success") {
-        // Display fetched data
+        const totalInsured = parseFloat(data.total_insured) || 0;
+        const totalNotInsured = parseFloat(data.total_not_insured) || 0;
+        const totalAmbulance = parseFloat(data.total_ambulance) || 0;
+        const tm = parseFloat(data.tm) || 0;
 
-        setText("not_insured", data.total_not_insured);
-        setText("ambulance", data.total_ambulance);
-        setText("total_insured", data.total_insured);
+        setText("not_insured", totalNotInsured.toFixed(2));
+        setText("ambulance", totalAmbulance.toFixed(2));
+        setText("total_insured", totalInsured.toFixed(2));
 
-        // Calculate and display total medical cost (tm)
         if (insurance === "PRIVE") {
-          const tm =
-            parseInt(data.total_insured || 0) +
-            parseInt(data.total_ambulance || 0) +
-            parseInt(data.total_not_insured || 0);
-          setText("insured", tm);
+          const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
+          setText("insured", insuredSum.toFixed(2));
         } else {
-          const tm = parseFloat(data.total_insured || 0).toFixed(2);
-          setText("insured", tm);
+          setText("insured", totalInsured.toFixed(2));
         }
 
         if (insurance === "PRIVE") {
-          const tm =
-            parseInt(data.total_insured || 0) +
-            parseInt(data.total_ambulance || 0) +
-            parseInt(data.total_not_insured || 0);
-          setText("tm", tm);
+          const tmSum = totalInsured + totalAmbulance + totalNotInsured;
+          setText("tm", tmSum.toFixed(2));
         } else {
-          // If insurance is not "prive", calculate tm as total insured - total ambulance
-          const tm = parseFloat(data.tm || 0).toFixed(2);
-          setText("tm", tm);
+          setText("tm", tm.toFixed(2));
         }
 
-        // Calculate and display insured ambulance total
-        const insuredAmbulance =
-          parseInt(data.total_insured || 0) +
-          parseInt(data.total_ambulance || 0);
-        setText("insured_ambulance", insuredAmbulance);
+        const insuredAmbulance = totalInsured + totalAmbulance;
+        setText("insured_ambulance", insuredAmbulance.toFixed(2));
 
-        // Calculate and display assurance amount
         if (insurance === "PRIVE") {
-          const assurance =
-            parseInt(data.total_insured || 0) +
-            parseInt(data.total_ambulance || 0) +
-            parseInt(data.total_not_insured || 0);
-          setText("assurance", assurance);
+          const assurance = totalInsured + totalAmbulance + totalNotInsured;
+          setText("assurance", assurance.toFixed(2));
         } else {
-          const assurance =
-            parseInt(data.total_insured || 0) - parseInt(data.tm || 0);
-          setText("assurance", assurance);
+          const assurance = totalInsured - tm;
+          setText("assurance", assurance.toFixed(2));
         }
-        // Calculate and display TOTAL to be paid amount
-        if (insurance === "PRIVE") {
-          const to_be_paid =
-            parseInt(data.total_insured || 0) +
-            parseInt(data.total_ambulance || 0) +
-            parseInt(data.total_not_insured || 0);
-          setText("to_be_paid", to_be_paid);
-        } else {
-          const to_be_paid =
-            parseInt(data.total_not_insured || 0) + parseInt(data.tm || 0);
-          setText("to_be_paid", to_be_paid);
-        }
+
+        const ambulanceContribution = totalAmbulance * (catPercent / 100);
+        const toBePaid =
+          insurance === "PRIVE"
+            ? totalInsured + totalNotInsured + totalAmbulance
+            : totalNotInsured + tm + ambulanceContribution;
+
+        setText("to_be_paid", toBePaid.toFixed(2));
       } else {
-        // Display error message from API
         const msgEl = document.getElementById("responseMsg");
         if (msgEl) {
           msgEl.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
         }
       }
     } catch (error) {
-      // Handle fetch errors
       const msgEl = document.getElementById("responseMsg");
       if (msgEl) {
         msgEl.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
