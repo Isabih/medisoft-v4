@@ -417,16 +417,14 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 	if ($paid == 0) {
 
 	?>
-    <div class="printme" id="printMe"
-        style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
+    <div class="printme" id="printMe" style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
 
         <?php
 	}
 
 	if ($paid == 1) {
 		?>
-        <div class="printme" id="printMe"
-            style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
+        <div class="printme" id="printMe" style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
 
             <?php
 		}
