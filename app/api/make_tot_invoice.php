@@ -14,152 +14,160 @@ $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
 $categorie = $_GET['categorie'] ?? '';
+$catt = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
 
 if (!$client_id || !$date || !$insu) {
-  echo json_encode(["status" => "error", "message" => "Client ID and date and Insurance are required"]);
+  echo json_encode(["status" => "error", "message" => "Client ID, date, and Insurance are required"]);
   exit;
 }
 
-// Initialize to avoid undefined errors
-$ordersInsured = [];
-$total_insured = 0;
-$insuType = 'TM-' . $insu;
-
 try {
+  // --- Insured Orders ---
   $stmtInsured = $pdo->prepare("SELECT 
-    o.order_id,
-    o.item,
-    o.type,
-    o.quantity,
-    o.unityp,
-    o.insured,
-    CASE 
-      WHEN o.type = 'med' THEN pr.description
-      WHEN o.type = 'consommable' THEN co.name_consommable
-      WHEN o.type = 'laboratoire' THEN a.act
-      WHEN o.type = 'soins' THEN a.act
-      WHEN o.type = 'consultation' THEN a.act
-      WHEN o.type = 'hospitalisation' THEN a.act
-      ELSE o.item
-    END AS item_name
-    FROM orders o
-    LEFT JOIN consommables co ON o.item = co.id
-    LEFT JOIN products pr ON o.item = pr.prod_id
-    LEFT JOIN acts a ON o.item = a.act_id
-    WHERE o.insured = 1 
-    AND o.type IN ('consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
-    AND o.client_id = :client_id
-    AND o.date = :date AND o.deleted=0 LIMIT 50
-  ");
-  $stmtInsured->bindParam(':client_id', $client_id);
-  $stmtInsured->bindParam(':date', $date);
-  $stmtInsured->execute();
+        o.order_id,
+        o.item,
+        o.type,
+        o.quantity,
+        o.unityp,
+        o.insured,
+        CASE 
+          WHEN o.type = 'med' THEN pr.description
+          WHEN o.type = 'consommable' THEN co.name_consommable
+          WHEN o.type IN ('laboratoire', 'soins', 'consultation', 'hospitalisation') THEN a.act
+          ELSE o.item
+        END AS item_name
+        FROM orders o
+        LEFT JOIN consommables co ON o.item = co.id
+        LEFT JOIN products pr ON o.item = pr.prod_id
+        LEFT JOIN acts a ON o.item = a.act_id
+        WHERE o.insured = 1 
+          AND o.type IN ('consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
+          AND o.client_id = :client_id
+          AND o.date = :date 
+          AND o.deleted = 0
+        LIMIT 50
+    ");
+  $stmtInsured->execute(['client_id' => $client_id, 'date' => $date]);
 
+  // --- Not Insured Orders ---
   $stmtNotInsured = $pdo->prepare("SELECT 
-    o.order_id,
-    o.item,
-    o.type,
-    o.quantity,
-    o.unityp,
-    o.insured,
-    CASE 
-      WHEN o.type = 'med' THEN pr.description
-      WHEN o.type = 'consommable' THEN co.name_consommable
-      WHEN o.type = 'laboratoire' THEN a.act
-      WHEN o.type = 'soins' THEN a.act
-      WHEN o.type = 'hospitalisation' THEN a.act
-      ELSE o.item
-    END AS item_name
-    FROM orders o
-    LEFT JOIN consommables co ON o.item = co.id
-    LEFT JOIN products pr ON o.item = pr.prod_id
-    LEFT JOIN acts a ON o.item = a.act_id
-    WHERE o.insured = 0 
-    AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
-    AND o.client_id = :client_id
-    AND o.date = :date AND o.deleted=0 LIMIT 50
-  ");
-  $stmtNotInsured->bindParam(':client_id', $client_id);
-  $stmtNotInsured->bindParam(':date', $date);
-  $stmtNotInsured->execute();
+        o.order_id,
+        o.item,
+        o.type,
+        o.quantity,
+        o.unityp,
+        o.insured,
+        CASE 
+          WHEN o.type = 'med' THEN pr.description
+          WHEN o.type = 'consommable' THEN co.name_consommable
+          WHEN o.type IN ('laboratoire', 'soins', 'hospitalisation') THEN a.act
+          ELSE o.item
+        END AS item_name
+        FROM orders o
+        LEFT JOIN consommables co ON o.item = co.id
+        LEFT JOIN products pr ON o.item = pr.prod_id
+        LEFT JOIN acts a ON o.item = a.act_id
+        WHERE o.insured = 0 
+          AND o.type IN ('consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
+          AND o.client_id = :client_id
+          AND o.date = :date 
+          AND o.deleted = 0
+        LIMIT 50
+    ");
+  $stmtNotInsured->execute(['client_id' => $client_id, 'date' => $date]);
 
+  // --- Ambulance Orders ---
   $ambulanceStmt = $pdo->prepare("SELECT       
-    o.order_id,
-    o.item,
-    o.type,
-    o.quantity,
-    o.unityp,
-    o.insured, 
-    a.act AS item_name
-   FROM orders o 
-   JOIN acts a ON o.item = a.act_id 
-   WHERE o.insured = 1 AND o.type = 'ambulance'
-   AND o.client_id = :client_id AND o.date = :date AND o.deleted=0 LIMIT 50
-  ");
-  $ambulanceStmt->bindParam(':client_id', $client_id);
-  $ambulanceStmt->bindParam(':date', $date);
-  $ambulanceStmt->execute();
-
-  $TMStmt = $pdo->prepare("SELECT       
-    o.order_id,
-    o.item,
-    o.type,
-    o.quantity,
-    o.unityp
-   FROM orders o 
-   WHERE o.type = 'TM'
-   AND o.item = :item AND o.client_id = :client_id AND o.date = :date AND o.deleted=0 LIMIT 5
-  ");
-  $TMStmt->bindParam(':client_id', $client_id);
-  $TMStmt->bindParam(':date', $date);
-  $TMStmt->bindParam(':item', $insuType);
-  $TMStmt->execute();
-
-  // Check if TM-MUSA exists
-  $stmtTM = $TMStmt->fetch(PDO::FETCH_ASSOC);
-
-  $tm = $TMStmt->fetchAll(PDO::FETCH_ASSOC);
+        o.order_id,
+        o.item,
+        o.type,
+        o.quantity,
+        o.unityp,
+        o.insured, 
+        a.act AS item_name
+        FROM orders o 
+        JOIN acts a ON o.item = a.act_id 
+        WHERE o.insured = 1 
+          AND o.type = 'ambulance'
+          AND o.client_id = :client_id 
+          AND o.date = :date 
+          AND o.status = 'finished'
+          AND o.deleted = 0
+    ");
+  $ambulanceStmt->execute(['client_id' => $client_id, 'date' => $date]);
   $ambulance = $ambulanceStmt->fetchAll(PDO::FETCH_ASSOC);
-  $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
+  // After fetching ambulance rows:
 
-  $total_not_insured = 0;
-  $total_insured_line = 0;
-  $total_not_insured_line = 0;
+  $ambulance_count = count($ambulance);
+
+  // --- TM Fee ---
+  $insuType = 'TM-' . $insu;
+  $TMStmt = $pdo->prepare("SELECT       
+        o.order_id,
+        o.item,
+        o.type,
+        o.quantity,
+        o.unityp
+        FROM orders o 
+        WHERE o.type = 'TM'
+          AND o.item = :item 
+          AND o.client_id = :client_id 
+          AND o.date = :date 
+          AND o.deleted = 0 
+        LIMIT 1
+    ");
+  $TMStmt->execute(['item' => $insuType, 'client_id' => $client_id, 'date' => $date]);
+  $tmRow = $TMStmt->fetch(PDO::FETCH_ASSOC);
+
 
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
+  $total_insured = 0;
   foreach ($ordersInsured as &$order) {
     $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
     $total_insured += $order['line_total_insured'];
   }
-  $total_insured_line = $total_insured;
 
+  $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
+  $total_not_insured = 0;
   foreach ($ordersNotInsured as &$order) {
     $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
     $total_not_insured += $order['line_total_not_insured'];
   }
-  $total_not_insured_line = $total_not_insured;
 
   $tm_ambulance_amount = 0;
-  foreach ($ambulance as &$order) {
-    $order['line_total_ambulance'] = $order['quantity'] * $order['unityp'];
-    $tm_ambulance_amount += $order['line_total_ambulance'];
+  foreach ($ambulance as $amb) {
+    $line_total_ambulance = $amb['quantity'] * $amb['unityp'];
+    if ($insu === 'MUSA') {
+      $tm_ambulance_amount += $line_total_ambulance * 0.10;
+    } else {
+      $tm_ambulance_amount += $line_total_ambulance;
+    }
   }
 
   if ($insu == 'PRIVE') {
     $tm = 0;
   } elseif ($insu == 'MUSA') {
-    $tm = $stmtTM['unityp'];
+    $tm = $tmRow ? floatval($tmRow['unityp']) : 0;
   } else {
-    $tm = $total_insured * 0.10;
+    $tm = round($total_insured * ($catt / 100), 2);
   }
+
+  if ($insu == 'PRIVE') {
+    $total_to_be_paid = $total_insured + $total_not_insured + $tm_ambulance_amount;
+  } else {
+    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount;
+  }
+  $total_to_be_paid = number_format($total_to_be_paid, 2);
 
   echo json_encode([
     "status" => "success",
-    "total_insured" => round($total_insured_line, 2),
-    "total_not_insured" => round($total_not_insured_line, 2),
-    "tm" => $tm,
+    "total_insured" => round($total_insured, 2),
+    "total_not_insured" => round($total_not_insured, 2),
+    "tm" => number_format($tm, 2),
     "total_ambulance" => round($tm_ambulance_amount, 2),
-    "insu" => $insu
+    "total_to_be_paid" => $total_to_be_paid,
+    "insu" => $insu,
+    "ambulance_count" => $ambulance_count
   ]);
 } catch (Exception $e) {
   echo json_encode([
