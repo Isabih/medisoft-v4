@@ -121,6 +121,7 @@ class Diagnostic
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
     public function getSecDiagOrders($client_id, $date = null)
     {
         $sql = "SELECT d.diagnostic FROM diagnostic d JOIN diag_client_s dc ON d.id = dc.diag_id 
