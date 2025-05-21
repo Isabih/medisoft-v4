@@ -140,7 +140,7 @@
 
     <iframe class="tab-pane fade mx-2 my-3 p-2 rounded" id="nav-facture" role="tabpanel"
         aria-labelledby="nav-facture-tab"
-        src="../detail/sections/bill.php?id=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
+        src="../detail/sections/bill.php?code=<?= $code ?>&date=<?= $date ?>&insu=<?= $insu ?>&name=<?= $name ?>&service=<?= $service ?>&cat=<?= $cat ?>"
         style="border: none; width: 44%; height: 220px; top: -2px; overflow-y:scroll;"></iframe>
 </div>
 <!-- Add this JavaScript -->

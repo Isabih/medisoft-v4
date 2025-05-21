@@ -106,20 +106,10 @@ class Diagnostic
     {
         $sql = "SELECT d.english,dc.id FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
           WHERE dc.client_id = :client_id AND dc.deleted=0 LIMIT 15";
-
         if ($date) {
             $sql .= " AND dc.date = :date";
         }
 
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
-
-        if ($date) {
-            $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-        }
-
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getSecDiagOrders($client_id, $date = null)
