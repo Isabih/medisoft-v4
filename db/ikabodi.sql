@@ -1,19 +1,19 @@
 
-UPDATE patients SET district = LEFT(CAST(sector AS CHAR), 2);
-UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
+1. UPDATE patients SET district = LEFT(CAST(sector AS CHAR), 2);
+2. UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
-UPDATE patients SET section = (SELECT fosaid FROM address) WHERE section = 0;
+3. UPDATE patients SET section = (SELECT fosaid FROM address) WHERE section = 0;
 
-UPDATE patients p JOIN (SELECT c.sector_id, MIN(c.cell_id) AS min_cell_id FROM cells_client c GROUP BY c.sector_id) AS cc ON cc.sector_id = p.sector SET p.cellule = cc.min_cell_id WHERE p.cellule = 0;
+4. UPDATE patients p JOIN (SELECT c.sector_id, MIN(c.cell_id) AS min_cell_id FROM cells_client c GROUP BY c.sector_id) AS cc ON cc.sector_id = p.sector SET p.cellule = cc.min_cell_id WHERE p.cellule = 0;
 
 
-UPDATE patients p JOIN(SELECT v.cell_id, MIN(v.village_id) AS min_village_id FROM villages v GROUP BY v.cell_id) AS vv ON vv.cell_id = p.cellule SET p.village = vv.min_village_id WHERE p.village = 0;
+5. UPDATE patients p JOIN(SELECT v.cell_id, MIN(v.village_id) AS min_village_id FROM villages v GROUP BY v.cell_id) AS vv ON vv.cell_id = p.cellule SET p.village = vv.min_village_id WHERE p.village = 0;
 -- remove underscoll national ID 
-UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
-UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
+6. UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
+7. UPDATE clients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 -- transfer national ID
-UPDATE clients c
+8. UPDATE clients c
 JOIN (
     SELECT famille
     FROM clients
@@ -27,7 +27,7 @@ JOIN (
 SET c.nida = c.famille;
 
 -- transfer national ID
-UPDATE patients c
+9. UPDATE patients c
 JOIN (
     SELECT famille
     FROM patients
@@ -40,7 +40,7 @@ JOIN (
 ) AS sub ON c.famille = sub.famille
 SET c.nida = c.famille;
 
-UPDATE patients p
+10. UPDATE patients p
 JOIN (
     SELECT 
         ip.id AS insurance_patient_id,
@@ -57,7 +57,3 @@ JOIN (
 ) AS iip ON iip.client_id = p.client_id
 SET p.insurance_id = iip.insurance_patient_id
 WHERE p.insurance_id IS NOT NULL;
-
--- delete all patients with a created_at date of 2025-05-09 but created_at is timestamp
-
-DELETE FROM patients WHERE DATE(created_at) = '2025-05-09';
