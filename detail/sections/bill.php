@@ -11,6 +11,11 @@ $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special character
 $perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
 $perc = htmlspecialchars($_GET['categorie']) ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
+
+$paid = 0;
+if (isset($_POST['paid'])) {
+	$paid = 1;
+}
 ?>
 
 <head>
@@ -39,7 +44,14 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
 	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
 	<input type="hidden" id="percentage" value="<?php echo $per; ?>" />
-	
+	<?php if ($paid == 0):?>
+	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #000000; left:10px;">
+	<?php 
+	endif;
+	if ($paid == 1) :
+	?>
+	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF;  overflow: auto; height: 220px; box-shadow:0px 0px  10px 0px;  width: 230px; top: 1px; border:solid 3px #00CC00; left:10px;">
+	<?php endif; ?>
 	<div id="receipt">
 		<div class="center">
 			REPUBLIC OF RWANDA<br>
@@ -77,6 +89,7 @@ $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special char
 		<hr>
 		Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
 		By: <?php echo $_SESSION['name']; ?><br>
+	</div>
 	</div>
 
 	<script src="../../app/views/js/manage_orders_details.js"></script>
