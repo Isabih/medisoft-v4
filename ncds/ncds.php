@@ -5,7 +5,9 @@ session_start();
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
-
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+error_reporting(1|0);
 include '../link.php';
 include_once('../app/api/get_one_client_info.php');
 
@@ -43,7 +45,7 @@ include 'php/fun-opd.php';
   <link rel="stylesheet" href="css/accordion.css">
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
-  <title>Medisoft NCDs</title>
+  <title>Medisoft OPD</title>
   <style>
     body {
       margin: 0;
