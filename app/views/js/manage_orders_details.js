@@ -5,7 +5,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    alert(cat);
+    alert(code);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -85,7 +85,7 @@ $(document).ready(function () {
       const totalNotInsured = Number(result.total_not_insured) || 0;
       const tmAmbulance = Number(result.tm_ambulance) || 0;
 
-      const totalDue = tm + totalNotInsured + tmAmbulance;
+      const totalDue = tm + totalNotInsured;
 
       // Update DOM if elements exist
       if (elements.total)
@@ -452,6 +452,7 @@ $(document).ready(function () {
   });
   function loadConsumOrders(code, date, service) {
     if (!code || !date || !service) {
+      alert(code);
       console.warn("Missing parameters:", { code, date, service });
       return;
     }

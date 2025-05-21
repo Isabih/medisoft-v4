@@ -183,7 +183,7 @@ try {
     $tm_amount_not_printed = $total_insured_not_printed;
   }
 
-  $gr_total = $total_insurance + $total_not_insured + $tm_amount + $tm_ambulance_amount;
+  $gr_total = $total_insurance + $total_not_insured;
 
 
 
@@ -191,9 +191,9 @@ try {
     "status" => "success",
     "orders_insured" => $ordersInsured,
     "orders_not_insured" => $ordersNotInsured,
+    "orders_ambulance" => $ambulance,
     "total_insured" => round($total_insurance, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    "orders_ambulance" => $ambulance,
     "orders_tm" => $tmData,
     "tm_ambulance" => round($tm_ambulance_amount, 2),
     "total_tm" => round($tm_amount, 2),
