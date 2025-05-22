@@ -1119,8 +1119,7 @@ $(document).ready(function () {
 
     if (factureTab) {
       factureTab.addEventListener("click", function () {
-        const showPayerButton =
-          document.getElementById("showPayerButton").value === "1";
+        const showPayerButton =document.getElementById("showPayerButton").value === "1";
         const code = $("#code").val();
         const date = $("#date").val();
         const service = $("#service").val();
@@ -1160,7 +1159,8 @@ $(document).ready(function () {
             ).value;
             const insu = document.querySelector('input[name="insu"]').value;
             const iframe = document.getElementById("receipt-iframe");
-
+            const tm = document.getElementById("tm-amount").textContent;
+            alert(tm);
             if (button.classList.contains("btn-success")) {
               const printAfterLoad = () => {
                 iframe.contentWindow.focus();

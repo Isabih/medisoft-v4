@@ -229,3 +229,14 @@ Checking client_id: 295, date: 2025-05-17
 Running query with: [295, 2025-05-17]
 Row count: 1
 Exists result: true
+Diagnostic check hit
+Input: Array
+(
+    [client_id] => 3124
+    [date] => 2025-05-22
+)
+
+Checking client_id: 3124, date: 2025-05-22
+Running query with: [3124, 2025-05-22]
+Row count: 2
+Exists result: true
