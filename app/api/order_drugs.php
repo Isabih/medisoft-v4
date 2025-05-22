@@ -79,6 +79,7 @@ class OrdersAPI
       "type" => $input['type-encounter'] ?? null,
       "upid" => $input['upid'] ?? null,
       "order_id" => $order_id,
+      "client_id" => $input['client_id'],
       "date" => $input['date'] ?? date('Y-m-d'),
       "rhie_status" => $input['rhie_status'] ?? 0,
     ];
@@ -113,6 +114,7 @@ class OrdersAPI
     // 🎉 Final success response
     http_response_code(201);
     echo json_encode([
+      "status" => "success",
       "message" => "Order, encounter, and posologie created",
       "order_id" => $order_id,
       "encounter_id" => $encounterResult['encounter_id'],
