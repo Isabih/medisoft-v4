@@ -13,7 +13,7 @@ $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 
-$services = getClientService($code);
+$services = getClientService($code, $date);
 
 ?>
 
@@ -112,7 +112,8 @@ $services = getClientService($code);
 								}
 								?>
 
-								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>" target="_blank" class="btn btn-info m-2">
+								<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
+									target="_blank" class="btn btn-info m-2">
 									Print Fiche MUSA
 								</a>
 							<?php endif; ?>

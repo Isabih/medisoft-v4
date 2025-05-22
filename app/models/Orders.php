@@ -103,7 +103,7 @@ class Orders
 
     try {
       // Insert into encounter
-      $sql = "INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:date,:rhie_status)";
+      $sql = "INSERT INTO encounters (encount_id,type,upid,item_id,client_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:client_id,:date,:rhie_status)";
 
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
@@ -111,6 +111,7 @@ class Orders
       $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //2
       $stmt->bindParam(':upid', $data['upid'], PDO::PARAM_STR); //3
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //4
+      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //4
       $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //5
       $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //6
 
@@ -136,7 +137,7 @@ class Orders
 
     try {
       // Insert into posologie
-      $sql = "INSERT INTO posologie (order_id,client_id,prod_id,item,posologie,duration,date) VALUES (:order_id,:client_id,:prod_id,:item,:posologie,:duration,:date)";
+      $sql = "INSERT INTO posologies (order_id,client_id,prod_id,item,posologie,duration,date) VALUES (:order_id,:client_id,:prod_id,:item,:posologie,:duration,:date)";
 
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
@@ -165,8 +166,8 @@ class Orders
 
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
-          FROM orders o JOIN products p ON o.item = p.prod_id WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie
+          FROM orders o JOIN products p ON o.item = p.prod_id  LEFT JOIN posologies pos ON o.order_id = pos.order_id  WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
