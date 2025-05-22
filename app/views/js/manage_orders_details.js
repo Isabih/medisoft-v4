@@ -18,11 +18,135 @@ $(document).ready(function () {
     fetchOrders(code, date, insu, cat);
     fetchAndDisplayInvoiceData(code, date, insu, cat);
   });
+  document.addEventListener("DOMContentLoaded", () => {
+    const payerBtn = document.getElementById("payerBtn");
+    const printBtn = document.getElementById("printBtn");
+    const receiptBox = document.getElementById("printMe");
+
+    if (!payerBtn) {
+      console.error("❌ payerBtn not found in DOM");
+      return;
+    }
+
+    payerBtn.addEventListener("click", async (event) => {
+      event.preventDefault();
+      console.log("✅ Payer button clicked");
+
+      const client_id = document.getElementById("code")?.value;
+      const receipt_date = document.getElementById("date")?.value;
+      const insu = document.getElementById("insu")?.value;
+      const cat = document.getElementById("percentage")?.value;
+
+      if (!client_id || !receipt_date) {
+        console.warn("Missing client_id or receipt_date");
+        return;
+      }
+
+      const payload = {
+        client_id: client_id,
+        receipt_date: receipt_date,
+        all: 1,
+      };
+
+      try {
+        const response = await fetch(
+          "http://localhost/hie/medisoft/app/api/insert_receipt.php",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          }
+        );
+
+        const result = await response.json();
+        console.log("📦 Response from insert_receipt.php:", result);
+
+        if (result.status === "success") {
+          console.log("✅ Receipt inserted, updating UI...");
+
+          payerBtn.classList.remove("btn-primary");
+          payerBtn.classList.add("btn-success");
+
+          payerBtn.onclick = () => window.print();
+
+          if (receiptBox) {
+            receiptBox.style.border = "3px solid green";
+          }
+
+          if (printBtn) {
+            printBtn.style.display = "none";
+          }
+
+          fetchOrders(client_id, receipt_date, insu, cat);
+        } else {
+          console.warn("❌ Insert failed:", result.message);
+        }
+      } catch (error) {
+        console.error("❌ Error sending data to insert_receipt.php:", error);
+      }
+    });
+  });
+
+  // Function to fetch orders after receipt is inserted
+  async function fetchOrders(client_id, receipt_date) {
+    const msgEl = document.getElementById("responseMsg");
+    const tableBody = document.querySelector("#orders-body");
+
+    if (!client_id || !receipt_date) {
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-warning">Missing URL parameters.</div>`;
+      }
+      return;
+    }
+
+    try {
+      if (msgEl)
+        msgEl.innerHTML = `<div class="alert alert-info">Loading orders...</div>`;
+      if (tableBody) tableBody.innerHTML = "";
+
+      const response = await fetch(
+        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+      );
+      const result = await response.json();
+
+      const renderOrders = (orders) => {
+        if (!Array.isArray(orders)) return;
+        orders.forEach((order) => {
+          const itemRow = document.createElement("tr");
+          itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
+          tableBody.appendChild(itemRow);
+
+          const detailRow = document.createElement("tr");
+          const amount = Number(order.line_total) || 0;
+          const unit = Number(order.unityp) || 0;
+
+          detailRow.innerHTML = `
+            <td>${order.quantity} x ${unit.toFixed(0)}</td>
+            <td class="text-end">${amount.toFixed(0)} RWF</td>
+          `;
+          tableBody.appendChild(detailRow);
+        });
+      };
+
+      renderOrders(result.orders);
+
+      const totalAmount = Number(result.total_global) || 0;
+
+      if (msgEl) msgEl.innerHTML = "";
+    } catch (error) {
+      console.error("❌ Error fetching orders:", error);
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-danger">Failed to load order data. Please try again later.</div>`;
+      }
+    }
+  }
+
   async function fetchOrders(code, date, insu, cat) {
     const msgEl = document.getElementById("responseMsg");
     const tableBody = document.querySelector("#orders-body");
 
-    // DOM elements for totals
     const elements = {
       total: document.querySelector("#total-amount"),
       insured: document.querySelector("#total-insured"),
@@ -32,7 +156,6 @@ $(document).ready(function () {
       due: document.querySelector("#tot-due-amount"),
     };
 
-    // Validate inputs
     if (!code || !date || !insu) {
       if (msgEl) {
         msgEl.innerHTML = `<div class="alert alert-warning">Missing URL parameters.</div>`;
@@ -45,16 +168,12 @@ $(document).ready(function () {
         msgEl.innerHTML = `<div class="alert alert-info">Loading orders...</div>`;
       if (tableBody) tableBody.innerHTML = "";
 
-      // Optional: enable for debugging
-      // alert(`${code} ~~ ${insu} --- ${date}`);
-
       const response = await fetch(
         `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
       );
 
       const result = await response.json();
 
-      // Render Orders
       const renderOrders = (orders, key) => {
         if (!Array.isArray(orders)) return;
         orders.forEach((order) => {
@@ -78,7 +197,6 @@ $(document).ready(function () {
       renderOrders(result.orders_not_insured, "not_insured");
       renderOrders(result.orders_ambulance, "ambulance");
 
-      // Totals
       const totalAmount = Number(result.total_global) || 0;
       const tm = Number(result.total_tm) || 0;
       const totalInsured = Number(result.total_insured) || 0;
@@ -87,7 +205,6 @@ $(document).ready(function () {
 
       const totalDue = tm + totalNotInsured;
 
-      // Update DOM if elements exist
       if (elements.total)
         elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
       if (elements.insured)
@@ -99,13 +216,27 @@ $(document).ready(function () {
         elements.ambulance.textContent = `${tmAmbulance.toFixed(0)} RWF`;
       if (elements.due) elements.due.textContent = `${totalDue.toFixed(0)} RWF`;
 
-      if (msgEl) msgEl.innerHTML = ""; // clear loading message
+      const receiptBox = document.getElementById("printMe");
+      const printBtn = document.getElementById("printBtn");
+      const payerBtn = document.getElementById("payerBtn");
+
+      if (totalDue > 0) {
+        if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
+        if (printBtn) printBtn.style.display = "none";
+        if (payerBtn) payerBtn.style.display = "inline-block";
+      } else {
+        if (receiptBox) receiptBox.style.border = "solid 3px #000000";
+        if (payerBtn) payerBtn.style.display = "none";
+        if (printBtn) printBtn.style.display = "none"; // ✅ Hide print if no payment due
+      }
+
+      if (msgEl) msgEl.innerHTML = "";
     } catch (error) {
-      console.error("Error fetching updated orders after receipt:", error);
+      console.error("Error fetching orders:", error);
       if (msgEl) {
         msgEl.innerHTML = `<div class="alert alert-danger">Failed to load order data. Please try again later.</div>`;
       }
-      // Optional: clear total values
+
       Object.values(elements).forEach((el) => {
         if (el) el.textContent = "-";
       });
