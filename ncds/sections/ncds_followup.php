@@ -125,21 +125,25 @@
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight"> 
-									&nbsp;<b>1ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									&nbsp;<b>1ere: Raison</b> (<font color=blue>Allergic</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>2ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									<!-- &nbsp;<b>2ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?> -->
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>3ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									<!-- &nbsp;<b>3ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?> -->
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>4ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									<!-- &nbsp;<b>4ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?> -->
 								</div>
 							</fieldset>
 						</div> 
 					</div>
-					<div class="col-md-12 d-flex flex-row justify-content-center">
+					<div class="col-md-5 d-flex flex-row justify-content-center">
+						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" >Diabete</button>
+						<button class="btn btn-secondary my-1 mx-6" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" >Asthma</button>
+					</div>
+					<div class="col-md-6 d-flex flex-row justify-content-center">
 						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" >2018</button>
 						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" disabled>2019</button>
 						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" disabled>2020</button>
