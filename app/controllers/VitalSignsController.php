@@ -21,7 +21,6 @@ class VitalSignsController
             $data[] = $row;
         }
 
-        // Return as JSON
         header('Content-Type: application/json');
         echo json_encode($data);
     }
