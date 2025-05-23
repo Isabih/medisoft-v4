@@ -58,6 +58,9 @@
 									&nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
+									&nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp;<?= 'OPD'; ?>
+								</div>
+								<div class="p-1 bd-highlight">
 									&nbsp;<b>Date d'enrolement</b>&nbsp;:&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
@@ -122,16 +125,16 @@
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight"> 
-									&nbsp;<b>1ere: Raison</b> (<font color=blue>deffefdfef</font>),Date:<?= $date; ?>
+									&nbsp;<b>1ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>2ere: Raison</b> (<font color=blue>deffefdfef</font>),Date:<?= $date; ?>
+									&nbsp;<b>2ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>3ere: Raison</b> (<font color=blue>deffefdfef</font>),Date:<?= $date; ?>
+									&nbsp;<b>3ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>4ere: Raison</b> (<font color=blue>deffefdfef</font>),Date:<?= $date; ?>
+									&nbsp;<b>4ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 							</fieldset>
 						</div> 
@@ -214,7 +217,6 @@
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
-
 							</tr>
 
 						</table>
