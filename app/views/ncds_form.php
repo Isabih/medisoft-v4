@@ -7,11 +7,13 @@
 
     <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
     <!-- mode admission  -->
+    <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1">
     <input type="text" name="BMI" placeholder="BMI" class="live-input mx-1">
     <input type="text" name="Height" placeholder="Height" class="live-input mx-1">
     <input type="text" name="Poids" placeholder="Poids" class="live-input mx-1">
     <input type="text" name="Pressure" placeholder="Pressure (e.g., 120/80)" class="live-input mx-1">
     <input type="text" name="Rate" placeholder="Rate" class="live-input mx-1">
+    <input type="text" name="Raison" placeholder="Raison" class="live-input mx-1">
   </div>
 </form>
 

@@ -22,16 +22,22 @@ class NcdsController
       'Poids' => 3,
       'Pressure' => 4,
       'Rate' => 5,
+      'Mode' => 6,
+      'Raison' => 7,
     ];
 
     foreach ($data as $key => $value) {
       if (!empty($value) && isset($vitael_map[$key])) {
         $vitael_id = $vitael_map[$key];
 
-        if ($key === 'Pressure') {
-          $this->model->insert($client_id, $vitael_id, null, $value);
+        if ($key === 'Mode') {
+          $this->model->insert($client_id, $vitael_id, null, null, $value, null);
+        } elseif ($key === 'Pressure') {
+          $this->model->insert($client_id, $vitael_id, null, $value, null, null);
+        } elseif ($key === 'Raison') {
+          $this->model->insert($client_id, $vitael_id, null, null, null, $value);
         } else {
-          $this->model->insert($client_id, $vitael_id, $value, null);
+          $this->model->insert($client_id, $vitael_id, $value, null, null, null);
         }
       }
     }
@@ -45,6 +51,8 @@ class NcdsController
       'Poids' => 3,
       'Pressure' => 4,
       'Rate' => 5,
+      'Mode' => 6,
+      'Raison' => 7,
     ];
 
     if (!isset($vitael_map[$field])) return;
@@ -59,6 +67,12 @@ class NcdsController
       if ($field === 'Pressure') {
         $value_col = 'comment';
         $data = [':comment' => $value];
+      } elseif ($field === 'Mode') {
+        $value_col = 'mode_admission';
+        $data = [':mode_admission' => $value];
+      } elseif ($field === 'Raison') {
+        $value_col = 'raison';
+        $data = [':raison' => $value];
       } else {
         $value_col = 'value';
         $data = [':value' => $value];
@@ -67,8 +81,8 @@ class NcdsController
       if ($exists) {
         $sql = "UPDATE ncds SET $value_col = :$value_col WHERE client_id = :client_id AND vitael_id = :vitael_id";
       } else {
-        $sql = "INSERT INTO ncds (client_id, mode_admission, date_admission, date_erollement, vitael_id, $value_col)
-                VALUES (:client_id, 'OPD', CURDATE(), CURDATE(), :vitael_id, :$value_col)";
+        $sql = "INSERT INTO ncds (client_id, date_admission, date_erollement, vitael_id, $value_col)
+              VALUES (:client_id, CURDATE(), CURDATE(), :vitael_id, :$value_col)";
       }
 
       $data[':client_id'] = $client_id;
@@ -76,7 +90,6 @@ class NcdsController
 
       $stmt = $this->conn->prepare($sql);
       $stmt->execute($data);
-
     } catch (PDOException $e) {
       error_log("DB Error: " . $e->getMessage());
     }
