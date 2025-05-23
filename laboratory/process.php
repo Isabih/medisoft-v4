@@ -38,12 +38,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       // Data doesn't exist, perform an insert
       if ($act == 14 || $act == 241)
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
-      else
+      if ($service == 10) {
+        echo 'alert ("service 10")';
+      } else
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
       if ($link->query($insertQuery) === TRUE) {
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-  
+
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         } else {
@@ -82,7 +84,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       if ($link->query($insertQuery) === TRUE) {
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-  
+
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         } else {
