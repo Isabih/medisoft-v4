@@ -11,16 +11,18 @@ class NcdsModel
     $this->conn = $database->connect();
   }
 
-  public function insert($client_id, $vitael_id, $value, $comment = null)
+  public function insert($client_id, $mode = null, $vitael_id, $value, $comment = null, $raison = null)
   {
-    $sql = "INSERT INTO ncds (client_id, mode_admission, date_admission, date_erollement, vitael_id, value, comment)
-            VALUES (:client_id, 'OPD', CURDATE(), CURDATE(), :vitael_id, :value, :comment)";
+    $sql = "INSERT INTO ncds (client_id, mode_admission, date_admission, date_erollement, vitael_id, value, comment,raison)
+            VALUES (:client_id, :mode, CURDATE(), CURDATE(), :vitael_id, :value, :comment, :raison)";
     $stmt = $this->conn->prepare($sql);
     return $stmt->execute([
       ':client_id' => $client_id,
+      ':mode' => $mode,
       ':vitael_id' => $vitael_id,
       ':value' => $value,
-      ':comment' => $comment
+      ':comment' => $comment,
+      ':raison' => $raison
     ]);
   }
 }
