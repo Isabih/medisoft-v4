@@ -1,7 +1,7 @@
 <nav>
   <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
     <button class="nav-link border border-info mr-1 active" id="nav-consult-tab" data-bs-toggle="tab" data-bs-target="#nav-consult" type="button" role="tab" aria-controls="nav-consult" aria-selected="true"><?= substr('CONSULTATION', 0, 8); ?></button>
-    <button class="nav-link border border-info mr-1" id="nav-exam-tab" data-bs-toggle="tab" data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam" aria-selected="false"><?= substr('EXAMS', 0, 5) ; ?></button>
+    <button class="nav-link border border-info mr-1" id="nav-exam-tab" data-bs-toggle="tab" data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam" aria-selected="false"><?= substr('EXAMS', 0, 5); ?></button>
     <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab" data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag" aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
     <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med" type="button" role="tab" aria-controls="nav-med" aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
     <button class="nav-link border border-info mr-1" id="nav-consum-tab" data-bs-toggle="tab" data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum" aria-selected="false"><?= substr('CONSUMMABLES', 0, 8); ?></button>
@@ -86,12 +86,8 @@
     <input type="hidden" id="date" value="<?= $date ?>">
   </div>
   <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
-    <div class="d-flex">
-      <input class="col-5 form-control border border-success" type="text" id="searchConsult" placeholder="Search consultation..." autocomplete="off">
-      <!-- <button type="button" class="btn btn-primary mx-3" id="okConsult" >OK</button> -->
-    </div>
-    <div id="searchResultsConsult"></div>
-    <input type="hidden" id="client_id" value="<?= $code ?>">
-    <input type="hidden" id="date" value="<?= $date ?>">
+    <!-- call form from app/views ncds_form.php -->
+    <?php //include_once(__DIR__ . '/../views/ncds_form.php'); ?>
+    
   </div>
 </div>

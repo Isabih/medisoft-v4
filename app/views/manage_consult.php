@@ -260,7 +260,8 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
-
+    <!-- call form from app/views ncds_form.php -->
+    <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
     </div>
 
 </div>
