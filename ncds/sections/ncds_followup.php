@@ -119,7 +119,7 @@
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;<?= 'Negative'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;<?= 'aaaaaaaaaaaaaaaaaaaaaaaaaa'; ?>
+											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;<?= 'epith 1/2'; ?>
 										</div>
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
@@ -140,7 +140,7 @@
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>1ere: Raison</b> (<font color=blue>deffefdfef</font>
+									&nbsp;<b>1ere: Raison</b> (<font color=blue>Allergic</font>
 									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
@@ -158,18 +158,22 @@
 							</fieldset>
 						</div>
 					</div>
-					<div class="col-md-12 d-flex flex-row justify-content-center">
+					<div class="col-md-5 d-flex flex-row justify-content-center">
+						<!-- mocorbidities -->
+						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Diabete</button>
+						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Asthma</button>
+						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Heart Failure</button>
+					</div>
+					<div class="col-md-6 d-flex flex-row justify-content-center">
 						<button class="btn btn-secondary m-1"
-							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2018</button>
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2022</button>
 						<button class="btn btn-secondary m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2023</button>
+						<button class="btn btn-secondary m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
+						<button class="btn btn-info m-1"
 							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')"
-							disabled>2019</button>
-						<button class="btn btn-secondary m-1"
-							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')"
-							disabled>2020</button>
-						<button class="btn btn-secondary m-1"
-							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')"
-							disabled>2021</button>
+							>2025</button>
 					</div>
 					<div class="col-md-12">
 						<table style="width:99%" border="1" class="table table-bordered table-sm">
