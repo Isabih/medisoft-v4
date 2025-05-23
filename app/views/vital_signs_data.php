@@ -14,7 +14,6 @@ $model = new ClientData($db);
 $clientId = isset($_GET['client_id']) ? intval($_GET['client_id']) : 0;
 
 $vitals = [];
-$comment = [];
 
 if ($clientId > 0) {
     $stmt = $model->getVitalSignsWithNames();
@@ -24,8 +23,7 @@ if ($clientId > 0) {
 
             $key = trim($row['vitael']);
             $vitals[$key] = $row['value'];
-            $comment[$key] = $row['comment'];
+            $vitalsm[$key] = $row['comment'];
         }
     }
-    print_r($comment);
 }
