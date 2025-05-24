@@ -1,11 +1,13 @@
 <?php
+
 require_once '../config/database.php';
+error_log("Received in API: client_id=$clientId, date=$date");
 require_once '../controllers/VitalSignsController.php';
 
-$client_id = $_GET['client_id'] ?? null;
+$clientId = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? null;
 
-if (!$client_id || !$date) {
+if (!$clientId || !$date) {
     echo json_encode(['success' => false, 'message' => 'Missing client_id or date']);
     exit;
 }
@@ -16,4 +18,4 @@ $dbh = $database->connect(); // returns PDO object
 
 // ✅ Call controller with correct variables
 $controller = new VitalSignsController($dbh);
-$controller->getVitalSigns();
+$controller->getVitalSigns($clientId, $date);
