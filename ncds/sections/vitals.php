@@ -29,6 +29,9 @@
 //         }
 //     }
 // }
+$clientId = $_GET['client_id'] ?? null;
+$date = $_GET['date'] ?? date('Y-m-d'); // fallback to today
+
 if (!isset($data['client_id']) || !isset($date)) {
     die("Missing client_id or date.");
 }
@@ -37,7 +40,7 @@ if (!isset($data['client_id']) || !isset($date)) {
 
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&Date=$date";
+$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date";
 error_log("API URL: $apiUrl");
 
 $json = file_get_contents($apiUrl);
@@ -57,11 +60,9 @@ if (!is_array($dataDecoded)) {
 $vitals = [];
 
 foreach ($dataDecoded as $row) {
-    if (isset($row['client_id']) && $row['client_id'] == $clientId) {
-        if (isset($row['vitael_id']) && $row['vitael_id'] == 4) {
-            $vitals[$row['vitael']] = $row['comment'];
-        } else {
-            $vitals[$row['vitael']] = $row['value'];
-        }
+    if (isset($row['vitael_id']) && in_array($row['vitael_id'], [4, 6, 7, 8, 9, 10])) {
+        $vitals[$row['vitael']] = $row['comment'];
+    } else {
+        $vitals[$row['vitael']] = $row['value'];
     }
 }
