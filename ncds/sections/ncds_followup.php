@@ -145,15 +145,15 @@
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>3ere: Raison</b> (<font color=blue>-</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>4ere: Raison</b> (<font color=blue>-</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
 								</div>
 							</fieldset>
 						</div>
