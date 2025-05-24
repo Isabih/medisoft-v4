@@ -78,7 +78,7 @@ include 'php/fun-opd.php';
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            <?php //include_once(__DIR__ . '/../app/views/ncds_form.php'); 
+                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php');
 							?>
                         </label>
                     </div>
