@@ -43,6 +43,7 @@ include 'php/fun-opd.php';
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/accordion.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="js/opd.js"></script>
 	<title>Medisoft OPD</title>
@@ -78,12 +79,13 @@ include 'php/fun-opd.php';
 					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
 						<label class="my-1 h6 bg-light border border-light p-2 rounded">
 							<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
-
 						</label>
-						<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 					</div>
-					<div class="m-2" style="width:85% !important;">
+					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
 						<?php include './plaintes.php' ?>
+						<div class="col-md-5 p-2 rounded text-center">
+							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+						</div>
 					</div>
 				</div>
 				<div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"

@@ -15,18 +15,18 @@
     <input type="hidden" name="date" id="date" placeholder="Date" class="live-input mx-1" value="<?= $date ?>" required>
     <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
 
-    <select name="comorbidity" id="comorbidity" class="live-input mx-1">
-      <option value="">Select Comorbidity</option>
+    <select name="comorbidity" id="comorbidity" class="live-input mx-1 rounded" size="1">
+      <option value="">Comorbidity</option>
       <option value="1">Diabete</option>
       <option value="2">Asthma</option>
     </select>
-    <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1">
-    <input type="text" name="BMI" placeholder="BMI" class="live-input mx-1">
-    <input type="text" name="Height" placeholder="Height" class="live-input mx-1">
-    <input type="text" name="Poids" placeholder="Poids" class="live-input mx-1">
-    <input type="text" name="Pressure" placeholder="Pressure (e.g., 120/80)" class="live-input mx-1">
-    <input type="text" name="Rate" placeholder="Rate" class="live-input mx-1">
-    <input type="text" name="Raison" placeholder="Raison" class="live-input mx-1">
+    <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
+    <input type="text" name="BMI" placeholder="BMI" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="Height" placeholder="Height" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="Poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="Pressure" placeholder="Pressure (e.g., 120/80)" class="live-input mx-1 rounded" size="10">
+    <input type="text" name="Rate" placeholder="Rate" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="Raison" placeholder="Raison" class="live-input mx-1 rounded" size="15">
   </div>
 </form>
 
