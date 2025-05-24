@@ -1,12 +1,25 @@
 <form id="ncd-form">
   <div class="d-flex">
-    <label><input type="radio" name="mode_admission" value="OPD" checked> OPD</label>
-    <label><input type="radio" name="mode_admission" value="IPD"> IPD</label>
-    <label><input type="checkbox" name="comorbidity[]" value="HTN"> HTN</label>
-    <label><input type="checkbox" name="comorbidity[]" value="Asthma"> Asthma</label>
+    <input type="radio" name="zone" id="zone" value="Z" class="mx-1" required>
+    <label for="zone">Z</label>
+    <input type="radio" name="zone" id="zone" value="HZ" class="mx-1">
+    <label for="zone">HZ</label>
+    <input type="radio" name="zone" id="zone" value="HD" class="mx-1">
+    <label for="zone">HD</label> ,
+    <!-- radio button for NC,AC and this considered case  -->
+    <input type="radio" name="case" id="case" value="NC" class="mx-1">
+    <label for="case">NC</label>
+    <input type="radio" name="case" id="case" value="AC" class="mx-1">
+    <label for="case">AC</label> ,&nbsp;&nbsp;
 
+    <input type="hidden" name="date" id="date" placeholder="Date" class="live-input mx-1" value="<?= $date ?>" required>
     <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
-    <!-- mode admission  -->
+
+    <select name="comorbidity" id="comorbidity" class="live-input mx-1">
+      <option value="">Select Comorbidity</option>
+      <option value="1">Diabete</option>
+      <option value="2">Asthma</option>
+    </select>
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1">
     <input type="text" name="BMI" placeholder="BMI" class="live-input mx-1">
     <input type="text" name="Height" placeholder="Height" class="live-input mx-1">
