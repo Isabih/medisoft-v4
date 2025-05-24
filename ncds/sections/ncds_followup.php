@@ -1,7 +1,9 @@
 <!-- <div id="historyPopup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 80%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);"> -->
-<div id="ncds_followup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+<div id="ncds_followup" class="modal"
+	style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 
-	<div class="modal-content" style="background-color: #fff; margin: 1% auto; padding: 5px; border: 1px solid #888; width: 93%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
+	<div class="modal-content"
+		style="background-color: #fff; margin: 1% auto; padding: 5px; border: 1px solid #888; width: 93%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
 		<div class="modal-content">
 			<div class="modal-header">
 				<div class="p-1 bd-highlight">
@@ -44,7 +46,8 @@
 					&nbsp;<b>PHONE</b>&nbsp;:&nbsp;<?= strtoupper($data['tel']); ?>
 				</div>
 				<button type="button" class="close" onclick="closePopupNCDs()">
-					<span class="close text-danger text-align-right border border-danger rounded" style=" float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+					<span class="close text-danger text-align-right border border-danger rounded"
+						style=" float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
 				</button>
 			</div>
 			<div class="modal-body" style="font-size:22px;">
@@ -78,40 +81,52 @@
 							</div>
 
 							<fieldset class="col-md-5 border border-warning rounded m-1" style="font-size:16px;">
-								<legend class="text-info" style="font-size:medium;">Status du patient au debut de Treatement</legend>
+								<legend class="text-info" style="font-size:medium;">Status du patient au debut de
+									Treatement</legend>
 								<div class="d-flex">
+
+
+									<?php require_once __DIR__ . '/vitals.php';
+									?>
+
 									<div class="mr-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= 'Gastric'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= 38; ?>
+											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= 16, 2; ?>
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= 1.65; ?>
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
 										</div>
-										<div class="p-1 bd-highlight d-flex flex-row">
-											&nbsp;<b>TA(Pressure/Rate)</b>&nbsp;:
-											<div>
-												&nbsp;<span style="border-bottom: 1px solid #000;"><?= '165/98 mmhg'; ?></span> <br>
-												&nbsp;<?= '79b'; ?>
-											</div>
+
+										<div class="p-1 bd-highlight">
+											<b>TA (Pressure/Rate)</b> :
+											<span style="border-bottom: 1px solid #000;">
+												<?= $vitals['Pressure'] ?? 'N/A'; ?>
+											</span> <br>
+											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
+
 									</div>
+
+
 									<div class="ml-4 " style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;<?= 'Negative'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;<?= 'aaaaaaaaaaaaaaaaaaaaaaaaaa'; ?>
+											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;<?= 'epith 1/2'; ?>
 										</div>
 										<div class="p-1 bd-highlight d-flex flex-row">
-											&nbsp;<b>HIV status</b>&nbsp;:											
+											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
-												&nbsp;<span style="border-bottom: 1px solid #000;"><?= 'Negative'; ?></span> <br>
+												&nbsp;<span
+													style="border-bottom: 1px solid #000;"><?= 'Negative'; ?></span>
+												<br>
 												<?= $date; ?>
 											</div>
 										</div>
@@ -124,26 +139,41 @@
 									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= $date; ?>
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
-								<div class="p-1 bd-highlight"> 
-									&nbsp;<b>1ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>1ere: Raison</b> (<font color=blue>Allergic</font>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>2ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>3ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									&nbsp;<b>3ere: Raison</b> (<font color=blue>-</font>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
 								</div>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>4ere: Raison</b> (<font color=blue>deffefdfef</font>),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									&nbsp;<b>4ere: Raison</b> (<font color=blue>-</font>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
 								</div>
 							</fieldset>
-						</div> 
+						</div>
 					</div>
-					<div class="col-md-12 d-flex flex-row justify-content-center">
-						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" >2018</button>
-						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" disabled>2019</button>
-						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" disabled>2020</button>
-						<button class="btn btn-secondary m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')" disabled>2021</button>
+					<div class="col-md-5 d-flex flex-row justify-content-center">
+						<!-- mocorbidities -->
+						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Diabete</button>
+						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Asthma</button>
+						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Heart Failure</button>
+					</div>
+					<div class="col-md-6 d-flex flex-row justify-content-center">
+						<button class="btn btn-secondary m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2022</button>
+						<button class="btn btn-secondary m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2023</button>
+						<button class="btn btn-secondary m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
+						<button class="btn btn-info m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')"
+							>2025</button>
 					</div>
 					<div class="col-md-12">
 						<table style="width:99%" border="1" class="table table-bordered table-sm">
@@ -163,7 +193,8 @@
 								<td>Mois 9 <br> Month 9 </td>
 								<td>Mois 10 <br> Month 10 </td>
 								<td>Mois 11 <br> Month 11 </td>
-								<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12 </td>
+								<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
+								</td>
 							</tr>
 							<tr style="font-size: small;">
 								<td>TA <br> /TTT</td>
@@ -185,7 +216,7 @@
 								<td>Fond d'Oeil</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td>168 / 78</td>
+								<td><?= $vitals['pressure'] ?? 'N/A'; ?></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -204,7 +235,7 @@
 								<td rowspan="2"></td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td>1A</td>
+								<td><?= '1A' ?? 'N/A'; ?> </td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>

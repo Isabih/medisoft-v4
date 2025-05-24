@@ -1,4 +1,10 @@
 <?php
+file_put_contents('receipt_debug.log', json_encode([
+  'time' => date('Y-m-d H:i:s'),
+  'input' => file_get_contents('php://input'),
+  'server' => $_SERVER
+], JSON_PRETTY_PRINT) . "\n\n", FILE_APPEND);
+
 require_once '../config/Database.php';
 header('Content-Type: application/json');
 

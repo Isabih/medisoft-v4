@@ -1,0 +1,23 @@
+<?php
+require_once(__DIR__ . '/../config/Database.php');
+
+header("Content-Type: application/json");
+
+$client_id = $_GET['client_id'] ?? null;
+
+if (!$client_id) {
+    echo json_encode([]);
+    exit;
+}
+
+$db = new Database();
+$conn = $db->connect();
+
+$sql = "SELECT vs.vitael, n.value, n.comment
+        FROM ncds n
+        JOIN vitael_sign vs ON n.vitael_id = vs.id
+        WHERE n.client_id = ?";
+$stmt = $conn->prepare($sql);
+$stmt->execute([$client_id]);
+
+echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
