@@ -24,6 +24,10 @@ class NcdsController
       'Rate' => 5,
       'Mode' => 6,
       'Raison' => 7,
+      'Zone' => 8,
+      'Case' => 9,
+      'Comorbidities' => 10,
+
     ];
 
     foreach ($data as $key => $value) {
@@ -46,18 +50,23 @@ class NcdsController
   public function upsertField($client_id, $field, $value)
   {
     $vitael_map = [
-      'BMI' => 1,
-      'Height' => 2,
-      'Poids' => 3,
-      'Pressure' => 4,
-      'Rate' => 5,
-      'Mode' => 6,
-      'Raison' => 7,
+      'bmi' => 1,
+      'height' => 2,
+      'poids' => 3,
+      'pressure' => 4,
+      'rate' => 5,
+      'mode_admission' => 6,
+      'raison' => 7,
+      'zone' => 8,
+      'case' => 9,
+      'comorbidity' => 10,
     ];
+
 
     if (!isset($vitael_map[$field])) return;
 
     $vitael_id = $vitael_map[$field];
+    $date = $_POST['date'] ?? date('Y-m-d');
 
     try {
       $stmt = $this->conn->prepare("SELECT id FROM ncds WHERE client_id = ? AND vitael_id = ?");
@@ -81,12 +90,12 @@ class NcdsController
       if ($exists) {
         $sql = "UPDATE ncds SET $value_col = :$value_col WHERE client_id = :client_id AND vitael_id = :vitael_id";
       } else {
-        $sql = "INSERT INTO ncds (client_id, date_admission, date_erollement, vitael_id, $value_col)
-              VALUES (:client_id, CURDATE(), CURDATE(), :vitael_id, :$value_col)";
+        $sql = "INSERT INTO ncds (client_id, date_admission, date_erollement, date, vitael_id, $value_col) VALUES (:client_id, CURDATE(), CURDATE(), :date, :vitael_id, :$value_col)";
       }
 
       $data[':client_id'] = $client_id;
       $data[':vitael_id'] = $vitael_id;
+      $data[':date'] = $date;
 
       $stmt = $this->conn->prepare($sql);
       $stmt->execute($data);
