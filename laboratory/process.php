@@ -92,10 +92,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       if ($link->query($insertQuery) === TRUE) {
         if ($service == 10) {
           $insertNcds = "INSERT INTO ncds (
-            client_id, date_admission, mode_admission, date_erollement,
-            type, comorbidity, vitael_id, value, comment,
-            exam_id, date_debut, raison, date_raison, ttt
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            client_id, date, date_admission, date_erollement,
+            type, vitael_id, value, comment,
+            exam_id, date_debut, date_raison, ttt
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
           $stmt2 = $link->prepare($insertNcds);
 
@@ -103,26 +103,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "Prepare for ncds failed: " . $link->error;
           } else {
             $client_id = $id;
+            $date = $date;
             $date_admission = $date;
-            $mode_admission = 'NCDS';
-            $date_erollement = $type = $comorbidity = $commentN = $date_debut = $raison = $date_raison = $ttt = NULL;
+            $date_erollement = $type =  $commentN = $date_debut = $date_raison = $ttt = NULL;
             $vitael_id = $value = NULL;
             $exam_id = $act;
 
             $stmt2->bind_param(
-              "ssssssssisssss", // 14 placeholders
+              "ssssssssisss", // 14 placeholders
               $client_id,
+              $date,
               $date_admission,
-              $mode_admission,
               $date_erollement,
               $type,
-              $comorbidity,
               $vitael_id,
               $value,
               $commentN,
               $exam_id,
               $date_debut,
-              $raison,
               $date_raison,
               $ttt
             );

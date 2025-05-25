@@ -12,17 +12,35 @@ class VitalSignsController
 
     public function getVitalSigns($clientId, $date)
     {
-        $model = new ClientData($this->db);
-        $result = $model->getVitalSignsWithNames($clientId, $date);
+        try {
+            $model = new ClientData($this->db);
 
-        $data = [];
-        while ($row = $result->fetch(PDO::FETCH_ASSOC)) {
-            $data[] = $row;
+            $vitalsStmt = $model->getVitalSignsWithNames($clientId, $date);
+            $labStmt = $model->getLabResultsForClient($clientId, $date);
+
+            $vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
+            $labs = $labStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $response = [
+                'success' => true,
+                'client_id' => $clientId,
+                'date' => $date,
+                'vitals' => $vitals,
+                'lab_results' => $labs
+            ];
+
+            error_log("Vitals: " . print_r($vitals, true));
+            error_log("Lab Results: " . print_r($labs, true));
+
+            header('Content-Type: application/json');
+            echo json_encode($response);
+        } catch (PDOException $e) {
+            error_log("Error fetching data: " . $e->getMessage());
+            http_response_code(500);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Database error'
+            ]);
         }
-        error_log("Rows fetched: " . count($data));
-        error_log(print_r($data, true));
-
-        header('Content-Type: application/json');
-        echo json_encode($data);
     }
 }
