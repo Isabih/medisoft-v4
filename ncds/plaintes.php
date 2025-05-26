@@ -1,10 +1,4 @@
 <?php
-
-/**
- * plaintes.php
- * — Fetch / insert / delete “plaintes” for indicator_id=9, today’s date,
- *   with prefix search and focus-triggered suggestions via Tom Select.
- */
 include('../link.php');
 
 // 1) Context from GET or POST
@@ -21,16 +15,7 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   $q_raw = $_GET['q'] ?? '';
   $like  = mysqli_real_escape_string($link, $q_raw) . '%';
 
-  $sql = "SELECT DISTINCT comment
-        FROM evaluations_old
-       WHERE client_id    = ?
-         AND date         = ?
-         AND indicator_id = ?
-         AND service      = ?
-         AND comment LIKE ?
-       ORDER BY comment ASC
-       LIMIT 10
-    ";
+  $sql = "SELECT DISTINCT comment FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? AND comment LIKE ? ORDER BY comment ASC LIMIT 10";
   $stmt = mysqli_prepare($link, $sql);
   mysqli_stmt_bind_param($stmt, "ssiss", $code, $date_sql, $ind_id, $service, $like);
   mysqli_stmt_execute($stmt);
@@ -55,18 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   }
 
   if ($mode === 'insert') {
-    $sql = "INSERT INTO evaluations_old
-            (client_id, date, indicator_id, service, comment)
-          VALUES (?, ?, ?, ?, ?)
-        ";
+    $sql = "INSERT INTO evaluations_old(client_id, date, indicator_id, service, comment) VALUES (?, ?, ?, ?, ?)";
   } else { // delete
-    $sql = "DELETE FROM evaluations_old
-           WHERE client_id    = ?
-             AND date         = ?
-             AND indicator_id = ?
-             AND service      = ?
-             AND comment      = ?
-        ";
+    $sql = "DELETE FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? AND comment = ? ";
   }
 
   $stmt = mysqli_prepare($link, $sql);
@@ -82,14 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 
 // 5) Initial load: fetch all today’s comments (no limit)
 $initial = [];
-$sql0 = "SELECT DISTINCT comment
-    FROM evaluations_old
-   WHERE client_id    = ?
-     AND date         = ?
-     AND indicator_id = ?
-     AND service      = ?
-   ORDER BY comment ASC
-";
+$sql0 = "SELECT DISTINCT comment FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? ORDER BY comment ASC ";
 $stmt0 = mysqli_prepare($link, $sql0);
 mysqli_stmt_bind_param($stmt0, "ssii", $code, $date_sql, $ind_id, $service);
 mysqli_stmt_execute($stmt0);
@@ -115,9 +84,7 @@ while ($r = mysqli_fetch_assoc($res0)) {
     // Send insert/delete via POST
     async function send(mode, comment) {
       const body = new URLSearchParams({
-        mode,
-        comment,
-        ...baseParams
+        mode, comment, ...baseParams
       });
       const res = await fetch('plaintes.php', {
         method: 'POST',
