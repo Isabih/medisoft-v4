@@ -14,39 +14,6 @@ class NcdsController
     $this->conn = $db->connect();
   }
 
-  public function insertData($client_id, $data)
-  {
-    $vitael_map = [
-      'BMI' => 1,
-      'Height' => 2,
-      'Poids' => 3,
-      'Pressure' => 4,
-      'Rate' => 5,
-      'Mode' => 6,
-      'Raison' => 7,
-      'Zone' => 8,
-      'Case' => 9,
-      'Comorbidities' => 10,
-
-    ];
-
-    foreach ($data as $key => $value) {
-      if (!empty($value) && isset($vitael_map[$key])) {
-        $vitael_id = $vitael_map[$key];
-
-        if ($key === 'Mode') {
-          $this->model->insert($client_id, $vitael_id, null, null, $value, null);
-        } elseif ($key === 'Pressure') {
-          $this->model->insert($client_id, $vitael_id, null, $value, null, null);
-        } elseif ($key === 'Raison') {
-          $this->model->insert($client_id, $vitael_id, null, null, null, $value);
-        } else {
-          $this->model->insert($client_id, $vitael_id, $value, null, null, null);
-        }
-      }
-    }
-  }
-
   public function upsertField($client_id, $field, $value)
   {
     $vitael_map = [
