@@ -171,15 +171,7 @@ include 'php/fun-opd.php';
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <!-- Gauge Section -->
-                                            <div class="gauge-section">
-                                                <canvas id="gauge" width="300" height="150"></canvas>
-                                                <div class="summary">
-                                                    <p><strong>Current BPM:</strong> 128</p>
-                                                    <p><strong>Status:</strong> Elevated – monitor closely</p>
-                                                    <p><strong>Recorded:</strong> 2025-05-15 12:00</p>
-                                                </div>
-                                            </div>
+                                            <?php include './gauge-chart.php' ?>
                                         </div>
                                         <div class="col-md-6">
                                             <!-- Line Chart Section -->
@@ -284,113 +276,6 @@ include 'php/fun-opd.php';
         </div>
     </div>
 </body>
-    <script>
-        // ----- Shared Data -----
-        const bpm = 128; // same for both charts
-        const bpmReadings = [{
-                time: '2025-05-14 09:00',
-                value: 88
-            },
-            {
-                time: '2025-05-14 12:00',
-                value: 92
-            },
-            {
-                time: '2025-05-14 15:00',
-                value: 106
-            },
-            {
-                time: '2025-05-14 18:00',
-                value: 120
-            },
-            {
-                time: '2025-05-15 09:00',
-                value: 115
-            },
-            {
-                time: '2025-05-15 12:00',
-                value: bpm
-            }, // latest
-        ];
-
-        // ----- Gauge Drawing -----
-        const canvas = document.getElementById('gauge');
-        const ctx = canvas.getContext('2d');
-        const maxBPM = 200;
-
-        ctx.beginPath();
-        ctx.arc(150, 150, 120, Math.PI, 2 * Math.PI);
-        ctx.lineWidth = 20;
-        ctx.strokeStyle = "#eee";
-        ctx.stroke();
-
-        let color = bpm < 100 ? "#2ecc71" : bpm < 140 ? "#f1c40f" : "#e74c3c";
-        const angle = Math.PI + (bpm / maxBPM) * Math.PI;
-
-        ctx.beginPath();
-        ctx.arc(150, 150, 120, Math.PI, angle);
-        ctx.strokeStyle = color;
-        ctx.stroke();
-
-        const needleLength = 100;
-        const x = 150 + Math.cos(angle) * needleLength;
-        const y = 150 + Math.sin(angle) * needleLength;
-        ctx.beginPath();
-        ctx.moveTo(150, 150);
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = "#000";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(150, 150, 5, 0, 2 * Math.PI);
-        ctx.fillStyle = "#000";
-        ctx.fill();
-
-        // ----- Line Chart -----
-        const lineCtx = document.getElementById('lineChart').getContext('2d');
-        new Chart(lineCtx, {
-            type: 'line',
-            data: {
-                labels: bpmReadings.map(r => r.time),
-                datasets: [{
-                    label: 'Heart Rate (BPM)',
-                    data: bpmReadings.map(r => r.value),
-                    borderColor: 'red',
-                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
-                    fill: true,
-                    tension: 0.4,
-                    pointRadius: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    title: {
-                        display: true,
-                        text: 'Heart Rate Over Time'
-                    }
-                },
-                scales: {
-                    y: {
-                        min: 60,
-                        max: 160,
-                        title: {
-                            display: true,
-                            text: 'BPM'
-                        }
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Date/Time'
-                        }
-                    }
-                }
-            }
-        });
-    </script>
     <script src="js/navbar.js"></script>
     <script src="js/consultation.js"></script>
     <script src="../app/views/js/manage_orders.js"></script>
