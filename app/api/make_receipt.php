@@ -105,6 +105,7 @@ $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
 $percentage = $_GET['percentage'] ?? 0;
 $categorie = $_GET['categorie'] ?? 0;
+$catt = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID, date and Insurance are required"]);
@@ -147,10 +148,10 @@ try {
 
 
     $total_not_insured = $total_not_insured_line;
-    $total_insured = $total_insured_line * 0.15;
-    $total_insured_not_printed = $total_insured_line_not_printed * 0.15;
+    $total_insured = $total_insured_line * ($catt / 100);
+    $total_insured_not_printed = $total_insured_line_not_printed * ($catt / 100);
 
-    $total_insurance = $total_insured_line * 0.85;
+    $total_insurance = $total_insured_line * ((100-$catt) /100 );
   }
 
   $tm_ambulance_amount = 0;
@@ -168,7 +169,7 @@ try {
         ? $ambulance['line_total_ambulance'] * 1
         : $ambulance['line_total_ambulance'] * 0.10;
     } else {
-      $tm_ambulance_amount = $ambulance['line_total_ambulance'] * 0.15;
+      $tm_ambulance_amount = $ambulance['line_total_ambulance'] * ($catt / 100);
     }
   }
 
@@ -180,6 +181,7 @@ try {
     }
   } else {
     $tm_amount = $total_insured;
+    // $tm_amount = round($total_insured * ($catt / 100), 2);
     $tm_amount_not_printed = $total_insured_not_printed;
   }
 
