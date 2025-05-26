@@ -1,9 +1,6 @@
 <?php
 // line-chart.php
 
-// ——————————————————————————————————
-// 1) Load all BPM readings for the past year
-// ——————————————————————————————————
 session_start();
 include '../link.php';
 
@@ -13,6 +10,7 @@ if (!$client_id) {
     return;
 }
 
+// Pull a full year’s worth of BPM readings once
 $oneYearAgo = date('Y-m-d', strtotime('-1 year'));
 $stmt = mysqli_prepare($link, "
     SELECT date_debut, value
@@ -59,62 +57,49 @@ mysqli_stmt_close($stmt);
 
 <div class="col-md-12">
   <div class="chart-section bg-white p-3 rounded shadow-sm">
-    <canvas id="rateLineChart" height="200"></canvas>
+    <canvas id="rateLineChart" height="250"></canvas>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  // ——————————————————————————————————
-  // 2) Prep raw data & chart instance
-  // ——————————————————————————————————
+  // Raw data loaded once
   const rawData = <?= json_encode($allReadings) ?>;
 
-  // Create Chart.js with gradient fill
+  // Create Chart.js instance with gradient fill
   const ctx = document.getElementById('rateLineChart').getContext('2d');
-  const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-  gradient.addColorStop(0, 'rgba(231, 76, 60, 0.4)');
-  gradient.addColorStop(1, 'rgba(231, 76, 60, 0)');
+  const grad = ctx.createLinearGradient(0, 0, 0, 250);
+  grad.addColorStop(0, 'rgba(46, 204, 113, 0.4)');
+  grad.addColorStop(1, 'rgba(46, 204, 113, 0)');
 
   const rateChart = new Chart(ctx, {
     type: 'line',
-    data: {
-      labels: [],
-      datasets: [{
-        label: 'Heart Rate (BPM)',
-        data: [],
-        fill: true,
-        backgroundColor: gradient,
-        borderColor: '#e74c3c',
-        borderWidth: 2,
-        tension: 0.4,
-        pointRadius: 3,
-        pointHoverRadius: 5
-      }]
-    },
+    data: { labels: [], datasets: [{
+      label: 'Heart Rate (BPM)',
+      data: [],
+      fill: true,
+      backgroundColor: grad,
+      borderColor: '#2ecc71',
+      borderWidth: 3,
+      tension: 0.4,
+      pointRadius: 4,
+      pointHoverRadius: 6
+    }]},
     options: {
       responsive: true,
-      interaction: {
-        mode: 'index',
-        intersect: false
-      },
+      interaction: { mode: 'index', intersect: false },
       plugins: {
-        title: {
-          display: true,
-          text: 'Heart Rate'
-        },
+        title: { display: true, text: 'Heart Rate' },
         tooltip: {
-          callbacks: {
-            label: ctx => ` ${ctx.parsed.y} BPM`
-          }
+          callbacks: { label: ctx => ` ${ctx.parsed.y} BPM at ${ctx.label}` }
         },
         legend: { display: false }
       },
       scales: {
         x: {
-          type: 'time',
-          time: { parser: 'YYYY-MM-DD HH:mm', tooltipFormat: 'll HH:mm' },
-          title: { display: true, text: 'Date / Time' }
+          type: 'category',
+          title: { display: true, text: 'Date / Time' },
+          ticks: { maxRotation: 45, minRotation: 45, autoSkip: true }
         },
         y: {
           suggestedMin: 50,
@@ -125,13 +110,10 @@ mysqli_stmt_close($stmt);
     }
   });
 
-  // ——————————————————————————————————
-  // 3) Filtering logic
-  // ——————————————————————————————————
+  // Filter & redraw
   function updateChart() {
     const from = new Date(document.getElementById('lc_from').value);
     const to   = new Date(document.getElementById('lc_to').value + 'T23:59:59');
-
     const filtered = rawData.filter(pt => {
       const d = new Date(pt.time.replace(' ', 'T'));
       return d >= from && d <= to;
@@ -141,31 +123,26 @@ mysqli_stmt_close($stmt);
     rateChart.data.datasets[0].data = filtered.map(pt => pt.value);
     rateChart.options.plugins.title.text = 
       `Heart Rate: ${document.getElementById('lc_from').value} → ${document.getElementById('lc_to').value}`;
-
     rateChart.update();
   }
 
-  // ——————————————————————————————————
-  // 4) Wire up controls
-  // ——————————————————————————————————
+  // Wire controls
   document.getElementById('lc_from').addEventListener('change', updateChart);
   document.getElementById('lc_to').  addEventListener('change', updateChart);
 
   document.getElementById('preset1m_chart').addEventListener('click', () => {
     const today = new Date().toISOString().slice(0,10);
     const past  = new Date(Date.now() - 30*24*60*60*1000).toISOString().slice(0,10);
-    document.getElementById('lc_from').value = past;
-    document.getElementById('lc_to').value   = today;
+    lc_from.value = past; lc_to.value = today;
     updateChart();
   });
   document.getElementById('preset1y_chart').addEventListener('click', () => {
     const today = new Date().toISOString().slice(0,10);
     const past  = new Date(Date.now() - 365*24*60*60*1000).toISOString().slice(0,10);
-    document.getElementById('lc_from').value = past;
-    document.getElementById('lc_to').value   = today;
+    lc_from.value = past; lc_to.value = today;
     updateChart();
   });
 
-  // initial draw
+  // First draw
   updateChart();
 </script>
