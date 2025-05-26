@@ -170,14 +170,11 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
-                                        <div class="col-md-6">
+                                        <div class="col-md-4">
                                             <?php include './gauge-chart.php' ?>
                                         </div>
-                                        <div class="col-md-6">
-                                            <!-- Line Chart Section -->
-                                            <div class="chart-section">
-                                                <canvas id="lineChart"></canvas>
-                                            </div>
+                                        <div class="col-md-8">
+                                            <?php include './line-chart.php' ?>
                                         </div>
                                         <div class="col-md-12">
                                             <table style="width:99%" border="1" class="table table-bordered table-sm">
