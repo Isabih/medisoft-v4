@@ -1,120 +1,92 @@
 <?php
-// ——————————————————————————————————
-// 1) Range‐based data fetch
-// ——————————————————————————————————
+session_start();
 $client_id = $_GET['client_id'] ?? '';
-// User picks from/to; default = last 30 days
-$from_date = $_GET['from_date'] ?? date('Y-m-d', strtotime('-1 month'));
-$to_date   = $_GET['to_date']   ?? date('Y-m-d');
-
-// Securely query all BPM readings in that range
-$stmt = mysqli_prepare($link, "
-    SELECT date_debut, value
-      FROM ncds
-     WHERE client_id = ?
-       AND vitael_id  = 5
-       AND date_debut BETWEEN ? AND ?
-  ORDER BY date_debut ASC
-");
-mysqli_stmt_bind_param($stmt, 'sss', $client_id, $from_date, $to_date);
-mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $rTime, $rValue);
-
-$rangeReadings = [];
-while (mysqli_stmt_fetch($stmt)) {
-    $rangeReadings[] = [
-        'time'  => date('Y-m-d H:i', strtotime($rTime)),
-        'value' => (int)$rValue
-    ];
-}
-mysqli_stmt_close($stmt);
 ?>
-
-<!-- —————————————————————————————————— -->
-<!-- 2) Date‐picker + presets UI -->
-<!-- —————————————————————————————————— -->
 <div class="col-md-12 mb-4">
-  <form method="GET" class="row g-2 align-items-end">
-    <input type="hidden" name="client_id" value="<?= htmlspecialchars($client_id) ?>">
+  <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
+  <div class="row g-2 align-items-end">
     <div class="col-auto">
       <label for="from_date" class="form-label">From</label>
-      <input type="date" id="from_date" name="from_date" class="form-control"
-             value="<?= htmlspecialchars($from_date) ?>">
+      <input type="date" id="from_date" class="form-control">
     </div>
     <div class="col-auto">
       <label for="to_date" class="form-label">To</label>
-      <input type="date" id="to_date" name="to_date" class="form-control"
-             value="<?= htmlspecialchars($to_date) ?>">
+      <input type="date" id="to_date" class="form-control">
     </div>
     <div class="col-auto">
-      <button type="submit" class="btn btn-primary">Apply</button>
+      <button type="button" class="btn btn-primary" id="applyRange">Apply</button>
     </div>
     <div class="col-auto">
       <button type="button" class="btn btn-outline-secondary" id="preset1m">Last Month</button>
       <button type="button" class="btn btn-outline-secondary" id="preset1y">Last Year</button>
     </div>
-  </form>
+  </div>
 </div>
 
-<!-- —————————————————————————————————— -->
-<!-- 3) Chart container -->
-<!-- —————————————————————————————————— -->
 <div class="col-md-12">
-  <div class="chart-section bg-white p-3 rounded shadow-sm">
+  <div class="chart-section bg-white p-3 rounded shadow-lg">
     <canvas id="rateLineChart" height="200"></canvas>
   </div>
 </div>
 
-<!-- —————————————————————————————————— -->
-<!-- 4) Chart.js + rendering -->
-<!-- —————————————————————————————————— -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  // Preset buttons: auto‐fill the date inputs
-  document.getElementById('preset1m').addEventListener('click', () => {
-    const to   = new Date().toISOString().slice(0,10);
-    const from = new Date(Date.now() - 30*24*60*60*1000).toISOString().slice(0,10);
-    document.getElementById('from_date').value = from;
-    document.getElementById('to_date').value   = to;
-  });
-  document.getElementById('preset1y').addEventListener('click', () => {
-    const to   = new Date().toISOString().slice(0,10);
-    const from = new Date(Date.now() - 365*24*60*60*1000).toISOString().slice(0,10);
-    document.getElementById('from_date').value = from;
-    document.getElementById('to_date').value   = to;
-  });
+  // Utility to format Date to YYYY-MM-DD
+  function fmt(d) {
+    return d.toISOString().slice(0,10);
+  }
 
-  // Inject PHP‐fetched data
-  const dataPoints = <?= json_encode($rangeReadings) ?>;
-  const labels     = dataPoints.map(p => p.time);
-  const values     = dataPoints.map(p => p.value);
+  // Elements
+  const fromInput = document.getElementById('from_date');
+  const toInput   = document.getElementById('to_date');
+  const applyBtn  = document.getElementById('applyRange');
+  const preset1m  = document.getElementById('preset1m');
+  const preset1y  = document.getElementById('preset1y');
+  const clientId  = document.getElementById('client_id').value;
+  const ctx       = document.getElementById('rateLineChart').getContext('2d');
 
-  // Render the line chart
-  const ctx = document.getElementById('rateLineChart').getContext('2d');
-  new Chart(ctx, {
+  // Initialize date inputs to last month
+  const today = new Date();
+  toInput.value = fmt(today);
+  fromInput.value = fmt(new Date(today - 30*24*60*60*1000));
+
+  // Create Chart.js instance with empty data
+  const gradient = ctx.createLinearGradient(0,0,0,200);
+  gradient.addColorStop(0, 'rgba(75,192,192,0.4)');
+  gradient.addColorStop(1, 'rgba(75,192,192,0)');
+
+  const chart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: labels,
+      labels: [],
       datasets: [{
         label: 'Heart Rate (BPM)',
-        data: values,
+        data: [],
+        borderColor: '#4bc0c0',
+        backgroundColor: gradient,
         fill: true,
-        tension: 0.3,
-        pointRadius: 4,
-        borderWidth: 2
+        tension: 0.4,
+        pointRadius: 5,
+        borderWidth: 3
       }]
     },
     options: {
       responsive: true,
+      animation: {
+        duration: 1000,
+        easing: 'easeInOutQuart'
+      },
       plugins: {
         title: {
           display: true,
-          text: `Heart Rate from <?= $from_date ?> to <?= $to_date ?>`
+          text: ''
         },
         legend: { display: false }
       },
       scales: {
         x: {
+          type: 'time',
+          time: { tooltipFormat: 'MMM D, YYYY HH:mm' },
           title: { display: true, text: 'Date / Time' }
         },
         y: {
@@ -125,4 +97,38 @@ mysqli_stmt_close($stmt);
       }
     }
   });
+
+  // Fetch & update chart
+  function updateChart() {
+    const from = fromInput.value;
+    const to   = toInput.value;
+    fetch(`get-rate-readings.php?client_id=${clientId}&from_date=${from}&to_date=${to}`)
+      .then(res => res.json())
+      .then(data => {
+        const times  = data.map(p => p.time);
+        const values = data.map(p => p.value);
+        chart.data.labels = times;
+        chart.data.datasets[0].data = values;
+        chart.options.plugins.title.text = `Heart Rate from ${from} to ${to}`;
+        chart.update();
+      });
+  }
+
+  // Event listeners
+  applyBtn.addEventListener('click', updateChart);
+  preset1m.addEventListener('click', () => {
+    const now = new Date();
+    toInput.value = fmt(now);
+    fromInput.value = fmt(new Date(now - 30*24*60*60*1000));
+    updateChart();
+  });
+  preset1y.addEventListener('click', () => {
+    const now = new Date();
+    toInput.value = fmt(now);
+    fromInput.value = fmt(new Date(now - 365*24*60*60*1000));
+    updateChart();
+  });
+
+  // Initial load
+  window.addEventListener('load', updateChart);
 </script>
