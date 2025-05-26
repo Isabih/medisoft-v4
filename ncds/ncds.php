@@ -141,875 +141,141 @@ include 'php/fun-opd.php';
                             <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
-                                aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+                                aria-selected="true">
+                                Consultation (drugs,acts,diag,..)
+                            </button>
                             <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName1Div" type="button" role="tab"
-                                aria-controls="v-GroupName1Div" aria-selected="false">Dépistage TB, TB
-                                Screening</button>
+                                aria-controls="v-GroupName1Div" aria-selected="false">
+                                Patient Dashboard
+                            </button>
                             <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false">Dépistage VIH /HIV
-                                Screening</button>
-                            <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-GroupName3Div" aria-selected="false">Dépistage OEIL /EYE
-                                Screening</button>
-                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false">Dépistage IST,IST
-                                SCREENING</button>
-                            <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName5Div" type="button" role="tab"
-                                aria-controls="v-GroupName5Div" aria-selected="false">Depistage NCDs/Screening
-                                NCDs</button>
-                            <div class="nav-link mb-1">
-                                History of fever within 48 hours <br>
-                                O = Oui
-                                <input type="radio" name="fever_history" id="pcm35"
-                                    onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                N = Non
-                                <input type="radio" name="fever_history" id="pcm36"
-                                    onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-
-                                <script>
-                                // Function to update fever history selection via API.
-                                function updateFeverHistorySelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateFeverHistorySelection.php",
-                                        type: "GET",
-                                        data: {
-                                            value: selectedValue,
-                                            date: date,
-                                            client: client,
-                                            service: service,
-                                            type: "radio"
-                                        },
-                                        success: function(response) {
-                                            console.log("Fever history updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating fever history: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateFeverHistorySelection.php",
-                                        type: "GET",
-                                        data: {
-                                            action: "get",
-                                            date: "<?= $date_opd ?>",
-                                            client: "<?= $code ?>",
-                                            service: "<?= $service ?>"
-                                        },
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='fever_history'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log(
-                                                "Error retrieving fever history selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                                </script>
-
-                            </div>
-                            <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName6Div" type="button" role="tab"
-                                aria-controls="v-GroupName6Div" aria-selected="false">
-                                Statut d'enregistrement,Etat Gravidique <br>
-                                Resultat Ex Parasitologique (TDR ou GE)
+                                aria-controls="v-GroupName2Div" aria-selected="false">
+                                Nurse Dashboard
                             </button>
-                            <div class="nav-link mb-1">
-                                <label>Résultats outcome [<br>
-                                    A <input type="radio" name="outcome_selection" id="pcm21"
-                                        onclick="updateOutcomeSelection(21, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                    H <input type="radio" name="outcome_selection" id="pcm22"
-                                        onclick="updateOutcomeSelection(22, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                    R <input type="radio" name="outcome_selection" id="pcm23"
-                                        onclick="updateOutcomeSelection(23, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                    C <input type="radio" name="outcome_selection" id="pcm24"
-                                        onclick="updateOutcomeSelection(24, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                    D <input type="radio" name="outcome_selection" id="pcm25"
-                                        onclick="updateOutcomeSelection(25, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                    ]
-                                </label>
-
-                                <script>
-                                // Function to update outcome selection via API.
-                                function updateOutcomeSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateOutcomeSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("Outcome selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating outcome selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateOutcomeSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='outcome_selection'][id='pcm" +
-                                                    response.selected + "']").prop("checked",
-                                                    true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving outcome selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                                </script>
-                            </div>
-                            <a href="../new.php?client_id=<?= $code ?>" target="_blank"
-                                class="btn btn-success mb-1">Historique </a>
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-								require_once __DIR__ . '/../app/views/manage_consult.php';
+								    require_once __DIR__ . '/../app/views/manage_consult.php';
 								?>
+
+                                <div class="border border-danger mt-5 shadow rounded">
+                                    <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                                </div>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
+                                aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
-                                        <div class="col-md-4 ">
-                                            <details>
-                                                <summary>
-                                                    Dépistage TB, TB Screening <br>
-                                                    Y = Presumptive TB
-                                                    <!-- Radio button for Y selection (indicator id 26) -->
-                                                    <input type="radio" name="tb_selection" id="pcm26"
-                                                        onclick="updateTBSelection(26, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    N = not presumptive
-                                                    <!-- Radio button for N selection (indicator id 27) -->
-                                                    <input type="radio" name="tb_selection" id="pcm27"
-                                                        onclick="updateTBSelection(27, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
+                                        <div class="col-md-6">
+                                            <!-- Gauge Section -->
+                                            <div class="gauge-section">
+                                                <canvas id="gauge" width="300" height="150"></canvas>
+                                                <div class="summary">
+                                                    <p><strong>Current BPM:</strong> 128</p>
+                                                    <p><strong>Status:</strong> Elevated – monitor closely</p>
+                                                    <p><strong>Recorded:</strong> 2025-05-15 12:00</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <!-- Line Chart Section -->
+                                            <div class="chart-section">
+                                                <canvas id="lineChart"></canvas>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12">
+                                            <table style="width:99%" border="1" class="table table-bordered table-sm">
+                                                <tr>
+                                                    <th colspan="18" style="text-align:center;">NCDS</th>
+                                                </tr>
+                                                <tr style="font-size: small;">
+                                                    <td>Mois 0 <br> Month 0 </td>
+                                                    <td>Mois 1 <br> Month 1 </td>
+                                                    <td>Mois 2 <br> Month 2 </td>
+                                                    <td>Mois 3 <br> Month 3 </td>
+                                                    <td>Mois 4 <br> Month 4 </td>
+                                                    <td>Mois 5 <br> Month 5 </td>
+                                                    <td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
+                                                    <td>Mois 7 <br> Month 7 </td>
+                                                    <td>Mois 8 <br> Month 8 </td>
+                                                    <td>Mois 9 <br> Month 9 </td>
+                                                    <td>Mois 10 <br> Month 10 </td>
+                                                    <td>Mois 11 <br> Month 11 </td>
+                                                    <td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
+                                                    </td>
+                                                </tr>
+                                                <tr style="font-size: small;">
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA/TTT</td>
+                                                    <td>Proteinurie</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA <br> /TTT</td>
+                                                    <td>TA/TTT</td>
+                                                    <td>Creatinine</td>
+                                                    <td>Proteinurie</td>
+                                                    <td>Fond d'Oeil</td>
+                                                </tr>
+                                                <tr style="font-size: medium;">
+                                                    <td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td rowspan="2"></td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td rowspan="2">&nbsp;</td>
+                                                    <td rowspan="2">&nbsp;</td>
+                                                    <td rowspan="2"></td>
+                                                </tr>
+                                                <tr style="font-size: medium;">
+                                                    <td><?= '1A' ?? 'N/A'; ?> </td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                    <td>&nbsp;</td>
+                                                </tr>
 
-                                                <script>
-                                                // Function to update TB screening selection via API.
-                                                function updateTBSelection(selectedValue, date, client, service) {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateTBSelection.php",
-                                                        type: "GET",
-                                                        data: "value=" + selectedValue +
-                                                            "&date=" + date +
-                                                            "&client=" + client +
-                                                            "&service=" + service +
-                                                            "&type=radio",
-                                                        success: function(response) {
-                                                            console.log("TB screening updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating TB screening: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing TB screening selection and pre-check the radio button.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateTBSelection.php",
-                                                        type: "GET",
-                                                        data: "action=get" +
-                                                            "&date=" + "<?= $date_opd ?>" +
-                                                            "&client=" + "<?= $code ?>" +
-                                                            "&service=" + "<?= $service ?>",
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='tb_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving TB screening selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-
-                                            </details>
+                                            </table>
                                         </div>
                                     </div>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;"> <br>
+                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
                                 <section class="questions">
                                     <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Dépistage VIH /HIV Screening:<br>
-                                                    <!-- Option for Positif (indicator id 28) -->
-                                                    Positif
-                                                    <input type="radio" name="hiv_selection" id="pcm28"
-                                                        onclick="updateHIVSelection(28, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                    <br>
-                                                    <!-- Option for Négatif (indicator id 29) -->
-                                                    Négatif
-                                                    <input type="radio" name="hiv_selection" id="pcm29"
-                                                        onclick="updateHIVSelection(29, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                    <br>
-                                                    <!-- Option for Pas fait (indicator id 30) -->
-                                                    Pas fait
-                                                    <input type="radio" name="hiv_selection" id="pcm30"
-                                                        onclick="updateHIVSelection(30, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update HIV selection via API.
-                                                function updateHIVSelection(selectedValue, date, client, service) {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateHIVSelection.php",
-                                                        type: "GET",
-                                                        data: "value=" + selectedValue +
-                                                            "&date=" + date +
-                                                            "&client=" + client +
-                                                            "&service=" + service +
-                                                            "&type=radio",
-                                                        success: function(response) {
-                                                            console.log("HIV selection updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating HIV selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing HIV screening selection and pre-check the radio button.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateHIVSelection.php",
-                                                        type: "GET",
-                                                        data: "action=get" +
-                                                            "&date=" + "<?= $date_opd ?>" +
-                                                            "&client=" + "<?= $code ?>" +
-                                                            "&service=" + "<?= $service ?>",
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                // Pre-check the radio button corresponding to the selected indicator.
-                                                                $("input[name='hiv_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving HIV selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
+                                        <div class="col-md-4 ">
+                                            Nurse Dashboard
                                         </div>
                                     </div>
                                 </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Dépistage OEIL / EYE Screening:<br>
-                                                    YES
-                                                    <input type="radio" name="eye_selection" id="pcm42"
-                                                        onclick="updateEyeSelection(42, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    NO
-                                                    <input type="radio" name="eye_selection" id="pcm43"
-                                                        onclick="updateEyeSelection(43, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas fait
-                                                    <input type="radio" name="eye_selection" id="pcm44"
-                                                        onclick="updateEyeSelection(44, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update Eye screening selection via API.
-                                                function updateEyeSelection(selectedValue, date, client, service) {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateEyeSelection.php",
-                                                        type: "GET",
-                                                        data: "value=" + selectedValue +
-                                                            "&date=" + date +
-                                                            "&client=" + client +
-                                                            "&service=" + service +
-                                                            "&type=radio",
-                                                        success: function(response) {
-                                                            console.log("Eye screening updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Eye screening: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing Eye screening selection and pre-check the radio button.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateEyeSelection.php",
-                                                        type: "GET",
-                                                        data: "action=get" +
-                                                            "&date=" + "<?= $date_opd ?>" +
-                                                            "&client=" + "<?= $code ?>" +
-                                                            "&service=" + "<?= $service ?>",
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='eye_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Eye screening selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Dépistage IST :<br>
-                                                    Positif (PRESISE IST &nbsp;
-                                                    <input type="text" id="ist_comment" placeholder="Type IST details"
-                                                        style="width:140px;" onblur="if(this.value.trim() != '') {
-                                                $('#pcm13').prop('checked', true);
-                                                updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
-                                            }" />
-                                                    <input type="radio" name="ist_selection" id="pcm13"
-                                                        onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
-                                                    )<br>
-                                                    Négatif
-                                                    <input type="radio" name="ist_selection" id="pcm14"
-                                                        onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas fait
-                                                    <input type="radio" name="ist_selection" id="pcm15"
-                                                        onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas Applicable
-                                                    <input type="radio" name="ist_selection" id="pcm16"
-                                                        onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update IST screening selection via API.
-                                                function updateISTSelection(selectedValue, date, client, service,
-                                                    comment = "") {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateISTSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: selectedValue,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            comment: comment,
-                                                            type: "radio"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("IST screening updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating IST screening: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing IST screening selection and pre-check the radio button.
-                                                // If indicator 13 is selected and a comment exists, populate the input box.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateISTSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date_opd ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='ist_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                                if (response.selected == 13 &&
-                                                                    response.comment) {
-                                                                    $("#ist_comment").val(
-                                                                        response.comment);
-                                                                }
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving IST screening selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Dépistage Nutrition :<br>
-                                                    Positif
-                                                    <input type="radio" name="nutrition_selection" id="pcm17"
-                                                        onclick="updateNutritionSelection(17, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Négatif
-                                                    <input type="radio" name="nutrition_selection" id="pcm18"
-                                                        onclick="updateNutritionSelection(18, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas fait
-                                                    <input type="radio" name="nutrition_selection" id="pcm19"
-                                                        onclick="updateNutritionSelection(19, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas Applicable
-                                                    <input type="radio" name="nutrition_selection" id="pcm20"
-                                                        onclick="updateNutritionSelection(20, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update Nutrition screening selection via API.
-                                                function updateNutritionSelection(selectedValue, date, client,
-                                                    service) {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNutritionSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: selectedValue,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            type: "radio"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log(
-                                                                "Nutrition screening updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Nutrition screening: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNutritionSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date_opd ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='nutrition_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Nutrition screening selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
-                                aria-labelledby="v-GroupName5Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Depistage NCDs/Screening NCDs:<br>
-                                                    Positif (préciser NCD &nbsp;
-                                                    <input type="text" id="ncd_comment" placeholder="Type NCD details"
-                                                        style="width:140px;" onblur="if(this.value.trim()!=''){ 
-                                                  $('#pcm31').prop('checked', true); 
-                                                  updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
-                                              }" />
-                                                    <input type="radio" name="ncd_selection" id="pcm31"
-                                                        onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
-                                                    )<br>
-                                                    Négatif
-                                                    <input type="radio" name="ncd_selection" id="pcm32"
-                                                        onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas fait
-                                                    <input type="radio" name="ncd_selection" id="pcm33"
-                                                        onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas Applicable
-                                                    <input type="radio" name="ncd_selection" id="pcm34"
-                                                        onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update NCDs screening selection via API.
-                                                function updateNCDsSelection(selectedValue, date, client, service,
-                                                    comment = "") {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNCDsSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: selectedValue,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            comment: comment,
-                                                            type: "radio"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log("NCDs selection updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating NCDs selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing NCDs screening selection and pre-check the radio button,
-                                                // and if the selection is 31, fill the input box with the stored comment.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNCDsSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date_opd ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='ncd_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                                if (response.selected == 31 &&
-                                                                    response.comment) {
-                                                                    $("#ncd_comment").val(
-                                                                        response.comment);
-                                                                }
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving NCDs selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
-                                aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Statut d'enregistrement:<br>
-                                                    Referée
-                                                    <input type="radio" name="status_selection" id="pcm4"
-                                                        onclick="updateStatusEnregistrement(4, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Patient habituel
-                                                    <input type="radio" name="status_selection" id="pcm5"
-                                                        onclick="updateStatusEnregistrement(5, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Contre référe
-                                                    <input type="radio" name="status_selection" id="pcm6"
-                                                        onclick="updateStatusEnregistrement(6, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update registration status via API.
-                                                function updateStatusEnregistrement(selectedValue, date, client,
-                                                    service) {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateStatusEnregistrement.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: selectedValue,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            type: "radio"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log(
-                                                                "Registration status updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating registration status: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing registration status and pre-check the radio button.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateStatusEnregistrement.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date_opd ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='status_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving registration status: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Etat Gravidique:<br>
-                                                    Enceinte
-                                                    <input type="radio" name="gravidique_selection" id="pcm10"
-                                                        onclick="updateGravidiqueSelection(10, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Non Enceinte
-                                                    <input type="radio" name="gravidique_selection" id="pcm11"
-                                                        onclick="updateGravidiqueSelection(11, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Non applicable
-                                                    <input type="radio" name="gravidique_selection" id="pcm12"
-                                                        onclick="updateGravidiqueSelection(12, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update Gravidique selection via API.
-                                                function updateGravidiqueSelection(selectedValue, date, client,
-                                                    service) {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateGravidiqueSelection.php",
-                                                        type: "GET",
-                                                        data: "value=" + selectedValue +
-                                                            "&date=" + date +
-                                                            "&client=" + client +
-                                                            "&service=" + service +
-                                                            "&type=radio",
-                                                        success: function(response) {
-                                                            console.log(
-                                                                "Gravidique selection updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Gravidique selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                // On page load, retrieve the existing Gravidique selection and pre-check the radio button.
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateGravidiqueSelection.php",
-                                                        type: "GET",
-                                                        data: "action=get" +
-                                                            "&date=" + "<?= $date_opd ?>" +
-                                                            "&client=" + "<?= $code ?>" +
-                                                            "&service=" + "<?= $service ?>",
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='gravidique_selection'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Gravidique selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Resultat Ex Parasitologique (TDR ou GE):<br>
-                                                    Positif (with details &nbsp;
-                                                    <input type="text" id="ex_paras_comment" placeholder="Type details"
-                                                        style="width:140px;" onblur="if(this.value.trim() != '') {
-                                                  $('#pcm38').prop('checked', true);
-                                                  updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
-                                              }" />
-                                                    <input type="radio" name="ex_parasitologique" id="pcm46"
-                                                        onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
-                                                    )<br>
-                                                    Negatif
-                                                    <input type="radio" name="ex_parasitologique" id="pcm47"
-                                                        onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Non applicable
-                                                    <input type="radio" name="ex_parasitologique" id="pcm48"
-                                                        onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
-
-                                                <script>
-                                                // Function to update Ex Parasitologique selection via API.
-                                                function updateExParasitologiqueSelection(selectedValue, date,
-                                                    client, service, comment = "") {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateExParasitologiqueSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            value: selectedValue,
-                                                            date: date,
-                                                            client: client,
-                                                            service: service,
-                                                            comment: comment,
-                                                            type: "radio"
-                                                        },
-                                                        success: function(response) {
-                                                            console.log(
-                                                                "Ex Parasitologique selection updated: " +
-                                                                response.message);
-                                                        },
-                                                        error: function(jXHR, textStatus, errorThrown) {
-                                                            alert("Error updating Ex Parasitologique selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                }
-
-                                                $(document).ready(function() {
-                                                    $.ajax({
-                                                        url: "http://localhost/hie/medisoft/APIs/opd/updateExParasitologiqueSelection.php",
-                                                        type: "GET",
-                                                        data: {
-                                                            action: "get",
-                                                            date: "<?= $date_opd ?>",
-                                                            client: "<?= $code ?>",
-                                                            service: "<?= $service ?>"
-                                                        },
-                                                        success: function(response) {
-                                                            if (response.status === 'success' &&
-                                                                response.selected !== null) {
-                                                                $("input[name='ex_parasitologique'][id='pcm" +
-                                                                    response.selected + "']"
-                                                                ).prop("checked", true);
-                                                                if (response.selected == 38 &&
-                                                                    response.comment) {
-                                                                    $("#ex_paras_comment").val(
-                                                                        response.comment);
-                                                                }
-                                                            }
-                                                        },
-                                                        error: function(jXHR, textStatus,
-                                                            errorThrown) {
-                                                            console.log(
-                                                                "Error retrieving Ex Parasitologique selection: " +
-                                                                errorThrown);
-                                                        }
-                                                    });
-                                                });
-                                                </script>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                                aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
-                            <div class="border border-danger mt-5 shadow rounded">
-                                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                             </div>
                         </div>
                     </div>
@@ -1018,9 +284,115 @@ include 'php/fun-opd.php';
         </div>
     </div>
 </body>
-<script src="js/navbar.js"></script>
-<script src="js/consultation.js"></script>
-<script src="../app/views/js/manage_orders.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ----- Shared Data -----
+        const bpm = 128; // same for both charts
+        const bpmReadings = [{
+                time: '2025-05-14 09:00',
+                value: 88
+            },
+            {
+                time: '2025-05-14 12:00',
+                value: 92
+            },
+            {
+                time: '2025-05-14 15:00',
+                value: 106
+            },
+            {
+                time: '2025-05-14 18:00',
+                value: 120
+            },
+            {
+                time: '2025-05-15 09:00',
+                value: 115
+            },
+            {
+                time: '2025-05-15 12:00',
+                value: bpm
+            }, // latest
+        ];
 
+        // ----- Gauge Drawing -----
+        const canvas = document.getElementById('gauge');
+        const ctx = canvas.getContext('2d');
+        const maxBPM = 200;
+
+        ctx.beginPath();
+        ctx.arc(150, 150, 120, Math.PI, 2 * Math.PI);
+        ctx.lineWidth = 20;
+        ctx.strokeStyle = "#eee";
+        ctx.stroke();
+
+        let color = bpm < 100 ? "#2ecc71" : bpm < 140 ? "#f1c40f" : "#e74c3c";
+        const angle = Math.PI + (bpm / maxBPM) * Math.PI;
+
+        ctx.beginPath();
+        ctx.arc(150, 150, 120, Math.PI, angle);
+        ctx.strokeStyle = color;
+        ctx.stroke();
+
+        const needleLength = 100;
+        const x = 150 + Math.cos(angle) * needleLength;
+        const y = 150 + Math.sin(angle) * needleLength;
+        ctx.beginPath();
+        ctx.moveTo(150, 150);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(150, 150, 5, 0, 2 * Math.PI);
+        ctx.fillStyle = "#000";
+        ctx.fill();
+
+        // ----- Line Chart -----
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: bpmReadings.map(r => r.time),
+                datasets: [{
+                    label: 'Heart Rate (BPM)',
+                    data: bpmReadings.map(r => r.value),
+                    borderColor: 'red',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Heart Rate Over Time'
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 60,
+                        max: 160,
+                        title: {
+                            display: true,
+                            text: 'BPM'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date/Time'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+    <script src="js/navbar.js"></script>
+    <script src="js/consultation.js"></script>
+    <script src="../app/views/js/manage_orders.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </html>
