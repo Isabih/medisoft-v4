@@ -36,8 +36,7 @@
   document.querySelectorAll('.live-input').forEach(input => {
     input.addEventListener('keyup', function() {
       const client_id = document.getElementById('client_id').value;
-      if (!client_id || this.value.length < 2) return;
-
+      if (!client_id || this.value.length < 1) return;
       const field = this.name;
       const value = this.value;
 
@@ -49,7 +48,8 @@
         body: new URLSearchParams({
           client_id,
           field,
-          value
+          value,
+          date: document.getElementById('date').value
         })
       }).then(res => res.json()).then(data => {
         if (data.status === 'success') {
@@ -92,7 +92,7 @@
           `<div class="d-flex justify-content-between align-items-center m-2 p-2 border rounded bg-light">
            <strong class="me-2">${d.vitael}:</strong>
            <span>${d.value || d.comment}</span>
-         </div>`
+          </div>`
         ).join('');
 
         document.getElementById('preview').innerHTML = `
