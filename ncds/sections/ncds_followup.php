@@ -114,23 +114,26 @@
 									</div>
 
 
-									<div class="ml-4 " style="width: 50%;">
+									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;<?= 'Negative'; ?>
+											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
+											<?= $labResults[296] ?? 'Not Available'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;<?= 'epith 1/2'; ?>
+											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
+											<?= $labResults[243] ?? 'Not Available'; ?>
 										</div>
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
-												&nbsp;<span
-													style="border-bottom: 1px solid #000;"><?= 'Negative'; ?></span>
-												<br>
+												&nbsp;<span style="border-bottom: 1px solid #000;">
+													<?= $labResults[119] ?? 'Not Available'; ?>
+												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
 									</div>
+
 								</div>
 							</fieldset>
 							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
@@ -140,7 +143,10 @@
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>1ere: Raison</b> (<font color=blue>Allergic</font>
+
+									&nbsp;<b>1ere: Raison</b> (<font color=blue>
+										<?= $vitals['Raison'] ?? 'N/A'; ?>
+									</font>
 									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
@@ -160,9 +166,13 @@
 					</div>
 					<div class="col-md-5 d-flex flex-row justify-content-center">
 						<!-- mocorbidities -->
-						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Diabete</button>
-						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Asthma</button>
-						<button class="btn btn-danger m-1" onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Heart Failure</button>
+						<button class="btn btn-danger m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Diabete</button>
+						<button class="btn btn-danger m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Asthma</button>
+						<button class="btn btn-danger m-1"
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Heart
+							Failure</button>
 					</div>
 					<div class="col-md-6 d-flex flex-row justify-content-center">
 						<button class="btn btn-secondary m-1"
@@ -172,8 +182,7 @@
 						<button class="btn btn-secondary m-1"
 							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
 						<button class="btn btn-info m-1"
-							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')"
-							>2025</button>
+							onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2025</button>
 					</div>
 					<div class="col-md-12">
 						<table style="width:99%" border="1" class="table table-bordered table-sm">
@@ -216,7 +225,7 @@
 								<td>Fond d'Oeil</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['pressure'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
