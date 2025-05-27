@@ -260,9 +260,7 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
                                 <section class="questions">
                                     <div class="row">
-                                        <div class="col-md-4 ">
-                                            Nurse Dashboard
-                                        </div>
+                                        <?php include 'nurse-dashboard.php' ?>
                                     </div>
                                 </section>
                             </div>
