@@ -54,7 +54,7 @@ if (isset($_POST['paid'])) {
 				<hr>
 				RECEIPT #: <?php echo $no; ?><br>
 				CLIENT (#:<?php echo $client_id; ?>)<br>
-				<strong><?php echo $cat; ?></strong><br>
+				<strong><?php echo $name; ?></strong><br>
 				<hr>
 			</div>
 
@@ -84,6 +84,14 @@ if (isset($_POST['paid'])) {
 	</div>
 	<script>
 		// Function to handle the printing
+		function printDiv(divId) {
+			var printContents = document.getElementById(divId).innerHTML;
+			var originalContents = document.body.innerHTML;
+			document.body.innerHTML = printContents;
+			window.print();
+			document.body.innerHTML = originalContents;
+		}
+
 		document.addEventListener("DOMContentLoaded", () => {
 			const payerBtn = document.getElementById("payerBtn");
 			const printBtn = document.getElementById("printBtn");
@@ -104,9 +112,8 @@ if (isset($_POST['paid'])) {
 				const cat = document.getElementById("percentage")?.value;
 				const tmElement = document.getElementById("tm-amount").textContent;
 
-
 				if (tmElement) {
-					alert(tmElement);
+					// alert(tmElement);
 				} else {
 					console.error("Element with ID 'tm-amount' not found.");
 				}
@@ -141,15 +148,6 @@ if (isset($_POST['paid'])) {
 						payerBtn.classList.remove("btn-primary");
 						payerBtn.classList.add("btn-success");
 
-						// payerBtn.onclick = () => window.print();
-
-						function printDiv(payerBtn) {
-							var printContents = document.getElementById(payerBtn).innerHTML;
-							var originalContents = document.body.innerHTML;
-							document.body.innerHTML = printContents;
-							window.print();
-							document.body.innerHTML = originalContents;
-						}
 						if (receiptBox) {
 							receiptBox.style.border = "3px solid green";
 						}
@@ -158,8 +156,10 @@ if (isset($_POST['paid'])) {
 							printBtn.style.display = "none";
 						}
 
-						// Refresh data
 						fetchOrders(client_id, receipt_date, insu, cat);
+
+						// Optional: auto print if you want
+						// printDiv('printMe');
 					} else {
 						console.warn("❌ Insert failed:", result.message);
 					}
@@ -169,6 +169,7 @@ if (isset($_POST['paid'])) {
 			});
 		});
 	</script>
+
 	<script src="../../app/views/js/manage_orders_details.js"></script>
 </body>
 
