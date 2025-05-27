@@ -39,6 +39,19 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
         }
     }
 }
+// if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
+//     foreach ($dataDecoded['vitals'] as $row) {
+//         $name = $row['vitael'] ?? 'Unknown';
+//         $id = $row['vitael_id'] ?? 0;
+
+//         if (in_array($id, [4, 6, 7, 8, 9, 10])) {
+//             $vitals[$name] = !empty($row['comment']) ? $row['comment'] : '[No comment]';
+//         } else {
+//             $vitals[$name] = !empty($row['value']) ? $row['value'] : '[No value]';
+//         }
+//     }
+// }
+
 
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
     foreach ($dataDecoded['lab_results'] as $lab) {

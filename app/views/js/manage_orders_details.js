@@ -5,7 +5,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    // alert(code);
+    // alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -90,7 +90,7 @@ $(document).ready(function () {
   });
 
   // Function to fetch orders after receipt is inserted
-  async function fetchOrders(client_id, receipt_date) {
+  async function fetchOrders(client_id, receipt_date, insu, cat) {
     const msgEl = document.getElementById("responseMsg");
     const tableBody = document.querySelector("#orders-body");
 
@@ -107,7 +107,7 @@ $(document).ready(function () {
       if (tableBody) tableBody.innerHTML = "";
 
       const response = await fetch(
-        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}`
+        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
       );
       const result = await response.json();
 
@@ -1124,6 +1124,7 @@ $(document).ready(function () {
         const date = $("#date").val();
         const service = $("#service").val();
         const insu = $("#insu").val();
+        const cat = $("#categorie").val();
         let payerButtonHTML = "";
 
         if (showPayerButton) {
@@ -1139,6 +1140,7 @@ $(document).ready(function () {
             <input type="hidden" name="client_id" id="client_id" value="${code}">
             <input type="hidden" name="date" id="date" value="${date}">
             <input type="hidden" name="insu" id="insu" value="${insu}">
+            <input type="hidden" name="cat" id="cat" value="${cat}">
             <input type="hidden" name="service" id="service" value="${service}">
             ${payerButtonHTML}
           </div>
@@ -1160,7 +1162,7 @@ $(document).ready(function () {
             const insu = document.querySelector('input[name="insu"]').value;
             const iframe = document.getElementById("receipt-iframe");
             const tm = document.getElementById("tm-amount").textContent;
-            alert(tm);
+            // alert(cat);
             if (button.classList.contains("btn-success")) {
               const printAfterLoad = () => {
                 iframe.contentWindow.focus();
@@ -1248,7 +1250,7 @@ $(document).ready(function () {
 
             try {
               const tmResponse = await fetch(
-                `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}`
+                `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
               );
               const tmData = await tmResponse.json();
 

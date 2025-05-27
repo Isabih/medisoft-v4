@@ -11,19 +11,8 @@ class ClientData
 
     public function getVitalSignsWithNames($clientId, $date)
     {
-        $query = "SELECT 
-                cd.client_id, 
-                cd.value, 
-                cd.comment,
-                cd.vitael_id, 
-                v.vitael, 
-                cd.date_admission,
-                cd.date
-              FROM ncds cd 
-              LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-              WHERE cd.value IS NOT NULL 
-                AND cd.client_id = :client_id
-                AND DATE(cd.date) = :date";
+        $query = "SELECT cd.client_id, cd.value,cd.comment,cd.vitael_id, v.vitael, cd.date_admission,
+                cd.date FROM ncds cd LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date";
 
         error_log("Running query for client_id=$clientId and date=$date");
 
