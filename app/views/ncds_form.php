@@ -24,7 +24,9 @@
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
     <input type="text" name="height" placeholder="Height" class="live-input mx-1 rounded" size="5">
     <input type="text" name="poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
-    <input type="text" name="pressure" placeholder="Pressure (e.g., 120/80)" class="live-input mx-1 rounded" size="10">
+    <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
+    <font size=+2>/</font>
+    <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
     <input type="text" name="rate" placeholder="Rate" class="live-input mx-1 rounded" size="5">
     <input type="text" name="raison" placeholder="Raison" class="live-input mx-1 rounded" size="15">
   </div>
