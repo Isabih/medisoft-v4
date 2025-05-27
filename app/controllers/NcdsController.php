@@ -16,6 +16,8 @@ class NcdsController
 
   public function upsertField($client_id, $field, $value)
   {
+    // error_log("🔄 upsertField called with client_id: $client_id, field: $field, value: $value"); 
+
     $vitael_map = [
       'bmi' => 1,
       'height' => 2,
@@ -27,6 +29,8 @@ class NcdsController
       'zone' => 8,
       'case' => 9,
       'comorbidity' => 10,
+      'systolic' => 11,
+      'diastolic' => 12,
     ];
 
     if (!isset($vitael_map[$field])) return;
