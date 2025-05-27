@@ -3,7 +3,7 @@
         private $host = "localhost";
         private $dbname = "rubungo";
         private $username = "root";
-        private $password = "raymond1";
+        private $password = "";
 
         public function connect(){
             try{
