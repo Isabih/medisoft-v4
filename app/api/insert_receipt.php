@@ -1,5 +1,11 @@
 <?php
-require_once '../config/database.php';
+file_put_contents('receipt_debug.log', json_encode([
+  'time' => date('Y-m-d H:i:s'),
+  'input' => file_get_contents('php://input'),
+  'server' => $_SERVER
+], JSON_PRETTY_PRINT) . "\n\n", FILE_APPEND);
+
+require_once '../config/Database.php';
 header('Content-Type: application/json');
 
 $data = json_decode(file_get_contents("php://input"), true);
@@ -88,7 +94,6 @@ try {
       "receipt_id" => $new_receipt_id
     ]);
   }
-
 } catch (PDOException $e) {
   if ($pdo->inTransaction()) $pdo->rollBack();
   echo json_encode(["status" => "error", "message" => $e->getMessage()]);

@@ -18,8 +18,7 @@ class Orders
     try {
       // Check for existing ambulance entry for the same client and date
       if ($data['type'] === 'ambulance') {
-        $checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND type = 'ambulance' AND date = :date 
-                     AND deleted = 0";
+        $checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND type = 'ambulance' AND date = :date AND deleted = 0 LIMIT 5";
         $checkStmt = $this->db->prepare($checkSql);
         $checkStmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
         $checkStmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
@@ -104,7 +103,7 @@ class Orders
 
     try {
       // Insert into encounter
-      $sql = "INSERT INTO encounter_patients (encount_id,type,upid,order_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:date,:rhie_status)";
+      $sql = "INSERT INTO encounters (encount_id,type,upid,item_id,client_id,date,rhie_status) VALUES (:encount_id,:type,:upid,:order_id,:client_id,:date,:rhie_status)";
 
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
@@ -112,6 +111,7 @@ class Orders
       $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR); //2
       $stmt->bindParam(':upid', $data['upid'], PDO::PARAM_STR); //3
       $stmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT); //4
+      $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //4
       $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //5
       $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //6
 
@@ -137,7 +137,7 @@ class Orders
 
     try {
       // Insert into posologie
-      $sql = "INSERT INTO posologie (order_id,client_id,prod_id,item,posologie,duration,date) VALUES (:order_id,:client_id,:prod_id,:item,:posologie,:duration,:date)";
+      $sql = "INSERT INTO posologies (order_id,client_id,prod_id,item,posologie,duration,date) VALUES (:order_id,:client_id,:prod_id,:item,:posologie,:duration,:date)";
 
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
@@ -166,9 +166,8 @@ class Orders
 
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
-
-    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description
-    FROM orders o JOIN products p ON o.item = p.prod_id WHERE o.type='med' AND o.client_id = :client_id AND o.deleted=0";
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie
+          FROM orders o JOIN products p ON o.item = p.prod_id  LEFT JOIN posologies pos ON o.order_id = pos.order_id  WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
@@ -176,6 +175,8 @@ class Orders
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
+    $sql .= " LIMIT 15";
 
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -191,6 +192,7 @@ class Orders
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
+
   // update drugs
   public function updateMed($data)
   {
@@ -203,7 +205,7 @@ class Orders
     $this->db->beginTransaction();
 
     try {
-      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0";
+      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'med' AND deleted = 0 LIMIT 15";
       $fetchStmt = $this->db->prepare($fetchSql);
       $fetchStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $fetchStmt->execute();
@@ -243,25 +245,33 @@ class Orders
 
   public function getConsultOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type='consultation' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
+            FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type = 'consultation' AND o.client_id = :client_id 
+              AND o.deleted = 0";
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
+    $sql .= " LIMIT 15";
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
   // update consultation
   public function updateConsult($data)
   {
@@ -293,25 +303,34 @@ class Orders
 
   public function getExamOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type='laboratoire' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act  FROM orders o
+            JOIN acts a ON o.item = a.act_id WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0";
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
+    $sql .= " LIMIT 15";
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
+
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
 
   // update exams/ orders 
   public function updateExam($data)
@@ -344,25 +363,33 @@ class Orders
 
   public function getConsumOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,c.name_consommable,o.insured
-    FROM orders o JOIN consommables c ON o.item = c.id WHERE o.type='consommable' AND o.client_id = :client_id AND o.deleted=0";
+    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, c.name_consommable, o.insured FROM orders o JOIN consommables c ON o.item = c.id WHERE o.type = 'consommable'  AND o.client_id = :client_id AND o.deleted = 0";
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
+    $sql .= " LIMIT 15";
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
+
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
 
   // update consum
   public function updateConsums($data)
@@ -376,7 +403,7 @@ class Orders
     $this->db->beginTransaction();
 
     try {
-      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'consommable' AND deleted = 0";
+      $fetchSql = "SELECT item, quantity FROM orders WHERE order_id = :order_id AND type = 'consommable' AND deleted = 0 LIMIT 15";
       $fetchStmt = $this->db->prepare($fetchSql);
       $fetchStmt->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $fetchStmt->execute();
@@ -417,27 +444,34 @@ class Orders
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
-            FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type = 'soins' AND o.client_id = :client_id AND o.deleted = 0";
+            FROM orders o JOIN acts a ON o.item = a.act_id WHERE o.type = 'soins' AND o.client_id = :client_id
+              AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+
     if ($service) {
       $sql .= " AND o.service = :service";
     }
 
+    $sql .= " LIMIT 15";
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
+
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
-    $stmt->execute();
 
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
 
   // update acts
   public function updateActs($data)
@@ -452,7 +486,7 @@ class Orders
     $this->db->beginTransaction();
 
     try {
-      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'soins' AND deleted = 0";
+      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'soins' AND deleted = 0  LIMIT 15";
       $stmtCheck = $this->db->prepare($sqlCheck);
       $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $stmtCheck->execute();
@@ -518,24 +552,35 @@ class Orders
 
   public function getHospitalOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act FROM orders o JOIN acts a ON o.item = a.act_id LEFT JOIN hospitals h ON o.order_id = h.order_id WHERE o.type='hospitalisation' AND o.client_id = :client_id AND o.deleted=0";
+    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
+            FROM orders o JOIN acts a ON o.item = a.act_id LEFT JOIN hospitals h ON o.order_id = h.order_id
+            WHERE o.type = 'hospitalisation' AND o.client_id = :client_id AND o.deleted = 0";
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
+    $sql .= " LIMIT 15";
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
+
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
 
   // update hosp
   public function updateHosp($data)
@@ -550,7 +595,7 @@ class Orders
     $this->db->beginTransaction();
 
     try {
-      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'hospitalisation' AND deleted = 0";
+      $sqlCheck = "SELECT order_id FROM orders WHERE order_id = :order_id AND type = 'hospitalisation' AND deleted = 0 LIMIT 15";
       $stmtCheck = $this->db->prepare($sqlCheck);
       $stmtCheck->bindParam(':order_id', $data['order_id'], PDO::PARAM_INT);
       $stmtCheck->execute();
@@ -585,25 +630,33 @@ class Orders
 
   public function getAmbOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id,o.unityp, (o.quantity * o.unityp) AS tot,a.act
-    FROM orders o  JOIN acts a ON o.item = a.act_id  WHERE o.type='ambulance' AND o.client_id = :client_id AND o.deleted=0";
+    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act FROM orders o JOIN acts a ON o.item = a.act_id  WHERE o.type = 'ambulance' AND o.client_id = :client_id AND o.deleted = 0";
+
     if ($date) {
       $sql .= " AND o.date = :date";
     }
+
     if ($service) {
       $sql .= " AND o.service = :service";
     }
+
+    $sql .= " LIMIT 15";
+
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+
     if ($date) {
       $stmt->bindParam(':date', $date, PDO::PARAM_STR);
     }
+
     if ($service) {
       $stmt->bindParam(':service', $service, PDO::PARAM_STR);
     }
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
+
 
   public function updateAmb($data)
   {

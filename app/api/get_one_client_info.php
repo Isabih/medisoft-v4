@@ -56,7 +56,7 @@ function getClientInfo($code)
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
-function getClientService($code)
+function getClientService($code, $date)
 {
   require_once '../link2.php';
 
@@ -65,12 +65,16 @@ function getClientService($code)
     $conn = $db->connect();
 
     $sql = "SELECT DISTINCT s.service FROM clientts c
-            LEFT JOIN services s ON c.service_id = s.id LEFT JOIN patients p ON c.client_id = p.patient_id
-
-            WHERE p.patient_id = :code";
+            LEFT JOIN services s ON c.service_id = s.id
+            LEFT JOIN patients p ON c.client_id = p.patient_id
+            LEFT JOIN orders o ON o.date = c.date
+            WHERE p.patient_id = :code AND c.date = :date";
 
     $stmt = $conn->prepare($sql);
-    $stmt->execute([':code' => $code]);
+    $stmt->execute([
+      ':code' => $code,
+      ':date' => $date
+    ]);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   } catch (PDOException $e) {

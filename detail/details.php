@@ -13,7 +13,7 @@ $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 
-$services = getClientService($code);
+$services = getClientService($code, $date);
 
 ?>
 

@@ -17,7 +17,7 @@ class Diagnostic
 
         try {
             // Insert into hospital
-            $diag_sec = $data['diag_id_sec'] ?? 0; 
+            $diag_sec = $data['diag_id_sec'] ?? 0;
             $ref = $data['ref'] ?? ''; // Default value for ref if not provided
             $user = $_SESSION['name'] ?? ''; // session user name
             $user = $user; // Default value for user if not provided
@@ -104,12 +104,17 @@ class Diagnostic
 
     public function getDiagOrders($client_id, $date = null)
     {
-        $sql = "SELECT d.english,dc.id FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id AND dc.deleted=0";
+        $sql = "SELECT d.english, dc.id 
+                FROM diags d 
+                JOIN diag_client dc ON d.id = dc.diag_id 
+                WHERE dc.client_id = :client_id 
+                  AND dc.deleted = 0";
 
         if ($date) {
             $sql .= " AND dc.date = :date";
         }
+
+        $sql .= " LIMIT 15";
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -121,10 +126,11 @@ class Diagnostic
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
     public function getSecDiagOrders($client_id, $date = null)
     {
         $sql = "SELECT d.diagnostic FROM diagnostic d JOIN diag_client_s dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id";
+          WHERE dc.client_id = :client_id LIMIT 15";
 
         if ($date) {
             $sql .= " AND dc.date = :date";
@@ -143,7 +149,7 @@ class Diagnostic
 
     public function getReferOrders($client_id, $date = null)
     {
-        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0" ;
+        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0 LIMIT 15";
 
         if ($date) {
             $sql .= " AND date = :date";
@@ -170,7 +176,7 @@ class Diagnostic
 
             $stmt = $this->db->prepare($sql);
             $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
-            $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT); 
+            $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT);
             $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
             $stmt->execute();
 

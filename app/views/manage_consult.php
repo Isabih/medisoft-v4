@@ -30,6 +30,7 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
         <button class="nav-link border border-info mr-1" id="nav-sec-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-sec-diag" type="button" role="tab" aria-controls="nav-sec-diag"
             aria-selected="false"><?= substr('2nd DIAG  FOUNDATION', 0, 10) . "...."; ?></button>
+        <!-- <button class="nav-link border border-info mr-1" id="nav-ncds-followup-tab" data-bs-toggle="tab" data-bs-target="#nav-ncds-followup" type="button" role="tab" aria-controls="nav-ncds-followup" aria-selected="false"><?= substr('NCDs Followup', 0, 15); ?></button> -->
     </div>
 
 </nav>
@@ -258,4 +259,9 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
             <input type="hidden" name="rhie_status" value="0" readonly>
         </form>
     </div>
+    <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
+    <!-- call form from app/views ncds_form.php -->
+    <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
+    </div>
+
 </div>

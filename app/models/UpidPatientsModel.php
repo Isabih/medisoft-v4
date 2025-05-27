@@ -35,7 +35,7 @@ class UpidPatientsModel {
 	}
 
 	public function getPatientId($client_id) {
-		$sql = "SELECT patient_id FROM patients WHERE client_id = ?";
+		$sql = "SELECT patient_id FROM patients WHERE client_id = ? LIMIT 1";
 		$stmt = $this->conn->prepare($sql);
 		$stmt->execute([$client_id]);
 		return $stmt->fetchColumn();

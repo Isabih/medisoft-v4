@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/database.php';
+require_once '../config/Database.php';
 
 function calculateLineTotal($quantity, $price)
 {
@@ -28,8 +28,8 @@ function fetchOrders($pdo, $client_id, $date, $insured, $status)
       AND o.type IN ('TM','ambulance','consultation','consommable', 'med', 'laboratoire', 'soins', 'hospitalisation')
       AND o.client_id = :client_id
       AND o.date = :date
-      AND o.status = 'finished'
-      AND o.deleted = 0";
+      AND o.status = :status
+      AND o.deleted = 0 LIMIT 50";
 
   $stmt = $pdo->prepare($query);
   $stmt->execute([
@@ -58,7 +58,7 @@ function fetchAmbulance($pdo, $client_id, $date)
     AND o.client_id = :client_id
     AND o.date = :date
     AND o.status = 'finished'
-    AND o.deleted = 0"
+    AND o.deleted = 0 LIMIT 1"
   );
 
   $stmt->execute([':client_id' => $client_id, ':date' => $date]);
@@ -74,7 +74,7 @@ function fetchTM($pdo, $client_id, $date, $insurance)
     AND o.client_id = :client_id
     AND o.date = :date
     AND o.deleted = 0
-    AND o.status = 'finished'
+    AND o.status = 'finished' LIMIT 5
   ");
 
   $item = 'TM-' . $insurance;
@@ -104,6 +104,7 @@ $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
 $percentage = $_GET['percentage'] ?? 0;
 $categorie = $_GET['categorie'] ?? 0;
+$catt = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID, date and Insurance are required"]);
@@ -138,62 +139,60 @@ try {
       $total_not_insured_line += $order['line_total_not_insured'];
     }
     $total_not_insured = $total_not_insured_line;
-    $total_insured = $total_insured_line * 0.15;
-    $total_insurance = $total_insured_line * 0.85;
+    $total_insured = $total_insured_line * ($catt / 100);
+    $total_insured_not_printed = $total_insured_line_not_printed * ($catt / 100);
+
+    $total_insurance = $total_insured_line * ((100-$catt) /100 );
   }
 
   $tm_ambulance_amount = 0;
   $tm_amount = 0;
+  $tm_amount_not_printed = 0;
   $ambulanceData = null;
   $tmData = null;
 
-  if ($insu === 'MUSA' && $categorie == 1) {
-    if ($ambulance) {
-      $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
-      $tm_ambulance_amount_line = $ambulance['line_total_ambulance'];
-      $tm_ambulance_amount = $tm_ambulance_amount_line;
-      $ambulanceData = $ambulance;
+  if ($ambulance) {
+    $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
+    $ambulanceData = $ambulance;
+
+    if ($insu === 'MUSA') {
+      $tm_ambulance_amount = ($categorie == 1)
+        ? $ambulance['line_total_ambulance'] * 1
+        : $ambulance['line_total_ambulance'] * 0.10;
+    } else {
+      $tm_ambulance_amount = $ambulance['line_total_ambulance'] * ($catt / 100);
     }
   }
+
   if ($insu === 'MUSA') {
-
-    if ($ambulance) {
-      $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
-      $tm_ambulance_amount_line = $ambulance['line_total_ambulance'];
-      $tm_ambulance_amount = $tm_ambulance_amount_line * 0.10;
-      $ambulanceData = $ambulance;
-    }
-
     if ($tmOrder) {
       $tmOrder['line_total_tm'] = calculateLineTotal($tmOrder['quantity'], $tmOrder['unityp']);
       $tm_amount = $tmOrder['line_total_tm'];
       $tmData = $tmOrder;
     }
   } else {
-    if ($ambulance) {
-      $ambulance['line_total_ambulance'] = calculateLineTotal($ambulance['quantity'], $ambulance['unityp']);
-      $tm_ambulance_amount_line = $ambulance['line_total_ambulance'];
-      $tm_ambulance_amount = $tm_ambulance_amount_line * 0.15;
-      $ambulanceData = $ambulance;
-    }
-
     $tm_amount = $total_insured;
+    // $tm_amount = round($total_insured * ($catt / 100), 2);
     $tm_amount_not_printed = $total_insured_not_printed;
   }
-  $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount_line + $tm_amount;
+
+  $gr_total = $total_insurance + $total_not_insured;
+
+
 
   echo json_encode([
     "status" => "success",
     "orders_insured" => $ordersInsured,
     "orders_not_insured" => $ordersNotInsured,
+    "orders_ambulance" => $ambulance,
     "total_insured" => round($total_insurance, 2),
     "total_not_insured" => round($total_not_insured, 2),
-    "orders_ambulance" => $ambulanceData,
     "orders_tm" => $tmData,
     "tm_ambulance" => round($tm_ambulance_amount, 2),
     "total_tm" => round($tm_amount, 2),
     "total_global" => round($gr_total, 2),
-    "insu" => $insu
+    "insu" => $insu,
+    "categorie" => $categorie
   ]);
 } catch (Exception $e) {
   echo json_encode([

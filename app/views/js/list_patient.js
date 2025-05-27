@@ -79,9 +79,9 @@ function displayPatients(patients) {
     let row = document.createElement("tr");
     row.innerHTML = `
       <td>${patient.patient_id}</td>
-      <td>${patient.nida}</td>
+      <td style="white-space: nowrap;">${patient.nida}</td>
       <td>${patient.beneficiary}</td>
-      <td>${patient.upid}</td>
+      <td style="white-space: nowrap;">${patient.upid}</td>
       <td>${patient.chef}</td>
       <td>${patient.age}</td>
       <td>${patient.sex}</td>
@@ -93,7 +93,7 @@ function displayPatients(patients) {
         </select>
       </td>
       <td>
-        <a href='#' class='btn btn-primary btn-sm go-rec-btn h6' data-id='${patient.patient_id}'>OK</a>
+        <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>OK</a>
         <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
       </td>
     `;
@@ -118,18 +118,6 @@ async function loadData() {
   fetchPatients(); // Now fetch and display patients
 }
 
-// Delegate event to dynamically created "Go" buttons
-$(document).on("click", ".go-rec-btn", function (e) {
-  e.preventDefault();
-  let client_id = $(this).data("id"); // Get patient ID
-  let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-  let service_id = $(this).closest("tr").find(".service").val(); // Get selected service
-  if (!service_id) {
-    alert("Please select a service before proceeding!");
-    return;
-  }
-  window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
-});
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {
   alert("Updating patient with ID: " + clientId);
@@ -152,9 +140,11 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-$(document).on("click", ".go-rec-btn", function () {
+$(document).on("click", ".go-btn", function (e) {
+  e.preventDefault();
+
   let row = $(this).closest("tr");
-  let client_id = row.find(".go-rec-btn").data("id"); // Patient ID
+  let client_id = $(this).data("id"); // Patient ID
   let service_id = row.find(".service").val(); // Selected Service
   let date = row.find(".visit-date").val(); // Selected Date
 
@@ -163,7 +153,7 @@ $(document).on("click", ".go-rec-btn", function () {
     return;
   }
 
-  // Send data to the backend via AJAX
+  // First, insert the service via AJAX
   $.ajax({
     url: "http://localhost/hie/medisoft/app/api/add_service.php",
     type: "POST",
@@ -173,10 +163,13 @@ $(document).on("click", ".go-rec-btn", function () {
       date: date,
     },
     success: function (response) {
-      let data = JSON.parse(response);
-      if (data.status === "success") {
-        alert("Service added successfully!");
-        fetchPatients(); // Refresh the table
+      // let data = JSON.parse(response);
+      if (response.status === "success") {
+        // Redirect to details page after successful insert
+        window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
+      } else if (response.status === "exists") {
+        // redirect manually or show a message
+        window.location.href = `detail/details.php?client_id=${response.client_id}&date=${response.date}&service=${response.service_id}`;
       } else {
         alert("Failed to add service: " + data.message);
       }
