@@ -20,6 +20,7 @@ $model = new ClientRegistryModel($db);
 $controller = new ClientRegistryController($model, $config);
 
 // Get all unique client IDs that need processing
+// $query = "SELECT DISTINCT client_id FROM upid_patients WHERE upid = '250419-0440-3303'";
 $query = "SELECT DISTINCT client_id FROM upid_patients WHERE status IN (0, 1, 3)";
 $stmt = $db->prepare($query);
 $stmt->execute();

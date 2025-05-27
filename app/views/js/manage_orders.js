@@ -244,16 +244,29 @@ $(document).ready(function () {
   }
 
   $("#orderDrugForm").submit(function (e) {
-    e.preventDefault();
+    e.preventDefault(); // Prevent the default form submission
 
+    // Get values from form fields
     const client_id = $("#code").val();
     const date = $("#date").val();
     const service = $("#service").val();
+    const item = $("#drug_id").val(); // Use the correct field for item
     const insu = $("#insu").val();
     const submitBtn = $("#okConsult");
 
-    submitBtn.prop("disabled", true); // prevent double-clicks
+    submitBtn.prop("disabled", true); // Prevent double submission
 
+    // Validate required fields
+    if (!client_id || !date || !service || !item) {
+      $("#drugOrderMessage")
+        .text("Missing required information.")
+        .removeClass("text-success")
+        .addClass("text-danger");
+      submitBtn.prop("disabled", false);
+      return; // Exit if validation fails
+    }
+
+    // Step 1: Check if diagnostic exists
     $.ajax({
       url: "http://localhost/hie/medisoft/app/api/check_diagnostic.php",
       type: "POST",
@@ -263,40 +276,58 @@ $(document).ready(function () {
       success: function (resp) {
         console.log("Diagnostic check response:", resp);
 
-        const diagExists = resp.exists === true;
-
-        if (diagExists) {
-          const formData = JSON.stringify(
-            Object.fromEntries(new FormData($("#orderDrugForm")[0]))
-          );
+        if (resp.exists === true) {
+          // Step 2: Prepare form data and submit drug order
+          const formObj = {};
+          $("#orderDrugForm")
+            .serializeArray()
+            .forEach(function (field) {
+              formObj[field.name] = field.value; // Convert form data to object
+            });
 
           $.ajax({
             url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
             type: "POST",
             contentType: "application/json",
-            data: formData,
+            dataType: "json",
+            data: JSON.stringify(formObj),
             success: function (response) {
               console.log("Drug order submitted:", response);
-              $("#orderDrugForm")[0].reset();
-              loadDrugOrders(client_id, date, service);
-              fetchOrders(client_id, date, insu);
-              $("#drugOrderMessage")
-                .text("Drug order submitted successfully.")
-                .removeClass("text-danger")
-                .addClass("text-success");
+
+              if (response.status === "success") {
+                $("#drugOrderMessage")
+                  .text("Drug order submitted successfully.")
+                  .removeClass("text-danger")
+                  .addClass("text-success");
+                $("#orderDrugForm")[0].reset(); // Reset the form after submission
+                loadDrugOrders(client_id, date, service);
+                fetchOrders(client_id, date, insu);
+              } else {
+                $("#drugOrderMessage")
+                  .text(response.message || "Failed to submit drug order.")
+                  .removeClass("text-success")
+                  .addClass("text-danger");
+              }
             },
-            error: function (xhr) {
-              console.error("Drug order failed:", xhr.responseText);
+            error: function (xhr, textStatus, errorThrown) {
+              console.error(
+                "Drug order failed:",
+                xhr.status,
+                textStatus,
+                errorThrown
+              );
+              console.error("Server Response:", xhr.responseText);
               $("#drugOrderMessage")
                 .text("Failed to submit drug order.")
                 .removeClass("text-success")
                 .addClass("text-danger");
             },
             complete: function () {
-              submitBtn.prop("disabled", false);
+              submitBtn.prop("disabled", false); // Re-enable submit button after request completes
             },
           });
         } else {
+          // Diagnostic is missing for the client
           console.warn("Diagnostic missing for client:", client_id, "on", date);
           $("#drugOrderMessage")
             .text("Diagnostic required before inserting medication.")
@@ -305,7 +336,12 @@ $(document).ready(function () {
           submitBtn.prop("disabled", false);
         }
       },
-      error: function () {
+      error: function (xhr) {
+        console.error(
+          "Error checking diagnostic:",
+          xhr.status,
+          xhr.responseText
+        );
         $("#drugOrderMessage")
           .text("Error checking diagnostic.")
           .removeClass("text-success")
@@ -317,62 +353,54 @@ $(document).ready(function () {
 
   function loadDrugOrders(code, date, service) {
     if (!code || !date || !service) {
+      console.warn("Missing parameters:", { code, date, service });
       return;
     }
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
+    const url = `http://localhost/hie/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url: url,
       type: "GET",
+      dataType: "json", // Expecting JSON response
       success: function (response) {
         const ordersDrugTable = $("#ordersDrugTable #medicines-data");
         ordersDrugTable.empty();
 
-        // Ensure the response is an array
-        if (!Array.isArray(response)) {
-          try {
-            response = JSON.parse(response);
-          } catch (e) {
-            return;
-          }
-        }
-
-        // Check if no drug orders are returned
-        if (response.length === 0) {
+        // If no drug orders are returned
+        if (!Array.isArray(response) || response.length === 0) {
           ordersDrugTable.append("<div>No drug orders found.</div>");
+          return;
         }
 
         response.forEach(function (order) {
-          if (!order.order_id) {
-            return; // Skip this iteration if order_id is missing
-          }
+          if (!order.order_id) return;
 
           let formattedTotal = parseFloat(order.tot)
             .toFixed(2)
             .replace(".", ",");
 
           ordersDrugTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span>
-              <b class="text-dark">${order.description}</b>
-              (<span class="text-dark">${order.quantity}</span> x 
-              <span class="text-dark">${order.unityp}</span> =
-              <b class="text-dark">${formattedTotal} Frw</b>)
-            </span>
-            <button class="btn btn-sm btn-danger delete-drug"
-              data-id="${order.order_id}" 
-              data-client="${code}" 
-              data-date="${date}">
-              X
-            </button>
-          </div>
-        `);
+            <div class="border-bottom d-flex justify-content-between align-items-center">
+              <span>
+                <b class="text-dark">${order.description}</b>
+                (<span class="text-dark">${order.quantity}</span> x 
+                <span class="text-dark">${order.unityp}</span> X <span class="text-dark">${order.posologie}</span>  =
+                <b class="text-dark">${formattedTotal} Frw</b>)
+              </span>
+              <button class="btn btn-sm btn-danger delete-drug"
+                data-id="${order.order_id}" 
+                data-client="${code}" 
+                data-date="${date}">
+                X
+              </button>
+            </div>
+          `);
         });
 
-        // Attach delete handler after appending buttons
+        // Attach delete handlers after appending buttons
         $(".delete-drug").click(function () {
           const drugId = $(this).data("id");
           const clientId = $(this).data("client");
@@ -392,15 +420,20 @@ $(document).ready(function () {
             success: function (res) {
               if (res.status === "success") {
                 loadDrugOrders(clientId, drugDate, service);
+              } else {
+                alert("Failed to delete drug order.");
               }
             },
-            error: function () {
+            error: function (jqXHR, textStatus, errorThrown) {
+              console.error("Delete error:", textStatus, errorThrown);
               alert("Error deleting drug order!");
             },
           });
         });
       },
-      error: function () {
+      error: function (jqXHR, textStatus, errorThrown) {
+        console.error("Load error:", textStatus, errorThrown);
+        console.error("Response text:", jqXHR.responseText);
         alert("Error loading drug orders!");
       },
     });

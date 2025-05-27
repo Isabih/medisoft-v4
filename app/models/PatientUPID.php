@@ -13,7 +13,7 @@ class PatientUPID
 
   public function getPatientsWithoutUPID()
   {
-    $sql = "SELECT * FROM patients WHERE rhie_status = 0";
+    $sql = "SELECT * FROM patients WHERE rhie_status = 0 AND DATE(created_at) BETWEEN DATE('2025-04-18') AND CURRENT_DATE()";
     return $this->db->query($sql);
   }
 
@@ -27,7 +27,7 @@ class PatientUPID
 
   public function getClientIdByPatientId($patientId)
   {
-    $sql = "SELECT client_id FROM patients WHERE patient_id = :patientId";
+    $sql = "SELECT client_id FROM patients WHERE patient_id = :patientId LIMIT 1";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([':patientId' => $patientId]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);

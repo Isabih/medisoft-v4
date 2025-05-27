@@ -36,8 +36,7 @@ class PaymentStatusModel
     WHERE c.date = ?
     ORDER BY 
     payment_status = 'Paid', 
-    c.token_start ASC        
-    ";
+    c.token_start ASC ";
     $stmt = $this->conn->prepare($sql);
     $stmt->execute([$date, $date]);
     $stmt->setFetchMode(PDO::FETCH_ASSOC);

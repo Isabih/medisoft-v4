@@ -46,4 +46,3 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
         echo json_encode(["status" => "error", "message" => "Database error: " . $e->getMessage()]);
     }
 }
-?>

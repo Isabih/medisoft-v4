@@ -41,4 +41,3 @@ echo "✅ Vital Eval Old: {$vitalResult['message']}" . PHP_EOL;
 // echo "✅ Radiology: {$radResult['message']}" . PHP_EOL;
 
 echo "🎉 All batch encounter generations complete." . PHP_EOL;
-

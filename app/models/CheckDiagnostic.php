@@ -18,7 +18,7 @@ class CheckDiagnostic
     public function checkDiagnosticExists($client_id, $date)
     {
         try {
-            $sql = "SELECT * FROM diag_client WHERE client_id = ? AND date = ? AND `deleted` = 0";
+            $sql = "SELECT * FROM diag_client WHERE client_id = ? AND date = ? AND `deleted` = 0 LIMIT 10";
             $stmt = $this->db->prepare($sql);
 
             file_put_contents('debug_diagnostic.txt', "Running query with: [$client_id, $date]\n", FILE_APPEND);
