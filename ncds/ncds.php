@@ -13,20 +13,20 @@ include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
-	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
-	header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Yellow') {
-	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
-	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Red') {
-	$service = $client['service_id'];
-	$date = $client['date'] ?? date('Y-m-d');
-	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-	exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+    exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
@@ -48,14 +48,14 @@ include 'php/fun-opd.php';
     <script src="js/opd.js"></script>
     <title>Medisoft OPD</title>
     <style>
-    body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
-    }
+        body {
+            margin: 0;
+            padding: 0;
+            background-image: url('../img/31.jpg');
+            background-size: cover;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+        }
     </style>
 </head>
 <?php  ?>
@@ -64,22 +64,22 @@ include 'php/fun-opd.php';
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
             <?php
-			require_once __DIR__ . '/sections/navbar.php';
-			?>
+            require_once __DIR__ . '/sections/navbar.php';
+            ?>
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
-						require_once __DIR__ . '/sections/patient.php';
-						$date_opd = $date;
-						$period = date('F-Y', strtotime($date));
-						?>
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
+                        $period = date('F-Y', strtotime($date));
+                        ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php'); 
-							?>
+                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php');
+                            ?>
                         </label>
                     </div>
                     <div class="row m-2 d-flex justify-content-between align-items-center rounded">
@@ -93,25 +93,25 @@ include 'php/fun-opd.php';
                     aria-hidden="true">
                     <!-- doctor's note -->
                     <?php
-					require_once __DIR__ . '/sections/doctor-notes.php';
-					?>
+                    require_once __DIR__ . '/sections/doctor-notes.php';
+                    ?>
                 </div>
                 <?php
-				require_once __DIR__ . '/../app/rhie/history_popup.php';
-				require_once __DIR__ . '/sections/ncds_followup.php';
-				?>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                require_once __DIR__ . '/sections/ncds_followup.php';
+                ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-							if ($client['service_id'] == $_GET['service']) {
-								echo $service_name;
-							} else {
-								echo '<font size=2 color=white>Should be in </font>' . $service_name;
-							}
-							echo '</span>';
-							?>
+                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if ($client['service_id'] == $_GET['service']) {
+                                echo $service_name;
+                            } else {
+                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                            }
+                            echo '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
@@ -154,13 +154,18 @@ include 'php/fun-opd.php';
                                 aria-controls="v-GroupName2Div" aria-selected="false">
                                 Nurse Dashboard
                             </button>
+                            <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName3Div" type="button" role="tab"
+                                aria-controls="v-GroupName3Div" aria-selected="false">
+                                Appointments
+                            </button>
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-								    require_once __DIR__ . '/../app/views/manage_consult.php';
-								?>
+                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                ?>
 
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
@@ -266,6 +271,16 @@ include 'php/fun-opd.php';
                                     </div>
                                 </section>
                             </div>
+                            <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
+                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
+                                <section class="questions">
+                                    <div class="row">
+                                        <div class="col-md-4 ">
+                                            Appointments
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -273,8 +288,9 @@ include 'php/fun-opd.php';
         </div>
     </div>
 </body>
-    <script src="js/navbar.js"></script>
-    <script src="js/consultation.js"></script>
-    <script src="../app/views/js/manage_orders.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/navbar.js"></script>
+<script src="js/consultation.js"></script>
+<script src="../app/views/js/manage_orders.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 </html>
