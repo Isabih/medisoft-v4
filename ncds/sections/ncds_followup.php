@@ -166,20 +166,27 @@
 					</div>
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
-							<button class="nav-link border border-info mr-1 active" id="nav-consult-tab" data-bs-toggle="tab"
+							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-consult-tab" data-bs-toggle="tab"
 								data-bs-target="#nav-consult" type="button" role="tab" aria-controls="nav-consult"
-								aria-selected="true"><?= substr('ASTHMA', 0, 8); ?></button>
-							<button class="nav-link border border-info mr-1" id="nav-exam-tab" data-bs-toggle="tab"
+								aria-selected="true" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								<?= substr('DIABETE', 0, 7); ?></button>&nbsp;
+
+							<button class="nav-link border border-info mr-1  custom-hover" id="nav-exam-tab" data-bs-toggle="tab"
 								data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam"
-								aria-selected="false"><?= substr('DIABETE', 0, 8); ?></button>
+								aria-selected="false" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								<?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
+
 							<button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
 								data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
-								aria-selected="false"><?= substr('HEART FAILURE', 0, 15); ?></button>
+								aria-selected="false" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								<?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
+
 							<button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
 								type="button" role="tab" aria-controls="nav-med"
-								aria-selected="false"><?= substr('HYPERTANSION', 0, 15); ?></button>
-							</div>
-								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+								aria-selected="false" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
+
+							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2022</button>
 							<button class="btn btn-secondary m-1"
@@ -189,30 +196,102 @@
 							<button class="btn btn-info m-1"
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2025</button>
 
-					
+
 					</nav>
-					<div class="tab-content mx-4 rounded border border-secondary shadow-sm"id="nav-tabContent" 	style="height: 220px; background:#1725A5FF;" >
-					<!-- <div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-						style="height: 220px; background:#1725A5FF;"> -->
-						<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 220px; background:#3B9D9DFF; white-space: pre;">
-							<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
-								diabete
-							</div>
-							<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
-								asthma
-							</div>
-							<div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
-								heart
-							</div>
-							<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
-								hypertension
-							</div>
+				</div>
+
+				<br>
+				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 300px; background:#d0e4fe;">
+					<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
+						<div class="col-md-12">
+							<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+								<tr style="font-size: small;">
+									<td>Mois 0 <br> Month 0 </td>
+									<td>Mois 1 <br> Month 1 </td>
+									<td>Mois 2 <br> Month 2 </td>
+									<td>Mois 3 <br> Month 3 </td>
+									<td>Mois 4 <br> Month 4 </td>
+									<td>Mois 5 <br> Month 5 </td>
+									<td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
+									<td>Mois 7 <br> Month 7 </td>
+									<td>Mois 8 <br> Month 8 </td>
+									<td>Mois 9 <br> Month 9 </td>
+									<td>Mois 10 <br> Month 10 </td>
+									<td>Mois 11 <br> Month 11 </td>
+									<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
+									</td>
+								</tr>
+								<tr style="font-size: small;">
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA/TTT</td>
+									<td>Proteinurie</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA <br> /TTT</td>
+									<td>TA/TTT</td>
+									<td>Creatinine</td>
+									<td>Proteinurie</td>
+									<td>Fond d'Oeil</td>
+								</tr>
+								<tr style="font-size: medium;">
+									<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td rowspan="2"></td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td rowspan="2">&nbsp;</td>
+									<td rowspan="2">&nbsp;</td>
+									<td rowspan="2"></td>
+								</tr>
+								<tr style="font-size: medium;">
+									<td><?= '1A' ?? 'N/A'; ?> </td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+									<td>&nbsp;</td>
+								</tr>
+
+							</table>
 						</div>
+					</div>
+					<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
+						asthma
+					</div>
+					<div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
+						heart
+					</div>
+					<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+						hypertension
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
+</div>
 </div>
 
 <script src="../app/rhie/js/popup.js"></script>

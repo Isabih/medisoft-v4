@@ -93,6 +93,11 @@ while ($r = mysqli_fetch_assoc($res0)) {
         },
         body
       });
+      const json = await res.json();
+      if (json.status !== 'success') {
+        console.error('Error:', json.message);
+      }
+    }
 
     // Instantiate Tom Select
     const ts = new TomSelect('#plaintes-select', {
