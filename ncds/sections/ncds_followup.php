@@ -184,6 +184,9 @@
 					<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
 						<div class="col-md-12">
 							<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+								<tr>
+									<th colspan="18" style="text-align:center;">DIABETE</th>
+								</tr>
 								<tr style="font-size: small;">
 									<td>Mois 0 <br> Month 0 </td>
 									<td>Mois 1 <br> Month 1 </td>
@@ -268,6 +271,9 @@
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+							<tr>
+								<th colspan="18" style="text-align:center;">ASTHMA</th>
+							</tr>
 							<tr style="font-size: small;">
 								<td>Mois 0 <br> Month 0 </td>
 								<td>Mois 1 <br> Month 1 </td>
@@ -332,6 +338,9 @@
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+							<tr>
+								<th colspan="18" style="text-align:center;">HEART FAILURE</th>
+							</tr>
 							<tr style="font-size: small;">
 								<td>Mois 0 <br> Month 0 </td>
 								<td>Mois 1 <br> Month 1 </td>
@@ -404,6 +413,9 @@
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+							<tr>
+								<th colspan="18" style="text-align:center;">HYPERTANSION</th>
+							</tr>
 							<tr style="font-size: small;">
 								<td>Mois 0 <br> Month 0 </td>
 								<td>Mois 1 <br> Month 1 </td>
@@ -411,7 +423,7 @@
 								<td>Mois 3 <br> Month 3 </td>
 								<td>Mois 4 <br> Month 4 </td>
 								<td>Mois 5 <br> Month 5 </td>
-								<td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 6 <br> Month 6 </td>
+								<td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
 								<td>Mois 7 <br> Month 7 </td>
 								<td>Mois 8 <br> Month 8 </td>
 								<td>Mois 9 <br> Month 9 </td>
@@ -474,159 +486,15 @@
 								<td>&nbsp;</td>
 							</tr>
 
-
-							<div class="ml-4" style="width: 50%;">
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-									<?= $labResults[296] ?? 'Not Available'; ?>
-								</div>
-								<div class="p-1 bd-highlight">
-									&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-									<?= $labResults[243] ?? 'Not Available'; ?>
-								</div>
-								<div class="p-1 bd-highlight d-flex flex-row">
-									&nbsp;<b>HIV status</b>&nbsp;:
-									<div>
-										&nbsp;<span style="border-bottom: 1px solid #000;">
-											<?= $labResults[119] ?? 'Not Available'; ?>
-										</span><br>
-										<?= $date; ?>
-									</div>
-								</div>
-							</div>
-
+						</table>
 					</div>
-					</fieldset>
-					<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
-						<legend class="text-info" style="font-size:medium;">Treatment</legend>
-						<div class="p-1 bd-highlight">
-							&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= $date; ?>
-						</div>
-						<h4 class="p-2 bold">Substitution</h4>
-						<div class="p-1 bd-highlight">
 
-							&nbsp;<b>1ere: Raison</b> (<font color=blue>
-								<?= $vitals['Raison'] ?? 'N/A'; ?>
-							</font>
-							),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
-						</div>
-						<div class="p-1 bd-highlight">
-							&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
-							),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
-						</div>
-						<div class="p-1 bd-highlight">
-							&nbsp;<b>3ere: Raison</b> (<font color=blue>-</font>
-							),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
-						</div>
-						<div class="p-1 bd-highlight">
-							&nbsp;<b>4ere: Raison</b> (<font color=blue>-</font>
-							),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '-'; ?>
-						</div>
-					</fieldset>
 				</div>
 			</div>
-			<div class="col-md-5 d-flex flex-row justify-content-center">
-				<!-- mocorbidities -->
-				<button class="btn btn-danger m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Diabete</button>
-				<button class="btn btn-danger m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Asthma</button>
-				<button class="btn btn-danger m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">Heart
-					Failure</button>
-			</div>
-			<div class="col-md-6 d-flex flex-row justify-content-center">
-				<button class="btn btn-secondary m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2022</button>
-				<button class="btn btn-secondary m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2023</button>
-				<button class="btn btn-secondary m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
-				<button class="btn btn-info m-1"
-					onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2025</button>
-			</div>
-			<div class="col-md-12">
-				<table style="width:99%" border="1" class="table table-bordered table-sm">
-					<tr>
-						<th colspan="18" style="text-align:center;">NCDS</th>
-					</tr>
-					<tr style="font-size: small;">
-						<td>Mois 0 <br> Month 0 </td>
-						<td>Mois 1 <br> Month 1 </td>
-						<td>Mois 2 <br> Month 2 </td>
-						<td>Mois 3 <br> Month 3 </td>
-						<td>Mois 4 <br> Month 4 </td>
-						<td>Mois 5 <br> Month 5 </td>
-						<td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
-						<td>Mois 7 <br> Month 7 </td>
-						<td>Mois 8 <br> Month 8 </td>
-						<td>Mois 9 <br> Month 9 </td>
-						<td>Mois 10 <br> Month 10 </td>
-						<td>Mois 11 <br> Month 11 </td>
-						<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
-						</td>
-					</tr>
-					<tr style="font-size: small;">
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA/TTT</td>
-						<td>Proteinurie</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA <br> /TTT</td>
-						<td>TA/TTT</td>
-						<td>Creatinine</td>
-						<td>Proteinurie</td>
-						<td>Fond d'Oeil</td>
-					</tr>
-					<tr style="font-size: medium;">
-						<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td rowspan="2"></td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td rowspan="2">&nbsp;</td>
-						<td rowspan="2">&nbsp;</td>
-						<td rowspan="2"></td>
-					</tr>
-					<tr style="font-size: medium;">
-						<td><?= '1A' ?? 'N/A'; ?> </td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-						<td>&nbsp;</td>
-					</tr>
 
-				</table>
-			</div>
 		</div>
 	</div>
 </div>
-</div>
-</div>
-</div>
+
 
 <script src="../app/rhie/js/popup.js"></script>
