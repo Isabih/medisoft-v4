@@ -257,7 +257,7 @@ include 'php/fun-opd.php';
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
+                                aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
                                         <?php include 'nurse-dashboard.php' ?>
