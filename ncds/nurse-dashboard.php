@@ -13,7 +13,7 @@ $res = mysqli_query($link,
      FROM ncds"
 );
 $row = mysqli_fetch_assoc($res);
-$ncdsCount = $row['cnt'] ?? 0;
+$ncdsCount   = $row['cnt'] ?? 0;
 $currentYear = date('Y');
 
 // 2) Appointments Today
@@ -69,6 +69,19 @@ while (mysqli_stmt_fetch($stmt)) {
     ];
 }
 mysqli_stmt_close($stmt);
+
+// 5) Products low in stock (<300)
+$res = mysqli_query($link,
+  "SELECT description, qtty 
+     FROM products 
+    WHERE qtty < 300
+    ORDER BY qtty ASC"
+);
+$lowProducts = [];
+while ($p = mysqli_fetch_assoc($res)) {
+    $lowProducts[] = $p;
+}
+$lowCount = count($lowProducts);
 ?>
 
 <!-- Bootstrap & Iconify -->
@@ -86,7 +99,7 @@ mysqli_stmt_close($stmt);
   .gradient-1 { background: linear-gradient(135deg, #4e73df, #224abe); color: #fff; }
   .gradient-2 { background: linear-gradient(135deg, #1cc88a, #17a673); color: #fff; }
   .gradient-3 { background: linear-gradient(135deg, #36b9cc, #2c9faf); color: #fff; }
-  .gradient-4 { background: linear-gradient(135deg, #f6c23e, #dda20a); color: #fff; }
+  .gradient-4 { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; }
   .icon-xl { font-size: 2.25rem; }
 </style>
 
@@ -136,11 +149,11 @@ mysqli_stmt_close($stmt);
     <div class="col-lg-3 col-md-6">
       <div class="card gradient-4 card-hover h-100">
         <div class="card-body d-flex align-items-center">
-          <span class="iconify icon-xl me-3" data-icon="mdi:pill" data-inline="false"></span>
+          <span class="iconify icon-xl me-3" data-icon="mdi:pill-box" data-inline="false"></span>
           <div>
             <h6 class="mb-1">Drug Shortage</h6>
-            <h2 class="fw-bold mb-0">3 Items</h2>
-            <small>Low Stock</small>
+            <h2 class="fw-bold mb-0"><?= $lowCount ?> Items</h2>
+            <small>Stock &lt; 300</small>
           </div>
         </div>
       </div>
@@ -157,11 +170,15 @@ mysqli_stmt_close($stmt);
           Drugs Low in Stock
         </div>
         <ul class="list-group list-group-flush">
-          <li class="list-group-item">Metformin</li>
-          <li class="list-group-item">Lisinopril</li>
-          <li class="list-group-item">Atorvastatin</li>
-          <li class="list-group-item">Aspirin</li>
-          <li class="list-group-item">Hydrochlorothiazide</li>
+          <?php foreach($lowProducts as $p): ?>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <?= htmlspecialchars($p['description']) ?>
+              <span class="badge bg-danger rounded-pill"><?= (int)$p['qtty'] ?></span>
+            </li>
+          <?php endforeach; ?>
+          <?php if(!$lowProducts): ?>
+            <li class="list-group-item text-muted">All products sufficient</li>
+          <?php endif; ?>
         </ul>
       </div>
     </div>
@@ -179,7 +196,7 @@ mysqli_stmt_close($stmt);
               <tr>
                 <th>Name</th>
                 <th>Checkup</th>
-                <th>Last Time</th>
+                <th>Date</th>
                 <th>Drug</th>
                 <th>Action</th>
               </tr>
@@ -194,6 +211,11 @@ mysqli_stmt_close($stmt);
                   <td><button class="btn btn-sm btn-primary">View</button></td>
                 </tr>
               <?php endforeach; ?>
+              <?php if(empty($upcoming)): ?>
+                <tr>
+                  <td colspan="5" class="text-center text-muted">No upcoming appointments</td>
+                </tr>
+              <?php endif; ?>
             </tbody>
           </table>
         </div>
