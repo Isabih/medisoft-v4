@@ -105,7 +105,7 @@
 											<span style="border-bottom: 1px solid #000;">
 
 
-												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?>
+												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] . ' mmHg' ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -445,7 +445,7 @@
 								<th colspan="18" style="text-align:center;">HYPERTANSION</th>
 							</tr>
 							<tr style="font-size: small;">
-								<td>Mois 0 <br> Month 0 </td>
+								<!-- <td>Mois 0 <br> Month 0 </td> -->
 								<td>Mois 1 <br> Month 1 </td>
 								<td>Mois 2 <br> Month 2 </td>
 								<td>Mois 3 <br> Month 3 </td>
@@ -493,13 +493,14 @@
 										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
 										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?') . ' mmHg';
+											echo ($sys ?? '?') . '/' . ($dia ?? '?');
 										} else {
 											echo '&nbsp;';
 										}
 										?>
 									</td>
 								<?php endfor; ?>
+
 
 
 
@@ -511,7 +512,7 @@
 										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
 										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?') . ' mmHg';
+											echo ($sys ?? '?') . '/' . ($dia ?? '?');
 										} else {
 											echo '&nbsp;';
 										}
