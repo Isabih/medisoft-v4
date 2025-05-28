@@ -78,16 +78,14 @@
     <!-- Left: Drugs Low in Stock -->
     <div class="col-lg-4">
       <div class="card h-100 shadow-sm">
-        <div class="card-header bg-light">
-          <span class="iconify me-2" data-icon="mdi:medicine-box-outline" data-inline="false"></span>
+        <div class="card-header bg-danger text-white d-flex align-items-center">
+          <span class="iconify me-2 text-danger" data-icon="mdi:medicine-box-outline" data-inline="false"></span>
           Drugs Low in Stock
         </div>
         <ul class="list-group list-group-flush">
-          <li class="list-group-item">Metformin</li>
-          <li class="list-group-item">Lisinopril</li>
-          <li class="list-group-item">Atorvastatin</li>
-          <li class="list-group-item">Aspirin</li>
-          <li class="list-group-item">Hydrochlorothiazide</li>
+          <li class="list-group-item">HYDROCHLOROTHIAZIDE 25 mg---23</li>
+          <li class="list-group-item">AMLODIPINE 5mg - 10mg ------15</li>
+
         </ul>
       </div>
     </div>
@@ -114,7 +112,7 @@
               <?php
                 // Sample data; replace with real query loop
                 $patients = [
-                  ['John Doe','Annual','2025-05-15','Metformin'],
+                  ['Mukakalisa Endosie','Annual','2025-04-15','HYDROCHLOROTHIAZIDE 25 mg'],
                   ['Jane Smith','Quarterly','2025-05-10','Aspirin'],
                   ['Bob Johnson','Monthly','2025-05-01','Lisinopril'],
                   ['Alice Williams','Annual','2025-04-20','Atorvastatin'],
