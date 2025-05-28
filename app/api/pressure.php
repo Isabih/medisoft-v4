@@ -3,36 +3,41 @@
 require_once '../config/database.php';
 require_once '../models/ClientData.php';
 
-// Sanitize inputs
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
-$month = isset($_GET['month']) ? (int) $_GET['month'] : null;
 $year = isset($_GET['year']) ? (int) $_GET['year'] : null;
 
-// Validate inputs
-if (!$clientId || !$month || !$year) {
+if (!$clientId || !$year) {
     echo json_encode([
         'success' => false,
-        'message' => 'Missing client_id, month, or year'
+        'message' => 'Missing client_id or year'
     ]);
     exit;
 }
 
-error_log("📥 Pressure API request: client_id=$clientId, month=$month, year=$year");
+error_log("📥 Pressure API request: client_id=$clientId, year=$year");
 
-// DB connection
 $database = new Database();
 $dbh = $database->connect();
 
-// Fetch pressure data
 try {
-    $model = new ClientData($dbh);
-    $stmt = $model->getVitalSignsPressureOnly($clientId, $month, $year);
+    $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date
+              FROM ncds cd
+              LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
+              WHERE cd.client_id = :client_id
+                AND cd.vitael_id IN (11, 12) 
+                AND YEAR(cd.date) = :year
+              ORDER BY cd.date ASC";
+
+    $stmt = $dbh->prepare($query);
+    $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+    $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+    $stmt->execute();
+
     $pressureVitals = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     echo json_encode([
         'success' => true,
         'client_id' => $clientId,
-        'month' => $month,
         'year' => $year,
         'vitals' => $pressureVitals
     ]);
