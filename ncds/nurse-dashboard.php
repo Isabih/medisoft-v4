@@ -162,24 +162,20 @@ $lowCount = count($lowProducts);
 
   <!-- Main Content -->
   <div class="row g-4">
-    <!-- Left: Drugs Low in Stock -->
+    <!-- Left: Drugs Low in Stock with live pagination -->
     <div class="col-lg-4">
       <div class="card h-100 shadow-sm">
-        <div class="card-header bg-light">
-          <span class="iconify me-2" data-icon="mdi:medicine-box-outline" data-inline="false"></span>
-          Drugs Low in Stock
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+          <div>
+            <span class="iconify me-2" data-icon="mdi:medicine-box-outline" data-inline="false"></span>
+            Drugs Low in Stock
+          </div>
+          <!-- Pagination controls -->
+          <nav>
+            <ul id="lowStockPagination" class="pagination pagination-sm mb-0"></ul>
+          </nav>
         </div>
-        <ul class="list-group list-group-flush">
-          <?php foreach($lowProducts as $p): ?>
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-              <?= htmlspecialchars($p['description']) ?>
-              <span class="badge bg-danger rounded-pill"><?= (int)$p['qtty'] ?></span>
-            </li>
-          <?php endforeach; ?>
-          <?php if(!$lowProducts): ?>
-            <li class="list-group-item text-muted">All products sufficient</li>
-          <?php endif; ?>
-        </ul>
+        <ul id="lowStockList" class="list-group list-group-flush"></ul>
       </div>
     </div>
 
@@ -223,3 +219,67 @@ $lowCount = count($lowProducts);
     </div>
   </div>
 </div>
+
+<script>
+// Pass PHP array into JS
+const lowProducts = <?= json_encode($lowProducts, JSON_NUMERIC_CHECK) ?>;
+
+const itemsPerPage = 5;
+let currentPage = 1;
+const totalItems = lowProducts.length;
+const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+function renderLowStock() {
+  const listEl = document.getElementById('lowStockList');
+  listEl.innerHTML = '';
+  const start = (currentPage - 1) * itemsPerPage;
+  const pageItems = lowProducts.slice(start, start + itemsPerPage);
+  pageItems.forEach(p => {
+    const li = document.createElement('li');
+    li.className = 'list-group-item d-flex justify-content-between align-items-center';
+    li.innerHTML = `
+      ${p.description}
+      <span class="badge bg-danger rounded-pill">${p.qtty}</span>
+    `;
+    listEl.appendChild(li);
+  });
+  renderPagination();
+}
+
+function renderPagination() {
+  const pagEl = document.getElementById('lowStockPagination');
+  pagEl.innerHTML = '';
+
+  if (totalPages <= 1) {
+    pagEl.style.display = 'none';
+    return;
+  }
+  pagEl.style.display = 'flex';
+
+  const prevLi = document.createElement('li');
+  prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+  prevLi.innerHTML = `<a class="page-link" href="#" aria-label="Previous">&laquo;</a>`;
+  prevLi.addEventListener('click', e => {
+    e.preventDefault();
+    if (currentPage > 1) {
+      currentPage--;
+      renderLowStock();
+    }
+  });
+  pagEl.appendChild(prevLi);
+
+  const nextLi = document.createElement('li');
+  nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+  nextLi.innerHTML = `<a class="page-link" href="#" aria-label="Next">&raquo;</a>`;
+  nextLi.addEventListener('click', e => {
+    e.preventDefault();
+    if (currentPage < totalPages) {
+      currentPage++;
+      renderLowStock();
+    }
+  });
+  pagEl.appendChild(nextLi);
+}
+
+document.addEventListener('DOMContentLoaded', renderLowStock);
+</script>
