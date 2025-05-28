@@ -1,8 +1,69 @@
 <?php
 // nurse-dashboard.php
+session_start();
+include '../link.php'; // assumes $link is your mysqli connection
+
+// Dates
+$today     = date('Y-m-d');
+$yesterday = date('Y-m-d', strtotime('-1 day'));
+
+// 1) Appointments Today
+$stmt = mysqli_prepare($link,
+  "SELECT COUNT(*) 
+     FROM appointement 
+    WHERE `date` = ? 
+      AND status = 1 
+      AND deleted = 0"
+);
+mysqli_stmt_bind_param($stmt, 's', $today);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $appointmentsToday);
+mysqli_stmt_fetch($stmt);
+mysqli_stmt_close($stmt);
+
+// 2) Missed Yesterday
+$stmt = mysqli_prepare($link,
+  "SELECT COUNT(*) 
+     FROM appointement 
+    WHERE `date` = ? 
+      AND status = 2 
+      AND deleted = 0"
+);
+mysqli_stmt_bind_param($stmt, 's', $yesterday);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $missedYesterday);
+mysqli_stmt_fetch($stmt);
+mysqli_stmt_close($stmt);
+
+// 3) Next 5 Upcoming Appointments
+$stmt = mysqli_prepare($link,
+  "SELECT a.appointement, a.`date`, c.beneficiary
+     FROM appointement a
+     JOIN clients   c ON a.client_id = c.client_id
+    WHERE a.`date` >= ?
+      AND a.status = 1
+      AND a.deleted = 0
+    ORDER BY a.`date` ASC
+    LIMIT 5"
+);
+mysqli_stmt_bind_param($stmt, 's', $today);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $chkType, $chkDate, $patientName);
+
+$upcoming = [];
+while (mysqli_stmt_fetch($stmt)) {
+    $upcoming[] = [
+      'name'    => $patientName,
+      'checkup' => $chkType,
+      'date'    => $chkDate,
+      'drug'    => 'N/A'
+    ];
+}
+mysqli_stmt_close($stmt);
 ?>
 
 <!-- Bootstrap & Iconify -->
+<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
 
 <style>
@@ -41,8 +102,8 @@
           <span class="iconify icon-xl me-3" data-icon="mdi:calendar-check" data-inline="false"></span>
           <div>
             <h6 class="mb-1">Appointments</h6>
-            <h2 class="fw-bold mb-0">32</h2>
-            <small><?= date('Y-m-d') ?></small>
+            <h2 class="fw-bold mb-0"><?= $appointmentsToday ?></h2>
+            <small><?= $today ?></small>
           </div>
         </div>
       </div>
@@ -53,8 +114,8 @@
           <span class="iconify icon-xl me-3" data-icon="mdi:alert-circle-outline" data-inline="false"></span>
           <div>
             <h6 class="mb-1">Missed Yesterday</h6>
-            <h2 class="fw-bold mb-0">5</h2>
-            <small>Appointments</small>
+            <h2 class="fw-bold mb-0"><?= $missedYesterday ?></h2>
+            <small><?= $yesterday ?></small>
           </div>
         </div>
       </div>
@@ -111,25 +172,15 @@
               </tr>
             </thead>
             <tbody>
-              <?php
-                // Sample data; replace with real query loop
-                $patients = [
-                  ['John Doe','Annual','2025-05-15','Metformin'],
-                  ['Jane Smith','Quarterly','2025-05-10','Aspirin'],
-                  ['Bob Johnson','Monthly','2025-05-01','Lisinopril'],
-                  ['Alice Williams','Annual','2025-04-20','Atorvastatin'],
-                  ['Michael Brown','Biannual','2025-03-30','Hydrochlorothiazide'],
-                ];
-                foreach($patients as $p){
-                  echo "<tr>
-                          <td>{$p[0]}</td>
-                          <td>{$p[1]}</td>
-                          <td>{$p[2]}</td>
-                          <td>{$p[3]}</td>
-                          <td><button class=\"btn btn-sm btn-primary\">View</button></td>
-                        </tr>";
-                }
-              ?>
+              <?php foreach($upcoming as $apt): ?>
+                <tr>
+                  <td><?= htmlspecialchars($apt['name'])    ?></td>
+                  <td><?= htmlspecialchars($apt['checkup']) ?></td>
+                  <td><?= htmlspecialchars($apt['date'])    ?></td>
+                  <td><?= htmlspecialchars($apt['drug'])    ?></td>
+                  <td><button class="btn btn-sm btn-primary">View</button></td>
+                </tr>
+              <?php endforeach; ?>
             </tbody>
           </table>
         </div>
@@ -137,8 +188,3 @@
     </div>
   </div>
 </div>
-
-<!-- Optional JS for hover effects etc. -->
-<script>
-  // Future: fetch live data via AJAX and update counts/tables
-</script>
