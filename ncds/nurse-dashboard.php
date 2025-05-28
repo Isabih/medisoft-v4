@@ -1,13 +1,22 @@
 <?php
 // nurse-dashboard.php
 session_start();
-include '../link.php'; // assumes $link is your mysqli connection
+include '../link.php'; // your mysqli connection
 
 // Dates
 $today     = date('Y-m-d');
 $yesterday = date('Y-m-d', strtotime('-1 day'));
 
-// 1) Appointments Today
+// 1) Unique NCDs clients count
+$res = mysqli_query($link,
+  "SELECT COUNT(DISTINCT client_id) AS cnt 
+     FROM ncds"
+);
+$row = mysqli_fetch_assoc($res);
+$ncdsCount = $row['cnt'] ?? 0;
+$currentYear = date('Y');
+
+// 2) Appointments Today
 $stmt = mysqli_prepare($link,
   "SELECT COUNT(*) 
      FROM appointement 
@@ -21,7 +30,7 @@ mysqli_stmt_bind_result($stmt, $appointmentsToday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// 2) Missed Yesterday
+// 3) Missed Yesterday
 $stmt = mysqli_prepare($link,
   "SELECT COUNT(*) 
      FROM appointement 
@@ -35,7 +44,7 @@ mysqli_stmt_bind_result($stmt, $missedYesterday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// 3) Next 5 Upcoming Appointments
+// 4) Next 5 Upcoming Appointments
 $stmt = mysqli_prepare($link,
   "SELECT a.appointement, a.`date`, c.beneficiary
      FROM appointement a
@@ -84,30 +93,33 @@ mysqli_stmt_close($stmt);
 <div class="container-fluid py-4">
   <!-- Top Summary Cards -->
   <div class="row g-4 mb-5">
+    <!-- NCDs unique clients -->
     <div class="col-lg-3 col-md-6">
       <div class="card gradient-1 card-hover h-100">
         <div class="card-body d-flex align-items-center">
           <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse" data-inline="false"></span>
           <div>
-            <h6 class="mb-1">NCDs</h6>
-            <h2 class="fw-bold mb-0">248</h2>
-            <small>Year 2025</small>
+            <h6 class="mb-1">NCDs Patients</h6>
+            <h2 class="fw-bold mb-0"><?= $ncdsCount ?></h2>
+            <small>Year <?= $currentYear ?></small>
           </div>
         </div>
       </div>
     </div>
+    <!-- Appointments today -->
     <div class="col-lg-3 col-md-6">
       <div class="card gradient-2 card-hover h-100">
         <div class="card-body d-flex align-items-center">
           <span class="iconify icon-xl me-3" data-icon="mdi:calendar-check" data-inline="false"></span>
           <div>
-            <h6 class="mb-1">Appointments</h6>
+            <h6 class="mb-1">Appointments Today</h6>
             <h2 class="fw-bold mb-0"><?= $appointmentsToday ?></h2>
             <small><?= $today ?></small>
           </div>
         </div>
       </div>
     </div>
+    <!-- Missed yesterday -->
     <div class="col-lg-3 col-md-6">
       <div class="card gradient-3 card-hover h-100">
         <div class="card-body d-flex align-items-center">
@@ -120,6 +132,7 @@ mysqli_stmt_close($stmt);
         </div>
       </div>
     </div>
+    <!-- Drug shortage -->
     <div class="col-lg-3 col-md-6">
       <div class="card gradient-4 card-hover h-100">
         <div class="card-body d-flex align-items-center">
