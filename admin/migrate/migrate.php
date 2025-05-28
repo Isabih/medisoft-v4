@@ -12,8 +12,6 @@ $count = 0;
 $insertedData = [];
 while ($client = $result->fetch_assoc()) {
     $nida = trim($client['nida']);
-    $categorie = $client['categorie'];
-
     if (empty($nida) || $nida === "0") {
         echo "⚠️ Skipping client: Invalid NIDA ({$nida})<br>";
         continue;
@@ -30,17 +28,30 @@ while ($client = $result->fetch_assoc()) {
         continue;
     }
 
+    // Fetch insu_id from insurances table
+    $insurance_name = $client['insurance'];
+    $insuranceQuery = "SELECT id FROM insurances WHERE insurance = ?";
+    $stmtInsurance = $link->prepare($insuranceQuery);
+    $stmtInsurance->bind_param("s", $insurance_name);
+    $stmtInsurance->execute();
+    $insuranceResult = $stmtInsurance->get_result();
+    $insuranceRow = $insuranceResult->fetch_assoc();
+    $insu_id = $insuranceRow ? (int)$insuranceRow['id'] : NULL;
+    if ($insu_id === NULL) {
+        echo "⚠️ Skipping client with NIDA {$nida}: Insurance '{$insurance_name}' not found.<br>";
+        continue;
+    }
 
     // Fetch insurance_id from insurance_patients
-    $insurancePatientQuery = "SELECT id FROM insurance_patients WHERE categorie = ?";
+    $insurancePatientQuery = "SELECT id FROM insurance_patients WHERE insu_id = ?";
     $stmtInsurancePatient = $link->prepare($insurancePatientQuery);
-    $stmtInsurancePatient->bind_param("i", $categorie);
+    $stmtInsurancePatient->bind_param("i", $insu_id);
     $stmtInsurancePatient->execute();
     $insurancePatientResult = $stmtInsurancePatient->get_result();
     $insurancePatientRow = $insurancePatientResult->fetch_assoc();
     $insurance_id = $insurancePatientRow ? (int)$insurancePatientRow['id'] : NULL;
     if ($insurance_id === NULL) {
-        echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for categorie {$categorie}.<br>";
+        echo "⚠️ Skipping client with NIDA {$nida}: No matching entry in insurance_patients for insu_id {$insu_id}.<br>";
         continue;
     }
 

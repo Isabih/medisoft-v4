@@ -123,7 +123,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									// Function to update zone selection via API.
 									function updateZoneSelection(selectedValue, date, client, service) {
 										$.ajax({
-											url: "http://localhost/hie/APIs/opd/updateZoneSelection.php",
+											url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
 											type: "GET",
 											data: "value=" + selectedValue +
 												"&date=" + date +
@@ -142,7 +142,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									// On page load, retrieve the existing zone selection and pre-check the radio button.
 									$(document).ready(function() {
 										$.ajax({
-											url: "http://localhost/hie/APIs/opd/updateZoneSelection.php",
+											url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
 											type: "GET",
 											data: "action=get" +
 												"&date=" + "<?= $date_opd ?>" +
@@ -175,7 +175,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									// Function to update NAC selection via API.
 									function updateNACSelection(selectedValue, date, client, service) {
 										$.ajax({
-											url: "http://localhost/hie/APIs/opd/updateNACSelection.php",
+											url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
 											type: "GET",
 											data: "value=" + selectedValue +
 												"&date=" + date +
@@ -193,7 +193,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									// On page load, retrieve the existing NAC selection and pre-check the radio button.
 									$(document).ready(function() {
 										$.ajax({
-											url: "http://localhost/hie/APIs/opd/updateNACSelection.php",
+											url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
 											type: "GET",
 											data: "action=get" +
 												"&date=" + "<?= $date_opd ?>" +
@@ -222,7 +222,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									const date = '<?= $date ?>';
 
 									function updateTailleAPI(val) {
-										$.get(`http://localhost/hie/APIs/pcm/updateTaille.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTaille.php`, {
 											value: val,
 											client: clientId,
 											service: serviceId,
@@ -233,7 +233,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									}
 
 									function fetchTaille() {
-										$.get(`http://localhost/hie/APIs/pcm/updateTaille.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTaille.php`, {
 											action: 'get',
 											client: clientId,
 											service: serviceId,
@@ -253,7 +253,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 								<input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
 								<script>
 									function updateTemperatureAPI(val) {
-										$.get(`http://localhost/hie/APIs/pcm/updateTemperature.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTemperature.php`, {
 											value: val,
 											client: clientId,
 											service: serviceId,
@@ -264,7 +264,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									}
 
 									function fetchTemperature() {
-										$.get(`http://localhost/hie/APIs/pcm/updateTemperature.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTemperature.php`, {
 											action: 'get',
 											client: clientId,
 											service: serviceId,
@@ -285,7 +285,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 								<input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
 								<script>
 									function updateOxygenAPI(val) {
-										$.get(`http://localhost/hie/APIs/pcm/updateOxygen.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateOxygen.php`, {
 											value: val,
 											client: clientId,
 											service: serviceId,
@@ -296,7 +296,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									}
 
 									function fetchOxygen() {
-										$.get(`http://localhost/hie/APIs/pcm/updateOxygen.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateOxygen.php`, {
 											action: 'get',
 											client: clientId,
 											service: serviceId,
@@ -317,7 +317,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 								<input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
 								<script>
 									function updateChwTransfer(checked) {
-										$.get(`http://localhost/hie/APIs/pcm/updateChwTransfer.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateChwTransfer.php`, {
 											value: checked ? 1 : 0,
 											client: clientId,
 											service: serviceId,
@@ -328,7 +328,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 									}
 
 									function fetchChwTransfer() {
-										$.get(`http://localhost/hie/APIs/pcm/updateChwTransfer.php`, {
+										$.get(`http://localhost/hie/medisoft/APIs/pcm/updateChwTransfer.php`, {
 											action: 'get',
 											client: clientId,
 											service: serviceId,
@@ -477,7 +477,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update Maladie Grave checkboxes via API.
 												function toggleMaladieGraveCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateMaladieGrave.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -499,7 +499,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Maladie Grave records and pre-check the corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateMaladieGrave.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateMaladieGrave.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -556,7 +556,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update "Recherche d'une petit poids" checkboxes via API.
 												function togglePetitPoidsCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updatePetitPoids.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updatePetitPoids.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -578,7 +578,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Petit Poids records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updatePetitPoids.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updatePetitPoids.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -643,7 +643,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update VIH/SIDA checkboxes via API.
 												function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateVIH_SIDA.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -665,7 +665,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved VIH/SIDA records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateVIH_SIDA.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateVIH_SIDA.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -738,7 +738,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update "Difficultés d'alimentation" checkboxes via API.
 												function toggleAlimentationCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateAlimentation.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateAlimentation.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -760,7 +760,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Alimentation records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateAlimentation.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateAlimentation.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -848,7 +848,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update Allaitement checkboxes via API.
 												function toggleAllaitementCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateAllaitement.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateAllaitement.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -870,7 +870,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Allaitement records and pre-check the corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateAllaitement.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateAllaitement.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -923,7 +923,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update Etat Vaccinal checkboxes via API.
 												function toggleEtatVaccinalCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateEtatVaccinal.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -945,7 +945,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Etat Vaccinal records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateEtatVaccinal.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateEtatVaccinal.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -1002,7 +1002,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update Conseils à la mère ou tuteur checkboxes via API.
 												function toggleConseilsCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateConseils.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateConseils.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -1024,7 +1024,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Conseils records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateConseils.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateConseils.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -1080,7 +1080,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update Quand Revenir checkbox via API.
 												function toggleQuandRevenirCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateQuandRevenir.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -1102,7 +1102,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Quand Revenir records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateQuandRevenir.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateQuandRevenir.php",
 														type: "GET",
 														data: {
 															action: "get",
@@ -1178,7 +1178,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// Function to update Fait le (date) checkboxes via API.
 												function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateFaitLeDate.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
 														type: "GET",
 														data: {
 															value: indicatorId,
@@ -1200,7 +1200,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
 												// On page load, retrieve all saved Fait le (date) records and pre-check corresponding checkboxes.
 												$(document).ready(function() {
 													$.ajax({
-														url: "http://localhost/hie/APIs/pcm/yellow/updateFaitLeDate.php",
+														url: "http://localhost/hie/medisoft/APIs/pcm/yellow/updateFaitLeDate.php",
 														type: "GET",
 														data: {
 															action: "get",
