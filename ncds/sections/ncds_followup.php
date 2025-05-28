@@ -259,14 +259,14 @@
 									<td>Creatinine</td>
 								</tr>
 								<tr style="font-size: medium;">
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 									<td rowspan="2"></td>
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 									<td rowspan="2">&nbsp;</td>
 									<td rowspan="2"></td>
 									<td>&nbsp;</td>
@@ -409,13 +409,8 @@
 								<td>Proteinurie</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<td><?= $vitals['Pressure'] ?? 'N/A'; ?>here</td>
+
 								<td rowspan="2"></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -427,7 +422,7 @@
 								<td rowspan="2">&nbsp;</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= '1A' ?? 'N/A'; ?> </td>
+								<td><?= '1A' ?? 'N/A'; ?> Right</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -491,19 +486,38 @@
 								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td> -->
-								<td>179/112</td>
-								<td>174/117</td>
-								<td>128/71</td>
-								<td>145/84</td>
-								<td>157/114</td>
-								<td></td>
+								<?php for ($m = 1; $m <= 6; $m++): ?>
+									<td>
+										<?php
+										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
+										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+										if ($sys || $dia) {
+											echo ($sys ?? '?') . '/' . ($dia ?? '?') . ' mmHg';
+										} else {
+											echo '&nbsp;';
+										}
+										?>
+									</td>
+								<?php endfor; ?>
+
+
+
 								<td rowspan="2"></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<?php for ($m = 7; $m <= 12; $m++): ?>
+									<td>
+										<?php
+										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
+										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+										if ($sys || $dia) {
+											echo ($sys ?? '?') . '/' . ($dia ?? '?') . ' mmHg';
+										} else {
+											echo '&nbsp;';
+										}
+										?>
+									</td>
+								<?php endfor; ?>
 								<td rowspan="2">&nbsp;</td>
 								<td rowspan="2">&nbsp;</td>
 								<td rowspan="2"></td>

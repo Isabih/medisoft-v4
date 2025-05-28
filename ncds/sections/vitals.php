@@ -14,7 +14,11 @@ $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
 $pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&month=$month&year=$year";
 
-// Fetch general vitals and lab results
+$pressureJson = file_get_contents($pressureApiUrl);
+if ($pressureJson === false) {
+    error_log("Failed to fetch pressure data from API");
+}
+
 $json = file_get_contents($apiUrl);
 if ($json === false) {
     die("Failed to fetch data from API");
@@ -28,7 +32,6 @@ if (!is_array($dataDecoded)) {
 $vitals = [];
 $labResults = [];
 
-// ✅ Handle general vitals
 if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
     foreach ($dataDecoded['vitals'] as $row) {
         if (isset($row['vitael_id']) && in_array($row['vitael_id'], [4, 6, 7, 8, 9, 10])) {
@@ -39,19 +42,29 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
     }
 }
 
-// ✅ Handle pressure (monthly)
-$pressureJson = file_get_contents($pressureApiUrl);
+
+$monthlyPressure = [];
+
 if ($pressureJson !== false) {
     $pressureData = json_decode($pressureJson, true);
     if (is_array($pressureData) && isset($pressureData['vitals'])) {
         foreach ($pressureData['vitals'] as $row) {
-            $period = date('F Y', strtotime($row['date']));
-            $vitals[$row['vitael']] = $row['value']; // Pressure uses comment
+            $month = (int)date('n', strtotime($row['date']));
+            $label = $row['vitael'];
+
+            if (!isset($monthlyPressure[$month])) {
+                $monthlyPressure[$month] = [];
+            }
+
+            if (!isset($monthlyPressure[$month][$label])) {
+                $monthlyPressure[$month][$label] = $row['value'];
+            }
         }
     }
-} else {
-    error_log("Failed to fetch pressure data");
 }
+
+
+
 
 // ✅ Handle lab results
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
@@ -71,5 +84,3 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
         }
     }
 }
-
-// You can now use $vitals and $labResults for display, processing, or rendering.
