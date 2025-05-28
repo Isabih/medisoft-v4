@@ -10,24 +10,25 @@ if (!$client_id) {
     return;
 }
 
-// Pull a full year’s worth of BPM readings
+// Pull a full year’s worth of systolic (11) & diastolic (12) readings
 $oneYearAgo = date('Y-m-d', strtotime('-1 year'));
 $stmt = mysqli_prepare($link, "
-    SELECT date, value
+    SELECT date, vitael_id, value
       FROM ncds
      WHERE client_id = ?
-       AND vitael_id  = 5
+       AND vitael_id  IN (11,12)
        AND date >= ?
      ORDER BY date ASC
 ");
 mysqli_stmt_bind_param($stmt, 'ss', $client_id, $oneYearAgo);
 mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $rTime, $rValue);
+mysqli_stmt_bind_result($stmt, $rTime, $rId, $rValue);
 
 $allReadings = [];
 while (mysqli_stmt_fetch($stmt)) {
     $allReadings[] = [
         'time'  => date('Y-m-d H:i', strtotime($rTime)),
+        'id'    => (int)$rId,
         'value' => (int)$rValue
     ];
 }
@@ -66,17 +67,17 @@ mysqli_stmt_close($stmt);
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  // Raw data loaded once
+  // 1) Load raw data once
   const rawData = <?= json_encode($allReadings, JSON_NUMERIC_CHECK) ?>;
 
-  // Define a shadow plugin for Chart.js
+  // 2) Shadow plugin
   const shadowPlugin = {
     id: 'shadow',
     beforeDatasetDraw(chart, args, options) {
       const {ctx} = chart;
       ctx.save();
       ctx.shadowColor = options.color;
-      ctx.shadowBlur = options.blur;
+      ctx.shadowBlur  = options.blur;
       ctx.shadowOffsetX = options.offsetX;
       ctx.shadowOffsetY = options.offsetY;
     },
@@ -86,33 +87,48 @@ mysqli_stmt_close($stmt);
   };
   Chart.register(shadowPlugin);
 
-  // Create chart context
+  // 3) Initialize Chart.js
   const ctx = document.getElementById('rateLineChart').getContext('2d');
 
-  // Create gradient fill
-  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
-  gradient.addColorStop(0, 'rgba(46, 204, 113, 0.4)');
-  gradient.addColorStop(1, 'rgba(46, 204, 113, 0)');
+  // Gradient for systolic (red) and diastolic (blue)
+  const gradSys = ctx.createLinearGradient(0,0,0,400);
+  gradSys.addColorStop(0, 'rgba(231,76,60,0.4)');
+  gradSys.addColorStop(1, 'rgba(231,76,60,0)');
+  const gradDia = ctx.createLinearGradient(0,0,0,400);
+  gradDia.addColorStop(0, 'rgba(52,152,219,0.4)');
+  gradDia.addColorStop(1, 'rgba(52,152,219,0)');
 
-  // Instantiate Chart
   const rateChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: [],
-      datasets: [{
-        label: 'Heart Rate (BPM)',
-        data: [],
-        fill: true,
-        backgroundColor: gradient,
-        borderColor: '#2ecc71',
-        borderWidth: 3,
-        tension: 0.3,
-        pointRadius: 5,
-        pointHoverRadius: 7,
-        pointBackgroundColor: '#ffffff',
-        pointBorderColor: '#2ecc71',
-        pointBorderWidth: 2
-      }]
+      datasets: [
+        {
+          label: 'Systolic (mmHg)',
+          data: [],
+          fill: true,
+          backgroundColor: gradSys,
+          borderColor: '#e74c3c',
+          borderWidth: 3,
+          tension: 0.3,
+          pointRadius: 4,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#e74c3c',
+          pointBorderWidth: 2
+        },
+        {
+          label: 'Diastolic (mmHg)',
+          data: [],
+          fill: true,
+          backgroundColor: gradDia,
+          borderColor: '#3498db',
+          borderWidth: 3,
+          tension: 0.3,
+          pointRadius: 4,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#3498db',
+          pointBorderWidth: 2
+        }
+      ]
     },
     plugins: [shadowPlugin],
     options: {
@@ -120,12 +136,7 @@ mysqli_stmt_close($stmt);
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       animation: {
-        tension: {
-          duration: 800,
-          easing: 'easeOutQuart',
-          from: 0.4,
-          to: 0.3
-        }
+        tension: { duration: 800, easing: 'easeOutQuart', from: 0.3, to: 0.3 }
       },
       plugins: {
         shadow: {
@@ -134,9 +145,14 @@ mysqli_stmt_close($stmt);
           offsetX: 0,
           offsetY: 8
         },
+        legend: {
+          display: true,
+          position: 'left',
+          labels: { boxWidth: 12, padding: 12 }
+        },
         title: {
           display: true,
-          text: 'Heart Rate',
+          text: 'Blood Pressure',
           font: { size: 18, weight: 'bold' }
         },
         tooltip: {
@@ -144,69 +160,68 @@ mysqli_stmt_close($stmt);
           titleFont: { size: 14, weight: 'bold' },
           bodyFont: { size: 12 },
           callbacks: {
-            label: context => ` ${context.parsed.y} BPM at ${context.label}`
+            label: ctx => ` ${ctx.parsed.y} mmHg at ${ctx.label}`
           }
-        },
-        legend: { display: false }
+        }
       },
       scales: {
         x: {
           type: 'category',
-          title: {
-            display: true,
-            text: 'Date / Time',
-            font: { size: 14 }
-          },
+          title: { display: true, text: 'Date / Time', font: { size: 14 } },
           ticks: { maxRotation: 45, minRotation: 45, autoSkip: true },
           grid: { color: 'rgba(0,0,0,0.05)' }
         },
         y: {
-          suggestedMin: 50,
-          suggestedMax: 160,
-          title: {
-            display: true,
-            text: 'BPM',
-            font: { size: 14 }
-          },
+          suggestedMin: 40,
+          suggestedMax: 200,
+          title: { display: true, text: 'mmHg', font: { size: 14 } },
           grid: { color: 'rgba(0,0,0,0.05)' }
         }
       }
     }
   });
 
-  // Function to update chart based on date filters
+  // 4) Update chart for given range
   function updateChart() {
     const from = new Date(document.getElementById('lc_from').value);
-    const to = new Date(document.getElementById('lc_to').value + 'T23:59:59');
+    const to   = new Date(document.getElementById('lc_to').value + 'T23:59:59');
+
     const filtered = rawData.filter(pt => {
       const d = new Date(pt.time.replace(' ', 'T'));
       return d >= from && d <= to;
     });
 
-    rateChart.data.labels = filtered.map(pt => pt.time);
-    rateChart.data.datasets[0].data = filtered.map(pt => pt.value);
+    const sysData = filtered
+      .filter(pt => pt.id === 11)
+      .map(pt => ({ x: pt.time, y: pt.value }));
+    const diaData = filtered
+      .filter(pt => pt.id === 12)
+      .map(pt => ({ x: pt.time, y: pt.value }));
+
+    rateChart.data.datasets[0].data = sysData;
+    rateChart.data.datasets[1].data = diaData;
     rateChart.options.plugins.title.text =
-      `Heart Rate: ${document.getElementById('lc_from').value} → ${document.getElementById('lc_to').value}`;
+      `Blood Pressure: ${document.getElementById('lc_from').value} → ${document.getElementById('lc_to').value}`;
+
     rateChart.update();
   }
 
-  // Wire up controls
+  // 5) Wire controls
   document.getElementById('lc_from').addEventListener('change', updateChart);
   document.getElementById('lc_to').addEventListener('change', updateChart);
 
   document.getElementById('preset1m_chart').addEventListener('click', () => {
     const today = new Date().toISOString().slice(0,10);
-    const past = new Date(Date.now() - 30*24*60*60*1000).toISOString().slice(0,10);
+    const past  = new Date(Date.now() - 30*24*60*60*1000).toISOString().slice(0,10);
     document.getElementById('lc_from').value = past;
-    document.getElementById('lc_to').value = today;
+    document.getElementById('lc_to').value   = today;
     updateChart();
   });
-
   document.getElementById('preset1y_chart').addEventListener('click', () => {
     const today = new Date().toISOString().slice(0,10);
-    const past = new Date(Date.now() - 365*24*60*60*1000).toISOString().slice(0,10);
+    const past  = new Date(Date.now() - 365*24*60*60*1000).toISOString().slice(0,10);
     document.getElementById('lc_from').value = past;
-    document.getElementById('lc_to').value = today;
+    document.getElementById('lc_to').value   = today;
     updateChart();
   });
 

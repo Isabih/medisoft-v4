@@ -82,51 +82,69 @@
 									&nbsp;<b>Village</b>&nbsp;:&nbsp;<?= strtoupper($data['village']); ?>
 								</div>
 							</div>
-
 							<fieldset class="col-md-5 border border-warning rounded m-1" style="font-size:16px;">
 								<legend class="text-info" style="font-size:medium;">Status du patient au debut de
 									Treatement</legend>
 								<div class="d-flex">
+									<div class="mr-4" style="width: 50%;">
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= 'Gastric'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+										</div>
 
+										<div class="p-1 bd-highlight">
+											<b>TA (Pressure/Rate)</b> :
+											<span style="border-bottom: 1px solid #000;">
+												<?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?>
+											</span> <br>
+											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
+										</div>
 
+									</div>
 
 
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $labResults[296] ?? 'Not Available'; ?>
+											<?= $labResults[296] ?? 'Not Done'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-											<?= $labResults[243] ?? 'Not Available'; ?>
+											<?= $labResults[243] ?? 'Not Done'; ?>
 										</div>
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
 												&nbsp;<span style="border-bottom: 1px solid #000;">
-													<?= $labResults[119] ?? 'Not Available'; ?>
+													<?= $labResults[119] ?? 'Not Done'; ?>
 												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
-										<div class="p-1 bd-highlight">
-											&nbsp;<b>type of diabete</b>&nbsp;:&nbsp;
-											<?= $vitals['type'] ?? 'N/A'; ?>
-										</div>
 									</div>
 
-									<div class="p-1 bd-highlight">
-										<b>TA (Pressure/Rate)</b> :
-										<span style="border-bottom: 1px solid #000;">
-											<?= $vitals['Pressure'] ?? 'N/A'; ?>
-										</span> <br>
-										<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
-									</div>
+								</div>
+							</fieldset>
+							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
+								<legend class="text-info" style="font-size:medium;">Treatment</legend>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28';//$date; ?>
+								</div>
+								<h4 class="p-2 bold">Substitution</h4>
+								<div class="p-1 bd-highlight">
 
 									&nbsp;<b>1ere: Raison</b> (<font color=blue>
 										<?= $vitals['Raison'] ?? 'N/A'; ?>
 									</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28';//$date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -147,22 +165,22 @@
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-consult-tab" data-bs-toggle="tab"
 								data-bs-target="#nav-consult" type="button" role="tab" aria-controls="nav-consult"
-								aria-selected="true" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								aria-selected="true" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('DIABETE', 0, 7); ?></button>&nbsp;
 
 							<button class="nav-link border border-info mr-1  custom-hover" id="nav-exam-tab" data-bs-toggle="tab"
 								data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam"
-								aria-selected="false" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
 
 							<button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
 								data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
-								aria-selected="false" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
 							<button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
 								type="button" role="tab" aria-controls="nav-med"
-								aria-selected="false" style=" border-radius:25px;width:auto; background-color:oldlace; color: #000;">
+								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -227,14 +245,14 @@
 									<td>Creatinine</td>
 								</tr>
 								<tr style="font-size: medium;">
-									<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 									<td rowspan="2"></td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 									<td rowspan="2">&nbsp;</td>
 									<td rowspan="2"></td>
 									<td>&nbsp;</td>
@@ -305,11 +323,11 @@
 								<td>Asthma classification <br>/TTT</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -452,13 +470,18 @@
 								<td>Fond d'Oeil</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<!-- <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td> -->
+								<td>179/112</td>
+								<td>174/117</td>
+								<td>128/71</td>
+								<td>145/84</td>
+								<td>157/114</td>
+								<td></td>
 								<td rowspan="2"></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -471,14 +494,14 @@
 								<td rowspan="2"></td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= '1A' ?? 'N/A'; ?> </td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<td><?= '6A' ?? 'N/A'; ?> </td>
+								<td><?= '6A' ?? 'N/A'; ?> </td>
+								<td><?= '6A' ?? 'N/A'; ?> </td>
+								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
+								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
+								<td></td>								
+								<td></td>								
+								<td></td>								
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
