@@ -502,27 +502,29 @@ function handleFetchedDataUPID(data) {
 
   // Display in Bootstrap card
   container.innerHTML = `
-  <div class="card-header bg-light text-secondary">
-    Patient Details (via UPI)
-  </div>
-  <div class="card-body">
-    <h5 class="card-title">${fullName}</h5>
-    <p class="card-text">
-      <strong>UPI:</strong> ${upi}<br>
-      <strong>NID:</strong> ${nid}<br>
-      <strong>NID Application #:</strong> ${nidApp}<br>
-      <strong>Date of Birth:</strong> ${dob}<br>
-      <strong>Gender:</strong> ${gender}<br>
-      <strong>Phone:</strong> ${phone}<br>
-      <strong>Address:</strong><br>
-      <span class="ms-3">
-        <strong>Line:</strong> ${addressLine}<br>
-        <strong>City:</strong> ${city}<br>
-        <strong>District:</strong> ${district}<br>
-        <strong>Province:</strong> ${state}
-      </span>
-    </p>
-  </div>
+    <div class="card shadow-sm ">
+      <div class="card-header bg-light text-secondary">
+        Patient Details (via UPI)
+      </div>
+      <div class="card-body">
+        <h5 class="card-title">${fullName}</h5>
+        <p class="card-text">
+          <strong>UPI:</strong> ${upi}<br>
+          <strong>NID:</strong> ${nid}<br>
+          <strong>NID Application #:</strong> ${nidApp}<br>
+          <strong>Date of Birth:</strong> ${dob}<br>
+          <strong>Gender:</strong> ${gender}<br>
+          <strong>Phone:</strong> ${phone}<br>
+          <strong>Address:</strong><br>
+          <span class="ms-3">
+            <strong>Line:</strong> ${addressLine}<br>
+            <strong>City:</strong> ${city}<br>
+            <strong>District:</strong> ${district}<br>
+            <strong>Province:</strong> ${state}
+          </span>
+        </p>
+      </div>
+    </div>
   `;
 
   // Fill input fields if needed
@@ -605,26 +607,28 @@ function handleFetchedDataFromNID(data) {
 
   // Display in Bootstrap card
   container.innerHTML = `
-  <div class="card-header bg-light text-secondary">
-    Citizen Details (via NID)
-  </div>
-  <div class="card-body">
-    <h5 class="card-title">${postname} ${surname}</h5>
-    <p class="card-text">
-      <strong>NID:</strong> ${nid}<br>
-      <strong>UPI:</strong> ${upi}<br>
-      <strong>Date of Birth:</strong> ${dob}<br>
-      <strong>Gender:</strong> ${gender}<br>
-      <strong>Address:</strong><br>
-      <span class="ms-3">
-        <strong>Province:</strong> ${province}<br>
-        <strong>District:</strong> ${district}<br>
-        <strong>Sector:</strong> ${sector}<br>
-        <strong>Cell:</strong> ${cell}<br>
-        <strong>Village:</strong> ${village}
-      </span>
-    </p>
-  </div>
+    <div class="card shadow-sm">
+      <div class="card-header bg-light text-secondary">
+        Citizen Details (via NID)
+      </div>
+      <div class="card-body">
+        <h5 class="card-title">${postname} ${surname}</h5>
+        <p class="card-text">
+          <strong>NID:</strong> ${nid}<br>
+          <strong>UPI:</strong> ${upi}<br>
+          <strong>Date of Birth:</strong> ${dob}<br>
+          <strong>Gender:</strong> ${gender}<br>
+          <strong>Address:</strong><br>
+          <span class="ms-3">
+            <strong>Province:</strong> ${province}<br>
+            <strong>District:</strong> ${district}<br>
+            <strong>Sector:</strong> ${sector}<br>
+            <strong>Cell:</strong> ${cell}<br>
+            <strong>Village:</strong> ${village}
+          </span>
+        </p>
+      </div>
+    </div>
   `;
 
   // Fill input fields if needed
