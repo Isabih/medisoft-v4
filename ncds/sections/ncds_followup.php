@@ -97,13 +97,13 @@
 											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Weight</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
 										</div>
 
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['Pressure'] ?? 'N/A'; ?>
+												<?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -136,7 +136,7 @@
 							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
 								<legend class="text-info" style="font-size:medium;">Treatment</legend>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= $date; ?>
+									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28';//$date; ?>
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
@@ -144,7 +144,7 @@
 									&nbsp;<b>1ere: Raison</b> (<font color=blue>
 										<?= $vitals['Raison'] ?? 'N/A'; ?>
 									</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28';//$date; ?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -470,14 +470,19 @@
 								<td>Fond d'Oeil</td>
 							</tr>
 							<tr style="font-size: medium;">
+								<!-- <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td rowspan="2">Negative</td>
+								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td> -->
+								<td>179/112</td>
+								<td>174/117</td>
+								<td>128/71</td>
+								<td>145/84</td>
+								<td>157/114</td>
+								<td></td>
+								<td rowspan="2"></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -492,10 +497,10 @@
 								<td><?= '6A' ?? 'N/A'; ?> </td>
 								<td><?= '6A' ?? 'N/A'; ?> </td>
 								<td><?= '6A' ?? 'N/A'; ?> </td>
-								<td><?= '6A' ?? 'N/A'; ?> </td>
 								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
 								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
-								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
+								<td></td>								
+								<td></td>								
 								<td></td>								
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
