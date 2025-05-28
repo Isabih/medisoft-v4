@@ -5,4 +5,4 @@
 <!-- `here we update existing patient -->
 <!-- `here we delete a patient -->
 
-http://localhost/hie/medisoft-API/APIs/all_patients.php
+http://localhost/hie/medisoft/medisoft-API/APIs/all_patients.php
