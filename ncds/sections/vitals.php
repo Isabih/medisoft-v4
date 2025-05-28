@@ -4,24 +4,23 @@ $clientId = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 
 if (!$clientId || !$date) {
-    return; // Or just exit quietly so nothing hangs
-
+    return;
 }
 
 error_log("client_id: $clientId, date: $date");
 
 $apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date";
-error_log("API URL: $apiUrl");
+$month = date('m', strtotime($date));
+$year = date('Y', strtotime($date));
+$pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&month=$month&year=$year";
 
+// Fetch general vitals and lab results
 $json = file_get_contents($apiUrl);
 if ($json === false) {
     die("Failed to fetch data from API");
 }
 
-error_log("API response: $json");
-
 $dataDecoded = json_decode($json, true);
-
 if (!is_array($dataDecoded)) {
     die("Decoded data is not an array.");
 }
@@ -29,7 +28,7 @@ if (!is_array($dataDecoded)) {
 $vitals = [];
 $labResults = [];
 
-// ✅ Handle vitals
+// ✅ Handle general vitals
 if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
     foreach ($dataDecoded['vitals'] as $row) {
         if (isset($row['vitael_id']) && in_array($row['vitael_id'], [4, 6, 7, 8, 9, 10])) {
@@ -39,20 +38,22 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
         }
     }
 }
-// if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
-//     foreach ($dataDecoded['vitals'] as $row) {
-//         $name = $row['vitael'] ?? 'Unknown';
-//         $id = $row['vitael_id'] ?? 0;
 
-//         if (in_array($id, [4, 6, 7, 8, 9, 10])) {
-//             $vitals[$name] = !empty($row['comment']) ? $row['comment'] : '[No comment]';
-//         } else {
-//             $vitals[$name] = !empty($row['value']) ? $row['value'] : '[No value]';
-//         }
-//     }
-// }
+// ✅ Handle pressure (monthly)
+$pressureJson = file_get_contents($pressureApiUrl);
+if ($pressureJson !== false) {
+    $pressureData = json_decode($pressureJson, true);
+    if (is_array($pressureData) && isset($pressureData['vitals'])) {
+        foreach ($pressureData['vitals'] as $row) {
+            $period = date('F Y', strtotime($row['date']));
+            $vitals[$row['vitael']] = $row['value']; // Pressure uses comment
+        }
+    }
+} else {
+    error_log("Failed to fetch pressure data");
+}
 
-
+// ✅ Handle lab results
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
     foreach ($dataDecoded['lab_results'] as $lab) {
         if (isset($lab['pos_neg_result'])) {
@@ -70,3 +71,5 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
         }
     }
 }
+
+// You can now use $vitals and $labResults for display, processing, or rendering.
