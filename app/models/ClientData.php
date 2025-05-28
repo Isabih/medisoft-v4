@@ -9,31 +9,61 @@ class ClientData
         $this->conn = $db;
     }
 
+    // ✅ Get all vital signs except Blood Pressure for a specific day
     public function getVitalSignsWithNames($clientId, $date)
     {
-        $query = "SELECT cd.client_id, cd.value,cd.comment,cd.vitael_id, v.vitael, cd.date_admission,
-                cd.date FROM ncds cd LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date";
+        $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
+                  FROM ncds cd 
+                  LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+                  WHERE cd.client_id = :client_id 
+                    AND DATE(cd.date) = :date
+                    AND cd.vitael_id NOT IN (11, 12)";
 
-        error_log("Running query for client_id=$clientId and date=$date");
+        error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-        $stmt->bindParam(':date', $date); // Ensure format is 'YYYY-MM-DD'
+        $stmt->bindParam(':date', $date);
         $stmt->execute();
 
         return $stmt;
     }
+
+    // ✅ Get Blood Pressure readings (11 & 12) for a full month
+    public function getVitalSignsPressureOnly($clientId, $month, $year)
+    {
+        $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
+                  FROM ncds cd 
+                  LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+                  WHERE cd.client_id = :client_id 
+                    AND cd.vitael_id IN (11, 12)
+                    AND MONTH(cd.date) = :month 
+                    AND YEAR(cd.date) = :year";
+
+        error_log("Fetching pressure vitals for client_id=$clientId in $month/$year");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':month', $month, PDO::PARAM_INT);
+        $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt;
+    }
+
+    // ✅ Get lab results by specific date
     public function getLabResultsForClient($clientId, $date)
     {
         $query = "SELECT 
-                lr.pos_neg_result,lr.comment,
-                lr.exam_id,
-                lr.client_id,
-                lr.date
-              FROM lab_results lr
-              WHERE lr.exam_id IN (119, 243, 296)
-                AND lr.client_id = :client_id
-                AND DATE(lr.date) = :date";
+                    lr.pos_neg_result,
+                    lr.comment,
+                    lr.exam_id,
+                    lr.client_id,
+                    lr.date
+                  FROM lab_results lr
+                  WHERE lr.exam_id IN (119, 243, 296)
+                    AND lr.client_id = :client_id
+                    AND DATE(lr.date) = :date";
 
         error_log("Fetching lab results for client_id=$clientId on date=$date");
 
@@ -44,20 +74,4 @@ class ClientData
 
         return $stmt;
     }
-
-
-
-
-
-    // public function getRaison()
-    // {
-    //     $query = "SELECT raison, date FROM ncds 
-    //           WHERE raison IS NOT NULL AND client_id = :client_id AND date = :date";
-
-    //     $stmt = $this->conn->prepare($query);
-    // $stmt->bindParam(':client_id', $clientId);
-    // $stmt->bindParam(':date', $date);
-    //     $stmt->execute();
-    //     return $stmt;
-    // }
 }
