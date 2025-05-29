@@ -84,6 +84,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h5 class="text-center mb-3"><b>Appointment List</b></h5>
             <table class="table table-striped table-bordered">
                 <thead style="background-color: aliceblue;">
+                    <?php
+                    $pdo = new PDO("mysql:host=localhost;dbname=gihogwenew", "root", "Hadassah");
+                    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+                    $stmt = $pdo->query("SELECT DISTINCT a.client_id, a.app_date, a.comorbidity, p.beneficiary AS client_name, p.tel FROM appointement a JOIN patients p ON a.client_id = p.patient_id WHERE a.status = 1 AND a.deleted = 0  AND a.comorbidity !=0 ORDER BY a.app_date DESC");
+
+                    $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+                    $comorbidity_names = [
+                        1 => 'Asthma',
+                        2 => 'Diabetes',
+                        3 => 'Hypertension'
+                    ];
+                    ?>
+
                     <tr>
                         <th>Clients</th>
                         <th>Checkup</th>
@@ -93,85 +108,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>John</td>
-                        <td>1 month</td>
-                        <td>2025-04-22</td>
-                        <td>Hypertension</td>
-                        <td>
-                            <form action="send_sms.php" method="post">
-                                <input type="hidden" name="client_name" value="John">
-                                <input type="hidden" name="phone_number" value="+1234567892">
-                                <button type="submit" class="btn btn-danger">SMS</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Mary</td>
-                        <td>2 months</td>
-                        <td>2025-03-18</td>
-                        <td>Diabetes</td>
-                        <td>
-                            <form action="send_sms.php" method="post">
-                                <input type="hidden" name="client_name" value="Mary">
-                                <input type="hidden" name="phone_number" value="+1234567893">
-                                <button type="submit" class="btn btn-danger">SMS</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>John</td>
-                        <td>1 month</td>
-                        <td>2025-04-22</td>
-                        <td>Hypertension</td>
-                        <td>
-                            <form action="send_sms.php" method="post">
-                                <input type="hidden" name="client_name" value="John">
-                                <input type="hidden" name="phone_number" value="+1234567892">
-                                <button type="submit" class="btn btn-danger">SMS</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Mary</td>
-                        <td>2 months</td>
-                        <td>2025-03-18</td>
-                        <td>Diabetes</td>
-                        <td>
-                            <form action="send_sms.php" method="post">
-                                <input type="hidden" name="client_name" value="Mary">
-                                <input type="hidden" name="phone_number" value="+1234567893">
-                                <button type="submit" class="btn btn-danger">SMS</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>John</td>
-                        <td>1 month</td>
-                        <td>2025-04-22</td>
-                        <td>Hypertension</td>
-                        <td>
-                            <form action="send_sms.php" method="post">
-                                <input type="hidden" name="client_name" value="John">
-                                <input type="hidden" name="phone_number" value="+1234567892">
-                                <button type="submit" class="btn btn-danger">SMS</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Mary</td>
-                        <td>2 months</td>
-                        <td>2025-03-18</td>
-                        <td>Diabetes</td>
-                        <td>
-                            <form action="send_sms.php" method="post">
-                                <input type="hidden" name="client_name" value="Mary">
-                                <input type="hidden" name="phone_number" value="+1234567893">
-                                <button type="submit" class="btn btn-danger">SMS</button>
-                            </form>
-                        </td>
-                    </tr>
+                    <?php foreach ($appointments as $appt): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($appt['client_name']) ?></td>
+                            <td>1 month</td> <!-- Demo value for Checkup -->
+                            <td><?= htmlspecialchars($appt['app_date']) ?></td>
+                            <td><?= $comorbidity_names[$appt['comorbidity']] ?? 'Unknown' ?></td>
+                            <td>
+                                <form action="send_sms.php" method="post">
+                                    <input type="hidden" name="client_name"
+                                        value="<?= htmlspecialchars($appt['client_name']) ?>">
+                                    <input type="hidden" name="tel" value="<?= htmlspecialchars($appt['tel']) ?>">
+                                    <button type="submit" class="btn btn-danger">SMS</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
+
             </table>
         </div>
 
