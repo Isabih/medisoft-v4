@@ -1,16 +1,22 @@
 <form id="ncd-form">
   <div class="d-flex">
-    <input type="radio" name="zone" name="zone-z" value="Z" class="mx-1" required>
-    <label for="zone-z">Z</label>
-    <input type="radio" name="zone" name="zone-hz" value="HZ" class="mx-1">
-    <label for="zone-hz">HZ</label>
-    <input type="radio" name="zone" name="zone-hd" value="HD" class="mx-1">
-    <label for="zone-hd">HD</label> ,
-    <!-- radio button for NC,AC and this considered case  -->
-    <input type="radio" name="case" name="case-nc" value="NC" class="mx-1">
-    <label for="case-nc">NC</label>
-    <input type="radio" name="case" name="case-ac" value="AC" class="mx-1">
-    <label for="case-ac">AC</label> ,&nbsp;&nbsp;
+<!-- Corrected Zone radios -->
+<input type="radio" name="zone" id="zone-z" value="Z" class="mx-1" required>
+<label for="zone-z">Z</label>
+
+<input type="radio" name="zone" id="zone-hz" value="HZ" class="mx-1">
+<label for="zone-hz">HZ</label>
+
+<input type="radio" name="zone" id="zone-hd" value="HD" class="mx-1">
+<label for="zone-hd">HD</label> ,&nbsp;&nbsp;
+
+<!-- Corrected Case radios -->
+<input type="radio" name="case" id="case-nc" value="NC" class="mx-1">
+<label for="case-nc">NC</label>
+
+<input type="radio" name="case" id="case-ac" value="AC" class="mx-1">
+<label for="case-ac">AC</label> ,&nbsp;&nbsp;
+
 
     <input type="hidden" name="date" id="date" placeholder="Date" class="live-input mx-1" value="<?= $date ?>" required>
     <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
@@ -24,7 +30,9 @@
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
     <input type="text" name="height" placeholder="Height" class="live-input mx-1 rounded" size="5">
     <input type="text" name="poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
-    <input type="text" name="pressure" placeholder="Pressure (e.g., 120/80)" class="live-input mx-1 rounded" size="10">
+    <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
+    <font size=+2>/</font>
+    <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
     <input type="text" name="rate" placeholder="Rate" class="live-input mx-1 rounded" size="5">
     <input type="text" name="raison" placeholder="Raison" class="live-input mx-1 rounded" size="15">
   </div>
@@ -83,6 +91,7 @@
       });
     });
   });
+
 
   function loadInsertedValues(client_id) {
     fetch(`http://localhost/hie/medisoft/app/api/fetch_ncds.php?client_id=${client_id}`)

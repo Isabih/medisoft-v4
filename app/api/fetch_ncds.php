@@ -13,11 +13,15 @@ if (!$client_id) {
 $db = new Database();
 $conn = $db->connect();
 
+$date = date('Y-m-d');
+
 $sql = "SELECT vs.vitael, n.value, n.comment
         FROM ncds n
         JOIN vitael_sign vs ON n.vitael_id = vs.id
-        WHERE n.client_id = ?";
+        WHERE n.client_id = ? AND n.date = ?";
+
 $stmt = $conn->prepare($sql);
-$stmt->execute([$client_id]);
+$stmt->execute([$client_id, $date]);
 
 echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
+
