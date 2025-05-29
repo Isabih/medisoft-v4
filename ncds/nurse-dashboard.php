@@ -44,7 +44,7 @@ mysqli_stmt_bind_result($stmt, $missedYesterday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// 4) Next 5 Upcoming Appointments
+// 4) All Upcoming Appointments (for client-side filter & pagination)
 $stmt = mysqli_prepare($link,
   "SELECT a.appointement, a.`date`, c.beneficiary
      FROM appointement a
@@ -52,8 +52,7 @@ $stmt = mysqli_prepare($link,
     WHERE a.`date` >= ?
       AND a.status = 1
       AND a.deleted = 0
-    ORDER BY a.`date` ASC
-    LIMIT 5"
+    ORDER BY a.`date` ASC"
 );
 mysqli_stmt_bind_param($stmt, 's', $today);
 mysqli_stmt_execute($stmt);
@@ -64,8 +63,7 @@ while (mysqli_stmt_fetch($stmt)) {
     $upcoming[] = [
       'name'    => $patientName,
       'checkup' => $chkType,
-      'date'    => $chkDate,
-      'drug'    => 'N/A'
+      'date'    => $chkDate
     ];
 }
 mysqli_stmt_close($stmt);
@@ -170,7 +168,6 @@ $lowCount = count($lowProducts);
             <span class="iconify me-2" data-icon="mdi:medicine-box-outline" data-inline="false"></span>
             Drugs Low in Stock
           </div>
-          <!-- Pagination controls -->
           <nav>
             <ul id="lowStockPagination" class="pagination pagination-sm mb-0"></ul>
           </nav>
@@ -179,41 +176,42 @@ $lowCount = count($lowProducts);
       </div>
     </div>
 
-    <!-- Right: Appointments Table -->
+    <!-- Right: Appointments Table with live filter & pagination -->
     <div class="col-lg-8">
       <div class="card shadow-sm">
         <div class="card-header bg-light">
           <span class="iconify me-2" data-icon="mdi:account-group-outline" data-inline="false"></span>
           Upcoming Appointments
         </div>
-        <div class="table-responsive">
-          <table class="table mb-0 align-middle">
-            <thead class="table-light">
-              <tr>
-                <th>Name</th>
-                <th>Checkup</th>
-                <th>Date</th>
-                <th>Drug</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php foreach($upcoming as $apt): ?>
+        <div class="card-body">
+          <div class="row g-2 mb-3">
+            <div class="col-auto">
+              <input type="date" id="apt_from" class="form-control" value="<?= $today ?>">
+            </div>
+            <div class="col-auto">
+              <input type="date" id="apt_to" class="form-control" value="<?= $today ?>">
+            </div>
+            <div class="col-auto">
+              <button class="btn btn-outline-secondary" id="apt_preset_week">Last 7d</button>
+              <button class="btn btn-outline-secondary" id="apt_preset_month">Last 30d</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+              <thead class="table-light">
                 <tr>
-                  <td><?= htmlspecialchars($apt['name'])    ?></td>
-                  <td><?= htmlspecialchars($apt['checkup']) ?></td>
-                  <td><?= htmlspecialchars($apt['date'])    ?></td>
-                  <td><?= htmlspecialchars($apt['drug'])    ?></td>
-                  <td><button class="btn btn-sm btn-primary">View</button></td>
+                  <th>Name</th>
+                  <th>Checkup</th>
+                  <th>Date</th>
+                  <th>Action</th>
                 </tr>
-              <?php endforeach; ?>
-              <?php if(empty($upcoming)): ?>
-                <tr>
-                  <td colspan="5" class="text-center text-muted">No upcoming appointments</td>
-                </tr>
-              <?php endif; ?>
-            </tbody>
-          </table>
+              </thead>
+              <tbody id="upcomingBody"></tbody>
+            </table>
+          </div>
+          <nav class="mt-3">
+            <ul id="upcomingPagination" class="pagination justify-content-center mb-0"></ul>
+          </nav>
         </div>
       </div>
     </div>
@@ -221,65 +219,110 @@ $lowCount = count($lowProducts);
 </div>
 
 <script>
-// Pass PHP array into JS
+// Data from PHP
 const lowProducts = <?= json_encode($lowProducts, JSON_NUMERIC_CHECK) ?>;
+const upcomingList = <?= json_encode($upcoming) ?>;
 
-const itemsPerPage = 5;
-let currentPage = 1;
-const totalItems = lowProducts.length;
-const totalPages = Math.ceil(totalItems / itemsPerPage);
-
+// Low stock pagination
+const lowItemsPerPage = 5;
+let lowPage = 1;
+const lowTotalPages = Math.ceil(lowProducts.length / lowItemsPerPage);
 function renderLowStock() {
   const listEl = document.getElementById('lowStockList');
   listEl.innerHTML = '';
-  const start = (currentPage - 1) * itemsPerPage;
-  const pageItems = lowProducts.slice(start, start + itemsPerPage);
-  pageItems.forEach(p => {
+  const start = (lowPage - 1) * lowItemsPerPage;
+  lowProducts.slice(start, start + lowItemsPerPage).forEach(p => {
     const li = document.createElement('li');
     li.className = 'list-group-item d-flex justify-content-between align-items-center';
-    li.innerHTML = `
-      ${p.description}
-      <span class="badge bg-danger rounded-pill">${p.qtty}</span>
-    `;
+    li.innerHTML = `${p.description}<span class="badge bg-danger rounded-pill">${p.qtty}</span>`;
     listEl.appendChild(li);
   });
-  renderPagination();
-}
-
-function renderPagination() {
   const pagEl = document.getElementById('lowStockPagination');
   pagEl.innerHTML = '';
-
-  if (totalPages <= 1) {
-    pagEl.style.display = 'none';
-    return;
-  }
-  pagEl.style.display = 'flex';
-
-  const prevLi = document.createElement('li');
-  prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
-  prevLi.innerHTML = `<a class="page-link" href="#" aria-label="Previous">&laquo;</a>`;
-  prevLi.addEventListener('click', e => {
-    e.preventDefault();
-    if (currentPage > 1) {
-      currentPage--;
+  if (lowTotalPages < 2) return;
+  ['prev','next'].forEach(dir => {
+    const li = document.createElement('li');
+    li.className = 'page-item ' +
+      ((dir==='prev' && lowPage===1)||(dir==='next'&&lowPage===lowTotalPages) ? 'disabled':'' );
+    li.innerHTML = `<a class="page-link" href="#">${dir==='prev'?'«':'»'}</a>`;
+    li.onclick = e => {
+      e.preventDefault();
+      lowPage += dir==='prev'?-1:1;
+      lowPage = Math.min(Math.max(lowPage,1),lowTotalPages);
       renderLowStock();
-    }
+    };
+    pagEl.appendChild(li);
   });
-  pagEl.appendChild(prevLi);
-
-  const nextLi = document.createElement('li');
-  nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
-  nextLi.innerHTML = `<a class="page-link" href="#" aria-label="Next">&raquo;</a>`;
-  nextLi.addEventListener('click', e => {
-    e.preventDefault();
-    if (currentPage < totalPages) {
-      currentPage++;
-      renderLowStock();
-    }
-  });
-  pagEl.appendChild(nextLi);
 }
 
-document.addEventListener('DOMContentLoaded', renderLowStock);
+// Upcoming filter & pagination
+const aptItemsPerPage = 5;
+let aptPage = 1;
+function filterUpcoming() {
+  const from = new Date(document.getElementById('apt_from').value);
+  const to   = new Date(document.getElementById('apt_to').value + 'T23:59:59');
+  return upcomingList.filter(a => {
+    const d = new Date(a.date);
+    return d>=from && d<=to;
+  });
+}
+function renderUpcoming() {
+  const filtered = filterUpcoming();
+  const totalPages = Math.ceil(filtered.length/aptItemsPerPage) || 1;
+  aptPage = Math.min(aptPage, totalPages);
+  const start = (aptPage-1)*aptItemsPerPage;
+  const slice = filtered.slice(start, start+aptItemsPerPage);
+
+  const body = document.getElementById('upcomingBody');
+  body.innerHTML = '';
+  slice.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${a.name}</td>
+      <td>${a.checkup}</td>
+      <td>${a.date}</td>
+      <td><button class="btn btn-sm btn-primary">View</button></td>
+    `;
+    body.appendChild(tr);
+  });
+  // pagination
+  const pag = document.getElementById('upcomingPagination');
+  pag.innerHTML = '';
+  ['prev','next'].forEach(dir => {
+    const li = document.createElement('li');
+    li.className = 'page-item ' +
+      ((dir==='prev' && aptPage===1)||(dir==='next'&&aptPage===totalPages)?'disabled':'');
+    li.innerHTML = `<a class="page-link" href="#">${dir==='prev'?'«':'»'}</a>`;
+    li.onclick = e => {
+      e.preventDefault();
+      aptPage += dir==='prev'?-1:1;
+      aptPage = Math.min(Math.max(aptPage,1),totalPages);
+      renderUpcoming();
+    };
+    pag.appendChild(li);
+  });
+}
+
+// Presets & listeners
+document.getElementById('apt_preset_week').onclick = () => {
+  const today = new Date();
+  const past  = new Date(Date.now() - 7*24*3600*1000);
+  document.getElementById('apt_from').value = past.toISOString().slice(0,10);
+  document.getElementById('apt_to').value   = today.toISOString().slice(0,10);
+  aptPage = 1; renderUpcoming();
+};
+document.getElementById('apt_preset_month').onclick = () => {
+  const today = new Date();
+  const past  = new Date(Date.now() - 30*24*3600*1000);
+  document.getElementById('apt_from').value = past.toISOString().slice(0,10);
+  document.getElementById('apt_to').value   = today.toISOString().slice(0,10);
+  aptPage = 1; renderUpcoming();
+};
+document.getElementById('apt_from').onchange =
+document.getElementById('apt_to').onchange = () => { aptPage=1; renderUpcoming(); };
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderLowStock();
+  renderUpcoming();
+});
 </script>
