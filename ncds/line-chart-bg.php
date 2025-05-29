@@ -10,7 +10,7 @@ if (!$client_id) {
 		return;
 }
 
-// Pull a full year’s worth of Blood Group readings (vitael_id = 13)
+// Pull a full year’s worth of Blood Glucose readings (vitael_id = 13)
 $oneYearAgo = date('Y-m-d', strtotime('-1 year'));
 $stmt = mysqli_prepare($link, "
 		SELECT `date`, value
@@ -66,7 +66,7 @@ mysqli_stmt_close($stmt);
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-	// Raw Blood Group data
+	// Raw Blood Glucose data
 	const bgData = <?= json_encode($allBG, JSON_NUMERIC_CHECK) ?>;
 
 	// Shadow plugin
@@ -98,7 +98,7 @@ mysqli_stmt_close($stmt);
 		type: 'line',
 		data: {
 			datasets: [{
-				label: 'Blood Group Code',
+				label: 'Blood Glucose Code',
 				data: [],
 				fill: true,
 				backgroundColor: gradBG,
@@ -125,7 +125,7 @@ mysqli_stmt_close($stmt);
 				},
 				title: {
 					display: true,
-					text: 'Blood Group Over Time',
+					text: 'Blood Glucose Over Time',
 					font: { size: 18, weight: 'bold' }
 				},
 				tooltip: {
@@ -148,7 +148,7 @@ mysqli_stmt_close($stmt);
 				y: {
 					suggestedMin: 0,
 					suggestedMax: 20,
-					title: { display: true, text: 'Blood Group Code' },
+					title: { display: true, text: 'mmol/L' },
 					grid: { color: 'rgba(0,0,0,0.05)' }
 				}
 			}
