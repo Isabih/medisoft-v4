@@ -156,9 +156,7 @@ try {
     $ambulanceData = $ambulance;
 
     if ($insu === 'MUSA') {
-      $tm_ambulance_amount = ($categorie == 1)
-        ? $ambulance['line_total_ambulance'] * 1
-        : $ambulance['line_total_ambulance'] * 0.10;
+      $tm_ambulance_amount = ($categorie == 1) ? $ambulance['line_total_ambulance'] * 1 : $ambulance['line_total_ambulance'] * 0.10;
     } else {
       $tm_ambulance_amount = $ambulance['line_total_ambulance'] * ($catt / 100);
     }
