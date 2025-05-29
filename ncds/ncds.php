@@ -270,7 +270,7 @@ include 'php/fun-opd.php';
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: 440px;">
+                                aria-labelledby="v-GroupName3Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-12 ">
