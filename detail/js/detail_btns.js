@@ -31,12 +31,25 @@ document.getElementById("completeBtn").addEventListener("click", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  const clientId = document.getElementById("clientId").value;
-  const date = document.getElementById("clientDate").value;
-  const item = document.getElementById("tm_item").value;
+  const clientIdEl = document.getElementById("musaClientId");
+  const dateEl = document.getElementById("musaClientDate");
+  const itemEl = document.getElementById("musaItem");
   const musaBtn = document.getElementById("musaBtn");
-  // alert to check if no clientId or date and tm_item is selected
-  // alert(clientId + " " + date + " " + item);
+
+  if (!clientIdEl || !dateEl || !itemEl || !musaBtn) {
+    console.error("Missing form element(s)");
+    return;
+  }
+
+  const clientId = clientIdEl.value;
+  const date = dateEl.value;
+  const item = itemEl.value;
+
+  if (!clientId || !date || !item) {
+    console.warn("Required values are missing:", { clientId, date, item });
+    return;
+  }
+
   fetch(
     `http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
   )
@@ -49,6 +62,8 @@ document.addEventListener("DOMContentLoaded", () => {
         musaBtn.style.color = "white";
         musaBtn.innerText = "Already Submitted";
         musaBtn.disabled = true;
+      } else {
+        musaBtn.disabled = false;
       }
     })
     .catch((error) => {
