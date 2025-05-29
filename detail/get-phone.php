@@ -2,14 +2,13 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-
 header('Content-Type: application/json');
 
-// Get JSON input
+// Decode input
 $input = json_decode(file_get_contents('php://input'), true);
 
 // Validate required fields
-$required = ['client_id', 'date', 'appointement', 'service', 'message', 'sender'];
+$required = ['client_id', 'app_date', 'date', 'service', 'message', 'sender', 'comorbidity'];
 foreach ($required as $field) {
     if (empty($input[$field])) {
         echo json_encode(['error' => "Missing field: $field"]);
@@ -17,12 +16,14 @@ foreach ($required as $field) {
     }
 }
 
-$client_id = $input['client_id'];
-$date = $input['date'];
-$appointement = $input['appointement'];
-$service = $input['service'];
-$message = $input['message'];
-$sender = $input['sender'];
+// Extract values
+$client_id   = $input['client_id'];
+$app_date    = $input['app_date'];              // When the appointment will happen
+$date        = $input['date'];                  // Date of creating the appointment
+$service     = $input['service'];
+$message     = $input['message'];
+$sender      = $input['sender'];
+$comorbidity = intval($input['comorbidity']);
 
 // DB credentials
 $host = 'localhost';
@@ -30,13 +31,11 @@ $dbname = 'gihogwenew';
 $user = 'root';
 $password = 'Hadassah';
 
-
 try {
-    // Connect to DB
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $user, $password);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    // 1. Get phone number
+    // 1. Fetch phone number
     $stmt = $pdo->prepare("SELECT tel FROM patients WHERE patient_id = :client_id");
     $stmt->execute(['client_id' => $client_id]);
     $result = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -49,15 +48,15 @@ try {
     $phone = $result['tel'];
 
     // 2. Send SMS
-    $data = array(
-        "sender" => $sender,
+    $data = [
+        "sender"     => $sender,
         "recipients" => $phone,
-        "message" => $message,
-    );
+        "message"    => $message
+    ];
 
     $url = "https://www.intouchsms.co.rw/api/sendsms/.json";
-    $username = "dynasoft.ltd"; // InTouch API username
-    $pwd = "dynasoft.ltd1";      // InTouch API password
+    $username = "dynasoft.ltd";
+    $pwd = "dynasoft.ltd1";
 
     $data_string = http_build_query($data);
     $ch = curl_init();
@@ -74,20 +73,24 @@ try {
     $sms_response = json_decode($result, true);
 
     if ($httpcode === 200 && isset($sms_response['success'])) {
-        // 3. Store in `appointement` table
-        $stmt = $pdo->prepare("INSERT INTO appointement (client_id, appointement, date, service, comorbidity, status, deleted, deleted_at)
-        VALUES (:client_id, :appointement, :date, :service, 0, 1, 0, NOW())");
+        // 3. Insert appointment
+        $stmt = $pdo->prepare("INSERT INTO appointement 
+(client_id, app_date, date, service, comorbidity, status, deleted, deleted_at) 
+VALUES (:client_id, :app_date, :date, :service, :comorbidity, 1, 0, :deleted_at)");
 
         $stmt->execute([
-            'client_id' => $client_id,
-            'appointement' => $appointement, // note spelling match
-            'date' => $date,
-            'service' => $service
+            ':client_id'   => $client_id,
+            ':app_date'    => $app_date,
+            ':date'        => $date, // ✅ Use the value you extracted earlier
+            ':service'     => $service,
+            ':comorbidity' => $comorbidity,
+            ':deleted_at'  => '0000-00-00 00:00:00'
         ]);
 
 
+
         echo json_encode([
-            'status' => 'SMS sent and appointement saved.',
+            'status' => 'SMS sent and appointment saved.',
             'sms_response' => $sms_response
         ]);
     } else {
