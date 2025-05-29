@@ -6,6 +6,38 @@
     <title>Appointment & Patients</title>
 
 </head>
+<!--  -->
+
+<?php
+require '../link.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $client_id   = isset($_GET['client_id']) ? intval($_GET['client_id']) : 0;
+    $service     = isset($_GET['service']) ? intval($_GET['service']) : 10;
+    $app_date    = $_POST['app_date'];
+    $date        = $_POST['date'];
+    $today_date  = $_POST['today_date'];
+    $comorbidity = intval($_POST['comorbidity']);
+
+
+    $stmt = $dbh->prepare("INSERT INTO appointement 
+        (client_id, app_date, date, service, comorbidity, status, deleted, deleted_at) 
+        VALUES (:client_id, :app_date, :date, :service, :comorbidity, 1, 0, :deleted_at)");
+
+    $stmt->execute([
+        ':client_id'   => $client_id,
+        ':app_date'    => $app_date,
+        ':date'        => $today_date,
+        ':service'     => $service,
+        ':comorbidity' => $comorbidity,
+        ':deleted_at'  => '0000-00-00 00:00:00'
+    ]);
+
+    echo "<div class='alert alert-success'>Appointment successfully added!</div>";
+}
+?>
+
+
+<!--  -->
 
 <body>
 
@@ -13,21 +45,23 @@
 
         <!-- Left Side: Form -->
         <div class="col-md-5">
-            <form class="d-flex" action="ncds/appointment.php" method="post" onsubmit="setTodayDate()">
+            <form class="d-flex" action="" method="post" onsubmit="setTodayDate()">
                 <!-- Hidden Inputs -->
-                <input type="hidden" name="client_id" value="<?= isset($_GET['client_id']) ? htmlspecialchars($_GET['client_id']) : '' ?>">
-                <input type="hidden" name="date" value="<?= isset($_GET['date']) ? htmlspecialchars($_GET['date']) : '' ?>">
+                <input type="hidden" name="client_id"
+                    value="<?= isset($_GET['client_id']) ? htmlspecialchars($_GET['client_id']) : '' ?>">
+                <input type="hidden" name="date"
+                    value="<?= isset($_GET['date']) ? htmlspecialchars($_GET['date']) : '' ?>">
                 <input type="hidden" name="service" value="10">
                 <input type="hidden" name="today_date" id="today_date">
 
                 <!-- Visible Inputs -->
                 <div class="mx-2">
                     <label for="cormobidity" class="form-label"><b>Comorbidity</b></label>
-                    <select name="cormobidity" id="cormobidity" class="form-control" required>
+                    <select name="comorbidity" id="cormobidity" class="form-control" required>
                         <option value="" disabled selected>Select Comorbidity</option>
-                        <option value="diabetes">Diabetes</option>
-                        <option value="hypertension">Hypertension</option>
-                        <option value="asthma">Asthma</option>
+                        <option value="2">Diabetes</option>
+                        <option value="3">Hypertension</option>
+                        <option value="1">Asthma</option>
                     </select>
                 </div>
 
@@ -37,16 +71,16 @@
                 </div>
 
                 <!-- Buttons -->
-                <div class="btn-group-vertical mx-3">
-                    <button type="submit" class="btn btn-success my-2">45 SMS</button>
-                    <button type="submit" class="btn btn-success my-2">6 last missed SMS</button>
-                    <button type="submit" class="btn btn-success my-2">2 more missed</button>
-                </div>
+                <!-- <div class="btn-group-vertical mx-3"> -->
+                <button type="submit" class="btn btn-success my-2">OK</button>
+                <!-- <button type="submit" class="btn btn-success my-2">6 last missed SMS</button>
+                    <button type="submit" class="btn btn-success my-2">2 more missed</button> -->
+                <!-- </div> -->
             </form>
         </div>
 
         <!-- Right Side: Table -->
-        <div class="col-md-7"style="overflow-y: auto; height: 380px;">
+        <div class="col-md-7" style="overflow-y: auto; height: 380px;">
             <h5 class="text-center mb-3"><b>Appointment List</b></h5>
             <table class="table table-striped table-bordered">
                 <thead style="background-color: aliceblue;">
