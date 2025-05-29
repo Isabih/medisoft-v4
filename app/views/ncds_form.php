@@ -28,6 +28,8 @@
     </select>
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="bg" placeholder="BG " class="live-input mx-1 rounded" size="5">
+    <input type="text" name="hba1c" placeholder="HbA1C " class="live-input mx-1 rounded" size="5">
     <input type="text" name="height" placeholder="Height" class="live-input mx-1 rounded" size="5">
     <input type="text" name="poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
     <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
