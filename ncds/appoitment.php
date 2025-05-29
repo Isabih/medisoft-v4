@@ -1,142 +1,197 @@
+<?php
+date_default_timezone_set('Africa/Kigali');
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Appointment & Patients</title>
-
+    <title>Appointment Manager</title>
+    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 </head>
-<!--  -->
 
-<?php
-require '../link.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $client_id   = isset($_GET['client_id']) ? intval($_GET['client_id']) : 0;
-    $service     = isset($_GET['service']) ? intval($_GET['service']) : 10;
-    $app_date    = $_POST['app_date'];
-    $date        = $_POST['date'];
-    $today_date  = $_POST['today_date'];
-    $comorbidity = intval($_POST['comorbidity']);
+<body class="p-3">
 
+    <div class="container">
+        <h4 class="mb-4">📅 Manage Appointments</h4>
 
-    $stmt = $dbh->prepare("INSERT INTO appointement 
-        (client_id, app_date, date, service, comorbidity, status, deleted, deleted_at) 
-        VALUES (:client_id, :app_date, :date, :service, :comorbidity, 1, 0, :deleted_at)");
+        <!-- Appointment Form -->
+        <form id="appointmentForm" class="card p-3 shadow-sm mb-4">
+            <!-- Hidden Fields -->
+            <input type="hidden" id="client_id" name="client_id"
+                value="<?= isset($_GET['client_id']) ? htmlspecialchars($_GET['client_id']) : '' ?>">
+            <input type="hidden" id="date" name="date" value="<?= date('Y-m-d') ?>">
+            <input type="hidden" id="service" name="service" value="10">
 
-    $stmt->execute([
-        ':client_id'   => $client_id,
-        ':app_date'    => $app_date,
-        ':date'        => $today_date,
-        ':service'     => $service,
-        ':comorbidity' => $comorbidity,
-        ':deleted_at'  => '0000-00-00 00:00:00'
-    ]);
+            <div class="row align-items-end g-2">
+                <!-- Appointment Date -->
+                <div class="col-md-4">
+                    <label for="app_date" class="form-label fw-semibold">Date</label>
+                    <input type="date" name="app_date" id="app_date" class="form-control form-control-sm" required>
+                </div>
 
-    echo "<div class='alert alert-success'>Appointment successfully added!</div>";
-}
-?>
-
-
-<!--  -->
-
-<body>
-
-    <div class="row">
-
-        <!-- Left Side: Form -->
-        <div class="col-md-5">
-            <form class="d-flex" action="" method="post" onsubmit="setTodayDate()">
-                <!-- Hidden Inputs -->
-                <input type="hidden" name="client_id"
-                    value="<?= isset($_GET['client_id']) ? htmlspecialchars($_GET['client_id']) : '' ?>">
-                <input type="hidden" name="date"
-                    value="<?= isset($_GET['date']) ? htmlspecialchars($_GET['date']) : '' ?>">
-                <input type="hidden" name="service" value="10">
-                <input type="hidden" name="today_date" id="today_date">
-
-                <!-- Visible Inputs -->
-                <div class="mx-2">
-                    <label for="cormobidity" class="form-label"><b>Comorbidity</b></label>
-                    <select name="comorbidity" id="cormobidity" class="form-control" required>
-                        <option value="" disabled selected>Select Comorbidity</option>
+                <!-- Comorbidity Dropdown -->
+                <div class="col-md-4">
+                    <label for="comorbidity" class="form-label fw-semibold">Comorbidity</label>
+                    <select name="comorbidity" id="comorbidity" class="form-control">
+                        <option value="">Select Comorbidity</option>
                         <option value="2">Diabetes</option>
                         <option value="3">Hypertension</option>
                         <option value="1">Asthma</option>
                     </select>
+
+
+
                 </div>
 
-                <div class="mx-2">
-                    <label for="app_date" class="form-label"><b>Appointment Date</b></label>
-                    <input type="date" name="app_date" id="app_date" class="form-control" required>
+                <!-- Submit Button -->
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success btn-sm w-100" id="submitBtn">✅ Book</button>
                 </div>
+            </div>
+        </form>
 
-                <!-- Buttons -->
-                <!-- <div class="btn-group-vertical mx-3"> -->
-                <button type="submit" class="btn btn-success my-2">OK</button>
-                <!-- <button type="submit" class="btn btn-success my-2">6 last missed SMS</button>
-                    <button type="submit" class="btn btn-success my-2">2 more missed</button> -->
-                <!-- </div> -->
-            </form>
+
+
+        <!-- Output Message -->
+        <div id="output" class="alert mt-3" style="display: none;"></div>
+
+
+        <hr>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs" id="appointmentTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="today-tab" data-bs-toggle="tab" data-bs-target="#today"
+                    type="button" role="tab">Today</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="missed-tab" data-bs-toggle="tab" data-bs-target="#missed" type="button"
+                    role="tab">Missed</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button"
+                    role="tab">All</button>
+            </li>
+        </ul>
+
+        <div class="tab-content mt-3">
+            <div class="tab-pane fade show active" id="today" role="tabpanel">
+                <?php include 'today_appointments.php'; ?>
+            </div>
+            <div class="tab-pane fade" id="missed" role="tabpanel">
+                <?php include 'missed_appointments.php'; ?>
+            </div>
+            <div class="tab-pane fade" id="all" role="tabpanel">
+                <?php include 'all_appointments.php'; ?>
+            </div>
         </div>
-
-        <!-- Right Side: Table -->
-        <div class="col-md-7" style="overflow-y: auto; height: 380px;">
-            <h5 class="text-center mb-3"><b>Appointment List</b></h5>
-            <table class="table table-striped table-bordered">
-                <thead style="background-color: aliceblue;">
-                    <?php
-                    $pdo = new PDO("mysql:host=localhost;dbname=gihogwenew", "root", "Hadassah");
-                    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-                    $stmt = $pdo->query("SELECT DISTINCT a.client_id, a.app_date, a.comorbidity, p.beneficiary AS client_name, p.tel FROM appointement a JOIN patients p ON a.client_id = p.patient_id WHERE a.status = 1 AND a.deleted = 0  AND a.comorbidity !=0 ORDER BY a.app_date DESC");
-
-                    $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-                    $comorbidity_names = [
-                        1 => 'Asthma',
-                        2 => 'Diabetes',
-                        3 => 'Hypertension'
-                    ];
-                    ?>
-
-                    <tr>
-                        <th>Clients</th>
-                        <th>Checkup</th>
-                        <th>Last Time</th>
-                        <th>Disease</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($appointments as $appt): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($appt['client_name']) ?></td>
-                            <td>1 month</td> <!-- Demo value for Checkup -->
-                            <td><?= htmlspecialchars($appt['app_date']) ?></td>
-                            <td><?= $comorbidity_names[$appt['comorbidity']] ?? 'Unknown' ?></td>
-                            <td>
-                                <form action="send_sms.php" method="post">
-                                    <input type="hidden" name="client_name"
-                                        value="<?= htmlspecialchars($appt['client_name']) ?>">
-                                    <input type="hidden" name="tel" value="<?= htmlspecialchars($appt['tel']) ?>">
-                                    <button type="submit" class="btn btn-danger">SMS</button>
-                                </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-
-            </table>
-        </div>
-
     </div>
 
-    <script>
-        function setTodayDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('today_date').value = today;
-        }
+
+    <!-- Bootstrap JS -->
+    <script src=" https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
     </script>
+
+    <!-- Appointment Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('appointmentForm');
+            const output = document.getElementById('output');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!form || !output || !submitBtn) {
+                console.error('Required DOM elements not found.');
+                return;
+            }
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                // Clear previous messages
+                output.style.display = 'none';
+                output.innerText = '';
+                output.className = '';
+
+                // Get trimmed input values
+                const client_id = (document.getElementById('client_id')?.value || '').trim();
+                const date = (document.getElementById('date')?.value || '').trim();
+                const service = (document.getElementById('service')?.value || '').trim();
+                const app_date = (document.getElementById('app_date')?.value || '').trim();
+                const comorbidity = (document.getElementById('comorbidity')?.value || '').trim();
+
+                console.log('Selected comorbidity value:', comorbidity);
+
+                // Validate all fields
+                if (!client_id) return showError('Client ID is missing.');
+                if (!date) return showError('Date is missing.');
+                if (!service) return showError('Service is missing.');
+                if (!app_date) return showError('Please select an appointment date.');
+                if (!comorbidity) return showError('Please select a comorbidity.');
+
+                const appointment = app_date + " 10:00:00";
+                const message =
+                    `Your appointment for service ${service} is confirmed on ${appointment}.`;
+
+                const payload = {
+                    client_id,
+                    date,
+                    service,
+                    app_date,
+                    message,
+                    sender: "Medisoft",
+                    comorbidity
+                };
+
+                // Disable button during request
+                submitBtn.disabled = true;
+                submitBtn.innerText = '⏳ Booking...';
+
+                try {
+                    const res = await fetch('../detail/get-phone.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
+
+                    const data = await res.json();
+
+                    output.style.display = 'block';
+
+                    if (data.status) {
+                        output.innerText = data.status;
+                        output.className = 'alert alert-success mt-3';
+                    } else {
+                        output.innerText = data.error || 'Unknown error occurred.';
+                        output.className = 'alert alert-danger mt-3';
+                    }
+                } catch (err) {
+                    console.error('Request failed:', err);
+                    showError('Failed to send request.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = '✅ Book';
+                }
+
+                function showError(msg) {
+                    output.style.display = 'block';
+                    output.innerText = msg;
+                    output.className = 'alert alert-warning mt-3';
+                }
+            });
+        });
+    </script>
+
+
+
+
+
+
 
 </body>
 
