@@ -13,10 +13,10 @@
     transform: translateY(-6px);
     box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.15);
   }
-  .gradient-1 { background: linear-gradient(135deg, #4e73df, #224abe); color: #fff; }
-  .gradient-2 { background: linear-gradient(135deg, #1cc88a, #17a673); color: #fff; }
-  .gradient-3 { background: linear-gradient(135deg, #36b9cc, #2c9faf); color: #fff; }
-  .gradient-4 { background: linear-gradient(135deg, #f6c23e, #dda20a); color: #fff; }
+  .nurse-1 { background: linear-nurse(135deg, #4e73df, #224abe); color: #fff; }
+  .nurse-2 { background: linear-nurse(135deg, #1cc88a, #17a673); color: #fff; }
+  .nurse-3 { background: linear-nurse(135deg, #36b9cc, #2c9faf); color: #fff; }
+  .nurse-4 { background: linear-nurse(135deg, #f6c23e, #dda20a); color: #fff; }
   .icon-xl { font-size: 2.25rem; }
 </style>
 
@@ -24,7 +24,7 @@
   <!-- Top Summary Cards -->
   <div class="row g-4 mb-5">
     <div class="col-lg-3 col-md-6">
-      <div class="card gradient-1 card-hover h-100">
+      <div class="card nurse-1 card-hover h-100">
         <div class="card-body d-flex align-items-center">
           <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse" data-inline="false"></span>
           <div>
@@ -36,7 +36,7 @@
       </div>
     </div>
     <div class="col-lg-3 col-md-6">
-      <div class="card gradient-2 card-hover h-100">
+      <div class="card nurse-2 card-hover h-100">
         <div class="card-body d-flex align-items-center">
           <span class="iconify icon-xl me-3" data-icon="mdi:calendar-check" data-inline="false"></span>
           <div>
@@ -48,7 +48,7 @@
       </div>
     </div>
     <div class="col-lg-3 col-md-6">
-      <div class="card gradient-3 card-hover h-100">
+      <div class="card nurse-3 card-hover h-100">
         <div class="card-body d-flex align-items-center">
           <span class="iconify icon-xl me-3" data-icon="mdi:alert-circle-outline" data-inline="false"></span>
           <div>
@@ -60,7 +60,7 @@
       </div>
     </div>
     <div class="col-lg-3 col-md-6">
-      <div class="card gradient-4 card-hover h-100">
+      <div class="card nurse-4 card-hover h-100">
         <div class="card-body d-flex align-items-center">
           <span class="iconify icon-xl me-3" data-icon="mdi:pill" data-inline="false"></span>
           <div>
