@@ -35,14 +35,14 @@ class Orders
 
       // Proceed with insert
       $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
-              VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+        VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
       $stmt = $this->db->prepare($sql);
 
       $now = date('Y-m-d H:i:s');
       $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
       $stmt->bindParam(':item', $data['item'], PDO::PARAM_INT);
       $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR);
-      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); // Recommended
+      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT);
       $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR);
       $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR);
       $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);
@@ -54,6 +54,23 @@ class Orders
 
       $stmt->execute();
       $order_id = $this->db->lastInsertId();
+
+      if ($data['service'] == 10 && $data['type'] === 'med') {
+        $ncds = "INSERT INTO ncds (client_id, ttt, date) 
+                 VALUES (:client_id, :ttt, :date)";
+
+        $stmt = $this->db->prepare($ncds);
+        $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+        $stmt->bindParam(':ttt', $data['item'], PDO::PARAM_STR);
+        $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
+
+        if (!$stmt->execute()) {
+          $errorInfo = $stmt->errorInfo();
+          echo "Error inserting into ncds: " . $errorInfo[2];
+        }
+      }
+
+
 
       // Handle stock update only for 'med' or 'consommable'
       if ($data['type'] === 'med' || $data['type'] === 'consommable') {

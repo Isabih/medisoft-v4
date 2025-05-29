@@ -12,15 +12,38 @@ error_log("client_id: $clientId, date: $date");
 $apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
-// $pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&month=$month&year=$year";
 $pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&year=$year";
+$tttApiUrl = "http://localhost/hie/medisoft/app/api/ttt.php?client_id=$clientId&month=$month&year=$year";
 
 
+$tttJson = file_get_contents($tttApiUrl);
+$tttData = [];
+
+if (!empty($tttJson)) {
+    $decoded = json_decode($tttJson, true);
+    if (is_array($decoded) && isset($decoded['ttt'])) {
+        $tttData = $decoded['ttt'];
+    }
+}
+
+$monthlyTTT = array_fill(1, 12, []);
+
+foreach ($tttData as $entry) {
+    if (!empty($entry['date']) && !empty($entry['ncds'])) {
+        $monthNum = (int)date('n', strtotime($entry['date']));
+        $monthlyTTT[$monthNum][] = htmlspecialchars($entry['ncds']);
+    }
+}
+
+
+
+// Fetch pressure
 $pressureJson = file_get_contents($pressureApiUrl);
 if ($pressureJson === false) {
     error_log("Failed to fetch pressure data");
 }
 
+// Fetch vitals
 $json = file_get_contents($apiUrl);
 if ($json === false) {
     die("Failed to fetch data from API");
@@ -31,6 +54,7 @@ if (!is_array($dataDecoded)) {
     die("Decoded data is not an array.");
 }
 
+// Process vitals
 $vitals = [];
 $labResults = [];
 
@@ -44,7 +68,7 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
     }
 }
 
-
+// Process pressure
 $monthlyPressure = [];
 
 if (!empty($pressureJson)) {
@@ -71,7 +95,6 @@ if (!empty($pressureJson)) {
                 $monthlyPressure[$month] = [];
             }
 
-
             $monthlyPressure[$month][$label] = $value;
         }
     } else {
@@ -81,12 +104,7 @@ if (!empty($pressureJson)) {
     error_log("Pressure JSON could not be fetched or is empty.");
 }
 
-
-
-
-
-
-// ✅ Handle lab results
+// Process lab results
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
     foreach ($dataDecoded['lab_results'] as $lab) {
         if (isset($lab['pos_neg_result'])) {

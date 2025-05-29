@@ -9,7 +9,6 @@ class ClientData
         $this->conn = $db;
     }
 
-    // ✅ Get all vital signs except Blood Pressure for a specific day
     public function getVitalSignsWithNames($clientId, $date)
     {
         $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
@@ -29,7 +28,6 @@ class ClientData
         return $stmt;
     }
 
-    // ✅ Get Blood Pressure readings (11 & 12) for a full month
     public function getVitalSignsPressureOnly($clientId, $month, $year)
     {
         $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
@@ -50,8 +48,28 @@ class ClientData
 
         return $stmt;
     }
+    public function getMonthlyTTTWithProducts($clientId, $month, $year)
+    {
+        $query = "SELECT n.client_id, n.date, n.ttt, p.ncds
+              FROM ncds n JOIN products p ON n.ttt = p.prod_id
+              WHERE n.client_id = :client_id
+                AND n.ttt IS NOT NULL
+                AND MONTH(n.date) = :month
+                AND YEAR(n.date) = :year";
 
-    // ✅ Get lab results by specific date
+        error_log("Fetching monthly TTT with product info for client_id=$clientId in $month/$year");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':month', $month, PDO::PARAM_INT);
+        $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+
     public function getLabResultsForClient($clientId, $date)
     {
         $query = "SELECT 
