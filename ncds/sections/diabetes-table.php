@@ -19,7 +19,7 @@ if ($client_id) {
     mysqli_stmt_bind_result($stmt, $dDate, $dValue);
     while (mysqli_stmt_fetch($stmt)) {
         $m = (int)date('n', strtotime($dDate));  // month 1–12
-        $bgByMonth[$m] = $dValue;                // overwrite to keep latest in month
+        $bgByMonth[$m] = $dValue;                // keep latest per month
     }
     mysqli_stmt_close($stmt);
 }
@@ -67,41 +67,50 @@ if ($client_id) {
     <td>Creatinine</td>
   </tr>
   <tr style="font-size: medium;">
-    <!-- Month 0 (you can adjust if you want a special baseline) -->
-    <td><?= htmlspecialchars($bgByMonth[1] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[2] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[3] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[4] ?? '') ?></td>
-    <td rowspan="2"></td>
-    <td><?= htmlspecialchars($bgByMonth[5] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[6] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[7] ?? '') ?></td>
-    <td rowspan="2">&nbsp;</td>
-    <td rowspan="2"></td>
-    <td><?= htmlspecialchars($bgByMonth[8] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[9] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[10] ?? '') ?></td>
-    <td rowspan="2"></td>
-    <td><?= htmlspecialchars($bgByMonth[11] ?? '') ?></td>
-    <td><?= htmlspecialchars($bgByMonth[12] ?? '') ?></td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td rowspan="2">&nbsp;</td>
-    <td rowspan="2">&nbsp;</td>
-    <td rowspan="2"></td>
+    <!-- Only BG columns populated; others left empty -->
+    <td><?= htmlspecialchars($bgByMonth[1]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[2]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[3]) ?></td>
+    <td></td>
+    <td><?= htmlspecialchars($bgByMonth[4]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[5]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[6]) ?></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td><?= htmlspecialchars($bgByMonth[7]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[8]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[9]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[9]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[10]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[11]) ?></td>
+    <td><?= htmlspecialchars($bgByMonth[12]) ?></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
   </tr>
   <tr style="font-size: medium;">
-    <td><?= '1A' ?></td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
-    <td>&nbsp;</td>
+    <td>1A</td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
+    <td></td>
   </tr>
 </table>
