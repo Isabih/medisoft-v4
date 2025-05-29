@@ -157,9 +157,7 @@ include 'php/fun-opd.php';
                             <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName3Div" type="button" role="tab"
                                 aria-controls="v-GroupName3Div" aria-selected="false">
-                            require_once __DIR__ . '/appointment.php';
-                          
-
+                                Appointments
                             </button>
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
