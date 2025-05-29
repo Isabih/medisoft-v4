@@ -30,9 +30,12 @@ function fetchApiData($url)
 $clientUrl = "$hie_url/clientregistry/Patient?identifier=" . urlencode($upid);
 $patientData = fetchApiData($clientUrl)['entry'][0]['resource'] ?? null;
 
+$upid = preg_replace('/[[:^print:]]/', '', $upid); // Remove non-printable characters
+$upid = preg_replace('/[\x{200B}-\x{200D}\x{FEFF}]/u', '', $upid); // Remove common invisible Unicode chars
+$upid = trim($upid); // Remove leading/trailing spaces
 // Fetch total encounters
+// $encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=1000";
 $encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=1000";
-// $encountersUrl = "$hie_url/shr/Encounter?searchSet=ANY&value=" . urlencode($upid) . "&page=1&size=50";
 $encountersData = fetchApiData($encountersUrl);
 $totalEncounters = count($encountersData['entry'] ?? []);
 $totalPages = ceil($totalEncounters / $perPage);
