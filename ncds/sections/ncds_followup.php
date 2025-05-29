@@ -163,23 +163,23 @@
 					</div>
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
-							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-consult-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-consult" type="button" role="tab" aria-controls="nav-consult"
+							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab" data-bs-toggle="tab"
+								data-bs-target="#nav-diabete" type="button" role="tab" aria-controls="nav-diabete"
 								aria-selected="true" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('DIABETE', 0, 7); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1  custom-hover" id="nav-exam-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam"
+							<button class="nav-link border border-info mr-1  custom-hover" id="nav-asthama-tab" data-bs-toggle="tab"
+								data-bs-target="#nav-asthama" type="button" role="tab" aria-controls="nav-asthama"
 								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
+							<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab" data-bs-toggle="tab"
+								data-bs-target="#nav-heart-failure" type="button" role="tab" aria-controls="nav-heart-failure"
 								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
-								type="button" role="tab" aria-controls="nav-med"
+							<button class="nav-link border border-info mr-1" id="nav-hyper-tab" data-bs-toggle="tab" data-bs-target="#nav-hyper"
+								type="button" role="tab" aria-controls="nav-hyper"
 								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
@@ -199,12 +199,12 @@
 
 				<br>
 				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 300px; background:#d0e4fe;">
-					<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
+					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel" aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
 							<?php include 'diabetes-table.php' ?>
 						</div>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-asthama" role="tabpanel" aria-labelledby="nav-asthama-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">ASTHMA</th>
@@ -271,7 +271,7 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel" aria-labelledby="nav-heart-failure-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">HEART FAILURE</th>
@@ -346,7 +346,7 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-hyper" role="tabpanel" aria-labelledby="nav-hyper-tab">
 						<?php include 'hypertension-table.php' ?>
 					</div>
 
