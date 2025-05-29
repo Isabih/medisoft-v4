@@ -2,7 +2,7 @@
     <?php include './gauge-chart.php' ?>
 </div>
 <div class="col-md-8">
-    <?php include './line-chart.php' ?>
+    <?php include './line-chart-pressure.php' ?>
 </div>
 <div class="col-md-12">
     <table style="width:99%" border="1" class="table table-bordered table-sm">
