@@ -11,11 +11,7 @@ if (!$client_id) {
 
 // Helper to fetch last date for a given condition
 function fetch_last_date($link, $client_id, $whereSql, $paramTypes = '', $params = []) {
-    $sql = "SELECT `date` 
-              FROM ncds 
-             WHERE client_id = ? AND $whereSql 
-          ORDER BY `date` DESC 
-             LIMIT 1";
+    $sql = "SELECT `date` FROM ncds WHERE client_id = ? AND $whereSql ORDER BY `date` DESC LIMIT 1";
     $stmt = mysqli_prepare($link, $sql);
     mysqli_stmt_bind_param($stmt, 's' . $paramTypes, $client_id, ...$params);
     mysqli_stmt_execute($stmt);
@@ -25,35 +21,25 @@ function fetch_last_date($link, $client_id, $whereSql, $paramTypes = '', $params
     return $dt ? date('Y-m-d', strtotime($dt)) : 'N/A';
 }
 
-// 1) Last diabetes test date (type IS NOT NULL)
-$lastDiabetes = fetch_last_date(
-    $link, $client_id,
-    "`type` IS NOT NULL AND `type` <> ''"
-);
-
-// 2) Last hypertension reading (vitael_id = 5)
-$lastHypertension = fetch_last_date(
-    $link, $client_id,
-    "vitael_id = 5"
-);
-
-// 3) Last asthma reading (vitael_id = 10)
-$lastAsthma = fetch_last_date(
-    $link, $client_id,
-    "vitael_id = 10"
-);
-
-// 4) Last heart failure reading (also vitael_id = 10)
-$lastHeartFailure = fetch_last_date(
-    $link, $client_id,
-    "vitael_id = 10"
-);
+$lastDiabetes     = fetch_last_date($link, $client_id, "`type` IS NOT NULL AND `type`<>''");
+$lastHypertension = fetch_last_date($link, $client_id, "vitael_id = 5");
+$lastAsthma       = fetch_last_date($link, $client_id, "vitael_id = 10");
+$lastHeartFailure = fetch_last_date($link, $client_id, "vitael_id = 10");
 ?>
-<!-- patient-dashboard.php -->
+<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+<script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
+<style>
+  .card-hover { transition: transform .3s, box-shadow .3s; cursor: pointer; }
+  .card-hover:hover { transform: translateY(-6px); box-shadow:0 .75rem 1.5rem rgba(0,0,0,.15); }
+  .card-active { box-shadow: 0 0 0 .25rem rgba(13,110,253,.5); }
+  .chart-container { display: none; }
+  .chart-container.active { display: block; }
+</style>
+
 <div class="row g-4 mb-5">
-  <!-- Diabetes -->
+  <!-- Diabetes Card -->
   <div class="col-lg-3 col-md-6">
-    <div class="card gradient-1 card-hover h-100">
+    <div id="card-diabetes" class="card gradient-1 card-hover card-active h-100" data-target="bg-chart">
       <div class="card-body d-flex align-items-center">
         <span class="iconify icon-xl me-3" data-icon="mdi:diabetes"></span>
         <div>
@@ -64,9 +50,9 @@ $lastHeartFailure = fetch_last_date(
       </div>
     </div>
   </div>
-  <!-- Hypertension -->
+  <!-- Hypertension Card -->
   <div class="col-lg-3 col-md-6">
-    <div class="card gradient-2 card-hover h-100">
+    <div id="card-hypertension" class="card gradient-2 card-hover h-100" data-target="pressure-chart">
       <div class="card-body d-flex align-items-center">
         <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
         <div>
@@ -77,9 +63,9 @@ $lastHeartFailure = fetch_last_date(
       </div>
     </div>
   </div>
-  <!-- Asthma -->
+  <!-- Asthma Card -->
   <div class="col-lg-3 col-md-6">
-    <div class="card gradient-3 card-hover h-100">
+    <div id="card-asthma" class="card gradient-3 card-hover h-100" data-target="asthma">
       <div class="card-body d-flex align-items-center">
         <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
         <div>
@@ -90,9 +76,9 @@ $lastHeartFailure = fetch_last_date(
       </div>
     </div>
   </div>
-  <!-- Heart Failure -->
+  <!-- Heart Failure Card -->
   <div class="col-lg-3 col-md-6">
-    <div class="card gradient-4 card-hover h-100">
+    <div id="card-heartfailure" class="card gradient-4 card-hover h-100" data-target="heartfailure">
       <div class="card-body d-flex align-items-center">
         <span class="iconify icon-xl me-3" data-icon="mdi:heart-flash"></span>
         <div>
@@ -105,14 +91,32 @@ $lastHeartFailure = fetch_last_date(
   </div>
 </div>
 
-<div class="row g-4">
-  <div class="col-md-4">
-    <?php include './gauge-chart.php' ?>
-  </div>
-  <div class="col-md-8">
-    <?php include './line-chart-pressure.php' ?>
-  </div>
-  <div class="col-md-8">
-    <?php include './line-chart-bg.php' ?>
-  </div>
+<!-- Chart Containers -->
+<div id="bg-chart" class="chart-container active">
+  <?php include './line-chart-bg.php'; ?>
 </div>
+<div id="pressure-chart" class="chart-container">
+  <?php include './line-chart-pressure.php'; ?>
+</div>
+<div id="asthma" class="chart-container">
+  <div class="alert alert-info">Coming soon</div>
+</div>
+<div id="heartfailure" class="chart-container">
+  <div class="alert alert-info">Coming soon</div>
+</div>
+
+<script>
+// Handle card clicks
+document.querySelectorAll('.card-hover').forEach(card => {
+  card.addEventListener('click', () => {
+    // cards
+    document.querySelectorAll('.card-hover').forEach(c => c.classList.remove('card-active'));
+    card.classList.add('card-active');
+    // containers
+    const target = card.dataset.target;
+    document.querySelectorAll('.chart-container').forEach(c => {
+      c.classList.toggle('active', c.id === target);
+    });
+  });
+});
+</script>
