@@ -179,15 +179,15 @@
 								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-heart-failure" type="button" role="tab" aria-controls="nav-heart-failure"
-								aria-selected="false"
+							<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
+								aria-controls="nav-heart-failure" aria-selected="false"
 								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-hypertansion" type="button" role="tab" aria-controls="nav-hypertansion"
-								aria-selected="false"
+							<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
+								aria-controls="nav-hypertansion" aria-selected="false"
 								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
@@ -214,7 +214,8 @@
 							<?php include 'diabetes-table.php' ?>
 						</div>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel" aria-labelledby="nav-asthma-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
+						aria-labelledby="nav-asthma-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">ASTHMA</th>
@@ -281,7 +282,8 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel" aria-labelledby="nav-heart-failure-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel"
+						aria-labelledby="nav-heart-failure-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">HEART FAILURE</th>
@@ -352,7 +354,8 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-hypertansion" role="tabpanel" aria-labelledby="nav-hypertansion-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-hypertansion" role="tabpanel"
+						aria-labelledby="nav-hypertansion-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">HYPERTANSION</th>
