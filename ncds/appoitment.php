@@ -91,6 +91,7 @@ while ($row = mysqli_fetch_assoc($res)) {
             <small id="label-hypertension">--</small>
           </div>
         </div>
+      </div>
     </div>
     <!-- Asthma (comorbidity=1) -->
     <div class="w-20 p-2">
