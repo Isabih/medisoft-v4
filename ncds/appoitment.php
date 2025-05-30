@@ -20,102 +20,83 @@ while ($row = mysqli_fetch_assoc($res)) {
 <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
 
 <style>
-    .card-hover {
-        transition: transform .3s ease, box-shadow .3s ease;
-    }
-
-    .card-hover:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.15);
-    }
-
-    .gradient-1 {
-        background: linear-gradient(135deg, #4e73df, #224abe);
-        color: #fff;
-    }
-
-    .gradient-2 {
-        background: linear-gradient(135deg, #EA5E22FF, #EA5E22FF);
-        color: #fff;
-    }
-
-    .gradient-3 {
-        background: linear-gradient(135deg, #7D8586FF, #7D8586FF);
-        color: #fff;
-    }
-
-    .gradient-4 {
-        background: linear-gradient(135deg, #E80707FF, #E80707FF);
-        color: #fff;
-    }
-
-    .icon-xl {
-        font-size: 2.25rem;
-    }
+  .card-hover {
+    transition: transform .3s ease, box-shadow .3s ease;
+    cursor: pointer;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.15);
+  }
+  .gradient-0 { background: linear-gradient(135deg,#6c757d,#5a6268); color:#fff; } /* All */
+  .gradient-1 { background: linear-gradient(135deg,#4e73df,#224abe); color:#fff; }
+  .gradient-2 { background: linear-gradient(135deg,#EA5E22,#EA5E22); color:#fff; }
+  .gradient-3 { background: linear-gradient(135deg,#7D8586,#7D8586); color:#fff; }
+  .gradient-4 { background: linear-gradient(135deg,#E80707,#E80707); color:#fff; }
+  .icon-xl { font-size:2.25rem; }
+  .w-20 { width:20%; }
 </style>
 
 <div class="container-fluid py-4">
-    <!-- Top Summary Cards -->
-    <div class="row g-4 mb-5">
-        <div class="col-lg-3 col-md-6">
-            <div class="card gradient-1 card-hover h-100">
-                <div class="card-body d-flex align-items-center">
-                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse" data-inline="false"></span>
-                    <div>
-                        <h6 class="mb-1">diabetes</h6>
-                        <h2 class="fw-bold mb-0">24</h2>
-                        <h5>people</h5>
-                        <!-- <small>Year 2025</small> -->
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card gradient-2 card-hover h-100">
-                <div class="card-body d-flex align-items-center">
-                    <span class='fas fa-chart-area' style='font-size:48px'></span>&nbsp;
-                    <div>
-                        <h6 class="mb-1">hypertansion</h6>
-                        <h2 class="fw-bold mb-0">32</h2>
-                        <h5>people</h5>
-                        <!-- <small><?= date('Y-m-d') ?></small> -->
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        <div class="col-lg-3 col-md-6">
-            <div class="card gradient-3 card-hover h-100">
-                <div class="card-body d-flex align-items-center">
-                    <span class="fa fa-stethoscope" data-icon="mdi:pill" data-inline="false" style="font-size:45px;"></span>&nbsp;
-                    <div>
-                        <h6 class="mb-1">asthma</h6>
-                        <h2 class="fw-bold mb-0">5 people</h2>
-                        <h5>people</h5>
-                        <!-- <small>Appointments</small> -->
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- Month Filter -->
+  <div class="d-flex align-items-center mb-4">
+    <label for="monthFilter" class="me-2 fw-bold">Select Month:</label>
+    <input type="month" id="monthFilter" class="form-control w-auto"
+           value="<?= date('Y-m') ?>">
+  </div>
 
-        <div class="col-lg-3 col-md-6">
-            <div class="card gradient-4 card-hover h-100">
-                <div class="card-body d-flex align-items-center">
-                    <span class="fa fa-heartbeat" data-icon="mdi:heart-pulse" data-inline="false" style="font-size:45px;"></span>
-                    <div>
-                        <h7 class="mb-1">heart failure</h7>
-                        <h2 class="fw-bold mb-0">20</h2>
-                        <h5>people</h5>
-                    </div>
-                </div>
-            </div>
+  <!-- Top Summary Cards (5 cards) -->
+  <div class="d-flex mb-5">
+    <!-- All Appointments -->
+    <div class="w-20 p-2">
+      <div id="card-monthall" class="card gradient-0 card-hover h-100" data-comorbidity="all">
+        <div class="card-body d-flex align-items-center">
+          <span class="iconify icon-xl me-3" data-icon="mdi:calendar-multiple"></span>
+          <div>
+            <h6 class="mb-1 text-uppercase">All Appointments</h6>
+            <h2 class="fw-bold mb-0">
+              <span id="count-monthall">0</span>
+            </h2>
+            <small id="label-monthall">--</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Diabetes (comorbidity=2) -->
+    <div class="w-20 p-2">
+      <div id="card-diabetes" class="card gradient-1 card-hover h-100" data-comorbidity="2">
+        <div class="card-body d-flex align-items-center">
+          <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
+          <div>
+            <h6 class="mb-1 text-uppercase">Diabetes</h6>
+            <h2 class="fw-bold mb-0">
+              <span id="count-diabetes">0</span>
+            </h2>
+            <small id="label-diabetes">--</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Hypertension (comorbidity=4) -->
+    <div class="w-20 p-2">
+      <div id="card-hypertension" class="card gradient-2 card-hover h-100" data-comorbidity="4">
+        <div class="card-body d-flex align-items-center">
+          <span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
+          <div>
+            <h6 class="mb-1 text-uppercase">Hypertension</h6>
+            <h2 class="fw-bold mb-0">
+              <span id="count-hypertension">0</span>
+            </h2>
+            <small id="label-hypertension">--</small>
+          </div>
         </div>
     </div>
     <!-- Asthma (comorbidity=1) -->
-    <div class="col-lg-3 col-md-6">
+    <div class="w-20 p-2">
       <div id="card-asthma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
         <div class="card-body d-flex align-items-center">
-          <span class="fa fa-stethoscope" data-icon="mdi:pill" data-inline="false" style="font-size:45px;"></span>&nbsp;
+          <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
           <div>
             <h6 class="mb-1 text-uppercase">Asthma</h6>
             <h2 class="fw-bold mb-0">
@@ -127,10 +108,10 @@ while ($row = mysqli_fetch_assoc($res)) {
       </div>
     </div>
     <!-- Heart Failure (comorbidity=3) -->
-    <div class="col-lg-3 col-md-6">
+    <div class="w-20 p-2">
       <div id="card-heartfailure" class="card gradient-4 card-hover h-100" data-comorbidity="3">
         <div class="card-body d-flex align-items-center">
-          <span class="fa fa-heartbeat" data-icon="mdi:heart-pulse" data-inline="false" style="font-size:45px;"></span>
+          <span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
           <div>
             <h6 class="mb-1 text-uppercase">Heart Failure</h6>
             <h2 class="fw-bold mb-0">
@@ -158,15 +139,15 @@ function getFilterYM() {
   return document.getElementById('monthFilter').value; // "2025-05"
 }
 
-// Count distinct clients per comorbidity for a given YYYY-MM
-function countFor(comorbidity, ym) {
+// Count distinct clients for a comorbidity or 'all'
+function countFor(code, ym) {
   const [y,m] = ym.split('-').map(Number);
   const clients = new Set();
   allApts.forEach(a => {
     const dt = new Date(a.date);
-    if (a.comorbidity == comorbidity
-        && dt.getFullYear() === y
-        && dt.getMonth()+1 === m) {
+    const monthMatch = dt.getFullYear() === y && dt.getMonth()+1 === m;
+    if (!monthMatch) return;
+    if (code === 'all' || a.comorbidity == code) {
       clients.add(a.client_id);
     }
   });
@@ -176,6 +157,12 @@ function countFor(comorbidity, ym) {
 // Update all cards
 function updateCounts() {
   const ym = getFilterYM();
+  // First 'all'
+  const allCnt = countFor('all', ym);
+  document.getElementById('count-monthall').textContent = allCnt;
+  document.getElementById('label-monthall').textContent =
+    new Date(ym+'-01').toLocaleString('default',{month:'long',year:'numeric'});
+  // Others
   [
     ['diabetes',     2],
     ['hypertension', 4],
@@ -184,10 +171,8 @@ function updateCounts() {
   ].forEach(([key, code])=>{
     const cnt = countFor(code, ym);
     document.getElementById(`count-${key}`).textContent = cnt;
-    const label = document.getElementById(`label-${key}`);
-    const [year,month] = ym.split('-');
-    const date = new Date(year, month-1);
-    label.textContent = date.toLocaleString('default',{month:'long',year:'numeric'});
+    document.getElementById(`label-${key}`).textContent =
+      new Date(ym+'-01').toLocaleString('default',{month:'long',year:'numeric'});
   });
 }
 
