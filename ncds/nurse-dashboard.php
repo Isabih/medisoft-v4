@@ -36,7 +36,7 @@ mysqli_stmt_close($stmt);
 
 // 4) Tomorrow's Appointments List
 $stmt = mysqli_prepare($link,
-  "SELECT a.appointement, a.`date`, c.beneficiary
+  "SELECT a.app_date, a.`date`, c.beneficiary
      FROM appointement a
      JOIN clients c ON a.client_id = c.client_id
     WHERE a.`date` = ? AND a.status = 1 AND a.deleted = 0
@@ -57,7 +57,7 @@ mysqli_stmt_close($stmt);
 
 // 5) All upcoming appointments for JS
 $res = mysqli_query($link,
-  "SELECT a.appointement, a.`date`, c.beneficiary
+  "SELECT a.app_date, a.`date`, c.beneficiary
      FROM appointement a
      JOIN clients c ON a.client_id = c.client_id
     WHERE a.status = 1 AND a.deleted = 0
@@ -291,7 +291,7 @@ function renderApts() {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>${a.beneficiary || a.name}</td>
-        <td>${a.appointement || a.checkup}</td>
+        <td>${a.app_date || a.checkup}</td>
         <td>${a.date}</td>
         <td><button class="btn btn-sm btn-primary">View</button></td>
       `;
