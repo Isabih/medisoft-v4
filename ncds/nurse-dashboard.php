@@ -1,7 +1,7 @@
 <?php
 // nurse-dashboard.php
 session_start();
-include '../link.php'; // your mysqli connection
+include '../link.php'; // mysqli connection
 
 // Dates
 $today     = date('Y-m-d');
@@ -9,17 +9,14 @@ $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
 // 1) Unique NCDs clients count
-$res = mysqli_query($link,
-  "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds"
-);
+$res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
 $row = mysqli_fetch_assoc($res);
 $ncdsCount   = $row['cnt'] ?? 0;
 $currentYear = date('Y');
 
 // 2) Appointments Today
 $stmt = mysqli_prepare($link,
-  "SELECT COUNT(*) FROM appointement 
-     WHERE `date` = ? AND status = 1 AND deleted = 0"
+  "SELECT COUNT(*) FROM appointement WHERE `date` = ? AND status = 1 AND deleted = 0"
 );
 mysqli_stmt_bind_param($stmt, 's', $today);
 mysqli_stmt_execute($stmt);
@@ -29,8 +26,7 @@ mysqli_stmt_close($stmt);
 
 // 3) Missed Yesterday
 $stmt = mysqli_prepare($link,
-  "SELECT COUNT(*) FROM appointement 
-     WHERE `date` = ? AND status = 2 AND deleted = 0"
+  "SELECT COUNT(*) FROM appointement WHERE `date` = ? AND status = 2 AND deleted = 0"
 );
 mysqli_stmt_bind_param($stmt, 's', $yesterday);
 mysqli_stmt_execute($stmt);
@@ -38,11 +34,11 @@ mysqli_stmt_bind_result($stmt, $missedYesterday);
 mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
-// 4) Tomorrow's Appointments
+// 4) Tomorrow's Appointments List
 $stmt = mysqli_prepare($link,
   "SELECT a.appointement, a.`date`, c.beneficiary
      FROM appointement a
-     JOIN clients   c ON a.client_id = c.client_id
+     JOIN clients c ON a.client_id = c.client_id
     WHERE a.`date` = ? AND a.status = 1 AND a.deleted = 0
     ORDER BY a.`date` ASC"
 );
@@ -51,38 +47,29 @@ mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $tmType, $tmDate, $tmName);
 $tomorrowList = [];
 while (mysqli_stmt_fetch($stmt)) {
-  $tomorrowList[] = [
-    'name'    => $tmName,
-    'checkup' => $tmType,
-    'date'    => $tmDate
-  ];
+    $tomorrowList[] = [
+      'name'    => $tmName,
+      'checkup' => $tmType,
+      'date'    => $tmDate
+    ];
 }
 mysqli_stmt_close($stmt);
 
-// 5) All Appointments for JS filtering
-$stmt = mysqli_prepare($link,
+// 5) All upcoming appointments for JS
+$res = mysqli_query($link,
   "SELECT a.appointement, a.`date`, c.beneficiary
      FROM appointement a
-     JOIN clients   c ON a.client_id = c.client_id
+     JOIN clients c ON a.client_id = c.client_id
     WHERE a.status = 1 AND a.deleted = 0
     ORDER BY a.`date` ASC"
 );
-mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $ckType, $ckDate, $ckName);
 $allAppointments = [];
-while (mysqli_stmt_fetch($stmt)) {
-  $allAppointments[] = [
-    'name'    => $ckName,
-    'checkup' => $ckType,
-    'date'    => $ckDate
-  ];
+while ($row = mysqli_fetch_assoc($res)) {
+    $allAppointments[] = $row;
 }
-mysqli_stmt_close($stmt);
 
 // 6) Products low in stock (<300)
-$res = mysqli_query($link,
-  "SELECT description, qtty FROM products WHERE qtty < 300 ORDER BY qtty ASC"
-);
+$res = mysqli_query($link, "SELECT description, qtty FROM products WHERE qtty < 300 ORDER BY qtty ASC");
 $lowProducts = [];
 while ($p = mysqli_fetch_assoc($res)) {
     $lowProducts[] = $p;
@@ -95,11 +82,8 @@ $lowCount = count($lowProducts);
 <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
 
 <style>
-  .card-hover { transition: transform .3s, box-shadow .3s; }
-  .card-hover:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 .75rem 1.5rem rgba(0,0,0,.15);
-  }
+  .card-hover { transition: transform .3s, box-shadow .3s; cursor: pointer; }
+  .card-hover:hover { transform: translateY(-6px); box-shadow:0 .75rem 1.5rem rgba(0,0,0,.15); }
   .gradient-1 { background: linear-gradient(135deg,#4e73df,#224abe); color:#fff; }
   .gradient-2 { background: linear-gradient(135deg,#1cc88a,#17a673); color:#fff; }
   .gradient-3 { background: linear-gradient(135deg,#36b9cc,#2c9faf); color:#fff; }
@@ -110,6 +94,7 @@ $lowCount = count($lowProducts);
 <div class="container-fluid py-4">
   <!-- Summary Cards -->
   <div class="row g-4 mb-4">
+    <!-- NCDs Patients -->
     <div class="col-md-3">
       <div class="card gradient-1 card-hover h-100">
         <div class="card-body d-flex align-items-center">
@@ -122,6 +107,7 @@ $lowCount = count($lowProducts);
         </div>
       </div>
     </div>
+    <!-- Appointments Today -->
     <div class="col-md-3">
       <div class="card gradient-2 card-hover h-100">
         <div class="card-body d-flex align-items-center">
@@ -134,6 +120,7 @@ $lowCount = count($lowProducts);
         </div>
       </div>
     </div>
+    <!-- Missed Yesterday -->
     <div class="col-md-3">
       <div class="card gradient-3 card-hover h-100">
         <div class="card-body d-flex align-items-center">
@@ -146,6 +133,7 @@ $lowCount = count($lowProducts);
         </div>
       </div>
     </div>
+    <!-- Drug Shortage -->
     <div class="col-md-3">
       <div class="card gradient-4 card-hover h-100">
         <div class="card-body d-flex align-items-center">
@@ -153,7 +141,7 @@ $lowCount = count($lowProducts);
           <div>
             <h6>Drug Shortage</h6>
             <h2 class="fw-bold"><?= $lowCount ?> Items</h2>
-            <small>Stock < 300</small>
+            <small>Stock &lt; 300</small>
           </div>
         </div>
       </div>
@@ -169,7 +157,7 @@ $lowCount = count($lowProducts);
           <h6 class="mb-0">Tomorrow's Appointments (<?= count($tomorrowList) ?>)</h6>
         </div>
         <ul class="list-group list-group-flush">
-          <?php if($tomorrowList): foreach($tomorrowList as $t): ?>
+          <?php if ($tomorrowList): foreach ($tomorrowList as $t): ?>
             <li class="list-group-item">
               <?= htmlspecialchars($t['date']) ?> –
               <strong><?= htmlspecialchars($t['name']) ?></strong>
@@ -184,7 +172,7 @@ $lowCount = count($lowProducts);
   </div>
 
   <div class="row g-4">
-    <!-- Left: Drugs Low in Stock -->
+    <!-- Left: Low Stock -->
     <div class="col-lg-4">
       <div class="card h-100 shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -204,18 +192,10 @@ $lowCount = count($lowProducts);
         </div>
         <div class="card-body">
           <div class="row g-2 mb-3">
-            <div class="col-auto">
-              <button class="btn btn-outline-secondary" id="apt_today">Today</button>
-            </div>
-            <div class="col-auto">
-              <button class="btn btn-outline-secondary" id="apt_tomorrow">Tomorrow</button>
-            </div>
-            <div class="col-auto">
-              <button class="btn btn-outline-secondary" id="apt_3d">Last 3 Days</button>
-            </div>
-            <div class="col-auto">
-              <button class="btn btn-outline-secondary" id="apt_7d">Last 7 Days</button>
-            </div>
+            <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_today">Today</button></div>
+            <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_tomorrow">Tomorrow</button></div>
+            <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_3d">Last 3 Days</button></div>
+            <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_7d">Last 7 Days</button></div>
             <div class="col-auto ms-auto">
               <input type="date" id="apt_from" class="form-control" value="<?= $today ?>">
             </div>
@@ -248,85 +228,137 @@ const appointments   = <?= json_encode($allAppointments) ?>;
 // Low stock pagination
 const lowPerPage = 5;
 let lowPage = 1;
-const lowPages = Math.ceil(lowProducts.length/lowPerPage);
-function renderLow() {
-  const ul = document.getElementById('lowStockList'); ul.innerHTML = '';
-  const start = (lowPage-1)*lowPerPage;
-  lowProducts.slice(start, start+lowPerPage)
-    .forEach(p=> ul.innerHTML+=`<li class="list-group-item d-flex justify-content-between">
-      ${p.description}<span class="badge bg-danger">${p.qtty}</span>
-    </li>`);
-  const pg = document.getElementById('lowStockPagination'); pg.innerHTML='';
-  if(lowPages<2) return;
-  ['«','»'].forEach((sym,i)=>{
-    const li=document.createElement('li');
-    li.className=`page-item ${i===0&&lowPage===1||i===1&&lowPage===lowPages?'disabled':''}`;
-    li.innerHTML=`<a class="page-link" href="#">${sym}</a>`;
-    li.onclick=e=>{e.preventDefault(); lowPage+=i?1:-1; lowPage=Math.max(1,Math.min(lowPage,lowPages)); renderLow();};
-    pg.appendChild(li);
-  });
-}
-
-// Appointments filter & pagination
-const perPage = 5;
-let page = 1;
-function getFilterRange(mode) {
-  const now = new Date();
-  let from, to;
-  switch(mode) {
-    case 'today':    from=to=new Date(now); break;
-    case 'tomorrow': from=to=new Date(now.setDate(now.getDate()+1)); break;
-    case '3d':       from=new Date(now.setDate(now.getDate()-3)); to=new Date(); break;
-    case '7d':       from=new Date(now.setDate(now.getDate()-7)); to=new Date(); break;
-    default:
-      from=new Date(document.getElementById('apt_from').value);
-      to=new Date(document.getElementById('apt_to').value+'T23:59:59');
-  }
-  from.setHours(0,0,0,0); to.setHours(23,59,59,999);
-  return {from,to};
-}
-function renderApts(mode) {
-  const {from,to} = getFilterRange(mode);
-  const filtered = appointments.filter(a=>{
-    const d=new Date(a.date);
-    return d>=from && d<=to;
-  });
-  const pages = Math.ceil(filtered.length/perPage)||1;
-  page = Math.min(page,pages);
-  const start=(page-1)*perPage;
-  const body=document.getElementById('upcomingBody'); body.innerHTML='';
-  filtered.slice(start,start+perPage).forEach(a=>{
-    body.innerHTML+=`<tr>
-      <td>${a.name}</td><td>${a.checkup}</td><td>${a.date}</td>
-      <td><button class="btn btn-sm btn-primary">View</button></td>
-    </tr>`;
-  });
-  // pagination
-  const pg=document.getElementById('upcomingPagination'); pg.innerHTML='';
-  ['«','»'].forEach((sym,i)=>{
-    const li=document.createElement('li');
-    li.className=`page-item ${i===0&&page===1||i===1&&page===pages?'disabled':''}`;
-    li.innerHTML=`<a class="page-link" href="#">${sym}</a>`;
-    li.onclick=e=>{
+const lowPages = Math.ceil(lowProducts.length / lowPerPage);
+function renderLowStock() {
+  const ul = document.getElementById('lowStockList');
+  ul.innerHTML = '';
+  const start = (lowPage - 1) * lowPerPage;
+  lowProducts.slice(start, start + lowPerPage)
+    .forEach(p => {
+      const li = document.createElement('li');
+      li.className = 'list-group-item d-flex justify-content-between';
+      li.innerHTML = `${p.description}<span class="badge bg-danger">${p.qtty}</span>`;
+      ul.appendChild(li);
+    });
+  const pg = document.getElementById('lowStockPagination');
+  pg.innerHTML = '';
+  if (lowPages <= 1) return;
+  ['«','»'].forEach((sym,i) => {
+    const li = document.createElement('li');
+    li.className = `page-item ${(i===0&&lowPage===1)||(i===1&&lowPage===lowPages)?'disabled':''}`;
+    li.innerHTML = `<a class="page-link" href="#">${sym}</a>`;
+    li.onclick = e => {
       e.preventDefault();
-      page += i?1:-1;
-      page = Math.max(1,Math.min(page,pages));
-      renderApts(mode);
+      lowPage += i?1:-1;
+      lowPage = Math.max(1, Math.min(lowPage, lowPages));
+      renderLowStock();
     };
     pg.appendChild(li);
   });
 }
 
-// Hook buttons
-document.getElementById('apt_today').onclick      = ()=>{page=1; renderApts('today');};
-document.getElementById('apt_tomorrow').onclick   = ()=>{page=1; renderApts('tomorrow');};
-document.getElementById('apt_3d').onclick         = ()=>{page=1; renderApts('3d');};
-document.getElementById('apt_7d').onclick         = ()=>{page=1; renderApts('7d');};
-document.getElementById('apt_from').onchange      =
-document.getElementById('apt_to').onchange       = ()=>{page=1; renderApts('custom');};
+// Appointments filtering & pagination
+const perPage = 5;
+let page = 1;
 
-document.addEventListener('DOMContentLoaded', ()=>{
-  renderLow();
-  renderApts('custom'); // show all by default
+// always read from inputs
+function getRange() {
+  const from = new Date(document.getElementById('apt_from').value);
+  const to   = new Date(document.getElementById('apt_to').value + 'T23:59:59');
+  return {from, to};
+}
+
+function renderApts() {
+  const {from,to} = getRange();
+  const filtered = appointments.filter(a => {
+    const d = new Date(a.date);
+    return d >= from && d <= to;
+  });
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / perPage));
+  page = Math.min(page, pages);
+
+  const tbody = document.getElementById('upcomingBody');
+  tbody.innerHTML = '';
+
+  if (total === 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="4" class="text-center text-muted">No appointments for selected date(s)</td>`;
+    tbody.appendChild(tr);
+  } else {
+    const start = (page - 1) * perPage;
+    filtered.slice(start, start + perPage).forEach(a => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${a.beneficiary || a.name}</td>
+        <td>${a.appointement || a.checkup}</td>
+        <td>${a.date}</td>
+        <td><button class="btn btn-sm btn-primary">View</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // pagination
+  const pg = document.getElementById('upcomingPagination');
+  pg.innerHTML = '';
+  ['«','»'].forEach((sym,i) => {
+    const li = document.createElement('li');
+    li.className = `page-item ${(i===0&&page===1)||(i===1&&page===pages)?'disabled':''}`;
+    li.innerHTML = `<a class="page-link" href="#">${sym}</a>`;
+    li.onclick = e => {
+      e.preventDefault();
+      page += i?1:-1;
+      page = Math.max(1, Math.min(page, pages));
+      renderApts();
+    };
+    pg.appendChild(li);
+  });
+}
+
+// Button helpers to set date inputs and re-render
+function setDates(mode) {
+  const today = new Date();
+  let from, to;
+  switch(mode) {
+    case 'today':
+      from = to = today;
+      break;
+    case 'tomorrow':
+      const tm = new Date(today);
+      tm.setDate(tm.getDate() + 1);
+      from = to = tm;
+      break;
+    case '3d':
+      const p3 = new Date(today);
+      p3.setDate(p3.getDate() - 3);
+      from = p3;
+      to = today;
+      break;
+    case '7d':
+      const p7 = new Date(today);
+      p7.setDate(p7.getDate() - 7);
+      from = p7;
+      to = today;
+      break;
+  }
+  document.getElementById('apt_from').value = from.toISOString().slice(0,10);
+  document.getElementById('apt_to').value   = to.toISOString().slice(0,10);
+  page = 1;
+  renderApts();
+}
+
+// Hook events
+document.getElementById('apt_today').onclick    = () => setDates('today');
+document.getElementById('apt_tomorrow').onclick = () => setDates('tomorrow');
+document.getElementById('apt_3d').onclick       = () => setDates('3d');
+document.getElementById('apt_7d').onclick       = () => setDates('7d');
+document.getElementById('apt_from').onchange    =
+document.getElementById('apt_to').onchange      = () => { page = 1; renderApts(); };
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderLowStock();
+  // by default show all appointments today
+  setDates('today');
 });
 </script>
