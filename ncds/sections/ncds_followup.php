@@ -163,24 +163,28 @@
 					</div>
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
-							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-diabete" type="button" role="tab" aria-controls="nav-diabete"
-								aria-selected="true" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
+								aria-controls="nav-diabete" aria-selected="true"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('DIABETE', 0, 7); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1  custom-hover" id="nav-asthama-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-asthama" type="button" role="tab" aria-controls="nav-asthama"
-								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1  custom-hover" id="nav-asthma-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
+								aria-controls="nav-asthma" aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-heart-failure" type="button" role="tab" aria-controls="nav-heart-failure"
-								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
+								aria-controls="nav-heart-failure" aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-hyper-tab" data-bs-toggle="tab" data-bs-target="#nav-hyper"
-								type="button" role="tab" aria-controls="nav-hyper"
-								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
+								aria-controls="nav-hypertansion" aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -198,13 +202,16 @@
 				</div>
 
 				<br>
-				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 300px; background:#d0e4fe;">
-					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel" aria-labelledby="nav-diabete-tab">
+				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
+					style="height: 300px; background:#d0e4fe;">
+					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
+						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
 							<?php include 'diabetes-table.php' ?>
 						</div>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-asthama" role="tabpanel" aria-labelledby="nav-asthama-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
+						aria-labelledby="nav-asthma-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">ASTHMA</th>
@@ -271,7 +278,8 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel" aria-labelledby="nav-heart-failure-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel"
+						aria-labelledby="nav-heart-failure-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">HEART FAILURE</th>
@@ -346,8 +354,108 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-hyper" role="tabpanel" aria-labelledby="nav-hyper-tab">
-						<?php include 'hypertension-table.php' ?>
+					<div class="tab-pane fade mx-2 m-3" id="nav-hypertansion" role="tabpanel"
+						aria-labelledby="nav-hypertansion-tab">
+						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
+							<tr>
+								<th colspan="18" style="text-align:center;">HYPERTANSION</th>
+							</tr>
+							<tr style="font-size: small;">
+								<!-- <td>Mois 0 <br> Month 0 </td> -->
+								<td>Mois 1 <br> Month 1 </td>
+								<td>Mois 2 <br> Month 2 </td>
+								<td>Mois 3 <br> Month 3 </td>
+								<td>Mois 4 <br> Month 4 </td>
+								<td>Mois 5 <br> Month 5 </td>
+								<td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
+								<td>Mois 7 <br> Month 7 </td>
+								<td>Mois 8 <br> Month 8 </td>
+								<td>Mois 9 <br> Month 9 </td>
+								<td>Mois 10 <br> Month 10 </td>
+								<td>Mois 11 <br> Month 11 </td>
+								<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
+								</td>
+							</tr>
+							<tr style="font-size: small;">
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA/TTT</td>
+								<td>Proteinurie</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA <br> /TTT</td>
+								<td>TA/TTT</td>
+								<td>Creatinine</td>
+								<td>Proteinurie</td>
+								<td>Fond d'Oeil</td>
+							</tr>
+							<tr style="font-size: medium;">
+								<!-- <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td> -->
+								<?php for ($m = 1; $m <= 6; $m++): ?>
+									<td>
+										<?php
+										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
+										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+										if ($sys || $dia) {
+											echo ($sys ?? '?') . '/' . ($dia ?? '?');
+										} else {
+											echo '&nbsp;';
+										}
+										?>
+									</td>
+								<?php endfor; ?>
+
+
+
+
+								<td rowspan="2"></td>
+								<?php for ($m = 7; $m <= 12; $m++): ?>
+									<td>
+										<?php
+										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
+										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+										if ($sys || $dia) {
+											echo ($sys ?? '?') . '/' . ($dia ?? '?');
+										} else {
+											echo '&nbsp;';
+										}
+										?>
+									</td>
+								<?php endfor; ?>
+								<td rowspan="2">&nbsp;</td>
+								<td rowspan="2">&nbsp;</td>
+								<td rowspan="2"></td>
+							</tr>
+							<tr style="font-size: medium;">
+								<td><?= '6A' ?? 'N/A'; ?> </td>
+								<td><?= '6A' ?? 'N/A'; ?> </td>
+								<td><?= '6A' ?? 'N/A'; ?> </td>
+								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
+								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td>&nbsp;</td>
+								<td>&nbsp;</td>
+								<td>&nbsp;</td>
+								<td>&nbsp;</td>
+								<td>&nbsp;</td>
+							</tr>
+
+						</table>
 					</div>
 
 				</div>
