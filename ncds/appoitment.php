@@ -41,7 +41,7 @@ while ($row = mysqli_fetch_assoc($res)) {
 
   <!-- Month Filter -->
   <div class="d-flex align-items-center mb-4">
-    <label for="monthFilter" class="me-2 fw-bold">Select Month:</label>
+    <label for="monthFilter" class="me-2 fw-bold">Select Month:</label> &nbsp;&nbsp;
     <input type="month" id="monthFilter" class="form-control w-auto"
            value="<?= date('Y-m') ?>">
   </div>
@@ -128,6 +128,28 @@ while ($row = mysqli_fetch_assoc($res)) {
   <!-- Main Content (Initially Hidden) -->
   <div id="mainContent" class="row" style="display:none; margin-top:20px;">
     <!-- form & table as before... -->
+     <div class="col-12">
+  <div class="card shadow">
+    <div class="card-body">
+      <h5 class="mb-4">Appointments</h5>
+      <div class="table-responsive">
+        <table class="table table-bordered" id="appointmentsTable">
+          <thead class="table-light">
+            <tr>
+              <th>apppointment list</th>
+              <th>Client ID</th>
+              <th>Comorbidity</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
   </div>
 </div>
 
