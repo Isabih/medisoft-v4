@@ -35,7 +35,6 @@ function fetchOrders($pdo, $client_id, $date, $insured, $status)
   $stmt->execute([
     ':insured' => $insured,
     ':client_id' => $client_id,
-    ':status' => $status,
     ':date' => $date
   ]);
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -113,7 +112,7 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
-  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
+  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0,1);
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
   $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
 
@@ -130,9 +129,7 @@ try {
       $total_not_insured += $order['line_total_not_insured'];
     }
   } else {
-    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1, 'finished');
-    $ordersInsuredNotPrinted = fetchOrders($pdo, $client_id, $date, 1, 1);
-
+    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1,1);
     foreach ($ordersInsured as &$order) {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_insured_line += $order['line_total_insured'];
@@ -141,12 +138,6 @@ try {
       $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_not_insured_line += $order['line_total_not_insured'];
     }
-    foreach ($ordersInsuredNotPrinted as &$order) {
-      $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
-      $total_insured_line_not_printed += $order['line_total_insured'];
-    }
-
-
     $total_not_insured = $total_not_insured_line;
     $total_insured = $total_insured_line * ($catt / 100);
     $total_insured_not_printed = $total_insured_line_not_printed * ($catt / 100);
@@ -197,7 +188,6 @@ try {
     "orders_tm" => $tmData,
     "tm_ambulance" => round($tm_ambulance_amount, 2),
     "total_tm" => round($tm_amount, 2),
-    "total_tm_not_printed" => round($tm_amount_not_printed, 2),
     "total_global" => round($gr_total, 2),
     "insu" => $insu,
     "categorie" => $categorie

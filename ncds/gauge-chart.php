@@ -5,11 +5,11 @@
 	$client_id = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 	// prepare & execute: latest rate
 	$stmt = mysqli_prepare($link,
-	    "SELECT value, date_debut 
+	    "SELECT value, date 
 	       FROM ncds 
 	      WHERE client_id = ? 
 	        AND vitael_id  = 5 
-	   ORDER BY date_debut DESC 
+	   ORDER BY date DESC 
 	      LIMIT 1"
 	);
 	mysqli_stmt_bind_param($stmt, 's', $client_id);
@@ -21,11 +21,11 @@
 	// prepare & execute: full history
 	$readings = [];
 	$stmt = mysqli_prepare($link,
-	    "SELECT date_debut, value 
+	    "SELECT date, value 
 	       FROM ncds 
 	      WHERE client_id = ? 
 	        AND vitael_id  = 5 
-	   ORDER BY date_debut ASC"
+	   ORDER BY date ASC"
 	);
 	mysqli_stmt_bind_param($stmt, 's', $client_id);
 	mysqli_stmt_execute($stmt);
