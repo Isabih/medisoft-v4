@@ -9,7 +9,6 @@ class ClientData
         $this->conn = $db;
     }
 
-    // ✅ Get all vital signs except Blood Pressure for a specific day
     public function getVitalSignsWithNames($clientId, $date)
     {
         $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
@@ -29,7 +28,6 @@ class ClientData
         return $stmt;
     }
 
-    // ✅ Get Blood Pressure readings (11 & 12) for a full month
     public function getVitalSignsPressureOnly($clientId, $month, $year)
     {
         $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
@@ -51,27 +49,65 @@ class ClientData
         return $stmt;
     }
 
-    // ✅ Get lab results by specific date
-    public function getLabResultsForClient($clientId, $date)
-    {
-        $query = "SELECT 
-                    lr.pos_neg_result,
-                    lr.comment,
-                    lr.exam_id,
-                    lr.client_id,
-                    lr.date
-                  FROM lab_results lr
-                  WHERE lr.exam_id IN (119, 243, 296)
-                    AND lr.client_id = :client_id
-                    AND DATE(lr.date) = :date";
+    // public function getLabResultsForClient($clientId, $date)
+    // {
+    //     $query = "SELECT lr.pos_neg_result,lr.comment,lr.exam_id,lr.client_id,lr.date FROM lab_results lr
+    //               WHERE lr.exam_id IN (119, 243, 296, 17) AND lr.client_id = :client_id AND DATE(lr.date) = :date";
 
-        error_log("Fetching lab results for client_id=$clientId on date=$date");
+    //     error_log("Fetching lab results for client_id=$clientId on date=$date");
+
+    //     $stmt = $this->conn->prepare($query);
+    //     $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+    //     $stmt->bindParam(':date', $date);
+    //     $stmt->execute();
+
+    //     return $stmt;
+    // }
+    public function getLabResultsForClientWithWindow($clientId, $referenceDate)
+    {
+        $query = "
+        SELECT 
+            lr.pos_neg_result, lr.comment, lr.exam_id, lr.client_id, lr.date,
+            n.mois
+        FROM lab_results lr
+        LEFT JOIN ncds n ON 
+            n.client_id = lr.client_id 
+            AND n.exam_id = lr.exam_id 
+            AND DATE(n.date) = DATE(lr.date)
+        WHERE lr.exam_id IN (119, 243, 296, 17) 
+          AND lr.client_id = :client_id
+    ";
+
+        error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-        $stmt->bindParam(':date', $date);
         $stmt->execute();
 
-        return $stmt;
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $validResults = [];
+
+        $reference = new DateTime($referenceDate);
+
+        foreach ($results as $result) {
+            $examId = (int)$result['exam_id'];
+            $resultDate = new DateTime($result['date']);
+
+            // Determine required period in months
+            $monthsWindow = in_array($examId, [119, 243, 296]) ? 6 : 3;
+
+            // Calculate cutoff date
+            $cutoff = (clone $reference)->modify("-{$monthsWindow} months");
+
+            // Flag if within valid time window
+            $result['within_window'] = ($resultDate >= $cutoff && $resultDate <= $reference);
+
+            // Cast mois to int, default to 0 if missing or invalid
+            $result['mois'] = isset($result['mois']) ? (int)$result['mois'] : 0;
+
+            $validResults[] = $result;
+        }
+
+        return $validResults;
     }
 }
