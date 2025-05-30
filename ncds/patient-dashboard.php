@@ -99,10 +99,10 @@ $lastHeartFailure = fetch_last_date($link, $client_id, "vitael_id = 10");
   <?php include './line-chart-pressure.php'; ?>
 </div>
 <div id="asthma" class="chart-container">
-  <div class="alert alert-info">Coming soon</div>
+  <?php include './line-chart-asthma.php'; ?>
 </div>
 <div id="heartfailure" class="chart-container">
-  <div class="alert alert-info">Coming soon</div>
+  <?php include './line-chart-hf.php'; ?>
 </div>
 
 <script>
