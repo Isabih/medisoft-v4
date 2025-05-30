@@ -1,82 +1,88 @@
-<!DOCTYPE html>
-<html lang="en">
+<?php
+include('link.php');
+$code = $_REQUEST['codec']; ?>
+<table width="98%" border="1" style="font-size:15px; border-collapse: collapse;" bgcolor="#FFFFFF" cellspacing="0"
+	cellpadding="0">
+	<tr bgcolor="#CCCCCC">
+		<td>BENEFICARY</td>
+		<td>CODE</td>
+		<td>INSURANCE CODE </td>
+		<td colspan="">&nbsp;</td>
+		<?php
+		include 'encounters/hie_credential.php';
 
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Select Service and Go to Details</title>
-</head>
+		$i = 0;
+		$defper = "SELECT * FROM clients WHERE insurance_code LIKE'%$code%'  ORDER BY client_id DESC LIMIT 20 ";
+		$retvalper = mysqli_query($link, $defper);
+		if (!$retvalper) {
+			die('Could not get data: ' . mysqli_error($link));
+		}
+		while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+			$id = $defrowper['client_id'];
+			$insuranceCode = $defrowper['insurance_code'];
 
-<body>
-	<!-- ajusting h4 in ce -->
-	<!-- <div class="container-fluid mb-2"> -->
-		<h4 class="mb-1 py-2 text-center bg-light">Existing family</h4>
+			// Check if the client has a UPI
+			$upiQuery = "SELECT * FROM upids WHERE client_id = '$id'";
+			$upiResult = mysqli_query($link, $upiQuery);
+			$upiExists = mysqli_num_rows($upiResult) > 0;
 
-		<table class="table table-bordered table-striped table-sm" style="background-color: #f8f9fa;">
-			<thead class="bg-white">
-				<tr>
-					<th>CODE</th>
-					<th>BENEFICIARY</th>
-					<th>UPID</th>
-					<th>INSURANCE CODE</th>
-					<th>SERVICE</th>
-					<th>ACTION</th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php
-				include 'link.php';
-				include 'encounters/hie_credential.php';
+			// Generate UPI if it doesn't exist
+			if (!$upiExists) {
+				$data = json_encode([
+					"documentType" => "NID",
+					"documentNumber" => $insuranceCode,
+					"fosaid" => "0022"
+				]);
 
-				$code = $_REQUEST['codec'];
-				$services = $link->query("SELECT id, service FROM services");
+				$apiUrl = $hie_url . '/api/v1/citizens/getCitizen';
+				$username = $hie_username;
+				$password = $hie_password;
 
-				$sql = "SELECT p.beneficiary, p.patient_id, p.insurance_code, u.upid 
-				FROM patients p 
-				LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
-				WHERE p.insurance_code LIKE '%$code%' 
-				AND p.insurance_code != '' AND p.insurance_code IS NOT NULL 
-				ORDER BY p.patient_id DESC LIMIT 10";
+				$ch = curl_init($apiUrl);
+				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+				curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+				curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+				curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+				curl_setopt($ch, CURLOPT_HTTPHEADER, [
+					'Content-Type: application/json',
+					'Content-Length: ' . strlen($data)
+				]);
 
-				$result = mysqli_query($link, $sql);
-				if (!$result) {
-					die('Could not get data: ' . mysqli_error($link));
+				$response = curl_exec($ch);
+				$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+				curl_close($ch);
+
+				if ($httpCode == 200) {
+					$apiResponse = json_decode($response, true);
+
+					if ($apiResponse['status'] === 'ok') {
+						$upi = $apiResponse['data']['upi'];
+
+						// Insert the UPI into `upids`
+						$insertUpidQuery = "INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES ('$upi', 'NID', '$insuranceCode', $id, 1)";
+						mysqli_query($link, $insertUpidQuery);
+
+						// Update `nida` field in `clients`
+						$updateClientQuery = "UPDATE clients SET nida = '$insuranceCode' WHERE client_id = '$id'";
+						mysqli_query($link, $updateClientQuery);
+					}
 				}
+			}
 
-				$i = 0;
-				while ($row = mysqli_fetch_assoc($result)) {
-					$clientId = $row['patient_id'];
-					$date = date('Y-m-d');
-					$i++;
-				?>
-					<tr>
-						<td><?= htmlspecialchars($clientId) ?></td>
-						<td><?= htmlspecialchars($row['beneficiary']) ?></td>
-						<td style="white-space: nowrap;"><?= htmlspecialchars($row['upid']) ?></td>
-						<td style="white-space: nowrap;"><?= htmlspecialchars($row['insurance_code']) ?></td>
-						<td>
-							<select id="serviceSelect<?= $i ?>" class="form-control form-control-sm">
-								<option value="">Select Service</option>
-								<?php foreach ($services as $service): ?>
-									<option value="<?= $service['id'] ?>"><?= htmlspecialchars($service['service']) ?></option>
-								<?php endforeach; ?>
-							</select>
-						</td>
-						<td>
-							<button class="btn btn-success btn-sm go-btn"
-								data-client-id="<?= $clientId ?>"
-								data-date="<?= $date ?>"
-								data-select-id="serviceSelect<?= $i ?>">Go</button>
-						</td>
-					</tr>
-
-				<?php } ?>
-			</tbody>
-		</table>
-	<!-- </div> -->
-
-	<!-- JavaScript -->
-
-</body>
-
-</html>
+			$i++;
+			if ($i % 2 == 0)
+				echo '<tr bgcolor="#D9FFD9">';
+			else
+				echo '<tr>';
+			echo '<td>' . $defrowper['beneficiary'] . '</td>';
+			echo '<td>' . $id . '</td>';
+			echo '<td>' . $defrowper['insurance_code'] . '</td>';
+			echo ' <td>
+					<a target="_parent" href="../details.php?code1=' . $id . '&date=' . date('Y-m-d') . '">
+						<span class="btn bg-success text-white m-1 px-2 py-1 rounded">Ok</span>
+					</a>
+				   </td>';
+			echo '</tr>';
+		}
+		?>
+</table>

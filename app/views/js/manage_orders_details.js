@@ -323,6 +323,7 @@ $(document).ready(function () {
       },
     });
   }
+
   $("#orderConsumForm").submit(function (e) {
     e.preventDefault();
 
