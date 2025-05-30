@@ -91,26 +91,50 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
       if ($link->query($insertQuery) === TRUE) {
         if ($service == 10) {
+          $examIdsWithMois = [119, 243, 296, 17];
+
+          $client_id = $id;
+          $date = $date;
+          $exam_id = $act;
+
+          $mois = 99;
+
+          if (in_array((int)$exam_id, $examIdsWithMois)) {
+            $query = "SELECT MIN(date) as first_date FROM ncds WHERE client_id = ? AND exam_id = ?";
+            $stmtCheck = $link->prepare($query);
+            $stmtCheck->bind_param("ii", $client_id, $exam_id);
+            $stmtCheck->execute();
+            $result = $stmtCheck->get_result();
+            $row = $result->fetch_assoc();
+
+            if (!$row || !$row['first_date']) {
+              $mois = 0;
+            } else {
+              $firstDateObj = new DateTime($row['first_date']);
+              $currentDateObj = new DateTime($date);
+
+              $interval = $firstDateObj->diff($currentDateObj);
+              $months = ($interval->y * 12) + $interval->m;
+
+              $mois = floor($months / 3);
+            }
+          }
+
           $insertNcds = "INSERT INTO ncds (
-            client_id, date, date_admission, date_erollement,
-            type, vitael_id, value, comment,
-            exam_id, date_debut, date_raison, ttt
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+              client_id, date, date_admission, date_erollement, type, vitael_id, value, comment, exam_id, date_debut, date_raison, ttt, mois
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
           $stmt2 = $link->prepare($insertNcds);
 
           if (!$stmt2) {
             echo "Prepare for ncds failed: " . $link->error;
           } else {
-            $client_id = $id;
-            $date = $date;
             $date_admission = $date;
-            $date_erollement = $type =  $commentN = $date_debut = $date_raison = $ttt = NULL;
+            $date_erollement = $type = $commentN = $date_debut = $date_raison = $ttt = NULL;
             $vitael_id = $value = NULL;
-            $exam_id = $act;
 
             $stmt2->bind_param(
-              "ssssssssisss", // 14 placeholders
+              "ssssssssisssi",
               $client_id,
               $date,
               $date_admission,
@@ -122,16 +146,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
               $exam_id,
               $date_debut,
               $date_raison,
-              $ttt
+              $ttt,
+              $mois
             );
 
             if ($stmt2->execute()) {
-              echo "ncds insert successful.<br>";
+              echo "ncds insert successful with mois = $mois.<br>";
             } else {
               echo "ncds insert failed: " . $stmt2->error;
             }
           }
         }
+
 
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);

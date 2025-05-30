@@ -56,7 +56,7 @@ if ($client_id) {
         <td>Proteinurie</td>
         <td>BG <br> /TTT</td>
         <td>BG <br> /TTT</td>
-        <td>BG/TTT</td>
+        <td>HbA1C</td>
         <td>BG <br> /TTT</td>
         <td>BG <br> /TTT</td>
         <td>BG <br> /TTT</td>
@@ -71,11 +71,26 @@ if ($client_id) {
         <td><?= htmlspecialchars($bgByMonth[1]) ?></td>
         <td><?= htmlspecialchars($bgByMonth[2]) ?></td>
         <td><?= htmlspecialchars($bgByMonth[3]) ?></td>
-        <td></td>
+        <!-- <td></td> -->
+        <td rowspan="2">
+            <?php
+      echo isset($labResults[17][3])
+        ? htmlspecialchars($labResults[17][3])
+        : 'No Result';
+      ?>
+        </td>
+
+
         <td><?= htmlspecialchars($bgByMonth[4]) ?></td>
         <td><?= htmlspecialchars($bgByMonth[5]) ?></td>
         <td><?= htmlspecialchars($bgByMonth[6]) ?></td>
-        <td></td>
+        <td rowspan="2">
+            <?php
+      echo isset($labResults[17][6])
+        ? htmlspecialchars($labResults[17][6])
+        : 'No Result';
+      ?>
+        </td>
         <td></td>
         <td></td>
         <td><?= htmlspecialchars($bgByMonth[7]) ?></td>
