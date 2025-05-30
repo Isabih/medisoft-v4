@@ -53,13 +53,12 @@ while ($row = mysqli_fetch_assoc($res)) {
     <div class="col-lg-3 col-md-6">
       <div id="card-diabetes" class="card gradient-1 card-hover h-100" data-comorbidity="2">
         <div class="card-body d-flex align-items-center">
-          <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
+          <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse" data-inline="false"></span>
           <div>
             <h6 class="mb-1 text-uppercase">Diabetes</h6>
             <h2 class="fw-bold mb-0">
               <span id="count-diabetes">0</span>
             </h2>
-            <h5 class="mb-0">people</h5>
             <small id="label-diabetes">--</small>
           </div>
         </div>
@@ -69,13 +68,12 @@ while ($row = mysqli_fetch_assoc($res)) {
     <div class="col-lg-3 col-md-6">
       <div id="card-hypertension" class="card gradient-2 card-hover h-100" data-comorbidity="4">
         <div class="card-body d-flex align-items-center">
-          <span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
+          <span class='fas fa-chart-area' style='font-size:48px'></span>
           <div>
             <h6 class="mb-1 text-uppercase">Hypertension</h6>
             <h2 class="fw-bold mb-0">
               <span id="count-hypertension">0</span>
             </h2>
-            <h5 class="mb-0">people</h5>
             <small id="label-hypertension">--</small>
           </div>
         </div>
@@ -85,13 +83,12 @@ while ($row = mysqli_fetch_assoc($res)) {
     <div class="col-lg-3 col-md-6">
       <div id="card-asthma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
         <div class="card-body d-flex align-items-center">
-          <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
+          <span class="fa fa-stethoscope" data-icon="mdi:pill" data-inline="false" style="font-size:45px;"></span>&nbsp;
           <div>
             <h6 class="mb-1 text-uppercase">Asthma</h6>
             <h2 class="fw-bold mb-0">
               <span id="count-asthma">0</span>
             </h2>
-            <h5 class="mb-0">people</h5>
             <small id="label-asthma">--</small>
           </div>
         </div>
@@ -101,13 +98,12 @@ while ($row = mysqli_fetch_assoc($res)) {
     <div class="col-lg-3 col-md-6">
       <div id="card-heartfailure" class="card gradient-4 card-hover h-100" data-comorbidity="3">
         <div class="card-body d-flex align-items-center">
-          <span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
+          <span class="fa fa-heartbeat" data-icon="mdi:heart-pulse" data-inline="false" style="font-size:45px;"></span>
           <div>
             <h6 class="mb-1 text-uppercase">Heart Failure</h6>
             <h2 class="fw-bold mb-0">
               <span id="count-heartfailure">0</span>
             </h2>
-            <h5 class="mb-0">people</h5>
             <small id="label-heartfailure">--</small>
           </div>
         </div>
