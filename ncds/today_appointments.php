@@ -25,4 +25,3 @@ if (!$rows) {
     echo "</tbody></table>";
     echo "</div>";
 }
-

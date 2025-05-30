@@ -103,7 +103,9 @@
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?>
+
+
+												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] . ' mmHg' ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -136,7 +138,8 @@
 							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
 								<legend class="text-info" style="font-size:medium;">Treatment</legend>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28';//$date; ?>
+									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
+																							?>
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
@@ -144,7 +147,8 @@
 									&nbsp;<b>1ere: Raison</b> (<font color=blue>
 										<?= $vitals['Raison'] ?? 'N/A'; ?>
 									</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28';//$date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date; 
+																			?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -163,24 +167,28 @@
 					</div>
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
-							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-consult-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-consult" type="button" role="tab" aria-controls="nav-consult"
-								aria-selected="true" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
+								aria-controls="nav-diabete" aria-selected="true"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('DIABETE', 0, 7); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1  custom-hover" id="nav-exam-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam"
-								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1  custom-hover" id="nav-asthma-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
+								aria-controls="nav-asthma" aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
-								data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
-								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab" data-bs-toggle="tab"
+								data-bs-target="#nav-heart-failure" type="button" role="tab" aria-controls="nav-heart-failure"
+								aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
-								type="button" role="tab" aria-controls="nav-med"
-								aria-selected="false" style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab" data-bs-toggle="tab"
+								data-bs-target="#nav-hypertansion" type="button" role="tab" aria-controls="nav-hypertansion"
+								aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
@@ -198,96 +206,15 @@
 				</div>
 
 				<br>
-				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent" style="height: 300px; background:#d0e4fe;">
-					<div class="tab-pane fade show active mx-2 m-3" id="nav-consult" role="tabpanel" aria-labelledby="nav-consult-tab">
+				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
+					style="height: 300px; background:#d0e4fe;">
+					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
+						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
-							<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
-								<tr>
-									<th colspan="18" style="text-align:center;">DIABETE</th>
-								</tr>
-								<tr style="font-size: small;">
-									<td>Mois 0 <br> Month 0 </td>
-									<td>Mois 1 <br> Month 1 </td>
-									<td>Mois 2 <br> Month 2 </td>
-									<td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 3 <br> Month 3 </td>
-									<td>Mois 4 <br> Month 4 </td>
-									<td>Mois 5 <br> Month 5 </td>
-									<td colspan="3" style="background: #EFEFEF; text-align: center;">Mois 6 <br> Month 6 </td>
-									<td>Mois 7 <br> Month 7 </td>
-									<td>Mois 8 <br> Month 8 </td>
-									<td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 9 <br> Month 9 </td>
-									<td>Mois 10 <br> Month 10 </td>
-									<td>Mois 11 <br> Month 11 </td>
-									<td colspan="5" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
-									</td>
-								</tr>
-								<tr style="font-size: small;">
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>HbA1C</td>
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>HbA1C</td>
-									<td>TA/TRR</td>
-									<td>Proteinurie</td>
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>BG/TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>BG <br> /TTT</td>
-									<td>BG/TTT</td>
-									<td>Creatinine</td>
-									<td>Proteinurie</td>
-									<td>Fond d'Oeil</td>
-									<td>Creatinine</td>
-								</tr>
-								<tr style="font-size: medium;">
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td rowspan="2"></td>
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-									<td rowspan="2">&nbsp;</td>
-									<td rowspan="2"></td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td rowspan="2"></td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td rowspan="2">&nbsp;</td>
-									<td rowspan="2">&nbsp;</td>
-									<td rowspan="2"></td>
-								</tr>
-								<tr style="font-size: medium;">
-									<td><?= '1A' ?? 'N/A'; ?> </td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td>&nbsp;</td>
-									<td rowspan="2">&nbsp;</td>
-									<td rowspan="2">&nbsp;</td>
-								</tr>
-
-							</table>
+							<?php include 'diabetes-table.php' ?>
 						</div>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-exam" role="tabpanel" aria-labelledby="nav-exam-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel" aria-labelledby="nav-asthma-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">ASTHMA</th>
@@ -323,11 +250,11 @@
 								<td>Asthma classification <br>/TTT</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -354,7 +281,7 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel" aria-labelledby="nav-heart-failure-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">HEART FAILURE</th>
@@ -366,7 +293,8 @@
 								<td>Mois 3 <br> Month 3 </td>
 								<td>Mois 4 <br> Month 4 </td>
 								<td>Mois 5 <br> Month 5 </td>
-								<td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 6 <br> Month 6 </td>
+								<td colspan="2" style="background: #EFEFEF; text-align: center;">Mois 6 <br> Month 6
+								</td>
 								<td>Mois 7 <br> Month 7 </td>
 								<td>Mois 8 <br> Month 8 </td>
 								<td>Mois 9 <br> Month 9 </td>
@@ -394,13 +322,8 @@
 								<td>Proteinurie</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['Pressure'] ?? 'N/A'; ?></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<td><?= $vitals['Pressure'] ?? 'N/A'; ?>here</td>
+
 								<td rowspan="2"></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -412,7 +335,7 @@
 								<td rowspan="2">&nbsp;</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= '1A' ?? 'N/A'; ?> </td>
+								<td><?= '1A' ?? 'N/A'; ?> Right</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -429,13 +352,13 @@
 
 						</table>
 					</div>
-					<div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+					<div class="tab-pane fade mx-2 m-3" id="nav-hypertansion" role="tabpanel" aria-labelledby="nav-hypertansion-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
 								<th colspan="18" style="text-align:center;">HYPERTANSION</th>
 							</tr>
 							<tr style="font-size: small;">
-								<td>Mois 0 <br> Month 0 </td>
+								<!-- <td>Mois 0 <br> Month 0 </td> -->
 								<td>Mois 1 <br> Month 1 </td>
 								<td>Mois 2 <br> Month 2 </td>
 								<td>Mois 3 <br> Month 3 </td>
@@ -470,25 +393,45 @@
 								<td>Fond d'Oeil</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<!-- <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td> -->
-								<td>179/112</td>
-								<td>174/117</td>
-								<td>128/71</td>
-								<td>145/84</td>
-								<td>157/114</td>
-								<td></td>
+								<!-- <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td> -->
+								<?php for ($m = 1; $m <= 6; $m++): ?>
+									<td>
+										<?php
+										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
+										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+										if ($sys || $dia) {
+											echo ($sys ?? '?') . '/' . ($dia ?? '?');
+										} else {
+											echo '&nbsp;';
+										}
+										?>
+									</td>
+								<?php endfor; ?>
+
+
+
+
 								<td rowspan="2"></td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<?php for ($m = 7; $m <= 12; $m++): ?>
+									<td>
+										<?php
+										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
+										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+
+										if ($sys || $dia) {
+											echo ($sys ?? '?') . '/' . ($dia ?? '?');
+										} else {
+											echo '&nbsp;';
+										}
+										?>
+									</td>
+								<?php endfor; ?>
 								<td rowspan="2">&nbsp;</td>
 								<td rowspan="2">&nbsp;</td>
 								<td rowspan="2"></td>
@@ -499,9 +442,9 @@
 								<td><?= '6A' ?? 'N/A'; ?> </td>
 								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
 								<td><?= '1A,6A' ?? 'N/A'; ?> </td>
-								<td></td>								
-								<td></td>								
-								<td></td>								
+								<td></td>
+								<td></td>
+								<td></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
