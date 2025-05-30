@@ -190,7 +190,7 @@
                             <form action="send_sms.php" method="post">
                                 <input type="hidden" name="client_name" value="John">
                                 <input type="hidden" name="phone_number" value="+1234567892">
-                                <button type="submit" class="btn btn-danger">SMS</button>
+                                <button type="submit" class="btn btn-danger">Messege</button>
                             </form>
                         </td>
                     </tr>
