@@ -6,19 +6,27 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 include '../link.php';
-if (!empty($code) && !empty($date)) {
-  $services = $link->query("SELECT DISTINCT c.service_id,s.service FROM clientts c JOIN services s ON c.service_id=s.id WHERE client_id = $code AND date = '$date'");
+include_once('../app/api/get_one_client_info.php');
 
-  // if ($services->num_rows == 0) {
-  //   header("Location: ../homex.php?code1=$code&date=$date");
-  //   exit;
-  // }
-  $serv = $services->fetch_assoc();
-  $service = $serv['service_id'];
-  $service_name = $serv['service'];
-}else {
-  $service_name = 'none';
+$client = getClientInfo($code);
+if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+  exit;
+} elseif ($client['age_group'] == 'Yellow' && $client['service_id'] == 2) {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+  exit;
+} elseif ($client['age_group'] == 'Red' && $client['service_id'] == 2) {
+  $service = $client['service_id'];
+  $date = $client['date'];
+  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+  exit;
 }
+$service_name = htmlspecialchars($client['service']);
+
 ?>
 
 <head>
@@ -45,7 +53,7 @@ if (!empty($code) && !empty($date)) {
     }
   </style>
 </head>
-<?php include 'php/fun-opd.php'; ?>
+<?php include 'php/fun-consult.php'; ?>
 
 <body>
   <div class="container-fluid">
@@ -82,7 +90,7 @@ if (!empty($code) && !empty($date)) {
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -101,7 +109,7 @@ if (!empty($code) && !empty($date)) {
                   // On page load, retrieve the existing zone selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -134,7 +142,7 @@ if (!empty($code) && !empty($date)) {
                   // Function to update NAC selection via API.
                   function updateNACSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -153,7 +161,7 @@ if (!empty($code) && !empty($date)) {
                   // On page load, retrieve the existing NAC selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -201,17 +209,24 @@ if (!empty($code) && !empty($date)) {
             require_once __DIR__ . '/sections/doctor-notes.php';
             ?>
           </div>
-          <!-- <div class="col-md-3 m-1 bg-white border border-dark "></div> -->
-          <!-- <div class="col-md-9 mt-1 mx-2 bg-white shadow-sm"></div> -->
+          <?php
+          require_once __DIR__ . '/../app/rhie/history_popup.php';
+          ?>
           <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
             <div class="row">
               <div class="col-md-2">
-							<?php
-							echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">' . strtoupper($service_name) . '</span>';
-							?>
+                <?php
+                echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                if ($client['service_id'] == $_GET['service']) {
+                  echo $service_name;
+                } else {
+                  echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                }
+                echo '</span>';
+                ?>
               </div>
               <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                <button class="btn btn-primary position-relative m-2">Patient History (RHIE)</button>
+                <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
                 <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
                   Fiche MUSA
                 </a>

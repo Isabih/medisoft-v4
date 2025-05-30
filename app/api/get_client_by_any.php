@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
 
   // Get pagination parameters
   $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 1000;
   $offset = ($page - 1) * $limit; // Calculate offset for pagination
 
   try {
@@ -25,10 +25,11 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $conn = $db->connect(); // Using PDO connection method
 
     // Prepare and execute the SQL statement with pattern matching & pagination
-    $sql = "SELECT p.patient_id, p.nida, p.beneficiary, p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance, u.upid
+    $sql = "SELECT p.patient_id, p.nida, p.beneficiary, p.chef, TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, i.insurance, u.upid
     FROM patients p
-    LEFT JOIN insurances i ON p.insurance_id = i.id
-    JOIN upids u ON p.patient_id = u.client_id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
     ORDER BY p.patient_id DESC
     LIMIT :limit OFFSET :offset ";
@@ -46,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $countSql = "SELECT COUNT(*) as total FROM patients p 
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id
-    JOIN upids u ON p.patient_id = u.client_id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
     WHERE u.upid LIKE :any OR p.nida LIKE :any OR p.beneficiary LIKE :any 
     OR p.patient_id LIKE :any";
     $countStmt = $conn->prepare($countSql);

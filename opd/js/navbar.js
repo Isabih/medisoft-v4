@@ -43,13 +43,14 @@ function closePatientLabresult() {
     popup.style.display = "none"; // Hide the modal
   }
 }
+
 // serching patient to be seen
 $(document).ready(function () {
   $("#search").on("keyup", function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: "http://localhost/medisoft/app/api/search_patients.php",
+        url: "http://localhost/hie/medisoft/app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -65,6 +66,7 @@ $(document).ready(function () {
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
+                <td>${client.age}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
                 <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
@@ -93,12 +95,9 @@ $(document).ready(function () {
     e.preventDefault();
     let client_id = $(this).data("id");
     let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-    let serviceId = getQueryParam("service"); // Get latest service ID
-    if (serviceId) {
-      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
-    } else {
-      alert("Service ID missing! Cannot proceed.");
-    }
+    let serviceId = getQueryParam("service"); // Get the service ID from the URL
+
+    window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
   });
 });
 
@@ -124,27 +123,30 @@ $(document).ready(function () {
   $("#popupTrigger").on("click", function () {
     // When popup button is clicked
     let serviceId = getQueryParam("service"); // Fetch fresh service ID
+    let date = getQueryParam("date"); // Ensure we have the correct service ID
 
     if (serviceId) {
-      loadClientList(serviceId, ""); // Load patients on popup open
+      loadClientList(serviceId, date, ""); // Load patients on popup open
     }
   });
 
   $("#searchNotcomplete").on("keyup", function () {
     let query = $(this).val();
     let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
+    let date = getQueryParam("date"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
-      loadClientList(serviceId, query);
+      alert(date);
+      loadClientList(serviceId, date, query);
     }
   });
 
-  function loadClientList(serviceId, searchQuery) {
+  function loadClientList(serviceId, date, searchQuery) {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_complete.php",
+      url: "http://localhost/hie/medisoft/app/api/search_patients_complete.php",
       method: "GET",
-      data: { service: serviceId, search: searchQuery },
+      data: { service: serviceId, date: date, search: searchQuery },
       dataType: "json",
       success: function (response) {
         let output = "";
@@ -156,6 +158,7 @@ $(document).ready(function () {
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
+              <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
               <td><a href='#' class='btn btn-primary go-btn-complete' data-id='${client.client_id}'>Go</a></td>
@@ -227,7 +230,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_lab_results.php",
+      url: "http://localhost/hie/medisoft/app/api/search_patients_lab_results.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
@@ -241,6 +244,7 @@ $(document).ready(function () {
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
+              <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
               <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.client_id}'>Go</a></td>

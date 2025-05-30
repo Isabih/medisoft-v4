@@ -1,4 +1,6 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 require_once __DIR__ . '/../models/Orders.php';
 
 header("Content-Type: application/json");
@@ -15,13 +17,15 @@ class OrdersAPI
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
+    $consum = json_decode(file_get_contents("php://input"), true);
+
 
     switch ($method) {
       case 'POST':
         $this->insertOrder();
         break;
       case 'PUT':
-        $this->updateOrder();
+        $this->updateConsums($consum);
         break;
       case 'DELETE':
         $this->deleteOrder();
@@ -69,21 +73,31 @@ class OrdersAPI
     }
   }
 
-  private function updateOrder()
+  private function updateConsums($consum)
   {
-    $input = json_decode(file_get_contents("php://input"), true);
-    if (!$input || !isset($input['id'])) {
+    if (!$consum || empty($consum['order_id']) || empty($consum['client_id'])) {
       http_response_code(400);
-      echo json_encode(["message" => "Invalid input, ID required"]);
+      echo json_encode(["status" => "error", "message" => "Missing required fields: order_id and client_id"]);
       return;
     }
 
-    $result = $this->ordersModel->updateOrder($input);
-    if ($result) {
-      echo json_encode(["message" => "Order updated successfully"]);
+    $consumData = [
+      "client_id" => $consum['client_id'],
+      "order_id" => $consum['order_id'],
+      "date" => $consum['date'] ?? date('Y-m-d'),
+    ];
+
+    $result = $this->ordersModel->updateConsums($consumData);
+
+    if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
+      http_response_code(200);
+      echo json_encode($result);
     } else {
       http_response_code(500);
-      echo json_encode(["message" => "Error updating order"]);
+      echo json_encode([
+        "status" => "error",
+        "message" => $result['message'] ?? "Failed to update consum"
+      ]);
     }
   }
 
@@ -115,8 +129,9 @@ class OrdersAPI
 
     $client_id = $_GET['client_id'];
     $date = $_GET['date'] ?? null;
+    $service = $_GET['service'] ?? null;
 
-    $orders = $this->ordersModel->getConsumOrders($client_id, $date);
+    $orders = $this->ordersModel->getConsumOrders($client_id, $date, $service);
     echo json_encode($orders);
   }
 }

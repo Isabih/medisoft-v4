@@ -15,10 +15,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $user1 = $_POST["dataUser"];
   $service = $_POST["dataService"];
   $user = $_SESSION["user_id"];
-  // echo $act.'--'.$id.'--'.$date.'--'.$dataComment.'--'.$dataResult.'--'.$user.'--'.$service;
-
+  // echo $act . '--' . $id . '--' . $date . '--' . $dataComment . '--' . $dataResult . '--' . $user . '--' . $service;
   // Check if the data already exists in the database
   if ($dataResult == 2) {
+
     $checkQuery = "SELECT * FROM lab_results WHERE exam_id = '$act' AND client_id=$id AND date='$date'";
     $result = $link->query($checkQuery);
 
@@ -35,15 +35,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "Error updating record: " . $link->error;
       }
     } else {
+
       // Data doesn't exist, perform an insert
       if ($act == 14 || $act == 241)
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
-      else
+      if ($service == 10) {
+        // echo 'alert ("service 10")';
+        error_log("Service is 10 and act is $act");
+      } else
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
       if ($link->query($insertQuery) === TRUE) {
+        if ($service == 10) {
+          echo "<script>console.log('Service is 10 - NCDS insert expected');</script>";
+        } else {
+          echo "<script>console.log('Service is not 10');</script>";
+        }
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-  
+
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         } else {
@@ -75,14 +84,58 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       }
     } else {
       // Data doesn't exist, perform an insert
-      if ($act == 14 || $act == 241)
+      if ($act == 14 || $act == 241) {
+
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataResult','$date','$user1','$service','$user')";
-      else
+      } else
         $insertQuery = "INSERT INTO lab_results (client_id, exam_id, pos_neg_result, comment, date,exam,service,lab_tech)  VALUES ($id,'$act','$dataResult','$dataComment','$date','$user1','$service','$user')";
       if ($link->query($insertQuery) === TRUE) {
+        if ($service == 10) {
+          $insertNcds = "INSERT INTO ncds (
+            client_id, date, date_admission, date_erollement,
+            type, vitael_id, value, comment,
+            exam_id, date_debut, date_raison, ttt
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+          $stmt2 = $link->prepare($insertNcds);
+
+          if (!$stmt2) {
+            echo "Prepare for ncds failed: " . $link->error;
+          } else {
+            $client_id = $id;
+            $date = $date;
+            $date_admission = $date;
+            $date_erollement = $type =  $commentN = $date_debut = $date_raison = $ttt = NULL;
+            $vitael_id = $value = NULL;
+            $exam_id = $act;
+
+            $stmt2->bind_param(
+              "ssssssssisss", // 14 placeholders
+              $client_id,
+              $date,
+              $date_admission,
+              $date_erollement,
+              $type,
+              $vitael_id,
+              $value,
+              $commentN,
+              $exam_id,
+              $date_debut,
+              $date_raison,
+              $ttt
+            );
+
+            if ($stmt2->execute()) {
+              echo "ncds insert successful.<br>";
+            } else {
+              echo "ncds insert failed: " . $stmt2->error;
+            }
+          }
+        }
+
         $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$id'");
         $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
-  
+
         if ($upid == 0) {
           // echo '<script>alert("This Patient has no UPID")</script>';
         } else {

@@ -56,14 +56,22 @@ END;
 UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code 
-UPDATE clients SET section = 0513;
+UPDATE clients SET section = 440;
+UPDATE patients SET section = 552;
+UPDATE patients SET status = 0;
+UPDATE clients SET transfered = 0;
+<<<<<<< HEAD
+UPDATE posologie SET transfered = 0;
+UPDATE receipts SET deleted = 1,deleted_at = now() WHERE order_id = 2;
+=======
+>>>>>>> bec75eb8cb2ac37bf3eecdcdd91722c34a3ccff6
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
 SELECT * FROM clients WHERE client_id = 7127;
 
 -- remove underscoll national ID 
-UPDATE clients SET nida = REPLACE(nida, '_', '') WHERE nida LIKE '%_%';
+UPDATE patients SET famille = REPLACE(famille, '_', '') WHERE famille LIKE '%_%';
 
 UPDATE clients SET nida = famille WHERE clients.nida = 0 AND insurance = "MUSA";
 
@@ -73,3 +81,16 @@ UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save th
 
 ALTER TABLE clients
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 2 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
+
+UPDATE patients c
+JOIN (
+    SELECT famille
+    FROM patients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM patients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;

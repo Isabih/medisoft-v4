@@ -10,9 +10,8 @@ function examin($link, $code, $date, $service)
   $i = 0;
   $total = 0; 
 
-  $retval = mysqli_query($link, "SELECT acts.act,unityp,user,act_id,item,unit_label,less_unit,great_unit,time,orders.insured FROM acts, orders WHERE  acts.act_id=orders.item AND orders.client_id=$code AND orders.date='$date' AND orders.type='laboratoire' AND item NOT IN (234) ORDER BY time ASC ");
+  $retval = mysqli_query($link, "SELECT acts.act,unityp,orders.user,act_id,item,unit_label,less_unit,great_unit,time,orders.insured FROM acts, orders WHERE  acts.act_id=orders.item AND orders.client_id=$code AND orders.date='$date' AND orders.type='laboratoire' AND item NOT IN (234) ORDER BY time ASC ");
   
-
   if (!$retval) {
     die('Could not get data: 1' . mysqli_error($link));
   }

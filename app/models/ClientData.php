@@ -1,0 +1,95 @@
+<?php
+class ClientData
+{
+    private $conn;
+    private $table = "ncds";
+
+    public function __construct($db)
+    {
+        $this->conn = $db;
+    }
+
+    public function getVitalSignsWithNames($clientId, $date)
+    {
+        $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
+                  FROM ncds cd 
+                  LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+                  WHERE cd.client_id = :client_id 
+                    AND DATE(cd.date) = :date
+                    AND cd.vitael_id NOT IN (11, 12)";
+
+        error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':date', $date);
+        $stmt->execute();
+
+        return $stmt;
+    }
+
+    public function getVitalSignsPressureOnly($clientId, $month, $year)
+    {
+        $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
+                  FROM ncds cd 
+                  LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+                  WHERE cd.client_id = :client_id 
+                    AND cd.vitael_id IN (11, 12)
+                    AND MONTH(cd.date) = :month 
+                    AND YEAR(cd.date) = :year";
+
+        error_log("Fetching pressure vitals for client_id=$clientId in $month/$year");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':month', $month, PDO::PARAM_INT);
+        $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt;
+    }
+    public function getMonthlyTTTWithProducts($clientId, $month, $year)
+    {
+        $query = "SELECT n.client_id, n.date, n.ttt, p.ncds
+              FROM ncds n JOIN products p ON n.ttt = p.prod_id
+              WHERE n.client_id = :client_id
+                AND n.ttt IS NOT NULL
+                AND MONTH(n.date) = :month
+                AND YEAR(n.date) = :year";
+
+        error_log("Fetching monthly TTT with product info for client_id=$clientId in $month/$year");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':month', $month, PDO::PARAM_INT);
+        $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
+
+    public function getLabResultsForClient($clientId, $date)
+    {
+        $query = "SELECT 
+                    lr.pos_neg_result,
+                    lr.comment,
+                    lr.exam_id,
+                    lr.client_id,
+                    lr.date
+                  FROM lab_results lr
+                  WHERE lr.exam_id IN (119, 243, 296)
+                    AND lr.client_id = :client_id
+                    AND DATE(lr.date) = :date";
+
+        error_log("Fetching lab results for client_id=$clientId on date=$date");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':date', $date);
+        $stmt->execute();
+
+        return $stmt;
+    }
+}
