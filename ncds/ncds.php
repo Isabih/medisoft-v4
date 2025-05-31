@@ -157,7 +157,12 @@ include 'php/fun-opd.php';
                             <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName3Div" type="button" role="tab"
                                 aria-controls="v-GroupName3Div" aria-selected="false">
-                                appointment
+                                Appointment
+                            </button>
+                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
+                                aria-controls="v-GroupName4Div" aria-selected="false">
+                                Set Appointment
                             </button>
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
@@ -191,6 +196,16 @@ include 'php/fun-opd.php';
                                     <div class="row">
                                         <div class="col-md-12 ">
                                             <?php include './appoitment.php' ?>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+                                aria-labelledby="v-GroupName4Div-tab" style="height: 680px;overflow-x: hidden;">
+                                <section class="questions">
+                                    <div class="row">
+                                        <div class="col-md-12 ">
+                                            <?php include 'appointments/set-appointment.php' ?>
                                         </div>
                                     </div>
                                 </section>
