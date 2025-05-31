@@ -48,6 +48,27 @@ class ClientData
 
         return $stmt;
     }
+    public function getMonthlyTTTWithProducts($clientId, $month, $year)
+    {
+        $query = "SELECT n.client_id, n.date, n.ttt, p.ncds
+              FROM ncds n JOIN products p ON n.ttt = p.prod_id
+              WHERE n.client_id = :client_id
+                AND n.ttt IS NOT NULL
+                AND MONTH(n.date) = :month
+                AND YEAR(n.date) = :year";
+
+        error_log("Fetching monthly TTT with product info for client_id=$clientId in $month/$year");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':month', $month, PDO::PARAM_INT);
+        $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+
 
     // public function getLabResultsForClient($clientId, $date)
     // {
