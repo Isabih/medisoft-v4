@@ -1,21 +1,21 @@
 <form id="ncd-form">
   <div class="d-flex">
-<!-- Corrected Zone radios -->
-<input type="radio" name="zone" id="zone-z" value="Z" class="mx-1" required>
-<label for="zone-z">Z</label>
+    <!-- Corrected Zone radios -->
+    <input type="radio" name="zone" id="zone-z" value="1" class="mx-1" required>
+    <label for="zone-z">Z</label>
 
-<input type="radio" name="zone" id="zone-hz" value="HZ" class="mx-1">
-<label for="zone-hz">HZ</label>
+    <input type="radio" name="zone" id="zone-hz" value="2" class="mx-1">
+    <label for="zone-hz">HZ</label>
 
-<input type="radio" name="zone" id="zone-hd" value="HD" class="mx-1">
-<label for="zone-hd">HD</label> ,&nbsp;&nbsp;
+    <input type="radio" name="zone" id="zone-hd" value="3" class="mx-1">
+    <label for="zone-hd">HD</label> ,&nbsp;&nbsp;
 
-<!-- Corrected Case radios -->
-<input type="radio" name="case" id="case-nc" value="NC" class="mx-1">
-<label for="case-nc">NC</label>
+    <!-- Corrected Case radios -->
+    <input type="radio" name="case" id="case-nc" value="1" class="mx-1">
+    <label for="case-nc">NC</label>
 
-<input type="radio" name="case" id="case-ac" value="AC" class="mx-1">
-<label for="case-ac">AC</label> ,&nbsp;&nbsp;
+    <input type="radio" name="case" id="case-ac" value="2" class="mx-1">
+    <label for="case-ac">AC</label> ,&nbsp;&nbsp;
 
 
     <input type="hidden" name="date" id="date" placeholder="Date" class="live-input mx-1" value="<?= $date ?>" required>
@@ -29,7 +29,7 @@
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
     <input type="text" name="bg" placeholder="BG " class="live-input mx-1 rounded" size="5">
-    <input type="text" name="hba1c" placeholder="HbA1C " class="live-input mx-1 rounded" size="5">
+    <!-- <input type="text" name="hba1c" placeholder="HbA1C " class="live-input mx-1 rounded" size="5"> -->
     <input type="text" name="height" placeholder="Height" class="live-input mx-1 rounded" size="5">
     <input type="text" name="poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
     <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
@@ -69,11 +69,14 @@
     });
   });
 
-  document.querySelectorAll('input[type="radio"], select').forEach(input => {
-    input.addEventListener('change', function() {
+  document.addEventListener('change', function(event) {
+    const target = event.target;
+    if (target.matches('input[type="radio"], select')) {
       const client_id = document.getElementById('client_id').value;
-      const field = this.name;
-      const value = this.value;
+      const field = target.name;
+      const value = target.value;
+
+      console.log('Change detected:', client_id, field, value);
 
       fetch('http://localhost/hie/medisoft/app/api/insert_ncds.php', {
         method: 'POST',
@@ -91,24 +94,49 @@
           loadInsertedValues(client_id);
         }
       });
-    });
+    }
   });
-
 
   function loadInsertedValues(client_id) {
     fetch(`http://localhost/hie/medisoft/app/api/fetch_ncds.php?client_id=${client_id}`)
       .then(res => res.json())
       .then(data => {
-        const output = data.map(d =>
-          `<div class="d-flex justify-content-between align-items-center m-2 p-2 border rounded bg-light">
-           <strong class="me-2">${d.vitael}:</strong>
-           <span>${d.value || d.comment}</span>
-          </div>`
-        ).join('');
+        const mappings = {
+          zone: {
+            1: 'Z',
+            2: 'ZH',
+            3: 'HD'
+          },
+          case: {
+            1: 'NC',
+            2: 'AC'
+          },
+          comorbidity: {
+            1: 'Asthma',
+            2: 'Diabete',
+            3: 'Heart Failure',
+            4: 'Hypertension'
+          }
+        };
 
-        document.getElementById('preview').innerHTML = `
-        <div class="m-2 d-flex">${output}</div>
-      `;
+        const output = data.map(d => {
+          let displayValue = d.value || d.comment || '';
+
+          // Convert value to readable form if vitael is zone/case/comorbidity
+          const key = d.vitael.toLowerCase(); // Ensure case-insensitive
+          if (mappings[key]) {
+            displayValue = mappings[key][d.value] || d.comment || d.value;
+          }
+
+          return `
+          <div class="d-flex justify-content-between align-items-center m-2 p-2 border rounded bg-light">
+            <strong class="me-2">${d.vitael}:</strong>
+            <span>${displayValue}</span>
+          </div>
+        `;
+        }).join('');
+
+        document.getElementById('preview').innerHTML = `<div class="m-2 d-flex flex-wrap">${output}</div>`;
       });
   }
 </script>
