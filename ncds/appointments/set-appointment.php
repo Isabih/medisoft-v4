@@ -1,5 +1,11 @@
 <?php
-$client_id = 296;
+require_once '../link2.php'; // Make sure this path is correct
+
+$database = new Database();
+$conn = $database->connect();
+
+$success = '';
+$error = '';
 $year = date('Y', strtotime($date));
 
 function getAppointmentsByYear($client_id, $year)
@@ -132,6 +138,33 @@ function renderMonth($year, $month, $appointmentsByDate)
 
   echo "</tr></tbody></table></div></div></div>";
 }
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $client_id = $_POST['client_id'];
+  $date = $_POST['date'];
+  $repeat = $_POST['repeat'];
+  $app_date = $_POST['app_date'];
+  $service = $_POST['service'];
+  $comorbidity = $_POST['comorbidity'];
+
+  $sql = "INSERT INTO appointement (client_id, date, `repeat`, `app_date`, service, comorbidity, status, deleted, deleted_at) VALUES (:client_id, :date, :repeat, :app_date, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00')";
+
+  $stmt = $conn->prepare($sql);
+
+  try {
+    $stmt->execute([
+      ':client_id' => $client_id,
+      ':date' => $date,
+      ':repeat' => $repeat,
+      ':app_date' => $app_date,
+      ':service' => $service,
+      ':comorbidity' => $comorbidity
+    ]);
+    $success = "Appointment saved successfully!";
+  } catch (PDOException $e) {
+    $error = "Error: " . $e->getMessage();
+  }
+}
 ?>
 
 <!DOCTYPE html>
@@ -192,44 +225,46 @@ function renderMonth($year, $month, $appointmentsByDate)
         <div class="text-center p-5">
           <!-- Month Filter -->
           <div class="d-flex align-items-center mb-4">
-            <fieldset class="border p-3 me-4 flex-grow-1 align-items-center">
+            <fieldset class="row col-md-4 border p-3 me-4 flex-grow-1 align-items-center" >
               <legend class="h5 mb-0">Set Appointment for <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></legend>
-              <input type="hidden" id="client_id" value="<?= $code ?? '' ?>">
-              <input type="hidden" id="service" value="<?= $service ?? '' ?>">
-              <input type="hidden" id="date" value="<?= $date ?? date('Y-m-d') ?>">
-              <div class="d-flex">
-                <div class="mb-2 d-flex flex-column p-2">
-                  <label for="app_date" class="form-label">Appointment Date:</label>
-                  <input class="form-control" type="date" id="app_date" value="<?= date('Y-m-d') ?>" size="7">
+              <?php if ($success): ?>
+                <div class="alert alert-success"><?= $success ?></div>
+              <?php elseif ($error): ?>
+                <div class="alert alert-danger"><?= $error ?></div>
+              <?php endif; ?>
+              <form method="post">
+
+                <input type="number" name="service" value="<?= $service ?>" class="form-control" required>
+                <input type="hidden" name="date" value="<?=$date?>" class="form-control" required>
+                <input type="hidden" name="client_id" value="<?=$code?>" class="form-control" required>
+
+                <div class="mb-3 d-flex flex-wrap">
+                  <label class="form-label">Appointment Date :</label>
+                  <input type="date" name="app_date" value="<?= date('Y-m-d')?>"  class="form-control" required>
                 </div>
-                <div class="mb-2 mx-5 d-flex flex-column p-2">
-                  <label for="comorbidity" class="form-label">Select Comorbidity:</label>
-                  <select id="comorbidity" class="form-control w-auto">
-                    <option value="" selected disabled>Select Comorbidity</option>
+
+                <div class="mb-3 d-flex flex-wrap">
+                  <label class="form-label">Comorbidity :</label>
+                  <select name="comorbidity" class="form-control" required>
                     <option value="1">Asthma</option>
                     <option value="2">Diabetes</option>
-                    <option value="3">Heart Failure</option>
-                    <option value="4">Hypertension</option>
-                  </select>
-                </div>
-                <div class="mb-2 mx-5 d-flex flex-column p-2">
-                  <label for="repeat" class="form-label">Repeat:</label>
-                  <select id="repeat" class="form-control w-auto">
-                    <option value="" selected disabled>...</option>
-                    <option value="1">Once</option>
-                    <option value="2">Dairly</option>
-                    <option value="3">Monthly</option>
-                    <option value="4">Yearly</option>
+                    <option value="3">Hypertension</option>
+                    <option value="4">Heart Failure</option>
                   </select>
                 </div>
 
-                <div class="mb-2 d-flex flex-column p-2">
-                  <label for="btn-save-appoitment" class="form-label">&nbsp;</label>
-                  <button id="btn-save-appoitment" class="btn btn-primary">Save</button>
+                <div class="mb-3 d-flex flex-wrap">
+                  <label class="form-label">Repeat :</label>
+                  <select name="repeat" class="form-control" required>
+                    <option value="once">Once</option>
+                    <option value="daily">Daily</option>
+                    <option value="monthly" selected>Monthly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
                 </div>
-              </div>
+                <button type="submit" class="btn btn-primary">Save Appointment</button>
+              </form>
 
-              <!-- comorbity is select option of Asthma,Diabete,Heart Failure,Hypertension -->
             </fieldset>
 
           </div>
