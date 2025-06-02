@@ -19,8 +19,7 @@ $stmt = mysqli_prepare($link,
     "SELECT COUNT(*) 
        FROM appointement 
       WHERE app_date = ? 
-        AND status = 1 
-        AND deleted = 0"
+        AND status = 1 AND deleted = 0"
 );
 mysqli_stmt_bind_param($stmt, 's', $today);
 mysqli_stmt_execute($stmt);
@@ -44,9 +43,9 @@ mysqli_stmt_close($stmt);
 
 // 4) Tomorrow's Appointments List (by app_date)
 $stmt = mysqli_prepare($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, c.beneficiary
+    "SELECT a.client_id, a.comorbidity, a.app_date, p.beneficiary
        FROM appointement a
-       JOIN clients c ON a.client_id = c.client_id
+       JOIN patients p ON a.client_id = p.patient_id
       WHERE a.app_date = ? 
         AND a.status = 1 
         AND a.deleted = 0
@@ -68,9 +67,9 @@ mysqli_stmt_close($stmt);
 
 // 5) All upcoming appointments for JS (by app_date)
 $res = mysqli_query($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, c.beneficiary
+    "SELECT a.client_id, a.comorbidity, a.app_date, p.beneficiary
        FROM appointement a
-       JOIN clients c ON a.client_id = c.client_id
+       JOIN patients p ON a.client_id = p.patient_id
       WHERE a.status = 1 
         AND a.deleted = 0
       ORDER BY a.app_date ASC"
