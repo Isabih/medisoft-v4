@@ -105,8 +105,8 @@ include 'php/fun-opd.php';
                         <div class="col-md-2">
                             <?php
                             echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                            if ($client['service_id'] == $_GET['service']) {
-                                echo $service_name;
+                            if ($_GET['service'] == 10) {
+                                echo 'NCDs';
                             } else {
                                 echo '<font size=2 color=white>Should be in </font>' . $service_name;
                             }

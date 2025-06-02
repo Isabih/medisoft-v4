@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
 
   // Get pagination parameters
   $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 1000;
+  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 30;
   $offset = ($page - 1) * $limit; // Calculate offset for pagination
 
   try {
