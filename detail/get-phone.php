@@ -74,9 +74,7 @@ try {
 
     if ($httpcode === 200 && isset($sms_response['success'])) {
         // 3. Insert appointment
-        $stmt = $pdo->prepare("INSERT INTO appointement 
-(client_id, app_date, date, service, comorbidity, status, deleted, deleted_at) 
-VALUES (:client_id, :app_date, :date, :service, :comorbidity, 1, 0, :deleted_at)");
+        $stmt = $pdo->prepare("INSERT INTO appointement (client_id, app_date, date, service, comorbidity, status, deleted, deleted_at) VALUES (:client_id, :app_date, :date, :service, :comorbidity, 1, 0, :deleted_at)");
 
         $stmt->execute([
             ':client_id'   => $client_id,
