@@ -85,8 +85,10 @@ $res = mysqli_query($link,
     "SELECT description, qtty 
        FROM products 
       WHERE qtty < 300 
+        AND ncds != '0' 
       ORDER BY qtty ASC"
 );
+
 $lowProducts = [];
 while ($p = mysqli_fetch_assoc($res)) {
     $lowProducts[] = $p;
