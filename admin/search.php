@@ -3,8 +3,8 @@ header('Content-Type: application/json');
 
 $servername = "localhost"; 
 $username = "root"; 
-$password = "raymond1"; 
-$dbname = "gihogwe"; 
+$password = ""; 
+$dbname = "remera"; 
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 

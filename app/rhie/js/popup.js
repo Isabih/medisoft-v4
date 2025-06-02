@@ -9,6 +9,15 @@ function openPopup() {
 function closePopup() {
   document.getElementById("historyPopup").style.display = "none";
 }
+function openPopupNCDs() {
+  document.getElementById("ncds_followup").style.display = "block"; // Show popup
+  if (!isHistoryLoaded) {
+    // fetchPatientHistory();
+  }
+}
+function closePopupNCDs() {
+  document.getElementById("ncds_followup").style.display = "none";
+}
 // Updated fetchPatientHistory to accept a dynamic UPID
 function fetchPatientHistory(upid = null) {
   document.getElementById("historyContent").innerHTML = "<p>Loading patient history...</p>";

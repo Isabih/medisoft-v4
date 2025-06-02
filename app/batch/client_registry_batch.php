@@ -1,9 +1,9 @@
 <?php
 
-require '../../link2.php';
-require '../config/hie_config.php';
-require '../models/ClientRegistryModel.php';
-require '../controllers/ClientRegistryController.php';
+require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../config/hie_config.php';
+require_once __DIR__ . '/../models/ClientRegistryModel.php';
+require_once __DIR__ . '/../controllers/ClientRegistryController.php';
 
 // Load HIE credentials
 $config = [
@@ -20,6 +20,7 @@ $model = new ClientRegistryModel($db);
 $controller = new ClientRegistryController($model, $config);
 
 // Get all unique client IDs that need processing
+// $query = "SELECT DISTINCT client_id FROM upid_patients WHERE upid = '250419-0440-3303'";
 $query = "SELECT DISTINCT client_id FROM upid_patients WHERE status IN (0, 1, 3)";
 $stmt = $db->prepare($query);
 $stmt->execute();

@@ -1,7 +1,7 @@
 <?php
 
-require_once '../config/Database.php';
-require_once '../controllers/EncounterController.php';
+require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../controllers/EncounterController.php';
 
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
@@ -41,4 +41,3 @@ echo "✅ Vital Eval Old: {$vitalResult['message']}" . PHP_EOL;
 // echo "✅ Radiology: {$radResult['message']}" . PHP_EOL;
 
 echo "🎉 All batch encounter generations complete." . PHP_EOL;
-

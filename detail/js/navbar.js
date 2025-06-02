@@ -60,7 +60,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: "http://localhost/hie/medisoft/app/api/payment_status.php",
+        url: "http://localhost/hie/medisoft/app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -380,6 +380,7 @@ $("#viewStatusBtn").on("click", function () {
               <td>${client.client_id}</td>
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
+              <td>${client.insurance}</td>
               <td>${client.service}</td>
               <td>${servedAt}</td>
               <td>${badge}</td><input type='hidden' class='form-control visit-date' value='${selectedDate}'>
