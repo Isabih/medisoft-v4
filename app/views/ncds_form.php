@@ -23,8 +23,10 @@
 
     <select name="comorbidity" id="comorbidity" class="live-input mx-1 rounded" size="1">
       <option value="">Comorbidity</option>
-      <option value="1">Diabete</option>
-      <option value="2">Asthma</option>
+      <option value="1">Asthma</option>
+      <option value="2">Diabete</option>
+      <option value="3">Heart Failure</option>
+      <option value="4">Hypertension</option>
     </select>
     <select name="classification" id="classification" class="live-input mx-1 rounded" size="1">
       <option value="">Asthma Classification</option>
