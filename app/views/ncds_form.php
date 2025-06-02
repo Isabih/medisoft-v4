@@ -26,6 +26,12 @@
       <option value="1">Diabete</option>
       <option value="2">Asthma</option>
     </select>
+    <select name="classification" id="classification" class="live-input mx-1 rounded" size="1">
+      <option value="">Asthma Classification</option>
+      <option value="1">Mild  </option>
+      <option value="2">Moderate </option>
+      <option value="3">Severe </option>
+    </select>
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
     <input type="text" name="bg" placeholder="BG " class="live-input mx-1 rounded" size="5">
