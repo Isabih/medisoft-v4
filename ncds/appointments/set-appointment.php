@@ -234,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <?php endif; ?>
               <form method="post">
 
-                <input type="number" name="service" value="<?= $service ?>" class="form-control" required>
+                <input type="hidden" name="service" value="<?= $service ?>" class="form-control" required>
                 <input type="hidden" name="date" value="<?=$date?>" class="form-control" required>
                 <input type="hidden" name="client_id" value="<?=$code?>" class="form-control" required>
 
