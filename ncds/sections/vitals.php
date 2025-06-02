@@ -105,11 +105,39 @@ if (!empty($pressureJson)) {
 }
 
 // Process lab results
+$labResults = [];
+
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
     foreach ($dataDecoded['lab_results'] as $lab) {
+        $examId = (int)$lab['exam_id'];
+
+        // Skip if not within window
+        if (isset($lab['within_window']) && !$lab['within_window']) {
+            continue;
+        }
+
+        // Skip if mois not set
+        if (!isset($lab['mois'])) {
+            continue;
+        }
+
+        $mois = (int)$lab['mois'];
+
+        // Filter mois for exam 17 (mois multiples of 3 except 0)
+        if ($examId === 17) {
+            if ($mois === 0 || $mois % 3 !== 0) {
+                continue;
+            }
+        } else {
+            // For other exams, mois multiples of 6 except 0
+            if ($mois === 0 || $mois % 6 !== 0) {
+                continue;
+            }
+        }
+
         if (isset($lab['pos_neg_result'])) {
             if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-                $labResults[$lab['exam_id']] = $lab['comment'];
+                $labResults[$examId][$mois] = $lab['comment'];
             } else {
                 $status = match ((int)$lab['pos_neg_result']) {
                     1 => 'Positive',
@@ -117,8 +145,11 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
                     4 => 'Not Done',
                     default => 'Unknown'
                 };
-                $labResults[$lab['exam_id']] = $status;
+                $labResults[$examId][$mois] = $status;
             }
         }
     }
 }
+
+// Debug print to verify structure - remove in production
+// echo '<pre>' . print_r($labResults, true) . '</pre>';
