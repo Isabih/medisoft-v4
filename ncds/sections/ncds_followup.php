@@ -216,7 +216,8 @@
 						aria-labelledby="nav-asthma-tab">
 						<table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
 							<tr>
-								<th colspan="18" style="text-align:center;">ASTHMA</th>
+								<th colspan="18" style="text-align:center;">ASTHMA<?php echo $como = 1; ?></th>
+
 							</tr>
 							<tr style="font-size: small;">
 								<td>Mois 0 <br> Month 0 </td>
@@ -263,7 +264,33 @@
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 							<tr style="font-size: medium;">
-								<td><?= '1A' ?? 'N/A'; ?> </td>
+								<td><?= '1AS' ?? 'N/A'; ?> + 3 </td>
+
+								<?php for ($m = 1; $m <= 12; $m++): ?>
+									<td>
+										<?php
+										if (!empty($monthlyTTT[$m]['value_1'])) {
+											$value1 = $monthlyTTT[$m]['value_1'];
+											$items = [];
+
+											if (!empty($value1['group_66_198'])) {
+												$items[] = implode(', ', $value1['group_66_198']);
+											}
+
+											if (!empty($value1['add_plus_3'])) {
+												$items[] = '+3';
+											}
+
+											echo htmlspecialchars(implode(', ', $items));
+										}
+										?>
+									</td>
+								<?php endfor; ?>
+
+
+
+
+								<!-- <td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -274,8 +301,7 @@
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<td>&nbsp;</td> -->
 							</tr>
 
 						</table>
@@ -340,7 +366,15 @@
 								<td rowspan="2">&nbsp;</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= '1A' ?? 'N/A'; ?> </td>
+								<td><?= '1AB' ?? 'N/A'; ?> </td>
+								<?php for ($m = 1; $m <= 12; $m++): ?>
+									<td>
+										<?= !empty($monthlyTTT[$m]['value_3']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_3'])) : ''; ?>
+									</td>
+								<?php endfor; ?>
+
+
+								<!-- <td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
@@ -351,8 +385,7 @@
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
-								<td>&nbsp;</td>
-								<td>&nbsp;</td>
+								<td>&nbsp;</td> -->
 							</tr>
 
 						</table>
