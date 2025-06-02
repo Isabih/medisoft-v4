@@ -31,7 +31,7 @@ class ClientData
                   FROM ncds cd 
                   LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
                   WHERE cd.client_id = :client_id 
-                    AND cd.vitael_id IN (11, 12)
+                    AND cd.vitael_id IN (11, 12, 16)
                     AND MONTH(cd.date) = :month 
                     AND YEAR(cd.date) = :year";
 
