@@ -180,7 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="container-fluid">
     <ul class="nav nav-tabs mb-4" id="appointmentTabs" role="tablist">
       <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="patient-tab" data-bs-toggle="tab" data-bs-target="#patient" type="button" role="tab"><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>'s Appointment</button>
+        <button class="nav-link active" id="patient-tab" data-bs-toggle="tab" data-bs-target="#patient" type="button" role="tab"><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>Appointment</button>
       </li>
       <li class="nav-item" role="presentation">
         <button class="nav-link" id="set-tab" data-bs-toggle="tab" data-bs-target="#set" type="button" role="tab">Set Appointment</button>
@@ -234,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <?php endif; ?>
               <form method="post">
 
-                <input type="number" name="service" value="<?= $service ?>" class="form-control" required>
+                <input type="hidden" name="service" value="<?= $service ?>" class="form-control" required>
                 <input type="hidden" name="date" value="<?=$date?>" class="form-control" required>
                 <input type="hidden" name="client_id" value="<?=$code?>" class="form-control" required>
 

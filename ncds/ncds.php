@@ -46,7 +46,7 @@ include 'php/fun-opd.php';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
-    <title>Medisoft OPD</title>
+    <title>Medisoft NCDs</title>
     <style>
         body {
             margin: 0;
