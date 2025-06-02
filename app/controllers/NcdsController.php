@@ -33,6 +33,7 @@ class NcdsController
       'diastolic' => 12,
       'bg' => 13,
       'hba1c' => 14,
+      'classification' => 17,
     ];
 
     if (!isset($vitael_map[$field])) return;
