@@ -225,10 +225,12 @@ include 'php/fun-opd.php';
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" 
+                            class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
-                            <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+                            <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
+                             class="btn btn-secondary position-relative m-2">
                                 Fiche du Patient
                             </a>
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
@@ -243,6 +245,7 @@ include 'php/fun-opd.php';
                         <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
                             role="tablist" aria-orientation="vertical" style="width: 20%;">
                             <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
+                            
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                                 aria-selected="true">Consultation (drugs,acts,diag,..)</button>
@@ -313,7 +316,6 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
                                 aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
                             <div class="border border-danger mt-5 shadow rounded">
-                                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                             </div>
                         </div>
                     </div>
