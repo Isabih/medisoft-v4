@@ -153,7 +153,7 @@ $monthlyPressure = [];
 
 if (!empty($pressureJson)) {
     $pressureData = json_decode($pressureJson, true);
-    
+
     if (is_array($pressureData) && isset($pressureData['vitals']) && is_array($pressureData['vitals'])) {
         foreach ($pressureData['vitals'] as $row) {
             if (empty($row['date']) || empty($row['vitael']) || !isset($row['value'])) {
@@ -169,11 +169,11 @@ if (!empty($pressureJson)) {
             $month = (int)date('n', $timestamp);
             $label = $row['vitael'];
             $value = $row['value'];
-            
+
             if (!isset($monthlyPressure[$month])) {
                 $monthlyPressure[$month] = [];
             }
-            
+
             $monthlyPressure[$month][$label] = $value;
         }
     } else {
