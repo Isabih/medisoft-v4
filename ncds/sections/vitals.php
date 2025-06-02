@@ -1,5 +1,5 @@
 <?php
-
+//alert 
 $clientId = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 
@@ -67,20 +67,18 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
         }
     }
 }
-
 // Process pressure
 $monthlyPressure = [];
 
 if (!empty($pressureJson)) {
     $pressureData = json_decode($pressureJson, true);
-
+    
     if (is_array($pressureData) && isset($pressureData['vitals']) && is_array($pressureData['vitals'])) {
         foreach ($pressureData['vitals'] as $row) {
             if (empty($row['date']) || empty($row['vitael']) || !isset($row['value'])) {
                 error_log("Skipping incomplete pressure data row: " . json_encode($row));
                 continue;
             }
-
             $timestamp = strtotime($row['date']);
             if (!$timestamp) {
                 error_log("Invalid date format in pressure data: " . $row['date']);
@@ -90,11 +88,11 @@ if (!empty($pressureJson)) {
             $month = (int)date('n', $timestamp);
             $label = $row['vitael'];
             $value = $row['value'];
-
+            
             if (!isset($monthlyPressure[$month])) {
                 $monthlyPressure[$month] = [];
             }
-
+            
             $monthlyPressure[$month][$label] = $value;
         }
     } else {
