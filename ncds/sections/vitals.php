@@ -16,25 +16,106 @@ $pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=
 $tttApiUrl = "http://localhost/hie/medisoft/app/api/ttt.php?client_id=$clientId&month=$month&year=$year";
 
 
-$tttJson = file_get_contents($tttApiUrl);
 $tttData = [];
+
+// Step 1: Fetch from API
+$tttJson = file_get_contents($tttApiUrl);
 
 if (!empty($tttJson)) {
     $decoded = json_decode($tttJson, true);
-    if (is_array($decoded) && isset($decoded['ttt'])) {
-        $tttData = $decoded['ttt'];
+
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        error_log("❌ JSON Decode Error: " . json_last_error_msg());
+    } else {
+        error_log("✅ JSON successfully decoded");
+
+        if (isset($decoded['ttt']) && is_array($decoded['ttt'])) {
+            $tttData = $decoded['ttt'];
+        } elseif (is_array($decoded)) {
+            $tttData = $decoded;
+        }
+
+        foreach ($tttData as $index => $entry) {
+            $logMsg = "Entry #$index: ";
+            $logMsg .= isset($entry['value']) ? "value = {$entry['value']}" : "⚠️ value is missing";
+            error_log($logMsg);
+        }
     }
 }
 
-$monthlyTTT = array_fill(1, 12, []);
+$monthlyTTT = [];
 
 foreach ($tttData as $entry) {
-    if (!empty($entry['date']) && !empty($entry['ncds'])) {
+    if (!empty($entry['date']) && isset($entry['ncds'], $entry['ttt'], $entry['value'])) {
         $monthNum = (int)date('n', strtotime($entry['date']));
-        $monthlyTTT[$monthNum][] = htmlspecialchars($entry['ncds']);
+        $prodId = (int)$entry['ttt'];
+        $value = (int)$entry['value'];
+        $ncds = is_array($entry['ncds']) ? implode(', ', $entry['ncds']) : htmlspecialchars($entry['ncds']);
+
+        if (!isset($monthlyTTT[$monthNum])) {
+            $monthlyTTT[$monthNum] = [
+                'value_1' => [
+                    'group_66_198' => [],
+                    'add_plus_3' => false
+                ],
+                'value_2' => [],
+                'value_3' => [],
+                'value_4' => []
+            ];
+        }
+
+        if ($value === 1) {
+            if ($prodId === 66 || $prodId === 198) {
+                $monthlyTTT[$monthNum]['value_1']['group_66_198'][$prodId] = $ncds;
+            } else {
+                $monthlyTTT[$monthNum]['value_1']['add_plus_3'] = true;
+            }
+        }
+        // For values 2, 3, 4: exclude prodId 66 and 198
+        elseif (in_array($value, [2, 3, 4])) {
+            if ($prodId !== 66 && $prodId !== 198) {
+                $monthlyTTT[$monthNum]['value_' . $value][] = $ncds;
+            }
+        }
     }
 }
 
+
+
+$finalMonthlyTTT = [];
+
+foreach ($monthlyTTT as $month => $data) {
+    $entriesByValue = [];
+
+    // Value 1
+    $v1Entries = [];
+    if (!empty($data['value_1']['group_66_198'])) {
+        $v1Entries[] = implode(', ', $data['value_1']['group_66_198']);
+    }
+    if (!empty($data['value_1']['add_plus_3'])) {
+        $v1Entries[] = '+3';
+    }
+    $entriesByValue['value_1'] = $v1Entries;
+
+    // Values 2–4
+    for ($v = 2; $v <= 4; $v++) {
+        $key = "value_$v";
+        $entriesByValue[$key] = !empty($data[$key]) ? $data[$key] : [];
+    }
+
+    $finalMonthlyTTT[$month] = $entriesByValue;
+}
+
+
+$finalValue2Display = [];
+
+foreach ($monthlyTTT as $month => $data) {
+    if (!empty($data['value_2'])) {
+        $finalValue2Display[$month] = implode(', ', $data['value_2']);
+    } else {
+        $finalValue2Display[$month] = '';
+    }
+}
 
 
 // Fetch pressure
