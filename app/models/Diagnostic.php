@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/Database.php';
-
+session_start(); // Start the session
 class Diagnostic
 {
     private $db;
@@ -17,17 +17,21 @@ class Diagnostic
 
         try {
             // Insert into hospital
-            
-            $sql = "INSERT INTO diag_client (client_id , diag_id, diag_id_sec, date, ref,user, online, rhie_status) VALUES (:client_id, :diag_id, :diag_id_sec, :date, :ref,:user,:online,:rhie_status)";
+            $diag_sec = $data['diag_id_sec'] ?? 0;
+            $ref = $data['ref'] ?? ''; // Default value for ref if not provided
+            $user = $_SESSION['name'] ?? ''; // session user name
+            $user = $user; // Default value for user if not provided
+            $time = date('Y-m-d H:i:s'); // Get the current time
+            $sql = "INSERT INTO diag_client (client_id , diag_id, diag_id_sec, date, time, ref,user, rhie_status) VALUES (:client_id, :diag_id, :diag_id_sec, :date, :time, :ref,:user,:rhie_status)";
             $stmt = $this->db->prepare($sql);
             // Bind parameters using PDO's named parameters
             $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT); //1
             $stmt->bindParam(':diag_id', $data['diag_id'], PDO::PARAM_INT); //1
-            $stmt->bindParam(':diag_id_sec', $data['diag_id_sec'], PDO::PARAM_STR); //5
+            $stmt->bindParam(':diag_id_sec', $diag_sec, PDO::PARAM_STR); //5
             $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR); //9
-            $stmt->bindParam(':ref', $data['ref'], PDO::PARAM_STR); //7
-            $stmt->bindParam(':user', $data['user'], PDO::PARAM_STR); //12
-            $stmt->bindParam(':online', $data['online'], PDO::PARAM_STR); //12
+            $stmt->bindParam(':time', $time, PDO::PARAM_STR); //9
+            $stmt->bindParam(':ref', $ref, PDO::PARAM_STR); //7
+            $stmt->bindParam(':user', $user, PDO::PARAM_STR); //12
             $stmt->bindParam(':rhie_status', $data['rhie_status'], PDO::PARAM_STR); //12
 
             // Execute the query
@@ -100,12 +104,17 @@ class Diagnostic
 
     public function getDiagOrders($client_id, $date = null)
     {
-        $sql = "SELECT d.english,dc.id FROM diags d JOIN diag_client dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id AND dc.deleted=0";
+        $sql = "SELECT d.english, dc.id 
+                FROM diags d 
+                JOIN diag_client dc ON d.id = dc.diag_id 
+                WHERE dc.client_id = :client_id 
+                  AND dc.deleted = 0";
 
         if ($date) {
             $sql .= " AND dc.date = :date";
         }
+
+        $sql .= " LIMIT 15";
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -117,10 +126,11 @@ class Diagnostic
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
     public function getSecDiagOrders($client_id, $date = null)
     {
         $sql = "SELECT d.diagnostic FROM diagnostic d JOIN diag_client_s dc ON d.id = dc.diag_id 
-          WHERE dc.client_id = :client_id";
+          WHERE dc.client_id = :client_id LIMIT 15";
 
         if ($date) {
             $sql .= " AND dc.date = :date";
@@ -139,7 +149,7 @@ class Diagnostic
 
     public function getReferOrders($client_id, $date = null)
     {
-        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0" ;
+        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0 LIMIT 15";
 
         if ($date) {
             $sql .= " AND date = :date";
@@ -166,7 +176,7 @@ class Diagnostic
 
             $stmt = $this->db->prepare($sql);
             $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
-            $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT); 
+            $stmt->bindParam(':id', $data['id'], PDO::PARAM_INT);
             $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
             $stmt->execute();
 

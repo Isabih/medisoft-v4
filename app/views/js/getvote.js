@@ -85,15 +85,15 @@ function getVote2(int) {
   } else { // code for IE6, IE5
     xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
   }
-  xmlhttp.onreadystatechange = function() {
+  xmlhttp.onreadystatechange = function () {
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
       document.getElementById("poll2").innerHTML = xmlhttp.responseText;
-      // document.getElementById("rssb2").style.display='none';
-      // document.getElementById("rssb").style.display='none';
     }
+
     if (xmlhttp.readyState == 4 && xmlhttp.status == 200 && int.length == 16) {
       getVote5(int);
     }
+
   }
   xmlhttp.open("GET", "clid.php?codec=" + int, true);
   xmlhttp.send();
@@ -132,16 +132,13 @@ function getVote4(int) {
 }
 
 function getVote5(int) {
-  //     checkFileUpdated(function(result) {
-  //   // console.log('Returned value:', result);
-  //   if(result===1){
-  //     document.getElementById('loader').style.display = 'block';
-  //     var interval = setInterval(checkFileUpdated, 1000);
-  //   }else{
-  //     document.getElementById('loader').style.display = 'none';
-  //     clearInterval(interval);
-  //   }
-  // });
+
+  if (window.XMLHttpRequest) {
+    // code for IE7+, Firefox, Chrome, Opera, Safari
+    xmlhttp = new XMLHttpRequest();
+  } else { // code for IE6, IE5
+    xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
+  }
   function startChecking() {
     var interval = setInterval(function() {
       checkFileUpdated(function(result) {
@@ -155,9 +152,6 @@ function getVote5(int) {
     }, 1000);
   }
 
-  // Start the interval
-  // startChecking();
-
   // code for IE7+, Firefox, Chrome, Opera, Safari
   if (window.XMLHttpRequest) {
     xmlhttp = new XMLHttpRequest();
@@ -169,6 +163,8 @@ function getVote5(int) {
       console.log(xmlhttp.responseText);
     }
   }
+  alert(int);
+
   xmlhttp.open("GET", "scrape_login/sending.php?idx=" + int, true);
   xmlhttp.send();
 }
@@ -190,6 +186,7 @@ function tryit() {
 
 function countId(id) {
   if (id.length == 16) {
+
     getVote5(id);
   }
 }

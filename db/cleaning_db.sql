@@ -8,6 +8,9 @@ WHERE CHAR_LENGTH(famille) = 16;
 UPDATE patients SET nida = famille WHERE CHAR_LENGTH(famille) = 16;
 UPDATE clients SET nida = famille WHERE CHAR_LENGTH(famille) = 16;
 
+-- select those with 16 char on famille column
+SELECT * FROM patients WHERE CHAR_LENGTH(famille) = 16;
+
 DELETE p1
 FROM patients p1
   JOIN patients p2

@@ -44,9 +44,9 @@
 		</tr>
 	</tbody>
 </table>
-<div class="container mt-4">
-	<div class="row">
-		<div class="col-md-4">
+<div class="container-fluid mt-4">
+	<div class="row justify-content-center text-center">
+		<div class="col-md-3">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#f9b2b1">
@@ -56,14 +56,18 @@
 				<tbody>
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersDiagTable">
-							<div id="diag-data"></div>
+							<div class="card p-3 shadow-sm">
+								<h5>Total Amount: <span id="total_insured" class="text-success">0</span> RWF</h5>
+							</div>
+
+							<!-- <div id="responseMsg"></div> -->
 						</td>
 					</tr>
 				</tbody>
 			</table>
 		</div>
 
-		<div class="col-md-4">
+		<div class="col-md-3">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#D2E9FF">
@@ -73,14 +77,16 @@
 				<tbody>
 					<tr class="bg-light fs-6">
 						<td class="border-bottom" id="ordersSecDiagTable">
-							<div id="secdiag-data"></div>
+							<div class="card p-3 shadow-sm">
+								<h5>Amount: <span id="assurance" class="text-success">0</span> RWF</h5>
+							</div>
 						</td>
 					</tr>
 				</tbody>
 			</table>
 		</div>
 
-		<div class="col-md-4">
+		<div class="col-md-3">
 			<table class="table table-bordered table-sm text-center align-middle">
 				<thead>
 					<tr bgcolor="#a3f099">
@@ -89,8 +95,29 @@
 				</thead>
 				<tbody>
 					<tr class="bg-light fs-6">
-						<td class="border-bottom" id="ordersreferTable">
-							<div id="refer-data"></div>
+						<td class="border-bottom">
+							<div class="card p-3 shadow-sm">
+								<h5>TM: <span id="tm" class="text-success">0</span> RWF</h5>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="col-md-3">
+			<table class="table table-bordered table-sm text-center align-middle">
+				<thead>
+					<tr bgcolor="#14f300">
+						<th colspan="2" class="fs-5">TOTAL TO BE PAID </th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr class="bg-light fs-6">
+						<td class="border-bottom">
+							<div class="card p-3 shadow-sm">
+								<h5>TOTAL: <span id="to_be_paid" class="text-success">0</span> RWF</h5>
+							</div>
 						</td>
 					</tr>
 				</tbody>

@@ -1,5 +1,5 @@
 <?php
-require_once '../config/Database.php';
+require_once __DIR__ . '/../config/Database.php';
 
 class EncounterModel
 {
@@ -76,7 +76,7 @@ class EncounterModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    
+
     public function getPlaintEncounterData($date, $client_id)
     {
         $sql = "SELECT 
@@ -105,7 +105,8 @@ class EncounterModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getVitalEncounterData($date, $client_id){
+    public function getVitalEncounterData($date, $client_id)
+    {
         $sql = "SELECT
                 em.encount_id AS main_encount_id,
                 em.upid,
@@ -133,7 +134,8 @@ class EncounterModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getLaboEncounterData($date, $client_id){
+    public function getLaboEncounterData($date, $client_id)
+    {
         $sql = "SELECT
             em.encount_id AS main_encount_id,
             em.upid,

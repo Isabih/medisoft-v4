@@ -12,17 +12,17 @@ include_once('../app/api/get_one_client_info.php');
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
   $service = $client['service_id'];
-  $date = $client['date'];
+  $date = $client['date']??date('Y-m-d');
   header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
   exit;
 } elseif ($client['age_group'] == 'Yellow') {
   $service = $client['service_id'];
-  $date = $client['date'];
+  $date = $client['date']??date('Y-m-d');
   header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
   exit;
 } elseif ($client['age_group'] == 'Red') {
   $service = $client['service_id'];
-  $date = $client['date'];
+  $date = $client['date']??date('Y-m-d');
   header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
   exit;
 }
@@ -197,7 +197,7 @@ include 'php/fun-opd.php';
             <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
           </div>
           <div class="m-2" style="width:85% !important;">
-            <?= plaintes($link, $date, $code, 9, $service); ?>
+            <?php include './plaintes.php' ?>
           </div>
         </div>
         <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
@@ -1111,6 +1111,9 @@ include 'php/fun-opd.php';
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
 </body>
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>

@@ -27,9 +27,12 @@ UPDATE encounters SET rhie_status = 2 WHERE type ='encountermed';
 
 UPDATE encounters SET rhie_status = 2 WHERE rhie_status = 3;
 
+UPDATE posologie SET transfered = 0;
 UPDATE encounters SET rhie_status = 2;
+UPDATE encounter_main SET rhie_status = 2;
+UPDATE encounter_patients SET rhie_status = 2;
 
-UPDATE patients SET rhie_status = 2;
+UPDATE patients SET rhie_status = 0;
 UPDATE orders SET rhie_status = 0;
 
 UPDATE encounters SET rhie_status = 2, upid = '250307-0025-2250' WHERE type = 12881;

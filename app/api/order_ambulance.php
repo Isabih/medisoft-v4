@@ -15,13 +15,14 @@ class OrdersAPI
     public function handleRequest()
     {
         $method = $_SERVER['REQUEST_METHOD'];
+        $amb = json_decode(file_get_contents("php://input"), true);
 
         switch ($method) {
             case 'POST':
                 $this->insertOrder();
                 break;
             case 'PUT':
-                $this->updateOrder();
+                $this->updateAmb($amb);
                 break;
             case 'DELETE':
                 $this->deleteOrder();
@@ -69,21 +70,31 @@ class OrdersAPI
         }
     }
 
-    private function updateOrder()
+    private function updateAmb($amb)
     {
-        $input = json_decode(file_get_contents("php://input"), true);
-        if (!$input || !isset($input['id'])) {
+        if (!$amb || empty($amb['order_id']) || empty($amb['client_id'])) {
             http_response_code(400);
-            echo json_encode(["message" => "Invalid input, ID required"]);
+            echo json_encode(["status" => "error", "message" => "Missing required fields: order_id and client_id"]);
             return;
         }
 
-        $result = $this->ordersModel->updateOrder($input);
-        if ($result) {
-            echo json_encode(["message" => "Order updated successfully"]);
+        $ambData = [
+            "client_id" => $amb['client_id'],
+            "order_id" => $amb['order_id'],
+            "date" => $amb['date'] ?? date('Y-m-d'),
+        ];
+
+        $result = $this->ordersModel->updateAmb($ambData);
+
+        if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
+            http_response_code(200);
+            echo json_encode($result);
         } else {
             http_response_code(500);
-            echo json_encode(["message" => "Error updating order"]);
+            echo json_encode([
+                "status" => "error",
+                "message" => $result['message'] ?? "Failed to update consum"
+            ]);
         }
     }
 
