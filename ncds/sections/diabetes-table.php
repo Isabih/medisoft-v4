@@ -8,12 +8,7 @@ $client_id = $_GET['client_id'] ?? '';
 $bgByMonth = array_fill(1, 12, '');
 if ($client_id) {
   $stmt = mysqli_prepare($link, "
-        SELECT `date`, `value`
-          FROM ncds
-         WHERE client_id = ?
-           AND vitael_id = 13
-         ORDER BY `date` ASC
-    ");
+        SELECT `date`, `value` FROM ncds WHERE client_id = ?  AND vitael_id = 13  ORDER BY `date` ASC ");
   mysqli_stmt_bind_param($stmt, 's', $client_id);
   mysqli_stmt_execute($stmt);
   mysqli_stmt_bind_result($stmt, $dDate, $dValue);
@@ -108,8 +103,15 @@ if ($client_id) {
     <tr style="font-size: medium;">
         <?php for ($m = 1; $m <= 12; $m++): ?>
         <td>
-            <?= !empty($monthlyTTT[$m]) ? implode(', ', $monthlyTTT[$m]) : ''; ?>
+            <?= !empty($monthlyTTT[$m]['value_2']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_2'])) : ''; ?>
         </td>
         <?php endfor; ?>
+
+
+
+
+
+
+
     </tr>
 </table>
