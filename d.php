@@ -1,193 +1,194 @@
 <!DOCTYPE html
 	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
-<meta http-equiv="refresh" content="">
-<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon"/>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<title>.::MEDICAMENTS</title>
-<?php 
-error_reporting(E_ERROR | E_PARSE);
-session_start();
-if(!$_SESSION['name']){
-    header("Location: login.php");
-    exit;
-} 
-$name=$_SESSION['name'];
-?>
-<?php
-include('link.php');
-?>
-<style>
-.coment:hover{
-		box-shadow: 0px 0px 10px 0px #000;
-		background-color:#C5E2E2;		
-}
-.button {
-	border:hidden;
-  display: inline-block;
-  border-radius: 4px;
-  background-color:#069;
-  color: #FFFFFF;
-  text-align: center;
-  font-size: 16px;
-  padding: 7px;
-  width: auto;
-  transition: all 0.5s;
-  cursor: pointer;
-  margin: 2px;
-}
-.button span {
-  cursor: pointer;
-  display: inline-block;
-  position: relative;
-  transition: 0.5s;
-}
-.button span:after {
-  content: '»';
-  position: absolute;
-  opacity: 0;
-  top: 0;
-  right: -20px;
-  transition: 0.5s;
-}
-.button:hover span {
-  padding-right: 25px;
-}
-.button:hover span:after {
-  opacity: 1;
-  right: 0;
-}
-input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-size:16px;}
-</style>
+	<meta http-equiv="refresh" content="">
+	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<title>.::MEDICAMENTS</title>
+	<?php
+	error_reporting(E_ERROR | E_PARSE);
+	session_start();
+	if (!$_SESSION['name']) {
+		header("Location: login.php");
+		exit;
+	}
+	$name = $_SESSION['name'];
+	?>
+	<?php
+	include('link.php');
+	?>
+	<style>
+		.coment:hover {
+			box-shadow: 0px 0px 10px 0px #000;
+			background-color: #C5E2E2;
+		}
+
+		.button {
+			border: hidden;
+			display: inline-block;
+			border-radius: 4px;
+			background-color: #069;
+			color: #FFFFFF;
+			text-align: center;
+			font-size: 16px;
+			padding: 7px;
+			width: auto;
+			transition: all 0.5s;
+			cursor: pointer;
+			margin: 2px;
+		}
+
+		.button span {
+			cursor: pointer;
+			display: inline-block;
+			position: relative;
+			transition: 0.5s;
+		}
+
+		.button span:after {
+			content: '»';
+			position: absolute;
+			opacity: 0;
+			top: 0;
+			right: -20px;
+			transition: 0.5s;
+		}
+
+		.button:hover span {
+			padding-right: 25px;
+		}
+
+		.button:hover span:after {
+			opacity: 1;
+			right: 0;
+		}
+
+		input,
+		select {
+			border: 1px solid #069;
+			height: 22px;
+			padding-left: 30px;
+			font-size: 16px;
+		}
+	</style>
 </head>
+
 <body bgcolor="">
-<?php	
-	if(isset($_POST['receipt']))
-                     {						 
-						 $receipt=$_POST['receipt'];
-						 $i=1;
-						$tm=0;
-	$products = "SELECT * FROM receipt WHERE receipt_id = $receipt LIMIT 1 ";
-        $retval = mysqli_query($link,$products);
-        if(! $retval )
-           {
-               die('Could not get data: ' . mysqli_error($link));
-            }                         
-         while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-                 {			   
-			   $id=$row['client_id'];
-			   $date=$row['date'];
-			   $cname=$row['client_name'];
-			   $name=$_SESSION['name'];			   
-			   $tm2=mb_substr($row['item'], 0, 2);
-			   if ($tm2=='TM')
-			   {    if ($tm==0)
-				   $tm=$row['unitp'];
-			   }
-			echo '<strong>Name:</strong>'.$row['client_name'].'<br>';
-			echo '<strong>Date:</strong>'.$row['date'].'<br>';
-			echo '<strong>Receipt#:</strong>'.$row['receipt_id'].'<br>'; 			   			
-				 }
-				 }				 				 				 
-	?>            
-    <br />
-<?php    
-if(isset($_POST['receipt']))                     {    
-echo ' <table width="0" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+	<?php
+	if (isset($_POST['receipt'])) {
+		$receipt = $_POST['receipt'];
+		$i = 1;
+		$tm = 0;
+		$products = "SELECT * FROM receipt WHERE receipt_id = $receipt LIMIT 1 ";
+		$retval = mysqli_query($link, $products);
+		if (! $retval) {
+			die('Could not get data: ' . mysqli_error($link));
+		}
+		while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+			$id = $row['client_id'];
+			$date = $row['date'];
+			$cname = $row['client_name'];
+			$name = $_SESSION['name'];
+			$tm2 = mb_substr($row['item'], 0, 2);
+			if ($tm2 == 'TM') {
+				if ($tm == 0)
+					$tm = $row['unitp'];
+			}
+			echo '<strong>Name:</strong>' . $row['client_name'] . '<br>';
+			echo '<strong>Date:</strong>' . $row['date'] . '<br>';
+			echo '<strong>Receipt#:</strong>' . $row['receipt_id'] . '<br>';
+		}
+	}
+	?>
+	<br />
+	<?php
+	if (isset($_POST['receipt'])) {
+		echo ' <table width="0" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
 		<tr bgcolor="#D7D7D7">
 		  <td><strong>NO.</strong></td>
 		  <td><strong>Item description</strong></td>
 		  <td><strong>Qtty</strong></td>
 		  <td><strong>U. Price</strong></td>
 		  <td><strong>Total</strong></td>
-		</tr>';						 
-						 $receipt=$_POST['receipt'];
-						 $gt=0;
-						 $i=1;
-						 $active=1;				
-	$products = "SELECT * FROM receipt WHERE receipt_id =$receipt";
-        $retval = mysqli_query($link,$products);
-        if(! $retval )
-           {  die('Could not get data: ' . mysqli_error($link));   }                         
-         while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-                 {			   
-				 $itm=$row['item'];
-			   	 $typ=$row['type'];
-				 $oid=$row['active'];			 
-			   if($typ=='consommable')
-		{
-$produc = "SELECT consommables.name_consommable, receipt.qtty, receipt.unitp FROM receipt,consommables WHERE receipt.item=consommables.id AND receipt.item='$itm' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-        $retv = mysqli_query($link, $produc);
-        if(! $retv )
-           {
-               die('Could not get data: ' . mysqli_error($link));
-            }                         
-         while($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC))
-                 {			   			   
-	echo '<tr><td>'.$i++.'</td><td>'.$rw['name_consommable'].'</td><td>'.$rw['qtty'].'</td><td>'.$rw['unitp'].'</td><td>'.$rw['qtty']*$rw['unitp'].'</td>';
-				 }
+		</tr>';
+		$receipt = $_POST['receipt'];
+		$gt = 0;
+		$i = 1;
+		$active = 1;
+		$products = "SELECT * FROM receipt WHERE receipt_id =$receipt";
+		$retval = mysqli_query($link, $products);
+		if (! $retval) {
+			die('Could not get data: ' . mysqli_error($link));
 		}
-		
-		
-		
-		if($typ=='med')
-		{
-$produc = "SELECT products.description, receipt.qtty, receipt.unitp FROM receipt,products WHERE receipt.item=products.prod_id AND receipt.item='$itm' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-        $retv = mysqli_query($link, $produc);
-        if(! $retv )
-           {
-               die('Could not get data: ' . mysqli_error($link));
-            }                         
-         while($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC))
-                 {			   			   
-	echo '<tr><td>'.$i++.'</td><td>'.$rw['description'].'</td><td>'.$rw['qtty'].'</td><td>'.$rw['unitp'].'</td><td>'.$rw['qtty']*$rw['unitp'].'</td>';
-				 }
-		}
-		
-		
-		
-		if($typ=='TM')
-		{
-$produc = "SELECT receipt.item, receipt.qtty, receipt.unitp FROM receipt WHERE receipt.type='TM' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-        $retv = mysqli_query($link, $produc);
-        if(! $retv )
-           {
-               die('Could not get data: ' . mysqli_error($link));
-            }                         
-         while($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC))
-                 {	$itmz=$rw['item'];		   
-				 if($itmz=='MUSA-TM')			   
-	{echo '<tr><td>'.$i++.'</td><td>'.$rw['item'].'</td><td>'.$rw['qtty'].'</td><td>'.$rw['unitp'].'</td><td>'.$rw['qtty']*$rw['unitp'].'</td>';}
-					else
-	{echo '<tr><td>'.$i++.'</td><td>TM-Ambulance</td><td>'.$rw['qtty'].'</td><td>'.$rw['unitp'].'</td><td>'.$rw['qtty']*$rw['unitp'].'</td>';}
-				 }
-		}
-		
-		
-		
-		if($typ=='soins' || $typ=='ambulance' || $typ=='consultation' || $typ=='laboratoire' || $typ=='hospitalisation')
-		{
-$produc="SELECT acts.act,receipt.qtty,receipt.unitp FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.item='$itm' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-        $retv = mysqli_query($link, $produc);
-        if(! $retv )
-           {
-               die('Could not get data: ' . mysqli_error($link));
-            }                         
-         while($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC))
-                 {			   			   
-					if($itm==10 || $itm==11 || $itm==12 || $itm==113 || $itm==114 || $itm==115 || $itm==110 || $itm==111 || $itm==112 || $itm==127 || $itm==125 || $itm==124 || $itm==126 || $itm==133 || $itm==130 || $itm==131 || $itm==132){}else
-					{
-	echo '<tr><td>'.$i++.'</td><td>'.$rw['act'].'</td><td>'.$rw['qtty'].'</td><td>'.$rw['unitp'].'</td><td>'.$rw['qtty']*$rw['unitp'].'</td>';
-					}
-				 }
-		}    
-				if ($row['active']==0)
-				      $reason=$row['why'];				   
-					  $tot=$row['qtty']*$row['unitp'];
-					  $gt+=$tot;			   
-				 }
+		while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+			$itm = $row['item'];
+			$typ = $row['type'];
+			$oid = $row['active'];
+			if ($typ == 'consommable') {
+				$produc = "SELECT consommables.name_consommable, receipt.qtty, receipt.unitp FROM receipt,consommables WHERE receipt.item=consommables.id AND receipt.item='$itm' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+				$retv = mysqli_query($link, $produc);
+				if (! $retv) {
+					die('Could not get data: ' . mysqli_error($link));
 				}
+				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					echo '<tr><td>' . $i++ . '</td><td>' . $rw['name_consommable'] . '</td><td>' . $rw['qtty'] . '</td><td>' . $rw['unitp'] . '</td><td>' . $rw['qtty'] * $rw['unitp'] . '</td>';
+				}
+			}
+
+
+
+			if ($typ == 'med') {
+				$produc = "SELECT products.description, receipt.qtty, receipt.unitp FROM receipt,products WHERE receipt.item=products.prod_id AND receipt.item='$itm' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+				$retv = mysqli_query($link, $produc);
+				if (! $retv) {
+					die('Could not get data: ' . mysqli_error($link));
+				}
+				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					echo '<tr><td>' . $i++ . '</td><td>' . $rw['description'] . '</td><td>' . $rw['qtty'] . '</td><td>' . $rw['unitp'] . '</td><td>' . $rw['qtty'] * $rw['unitp'] . '</td>';
+				}
+			}
+
+
+
+			if ($typ == 'TM') {
+				$produc = "SELECT receipt.item, receipt.qtty, receipt.unitp FROM receipt WHERE receipt.type='TM' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+				$retv = mysqli_query($link, $produc);
+				if (! $retv) {
+					die('Could not get data: ' . mysqli_error($link));
+				}
+				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					$itmz = $rw['item'];
+					if ($itmz == 'MUSA-TM') {
+						echo '<tr><td>' . $i++ . '</td><td>' . $rw['item'] . '</td><td>' . $rw['qtty'] . '</td><td>' . $rw['unitp'] . '</td><td>' . $rw['qtty'] * $rw['unitp'] . '</td>';
+					} else {
+						echo '<tr><td>' . $i++ . '</td><td>TM-Ambulance</td><td>' . $rw['qtty'] . '</td><td>' . $rw['unitp'] . '</td><td>' . $rw['qtty'] * $rw['unitp'] . '</td>';
+					}
+				}
+			}
+
+
+
+			if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
+				$produc = "SELECT acts.act,receipt.qtty,receipt.unitp FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.item='$itm' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+				$retv = mysqli_query($link, $produc);
+				if (! $retv) {
+					die('Could not get data: ' . mysqli_error($link));
+				}
+				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					if ($itm == 10 || $itm == 11 || $itm == 12 || $itm == 113 || $itm == 114 || $itm == 115 || $itm == 110 || $itm == 111 || $itm == 112 || $itm == 127 || $itm == 125 || $itm == 124 || $itm == 126 || $itm == 133 || $itm == 130 || $itm == 131 || $itm == 132) {
+					} else {
+						echo '<tr><td>' . $i++ . '</td><td>' . $rw['act'] . '</td><td>' . $rw['qtty'] . '</td><td>' . $rw['unitp'] . '</td><td>' . $rw['qtty'] * $rw['unitp'] . '</td>';
+					}
+				}
+			}
+			if ($row['active'] == 0)
+				$reason = $row['why'];
+			$tot = $row['qtty'] * $row['unitp'];
+			$gt += $tot;
+		}
+	}
 	?>
 	<br />
 	<?php
@@ -269,39 +270,39 @@ $produc="SELECT acts.act,receipt.qtty,receipt.unitp FROM receipt,acts WHERE rece
 					}   ?>
 				</strong>
 			</td>
-		  </tr>
-		  <tr>
+		</tr>
+		<tr>
 			<td>Tel</td>
 			<td><input type="text" name="tel"></td>
-		  </tr>
-		  <tr>
-			<td>District</td>    
-			<td><input type="text" name="district"></td>    
-		  </tr>
-		  <tr style="">
+		</tr>
+		<tr>
+			<td>District</td>
+			<td><input type="text" name="district"></td>
+		</tr>
+		<tr style="">
 			<td>Secteur</td>
 			<td><input type="text" name="sec"></td>
-		  </tr>
-		  <tr>
+		</tr>
+		<tr>
 			<td>Cellule</td>
 			<td><input type="text" name="cell"></td>
-		  </tr>
-		  <tr>
+		</tr>
+		<tr>
 			<td>Village</td>
 			<td><input type="text" name="village"></td>
-		  </tr>
-		  <tr>
+		</tr>
+		<tr>
 			<td>Montant total à payer</td>
-			<td><input type="text" size="15"  value="'.$gt.'" name="amount"></td>
-		  </tr>
-		  <tr>
+			<td><input type="text" size="15" value="<?= $gt ?>" name="amount"></td>
+		</tr>
+		<tr>
 			<td>Montant disponible</td>
 			<td><input type="text" size="15" name="dispo" required></td>
-		  </tr>
-		  <tr>
+		</tr>
+		<tr>
 			<td>Date </td>
-			<td>	
-			<input type="text" size="15" value="'.date('Y-m-d').'" name="date">	
+			<td>
+				<input type="text" size="15" value="<?= date('Y-m-d') ?>" name="date">
 			</td>
 		</tr>
 		</table>
@@ -593,4 +594,5 @@ $produc="SELECT acts.act,receipt.qtty,receipt.unitp FROM receipt,acts WHERE rece
 				?>
 			</div>
 </body>
+
 </html>

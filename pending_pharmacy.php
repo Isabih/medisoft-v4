@@ -142,7 +142,10 @@
 
 
         $i = 0;
-        $clients = "SELECT DISTINCT beneficiary,orders.patient_id FROM patient_id,orders,products WHERE patients.patient_id=orders.client_id  AND orders.item=products.prod_id AND orders.type='med' AND orders.done=0 AND orders.date='$date1'";
+        $clients = "SELECT DISTINCT beneficiary,orders.client_id 
+        FROM patients,orders,products 
+        WHERE patients.patient_id=orders.client_id  AND orders.item=products.prod_id 
+        AND orders.type='med' AND orders.done=0 AND orders.date='$date1'";
         $qry_run = mysqli_query($link, $clients);
         if (!$qry_run) {
           die('Could not get data:' . mysqli_error($link));

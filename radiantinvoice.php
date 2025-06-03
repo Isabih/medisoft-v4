@@ -1,13 +1,13 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
 
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
 
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Facure RADIANT</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Facure RADIANT</title>
 </head>
 <?php
 ini_set('memory_limit', '50M');
@@ -23,7 +23,7 @@ $period = $_GET['p'];
 ?>
 
 <body>
-    <!--<table width="0" border="0" cellspacing="0" cellpadding="0">
+  <!--<table width="0" border="0" cellspacing="0" cellpadding="0">
   <tr>
     <td width="222" scope="col"><b>PROVINCE/MVK</b></td>
     <th width="17" scope="col">&nbsp;</th>
@@ -46,66 +46,66 @@ $period = $_GET['p'];
   </tr>
 </table>-->
 
-    <br />
+  <br />
 
 
 
 
 
-    <table style="font-size:13px;" widtd="0" border="1" cellspacing="0" cellpadding="0">
-        <tr>
-            <th bgcolor="#CCCCCC" colspan="20"><u>SUMMARY OF VOUCHERS FOR RADIANT</u></th>
-        </tr>
+  <table style="font-size:13px;" widtd="0" border="1" cellspacing="0" cellpadding="0">
+    <tr>
+      <th bgcolor="#CCCCCC" colspan="20"><u>SUMMARY OF VOUCHERS FOR RADIANT</u></th>
+    </tr>
 
 
 
-        <tr bgcolor="#E5E5E5">
-            <td scope="col">No</td>
-            <td scope="col">CODE</td>
-            <td scope="col">DATE</td>
-            <td scope="col">VOUCHER IDENTIFICATION</td>
-            <td scope="col">POLICE No.</td>
-            <td scope="col">BENEFICIARY AFFILIATION NUMBER</td>
-            <td scope="col">BENEFIFICIARY'S AGE</td>
-            <td scope="col">BENEFICIARY'S SEX</td>
-            <td scope="col">BENEFICIARY'S NAMES </td>
-            <td scope="col">AFFILIATE'S NAME</td>
-            <td scope="col">AFFILIATE'S AFFECTATION</td>
-            <td scope="col">COST FOR CONSULTATION</td>
-            <td scope="col">COST FOR LABORATORY TESTS</td>
-            <td scope="col">COST FOR MEDICAL IMAGING</td>
-            <td scope="col">COST FOR HOSPITALISATION</td>
-            <td scope="col">COST FOR PROCEDURES AND MATERIALS</td>
-            <td scope="col">COST FOR OTHER CONSUMABLES</td>
-            <td scope="col">COST FOR MEDEDECINES</td>
-            <td scope="col">TOTAL AMOUNT</td>
-            <td scope="col">TOTAL AMOUNT</td>
-        </tr>
-        <tr>
-            <td scope="row">&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">100%</td>
-            <td bgcolor="#EFEFEF">90%</td>
-        </tr>
+    <tr bgcolor="#E5E5E5">
+      <td scope="col">No</td>
+      <td scope="col">CODE</td>
+      <td scope="col">DATE</td>
+      <td scope="col">VOUCHER IDENTIFICATION</td>
+      <td scope="col">POLICE No.</td>
+      <td scope="col">BENEFICIARY AFFILIATION NUMBER</td>
+      <td scope="col">BENEFIFICIARY'S AGE</td>
+      <td scope="col">BENEFICIARY'S SEX</td>
+      <td scope="col">BENEFICIARY'S NAMES </td>
+      <td scope="col">AFFILIATE'S NAME</td>
+      <td scope="col">AFFILIATE'S AFFECTATION</td>
+      <td scope="col">COST FOR CONSULTATION</td>
+      <td scope="col">COST FOR LABORATORY TESTS</td>
+      <td scope="col">COST FOR MEDICAL IMAGING</td>
+      <td scope="col">COST FOR HOSPITALISATION</td>
+      <td scope="col">COST FOR PROCEDURES AND MATERIALS</td>
+      <td scope="col">COST FOR OTHER CONSUMABLES</td>
+      <td scope="col">COST FOR MEDEDECINES</td>
+      <td scope="col">TOTAL AMOUNT</td>
+      <td scope="col">TOTAL AMOUNT</td>
+    </tr>
+    <tr>
+      <td scope="row">&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">100%</td>
+      <td bgcolor="#EFEFEF">90%</td>
+    </tr>
 
 
-        <?php
+    <?php
     $i = 0;
     $gtcons = 0;
     $gtlab = 0;
@@ -144,7 +144,11 @@ $period = $_GET['p'];
 
 
 
-        $facture2 = "SELECT* FROM patients WHERE patient_id=$cid AND insurance='RADIANT' ";
+        $facture2 = "SELECT* FROM patients 
+
+        				INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
+        WHERE patient_id=$cid AND insurance='RADIANT' ";
         $retvalfac2 = mysqli_query($link, $facture2);
         if (! $retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -162,7 +166,7 @@ $period = $_GET['p'];
           echo '<td>' . $cid . '</td>';
           echo '<td>' . $odate . '</td>';
           echo '<td>' . $rowfac2['serie'] . '</td>';
-          echo '<td>' . $rowfac2['police'] . '</td>';
+          echo '<td>' . $rowfac2['tel'] . '</td>';
           echo '<td>' . $rowfac2['insurance_code'] . '</td>';
           echo '<td>' . $rowfac2['age'] . '</td>';
           echo '<td>' . $rowfac2['sex'] . '</td>';
@@ -264,64 +268,64 @@ $period = $_GET['p'];
     ?>
 
 
-        <tr>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC"><strong>SUB-TOTAL</strong></td>
-            <td><?php echo $gtcons ?></td>
-            <td><?php echo $gtlab ?></td>
-            <td><?php echo $gtimg ?></td>
-            <td><?php echo $gthosp ?></td>
-            <td><?php echo $gtacts ?></td>
-            <td><?php echo $gtconso ?></td>
-            <td><?php echo $gtmed ?></td>
-            <td><?php echo $ggt ?></td>
-            <td> <?php echo $gass ?></td>
-        </tr>
-        <?php $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso;
+    <tr>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC"><strong>SUB-TOTAL</strong></td>
+      <td><?php echo $gtcons ?></td>
+      <td><?php echo $gtlab ?></td>
+      <td><?php echo $gtimg ?></td>
+      <td><?php echo $gthosp ?></td>
+      <td><?php echo $gtacts ?></td>
+      <td><?php echo $gtconso ?></td>
+      <td><?php echo $gtmed ?></td>
+      <td><?php echo $ggt ?></td>
+      <td> <?php echo $gass ?></td>
+    </tr>
+    <?php $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso;
     $grandmed = $gtmed;  ?>
-        <tr>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC">&nbsp;</td>
-            <td bgcolor="#CCCCCC"><strong>TOTAL</strong></td>
-            <td></td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td><?php echo $grand ?></td>
-            <td><?php echo $grandmed ?></td>
-            <td><?php echo ($grand + $grandmed) * 0.90 ?></td>
-            <td>&nbsp;</td>
-        </tr>
-    </table>
+    <tr>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC">&nbsp;</td>
+      <td bgcolor="#CCCCCC"><strong>TOTAL</strong></td>
+      <td></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><?php echo $grand ?></td>
+      <td><?php echo $grandmed ?></td>
+      <td><?php echo ($grand + $grandmed) * 0.90 ?></td>
+      <td>&nbsp;</td>
+    </tr>
+  </table>
 
 </body>
 
 </html>
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Untitled Document</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Untitled Document</title>
 </head>
 
 <body>

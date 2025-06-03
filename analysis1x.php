@@ -1,5 +1,7 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
 	<meta http-equiv="refresh" content="">
 	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
@@ -91,24 +93,24 @@
 					if ($item == 10 || $item == 11 || $item == 12 || $item == 108 || $item == 109 || $item == 113 || $item == 114 || $item == 115 || $item == 110 || $item == 111 || $item == 112 || $item == 127 || $item == 125 || $item == 124 || $item == 126 || $item == 133 || $item == 130 || $item == 131 || $item == 132) {
 					} else {
 						$usr = $rw['fullname'];
-						if($rw['insured']==0 && $insu=='PRISONER')
-						act_item($rw,$usr);
-						elseif($rw['insured']==0 && $insu=='Save the Children')
-						act_item($rw,$usr);
-						elseif($rw['insured']==0 && $insu=='MUSA')
-						act_item($rw,$usr);
-						elseif($insu=='UR')
-						act_item($rw,$usr);
-						elseif($insu=='UBF')
-						act_item($rw,$usr);
-						elseif($insu=='GBV')
-						act_item($rw,$usr);
-						elseif($insu=='PRIVE')
-						act_item($rw,$usr);
-						elseif($insu=='RSSB')
-						act_item($rw,$usr);
-						elseif($insu=='MMI')
-						act_item($rw,$usr);
+						if ($rw['insured'] == 0 && $insu == 'PRISONER')
+							act_item($rw, $usr);
+						elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
+							act_item($rw, $usr);
+						elseif ($rw['insured'] == 0 && $insu == 'MUSA')
+							act_item($rw, $usr);
+						elseif ($insu == 'UR')
+							act_item($rw, $usr);
+						elseif ($insu == 'UBF')
+							act_item($rw, $usr);
+						elseif ($insu == 'GBV')
+							act_item($rw, $usr);
+						elseif ($insu == 'PRIVE')
+							act_item($rw, $usr);
+						elseif ($insu == 'RSSB')
+							act_item($rw, $usr);
+						elseif ($insu == 'MMI')
+							act_item($rw, $usr);
 					}
 				}
 			}
@@ -121,24 +123,24 @@
 				}
 				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
 					$usr = $rw['fullname'];
-					if($rw['insured']==0 && $insu=='PRISONER')
-					med_item($rw,$usr);
-					elseif($rw['insured']==0 && $insu=='Save the Children')
-					med_item($rw,$usr);
-					elseif($rw['insured']==0 && $insu=='MUSA')
-					med_item($rw,$usr);
-					elseif($insu=='UR')
-					med_item($rw,$usr);
-					elseif($insu=='UBF')
-					med_item($rw,$usr);
-					elseif($insu=='GBV')
-					med_item($rw,$usr);
-					elseif($insu=='PRIVE')
-					med_item($rw,$usr);
-					elseif($insu=='RSSB')
-					med_item($rw,$usr);
-					elseif($insu=='MMI')
-					med_item($rw,$usr);
+					if ($rw['insured'] == 0 && $insu == 'PRISONER')
+						med_item($rw, $usr);
+					elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
+						med_item($rw, $usr);
+					elseif ($rw['insured'] == 0 && $insu == 'MUSA')
+						med_item($rw, $usr);
+					elseif ($insu == 'UR')
+						med_item($rw, $usr);
+					elseif ($insu == 'UBF')
+						med_item($rw, $usr);
+					elseif ($insu == 'GBV')
+						med_item($rw, $usr);
+					elseif ($insu == 'PRIVE')
+						med_item($rw, $usr);
+					elseif ($insu == 'RSSB')
+						med_item($rw, $usr);
+					elseif ($insu == 'MMI')
+						med_item($rw, $usr);
 				}
 			}
 
@@ -150,24 +152,24 @@
 				}
 				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
 					$usr = $rw['fullname'];
-					if($rw['insured']==0 && $insu=='PRISONER')
-					conso_item($rw,$usr);
-					elseif($rw['insured']==0 && $insu=='Save the Children')
-					conso_item($rw,$usr);
-					elseif($rw['insured']==0 && $insu=='MUSA')
-					conso_item($rw,$usr);
-					elseif($insu=='UR')
-					conso_item($rw,$usr);
-					elseif($insu=='UBF')
-					conso_item($rw,$usr);
-					elseif($insu=='GBV')
-					conso_item($rw,$usr);
-					elseif($insu=='PRIVE')
-					conso_item($rw,$usr);
-					elseif($insu=='RSSB')
-					conso_item($rw,$usr);
-					elseif($insu=='MMI')
-					conso_item($rw,$usr);
+					if ($rw['insured'] == 0 && $insu == 'PRISONER')
+						conso_item($rw, $usr);
+					elseif ($rw['insured'] == 0 && $insu == 'Save the Children')
+						conso_item($rw, $usr);
+					elseif ($rw['insured'] == 0 && $insu == 'MUSA')
+						conso_item($rw, $usr);
+					elseif ($insu == 'UR')
+						conso_item($rw, $usr);
+					elseif ($insu == 'UBF')
+						conso_item($rw, $usr);
+					elseif ($insu == 'GBV')
+						conso_item($rw, $usr);
+					elseif ($insu == 'PRIVE')
+						conso_item($rw, $usr);
+					elseif ($insu == 'RSSB')
+						conso_item($rw, $usr);
+					elseif ($insu == 'MMI')
+						conso_item($rw, $usr);
 				}
 			}
 			if ($type == 'TM') {
@@ -190,11 +192,11 @@
 				$due = $tot_not_insured + $tot_insured;
 		} elseif ($insu == 'PRIVE') {
 			$due = $tot;
-		}elseif ($insu == 'RSSB') {
+		} elseif ($insu == 'RSSB') {
 			$due = $tot;
 		} elseif ($insu == 'MMI') {
 			$due = $tot;
-		}elseif ($insu == 'Save the Children') {
+		} elseif ($insu == 'Save the Children') {
 			$due = $tot_not_insured;
 		} elseif ($insu == 'PRISONER') {
 			$due = $tot_not_insured;
@@ -204,32 +206,38 @@
 		}
 	}
 
-	function conso_item($rw,$usr){
+	function conso_item($rw, $usr)
+	{
 		echo '-' . $rw['name_consommable'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . '(<font color="blue"> ' . strtoupper($usr) . '</font>)<br>';
 	}
 
-	function med_item($rw,$usr){
+	function med_item($rw, $usr)
+	{
 		echo '-' . $rw['description'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . '(<font color="blue"> ' . strtoupper($usr) . '</font>)<br>';
 	}
 
-	function act_item($rw,$usr){
+	function act_item($rw, $usr)
+	{
 		echo '-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')=' . $rw['quantity'] * $rw['unityp'] . '(<font color="blue"> ' . strtoupper($usr) . '</font>)<br>';
 	}
 	?>
 </head>
+
 <body>
-	<table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+	<table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
+		cellpadding="0">
 		<form action="analysis1x.php" method="post">
 			<tr>
 				<td>&nbsp;DATE:&nbsp;&nbsp; </td>
-				<td><input class="form-control border border-secondary" type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p1"></td>
+				<td><input class="form-control border border-secondary" type="date" size="10"
+						value="<?php echo date('Y-m-d') ?>" name="p1"></td>
 				<td><button class="btn btn-success m-1"><span>OK</span></button></td>
 			</tr>
 		</form>
 	</table><br>
-  <div class="col-md-5 form-group d-flex mt-2">
-    <input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
-  </div>
+	<div class="col-md-5 form-group d-flex mt-2">
+		<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+	</div>
 	<div class="">
 		<table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
 			<?php
@@ -253,26 +261,25 @@
 				}
 				?>
 			</tr>
-      <tbody id="tableBody">
-			<?php
-			
-			if (isset($_POST['p1'])) {
-				$p1 = $_POST['p1'];
-			} else {
-				$p1 = date('Y-m-d');
-			}
-			echo $p;
-			// $from_orders=mysqli_query($link,"SELECT DISTINCT client_id FROM orders WHERE date='2024-04-16' AND status !=1 AND insured = 0 AND item NOT IN(288)");
-			// while ($row_order=mysqli_fetch_array($from_orders)) {
-			// 	$code=$row_order["client_id"];
-			/*AND item NOT IN(288)*/ 
+			<tbody id="tableBody">
+				<?php
+
+				if (isset($_POST['p1'])) {
+					$p1 = $_POST['p1'];
+				} else {
+					$p1 = date('Y-m-d');
+				}
+				echo $p;
+				// $from_orders=mysqli_query($link,"SELECT DISTINCT client_id FROM orders WHERE date='2024-04-16' AND status !=1 AND insured = 0 AND item NOT IN(288)");
+				// while ($row_order=mysqli_fetch_array($from_orders)) {
+				// 	$code=$row_order["client_id"];
+				/*AND item NOT IN(288)*/
 				$i = 0;
 				$analy = "SELECT  DISTINCT p.patient_id,ip.categorie, p.beneficiary,i.insurance, o.date 
 				FROM orders o
         LEFT JOIN patients p ON o.client_id = p.patient_id
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
-            WHERE o.client_id=p.patient_id 
 				WHERE p.patient_id=o.client_id AND o.date='$p1' AND item NOT IN(288) AND o.status!=1 ORDER BY o.date DESC";
 				$retvalanaly = mysqli_query($link, $analy);
 				if (!$retvalanaly) {
@@ -295,7 +302,7 @@
 					echo '<td>'; //items				
 					gaby($insu, $code, $date, $cat);
 					echo '</td>';
-					echo '<td>' . round($due,1). 'FRW'.'</td>';
+					echo '<td>' . round($due, 1) . 'FRW' . '</td>';
 
 					if ($_SESSION['acc'] == 'accountant' || $_SESSION['titu'] == 'titulaire' || $_SESSION['adm'] == 'admin') {
 						echo '<td>					  
@@ -309,24 +316,24 @@
 					}
 					$tdue += $due;
 				}
-			// }
-			if ($_SESSION['acc'] !== 'accountant' && $_SESSION['titu'] !== 'titulaire' && $_SESSION['adm'] !== 'admin') {
-				echo '<span style="color:green; font-size:20px;"><b>To Clear a Loss you need Accountant' . "'" . 's or Titulaire' . "'" . 's permission!</b></span>';
-			}
-			echo '</tr>';
-			?>
+				// }
+				if ($_SESSION['acc'] !== 'accountant' && $_SESSION['titu'] !== 'titulaire' && $_SESSION['adm'] !== 'admin') {
+					echo '<span style="color:green; font-size:20px;"><b>To Clear a Loss you need Accountant' . "'" . 's or Titulaire' . "'" . 's permission!</b></span>';
+				}
+				echo '</tr>';
+				?>
 		</table>
 	</div><br />
 	<?php if ($tdue >= 1) ?>
-	<h4>MANQUANT(LOSSes):<font color="#FF0000"><?php echo round($tdue,1); ?> FRW</font>
+	<h4>MANQUANT(LOSSes):<font color="#FF0000"><?php echo round($tdue, 1); ?> FRW</font>
 	</h4>
 	<?php
-		/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-		if ($_SESSION['acc'] == 'accountant' || $_SESSION['titu'] == 'titulaire' || $_SESSION['adm'] == 'admin') {
-			$user = $_SESSION['name'];
-			$yester_date = date('Y-m-d', strtotime("-1 day"));
-			$p2 = $_POST['p2'];
-		}
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	if ($_SESSION['acc'] == 'accountant' || $_SESSION['titu'] == 'titulaire' || $_SESSION['adm'] == 'admin') {
+		$user = $_SESSION['name'];
+		$yester_date = date('Y-m-d', strtotime("-1 day"));
+		$p2 = $_POST['p2'];
+	}
 	?>
 	<script type="text/javascript" src="js/jquery.js"></script>
 	<script type="text/javascript" src="js/bootstrap.js"></script>

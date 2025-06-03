@@ -118,7 +118,12 @@
               $tubf = 0;
               $teden = 0;
               $tsavech = 0;
-              $facture1 = "SELECT insurance,categorie,type,quantity,unityp,insured,item FROM patients,orders WHERE patients.patient_id=orders.client_id AND period='$period'";
+              $facture1 = "SELECT i.insurance,ip.categorie,type,quantity,unityp,insured,item 
+                      FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE o.client_id=p.patient_id  AND period='$period'";
               $retvalfac1 = mysqli_query($link, $facture1);
               if (! $retvalfac1) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -198,7 +203,7 @@
                       $tubf += $ubf;
                       break;
                     }
-                    case "EDEN CARE": {
+                  case "EDEN CARE": {
                       $eden = $rowfac1['quantity'] * $rowfac1['unityp'];
                       $teden += $eden;
                       break;
@@ -261,4 +266,5 @@
     </div>
   </div>
 </body>
+
 </html>
