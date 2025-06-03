@@ -100,13 +100,13 @@ $service = $_GET['service'];
 	}
 	?>
 	<?php
-	$section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
+	$section = "SELECT * FROM patients WHERE patient_id='$id'"; // get the location 
 	$retval = mysqli_query($link, $section);
 	if (! $retval) {
 		die('Could not get data: ' . mysqli_error($link));
 	}
 	while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-		$client_id = $row['client_id'];
+		$client_id = $row['patient_id'];
 		$insurance = $row['insurance'];
 		$insurance_code = $row['insurance_code'];
 		$cate = $row['categorie'];

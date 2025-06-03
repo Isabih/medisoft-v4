@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -99,7 +100,7 @@
 	while ($defrowper1 = mysqli_fetch_array($retvalper1, MYSQLI_ASSOC)) {
 		$k = $defrowper1['client_id'];
 
-		$defper = "SELECT * FROM clients WHERE client_id='$k'";
+		$defper = "SELECT * FROM patients WHERE patient_id='$k'";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
