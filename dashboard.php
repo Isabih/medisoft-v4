@@ -327,7 +327,13 @@ $percent = $_SESSION['percentage']??0;
                             <tbody>
                                 <?php 
 				$i = 0;
-				$analy = "SELECT  DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date FROM clients, orders WHERE clients.client_id=orders.client_id AND orders. date BETWEEN '$from_date' AND '$to_date' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.date DESC";
+				$analy = "SELECT  DISTINCT p.client_id,ip.categorie, p.beneficiary,i.insurance, o.date 
+        FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE o.client_id=p.patient_id 
+        AND o. date BETWEEN '$from_date' AND '$to_date' AND item NOT IN(288) AND o.status!=1 ORDER BY o.date DESC";
 				$retvalanaly = mysqli_query($link, $analy);
 				if (!$retvalanaly) {
 					die('Could not get data: ' . mysqli_error($link));
@@ -459,7 +465,13 @@ $percent = $_SESSION['percentage']??0;
           $from_date = isset($_GET['from_date']) ? $_GET['from_date'] : date('Y-m-d');
           $to_date = isset($_GET['to_date']) ? $_GET['to_date'] : date('Y-m-d');
 
-          $discharge = "SELECT DISTINCT orders.client_id FROM orders,clients WHERE orders.date BETWEEN '$from_date' AND '$to_date' AND orders.client_id = clients.client_id AND insurance = '$insu'";
+          $discharge = "SELECT DISTINCT o.client_id 
+          FROM orders o
+          LEFT JOIN patients p ON o.client_id = p.patient_id
+          LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+          LEFT JOIN insurances i ON ip.insu_id = i.id
+          WHERE o.client_id=p.patient_id 
+          WHERE o.date BETWEEN '$from_date' AND '$to_date' AND o.client_id = p.client_id AND insurance = '$insu'";
           $comple = mysqli_query($con, $discharge);
           $completed = mysqli_num_rows($comple);
           echo $completed;

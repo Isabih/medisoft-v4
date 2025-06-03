@@ -144,7 +144,7 @@
                                 $period=date("F-Y", strtotime($date));
                                 $_SESSION['period']=$period;
                                 $service=$_POST['service'] or $service=$_GET['service'];
-                                $last = "SELECT DISTINCT *  FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+                                $last = "SELECT DISTINCT *  FROM patients WHERE insurance_code='$code' OR patient_id='$code'";
                                 $retval_last = mysqli_query($link,$last);
                                 if(! $retval_last )
                                 {
@@ -152,7 +152,7 @@
                                 }                         
                                 while($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC))
                                 {
-                                    $id=$rowlast['client_id'];
+                                    $id=$rowlast['patient_id'];
                                     $categorie=$rowlast['categorie'];
                                     $insu=$rowlast['insurance'];
                                     $cname=$rowlast['beneficiary'];
@@ -171,7 +171,7 @@
                             }
                             else 
                             {
-                                $last = "SELECT * FROM clients WHERE insurance_code='$insurance_code' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
+                                $last = "SELECT * FROM patients WHERE insurance_code='$insurance_code' AND user='$user' ORDER BY patient_id DESC LIMIT 1 ";
                                 $retval_last = mysqli_query($link,$last);
                                 if(! $retval_last )
                                 {
@@ -179,7 +179,7 @@
                                 }                         
                                 while($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC))
                                 {
-                                    $id=$rowlast['client_id'];
+                                    $id=$rowlast['patient_id'];
                                     $categorie=$rowlast['categorie'];
                                     $insu=$rowlast['insurance'];
                                     $cname=$rowlast['beneficiary'];
@@ -1753,12 +1753,12 @@
                             if(isset($_GET['code']) || isset($_POST['code']))
                             {
                                 $code=$_GET['code'] or $code=$_POST['code'];
-                                $defper = "SELECT DISTINCT client_id, insurance, insurance_code, beneficiary FROM clients WHERE insurance_code='$code' OR client_id='$code' ";
+                                $defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary FROM patients WHERE insurance_code='$code' OR patient_id='$code' ";
                                 $retvalper = mysqli_query($link,$defper);
                                 if(! $retvalper ){  die('Could not get data: ' . mysqli_error($link));   }                         
                                 while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
                                 {
-                                    $id=$defrowper['client_id'];
+                                    $id=$defrowper['patient_id'];
                                     echo '<b style="text-transform:uppercase;color:#000;"><center>'.$defrowper['beneficiary'].' - '.$defrowper['insurance_code'].' - ['.$defrowper['insurance'].'] - #'.$id.'</center></b>';
                                     echo'<hr>';				   
                                     echo'<center><table width="98%" class="table table-striped table-hover table-sm table-bordered text-dark" cellspacing="0" cellpadding="0">

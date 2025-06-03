@@ -267,13 +267,19 @@
 			// 	$code=$row_order["client_id"];
 			/*AND item NOT IN(288)*/ 
 				$i = 0;
-				$analy = "SELECT  DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1 ORDER BY orders.date DESC";
+				$analy = "SELECT  DISTINCT p.patient_id,ip.categorie, p.beneficiary,i.insurance, o.date 
+				FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+            WHERE o.client_id=p.patient_id 
+				WHERE p.patient_id=o.client_id AND o.date='$p1' AND item NOT IN(288) AND o.status!=1 ORDER BY o.date DESC";
 				$retvalanaly = mysqli_query($link, $analy);
 				if (!$retvalanaly) {
 					die('Could not get data: ' . mysqli_error($link));
 				}
 				while ($rowanaly = mysqli_fetch_array($retvalanaly, MYSQLI_ASSOC)) {
-					$code = $rowanaly['client_id'];
+					$code = $rowanaly['patient_id'];
 					$insu = $rowanaly['insurance'];
 					$date = $rowanaly['date'];
 					$cat = $rowanaly['categorie'];

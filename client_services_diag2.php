@@ -154,14 +154,14 @@ $date = $_GET['date'];
             $i = 0;
             $j = 0;
             $tot = 0;
-            $medz = "SELECT DISTINCT orders.client_id,beneficiary,age,sex,department_aff,orders.date FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.date BETWEEN '$p1' AND '$p2' ORDER BY orders.date ASC";
+            $medz = "SELECT DISTINCT orders.patient_id,beneficiary,age,sex,department_aff,orders.date FROM orders,patients WHERE patients.patient_id=orders.patient_id AND orders.date BETWEEN '$p1' AND '$p2' ORDER BY orders.date ASC";
             $retvalmedz = mysqli_query($link, $medz);
             if (!$retvalmedz) {
                 die('Could not get data1: ' . mysqli_error($link));
             }
             while ($rowmed = mysqli_fetch_array($retvalmedz, MYSQLI_ASSOC)) {
                 $i++;
-                $client = $rowmed['client_id'];
+                $client = $rowmed['patient_id'];
                 $ben = $rowmed['beneficiary'];
                 $dob = $rowmed['age'];
                 $datex = $rowmed['date'];

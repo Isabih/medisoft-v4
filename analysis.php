@@ -31,7 +31,7 @@
     $tot = 0;
     $t = 0;
     $ggtot = 0;
-    $analy = "SELECT DISTINCT item  FROM orders, clients WHERE orders.client_id=clients.client_id AND orders.date BETWEEN '$p1' AND '$p2' AND insured=1 AND insurance='PRIVE' ORDER BY item ASC";
+    $analy = "SELECT DISTINCT item  FROM orders, patients WHERE orders.client_id=patients.patient_id AND orders.date BETWEEN '$p1' AND '$p2' AND insured=1 AND insurance='PRIVE' ORDER BY item ASC";
     $retvalanaly = mysqli_query($link, $analy);
     if (!$retvalanaly) {
       die('Could not get data: ' . mysqli_error($link));
@@ -43,7 +43,7 @@
       $j = 0;
       $qtte2 = 0;
       $u = 0;
-      $analy1 = "SELECT quantity, unityp  FROM orders, clients WHERE  orders.client_id=clients.client_id AND item='$item'  AND orders.date BETWEEN '$p1' AND '$p2' AND insured=1 AND insurance='PRIVE'";
+      $analy1 = "SELECT quantity, unityp  FROM orders, patients WHERE  orders.client_id=patients.patient_id AND item='$item'  AND orders.date BETWEEN '$p1' AND '$p2' AND insured=1 AND insurance='PRIVE'";
       $retvalanaly1 = mysqli_query($link, $analy1);
       if (!$retvalanaly1) {
         die('Could not get data: ' . mysqli_error($link));

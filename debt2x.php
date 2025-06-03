@@ -94,7 +94,7 @@ if (isset($_POST['item']) && isset($_POST['unityp'])) {
 <?php 
 $i = 0;
 $tot = 0;
-$med = "SELECT * FROM dettes2, clients WHERE clients.client_id = dettes2.client_id AND reste > 0 ORDER BY dettes2.date DESC";
+$med = "SELECT * FROM dettes2, patients WHERE patients.patient_id = dettes2.client_id AND reste > 0 ORDER BY dettes2.date DESC";
 $retvalmed = mysqli_query($link, $med);
 if (! $retvalmed) {
     die('Could not get data: ' . mysqli_error($link));
