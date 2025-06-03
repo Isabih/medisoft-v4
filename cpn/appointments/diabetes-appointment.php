@@ -13,7 +13,7 @@ $stmt = mysqli_prepare($link, "
            a.app_date,
            'Diabetes' AS type
       FROM appointement a
-      JOIN clients    c ON a.client_id = c.client_id
+      JOIN patients    p ON a.client_id = p.patient_id
      WHERE a.status     = 1
        AND a.deleted    = 0
        AND a.comorbidity= 2
@@ -26,14 +26,13 @@ mysqli_stmt_bind_result($stmt, $cid, $name, $appDate, $type);
 
 $rows = [];
 while (mysqli_stmt_fetch($stmt)) {
-    $rows[] = ['name'=>$name, 'type'=>$type, 'date'=>$appDate];
+  $rows[] = ['name' => $name, 'type' => $type, 'date' => $appDate];
 }
 mysqli_stmt_close($stmt);
 ?>
 <div class="d-flex mb-3 align-items-center">
   <label for="diabDate" class="me-2 fw-bold">Select Date:</label>
-  <input type="date" id="diabDate" class="form-control w-auto"
-         value="<?= htmlspecialchars($filterDate) ?>">
+  <input type="date" id="diabDate" class="form-control w-auto" value="<?= htmlspecialchars($filterDate) ?>">
 </div>
 <div class="table-responsive">
   <table class="table table-bordered">
@@ -46,12 +45,13 @@ mysqli_stmt_close($stmt);
     </thead>
     <tbody id="diabAptBody">
       <?php if ($rows): foreach ($rows as $r): ?>
-        <tr>
-          <td><?= htmlspecialchars($r['name']) ?></td>
-          <td><?= htmlspecialchars($r['type']) ?></td>
-          <td><?= htmlspecialchars($r['date']) ?></td>
-        </tr>
-      <?php endforeach; else: ?>
+          <tr>
+            <td><?= htmlspecialchars($r['name']) ?></td>
+            <td><?= htmlspecialchars($r['type']) ?></td>
+            <td><?= htmlspecialchars($r['date']) ?></td>
+          </tr>
+        <?php endforeach;
+      else: ?>
         <tr>
           <td colspan="3" class="text-center text-muted">
             No diabetes appointments for <?= htmlspecialchars($filterDate) ?>
@@ -63,19 +63,19 @@ mysqli_stmt_close($stmt);
 </div>
 
 <script>
-// Live filter by date without reload
-(function(){
-  const inp = document.getElementById('diabDate');
-  const body = document.getElementById('diabAptBody');
-  inp.addEventListener('change', () => {
-    const d = inp.value;
-    fetch(`./appointments/diabetes-appointment.php?filter_date=${d}`)
-      .then(res => res.text())
-      .then(html => {
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        body.innerHTML = doc.getElementById('diabAptBody').innerHTML;
-      })
-      .catch(console.error);
-  });
-})();
+  // Live filter by date without reload
+  (function() {
+    const inp = document.getElementById('diabDate');
+    const body = document.getElementById('diabAptBody');
+    inp.addEventListener('change', () => {
+      const d = inp.value;
+      fetch(`./appointments/diabetes-appointment.php?filter_date=${d}`)
+        .then(res => res.text())
+        .then(html => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          body.innerHTML = doc.getElementById('diabAptBody').innerHTML;
+        })
+        .catch(console.error);
+    });
+  })();
 </script>
