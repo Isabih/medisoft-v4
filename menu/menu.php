@@ -304,7 +304,7 @@
 							$clen = $rw1['client_id'];
 						}
 						$i = 0;
-						$cients = "SELECT DISTINCT beneficiary,age,lab_results.client_id,orders.type,orders.done FROM clients,lab_results,orders,acts WHERE  orders.type='laboratoire' AND clients.client_id=lab_results.client_id AND lab_results.date='$date1' AND orders.service='$service' AND lab_results.service=orders.service AND lab_results.done=0 AND lab_results.exam_id=acts.act_id AND orders.item=acts.act_id AND orders.user=$user";
+						$cients = "SELECT DISTINCT beneficiary,age,lab_results.client_id,orders.type,orders.done FROM patients,lab_results,orders,acts WHERE  orders.type='laboratoire' AND patients.patient_id=lab_results.client_id AND lab_results.date='$date1' AND orders.service='$service' AND lab_results.service=orders.service AND lab_results.done=0 AND lab_results.exam_id=acts.act_id AND orders.item=acts.act_id AND orders.user=$user";
 						$qry_run = mysqli_query($link, $cients);
 						if (!$qry_run) {
 							die('Could not get data:' . mysqli_error($link));

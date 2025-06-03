@@ -152,10 +152,10 @@ if (!$_SESSION['valid_user']) {
               if (isset($p1) && isset($p2)) {
 
                 if ($color == 'opd') {
-                  $med = "SELECT DISTINCT orders.client_id,insurance,beneficiary,age,sex,police,tel,insurance_code,village,cellule,section,department_aff, famille,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) >=12783.8) order by orders.date";
+                  $med = "SELECT DISTINCT orders.client_id,insurance,beneficiary,age,sex,police,tel,insurance_code,village,cellule,section,department_aff, famille,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) >=12783.8) order by orders.date";
                 }
                 if ($color == 'opd_only') {
-                  $med = "SELECT DISTINCT orders.client_id,insurance,beneficiary,age,sex,police,insurance_code,village,cellule,section,department_aff,famille,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) >= 12783.8) order by orders.date";
+                  $med = "SELECT DISTINCT orders.client_id,insurance,beneficiary,age,sex,police,insurance_code,village,cellule,section,department_aff,famille,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) >= 12783.8) order by orders.date";
                 }
 
                 $retvalmed = mysqli_query($link, $med);

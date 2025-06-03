@@ -1,7 +1,7 @@
 <?php
 if (isset($_POST['sms'])) {
   $code = $_POST['clid'];
-  $defper = "SELECT * FROM clients where client_id = '$code'";
+  $defper = "SELECT * FROM patients where patient_id = '$code'";
   $retvalper = mysqli_query($link, $defper);
   if (!$retvalper) {
     die('Could not get data: ' . mysqli_error($link));

@@ -40,7 +40,7 @@ function exrep3($link, $choice, $date1, $date2)
   $exrep = mysqli_query($link, "SELECT DISTINCT date FROM lab_results WHERE exam_id=$choice AND date BETWEEN '$date1' AND '$date2' ORDER BY date ASC");
   while ($rowdate = mysqli_fetch_array($exrep, MYSQLI_ASSOC)) {
     echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $rowdate['date'] . '</font></i></b></td></tr>';
-    $products = mysqli_query($link, "SELECT lab_results.exam_id, lab_results.client_id, lab_results.date, lab_results.time, beneficiary, sex, age, lab_tech, test_id, insurance, categorie, sector, cellule, village, tel FROM lab_results, clients WHERE clients.client_id = lab_results.client_id AND lab_results.exam_id = '$choice' AND lab_results.date = '$dat' ORDER BY lab_results.date ASC");
+    $products = mysqli_query($link, "SELECT lab_results.exam_id, lab_results.client_id, lab_results.date, lab_results.time, beneficiary, sex, age, lab_tech, test_id, insurance, categorie, sector, cellule, village, tel FROM lab_results, patients WHERE patients.patient_id = lab_results.client_id AND lab_results.exam_id = '$choice' AND lab_results.date = '$dat' ORDER BY lab_results.date ASC");
 
     if (!$products) {
         die("Query failed: " . mysqli_error($link));

@@ -158,7 +158,7 @@
 
          }
 
-         $que=mysqli_query($link,"UPDATE clients SET age='$agedate' WHERE client_id=$code");
+         $que=mysqli_query($link,"UPDATE patients SET age='$agedate' WHERE patient_id=$code");
          if(!$que){ die('Could Not UPDATE Data: '.mysqli_error($link)); }
 
          if($mabxa==0){
@@ -363,7 +363,7 @@
             
             }
         }
-         $que=mysqli_query($link,"UPDATE clients SET age='$agedate' WHERE client_id=$code");
+         $que=mysqli_query($link,"UPDATE patients SET age='$agedate' WHERE patient_id=$code");
          if(!$que){ die('Could Not UPDATE Data: '.mysqli_error($link)); }
 
          if($mabxa==0){
@@ -594,7 +594,7 @@
             
             }
         }
-         $que=mysqli_query($link,"UPDATE clients SET age='$agedate' WHERE client_id=$code");
+         $que=mysqli_query($link,"UPDATE patients SET age='$agedate' WHERE patient_id=$code");
          if(!$que){ die('Could Not UPDATE Data: '.mysqli_error($link)); }
 
          if($mabxa==0){

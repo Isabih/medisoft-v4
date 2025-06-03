@@ -173,7 +173,7 @@ while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
     if (!$retal1) { die('Could not get data: ' . mysqli_error($link)); }
     while ($ro1 = mysqli_fetch_array($retal1, MYSQLI_ASSOC)) {
         $cid1=$ro1['tot'];
-        $cientss = "SELECT * FROM clients WHERE client_id='$cid1'";
+        $cientss = "SELECT * FROM patients WHERE patient_id='$cid1'";
         $qry_runs = mysqli_query($link, $cientss);
         if (!$qry_runs) { die('Could not get data:' . mysqli_error($link)); }
         while ($rowss = mysqli_fetch_array($qry_runs, MYSQLI_ASSOC)) {
