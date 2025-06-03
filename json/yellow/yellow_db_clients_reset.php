@@ -29,9 +29,7 @@
         {
             fclose($fh); 
             unlink($cashFile);
-            echo '<h2 style="margin: 40px;">You have deleted all data from YELLOW Register Json and reseted cache_opd for all clients to 0 </h2>';
-            // $cache=$link -> query("UPDATE `clients` SET `cache_opd`= 0");
-
+            echo '<h2 style="margin: 40px;">You have deleted all data from YELLOW Register Json and reseted cache_opd for all patients to 0 </h2>';
         }
         else
         {
@@ -43,8 +41,8 @@
         $i=0;
         $query_client ="SELECT DISTINCT evaluations_yellow.client_id,insurance,chef,sex,sector,
         categorie,beneficiary,age,insurance_code,cellule,village,famille,department_aff,
-        evaluations_yellow.user_id FROM evaluations_yellow,clients WHERE
-        evaluations_yellow.client_id=clients.client_id AND evaluations_yellow.date= '$dt1' 
+        evaluations_yellow.user_id FROM evaluations_yellow,patients WHERE
+        evaluations_yellow.client_id=patients.patient_id AND evaluations_yellow.date= '$dt1' 
         ORDER BY evaluations_yellow.date ";
             $ret_val_client = mysqli_query($link, $query_client);
             if (!$ret_val_client) {	die('Could not get data: ' . mysqli_error($link));	}

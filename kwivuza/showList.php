@@ -60,10 +60,10 @@
                 while($row = mysqli_fetch_array($query)){
                   $i++;
                   $id = $row['client_id'];
-                  $clients = mysqli_query($link,"SELECT beneficiary,insurance FROM clients WHERE client_id = '$id'");
+                  $client_infos = mysqli_query($link,"SELECT beneficiary,insurance FROM patients WHERE patient_id = '$id'");
                   $diagnostics = mysqli_query($link,"SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$id' AND diag_client.diag_id=diags.id AND diag_client.date ='$date'");
                   $diagnostic = mysqli_fetch_array($diagnostics);
-                  $client = mysqli_fetch_array($clients);
+                  $client = mysqli_fetch_array($client_infos);
                   if($client['insurance'] == 'MUSA'):
                     if($i%2==0)
                     echo "<tr class='bg-light'>";

@@ -25,20 +25,14 @@ $urlToCheck = "https://kwivuza.rssb.rw/rw/auth/login";
 $latency = checkLatency($urlToCheck);
 
 if ($latency !== false && $latency <= 60000) {
-  // echo "Latency to $urlToCheck is approximately {$latency}ms."; 
-  // error_reporting(1|0);
-//  require "../../link.php";
+
  $file = 'scrape_login/.env_rssb_test';
  file_put_contents($file, '');
  $date1=date('Y-m-d', strtotime("-1 day"));
  $date=date('Y-m-d');
  $i=0;
-//  $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.period='SEPTEMBER-2023' AND insurance='MUSA' AND voucher_rssb = 0 AND orders.printed=1 ORDER BY orders.date");
-//  while ($row12 = mysqli_fetch_array($resultz)) {  
-//    $date = $row12['dates'];
- 
-//  if($date<=$date1){
- $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND voucher_rssb = 0 AND orders.printed=1 LIMIT 10");
+
+ $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,patients WHERE patients.patient_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND voucher_rssb = 0 AND orders.printed=1 LIMIT 10");
  while ($row1 = mysqli_fetch_array($resultc)) {   
    $idd = $row1['id'];
    $products = "SELECT client_id FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$idd AND diag_client.date='$date'";
@@ -52,7 +46,7 @@ if ($latency !== false && $latency <= 60000) {
  
    // Web Scraping 
    $his_name = [];
-   $sel = "SELECT * FROM clients WHERE client_id = $id";
+   $sel = "SELECT * FROM patients WHERE patient_id = $id";
    $qry = mysqli_query($link, $sel);
    $my_row = mysqli_fetch_array($qry);
  
