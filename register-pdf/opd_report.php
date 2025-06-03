@@ -86,7 +86,7 @@
                 $date = $row1['date'];
                 $jour = $row1['journalier'];
                 $mensuel = $row1['mensuel'];
-                $query2 = "SELECT * FROM clients WHERE client_id=$code";
+                $query2 = "SELECT * FROM patients WHERE patient_id=$code";
                 $result2 = mysqli_query($link, $query2);
                 while ($row2 = mysqli_fetch_array($result2)) {
                     $i++;
