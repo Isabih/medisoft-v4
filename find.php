@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -67,7 +68,8 @@
 
   ?>
 
-  <div style=" width:100%; overflow:auto; box-shadow: 0px 0px 0px 0px #000; border: 0px solid #09F; position:absolute; background-color:#FFF; left: 4px; top: 35px;">
+  <div
+    style=" width:100%; overflow:auto; box-shadow: 0px 0px 0px 0px #000; border: 0px solid #09F; position:absolute; background-color:#FFF; left: 4px; top: 35px;">
 
     <!--<table width="0" bgcolor="#CCCCCC" border="0" cellspacing="0" cellpadding="0">
  <form action="find.php" method="post">
@@ -80,7 +82,9 @@
  </form>
 </table>-->
     <form action="" method="post">
-      <input type="text" placeholder="Insurance code, name," style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off" name="client" size="30" />
+      <input type="text" placeholder="Insurance code, name,"
+        style="border: 1px solid #069;  height:30px; padding-left:30px;  font-size:16px;" autocomplete="off"
+        name="client" size="30" />
       <button class="button">Search</button>
     </form>
     <?php
@@ -97,7 +101,7 @@
     if (isset($_POST['client'])) {
       $code = $_POST['client'];
 
-      $defper = "SELECT * FROM clients WHERE insurance_code='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
+      $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
       $retvalper = mysqli_query($link, $defper);
       if (!$retvalper) {
         die('Could not get data: ' . mysqli_error($link));
@@ -105,7 +109,7 @@
 
 
       while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-        $id = $defrowper['client_id'];
+        $id = $defrowper['patient_id'];
       }
 
       if (!empty($id))
