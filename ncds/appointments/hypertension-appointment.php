@@ -13,7 +13,7 @@ $stmt = mysqli_prepare($link, "
            a.app_date,
            'Hypertension' AS type
       FROM appointement a
-      JOIN clients    c ON a.client_id = c.client_id
+      JOIN patients    c ON a.client_id = c.patient_id
      WHERE a.status       = 1
        AND a.deleted      = 0
        AND a.comorbidity  = 4
