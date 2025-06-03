@@ -118,7 +118,7 @@
               $tubf = 0;
               $teden = 0;
               $tsavech = 0;
-              $facture1 = "SELECT insurance,categorie,type,quantity,unityp,insured,item FROM clients,orders WHERE clients.client_id=orders.client_id AND period='$period'";
+              $facture1 = "SELECT insurance,categorie,type,quantity,unityp,insured,item FROM patients,orders WHERE patients.patient_id=orders.client_id AND period='$period'";
               $retvalfac1 = mysqli_query($link, $facture1);
               if (! $retvalfac1) {
                 die('Could not get data: ' . mysqli_error($link));

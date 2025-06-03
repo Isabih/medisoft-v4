@@ -38,7 +38,7 @@ else
         while($row1=$query1->fetch_assoc()){
             $code=$row1['client_id'];
             $date = $row1['date'];
-            $query = $link -> query("SELECT beneficiary,chef,age,sex FROM clients WHERE client_id=$code limit 1");
+            $query = $link -> query("SELECT beneficiary,chef,age,sex FROM patients WHERE patient_id=$code limit 1");
             while($row=$query->fetch_assoc()){
                 $i++;
                 $age = $row['age'];

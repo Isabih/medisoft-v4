@@ -13,7 +13,7 @@
         while($row1=$query1->fetch_assoc()){
             $code=$row1['client_id'];
             $date = $row1['date'];
-            $query = $link -> query("SELECT beneficiary,chef,age,sex,sector,cellule,village FROM clients WHERE client_id=$code ");
+            $query = $link -> query("SELECT beneficiary,chef,age,sex,sector,cellule,village FROM patients WHERE patient_id=$code ");
             while($row=$query->fetch_assoc()){
                 $i++;
                 $age = $row['age'];
