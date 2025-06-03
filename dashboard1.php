@@ -211,7 +211,7 @@ if(isset($_SESSION['timeout'])){
                   $total = 0;
                   $total_orders = 0;
 
-                  $query = "SELECT unityp*quantity AS total_amount,insured,insurance FROM orders,clients WHERE orders.date = '$date' AND orders.client_id=clients.client_id";
+                  $query = "SELECT unityp*quantity AS total_amount,insured,insurance FROM orders,patients WHERE orders.date = '$date' AND orders.client_id=clients.client_id";
                   $result = mysqli_query($con, $query);
                   while ($row = mysqli_fetch_array($result)){
                     if($row['insurance'] =='MUSA' && $row['insured']==0)
@@ -287,7 +287,7 @@ if(isset($_SESSION['timeout'])){
         function insurance($insu){
           require 'link1.php';
           $date = date('Y-m-d');
-          $discharge = "SELECT DISTINCT orders.client_id FROM orders,clients WHERE orders.date = '$date' AND orders.client_id = clients.client_id AND insurance = '$insu'";
+          $discharge = "SELECT DISTINCT orders.client_id FROM orders,patients WHERE orders.date = '$date' AND orders.client_id = patients.patient_id AND insurance = '$insu'";
           $comple = mysqli_query($con, $discharge);
           $completed = mysqli_num_rows($comple);
           echo $completed;

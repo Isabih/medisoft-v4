@@ -164,7 +164,7 @@
                     while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
                       $vn = $row['voucher'];
                       $printed = $row['printed'];
-                      $rtvalmed = mysqli_query($link, "SELECT diag_client.client_id FROM diag_client,clients WHERE clients.client_id=diag_client.client_id AND diag_client.client_id=$code AND diag_client.date='$date'");
+                      $rtvalmed = mysqli_query($link, "SELECT diag_client.client_id FROM diag_client,patients WHERE p.client_id=diag_client.client_id AND diag_client.client_id=$code AND diag_client.date='$date'");
                       if (!$rtvalmed) {
                         die('Could not get data: ' . mysqli_error($link));
                       }
@@ -191,10 +191,7 @@
                       }
                     }
                   }
-
-
                   ?>
-
                 </div>
               </div>
             </div>

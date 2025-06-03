@@ -19,8 +19,7 @@ if (isset($_GET['client_id'])) {
   }
 }
 
-$sql = "SELECT DISTINCT c.client_id, c.beneficiary, c.tel FROM clients c JOIN orders o ON c.client_id = o.client_id
-        WHERE o.discharge = 2";
+$sql = "SELECT DISTINCT c.client_id, c.beneficiary, c.tel FROM patients c JOIN orders o ON c.client_id = o.client_id WHERE o.discharge = 2";
 
 $result = $link->query($sql); ?>
 <div class="bg-white border border-secondary" style="-webkit-border-radius: 5px;width:fit-content;height: 725px;margin-bottom:5px;">

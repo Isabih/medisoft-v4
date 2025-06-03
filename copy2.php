@@ -28,7 +28,7 @@
 			<?php
 			$med = 0;
 			$tot_not = 0;
-			$products2 = "SELECT item,unitp,qtty,type,insurance,receipt.user,receipt.date,receipt.active FROM receipt,clients WHERE receipt.client_id=clients.client_id AND receipt.receipt_id=$receipt ";
+			$products2 = "SELECT item,unitp,qtty,type,insurance,receipt.user,receipt.date,receipt.active FROM receipt,patients WHERE receipt.client_id=patients.client_id AND receipt.receipt_id=$receipt ";
 			$retval2 = mysqli_query($link, $products2);
 			if (!$retval2) {
 				die('Could not get data: ' . mysqli_error($link));
