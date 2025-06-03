@@ -279,7 +279,7 @@ if (!$isAjax):
         display: block;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-      ">📅 Appointment Date:</label>
+      "> Appointment Date:</label>
       <input
         type="date"
         name="app_date"
@@ -318,7 +318,6 @@ if (!$isAjax):
         required
         style="
           width: 100%;
-          padding: 12px 16px;
           border: 2px solid #b2dfdb;
           border-radius: 8px;
           font-size: 15px;
@@ -384,7 +383,7 @@ if (!$isAjax):
       onMouseDown="this.style.transform='translateY(-1px)'"
       onMouseUp="this.style.transform='translateY(-2px)'"
     >
-      💾 Save Appointment
+       Save Appointment
     </button>
   </form>
 </fieldset>
