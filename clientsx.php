@@ -43,7 +43,7 @@
                   if(isset($_POST['client']))
                   {
                   $code=$_POST['client'];
-                  $defper = "SELECT DISTINCT client_id, insurance, insurance_code, beneficiary FROM clients WHERE insurance_code='$code' OR client_id='$code' ";
+                  $defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary FROM patients WHERE insurance_code='$code' OR patient_id='$code' ";
                           $retvalper = mysqli_query($link,$defper);
                           if(! $retvalper )
                             {  die('Could not get data: ' . mysqli_error($link));   }                         

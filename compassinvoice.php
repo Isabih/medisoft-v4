@@ -161,7 +161,7 @@ switch ($facmonth)
 											                      
 											 
 											 
-											 $facture2 = "SELECT* FROM clients WHERE client_id=$cid AND insurance='MUSA' AND adherent='COMPASSION' ";
+											 $facture2 = "SELECT* FROM patients WHERE patient_id=$cid AND insurance='MUSA' AND adherent='COMPASSION' ";
                                              $retvalfac2 = mysqli_query($link,$facture2);
                                              if(! $retvalfac2 )
                                               {

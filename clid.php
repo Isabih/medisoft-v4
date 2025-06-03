@@ -12,13 +12,13 @@ $code = $_REQUEST['codec']; ?>
 		include 'encounters/hie_credential.php';
 
 		$i = 0;
-		$defper = "SELECT * FROM clients WHERE insurance_code LIKE'%$code%'  ORDER BY client_id DESC LIMIT 20 ";
+		$defper = "SELECT * FROM patients WHERE insurance_code LIKE'%$code%'  ORDER BY patient_id DESC LIMIT 20 ";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
 		}
 		while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-			$id = $defrowper['client_id'];
+			$id = $defrowper['patient_id'];
 			$insuranceCode = $defrowper['insurance_code'];
 
 			// Check if the client has a UPI
@@ -63,7 +63,7 @@ $code = $_REQUEST['codec']; ?>
 						mysqli_query($link, $insertUpidQuery);
 
 						// Update `nida` field in `clients`
-						$updateClientQuery = "UPDATE clients SET nida = '$insuranceCode' WHERE client_id = '$id'";
+						$updateClientQuery = "UPDATE patients SET nida = '$insuranceCode' WHERE patient_id = '$id'";
 						mysqli_query($link, $updateClientQuery);
 					}
 				}

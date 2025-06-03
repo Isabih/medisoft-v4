@@ -179,19 +179,19 @@ $date = $_GET['date'];
         $tot = 0;
         if (isset($p1) && isset($p2)) {
           if ($color == 'white') {
-            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 60 AND datediff(orders.date,age) <= 1825) order by orders.date";
+            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 60 AND datediff(orders.date,age) <= 1825) order by orders.date";
           }
           if ($color == 'red') {
-            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 7 AND datediff(orders.date,age) <= 60) order by orders.date";
+            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 7 AND datediff(orders.date,age) <= 60) order by orders.date";
           }
           if ($color == 'yellow') {
-            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) <= 7) order by orders.date";
+            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) <= 7) order by orders.date";
           }
           if ($color == 'opd') {
-            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.service!=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
+            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service!=7 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
           }
           if ($color == 'opd_only') {
-            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,cases,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.service=1 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
+            $med = "SELECT DISTINCT orders.client_id,sector,cellule,village,insurance,beneficiary,age,sex,department_aff,cases,orders.date,service FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.service=1 AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) > 1825) order by orders.date";
           }
 
           $retvalmed = mysqli_query($link, $med);
@@ -200,7 +200,7 @@ $date = $_GET['date'];
           }
           while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
             $i++;
-            $client = $rowmed['client_id'];
+            $client = $rowmed['patient_id'];
             $ben = $rowmed['beneficiary'];
             $dob = $rowmed['age'];
             $insu = $rowmed['insurance'];
