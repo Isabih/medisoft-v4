@@ -115,11 +115,14 @@ switch ($facmonth) {
 			while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
 				$cid = $rowfac1['client_id'];
 				$odate = $rowfac1['date'];
-				$facture2 = "SELECT * FROM patients WHERE patient_id=$cid AND insurance='MUSA'";
+				$facture2 = "SELECT * FROM patients 
+				INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
+				WHERE patient_id=$cid AND insurance_id IN (1,2,3)";
 				$retvalfac2 = mysqli_query($link, $facture2);
-				if (!$retvalfac2) {
-					die('Could not get data: ' . mysql_error($link));
-				}
+				// if (!$retvalfac2) {
+				// 	die('Could not get data: ' . mysql_error($link));
+				// }
 				while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
 					$i++;
 					$code = $rowfac2['client_id'];

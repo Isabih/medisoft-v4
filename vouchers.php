@@ -110,7 +110,7 @@ switch ($facmonth) {
   <table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" bordercolor="#999999" cellspacing="0"
     cellpadding="0">
     <tr>
-      <th bgcolor="#DDEEFF" style=" text-transform:uppercase; height:40px; font-size:16px;" colspan="22">S U M M A
+      <th bgcolor="#DDEEFF" style=" text-transform:uppercase; height:40px; font-size:16px;" colspan="21">S U M M A
         R Y OF V O U C H E R S F O R R W A N D A S O C I A L S E C U R I T Y B O A D (R S S B) / CBHI/
         <?php echo '' . $facmonth . '-' . $facyear ?></th>
     </tr>
@@ -119,7 +119,7 @@ switch ($facmonth) {
 
     <tr bgcolor="">
       <td scope="col"><strong>No</strong></td>
-      <td scope="col"><strong>VOUCHER No</strong></td>
+      <!-- <td scope="col"><strong>VOUCHER No</strong></td> -->
       <td scope="col"><strong>CODE</strong></td>
       <td scope="col"><strong>DATE</strong></td>
       <td scope="col"><strong>MEMBER'S CATEGORY</strong></td>
@@ -146,7 +146,7 @@ switch ($facmonth) {
 
     <tr bgcolor="" style=" font-size:10px;">
       <td scope="col"></td>
-      <td scope="col">&nbsp;</td>
+      <!-- <td scope="col">&nbsp;</td> -->
       <td scope="col">&nbsp;</td>
       <td scope="col">&nbsp;</td>
       <td scope="col">&nbsp;</td>
@@ -211,13 +211,12 @@ switch ($facmonth) {
 
       while ($date <= $date2) {
 
-        $facture1 = "SELECT DISTINCT orders.voucher_no,orders.client_id, orders.date, ip.categorie, p.beneficiary, p.famille, p.age, p.sex, p.chef, p.insurance_code 
+        $facture1 = "SELECT DISTINCT o.client_id, o.date, ip.categorie, p.beneficiary, p.famille, p.age, p.sex, p.chef, p.insurance_code 
         FROM orders o
         LEFT JOIN patients p ON o.client_id = p.patient_id
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE o.client_id=p.patient_id              
-        o.period='$period' AND o.date='$date' AND i.insurance='MUSA' AND o.voucher_no != 0 AND (o.insured=1 OR o.item='MUSA-TM') ORDER BY o.voucher_no ASC ";
+        WHERE o.client_id=p.patient_id  AND o.period='$period' AND o.date='$date' AND i.insurance='MUSA' AND (o.insured=1 OR o.item='MUSA-TM') ORDER BY o.date ASC ";
         $retvalfac1 = mysqli_query($link, $facture1);
         if (! $retvalfac1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -228,7 +227,7 @@ switch ($facmonth) {
           $i++;
           echo '<tr>';
           echo '<td>' . $i . '</td>';
-          echo '<td>' . $rowfac1['voucher_no'] . '</td>';
+          // echo '<td>' . $rowfac1['voucher_no'] . '</td>';
           echo '<td>' . $rowfac1['client_id'] . '</td>';
           $code = $rowfac1['client_id'];
           echo '<td>' . $rowfac1['date'] . '</td>';

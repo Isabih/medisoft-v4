@@ -146,7 +146,11 @@ $period = $_GET['p'];
 
 
 
-        $facture2 = "SELECT* FROM patients WHERE patient_id=$cid AND insurance='SANLAM' ";
+        $facture2 = "SELECT* FROM patients
+        INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+        INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
+        
+         WHERE patient_id=$cid AND insurance='SANLAM' ";
         $retvalfac2 = mysqli_query($link, $facture2);
         if (! $retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));
