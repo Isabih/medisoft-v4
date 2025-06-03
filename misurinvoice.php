@@ -1,5 +1,7 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -108,7 +110,7 @@ $period = $_GET['p'];
       while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
         $cid = $rowfac1['client_id'];
         $odate = $rowfac1['date'];
-        $facture2 = "SELECT* FROM clients WHERE client_id=$cid AND insurance='UR' ";
+        $facture2 = "SELECT* FROM patients WHERE patient_id=$cid AND insurance='UR' ";
         $retvalfac2 = mysqli_query($link, $facture2);
         if (! $retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -116,7 +118,7 @@ $period = $_GET['p'];
 
         while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
           $i++;
-          $code = $rowfac2['client_id'];
+          $code = $rowfac2['patient_id'];
           echo '<tr>';
           echo '<td>' . $i . '</td>';
           echo '<td>' . $cid . '</td>';
@@ -209,7 +211,7 @@ $period = $_GET['p'];
           echo '<td>' . $gt . '</td>';
           // echo '<td>' . $gt * 0.15 . '</td>';
           // echo '<td>' . $ass . '</td>';
-          echo'</tr>';
+          echo '</tr>';
         }
       }
     }
@@ -218,27 +220,27 @@ $period = $_GET['p'];
 
 
     <!-- <tr> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC"><strong>SUB-TOTAL</strong></td> -->
-      <!-- <td><?php echo $gtcons ?></td> -->
-      <!-- <td><?php echo $gtlab ?></td> -->
-      <!-- <td><?php echo $gtimg ?></td> -->
-      <!-- <td><?php echo $gthosp ?></td> -->
-      <!-- <td><?php echo $gtacts ?></td> -->
-      <!-- <td><?php echo $gtambu ?></td> -->
-      <!-- <td><?php echo $gtconso ?></td> -->
-      <!-- <td><?php echo $gtmed ?></td> -->
-      <!-- <td><?php echo $ggt ?></td> -->
-      <!-- <td> <?php echo $ggt * 0.15; ?></td> -->
-      <!-- <td> <?php echo $gass ?></td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+    <!-- <td bgcolor="#CCCCCC"><strong>SUB-TOTAL</strong></td> -->
+    <!-- <td><?php echo $gtcons ?></td> -->
+    <!-- <td><?php echo $gtlab ?></td> -->
+    <!-- <td><?php echo $gtimg ?></td> -->
+    <!-- <td><?php echo $gthosp ?></td> -->
+    <!-- <td><?php echo $gtacts ?></td> -->
+    <!-- <td><?php echo $gtambu ?></td> -->
+    <!-- <td><?php echo $gtconso ?></td> -->
+    <!-- <td><?php echo $gtmed ?></td> -->
+    <!-- <td><?php echo $ggt ?></td> -->
+    <!-- <td> <?php echo $ggt * 0.15; ?></td> -->
+    <!-- <td> <?php echo $gass ?></td> -->
     <!-- </tr> -->
     <?php $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso + $gtambu;
     $grandmed = $gtmed;  ?>

@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+  PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -86,7 +87,8 @@
   <h3> Find a Form</h3>
 
 
-  <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+  <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
+    cellpadding="0">
     <form action="musa_form1.php" method="post">
       <tr>
         <th>CLIENT ID:</th>
@@ -101,7 +103,8 @@
 
 
 
-  <div class="coment" style=" padding: 5px; border-radius: 10px; box-shadow: 20px; position: absolute; left: 475px; top: 10px;">
+  <div class="coment"
+    style=" padding: 5px; border-radius: 10px; box-shadow: 20px; position: absolute; left: 475px; top: 10px;">
     <?php
 
 
@@ -137,14 +140,14 @@
 
       ///////////////////////////////////////////////////////////////////////////////////////////////					 
       $vn = $row['voucher_no'];
-      $products3 = "SELECT orders.date,orders.client_id,clients.beneficiary,printed FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.voucher_no=$vn ";
+      $products3 = "SELECT orders.date,orders.client_id,patients.beneficiary,printed FROM orders,patients WHERE patients.patient_id=orders.client_id AND orders.voucher_no=$vn ";
       $retval3 = mysqli_query($link, $products3);
       if (!$retval3) {
         die('Could not get data: ' . mysqli_error($link));
       }
       while ($row3 = mysqli_fetch_array($retval3, MYSQLI_ASSOC)) {
         $date = $row3['date'];
-        $client_id = $row3['client_id'];
+        $client_id = $row3['patient_id'];
         $cname = $row3['beneficiary'];
         $printed = $row3['printed'];
       }
