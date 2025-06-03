@@ -5,7 +5,7 @@
     if(isset($_POST['client']))
     {					   
         $code=$_POST['client'];
-        $defper = "SELECT * FROM clients WHERE insurance_code='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
+        $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
         $retvalper = mysqli_query($link,$defper);
         if(! $retvalper )
         {  die('Could not get data: ' . mysqli_error($link));   }                            
@@ -45,7 +45,7 @@
                                                 $date=$_POST['date'];
                                                 $period=date("F-Y", strtotime($date));
                                                 $_SESSION['period']=$period;
-                                                $last = "SELECT DISTINCT *  FROM clients WHERE insurance_code='$code' OR client_id='$code'";
+                                                $last = "SELECT DISTINCT *  FROM patients WHERE insurance_code='$code' OR patient_id='$code'";
                                                 $retval_last = mysqli_query($link,$last);
                                                 if(! $retval_last )
                                                 {  die('Could not get data: ' . mysqli_error($link));   }                         
@@ -91,7 +91,7 @@
                                             }
                                             else 
                                             {
-                                                $last = "SELECT * FROM clients WHERE insurance_code='$insurance_code' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
+                                                $last = "SELECT * FROM patients WHERE insurance_code='$insurance_code' AND user='$user' ORDER BY patient_id DESC LIMIT 1 ";
                                                 $retval_last = mysqli_query($link,$last);
                                                 if(! $retval_last ){  die('Could not get data: ' . mysqli_error($link));  }                         
                                                 while($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC))

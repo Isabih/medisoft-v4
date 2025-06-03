@@ -60,8 +60,8 @@
             $clien=$row1['client_id'];
           }
           $i=0;
-          $clients="SELECT DISTINCT beneficiary,orders.client_id FROM clients,orders,acts WHERE clients.client_id=orders.client_id  AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.done=0 AND orders.date='$date1' AND orders.client_id IN (SELECT DISTINCT client_id FROM orders WHERE orders.type='laboratoire' AND date='$date1')"; 
-          $qry_run=mysqli_query($link,$clients);
+          $client_infos="SELECT DISTINCT beneficiary,orders.client_id FROM patients,orders,acts WHERE patients.patient_id=orders.client_id  AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.done=0 AND orders.date='$date1' AND orders.client_id IN (SELECT DISTINCT client_id FROM orders WHERE orders.type='laboratoire' AND date='$date1')"; 
+          $qry_run=mysqli_query($link,$client_infos);
           if(!$qry_run)
           {
             die('Could not get data:'.mysqli_error($link));	

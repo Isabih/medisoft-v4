@@ -42,12 +42,12 @@ $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli
  $date=date('Y-m-d');
 //  $date='2024-01-03';
  $i=0;
-//  $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.period='SEPTEMBER-2023' AND insurance='MUSA' AND voucher_rssb = 0 AND orders.printed=1 ORDER BY orders.date");
+//  $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,patients WHERE patients.client_id=orders.client_id AND orders.period='SEPTEMBER-2023' AND insurance='MUSA' AND voucher_rssb = 0 AND orders.printed=1 ORDER BY orders.date");
 //  while ($row12 = mysqli_fetch_array($resultz)) {  
 //    $date = $row12['dates'];
  
 //  if($date<=$date1){
- $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND orders.cache=1 AND voucher_rssb = 0  LIMIT 10");
+ $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,patients WHERE patients.patient_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND orders.cache=1 AND voucher_rssb = 0  LIMIT 10");
  while ($row1 = mysqli_fetch_array($resultc)) {   
    $idd = $row1['id'];
    $products = "SELECT client_id FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$idd AND diag_client.date='$date'";
@@ -61,7 +61,7 @@ $db = mysqli_select_db($link,DB_NAME) or die("Couldn't select database" . mysqli
  
    // Web Scraping 
    $his_name = [];
-   $sel = "SELECT * FROM clients WHERE client_id = $id";
+   $sel = "SELECT * FROM patients WHERE patient_id = $id";
    $qry = mysqli_query($link, $sel);
    $my_row = mysqli_fetch_array($qry);
  
