@@ -147,15 +147,15 @@
     }
   }
 
-  function wipe(int){
+  function wipe(int) {
     var sector = document.getElementById("update_sector");
     var cell = document.getElementById("update_cell");
     var village = document.getElementById("update_village");
     // alert(sector.value);
     getVotep(int)
-    sector.style.display="none";
-    cell.style.display="none";
-    village.style.display="none";
+    sector.style.display = "none";
+    cell.style.display = "none";
+    village.style.display = "none";
     // alert(sector.value);
   }
 </script>
@@ -167,7 +167,7 @@
       <div class="row mob">
         <?php
         if (isset($_POST['update_client'])) {
-          $sel = "SELECT * FROM clients WHERE client_id = " . $_GET['client_id2'] . " ";
+          $sel = "SELECT * FROM patients WHERE patient_id = " . $_GET['client_id2'] . " ";
           $qry = mysqli_query($link, $sel);
           $rowkk = mysqli_fetch_array($qry);
           $code = $_GET['client_id2'];
@@ -199,9 +199,9 @@
           $disability = $_POST['disability'];
           $ageyear = $_POST['age'];
 
-          $query = "UPDATE clients SET beneficiary='$beneficiary',famille='$famille',categorie='$categorie',
+          $query = "UPDATE patients SET beneficiary='$beneficiary',famille='$famille',categorie='$categorie',
            insurance_code='$insurance_code',insurance='$insurance',cellule='$cellule',district='$district',age='$ageyear',
-           serie='$serie',user='$user',village='$village',police='$police',sex='$sex',chef='$chef',section='$section',sector='$sector',prisoner='$prison',disability='$disability',adherent='$adherent',department_aff='$department_aff' WHERE client_id=$code";
+           serie='$serie',user='$user',village='$village',police='$police',sex='$sex',chef='$chef',section='$section',sector='$sector',prisoner='$prison',disability='$disability',adherent='$adherent',department_aff='$department_aff' WHERE patient_id=$code";
           $query_run = mysqli_query($link, $query);
           if (!$query_run) {
 
@@ -213,7 +213,7 @@
         }
         if (isset($_GET['client_id2'])) {
 
-          $sel = "SELECT * FROM clients WHERE client_id = " . $_GET['client_id2'] . " ";
+          $sel = "SELECT * FROM patients WHERE patient_id = " . $_GET['client_id2'] . " ";
           $qry = mysqli_query($link, $sel);
           $rowkk = mysqli_fetch_array($qry);
 
@@ -265,7 +265,9 @@
       </div>
     </div>
     <div class="col-lg-5">
-      <div id="poll2" style="border:0px solid #069;height:92vh;width:715px;margin-top:60px;font-size:4px;color:#000;overflow:auto;"></div>
+      <div id="poll2"
+        style="border:0px solid #069;height:92vh;width:715px;margin-top:60px;font-size:4px;color:#000;overflow:auto;">
+      </div>
     </div>
   </div>
 </div>
