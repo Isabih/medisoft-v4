@@ -106,7 +106,14 @@ if (!$_SESSION['valid_user']) {
       <?php 
         $i=0;
         $tot=0;       
-		$med = "SELECT DISTINCT (item),insurance,act  FROM orders,clients,acts WHERE orders.item = acts.act_id AND orders.client_id = clients.client_id AND orders.done=3 AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2' order by item";
+        $med = "SELECT DISTINCT (item_id),insurance,act  
+        FROM orders o
+        LEFT JOIN acts a ON o.client_id = a.patient_id
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE p.patient_id=o.client_id 
+        AND o.client_id = p.patient_id AND a.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' order by act";
         $retvalmed = mysqli_query($link,$med);
         if(! $retvalmed )
         {  die('Could not get data: ' . mysqli_error($link));    }    
@@ -120,7 +127,7 @@ if (!$_SESSION['valid_user']) {
         <td>'.$i.'</td>';
         echo'<td>'.$itm.'</td>';
         echo'<td>'.$insurance.'</td>';
-        $med1 = "SELECT SUM(quantity), unityp FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.done=3 AND type='laboratoire' AND item='$med' AND orders.date BETWEEN '$p1' AND '$p2' AND insurance='$insurance'";
+        $med1 = "SELECT SUM(quantity), unityp FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.done=3 AND type='laboratoire' AND item='$med' AND orders.date BETWEEN '$p1' AND '$p2' AND insurance='$insurance'";
         $retvalmed1 = mysqli_query($link,$med1);
         if(! $retvalmed1 )
         {  die('Could not get data: ' . mysqli_error($link));     }    

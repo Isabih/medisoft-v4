@@ -126,9 +126,16 @@ if (!$_SESSION['valid_user']) {
                   }
 
                   $i = 0;
-                  $clients = "SELECT DISTINCT clients.beneficiary, clients.insurance, orders.date, orders.service, orders.done, orders.client_id FROM clients, orders, acts WHERE clients.client_id=orders.client_id AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.done=0 AND orders.date='$date1' AND orders.discharge=0";
+                  $client_infos = "SELECT DISTINCT p.beneficiary, p.insurance, o.date, o.service, o.done, o.client_id
+                  FROM orders o
+                  LEFT JOIN acts a ON o.client_id = a.patient_id
+                  LEFT JOIN patients p ON o.client_id = p.patient_id
+                  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                  LEFT JOIN insurances i ON ip.insu_id = i.id
+                  WHERE p.patient_id=o.client_id 
+                  AND o.item=acts.act_id AND o.type='laboratoire' AND o.done=0 AND o.date='$date1' AND o.discharge=0";
 
-                  $qry_run = mysqli_query($link, $clients);
+                  $qry_run = mysqli_query($link, $client_infos);
                   if (!$qry_run) {
                     die('Could not get data:' . mysqli_error($link));
                   }

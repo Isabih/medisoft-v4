@@ -209,7 +209,7 @@ if (!$_SESSION['valid_user']) {
               $d = 1;
               $e = 1;
               $i = 0;
-              $prod = "SELECT DISTINCT lab_results.date FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";
+              $prod = "SELECT DISTINCT lab_results.date FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";
               $ret = mysqli_query($link, $prod);
               if (!$ret) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -217,7 +217,7 @@ if (!$_SESSION['valid_user']) {
               while ($ro = mysqli_fetch_array($ret, MYSQLI_ASSOC)) {
                 echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
                 // $i=0;	
-                $products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,cellule,village FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
+                $products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,cellule,village FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
                 $retval = mysqli_query($link, $products);
                 if (!$retval) {
                   die('Could not get data: ' . mysqli_error($link));
@@ -269,7 +269,7 @@ if (!$_SESSION['valid_user']) {
 
                   echo '</td>';
                   echo '<!--<td>';
-                  $prod = "SELECT DISTINCT sector.district FROM clients,sector WHERE clients.client_id='$client_id' AND clients.district=sector.distrcode";
+                  $prod = "SELECT DISTINCT sector.district FROM patients,sector WHERE patients.patient_id='$client_id' AND patients.district=sector.distrcode";
                   $retal = mysqli_query($link, $prod);
                   if (!$retal) {
                     die('Could not get data: ' . mysqli_error($link));
@@ -280,7 +280,7 @@ if (!$_SESSION['valid_user']) {
                   echo '</td>-->';
 
                   echo '<!--<td>';
-                  $prod = "SELECT DISTINCT * FROM clients,sector WHERE clients.client_id='$client_id' AND clients.sector=sector.sector_code";
+                  $prod = "SELECT DISTINCT * FROM patients,sector WHERE patients.patient_id='$client_id' AND patients.sector=sector.sector_code";
                   $retal = mysqli_query($link, $prod);
                   if (!$retal) {
                     die('Could not get data: ' . mysqli_error($link));

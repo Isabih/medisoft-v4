@@ -150,8 +150,8 @@ function reception($service)
 						$clien = $row1['client_id'];
 					}
 					$i = 0;
-					$clients = "SELECT DISTINCT beneficiary,orders.client_id,sex,age,insurance_code,insurance FROM clients,orders WHERE clients.client_id=orders.client_id AND orders.date='$date1' AND done=0 AND service=6";
-					$qry_run = mysqli_query($link, $clients);
+					$clients_info = "SELECT DISTINCT beneficiary,orders.client_id,sex,age,insurance_code,insurance FROM patients,orders WHERE patients.patient_id=orders.client_id AND orders.date='$date1' AND done=0 AND service=6";
+					$qry_run = mysqli_query($link, $clients_info);
 					if (!$qry_run) {
 						die('Could not get data:' . mysqli_error($link));
 					}
@@ -270,7 +270,7 @@ function laboratory($uid,$date)
 					$clen = $rw1['client_id'];
 				}
 				$i = 0;
-				$cients = "SELECT DISTINCT beneficiary,orders.client_id,acts.type FROM clients,orders,acts WHERE  acts.type='laboratoire' AND clients.client_id=orders.client_id AND orders.date='$date1' AND orders.item_id=acts.act_id AND orders.date='$date1'";
+				$cients = "SELECT DISTINCT beneficiary,orders.client_id,acts.type FROM patients,orders,acts WHERE  acts.type='laboratoire' AND patients.patient_id=orders.client_id AND orders.date='$date1' AND orders.item_id=acts.act_id AND orders.date='$date1'";
 				$qry_run = mysqli_query($link, $cients);
 				if (!$qry_run) {
 					die('Could not get data:' . mysqli_error($link));

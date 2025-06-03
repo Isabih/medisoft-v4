@@ -85,7 +85,7 @@
       }
       $conn->close();
     }
-    reporting('clients', 'client_id');
+    reporting('patients', 'patient_id');
     reporting('orders', 'order_id');
     // reporting('orders1', 'order_id');
     reporting('diag_client', 'id');
