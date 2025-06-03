@@ -29,7 +29,7 @@
             echo ' </div> ';
             echo '</div>';
           } elseif ($_SESSION['post'] == 'reception' || $_SESSION['post'] == 'caissiere' || $_SESSION['post'] == 'other') {
-            app_card('CASHIER', 'img/Journal.png', 'journalx.php');
+            app_card('CASHIER', 'img/Journal.png', 'cashier/pages/dashboard.php');
             app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
             app_card('DATA MANAGER', 'img/income.jpg', 'manager/housing.php');
             app_card('PHARMACY', 'img/med.png', 'applications0x.php');
@@ -41,7 +41,7 @@
             app_card('USERS', 'img/users.png', 'usercontrolx.php');
             app_card('CONSUMABLES', 'img/cons-image.png', 'consum-recx.php');
           } else {
-            app_card('CASHIER', 'img/Journal.png', 'journalx.php');
+            app_card('CASHIER', 'img/Journal.png', 'cashier/pages/dashboard.php');
             app_card('INVOICES', 'img/fac.JPG', 'reports/factures.php');
             app_card('DATA MANAGER', 'img/income.jpg', 'manager/housing.php');
             app_card('PHARMACY', 'img/med.png', 'applications0x.php');
