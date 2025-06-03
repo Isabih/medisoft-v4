@@ -29,7 +29,7 @@ include '../link.php';
 $today = date("Y-m-d");
 
 
-$sql = "SELECT DISTINCT clients.beneficiary, clients.client_id, clients.tel, orders.printed, orders.voucher_no,orders.date,clients.insurance,orders.service FROM clients JOIN orders ON clients.client_id = orders.client_id AND orders.date='$today'AND clients.insurance='MUSA' ORDER BY orders.printed";
+$sql = "SELECT DISTINCT c.beneficiary, c.client_id, c.tel, o.printed, o.voucher_no,o.date,c.insurance_id,o.service FROM patients c JOIN orders o ON c.client_id = o.client_id AND o.date='$today'AND c.insurance_id IS IN (1,2,3) ORDER BY o.printed";
 
 $result = $link->query($sql);
 
