@@ -175,7 +175,7 @@ function LoadRecto($page)
               
               <th colspan="2">ID Number:</th>
               <th style="width:6%;">';
-    $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
+    $section = "SELECT * FROM patients WHERE patient_id='$id'"; // get the location 
     $retval = mysqli_query($link, $section);
     if (! $retval) {
       die('Could not get data: ' . mysqli_error($link));

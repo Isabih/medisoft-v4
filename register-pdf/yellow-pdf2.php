@@ -71,7 +71,7 @@ function LoadRecto()
     $result14 = mysqli_query($connect, $query14);
     while ($row14 = mysqli_fetch_array($result14)) {
         $date = $row14['date'];
-        $query22 = "SELECT DISTINCT evaluations_yellow.client_id,beneficiary,chef,age,sex,sector,cellule,village,datediff(evaluations_yellow.date,age) AS old FROM clients,evaluations_yellow WHERE evaluations_yellow.client_id=clients.client_id AND evaluations_yellow.date='$date' ORDER BY evaluations_yellow.id ASC";
+        $query22 = "SELECT DISTINCT evaluations_yellow.client_id,beneficiary,chef,age,sex,sector,cellule,village,datediff(evaluations_yellow.date,age) AS old FROM patients,evaluations_yellow WHERE evaluations_yellow.client_id=patients.patient_id AND evaluations_yellow.date='$date' ORDER BY evaluations_yellow.id ASC";
         $result22 = mysqli_query($connect, $query22);
         while ($row2 = mysqli_fetch_array($result22)) {
             $i++;
