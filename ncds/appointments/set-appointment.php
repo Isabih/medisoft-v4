@@ -3,19 +3,19 @@ require_once '../link2.php';
 $database = new Database();
 $conn     = $database->connect();
 
-
 $year = date('Y');
 
 $success = '';
 $error   = '';
 
+$isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+          strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
 function getAppointmentsByYear($client_id, $year) {
-  require_once '../link2.php';        // Make sure link2.php gives you a working PDO connection
+  require_once '../link2.php';
   $database = new Database();
   $conn     = $database->connect();
 
-  // Only select app_date (no more “date” column)
   $sql = "
     SELECT 
       app_date, 
@@ -37,157 +37,14 @@ function getAppointmentsByYear($client_id, $year) {
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// ----------------------------------------------------------------------------
-// 2) Build up $appointmentsByDate and figure out “monthly repeat” logic
-// ----------------------------------------------------------------------------
-// (Assuming $code and $data['beneficiary'] are defined elsewhere, e.g. in the
-// parent script or via a GET parameter.)
-$appointments     = getAppointmentsByYear($code, $year);
-$appointmentsByDate = [];
-$monthlyRepeatStart = null;
-
-// Build an associative array keyed by the string “YYYY-MM-DD”
-foreach ($appointments as $appt) {
-  $dateString = $appt['app_date'];
-  $appointmentsByDate[$dateString] = $appt;
-
-  // If this row is a “monthly” appointment and either we don’t have a start yet
-  // or this row’s status == 1, mark it as the new monthly repeat start
-  if ($appt['repeat'] === 'monthly' && (!$monthlyRepeatStart || $appt['status'] == 1)) {
-    $monthlyRepeatStart = new DateTime($appt['app_date']);
-  }
-}
-
-$today = new DateTime();
-$missedCounter = 0;
-
-if ($monthlyRepeatStart) {
-    $startDay   = (int)$monthlyRepeatStart->format('d');
-    $startMonth = (int)$monthlyRepeatStart->format('n'); // e.g. “6” for June
-
-    // Only loop from the saved appointment’s month through December
-    for ($m = $startMonth; $m <= 12; $m++) {
-        $checkDate = DateTime::createFromFormat('Y-n-j', "$year-$m-$startDay");
-        if (!$checkDate) continue;
-
-        $formatted = $checkDate->format('Y-m-d');
-
-        if (isset($appointmentsByDate[$formatted]) && isset($appointmentsByDate[$formatted]['status'])) {
-            $status = (int)$appointmentsByDate[$formatted]['status'];
-            if ($status === 1) {
-                // Reset missed counter upon a successful visit
-                $missedCounter = 0;
-            }
-        } else {
-            if ($checkDate < $today) {
-                $missedCounter++;
-                $appointmentsByDate[$formatted] = [
-                    'status'               => null,
-                    'type'                 => 'repeat',
-                    'missed_after_success' => $missedCounter
-                ];
-            } else {
-                $appointmentsByDate[$formatted] = [
-                    'status'               => null,
-                    'type'                 => 'repeat',
-                    'missed_after_success' => 0
-                ];
-            }
-        }
-    }
-}
-
-
-// ----------------------------------------------------------------------------
-// 3) Helper: Map appointment status → CSS class
-// ----------------------------------------------------------------------------
-function getStatusClass($appt, $date) {
-  global $today;
-
-  // If it’s not a “repeat placeholder,” use the status directly
-  if (!isset($appt['type']) || $appt['type'] !== 'repeat') {
-    return match ((int)$appt['status']) {
-      0 => 'bg-secondary text-white',
-      1 => 'bg-success text-white',
-      2 => 'bg-warning text-dark',
-      3 => 'bg-danger text-white',
-      default => ''
-    };
-  }
-
-  // If it’s a “repeat” placeholder, color based on how many were missed
-  $missed = $appt['missed_after_success'] ?? 0;
-  if ($missed >= 2) {
-    return 'bg-danger text-white';
-  } elseif ($missed == 1) {
-    return 'bg-warning text-dark';
-  }
-  return 'bg-secondary text-white';
-}
-
-// ----------------------------------------------------------------------------
-// 4) Helper: Render one month’s mini-calendar
-// ----------------------------------------------------------------------------
-function renderMonth($year, $month, $appointmentsByDate) {
-  $firstOfMonth = mktime(0, 0, 0, $month, 1, $year);
-  $daysInMonth   = date('t', $firstOfMonth);
-  $firstDayOfWeek = date('w', $firstOfMonth);
-  $monthName = date('F', $firstOfMonth);
-
-  echo "<div class='col-md-4 mb-4'>";
-  echo "  <div class='card h-100'>";
-  echo "    <div class='card-header text-center fw-bold'>{$monthName} {$year}</div>";
-  echo "    <div class='card-body p-2'>";
-  echo "      <table class='table table-bordered text-center mb-0'>";
-  echo "        <thead><tr class='table-light'>
-                <th>Sun</th><th>Mon</th><th>Tue</th>
-                <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
-              </tr></thead>";
-  echo "        <tbody><tr>";
-
-  // Print blank <td> until we reach the correct weekday for day 1
-  for ($i = 0; $i < $firstDayOfWeek; $i++) {
-    echo "<td></td>";
-  }
-
-  // Print each day of the month
-  for ($day = 1; $day <= $daysInMonth; $day++) {
-    $currDate = sprintf("%04d-%02d-%02d", $year, $month, $day);
-    $content  = $day;
-    $class    = "";
-
-    if (isset($appointmentsByDate[$currDate])) {
-      $appt  = $appointmentsByDate[$currDate];
-      $class = getStatusClass($appt, $currDate);
-      $content .= "*";  // asterisk signals “appointment” or “repeat placeholder”
-    }
-
-    echo "<td class='{$class}'>{$content}</td>";
-
-    // If we’ve just printed Saturday, close this row and start a new one
-    if ((($day + $firstDayOfWeek) % 7) === 0) {
-      echo "</tr><tr>";
-    }
-  }
-
-  echo "</tr></tbody>";
-  echo "</table>";
-  echo "</div>";
-  echo "</div>";
-  echo "</div>";
-}
-
-// ----------------------------------------------------------------------------
-// 5) Handle the “Save Appointment” form submission
-// ----------------------------------------------------------------------------
+// Handle form submission (same code but no full page refresh if AJAX)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $client_id   = $_POST['client_id'];
-  $app_date    = $_POST['app_date'];    // doctor-picked date
+  $app_date    = $_POST['app_date'];
   $repeat      = $_POST['repeat'];
   $service     = $_POST['service'];
   $comorbidity = $_POST['comorbidity'];
 
-  // Only insert into app_date (no “date” column at all)
   $sql = "
     INSERT INTO appointement
       ( client_id, app_date, `repeat`, service, comorbidity, status, deleted, deleted_at )
@@ -209,19 +66,136 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = "Error: " . $e->getMessage();
   }
 
-  // Immediately re-fetch so the newly saved row appears in the calendar
-  $appointments = getAppointmentsByYear($client_id, $year);
-
-  // (Optionally re-run the “rebuild missing repeats” logic here for instant UX.)
+  // Refetch appointments after insert for updated calendar
 }
+
+$appointments = getAppointmentsByYear($code, $year);
+
+$appointmentsByDate = [];
+$monthlyRepeatStart = null;
+
+foreach ($appointments as $appt) {
+  $dateString = $appt['app_date'];
+  $appointmentsByDate[$dateString] = $appt;
+
+  if ($appt['repeat'] === 'monthly' && (!$monthlyRepeatStart || $appt['status'] == 1)) {
+    $monthlyRepeatStart = new DateTime($appt['app_date']);
+  }
+}
+
+$today = new DateTime();
+$missedCounter = 0;
+
+if ($monthlyRepeatStart) {
+    $startDay   = (int)$monthlyRepeatStart->format('d');
+    $startMonth = (int)$monthlyRepeatStart->format('n');
+
+    for ($m = $startMonth; $m <= 12; $m++) {
+        $checkDate = DateTime::createFromFormat('Y-n-j', "$year-$m-$startDay");
+        if (!$checkDate) continue;
+
+        $formatted = $checkDate->format('Y-m-d');
+
+        if (isset($appointmentsByDate[$formatted]) && isset($appointmentsByDate[$formatted]['status'])) {
+            $status = (int)$appointmentsByDate[$formatted]['status'];
+            if ($status === 1) {
+                $missedCounter = 0;
+            }
+        } else {
+            if ($checkDate < $today) {
+                $missedCounter++;
+                $appointmentsByDate[$formatted] = [
+                    'status'               => null,
+                    'type'                 => 'repeat',
+                    'missed_after_success' => $missedCounter
+                ];
+            } else {
+                $appointmentsByDate[$formatted] = [
+                    'status'               => null,
+                    'type'                 => 'repeat',
+                    'missed_after_success' => 0
+                ];
+            }
+        }
+    }
+}
+
+function getStatusClass($appt, $date) {
+  global $today;
+
+  if (!isset($appt['type']) || $appt['type'] !== 'repeat') {
+    return match ((int)$appt['status']) {
+      0 => 'bg-secondary text-white',
+      1 => 'bg-success text-white',
+      2 => 'bg-warning text-dark',
+      3 => 'bg-danger text-white',
+      default => ''
+    };
+  }
+
+  $missed = $appt['missed_after_success'] ?? 0;
+  if ($missed >= 2) {
+    return 'bg-danger text-white';
+  } elseif ($missed == 1) {
+    return 'bg-warning text-dark';
+  }
+  return 'bg-secondary text-white';
+}
+
+function renderMonth($year, $month, $appointmentsByDate) {
+  $firstOfMonth = mktime(0, 0, 0, $month, 1, $year);
+  $daysInMonth   = date('t', $firstOfMonth);
+  $firstDayOfWeek = date('w', $firstOfMonth);
+  $monthName = date('F', $firstOfMonth);
+
+  echo "<div class='col-md-4 mb-4'>";
+  echo "  <div class='card h-100'>";
+  echo "    <div class='card-header text-center fw-bold'>{$monthName} {$year}</div>";
+  echo "    <div class='card-body p-2'>";
+  echo "      <table class='table table-bordered text-center mb-0'>";
+  echo "        <thead><tr class='table-light'>
+                <th>Sun</th><th>Mon</th><th>Tue</th>
+                <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
+              </tr></thead>";
+  echo "        <tbody><tr>";
+
+  for ($i = 0; $i < $firstDayOfWeek; $i++) {
+    echo "<td></td>";
+  }
+
+  for ($day = 1; $day <= $daysInMonth; $day++) {
+    $currDate = sprintf("%04d-%02d-%02d", $year, $month, $day);
+    $content  = $day;
+    $class    = "";
+
+    if (isset($appointmentsByDate[$currDate])) {
+      $appt  = $appointmentsByDate[$currDate];
+      $class = getStatusClass($appt, $currDate);
+      $content .= "*";
+    }
+
+    echo "<td class='{$class}'>{$content}</td>";
+
+    if ((($day + $firstDayOfWeek) % 7) === 0) {
+      echo "</tr><tr>";
+    }
+  }
+
+  echo "</tr></tbody>";
+  echo "</table>";
+  echo "</div>";
+  echo "</div>";
+  echo "</div>";
+}
+
+if (!$isAjax):
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Client Appointments Calendar &ndash; <?= $year ?></title>
-  <!-- If you want Bootstrap styling, uncomment the line below:
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
   <div class="container-fluid">
@@ -253,10 +227,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </ul>
 
     <div class="tab-content" id="appointmentTabsContent">
+<?php endif; ?>
       <!-- ── 6) Patient Appointments Calendar ── -->
-      <div class="tab-pane fade show active" id="patient" role="tabpanel">
+      <div class="tab-pane fade <?= $isAjax ? 'show active' : 'show active' ?>" id="patient" role="tabpanel">
         <?php
-        // Count how many “repeat” placeholders were missed vs. are still upcoming
         $missedCount   = 0;
         $upcomingCount = 0;
         foreach ($appointmentsByDate as $dateString => $appt) {
@@ -277,7 +251,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="row">
           <?php
-          // Render all 12 months’ mini-calendars
           for ($m = 1; $m <= 12; $m++) {
             renderMonth($year, $m, $appointmentsByDate);
           }
@@ -294,14 +267,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>
             </legend>
 
-            <?php if ($success): ?>
-              <div class="alert alert-success"><?= $success ?></div>
-            <?php elseif ($error): ?>
-              <div class="alert alert-danger"><?= $error ?></div>
+            <?php if (!$isAjax): ?>
+              <?php if ($success): ?>
+                <div class="alert alert-success"><?= $success ?></div>
+              <?php elseif ($error): ?>
+                <div class="alert alert-danger"><?= $error ?></div>
+              <?php endif; ?>
             <?php endif; ?>
 
             <form method="post">
-              <!-- Service ID (doctor enters) -->
               <div class="mb-3 text-start">
                 <label class="form-label">Service ID:</label>
                 <input
@@ -313,7 +287,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 >
               </div>
 
-              <!-- Appointment Date (doctor-picked; no hidden “date” input) -->
               <div class="mb-3 text-start">
                 <label class="form-label">Appointment Date:</label>
                 <input
@@ -325,7 +298,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 >
               </div>
 
-              <!-- Comorbidity -->
               <div class="mb-3 text-start">
                 <label class="form-label">Comorbidity:</label>
                 <select name="comorbidity" class="form-control" required>
@@ -336,7 +308,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </select>
               </div>
 
-              <!-- Repeat interval -->
               <div class="mb-3 text-start">
                 <label class="form-label">Repeat:</label>
                 <select name="repeat" class="form-control" required>
@@ -347,7 +318,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </select>
               </div>
 
-              <!-- client_id (hidden) -->
               <input
                 type="hidden"
                 name="client_id"
@@ -359,11 +329,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </fieldset>
         </div>
       </div>
-    </div>
-  </div>
+<?php if (!$isAjax): ?>
+    </div> <!-- tab-content -->
+  </div> <!-- container-fluid -->
 
-  <!-- If you do want Bootstrap JS for the tabs, uncomment below:
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  -->
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('#set form');
+    const successDiv = document.createElement('div');
+    const errorDiv = document.createElement('div');
+    successDiv.className = 'alert alert-success';
+    errorDiv.className = 'alert alert-danger';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Clear previous messages
+      successDiv.textContent = '';
+      errorDiv.textContent = '';
+      form.prepend(successDiv);
+      form.prepend(errorDiv);
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch(window.location.href, {
+          method: 'POST',
+          body: formData,
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        if (response.ok) {
+          successDiv.textContent = 'Appointment saved successfully!';
+          errorDiv.textContent = '';
+
+          // Fetch updated calendar HTML
+          const calendarResponse = await fetch(window.location.href, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+          });
+          const html = await calendarResponse.text();
+
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const newPatientTabContent = doc.querySelector('#patient').innerHTML;
+          document.querySelector('#patient').innerHTML = newPatientTabContent;
+
+          // Switch to Appointments tab
+          const appointmentTabTrigger = document.querySelector('#patient-tab');
+          if (appointmentTabTrigger) {
+            const tab = new bootstrap.Tab(appointmentTabTrigger);
+            tab.show();
+          }
+
+          form.reset();
+        } else {
+          errorDiv.textContent = 'Failed to save appointment. Try again.';
+          successDiv.textContent = '';
+        }
+      } catch (err) {
+        errorDiv.textContent = 'Network error: ' + err.message;
+        successDiv.textContent = '';
+      }
+    });
+  });
+  </script>
+
 </body>
 </html>
+<?php endif; ?>
