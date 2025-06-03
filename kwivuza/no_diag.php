@@ -64,11 +64,11 @@
                 while($row = mysqli_fetch_array($query)){
                   $i++;
                   $id = $row['client_id'];
-                  $clients = mysqli_query($link,"SELECT beneficiary,insurance FROM clients WHERE client_id = '$id'");
+                  $client_infos = mysqli_query($link,"SELECT beneficiary,insurance FROM patients WHERE patient_id = '$id'");
                   $services = mysqli_query($link,"SELECT service FROM orders WHERE client_id = '$id' AND item=288");
                   $diagnostics = mysqli_query($link,"SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$id' AND diag_client.diag_id=diags.id AND diag_client.date ='$date'");
                   $diagnostic = mysqli_fetch_array($diagnostics);
-                  $client = mysqli_fetch_array($clients);
+                  $client = mysqli_fetch_array($client_infos);
                   $service = mysqli_fetch_array($services);
                   // $service = $_GET['service'];
                   

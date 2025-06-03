@@ -9,7 +9,6 @@ file_put_contents($file, '');
 $date1=date('Y-m-d', strtotime("-0 day"));
 // $date='2023-07-24';
 $i=0;
-// $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND voucher_rssb = 0 AND orders.date BETWEEN '2024-06-26' AND '2024-06-29' ORDER BY orders.date");
 $resultz = mysqli_query($link, "SELECT DISTINCT o.date as dates 
 FROM orders o 
 LEFT JOIN patients p ON o.client_id = p.patient_id

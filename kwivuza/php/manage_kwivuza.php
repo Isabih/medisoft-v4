@@ -73,7 +73,7 @@ function searchPatient($date, $column)
       $id = $row['client_id'];
       $vou_rssb = $row['voucher_rssb'];
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,1);
-      $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$id AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id AND insurance='MUSA' ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -126,7 +126,7 @@ function searchPatientDate($date, $ids, $column)
       $id = $row['client_id'];
       $vou_rssb = $row['voucher_rssb'];
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,1);
-      $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$id AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id AND insurance='MUSA' ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -180,7 +180,7 @@ function searchPatientCode($id, $column)
       }
 
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,2);
-      $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$idd  AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance='MUSA' ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -234,7 +234,7 @@ function searchPatientCodeAndDate($id, $dat, $column)
       }
 
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,2);
-      $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$idd  AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance='MUSA' ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -613,7 +613,7 @@ function showButtons($id, $date)
         require('../../link.php');
         // Web Scraping 
         $his_name = [];
-        $sel = "SELECT * FROM clients WHERE client_id = $id";
+        $sel = "SELECT * FROM patients WHERE patient_id = $id";
         $qry = mysqli_query($link, $sel);
         $my_row = mysqli_fetch_array($qry);
 
@@ -726,64 +726,10 @@ function showButtons($id, $date)
           }
         }
 
-        // //sendig to JSON
-        // class Package
-        // {
-        // }
-        // class Env
-        // {
-        // }
-        // class Dep
-        // {
-        // }
-
-        // $dep = new Dep();
-        // $dep->puppeteer = "^19.8.3";
-
-        // $env = new Env();
-        // $env = "
-        // ID=" . $his_id . " 
-        // AGE=" . $years . " 
-        // NAME=" . json_encode($his_name) . " 
-        // DATE=" . $date . " 
-        // NURSE=" . json_encode($nurse) . " 
-        // MED=" . json_encode($med_m2) . " 
-        // DIAG=" . json_encode($diag) . " 
-        // CONSU=" . json_encode($consu) . " 
-        // LAB=" . json_encode($lab) . " 
-        // ACT=" . json_encode($act) . " 
-        // CONSO=" . json_encode($conso_c2) . " 
-        // REF=" . json_encode($ref) . " 
-        // HOSP=" . json_encode($hosp) . " 
-        // AMB=" . json_encode($amb_a2) . "";
-        // // $jenv = json_encode($env);
-
-        // $package = new Package();
-        // $package->name = "scraping_clients";
-        // $package->version = "1.0.0";
-        // $package->description = "";
-        // $package->main = "index.js";
-        // $package->scripts = $env;
-        // $package->keywords = [];
-        // $package->author = "";
-        // $package->license = "ISC";
-        // $package->dependencies = $dep;
-
-        // $json = json_encode($package, JSON_PRETTY_PRINT);
-        // $file = '../../scraping_clients/.env';
-        // file_put_contents($file, $env);
-        //  $output = exec("npm start");
         ?>
         <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id)?>','<?= htmlspecialchars($his_id)?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m2)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c2)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a2)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
         <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
-        <?php
-        // if(file_exists('../../scraping_clients/voucher.txt')){ 
-        //   $vouc = file_get_contents('../../scraping_clients/voucher.txt');         
-        //   echo $vouc;
-        //   }else{            
-        //     echo 'No Voucher !';
-        //     }
-        ?>
+
       </td>
     </tr>
     <tr>
@@ -855,7 +801,7 @@ function showButtons2($id, $date, $column)
         require('../../link.php');
         // Web Scraping 
         $his_name = [];
-        $sel = "SELECT * FROM clients WHERE client_id = $id";
+        $sel = "SELECT * FROM patients WHERE patient_id = $id";
         $qry = mysqli_query($link, $sel);
         $my_row = mysqli_fetch_array($qry);
 
@@ -973,65 +919,10 @@ function showButtons2($id, $date, $column)
           }
         }
 
-        // //sendig to JSON
-        // class Package
-        // {
-        // }
-        // class Env
-        // {
-        // }
-        // class Dep
-        // {
-        // }
-
-        // $dep = new Dep();
-        // $dep->puppeteer = "^19.8.3";
-
-        // $env = new Env();
-        // $env->start = "set ID=" . $his_id . " && set AGE=" . $years . " && set NAME=" . json_encode($his_name) . " && set DATE=" . $date . " && set NURSE=" . json_encode($nurse) . " && set MED=" . json_encode($med_m1) . " && set DIAG=" . json_encode($diag) . " && set CONSU=" . json_encode($consu) . " && set LAB=" . json_encode($lab) . " && set ACT=" . json_encode($act) . " && set CONSO=" . json_encode($conso_c1) . " && set REF=" . json_encode($ref) . " && set HOSP=" . json_encode($hosp) . " && set AMB=" . json_encode($amb_a1) . " && node index.js";
-        // $env = "
-        // ID=" . $his_id . " 
-        // AGE=" . $years . " 
-        // NAME=" . json_encode($his_name) . " 
-        // DATE=" . $date . " 
-        // NURSE=" . json_encode($nurse) . " 
-        // MED=" . json_encode($med_m1) . " 
-        // DIAG=" . json_encode($diag) . " 
-        // CONSU=" . json_encode($consu) . " 
-        // LAB=" . json_encode($lab) . " 
-        // ACT=" . json_encode($act) . " 
-        // CONSO=" . json_encode($conso_c1) . " 
-        // REF=" . json_encode($ref) . " 
-        // HOSP=" . json_encode($hosp) . " 
-        // AMB=" . json_encode($amb_a1) . "";
-        // // $jenv = json_encode($env);
-
-        // $package = new Package();
-        // $package->name = "scraping_clients";
-        // $package->version = "1.0.0";
-        // $package->description = "";
-        // $package->main = "index.js";
-        // $package->scripts = $env;
-        // $package->keywords = [];
-        // $package->author = "";
-        // $package->license = "ISC";
-        // $package->dependencies = $dep;
-
-        // $json = json_encode($package, JSON_PRETTY_PRINT);
-        // $file = '../../scraping_clients/.env';
-        // file_put_contents($file, $env);
-        //  $output = exec("npm start");
         ?>
         <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id)?>','<?= htmlspecialchars($his_id)?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m1)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c1)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a1)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
         <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
-        <?php
-        // if(file_exists('../../scraping_clients/voucher.txt')){ 
-        //   $vouc = file_get_contents('../../scraping_clients/voucher.txt');         
-        //   echo $vouc;
-        //   }else{            
-        //     echo 'No Voucher !';
-        //     }
-        ?>
+
       </td>
     </tr>
     <tr>
