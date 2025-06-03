@@ -44,10 +44,10 @@
         LEFT JOIN patients p ON o.client_id = p.patient_id
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
-            WHERE o.client_id=p.patient_id 
-              AND o.date='$date' 
-              AND item NOT IN(288) AND (o.type='laboratoire') AND discharge NOT IN (2) 
-            LIMIT $start_record, $records_per_page";
+        WHERE o.client_id=p.patient_id 
+        AND o.date='$date' 
+        AND item NOT IN(288) AND (o.type='laboratoire') AND discharge NOT IN (2) 
+        LIMIT $start_record, $records_per_page";
         $retvalanaly = mysqli_query($link, $analy);
         if (!$retvalanaly) {
           die('Could not get data: ' . mysqli_error($link));

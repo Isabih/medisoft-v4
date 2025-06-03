@@ -43,7 +43,7 @@ hs.wrapperClassName = 'draggable-header';
 	  if(!$qry_run){ die('Could not Update data :'.mysqli_error($link)); }
     ?>    
     <?php
-                  $section = "SELECT * FROM clients WHERE client_id='$id'";// get the location 
+                  $section = "SELECT * FROM patients WHERE patient_id='$id'";// get the location 
                     $retval = mysqli_query($link,$section);
                     if(! $retval )
                     {
@@ -51,7 +51,7 @@ hs.wrapperClassName = 'draggable-header';
                     }    
                     while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
                     {                  
-                      $client_id=$row['client_id'];
+                      $client_id=$row['patient_id'];
                       $insurance=$row['insurance'];
                       $insurance_code=$row['insurance_code'];
                       $cate=$row['categorie'];

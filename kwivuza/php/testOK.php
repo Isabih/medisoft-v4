@@ -10,12 +10,24 @@ $date1=date('Y-m-d', strtotime("-0 day"));
 // $date='2023-07-24';
 $i=0;
 // $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND voucher_rssb = 0 AND orders.date BETWEEN '2024-06-26' AND '2024-06-29' ORDER BY orders.date");
-$resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND voucher_rssb = 0 AND orders.date>='2024-07-01' ORDER BY orders.date");
+$resultz = mysqli_query($link, "SELECT DISTINCT o.date as dates 
+FROM orders o 
+LEFT JOIN patients p ON o.client_id = p.patient_id
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+LEFT JOIN insurances i ON ip.insu_id = i.id
+WHERE o.client_id=p.patient_id 
+AND i.insurance='MUSA' AND voucher_rssb = 0 AND o.date>='2024-07-01' ORDER BY o.date");
 while ($row12 = mysqli_fetch_array($resultz)) {  
   $date = $row12['dates'];
 
 if($date<=$date1){
-$resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND voucher_rssb = 0");
+$resultc = mysqli_query($link, "SELECT DISTINCT o.client_id as id 
+FROM orders o 
+LEFT JOIN patients p ON o.client_id = p.patient_id
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+LEFT JOIN insurances i ON ip.insu_id = i.id
+WHERE o.client_id=p.patient_id 
+AND i.insurance='MUSA' AND o.date = '$date' AND voucher_rssb = 0");
 while ($row1 = mysqli_fetch_array($resultc)) {
   $i++;
   $id = $row1['id'];
@@ -23,7 +35,7 @@ while ($row1 = mysqli_fetch_array($resultc)) {
 
   // Web Scraping 
   $his_name = [];
-  $sel = "SELECT * FROM clients WHERE client_id = $id";
+  $sel = "SELECT * FROM patients WHERE patient_id = $id";
   $qry = mysqli_query($link, $sel);
   $my_row = mysqli_fetch_array($qry);
 

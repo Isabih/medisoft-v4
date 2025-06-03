@@ -43,7 +43,7 @@ else
             $date = $row1['date'];
             $jour = $row1['journalier'];
             $mensuel = $row1['mensuel'];
-            $query = $link -> query("SELECT * FROM `clients` WHERE client_id=$code");
+            $query = $link -> query("SELECT * FROM `patients` WHERE patient_id=$code");
             while($row=$query->fetch_assoc()){
             $i++;
             $k++;
