@@ -20,8 +20,7 @@ function getAppointmentsByYear($client_id, $year) {
     SELECT 
       app_date, 
       service, 
-      status, 
-      `repeat`
+      status
     FROM appointement
     WHERE client_id = :client_id
       AND YEAR(app_date) <= :year
@@ -37,19 +36,18 @@ function getAppointmentsByYear($client_id, $year) {
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// Handle form submission (same code but no full page refresh if AJAX)
+// Handle form submission (AJAX supported)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $client_id   = $_POST['client_id'];
   $app_date    = $_POST['app_date'];
-  $repeat      = $_POST['repeat'];
   $service     = $_POST['service'];
   $comorbidity = $_POST['comorbidity'];
 
   $sql = "
     INSERT INTO appointement
-      ( client_id, app_date, `repeat`, service, comorbidity, status, deleted, deleted_at )
+      ( client_id, app_date, service, comorbidity, status, deleted, deleted_at )
     VALUES
-      ( :client_id, :app_date, :repeat, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00' )
+      ( :client_id, :app_date, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00' )
   ";
 
   $stmt = $conn->prepare($sql);
@@ -57,7 +55,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([
       ':client_id'   => $client_id,
       ':app_date'    => $app_date,
-      ':repeat'      => $repeat,
       ':service'     => $service,
       ':comorbidity' => $comorbidity
     ]);
@@ -65,81 +62,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   } catch (PDOException $e) {
     $error = "Error: " . $e->getMessage();
   }
-
-  // Refetch appointments after insert for updated calendar
 }
 
 $appointments = getAppointmentsByYear($code, $year);
 
 $appointmentsByDate = [];
-$monthlyRepeatStart = null;
 
 foreach ($appointments as $appt) {
   $dateString = $appt['app_date'];
   $appointmentsByDate[$dateString] = $appt;
-
-  if ($appt['repeat'] === 'monthly' && (!$monthlyRepeatStart || $appt['status'] == 1)) {
-    $monthlyRepeatStart = new DateTime($appt['app_date']);
-  }
-}
-
-$today = new DateTime();
-$missedCounter = 0;
-
-if ($monthlyRepeatStart) {
-    $startDay   = (int)$monthlyRepeatStart->format('d');
-    $startMonth = (int)$monthlyRepeatStart->format('n');
-
-    for ($m = $startMonth; $m <= 12; $m++) {
-        $checkDate = DateTime::createFromFormat('Y-n-j', "$year-$m-$startDay");
-        if (!$checkDate) continue;
-
-        $formatted = $checkDate->format('Y-m-d');
-
-        if (isset($appointmentsByDate[$formatted]) && isset($appointmentsByDate[$formatted]['status'])) {
-            $status = (int)$appointmentsByDate[$formatted]['status'];
-            if ($status === 1) {
-                $missedCounter = 0;
-            }
-        } else {
-            if ($checkDate < $today) {
-                $missedCounter++;
-                $appointmentsByDate[$formatted] = [
-                    'status'               => null,
-                    'type'                 => 'repeat',
-                    'missed_after_success' => $missedCounter
-                ];
-            } else {
-                $appointmentsByDate[$formatted] = [
-                    'status'               => null,
-                    'type'                 => 'repeat',
-                    'missed_after_success' => 0
-                ];
-            }
-        }
-    }
 }
 
 function getStatusClass($appt, $date) {
-  global $today;
-
-  if (!isset($appt['type']) || $appt['type'] !== 'repeat') {
-    return match ((int)$appt['status']) {
-      0 => 'bg-secondary text-white',
-      1 => 'bg-success text-white',
-      2 => 'bg-warning text-dark',
-      3 => 'bg-danger text-white',
-      default => ''
-    };
+  if (!isset($appt['status'])) {
+    return '';
   }
-
-  $missed = $appt['missed_after_success'] ?? 0;
-  if ($missed >= 2) {
-    return 'bg-danger text-white';
-  } elseif ($missed == 1) {
-    return 'bg-warning text-dark';
-  }
-  return 'bg-secondary text-white';
+  return match ((int)$appt['status']) {
+    0 => 'bg-secondary text-white',
+    1 => 'bg-success text-white',
+    2 => 'bg-warning text-dark',
+    3 => 'bg-danger text-white',
+    default => ''
+  };
 }
 
 function renderMonth($year, $month, $appointmentsByDate) {
@@ -228,25 +172,10 @@ if (!$isAjax):
 
     <div class="tab-content" id="appointmentTabsContent">
 <?php endif; ?>
-      <!-- ── 6) Patient Appointments Calendar ── -->
       <div class="tab-pane fade <?= $isAjax ? 'show active' : 'show active' ?>" id="patient" role="tabpanel">
-        <?php
-        $missedCount   = 0;
-        $upcomingCount = 0;
-        foreach ($appointmentsByDate as $dateString => $appt) {
-          if (($appt['type'] ?? '') === 'repeat') {
-            $d = new DateTime($dateString);
-            if ($d < $today) {
-              $missedCount++;
-            } else {
-              $upcomingCount++;
-            }
-          }
-        }
-        ?>
         <div class="text-center m-4 d-flex justify-content-center">
-          <div class="bg-danger text-white fs-6 mx-3 p-2">Missed: <?= $missedCount ?></div>
-          <div class="bg-secondary text-white fs-6 p-2">Left: <?= $upcomingCount ?></div>
+          <div class="bg-danger text-white fs-6 mx-3 p-2">Missed: 0</div>
+          <div class="bg-secondary text-white fs-6 p-2">Left: 0</div>
         </div>
 
         <div class="row">
@@ -258,7 +187,6 @@ if (!$isAjax):
         </div>
       </div>
 
-      <!-- ── 7) Set Appointment Form ── -->
       <div class="tab-pane fade" id="set" role="tabpanel">
         <div class="text-center p-5">
           <fieldset class="row col-md-4 border p-3 mx-auto">
@@ -269,23 +197,19 @@ if (!$isAjax):
 
             <?php if (!$isAjax): ?>
               <?php if ($success): ?>
-                <div class="alert alert-success"><?= $success ?></div>
+                <div><?= htmlspecialchars($success) ?></div>
               <?php elseif ($error): ?>
-                <div class="alert alert-danger"><?= $error ?></div>
+                <div><?= htmlspecialchars($error) ?></div>
               <?php endif; ?>
             <?php endif; ?>
 
             <form method="post">
-              <div class="mb-3 text-start">
-                <label class="form-label">Service ID:</label>
-                <input
-                  type="number"
-                  name="service"
-                  value="<?= htmlspecialchars($service ?? '') ?>"
-                  class="form-control"
-                  required
-                >
-              </div>
+              <!-- Service ID hidden -->
+              <input
+                type="hidden"
+                name="service"
+                value="<?= htmlspecialchars($service ?? '') ?>"
+              >
 
               <div class="mb-3 text-start">
                 <label class="form-label">Appointment Date:</label>
@@ -305,16 +229,6 @@ if (!$isAjax):
                   <option value="2">Diabetes</option>
                   <option value="3">Hypertension</option>
                   <option value="4">Heart Failure</option>
-                </select>
-              </div>
-
-              <div class="mb-3 text-start">
-                <label class="form-label">Repeat:</label>
-                <select name="repeat" class="form-control" required>
-                  <option value="once">Once</option>
-                  <option value="daily">Daily</option>
-                  <option value="monthly" selected>Monthly</option>
-                  <option value="yearly">Yearly</option>
                 </select>
               </div>
 
@@ -340,8 +254,8 @@ if (!$isAjax):
     const form = document.querySelector('#set form');
     const successDiv = document.createElement('div');
     const errorDiv = document.createElement('div');
-    successDiv.className = 'alert alert-success';
-    errorDiv.className = 'alert alert-danger';
+    successDiv.className = '';
+    errorDiv.className = '';
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
