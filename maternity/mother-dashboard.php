@@ -1,0 +1,166 @@
+<div class="container">
+  <!-- Mother Info Card -->
+  <div class="card-body">
+    <form action="##" method="post">
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="cs_count" >Gestite/Gestire</label>
+          <select id="bpm" name="bpm" required class="form-select">
+            <option value="" disabled selected>-- Select Gestite --</option>
+            <?php
+            for ($k = 21; $k <= 42; $k++) {
+              echo "<option value=\"$k\">$k</option>";
+            }
+            ?>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="parity" >Parity/parite</label>
+          <select id="parity" name="parity" required class="form-select">
+            <option value="" disabled selected>-- Select Number of parity --</option>
+            <?php
+            for ($b = 0; $b <= 50; $b++) {
+              echo "<option value=\"$b\">$b</option>";
+            }
+            ?>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="number" >DDR/LMP:</label>
+          <input type="date" class="form-control" id="DDR" name="DDR" required>
+        </div>
+      </div>
+         <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="number" >DPA/EDD:</label>
+          <input type="date" class="form-control" id="DPA" name="DPA" required>
+        </div>
+        <div class="col-md-4">
+          <label for="number" >Gestational age in weeks:</label>
+          <input type="text" id="number" name="number" class="form-control" inputmode="numeric"
+            pattern="^([7-9]|[1-8][0-9]|90)$" required placeholder="Enter weeks (7-90)">
+        </div>
+        <div class="col-md-4">
+          <disabled for="bpm"  disabled selected>fetal Heart Rate (bpm):</label>
+            <select id="bpm" name="bpm" required class="form-select">
+              <option value="">-- Select Heart Rate --</option>
+              <?php
+              for ($i = 60; $i <= 200; $i++) {
+                echo "<option value=\"$i\">$i</option>";
+              }
+              ?>
+            </select>
+        </div>
+       </div>
+         <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="cs_count" >Number of C-Sections</label>
+          <select id="cs_count" name="cs_count" required class="form-select">
+            <option value="" disabled selected>-- Select Number of C-Sections --</option>
+            <?php
+            for ($j = 0; $j <= 50; $j++) {
+              echo "<option value=\"$j\">$j</option>";
+            }
+            ?>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="last_birth_date" >Date of Last Birth</label>
+          <input type="date" class="form-control" id="last_birth_date" name="last_birth_date" required>
+        </div>
+        <div class="col-md-4">
+          <label for="term" >Term of Pregnancy</label>
+          <select class="form-select" id="term" name="term" required>
+            <option value="" disabled selected>-- Select Term --</option>
+            <option value="1st Trimester">term delivery (37-42 weeks)</option>
+            <option value="2nd Trimester">Premature (Under 37 weeks)</option>
+            <option value="3rd Trimester">Post term (above 42 weeks)</option>
+          </select>
+        </div>
+      </div>
+        <div class="row mb-3">
+  <div class="col-md-4">
+    <label for="delivery_date" >Date of Delivery</label>
+    <input type="date" class="form-control" id="delivery_date" name="delivery_date" required>
+  </div>
+  <div class="col-md-4">
+    <label >Mode of Delivery</label><br>
+    SVD <input class="form-check-input" type="radio" name="delivery" id="svd" value="C" required>&nbsp;&nbsp;
+    VE <input class="form-check-input" type="radio" name="delivery" id="ve" value="B" required>&nbsp;&nbsp;
+    C/S <input class="form-check-input" type="radio" name="delivery" id="sc" value="T" required>
+  </div>
+  <div class="col-md-4">
+    <label >Foetus Presentation</label><br>
+    C <input class="form-check-input" type="radio" name="Foetus" id="Cephalic" value="Cephalic" required>&nbsp;&nbsp;
+    B <input class="form-check-input" type="radio" name="Foetus" id="Breech" value="Breech" required>&nbsp;&nbsp;
+    T <input class="form-check-input" type="radio" name="Foetus" id="Transverse" value="Transverse" required>
+  </div>
+</div>
+         <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="term" >accompany during labour</label><br>
+          Y <input class="form-check-input" type="radio" name="accompany" id="accompany" value="yes" required>&nbsp;&nbsp;
+          N <input class="form-check-input" type="radio" name="accompany" id="accompany" value="no" required>
+        </div>
+        <div class="col-md-4">
+          <label for="term" >on set labour</label><br>
+          S&nbsp;<input class="form-check-input" type="radio" name="on_set" id="on_set" value="" required>&nbsp;&nbsp;
+          I&nbsp;<input class="form-check-input" type="radio" name="on_set" id="on_set" value="" required>&nbsp;&nbsp;
+          P&nbsp;<input class="form-check-input" type="radio" name="on_set" id="on_set" value="" required>
+        </div>
+        <div class="col-md-4">
+          <label for="term" >Use of oxytocin for labour</label><br>
+          Y&nbsp;<input class="form-check-input" type="radio" name="oxycitocin_labour" id="oxycitocin_labour" value="yes" required>
+          N&nbsp;<input class="form-check-input" type="radio" name="oxycitocin_labour" id="oxycitocin_labour" value="no" required>
+        </div>
+     </div>
+         <div class="row mb-3">
+        
+        <div class="col-md-4">
+          <label for="term" >location of delivery</label><br>
+          Y&nbsp;<input class="form-check-input" type="radio" name="delivery_place" id="home" value="Home" required>
+          N&nbsp;<input class="form-check-input" type="radio" name="delivery_place" id="fostil" value="fostil" required>
+        </div>
+        <div class="col-md-4">
+          <label for="term" >delivery with episiotomy</label><br>
+          Y&nbsp;<input class="form-check-input" type="radio" name="episiotomy" id="episiotomy" value="yes" required>
+          N&nbsp;<input class="form-check-input" type="radio" name="episiotomy" id="episiotomy" value="no" required>
+        </div>
+         </div>
+         <div class="row mb-3">
+        <div class="col-md-4">
+          <label for="term" >oxytocin immediately after birth</label>
+          Y&nbsp;<input class="form-check-input" type="radio" name="oxytocin_birth" id="oxytocin_birth" value="yes" required>
+          N&nbsp;<input class="form-check-input" type="radio" name="oxytocin_birth" id="oxytocin_birth" value="no" required>
+        </div>
+        <div class="col-md-4" >
+          <label for="term" >Qualification of provider who conducted delivery</label><br>
+          D&nbsp;<input class="form-check-input" type="radio" name="provider" id="provider" value="Doctor" required>
+          M&nbsp;<input class="form-check-input" type="radio" name="provider" id="provider" value="Midwife" required>
+          N&nbsp;<input class="form-check-input" type="radio" name="provider" id="provider" value="Nurse" required>
+        </div>
+         <div class="col-md-4">
+          <label for="term" >complications to mother or to newborn during <br> labor delivery or 24 hours after delivery</label>
+          <select class="form-select" id="term" name="term" required>
+            <option value="" disabled selected>-- Select complication --</option>
+            <option id=1 value="1">fetal distress</option>
+            <option id=2 value="2">antepartum hemorrhage</option>
+            <option id=3 value="3">pre/eclampsia</option>
+            <option id=4 value="4">PPH due to uterine atony,due to cervical tear,due to retention of placenta</option>
+            <option id=5 value="5">injury of newborn</option>
+            <option id=6 value="6">perineal tear(2nd,3rd,4th degree)</option>
+            <option id=7 value="7">suspected obstetrical fidtul</option>
+          </select>
+        </div>
+      </div>
+  </div>
+</div>
+
+
+
+<div class="text-end">
+  <button type="submit" class="btn btn-warning">proceed</button>
+</div>
+</form>
+</div>
+</div>
