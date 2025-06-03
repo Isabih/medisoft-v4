@@ -165,20 +165,20 @@
 				$corr_chef=$_POST['chefdefamille'];
 				$corr_cat=$_POST['cat'];
 				$cl=$_POST['cl_id'];
-				mysqli_query ($link,"UPDATE clients SET insurance_code ='$corr_code', beneficiary='$corr_ben', famille='$corr_codechef', chef='$corr_chef',categorie='$corr_cat'  WHERE client_id =$cl");
+				mysqli_query ($link,"UPDATE patients SET insurance_code ='$corr_code', beneficiary='$corr_ben', famille='$corr_codechef', chef='$corr_chef',insurance_id='$corr_cat'  WHERE client_id =$cl");
 				echo ' <img src="img/yes.png"';
 			}
 			
-			$defper = "SELECT DISTINCT client_id, insurance, insurance_code, beneficiary, chef, famille, categorie FROM clients WHERE client_id=$id ";
+			$defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary, chef, famille, insurance_id FROM patients WHERE patient_id=$id ";
 			$retvalper = mysqli_query($link,$defper);
 			if(! $retvalper )
 			{   die('Could not get data: ' . mysqli_error($link));    }                         
 			while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
 			{
-				$id=$defrowper['client_id'];
+				$id=$defrowper['patient_id'];
 				echo'<form action="orderdelete-co.php?id='.$id.'" method="post">';
 				echo '
-				<p style="font-size:20px; text-transform:uppercase;"><span>Chef de famille:&nbsp;</span><input type="text" style=" font-size:16px;" name="chefdefamille" size="50" value="'.$defrowper['chef'].'"> <input type="hidden" name="cl_id" value="'.$id.'">-<input type="text" style=" font-size:16px;" name="codec" value="'.$defrowper['insurance_code'].'">['.$defrowper['insurance'].']&nbsp;&nbsp;&nbsp;Cat:&nbsp;<input style="width:20px; text-align:center;" type="text" name="cat" value="'.$defrowper['categorie'].'"
+				<p style="font-size:20px; text-transform:uppercase;"><span>Chef de famille:&nbsp;</span><input type="text" style=" font-size:16px;" name="chefdefamille" size="50" value="'.$defrowper['chef'].'"> <input type="hidden" name="cl_id" value="'.$id.'">-<input type="text" style=" font-size:16px;" name="codec" value="'.$defrowper['insurance_code'].'">['.$defrowper['insurance'].']&nbsp;&nbsp;&nbsp;Cat:&nbsp;<input style="width:20px; text-align:center;" type="text" name="cat" value="'.$defrowper['insurance_id'].'"
 				
 				<p style="font-size:20px; text-transform:uppercase;"><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Beneficiary:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><input type="text" style=" font-size:16px;" name="beneficiaryc" size="50" value="'.$defrowper['beneficiary'].'"> <input type="hidden" name="cl_id" value="'.$id.'">-<input type="text" style=" font-size:16px;" name="codechef" value="'.$defrowper['famille'].'">['.$defrowper['insurance'].']<br>
 				<center> <input type="submit" value="CORRECTION"></center></p>';

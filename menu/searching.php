@@ -11,9 +11,9 @@
 		$service=$_REQUEST['service'];
         
         if($service==7){
-            $defper = "SELECT * FROM clients WHERE age > 2016 AND insurance_code='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
+            $defper = "SELECT * FROM patients WHERE age > 2016 AND insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
         }else{
-            $defper = "SELECT * FROM clients WHERE insurance_code='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
+            $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
         }
         $retvalper = mysqli_query($link,$defper);
         if(! $retvalper )
@@ -22,7 +22,7 @@
         }    
         while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
         {
-            $id=$defrowper['client_id'];
+            $id=$defrowper['patient_id'];
         } 
         if(!empty($id))
         include('find_existing_consult.php');	

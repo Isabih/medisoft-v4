@@ -8,7 +8,7 @@ $today     = date('Y-m-d');
 $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
-// 1) Unique NCDs clients count
+// 1) Unique NCDs patients count
 $res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
 $row = mysqli_fetch_assoc($res);
 $ncdsCount   = $row['cnt'] ?? 0;

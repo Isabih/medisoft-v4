@@ -17,7 +17,7 @@ $stmt = mysqli_prepare($link,
             ELSE 'Other'
           END AS type
      FROM appointement a
-     JOIN clients    c ON a.client_id = c.client_id
+     JOIN patients    c ON a.client_id = c.patient_id
     WHERE a.status = 1
       AND a.deleted = 0
       AND a.app_date = ?
