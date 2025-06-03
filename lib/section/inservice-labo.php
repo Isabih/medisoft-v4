@@ -40,10 +40,10 @@
 
         // Modify the SQL query to include LIMIT and the starting record
         $analy = "SELECT DISTINCT p.patient_id, ip.categorie, p.beneficiary, i.insurance, o.date, o.service, o.done 
-                       FROM orders o
-                  LEFT JOIN patients p ON o.client_id = p.patient_id
-      LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-      LEFT JOIN insurances i ON ip.insu_id = i.id
+        FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
             WHERE o.client_id=p.patient_id 
               AND o.date='$date' 
               AND item NOT IN(288) AND (o.type='laboratoire') AND discharge NOT IN (2) 
