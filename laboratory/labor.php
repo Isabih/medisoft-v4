@@ -55,7 +55,12 @@
 
   include('../link.php');
 
-  $sql = "SELECT clients.beneficiary, clients.age, clients.sex, clients.tel, clients.insurance, lab_results.result FROM clients INNER JOIN lab_results ON clients.client_id = lab_results.client_id WHERE clients.client_id = '" . $_POST['client_id'] . "' AND lab_results.date = '" . $_POST['date'] . "' LIMIT 1";
+  $sql = "SELECT p.beneficiary, p.age, p.sex, p.tel, p.insurance, lr.result 
+  FROM patients p 
+  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+  LEFT JOIN insurances i ON ip.insu_id = i.id
+  INNER JOIN lab_results ON p.patient_id = lab_results.client_id 
+  WHERE p.patient_id = '" . $_POST['client_id'] . "' AND lab_results.date = '" . $_POST['date'] . "' LIMIT 1";
 
 
   $result = $link->query($sql);
