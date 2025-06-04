@@ -48,14 +48,14 @@ include 'php/fun-opd.php';
     <script src="js/opd.js"></script>
     <title>Medisoft NCDs</title>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            background-image: url('../img/31.jpg');
-            background-size: cover;
-            background-attachment: fixed;
-            font-family: 'Arial', sans-serif;
-        }
+    body {
+        margin: 0;
+        padding: 0;
+        background-image: url('../img/31.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        font-family: 'Arial', sans-serif;
+    }
     </style>
 </head>
 <?php  ?>
@@ -138,7 +138,7 @@ include 'php/fun-opd.php';
                     <div class="d-flex align-items-start">
                         <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
                             aria-orientation="vertical" style="width: 20%;">
-                            <div class="nav-link mb-1 p-2 active"><?php was_here(); ?></div>
+                            <div class="nav-link mb-1 p-2"><?php was_here(); ?></div>
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                                 aria-selected="true">
