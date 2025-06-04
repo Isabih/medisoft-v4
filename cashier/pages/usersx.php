@@ -16,7 +16,7 @@
 input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-size:16px;}
 </style>
 <?php 
-include('link.php');
+include('../../link.php');
 session_start();
 if(!$_SESSION['valid_user']){
     header("Location: login.php");

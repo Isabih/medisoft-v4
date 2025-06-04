@@ -16,13 +16,13 @@
 	}
 	?>
 	<?php
-	include('link.php');
+	include('../../link.php');
 	ini_set('memory_limit', '5000M');
 	ini_set('max_execution_time', 0);
 	$tdue = 0;
 	function gaby($insu, $code, $date, $cat)
 	{
-		include('link1.php');
+		include('../../link1.php');
 		$tottm = 0;
 		$tot_insured = 0;
 		$tot_not_insured = 0;
@@ -330,7 +330,7 @@
 			$('#brand').change(function() {
 				var brand_id = $(this).val();
 				$.ajax({
-					url: "load_data.php",
+					url: "../../load_data.php",
 					method: "POST",
 					data: {
 						brand_id: brand_id
