@@ -1,8 +1,3 @@
-<?php
-include('../../link.php');
-include('../../link1.php');
-
-?>
 <!DOCTYPE html
   PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -21,6 +16,9 @@ include('../../link1.php');
 
   <title>.::MEDICAMENTS</title>
   <?php
+  include('../../link.php');
+  include('../../link1.php');
+
   session_start();
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
@@ -130,107 +128,72 @@ include('../../link1.php');
     $monthlyData[$row['month']] = (int) $row['total'];
   }
 
+
+
+  // Get or set default dates
+  $p1 = $_POST['p1'] ?? date('Y-m-01'); // default: start of current month
+  $p2 = $_POST['p2'] ?? date('Y-m-d');  // default: today
+ 
   ?>
 
 </head>
 
 <body>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-    <div class="bg-white p-6 rounded-lg shadow">
-      <h3 class="text-gray-700 text-lg font-semibold mb-2">Total in Caisse</h3>
-      <p class="text-2xl font-bold text-blue-600">
-        <?= number_format($_SESSION['tcashier'] ?? 0) ?> FRW
-      </p>
+
+
+  <!-- Filter form on top -->
+<div class=" mx-auto p-6 bg-white rounded-lg shadow-lg">
+  <form action="" method="post" class="flex flex-col md:flex-row items-center gap-4 mb-6">
+    <label class="text-sm font-medium text-gray-600">From:</label>
+    <input type="date" name="p1" value="<?= htmlspecialchars($p1) ?>" class="border rounded px-2 py-1 text-sm" />
+
+    <label class="text-sm font-medium text-gray-600">To:</label>
+    <input type="date" name="p2" value="<?= htmlspecialchars($p2) ?>" class="border rounded px-2 py-1 text-sm" />
+
+    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded text-sm shadow flex items-center">
+      <i class="fas fa-check-circle mr-1"></i> Filter
+    </button>
+  </form>
+
+  <!-- Cards container -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Total in Caisse card -->
+    <div class="bg-blue-100 p-6 rounded-lg shadow flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-cash-register text-blue-600 text-3xl"></i>
+        <div>
+          <p class="text-sm font-semibold text-blue-700">Total in Caisse</p>
+          <p class="text-xl font-bold text-blue-900"><?= number_format($_SESSION['tcashier'] ?? 0) ?> FRW</p>
+        </div>
+      </div>
     </div>
-    <div class="bg-white p-6 rounded-lg shadow">
-      <h3 class="text-gray-700 text-lg font-semibold mb-2">Debts</h3>
-      <p class="text-2xl font-bold text-red-600">
-        <?= number_format($_SESSION['tdette'] ?? 0) ?> FRW
-      </p>
+
+    <!-- Debts card -->
+    <div class="bg-red-100 p-6 rounded-lg shadow flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-money-bill-wave text-red-600 text-3xl"></i>
+        <div>
+          <p class="text-sm font-semibold text-red-700">Debts</p>
+          <p class="text-xl font-bold text-red-900"><?= number_format($_SESSION['tdette'] ?? 0) ?> FRW</p>
+        </div>
+      </div>
     </div>
-    <div class="bg-white p-6 rounded-lg shadow">
-      <h3 class="text-gray-700 text-lg font-semibold mb-2">Total</h3>
-      <p class="text-2xl font-bold text-green-600">
-        <?= number_format(($_SESSION['tcashier'] ?? 0) + ($_SESSION['tdette'] ?? 0)) ?> FRW
-      </p>
+
+    <!-- Total card -->
+    <div class="bg-green-100 p-6 rounded-lg shadow flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-coins text-green-700 text-3xl"></i>
+        <div>
+          <p class="text-sm font-semibold text-green-800">TOTAL</p>
+          <p class="text-xl font-bold text-green-900"><?= number_format(($_SESSION['tcashier'] ?? 0) + ($_SESSION['tdette'] ?? 0)) ?> FRW</p>
+        </div>
+      </div>
     </div>
   </div>
-
-  
-
-<?php
-if (isset($_POST['p1']) && ($_POST['p2'])) {
-  $p1 = $_POST['p1'];
-  $p2 = $_POST['p2'];
-}
+</div>
 
 
-  ?>
-  <?php if (!empty($p1)) { period($p1, $p2); } ?>
-
-  <div class="bg-white p-6 rounded-xl shadow border border-gray-200 max-w-3xl mx-auto">
-
-    <h3 class="text-xl font-semibold mb-4 flex items-center text-gray-700">
-      <i class="fas fa-filter text-blue-500 mr-2"></i> Filter by Date
-    </h3>
-
-    <form action="globalx.php" method="post" class="flex flex-col md:flex-row items-center gap-4 mb-6">
-      <div class="flex items-center gap-2">
-        <label class="text-sm font-medium text-gray-600">From:</label>
-        <input type="date" name="p1" value="<?php echo htmlspecialchars($p1); ?>"
-          class="border rounded px-2 py-1 text-sm" />
-      </div>
-      <div class="flex items-center gap-2">
-        <label class="text-sm font-medium text-gray-600">To:</label>
-        <input type="date" name="p2" value="<?php echo htmlspecialchars($p2); ?>"
-          class="border rounded px-2 py-1 text-sm" />
-      </div>
-      <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded text-sm shadow">
-        <i class="fas fa-check-circle mr-1"></i> OK
-      </button>
-    </form>
-
-    <?php if (!empty($p1)) {
-      period($p1, $p2);
-    } ?>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-lg font-medium">
-      <div class="flex items-center justify-between bg-blue-100 p-4 rounded-lg">
-        <span class="flex items-center text-blue-800">
-          <i class="fas fa-cash-register mr-2"></i> Total in Caisse
-        </span>
-        <span class="font-semibold text-blue-900">
-          <?php if (!empty($p1))
-            caisse($p1, $p2); ?>
-        </span>
-      </div>
-
-      <div class="flex items-center justify-between bg-red-100 p-4 rounded-lg">
-        <span class="flex items-center text-red-800">
-          <i class="fas fa-money-bill-wave mr-2"></i> Debts
-        </span>
-        <span class="font-semibold text-red-900">
-          <?php if (!empty($p1))
-            dette($p1, $p2); ?>
-        </span>
-      </div>
-    </div>
-
-    <div class="mt-6 p-4 bg-green-100 rounded-lg flex items-center justify-between text-lg font-bold text-green-800">
-      <span class="flex items-center">
-        <i class="fas fa-coins mr-2"></i> TOTAL
-      </span>
-      <span>
-        <?php
-        if (!empty($p1)) {
-          echo ($_SESSION['tcashier'] + $_SESSION['tdette']) . ' FRW';
-        }
-        ?>
-      </span>
-    </div>
-
-  </div>
 
 
 
