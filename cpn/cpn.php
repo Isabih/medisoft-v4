@@ -5,7 +5,9 @@ session_start();
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
-
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 include '../link.php';
 include_once('../app/api/get_one_client_info.php');
 
@@ -41,9 +43,10 @@ include 'php/fun-opd.php';
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
-    <title>Medisoft CPN</title>
+    <title>Medisoft OPD</title>
     <style>
         body {
             margin: 0;
@@ -55,7 +58,7 @@ include 'php/fun-opd.php';
         }
     </style>
 </head>
-<?php  ?>
+<?php ?>
 
 <body>
     <div class="container-fluid">
@@ -66,7 +69,6 @@ include 'php/fun-opd.php';
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
                         require_once __DIR__ . '/sections/patient.php';
                         $date_opd = $date;
@@ -75,148 +77,34 @@ include 'php/fun-opd.php';
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            Zone:
-                            <input type="radio" name="zone_selection" id="pcm39"
-                                onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            HZ:
-                            <input type="radio" name="zone_selection" id="pcm40"
-                                onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            HD:
-                            <input type="radio" name="zone_selection" id="pcm41"
-                                onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            <script>
-                                // Function to update zone selection via API.
-                                function updateZoneSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("Zone selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating zone selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing zone selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='zone_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving zone selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                            </script>
-                            ,&nbsp;&nbsp;
-                            Poids:
-                            <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-                            NC:
-                            <input type="radio" name="nac_selection" id="pcm2"
-                                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            AC:
-                            <input type="radio" name="nac_selection" id="pcm3"
-                                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            <script>
-                                // Function to update NAC selection via API.
-                                function updateNACSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("NAC selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating NAC selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='nac_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving NAC selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                            </script>
-                            ,&nbsp;&nbsp;
-                            Taille:
-                            <?= input_box($link, 8, $code, $date, 45, $service); ?>,
-                            Temperature:
-                            <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-                            Tension:
-                            <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-                            ?>&nbsp;,
-                            Oxygen:
-                            <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-                            Transferée par CHW:
-                            Oui
-                            <?= check_box($link, 1, '', $code, $date, $service); ?>
-                            </form>
+                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php');
+                            ?>
                         </label>
-                        <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                     </div>
-                    <div class="m-2" style="width:85% !important;">
+                    <div class="row m-2 d-flex justify-content-between align-items-center rounded">
                         <?php include './plaintes.php' ?>
+                        <div class="col-md-5 p-2 rounded text-center">
+                            <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+                        </div>
                     </div>
                 </div>
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
                     aria-hidden="true">
-                    <!-- doctor's note -->
                     <?php
                     require_once __DIR__ . '/sections/doctor-notes.php';
                     ?>
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
+                require_once __DIR__ . '/sections/ncds_followup.php';
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                            if ($_GET['service'] == 2) {
-                                echo '<font size=2 color=white>CPN</font>';
+                            echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if ($_GET['service'] == 10) {
+                                echo 'NCDs';
                             } else {
                                 echo '<font size=2 color=white>Should be in </font>' . $service_name;
                             }
@@ -224,16 +112,20 @@ include 'php/fun-opd.php';
                             ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" 
-                            class="btn btn-secondary position-relative m-2">
+                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+                                (RHIE)</button>
+                            <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">NCDs
+                                Follow Up</button>
+                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                                class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
                             <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-                             class="btn btn-secondary position-relative m-2">
+                                class="btn btn-secondary position-relative m-2">
                                 Fiche du Patient
                             </a>
-                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
+                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
+                                data-bs-target="#drsNoteModal">Dr's Note</button>
                             <button class="btn btn-info position-relative m-2">Edit</button>
                             <button class="btn btn-warning position-relative m-2">Complete</button>
                         </div>
@@ -242,80 +134,36 @@ include 'php/fun-opd.php';
                 </div>
                 <div class="col-md-12 mt-1 mx-1 ">
                     <div class="d-flex align-items-start">
-                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
-                            role="tablist" aria-orientation="vertical" style="width: 20%;">
+                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
+                            aria-orientation="vertical" style="width: 20%;">
                             <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
-                            
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
-                                aria-selected="true">Consultation (drugs,acts,diag,..)</button>
-
+                                aria-selected="true">
+                                Consultation (drugs,acts,diag,..)
+                            </button>
                             <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName1Div" type="button" role="tab"
-                                aria-controls="v-GroupName1Div" aria-selected="false"> Patient Dashboard </button>
-
-
-                            <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false"> Nurse Dashboard </button>
-
-
-                            <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-GroupName3Div" aria-selected="false"> Appointment </button>
-
-
-                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false"> Set Appointment </button>
-
-
+                                aria-controls="v-GroupName1Div" aria-selected="false">
+                                Patient Dashboard
+                            </button>
                         </div>
-                        <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent"
-                            style="width: 80%;">
+                        <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
                                 require_once __DIR__ . '/../app/views/manage_consult.php';
                                 ?>
+
+                                <div class="border border-danger mt-5 shadow rounded">
+                                    <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                                </div>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
                                 aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
-                                    <?php include 'patient-dashboard.php' ?>
+                                    Dashboard here
                                 </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <?php include 'nurse-dashboard.php' ?>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include './appoitment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 680px;overflow-x: hidden;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include 'appointments/set-appointment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                                aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
-                            <div class="border border-danger mt-5 shadow rounded">
                             </div>
                         </div>
                     </div>
