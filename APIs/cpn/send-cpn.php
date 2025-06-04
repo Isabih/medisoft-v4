@@ -1,25 +1,21 @@
 <?php
-// File: /hie/medisoft/APIs/cpn/index.php
-// THIS IS A JSON API ENDPOINT FOR INSERTING CPNS DATA
+// File: /hie/medisoft/APIs/cpn/send-cpn.php
+// JSON API endpoint to insert into `cpns`
 
-// Set JSON response header
 header('Content-Type: application/json');
+include __DIR__ . '/../../link.php';   // adjust path if necessary
 
-// Include database connection
-include __DIR__ . '/../../link.php';
-
-// Read raw JSON input
+// Read raw JSON
 $rawInput = file_get_contents('php://input');
 $data = json_decode($rawInput, true);
 
-// Prepare response structure
 $response = [
     'success' => false,
     'errors'  => [],
     'data'    => null
 ];
 
-// Verify JSON decoding
+// Verify JSON
 if (json_last_error() !== JSON_ERROR_NONE) {
     http_response_code(400);
     $response['errors'][] = 'Invalid JSON payload.';
@@ -27,16 +23,16 @@ if (json_last_error() !== JSON_ERROR_NONE) {
     exit;
 }
 
-// Required field: client_id
+// Required: client_id
 $client_id = isset($data['client_id']) ? (int)$data['client_id'] : 0;
 if ($client_id <= 0) {
     http_response_code(400);
-    $response['errors'][] = 'client_id is required and must be a positive integer.';
+    $response['errors'][] = 'client_id is required and must be positive.';
     echo json_encode($response);
     exit;
 }
 
-// Map input values (use null-coalescing to handle missing keys)
+// Extract & sanitize inputs (26 fields)
 $marital_status            = $data['marital_status']            ?? null;
 $parity                    = $data['parity']                    ?? null;
 $n_children_alive          = $data['n_children_alive']          ?? null;
@@ -63,50 +59,50 @@ $arv                       = isset($data['arv']) ? (int)$data['arv'] : 0;
 $pmtct                     = isset($data['pmtct']) ? (int)$data['pmtct'] : 0;
 $observation               = trim($data['observation']          ?? '');
 
-// Helper: validate date format YYYY-MM-DD
-function isValidDate($date) {
-    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $date);
+// Helper to validate YYYY-MM-DD
+function isValidDate($d) {
+    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d);
 }
 
-// Begin validations
+// Validate
 if (!is_numeric($marital_status)) {
-    $response['errors'][] = 'marital_status is required and must be an integer.';
+    $response['errors'][] = 'marital_status is required and must be integer.';
 }
 if (!is_numeric($parity)) {
-    $response['errors'][] = 'parity is required and must be an integer.';
+    $response['errors'][] = 'parity is required and must be integer.';
 }
 if (!is_numeric($n_children_alive)) {
-    $response['errors'][] = 'n_children_alive is required and must be an integer.';
+    $response['errors'][] = 'n_children_alive is required and must be integer.';
 }
 if (!is_numeric($n_stillbirth)) {
-    $response['errors'][] = 'n_stillbirth is required and must be an integer.';
+    $response['errors'][] = 'n_stillbirth is required and must be integer.';
 }
 if (!is_numeric($n_abortion)) {
-    $response['errors'][] = 'n_abortion is required and must be an integer.';
+    $response['errors'][] = 'n_abortion is required and must be integer.';
 }
 if (!is_numeric($n_caesarian)) {
-    $response['errors'][] = 'n_caesarian is required and must be an integer.';
+    $response['errors'][] = 'n_caesarian is required and must be integer.';
 }
 if ($last_born_birthdate !== null && $last_born_birthdate !== '' && !isValidDate($last_born_birthdate)) {
-    $response['errors'][] = 'last_born_birthdate must be in YYYY-MM-DD format if provided.';
+    $response['errors'][] = 'last_born_birthdate must be YYYY-MM-DD if provided.';
 }
-if (!in_array($last_born_a_d, ['0', '1'], true)) {
-    $response['errors'][] = 'last_born_a_d is required and must be 0 or 1.';
+if (!in_array($last_born_a_d, ['0','1'], true)) {
+    $response['errors'][] = 'last_born_a_d must be "0" or "1".';
 }
 if (!$lmp || !isValidDate($lmp)) {
-    $response['errors'][] = 'lmp is required and must be in YYYY-MM-DD format.';
+    $response['errors'][] = 'lmp is required and must be YYYY-MM-DD.';
 }
 if (!$edd || !isValidDate($edd)) {
-    $response['errors'][] = 'edd is required and must be in YYYY-MM-DD format.';
+    $response['errors'][] = 'edd is required and must be YYYY-MM-DD.';
 }
 if (!is_numeric($age_gest)) {
-    $response['errors'][] = 'age_gest is required and must be an integer.';
+    $response['errors'][] = 'age_gest is required and must be integer.';
 }
-if (!in_array($accompany, [0, 1], true)) {
+if (!in_array($accompany, [0,1], true)) {
     $response['errors'][] = 'accompany must be 0 or 1.';
 }
 if ($accompany === 1 && $accompany_by === '') {
-    $response['errors'][] = 'accompany_by is required when accompany is 1.';
+    $response['errors'][] = 'accompany_by is required when accompany = 1.';
 }
 if ($muac === '') {
     $response['errors'][] = 'muac is required.';
@@ -118,39 +114,39 @@ if ($pofa === '') {
     $response['errors'][] = 'pofa is required.';
 }
 if (!is_numeric($alv)) {
-    $response['errors'][] = 'alv is required and must be an integer.';
+    $response['errors'][] = 'alv is required and must be integer.';
 }
-if ($ppfp_counselling === 1 && ($ppfp_counselling_method === null || $ppfp_counselling_method === '')) {
-    $response['errors'][] = 'ppfp_counselling_method is required when ppfp_counselling is 1.';
+if ($ppfp_counselling === 1 && !$ppfp_counselling_method) {
+    $response['errors'][] = 'ppfp_counselling_method is required when ppfp_counselling = 1.';
 }
 if ($date_vac !== null && $date_vac !== '' && !isValidDate($date_vac)) {
-    $response['errors'][] = 'date_vac must be in YYYY-MM-DD format if provided.';
+    $response['errors'][] = 'date_vac must be YYYY-MM-DD if provided.';
 }
-if (!in_array($itbn, [0, 1], true)) {
+if (!in_array($itbn, [0,1], true)) {
     $response['errors'][] = 'itbn must be 0 or 1.';
 }
-if ($itbn === 1 && ($itbn_date === null || $itbn_date === '' || !isValidDate($itbn_date))) {
-    $response['errors'][] = 'itbn_date is required and must be in YYYY-MM-DD format when itbn is 1.';
+if ($itbn === 1 && (!$itbn_date || !isValidDate($itbn_date))) {
+    $response['errors'][] = 'itbn_date is required and must be YYYY-MM-DD when itbn = 1.';
 }
 if ($itbn_date !== null && $itbn_date !== '' && !isValidDate($itbn_date)) {
-    $response['errors'][] = 'itbn_date must be in YYYY-MM-DD format if provided.';
+    $response['errors'][] = 'itbn_date must be YYYY-MM-DD if provided.';
 }
-if (!in_array($arv, [0, 1], true)) {
+if (!in_array($arv, [0,1], true)) {
     $response['errors'][] = 'arv must be 0 or 1.';
 }
-if (!in_array($pmtct, [0, 1], true)) {
+if (!in_array($pmtct, [0,1], true)) {
     $response['errors'][] = 'pmtct must be 0 or 1.';
 }
 
-// If there are validation errors, return them
+// If any validation errors, return them
 if (!empty($response['errors'])) {
     http_response_code(422);
     echo json_encode($response);
     exit;
 }
 
-// Insert into database
-$stmt = mysqli_prepare($link, "
+// Prepare INSERT (26 columns + NOW())
+$sql = "
     INSERT INTO cpns (
         client_id, marital_status, parity, n_children_alive,
         n_stillbirth, n_abortion, n_caesarian, last_born_birthdate,
@@ -161,10 +157,15 @@ $stmt = mysqli_prepare($link, "
     ) VALUES (
         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()
     )
-");
+";
+$stmt = mysqli_prepare($link, $sql);
+
+// Bind 26 variables in order, so our type string has exactly 26 characters:
+$types = 'iiiiiiisississssisssisss';
+//             1234567 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26
 mysqli_stmt_bind_param(
     $stmt,
-    'iiiiiiisississssisssisss',
+    $types,
     $client_id,
     $marital_status,
     $parity,
@@ -193,11 +194,12 @@ mysqli_stmt_bind_param(
     $observation
 );
 
+// Execute
 if (mysqli_stmt_execute($stmt)) {
-    $insertedId = mysqli_insert_id($link);
+    $newId = mysqli_insert_id($link);
     $response['success'] = true;
     $response['data'] = [
-        'id'      => $insertedId,
+        'id'      => $newId,
         'message' => 'CPNS record created successfully.'
     ];
     echo json_encode($response);
