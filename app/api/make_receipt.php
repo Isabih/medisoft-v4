@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/Database.php';
+require_once '../../link2.php';
 
 function calculateLineTotal($quantity, $price)
 {
@@ -112,7 +112,7 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
-  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0,1);
+  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 1);
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
   $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
 
@@ -129,7 +129,7 @@ try {
       $total_not_insured += $order['line_total_not_insured'];
     }
   } else {
-    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1,1);
+    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1, 1);
     foreach ($ordersInsured as &$order) {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_insured_line += $order['line_total_insured'];
@@ -142,7 +142,7 @@ try {
     $total_insured = $total_insured_line * ($catt / 100);
     $total_insured_not_printed = $total_insured_line_not_printed * ($catt / 100);
 
-    $total_insurance = $total_insured_line * ((100-$catt) /100 );
+    $total_insurance = $total_insured_line * ((100 - $catt) / 100);
   }
 
   $tm_ambulance_amount = 0;

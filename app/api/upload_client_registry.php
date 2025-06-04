@@ -1,7 +1,7 @@
 <?php
 header('Content-Type: application/json');
 
-require '../config/Database.php';
+require '../../link2.php';
 require '../config/hie_config.php';
 require '../models/ClientRegistryModel.php';
 require '../controllers/ClientRegistryController.php';

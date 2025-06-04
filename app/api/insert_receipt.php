@@ -5,7 +5,7 @@ file_put_contents('receipt_debug.log', json_encode([
   'server' => $_SERVER
 ], JSON_PRETTY_PRINT) . "\n\n", FILE_APPEND);
 
-require_once '../config/Database.php';
+require_once '../../link2.php';
 header('Content-Type: application/json');
 
 $data = json_decode(file_get_contents("php://input"), true);
