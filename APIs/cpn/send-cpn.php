@@ -1,168 +1,217 @@
 <?php
-// File: /hie/medisoft/APIs/cpn/send-cpn.php
-// JSON API endpoint to insert into `cpns`
+// send-cpn.php
+// Expects JSON payload via POST. Returns JSON response.
 
 header('Content-Type: application/json');
-include __DIR__ . '/../../link.php';   // adjust path if necessary
 
-// Read raw JSON
-$rawInput = file_get_contents('php://input');
-$data = json_decode($rawInput, true);
+// 1) Include DB connection
+include __DIR__ . '/../../link.php';  // adjust path to your mysqli connection
 
-$response = [
-    'success' => false,
-    'errors'  => [],
-    'data'    => null
+// 2) Read raw JSON from request body
+$raw = file_get_contents('php://input');
+$data = json_decode($raw, true);
+
+if (!is_array($data)) {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Invalid JSON payload.'
+    ]);
+    exit;
+}
+
+// 3) Validate required fields in $data
+$required = [
+    'client_id', 'marital_status', 'parity', 'n_children_alive',
+    'n_stillbirth', 'n_abortion', 'n_caesarian',
+    'last_born_birthdate', 'last_born_a_d', 'lmp', 'edd', 'age_gest',
+    'accompany', 'accompany_by', 'muac', 'ultrasound', 'pofa', 'alv',
+    'ppfp_counselling', 'ppfp_counselling_method', 'date_vac', 'itbn',
+    'itbn_date', 'arv', 'pmtct', 'observation'
 ];
 
-// Verify JSON
-if (json_last_error() !== JSON_ERROR_NONE) {
-    http_response_code(400);
-    $response['errors'][] = 'Invalid JSON payload.';
-    echo json_encode($response);
+$errors = [];
+
+// 4) Check each required key exists (even if empty string allowed in some)
+foreach ($required as $field) {
+    if (!array_key_exists($field, $data)) {
+        $errors[] = "Missing field: $field.";
+    }
+}
+
+// 5) Early exit on missing fields
+if ($errors) {
+    http_response_code(422);
+    echo json_encode([
+        'success' => false,
+        'errors'  => $errors
+    ]);
     exit;
 }
 
-// Required: client_id
-$client_id = isset($data['client_id']) ? (int)$data['client_id'] : 0;
+// 6) Extract & sanitize
+$client_id               = (int) $data['client_id'];
+$marital_status          = (int) $data['marital_status'];
+$parity                  = (int) $data['parity'];
+$n_children_alive        = (int) $data['n_children_alive'];
+$n_stillbirth            = (int) $data['n_stillbirth'];
+$n_abortion              = (int) $data['n_abortion'];
+$n_caesarian             = (int) $data['n_caesarian'];
+$last_born_birthdate     = trim($data['last_born_birthdate']);
+$last_born_a_d           = (int) $data['last_born_a_d'];
+$lmp                     = trim($data['lmp']);
+$edd                     = trim($data['edd']);
+$age_gest                = (int) $data['age_gest'];
+$accompany               = (int) $data['accompany'];
+$accompany_by            = trim($data['accompany_by']);
+$muac                    = trim($data['muac']);
+$ultrasound              = trim($data['ultrasound']);
+$pofa                    = trim($data['pofa']);
+$alv                     = (int) $data['alv'];
+$ppfp_counselling        = (int) $data['ppfp_counselling'];
+$ppfp_counselling_method = trim($data['ppfp_counselling_method']);
+$date_vac                = trim($data['date_vac']);
+$itbn                    = (int) $data['itbn'];
+$itbn_date               = trim($data['itbn_date']);
+$arv                     = (int) $data['arv'];
+$pmtct                   = (int) $data['pmtct'];
+$observation             = trim($data['observation']);
+
+// 7) Field‐by‐field validation
 if ($client_id <= 0) {
-    http_response_code(400);
-    $response['errors'][] = 'client_id is required and must be positive.';
-    echo json_encode($response);
-    exit;
+    $errors[] = "client_id must be a positive integer.";
 }
-
-// Extract & sanitize inputs (26 fields)
-$marital_status            = $data['marital_status']            ?? null;
-$parity                    = $data['parity']                    ?? null;
-$n_children_alive          = $data['n_children_alive']          ?? null;
-$n_stillbirth              = $data['n_stillbirth']              ?? null;
-$n_abortion                = $data['n_abortion']                ?? null;
-$n_caesarian               = $data['n_caesarian']               ?? null;
-$last_born_birthdate       = $data['last_born_birthdate']       ?? null;
-$last_born_a_d             = $data['last_born_a_d']             ?? null;
-$lmp                       = $data['lmp']                       ?? null;
-$edd                       = $data['edd']                       ?? null;
-$age_gest                  = $data['age_gest']                  ?? null;
-$accompany                 = isset($data['accompany']) ? (int)$data['accompany'] : 0;
-$accompany_by              = trim($data['accompany_by']          ?? '');
-$muac                      = trim($data['muac']                  ?? '');
-$ultrasound                = trim($data['ultrasound']            ?? '');
-$pofa                      = trim($data['pofa']                  ?? '');
-$alv                       = $data['alv']                       ?? null;
-$ppfp_counselling          = isset($data['ppfp_counselling']) ? (int)$data['ppfp_counselling'] : 0;
-$ppfp_counselling_method   = $data['ppfp_counselling_method']   ?? null;
-$date_vac                  = $data['date_vac']                  ?? null;
-$itbn                      = isset($data['itbn']) ? (int)$data['itbn'] : 0;
-$itbn_date                 = $data['itbn_date']                 ?? null;
-$arv                       = isset($data['arv']) ? (int)$data['arv'] : 0;
-$pmtct                     = isset($data['pmtct']) ? (int)$data['pmtct'] : 0;
-$observation               = trim($data['observation']          ?? '');
-
-// Helper to validate YYYY-MM-DD
-function isValidDate($d) {
-    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $d);
+if (!in_array($marital_status, [0,1,2,3], true)) {
+    $errors[] = "marital_status must be 0 (Single), 1 (Married), 2 (Divorced), or 3 (Widower).";
 }
-
-// Validate
-if (!is_numeric($marital_status)) {
-    $response['errors'][] = 'marital_status is required and must be integer.';
+if ($parity < 0) {
+    $errors[] = "parity must be a non‐negative integer.";
 }
-if (!is_numeric($parity)) {
-    $response['errors'][] = 'parity is required and must be integer.';
+if ($n_children_alive < 0) {
+    $errors[] = "n_children_alive must be a non‐negative integer.";
 }
-if (!is_numeric($n_children_alive)) {
-    $response['errors'][] = 'n_children_alive is required and must be integer.';
+if ($n_stillbirth < 0) {
+    $errors[] = "n_stillbirth must be a non‐negative integer.";
 }
-if (!is_numeric($n_stillbirth)) {
-    $response['errors'][] = 'n_stillbirth is required and must be integer.';
+if ($n_abortion < 0) {
+    $errors[] = "n_abortion must be a non‐negative integer.";
 }
-if (!is_numeric($n_abortion)) {
-    $response['errors'][] = 'n_abortion is required and must be integer.';
+if ($n_caesarian < 0) {
+    $errors[] = "n_caesarian must be a non‐negative integer.";
 }
-if (!is_numeric($n_caesarian)) {
-    $response['errors'][] = 'n_caesarian is required and must be integer.';
+// date format checks (YYYY‐MM‐DD)
+foreach (['last_born_birthdate','lmp','edd','date_vac','itbn_date'] as $d) {
+    if ($$d !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $$d)) {
+        $errors[] = "$d format must be YYYY‐MM‐DD.";
+    }
 }
-if ($last_born_birthdate !== null && $last_born_birthdate !== '' && !isValidDate($last_born_birthdate)) {
-    $response['errors'][] = 'last_born_birthdate must be YYYY-MM-DD if provided.';
+if (!in_array($last_born_a_d, [0,1], true)) {
+    $errors[] = "last_born_a_d must be 0 (Alive) or 1 (Dead).";
 }
-if (!in_array($last_born_a_d, ['0','1'], true)) {
-    $response['errors'][] = 'last_born_a_d must be "0" or "1".';
-}
-if (!$lmp || !isValidDate($lmp)) {
-    $response['errors'][] = 'lmp is required and must be YYYY-MM-DD.';
-}
-if (!$edd || !isValidDate($edd)) {
-    $response['errors'][] = 'edd is required and must be YYYY-MM-DD.';
-}
-if (!is_numeric($age_gest)) {
-    $response['errors'][] = 'age_gest is required and must be integer.';
+if ($age_gest < 0) {
+    $errors[] = "age_gest must be a non‐negative integer.";
 }
 if (!in_array($accompany, [0,1], true)) {
-    $response['errors'][] = 'accompany must be 0 or 1.';
+    $errors[] = "accompany must be 0 (No) or 1 (Yes).";
 }
 if ($accompany === 1 && $accompany_by === '') {
-    $response['errors'][] = 'accompany_by is required when accompany = 1.';
+    $errors[] = "accompany_by is required if accompany=1.";
 }
 if ($muac === '') {
-    $response['errors'][] = 'muac is required.';
+    $errors[] = "muac is required.";
 }
 if ($ultrasound === '') {
-    $response['errors'][] = 'ultrasound is required.';
+    $errors[] = "ultrasound is required.";
 }
 if ($pofa === '') {
-    $response['errors'][] = 'pofa is required.';
+    $errors[] = "pofa is required.";
 }
-if (!is_numeric($alv)) {
-    $response['errors'][] = 'alv is required and must be integer.';
+if ($alv < 0) {
+    $errors[] = "alv must be a non‐negative integer.";
 }
-if ($ppfp_counselling === 1 && !$ppfp_counselling_method) {
-    $response['errors'][] = 'ppfp_counselling_method is required when ppfp_counselling = 1.';
+if (!in_array($ppfp_counselling, [0,1], true)) {
+    $errors[] = "ppfp_counselling must be 0 (No) or 1 (Yes).";
 }
-if ($date_vac !== null && $date_vac !== '' && !isValidDate($date_vac)) {
-    $response['errors'][] = 'date_vac must be YYYY-MM-DD if provided.';
+if ($ppfp_counselling === 1 && $ppfp_counselling_method === '') {
+    $errors[] = "ppfp_counselling_method is required if ppfp_counselling=1.";
 }
 if (!in_array($itbn, [0,1], true)) {
-    $response['errors'][] = 'itbn must be 0 or 1.';
+    $errors[] = "itbn must be 0 (No) or 1 (Yes).";
 }
-if ($itbn === 1 && (!$itbn_date || !isValidDate($itbn_date))) {
-    $response['errors'][] = 'itbn_date is required and must be YYYY-MM-DD when itbn = 1.';
-}
-if ($itbn_date !== null && $itbn_date !== '' && !isValidDate($itbn_date)) {
-    $response['errors'][] = 'itbn_date must be YYYY-MM-DD if provided.';
+if ($itbn === 1 && $itbn_date === '') {
+    $errors[] = "itbn_date is required if itbn=1.";
 }
 if (!in_array($arv, [0,1], true)) {
-    $response['errors'][] = 'arv must be 0 or 1.';
+    $errors[] = "arv must be 0 or 1.";
 }
 if (!in_array($pmtct, [0,1], true)) {
-    $response['errors'][] = 'pmtct must be 0 or 1.';
+    $errors[] = "pmtct must be 0 or 1.";
+}
+if ($observation === '') {
+    $errors[] = "observation is required.";
 }
 
-// If any validation errors, return them
-if (!empty($response['errors'])) {
+// 8) On validation errors → 422 JSON response
+if (!empty($errors)) {
     http_response_code(422);
-    echo json_encode($response);
+    echo json_encode([
+        'success' => false,
+        'errors'  => $errors
+    ]);
     exit;
 }
 
-// Prepare INSERT (26 columns + NOW())
+// 9) Insert into cpns (26 placeholders + NOW() for created_at)
 $sql = "
-    INSERT INTO cpns (
-        client_id, marital_status, parity, n_children_alive,
-        n_stillbirth, n_abortion, n_caesarian, last_born_birthdate,
-        last_born_a_d, lmp, edd, age_gest, accompany, accompany_by,
-        muac, ultrasound, pofa, alv, ppfp_counselling,
-        ppfp_counselling_method, date_vac, itbn, itbn_date,
-        arv, pmtct, observation, created_at
-    ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()
-    )
+INSERT INTO cpns (
+    client_id,
+    marital_status,
+    parity,
+    n_children_alive,
+    n_stillbirth,
+    n_abortion,
+    n_caesarian,
+    last_born_birthdate,
+    last_born_a_d,
+    lmp,
+    edd,
+    age_gest,
+    accompany,
+    accompany_by,
+    muac,
+    ultrasound,
+    pofa,
+    alv,
+    ppfp_counselling,
+    ppfp_counselling_method,
+    date_vac,
+    itbn,
+    itbn_date,
+    arv,
+    pmtct,
+    observation,
+    created_at
+) VALUES (
+    ?,?,?,?,?,?,?,?, ?,?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?,?, ?, NOW()
+)
 ";
-$stmt = mysqli_prepare($link, $sql);
 
-// Bind 26 variables in order, so our type string has exactly 26 characters:
-$types = 'iiiiiiisississssisssisss';
-//             1234567 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26
+$stmt = mysqli_prepare($link, $sql);
+if (!$stmt) {
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Failed to prepare statement: ' . mysqli_error($link)
+    ]);
+    exit;
+}
+
+// 10) Types string must be exactly 26 characters, matching the 26 “?” placeholders
+$types = 'iiiiiiisissiissssii ssisiis'; 
+// Removing spaces from above manual example:  
+$types = 'iiiiiiisissiissssiissisiis';
+
+// Bind parameters in correct order (26 total)
 mysqli_stmt_bind_param(
     $stmt,
     $types,
@@ -194,18 +243,23 @@ mysqli_stmt_bind_param(
     $observation
 );
 
-// Execute
+// 11) Execute & return JSON
 if (mysqli_stmt_execute($stmt)) {
-    $newId = mysqli_insert_id($link);
-    $response['success'] = true;
-    $response['data'] = [
-        'id'      => $newId,
-        'message' => 'CPNS record created successfully.'
-    ];
-    echo json_encode($response);
+    http_response_code(201);
+    echo json_encode([
+        'success' => true,
+        'message' => 'CPNS record created successfully.',
+        'data'    => [
+            'id' => mysqli_insert_id($link),
+            'client_id' => $client_id
+        ]
+    ]);
 } else {
     http_response_code(500);
-    $response['errors'][] = 'Database insertion error: ' . mysqli_stmt_error($stmt);
-    echo json_encode($response);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Database error: ' . mysqli_stmt_error($stmt)
+    ]);
 }
+
 mysqli_stmt_close($stmt);
