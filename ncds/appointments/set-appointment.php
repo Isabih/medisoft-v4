@@ -9,9 +9,10 @@ $success = '';
 $error   = '';
 
 $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
-          strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+  strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
-function getAppointmentsByYear($client_id, $year) {
+function getAppointmentsByYear($client_id, $year)
+{
   require_once '../link2.php';
   $database = new Database();
   $conn     = $database->connect();
@@ -73,7 +74,8 @@ foreach ($appointments as $appt) {
   $appointmentsByDate[$dateString] = $appt;
 }
 
-function getStatusClass($appt, $date) {
+function getStatusClass($appt, $date)
+{
   return match ((int)$appt['status']) {
     0 => 'bg-secondary text-white',
     1 => 'bg-success text-white',
@@ -83,7 +85,8 @@ function getStatusClass($appt, $date) {
   };
 }
 
-function renderMonth($year, $month, $appointmentsByDate) {
+function renderMonth($year, $month, $appointmentsByDate)
+{
   $firstOfMonth = mktime(0, 0, 0, $month, 1, $year);
   $daysInMonth   = date('t', $firstOfMonth);
   $firstDayOfWeek = date('w', $firstOfMonth);
@@ -131,44 +134,44 @@ function renderMonth($year, $month, $appointmentsByDate) {
 
 if (!$isAjax):
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Client Appointments Calendar &ndash; <?= $year ?></title>
-  <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"> -->
-</head>
-<body>
-  <div class="container-fluid">
-    <ul class="nav nav-tabs mb-4" id="appointmentTabs" role="tablist">
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link active"
-          id="patient-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#patient"
-          type="button"
-          role="tab"
-        >
-          <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>'s Appointment
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link"
-          id="set-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#set"
-          type="button"
-          role="tab"
-        >
-          Set Appointment
-        </button>
-      </li>
-    </ul>
+  <!DOCTYPE html>
+  <html lang="en">
 
-    <div class="tab-content" id="appointmentTabsContent">
-<?php endif; ?>
+  <head>
+    <meta charset="UTF-8">
+    <title>Client Appointments Calendar &ndash; <?= $year ?></title>
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+  </head>
+
+  <body>
+    <div class="container-fluid">
+      <ul class="nav nav-tabs mb-4" id="appointmentTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link active"
+            id="patient-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#patient"
+            type="button"
+            role="tab">
+            <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>'s Appointment
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="set-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#set"
+            type="button"
+            role="tab">
+            Set Appointment
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="appointmentTabsContent">
+      <?php endif; ?>
       <!-- ── 6) Patient Appointments Calendar ── -->
       <div class="tab-pane fade <?= $isAjax ? 'show active' : 'show active' ?>" id="patient" role="tabpanel">
         <?php
@@ -211,8 +214,8 @@ if (!$isAjax):
   overflow: hidden;
   width: 1000px;
 ">
-  <!-- Decorative top border -->
-  <div style="
+            <!-- Decorative top border -->
+            <div style="
     position: absolute;
     top: 0;
     left: 0;
@@ -220,8 +223,8 @@ if (!$isAjax):
     height: 4px;
     background: linear-gradient(90deg, #00bcd4, #26c6da, #4dd0e1);
   "></div>
-  
-  <legend class="h5 mb-3" style="
+
+            <legend class="h5 mb-3" style="
     color: #006064;
     font-weight: 700;
     text-align: center;
@@ -233,13 +236,13 @@ if (!$isAjax):
     border: 1px solid #4dd0e1;
     box-shadow: 0 2px 8px rgba(0, 188, 212, 0.1);
   ">
-    Set Appointment for 
-    <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>
-  </legend>
+              Set Appointment for
+              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>
+            </legend>
 
-  <?php if (!$isAjax): ?>
-    <?php if ($success): ?>
-      <div class="alert alert-success" style="
+            <?php if (!$isAjax): ?>
+              <?php if ($success): ?>
+                <div class="alert alert-success" style="
         background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
         border: 1px solid #4caf50;
         border-radius: 8px;
@@ -249,8 +252,8 @@ if (!$isAjax):
         font-weight: 500;
         box-shadow: 0 2px 8px rgba(76, 175, 80, 0.1);
       "><?= $success ?></div>
-    <?php elseif ($error): ?>
-      <div class="alert alert-danger" style="
+              <?php elseif ($error): ?>
+                <div class="alert alert-danger" style="
         background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
         border: 1px solid #f44336;
         border-radius: 8px;
@@ -260,18 +263,17 @@ if (!$isAjax):
         font-weight: 500;
         box-shadow: 0 2px 8px rgba(244, 67, 54, 0.1);
       "><?= $error ?></div>
-    <?php endif; ?>
-  <?php endif; ?>
+              <?php endif; ?>
+            <?php endif; ?>
 
-  <form method="post">
-    <input
-      type="hidden"
-      name="service"
-      value="<?= htmlspecialchars($service ?? '') ?>"
-    >
-    
-    <div class="mb-3 text-start" style="margin-bottom: 25px;">
-      <label class="form-label" style="
+            <form method="post">
+              <input
+                type="hidden"
+                name="service"
+                value="<?= htmlspecialchars($service ?? '') ?>">
+
+              <div class="mb-3 text-start" style="margin-bottom: 25px;">
+                <label class="form-label" style="
         color: #00695c;
         font-weight: 600;
         font-size: 14px;
@@ -280,13 +282,13 @@ if (!$isAjax):
         text-transform: uppercase;
         letter-spacing: 0.5px;
       "> Appointment Date:</label>
-      <input
-        type="date"
-        name="app_date"
-        value="<?= date('Y-m-d') ?>"
-        class="form-control"
-        required
-        style="
+                <input
+                  type="date"
+                  name="app_date"
+                  value="<?= date('Y-m-d') ?>"
+                  class="form-control"
+                  required
+                  style="
           width: 100%;
           padding: 12px 16px;
           border: 2px solid #b2dfdb;
@@ -297,13 +299,12 @@ if (!$isAjax):
           transition: all 0.3s ease;
           box-shadow: 0 2px 4px rgba(0, 150, 136, 0.08);
         "
-        onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
-        onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'"
-      >
-    </div>
+                  onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
+                  onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'">
+              </div>
 
-    <div class="mb-3 text-start" style="margin-bottom: 25px;">
-      <label class="form-label" style="
+              <div class="mb-3 text-start" style="margin-bottom: 25px;">
+                <label class="form-label" style="
         color: #00695c;
         font-weight: 600;
         font-size: 14px;
@@ -312,11 +313,11 @@ if (!$isAjax):
         text-transform: uppercase;
         letter-spacing: 0.5px;
       "> Comorbidity:</label>
-      <select 
-        name="comorbidity" 
-        class="form-control" 
-        required
-        style="
+                <select
+                  name="comorbidity"
+                  class="form-control"
+                  required
+                  style="
           width: 100%;
           border: 2px solid #b2dfdb;
           border-radius: 8px;
@@ -327,33 +328,30 @@ if (!$isAjax):
           transition: all 0.3s ease;
           box-shadow: 0 2px 4px rgba(0, 150, 136, 0.08);
           appearance: none;
-          background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 4 5\"><path fill=\"%2300695c\" d=\"M2 0L0 2h4zm0 5L0 3h4z\"/></svg>');
           background-repeat: no-repeat;
           background-position: right 12px center;
           background-size: 12px;
           padding-right: 40px;
         "
-        onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
-        onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'"
-      >
-        <option value="" style="color: #757575;">Select a condition...</option>
-        <option value="1">Asthma</option>
-        <option value="2">Diabetes</option>
-        <option value="3">Hypertension</option>
-        <option value="4">Heart Failure</option>
-      </select>
-    </div>
+                  onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
+                  onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'">
+                  <option value="" style="color: #757575;">Select a condition...</option>
+                  <option value="1">Asthma</option>
+                  <option value="2">Diabetes</option>
+                  <option value="3">Hypertension</option>
+                  <option value="4">Heart Failure</option>
+                </select>
+              </div>
 
-    <input
-      type="hidden"
-      name="client_id"
-      value="<?= htmlspecialchars($code) ?>"
-    >
-    
-    <button 
-      type="submit" 
-      class="btn btn-primary w-100"
-      style="
+              <input
+                type="hidden"
+                name="client_id"
+                value="<?= htmlspecialchars($code) ?>">
+
+              <button
+                type="submit"
+                class="btn btn-primary w-100"
+                style="
         width: 100%;
         padding: 14px 20px;
         border: none;
@@ -370,92 +368,96 @@ if (!$isAjax):
         position: relative;
         overflow: hidden;
       "
-      onMouseOver="
+                onMouseOver="
         this.style.transform='translateY(-2px)';
         this.style.boxShadow='0 6px 20px rgba(0, 188, 212, 0.4)';
         this.style.background='linear-gradient(135deg, #26c6da 0%, #00acc1 100%)';
       "
-      onMouseOut="
+                onMouseOut="
         this.style.transform='translateY(0)';
         this.style.boxShadow='0 4px 15px rgba(0, 188, 212, 0.3)';
         this.style.background='linear-gradient(135deg, #00bcd4 0%, #0097a7 100%)';
       "
-      onMouseDown="this.style.transform='translateY(-1px)'"
-      onMouseUp="this.style.transform='translateY(-2px)'"
-    >
-       Save Appointment
-    </button>
-  </form>
-</fieldset>
+                onMouseDown="this.style.transform='translateY(-1px)'"
+                onMouseUp="this.style.transform='translateY(-2px)'">
+                Save Appointment
+              </button>
+            </form>
+          </fieldset>
         </div>
       </div>
-<?php if (!$isAjax): ?>
-    </div> <!-- tab-content -->
-  </div> <!-- container-fluid -->
+      <?php if (!$isAjax): ?>
+      </div> <!-- tab-content -->
+    </div> <!-- container-fluid -->
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-  <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const form = document.querySelector('#set form');
-    const successDiv = document.createElement('div');
-    const errorDiv = document.createElement('div');
-    successDiv.className = 'alert alert-success';
-    errorDiv.className = 'alert alert-danger';
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const form = document.querySelector('#set form');
+        const successDiv = document.createElement('div');
+        const errorDiv = document.createElement('div');
+        successDiv.className = 'alert alert-success';
+        errorDiv.className = 'alert alert-danger';
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
 
-      // Clear previous messages
-      successDiv.textContent = '';
-      errorDiv.textContent = '';
-      form.prepend(successDiv);
-      form.prepend(errorDiv);
-
-      const formData = new FormData(form);
-
-      try {
-        const response = await fetch(window.location.href, {
-          method: 'POST',
-          body: formData,
-          headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        });
-
-        if (response.ok) {
-          successDiv.textContent = 'Appointment saved successfully!';
-          errorDiv.textContent = '';
-
-          // Fetch updated calendar HTML
-          const calendarResponse = await fetch(window.location.href, {
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-          });
-          const html = await calendarResponse.text();
-
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(html, 'text/html');
-          const newPatientTabContent = doc.querySelector('#patient').innerHTML;
-          document.querySelector('#patient').innerHTML = newPatientTabContent;
-
-          // Switch to Appointments tab
-          const appointmentTabTrigger = document.querySelector('#patient-tab');
-          if (appointmentTabTrigger) {
-            const tab = new bootstrap.Tab(appointmentTabTrigger);
-            tab.show();
-          }
-
-          form.reset();
-        } else {
-          errorDiv.textContent = 'Failed to save appointment. Try again.';
+          // Clear previous messages
           successDiv.textContent = '';
-        }
-      } catch (err) {
-        errorDiv.textContent = 'Network error: ' + err.message;
-        successDiv.textContent = '';
-      }
-    });
-  });
-  </script>
+          errorDiv.textContent = '';
+          form.prepend(successDiv);
+          form.prepend(errorDiv);
 
-</body>
-</html>
+          const formData = new FormData(form);
+
+          try {
+            const response = await fetch(window.location.href, {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            });
+
+            if (response.ok) {
+              successDiv.textContent = 'Appointment saved successfully!';
+              errorDiv.textContent = '';
+
+              // Fetch updated calendar HTML
+              const calendarResponse = await fetch(window.location.href, {
+                headers: {
+                  'X-Requested-With': 'XMLHttpRequest'
+                }
+              });
+              const html = await calendarResponse.text();
+
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(html, 'text/html');
+              const newPatientTabContent = doc.querySelector('#patient').innerHTML;
+              document.querySelector('#patient').innerHTML = newPatientTabContent;
+
+              // Switch to Appointments tab
+              const appointmentTabTrigger = document.querySelector('#patient-tab');
+              if (appointmentTabTrigger) {
+                const tab = new bootstrap.Tab(appointmentTabTrigger);
+                tab.show();
+              }
+
+              form.reset();
+            } else {
+              errorDiv.textContent = 'Failed to save appointment. Try again.';
+              successDiv.textContent = '';
+            }
+          } catch (err) {
+            errorDiv.textContent = 'Network error: ' + err.message;
+            successDiv.textContent = '';
+          }
+        });
+      });
+    </script>
+
+  </body>
+
+  </html>
 <?php endif; ?>
