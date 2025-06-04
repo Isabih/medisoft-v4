@@ -1,5 +1,5 @@
 <?php
-require_once(__DIR__ . '/../config/Database.php');
+require_once(__DIR__ . '/../../link2.php');
 
 header("Content-Type: application/json");
 
@@ -24,4 +24,3 @@ $stmt = $conn->prepare($sql);
 $stmt->execute([$client_id, $date]);
 
 echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
-

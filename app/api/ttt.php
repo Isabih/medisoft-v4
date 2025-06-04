@@ -1,5 +1,5 @@
 <?php
-require_once '../config/database.php';
+require_once '../../link2.php';
 require_once '../models/ClientData.php';
 
 $clientId = $_GET['client_id'] ?? null;

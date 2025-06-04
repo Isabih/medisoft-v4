@@ -1,6 +1,6 @@
 <?php
 
-require_once '../config/Database.php';
+require_once '../../link2.php';
 require_once '../controllers/VitalSignsController.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
