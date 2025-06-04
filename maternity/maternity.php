@@ -291,7 +291,7 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
-                                        <?php include 'nurse-dashboard.php' ?>
+                                        <?php include 'dashboard.php' ?>
                                     </div>
                                 </section>
                             </div>
