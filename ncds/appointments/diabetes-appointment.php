@@ -13,7 +13,7 @@ $stmt = mysqli_prepare($link, "
            a.app_date,
            'Diabetes' AS type
       FROM appointement a
-      JOIN patients    c ON a.patient_id = c.client_id
+      JOIN patients    c ON a.client_id = c.patient_id
      WHERE a.status     = 1
        AND a.deleted    = 0
        AND a.comorbidity= 2
@@ -23,6 +23,12 @@ $stmt = mysqli_prepare($link, "
 mysqli_stmt_bind_param($stmt, 's', $filterDate);
 mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $cid, $name, $appDate, $type);
+
+// Check for errors
+if (mysqli_stmt_errno($stmt)) {
+  echo "<p class='text-danger'>Error fetching diabetes appointments: " . mysqli_stmt_error($stmt) . "</p>";
+  exit;  // Stop further execution if there's an error
+}
 
 $rows = [];
 while (mysqli_stmt_fetch($stmt)) {

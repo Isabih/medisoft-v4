@@ -58,7 +58,7 @@ include 'php/fun-opd.php';
         }
     </style>
 </head>
-<?php  ?>
+<?php ?>
 
 <body>
     <div class="container-fluid">
@@ -69,7 +69,6 @@ include 'php/fun-opd.php';
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
                         require_once __DIR__ . '/sections/patient.php';
                         $date_opd = $date;
@@ -91,7 +90,6 @@ include 'php/fun-opd.php';
                 </div>
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
                     aria-hidden="true">
-                    <!-- doctor's note -->
                     <?php
                     require_once __DIR__ . '/sections/doctor-notes.php';
                     ?>
@@ -104,7 +102,7 @@ include 'php/fun-opd.php';
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
                             if ($_GET['service'] == 10) {
                                 echo 'NCDs';
                             } else {
@@ -138,36 +136,36 @@ include 'php/fun-opd.php';
                     <div class="d-flex align-items-start">
                         <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
                             aria-orientation="vertical" style="width: 20%;">
-                            <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
-                            <button class="nav-link mb-1 active" id="v-pills-home-ncds-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-pills-home-ncds" type="button" role="tab" aria-controls="v-pills-home-ncds"
+                            <div class="nav-link mb-1 p-2 active"><?php was_here(); ?></div>
+                            <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                                 aria-selected="true">
                                 Consultation (drugs,acts,diag,..)
                             </button>
-                            <button class="nav-link mb-1" id="v-GroupName1Div-ncds-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName1Div-ncds" type="button" role="tab"
-                                aria-controls="v-GroupName1Div-ncds" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName1Div" type="button" role="tab"
+                                aria-controls="v-GroupName1Div" aria-selected="false">
                                 Patient Dashboard
                             </button>
-                            <button class="nav-link mb-1" id="v-GroupName2Div-ncds-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName2Div-ncds" type="button" role="tab"
-                                aria-controls="v-GroupName2Div-ncds" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName2Div" type="button" role="tab"
+                                aria-controls="v-GroupName2Div" aria-selected="false">
                                 Nurse Dashboard
                             </button>
-                            <button class="nav-link mb-1" id="v-GroupName3Div-ncds-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName3Div-ncds" type="button" role="tab"
-                                aria-controls="v-GroupName3Div-ncds" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName3Div" type="button" role="tab"
+                                aria-controls="v-GroupName3Div" aria-selected="false">
                                 Appointment
                             </button>
-                            <button class="nav-link mb-1" id="v-GroupName4Div-ncds-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName4Div-ncds" type="button" role="tab"
-                                aria-controls="v-GroupName4Div-ncds" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
+                                aria-controls="v-GroupName4Div" aria-selected="false">
                                 Set Appointment
                             </button>
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
-                            <div class="tab-pane fade show mr-4 active" id="v-pills-home-ncds" role="tabpanel"
-                                aria-labelledby="v-pills-home-ncds-tab">
+                            <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
+                                aria-labelledby="v-pills-home-tab">
                                 <?php
                                 require_once __DIR__ . '/../app/views/manage_consult.php';
                                 ?>
@@ -176,22 +174,22 @@ include 'php/fun-opd.php';
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                                 </div>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName1Div-ncds" role="tabpanel"
-                                aria-labelledby="v-GroupName1Div-ncds-tab" style="height: auto;">
+                            <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
+                                aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <?php include 'patient-dashboard.php' ?>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName2Div-ncds" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-ncds-tab" style="height: auto;">
+                            <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
+                                aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
                                         <?php include 'nurse-dashboard.php' ?>
                                     </div>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName3Div-ncds" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-ncds-tab" style="height: auto;">
+                            <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
+                                aria-labelledby="v-GroupName3Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-12 ">
@@ -200,8 +198,8 @@ include 'php/fun-opd.php';
                                     </div>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div-ncds" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-ncds-tab" style="height: 680px;overflow-x: hidden;">
+                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+                                aria-labelledby="v-GroupName4Div-tab" style="height: 680px;overflow-x: hidden;">
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-12 ">
@@ -221,5 +219,4 @@ include 'php/fun-opd.php';
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
 </html>
