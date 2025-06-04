@@ -30,47 +30,4 @@ document.getElementById("completeBtn").addEventListener("click", () => {
     });
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const clientIdEl = document.getElementById("musaClientId");
-  const dateEl = document.getElementById("musaClientDate");
-  const itemEl = document.getElementById("musaItem");
-  const musaBtn = document.getElementById("musaBtn");
 
-  if (!clientIdEl || !dateEl || !itemEl || !musaBtn) {
-    console.error("Missing form element(s)");
-    return;
-  }
-
-  const clientId = clientIdEl.value;
-  const date = dateEl.value;
-  const item = itemEl.value;
-
-  if (!clientId || !date || !item) {
-    console.warn("Required values are missing:", { clientId, date, item });
-    return;
-  }
-
-  fetch(
-    `http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
-  )
-    .then((response) => response.json())
-    .then((data) => {
-      if (data.status === "exists") {
-        musaBtn.classList.remove("btn-primary");
-        musaBtn.classList.add("btn-success");
-        musaBtn.style.background = "green";
-        musaBtn.style.color = "white";
-        musaBtn.innerText = "Already Submitted";
-        musaBtn.disabled = true;
-      } else {
-        musaBtn.disabled = false;
-      }
-    })
-    .catch((error) => {
-      console.error("Error checking TM status:", error);
-    });
-});
-
-// document.getElementById("payer-btn").addEventListener("click", (e) => {
-//   alert("Button clicked!");
-// });
