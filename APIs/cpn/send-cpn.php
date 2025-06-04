@@ -1,13 +1,16 @@
 <?php
 // send-cpn.php
-// Expects JSON payload via POST. Returns JSON response.
+// -----------------------------------------------------
+// Usage: POST raw JSON to this endpoint to insert into
+// the `cpns` table. Returns JSON responses.
+// -----------------------------------------------------
 
 header('Content-Type: application/json');
 
-// 1) Include DB connection
-include __DIR__ . '/../../link.php';  // adjust path to your mysqli connection
+// 1) Include your MySQLi connection
+include __DIR__ . '/../../link.php';  // adjust path if needed
 
-// 2) Read raw JSON from request body
+// 2) Read raw JSON from request
 $raw = file_get_contents('php://input');
 $data = json_decode($raw, true);
 
@@ -20,27 +23,46 @@ if (!is_array($data)) {
     exit;
 }
 
-// 3) Validate required fields in $data
+// 3) List of expected fields
 $required = [
-    'client_id', 'marital_status', 'parity', 'n_children_alive',
-    'n_stillbirth', 'n_abortion', 'n_caesarian',
-    'last_born_birthdate', 'last_born_a_d', 'lmp', 'edd', 'age_gest',
-    'accompany', 'accompany_by', 'muac', 'ultrasound', 'pofa', 'alv',
-    'ppfp_counselling', 'ppfp_counselling_method', 'date_vac', 'itbn',
-    'itbn_date', 'arv', 'pmtct', 'observation'
+    'client_id',
+    'marital_status',
+    'parity',
+    'n_children_alive',
+    'n_stillbirth',
+    'n_abortion',
+    'n_caesarian',
+    'last_born_birthdate',
+    'last_born_a_d',
+    'lmp',
+    'edd',
+    'age_gest',
+    'accompany',
+    'accompany_by',
+    'muac',
+    'ultrasound',
+    'pofa',
+    'alv',
+    'ppfp_counselling',
+    'ppfp_counselling_method',
+    'date_vac',
+    'itbn',
+    'itbn_date',
+    'arv',
+    'pmtct',
+    'observation'
 ];
 
+// 4) Verify presence of all keys
 $errors = [];
-
-// 4) Check each required key exists (even if empty string allowed in some)
 foreach ($required as $field) {
     if (!array_key_exists($field, $data)) {
         $errors[] = "Missing field: $field.";
     }
 }
 
-// 5) Early exit on missing fields
-if ($errors) {
+// If any missing, return 422
+if (!empty($errors)) {
     http_response_code(422);
     echo json_encode([
         'success' => false,
@@ -49,7 +71,7 @@ if ($errors) {
     exit;
 }
 
-// 6) Extract & sanitize
+// 5) Extract & sanitize values
 $client_id               = (int) $data['client_id'];
 $marital_status          = (int) $data['marital_status'];
 $parity                  = (int) $data['parity'];
@@ -77,7 +99,7 @@ $arv                     = (int) $data['arv'];
 $pmtct                   = (int) $data['pmtct'];
 $observation             = trim($data['observation']);
 
-// 7) Field‐by‐field validation
+// 6) Field‐by‐field validation
 if ($client_id <= 0) {
     $errors[] = "client_id must be a positive integer.";
 }
@@ -99,23 +121,29 @@ if ($n_abortion < 0) {
 if ($n_caesarian < 0) {
     $errors[] = "n_caesarian must be a non‐negative integer.";
 }
-// date format checks (YYYY‐MM‐DD)
-foreach (['last_born_birthdate','lmp','edd','date_vac','itbn_date'] as $d) {
-    if ($$d !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $$d)) {
-        $errors[] = "$d format must be YYYY‐MM‐DD.";
+$datesToCheck = [
+    'last_born_birthdate' => $last_born_birthdate,
+    'lmp'                 => $lmp,
+    'edd'                 => $edd,
+    'date_vac'            => $date_vac,
+    'itbn_date'           => $itbn_date
+];
+foreach ($datesToCheck as $field => $val) {
+    if ($val !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $val)) {
+        $errors[] = "$field must be in YYYY-MM-DD format.";
     }
 }
 if (!in_array($last_born_a_d, [0,1], true)) {
     $errors[] = "last_born_a_d must be 0 (Alive) or 1 (Dead).";
 }
 if ($age_gest < 0) {
-    $errors[] = "age_gest must be a non‐negative integer.";
+    $errors[] = "age_gest must be a non-negative integer.";
 }
 if (!in_array($accompany, [0,1], true)) {
     $errors[] = "accompany must be 0 (No) or 1 (Yes).";
 }
 if ($accompany === 1 && $accompany_by === '') {
-    $errors[] = "accompany_by is required if accompany=1.";
+    $errors[] = "accompany_by is required when accompany=1.";
 }
 if ($muac === '') {
     $errors[] = "muac is required.";
@@ -127,19 +155,19 @@ if ($pofa === '') {
     $errors[] = "pofa is required.";
 }
 if ($alv < 0) {
-    $errors[] = "alv must be a non‐negative integer.";
+    $errors[] = "alv must be a non-negative integer.";
 }
 if (!in_array($ppfp_counselling, [0,1], true)) {
-    $errors[] = "ppfp_counselling must be 0 (No) or 1 (Yes).";
+    $errors[] = "ppfp_counselling must be 0 or 1.";
 }
 if ($ppfp_counselling === 1 && $ppfp_counselling_method === '') {
-    $errors[] = "ppfp_counselling_method is required if ppfp_counselling=1.";
+    $errors[] = "ppfp_counselling_method is required when ppfp_counselling=1.";
 }
 if (!in_array($itbn, [0,1], true)) {
-    $errors[] = "itbn must be 0 (No) or 1 (Yes).";
+    $errors[] = "itbn must be 0 or 1.";
 }
 if ($itbn === 1 && $itbn_date === '') {
-    $errors[] = "itbn_date is required if itbn=1.";
+    $errors[] = "itbn_date is required when itbn=1.";
 }
 if (!in_array($arv, [0,1], true)) {
     $errors[] = "arv must be 0 or 1.";
@@ -151,7 +179,7 @@ if ($observation === '') {
     $errors[] = "observation is required.";
 }
 
-// 8) On validation errors → 422 JSON response
+// 7) Return validation errors if any
 if (!empty($errors)) {
     http_response_code(422);
     echo json_encode([
@@ -161,7 +189,7 @@ if (!empty($errors)) {
     exit;
 }
 
-// 9) Insert into cpns (26 placeholders + NOW() for created_at)
+// 8) Prepare the INSERT statement (27 columns including created_at)
 $sql = "
 INSERT INTO cpns (
     client_id,
@@ -192,10 +220,15 @@ INSERT INTO cpns (
     observation,
     created_at
 ) VALUES (
-    ?,?,?,?,?,?,?,?, ?,?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?,?, ?, NOW()
+    ?,?,?,?,?,?,?,?,      # 1-8
+    ?,?,?,?,?,            # 9-13
+    ?,?,?,?,?,?,?,?,? ,   # 14-20
+    ?,?,?,?,?,?,          # 21-26
+    NOW()                 # created_at
 )
 ";
 
+// 9) Prepare statement
 $stmt = mysqli_prepare($link, $sql);
 if (!$stmt) {
     http_response_code(500);
@@ -206,51 +239,79 @@ if (!$stmt) {
     exit;
 }
 
-// 10) Types string must be exactly 26 characters, matching the 26 “?” placeholders
-$types = 'iiiiiiisissiissssii ssisiis'; 
-// Removing spaces from above manual example:  
-$types = 'iiiiiiisissiissssiissisiis';
+// 10) Build the types string (26 characters for 26 placeholders)
+// Breakdown (1–26):
+// 1: i  client_id
+// 2: i  marital_status
+// 3: i  parity
+// 4: i  n_children_alive
+// 5: i  n_stillbirth
+// 6: i  n_abortion
+// 7: i  n_caesarian
+// 8: s  last_born_birthdate
+// 9: i  last_born_a_d
+// 10: s lmp
+// 11: s edd
+// 12: i age_gest
+// 13: i accompany
+// 14: s accompany_by
+// 15: s muac
+// 16: s ultrasound
+// 17: s pofa
+// 18: i alv
+// 19: i ppfp_counselling
+// 20: s ppfp_counselling_method
+// 21: s date_vac
+// 22: i itbn
+// 23: s itbn_date
+// 24: i arv
+// 25: i pmtct
+// 26: s observation
 
-// Bind parameters in correct order (26 total)
+$types = 'iiiiiiisissiissssii ssisiis';
+// Remove spaces: "iiiiiiisissiissssiissisiis"
+$types = str_replace(' ', '', $types);
+
+// 11) Bind parameters in exactly the above order
 mysqli_stmt_bind_param(
     $stmt,
     $types,
-    $client_id,
-    $marital_status,
-    $parity,
-    $n_children_alive,
-    $n_stillbirth,
-    $n_abortion,
-    $n_caesarian,
-    $last_born_birthdate,
-    $last_born_a_d,
-    $lmp,
-    $edd,
-    $age_gest,
-    $accompany,
-    $accompany_by,
-    $muac,
-    $ultrasound,
-    $pofa,
-    $alv,
-    $ppfp_counselling,
-    $ppfp_counselling_method,
-    $date_vac,
-    $itbn,
-    $itbn_date,
-    $arv,
-    $pmtct,
-    $observation
+    $client_id,                // i
+    $marital_status,           // i
+    $parity,                   // i
+    $n_children_alive,         // i
+    $n_stillbirth,             // i
+    $n_abortion,               // i
+    $n_caesarian,              // i
+    $last_born_birthdate,      // s
+    $last_born_a_d,            // i
+    $lmp,                      // s
+    $edd,                      // s
+    $age_gest,                 // i
+    $accompany,                // i
+    $accompany_by,             // s
+    $muac,                     // s
+    $ultrasound,               // s
+    $pofa,                     // s
+    $alv,                      // i
+    $ppfp_counselling,         // i
+    $ppfp_counselling_method,  // s
+    $date_vac,                 // s
+    $itbn,                     // i
+    $itbn_date,                // s
+    $arv,                      // i
+    $pmtct,                    // i
+    $observation               // s
 );
 
-// 11) Execute & return JSON
+// 12) Execute and return JSON
 if (mysqli_stmt_execute($stmt)) {
     http_response_code(201);
     echo json_encode([
         'success' => true,
         'message' => 'CPNS record created successfully.',
         'data'    => [
-            'id' => mysqli_insert_id($link),
+            'id'        => mysqli_insert_id($link),
             'client_id' => $client_id
         ]
     ]);
