@@ -74,9 +74,11 @@ if (isset($_POST['periode'])) {
                   ?>
                 </div>
                 <div class="col-md-3 d-flex">
-                  <input type="date" class="form-control" value="<?php echo date('Y-m-d') ?>" name="date1">
+                  <input type="date" class="form-control" value="<?php echo date('Y-m-d') ?>"
+                    name="date1">
                   &nbsp;&nbsp;To&nbsp;&nbsp;
-                  <input type="date" class="form-control" value="<?php echo date('Y-m-d') ?>" name="date2">
+                  <input type="date" class="form-control" value="<?php echo date('Y-m-d') ?>"
+                    name="date2">
                 </div>
                 <div class="col-md-2"><button class="btn btn-primary"><span>OK</span></button></div>
               </div>
@@ -97,7 +99,7 @@ if (isset($_POST['periode'])) {
               $choice = $_POST['item_id'];
               $date1 = $_POST['date1'];
               $date2 = $_POST['date2'];
-              echo '<tr class="table-primary"><th colspan="15">';
+              echo '<tr class="table-primary"><th colspan="16">';
               if (empty($choice))
                 echo '<font color=salmon size=+1>Select exam first...</font>';
               else

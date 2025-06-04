@@ -55,7 +55,8 @@ if (!$_SESSION['valid_user']) {
                   <span class="input-group-text">Date :</span>
                 </div>
                 <div class="col-2 mb-1">
-                  <input type="date" name="date1" value="<?= date('Y-m-d') ?>" class="form-control" aria-describedby="button-addon2">
+                  <input type="date" name="date1" value="<?= date('Y-m-d') ?>" class="form-control"
+                    aria-describedby="button-addon2">
                 </div>
                 <div class="col-1 mb-1">
                   <button class="btn btn-outline-primary" type="submit" id="button-addon2">OK</button>
@@ -64,7 +65,8 @@ if (!$_SESSION['valid_user']) {
               </div>
               <div class="row col col-xs-8 col-sm-8 col-md-8 col-lg-8">
                 <div class="col-xs-12 col-sm-6 col-md-6 col-lg-8" style="padding: 10px">
-                  <input type="text" class="form-control mx-4 border border-warning" size="7" placeholder="Searching" id="searchInput">
+                  <input type="text" class="form-control mx-4 border border-warning" size="7"
+                    placeholder="Searching" id="searchInput">
                 </div>
               </div>
             </div>
@@ -74,7 +76,8 @@ if (!$_SESSION['valid_user']) {
       </div>
       <div class="row">
         <div class="card-body ">
-          <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+          <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
+            cellpadding="0">
 
 
             <tbody id="tableBody">
@@ -93,8 +96,10 @@ if (!$_SESSION['valid_user']) {
               ?>
                 Patient(s) on the list</button></center><br />
 
-                <center><!--<table style="font-size:13px; border-collapse: collapse;"  width="400" border="1" cellspacing="0" cellpadding="0">-->
-                  <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+                <center>
+                  <!--<table style="font-size:13px; border-collapse: collapse;"  width="400" border="1" cellspacing="0" cellpadding="0">-->
+                  <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;"
+                    cellspacing="0" cellpadding="0">
                     <tr bgcolor="#CCCCCC">
                       <th colspan="5" style="font-size:20px;">
                         <center>Waiting List</center>
@@ -126,14 +131,14 @@ if (!$_SESSION['valid_user']) {
                   }
 
                   $i = 0;
-                  $client_infos = "SELECT DISTINCT p.beneficiary, p.insurance, o.date, o.service, o.done, o.client_id
+                  $client_infos = "SELECT DISTINCT p.beneficiary, i.insurance, o.date, o.service, o.done, o.client_id
                   FROM orders o
-                  LEFT JOIN acts a ON o.client_id = a.patient_id
                   LEFT JOIN patients p ON o.client_id = p.patient_id
+                  LEFT JOIN acts a ON o.client_id = p.patient_id
                   LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
                   LEFT JOIN insurances i ON ip.insu_id = i.id
                   WHERE p.patient_id=o.client_id 
-                  AND o.item=acts.act_id AND o.type='laboratoire' AND o.done=0 AND o.date='$date1' AND o.discharge=0";
+                  AND o.item=a.act_id AND o.type='laboratoire' AND o.done=0 AND o.date='$date1' AND o.discharge=0";
 
                   $qry_run = mysqli_query($link, $client_infos);
                   if (!$qry_run) {
@@ -153,7 +158,7 @@ if (!$_SESSION['valid_user']) {
                       echo '<tr bgcolor="#FFF">';
                     }
 
-                    echo '<form action="../laboratory.php?code=' . $code . '&service=' . $service . '&insu=' . $insu . '&date=' . $date .'" method="POST" target="_blank" name="form1">';
+                    echo '<form action="../laboratory.php?code=' . $code . '&service=' . $service . '&insu=' . $insu . '&date=' . $date . '" method="POST" target="_blank" name="form1">';
                     echo '<td><center>' . $i . '</center></td>';
                     echo '<td>' . ucfirst($rows['beneficiary']) . '</td>';
                     echo '<td><center>' . $code . '</center></td>';
