@@ -15,7 +15,7 @@ if(!$_SESSION['valid_user']){
 } 
 ?>
 <?php
-include('link.php');
+include('../../link.php');
 if (isset($_POST["order"])) 
 {
 $user=$_SESSION['name'];

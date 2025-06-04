@@ -16,7 +16,7 @@
   }
   ?>
   <?php
-  include('link.php');
+  include('../../link.php');
   ?>
   <style>
     .coment:hover {
