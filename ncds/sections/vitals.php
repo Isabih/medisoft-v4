@@ -1,5 +1,5 @@
 <?php
-
+//alert 
 $clientId = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 
@@ -67,20 +67,18 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
         }
     }
 }
-
 // Process pressure
 $monthlyPressure = [];
 
 if (!empty($pressureJson)) {
     $pressureData = json_decode($pressureJson, true);
-
+    
     if (is_array($pressureData) && isset($pressureData['vitals']) && is_array($pressureData['vitals'])) {
         foreach ($pressureData['vitals'] as $row) {
             if (empty($row['date']) || empty($row['vitael']) || !isset($row['value'])) {
                 error_log("Skipping incomplete pressure data row: " . json_encode($row));
                 continue;
             }
-
             $timestamp = strtotime($row['date']);
             if (!$timestamp) {
                 error_log("Invalid date format in pressure data: " . $row['date']);
@@ -90,11 +88,11 @@ if (!empty($pressureJson)) {
             $month = (int)date('n', $timestamp);
             $label = $row['vitael'];
             $value = $row['value'];
-
+            
             if (!isset($monthlyPressure[$month])) {
                 $monthlyPressure[$month] = [];
             }
-
+            
             $monthlyPressure[$month][$label] = $value;
         }
     } else {
@@ -105,11 +103,39 @@ if (!empty($pressureJson)) {
 }
 
 // Process lab results
+$labResults = [];
+
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
     foreach ($dataDecoded['lab_results'] as $lab) {
+        $examId = (int)$lab['exam_id'];
+
+        // Skip if not within window
+        if (isset($lab['within_window']) && !$lab['within_window']) {
+            continue;
+        }
+
+        // Skip if mois not set
+        if (!isset($lab['mois'])) {
+            continue;
+        }
+
+        $mois = (int)$lab['mois'];
+
+        // Filter mois for exam 17 (mois multiples of 3 except 0)
+        if ($examId === 17) {
+            if ($mois === 0 || $mois % 3 !== 0) {
+                continue;
+            }
+        } else {
+            // For other exams, mois multiples of 6 except 0
+            if ($mois === 0 || $mois % 6 !== 0) {
+                continue;
+            }
+        }
+
         if (isset($lab['pos_neg_result'])) {
             if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-                $labResults[$lab['exam_id']] = $lab['comment'];
+                $labResults[$examId][$mois] = $lab['comment'];
             } else {
                 $status = match ((int)$lab['pos_neg_result']) {
                     1 => 'Positive',
@@ -117,8 +143,11 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
                     4 => 'Not Done',
                     default => 'Unknown'
                 };
-                $labResults[$lab['exam_id']] = $status;
+                $labResults[$examId][$mois] = $status;
             }
         }
     }
 }
+
+// Debug print to verify structure - remove in production
+// echo '<pre>' . print_r($labResults, true) . '</pre>';

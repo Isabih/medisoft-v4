@@ -1,6 +1,6 @@
 <?php
 
-require_once '../config/database.php';
+require_once '../config/Database.php';
 require_once '../controllers/VitalSignsController.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
@@ -18,3 +18,8 @@ $dbh = $database->connect();
 
 $controller = new VitalSignsController($dbh);
 $controller->getVitalSigns($clientId, $date);
+
+
+// admin
+
+// kabuyedm
