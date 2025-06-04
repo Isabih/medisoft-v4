@@ -114,8 +114,8 @@ $date = $_GET['date'];
         <input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
 
         <td>&nbsp;Period:&nbsp;&nbsp;From</td>
-        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input type="date"
-            size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
+        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input
+            type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
         <td><button class="button"><span>OK</span></button></td>
       </tr>
     </table>
@@ -177,14 +177,19 @@ $date = $_GET['date'];
         $i = 0;
         $j = 0;
         $tot = 0;
-        $med = "SELECT DISTINCT orders.client_id,insurance,sector, cellule,village,beneficiary,sex,age,department_aff,service,orders.date,service FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+        $med = "SELECT DISTINCT o.client_id,i.insurance,sector, cellule,village,beneficiary,sex,age,department_aff,service,o.date,service FROM 
+        orders o,patients  p
+                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE  
+        o.client_id = p.patient_id AND o.service='$service' AND o.date BETWEEN '$p1' AND '$p2' order by o.date";
         $retvalmed = mysqli_query($link, $med);
         if (!$retvalmed) {
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
           $i++;
-          $client = $rowmed['patient_id'];
+          $client = $rowmed['client_id'];
           $ben = $rowmed['beneficiary'];
           $serv = $rowmed['service'];
           $sector = $rowmed['sector'];
@@ -235,9 +240,9 @@ $date = $_GET['date'];
             case "15":
               $service1 = 'PHYSIOTHERAPY';
               break;
-              // case "16":
-              //   $service1 = 'OPTHALMOLOGY';
-              //   break;
+            // case "16":
+            //   $service1 = 'OPTHALMOLOGY';
+            //   break;
             default:
               //echo "No Insurance";
           }
