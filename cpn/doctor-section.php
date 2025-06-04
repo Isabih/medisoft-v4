@@ -451,7 +451,7 @@ document.getElementById('cpnsForm').addEventListener('submit', async function(e)
         const formData = collectFormData();
         
         // Make API call - FIXED URL PATH
-        const response = await fetch('/hie/medisoft/APIs/cpn/send-cpn.php', {
+        const response = await fetch('send-cpn.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
