@@ -244,15 +244,15 @@
 			}
 			echo $p1;
 			$i = 0;
-			$analy = "SELECT DISTINCT p.client_id, ip.categorie, p.beneficiary, i.insurance, 
+			$analy = "SELECT DISTINCT o.client_id, ip.categorie, p.beneficiary, i.insurance, 
                 p.age, o.date, o.time  
        FROM orders o
         LEFT JOIN patients p ON o.client_id = p.patient_id
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
-            WHERE o.client_id=p.patient_id  
-				o.period = '$p1' AND o.type = 'hospitalisation'  ORDER BY o.time, p.patient_id, p.categorie, 
-                p.beneficiary, p.insurance, p.age, o.date DESC";
+            WHERE o.client_id=p.patient_id AND 
+				o.period = '$p1' AND o.type = 'hospitalisation'  ORDER BY o.time, p.patient_id, ip.categorie, 
+                p.beneficiary, i.insurance, p.age, o.date DESC";
 			$retvalanaly = mysqli_query($link, $analy);
 			if (!$retvalanaly) {
 				die('Could not get data: ' . mysqli_error($link));
@@ -326,7 +326,7 @@
 				}
 				echo '</td>';
 				echo '<td style="width:140px;">';
-				$retv = mysqli_query($link, "SELECT DISTINCT entry_date,exit_date FROM hospital WHERE client_id=$code AND date='$date'");
+				$retv = mysqli_query($link, "SELECT DISTINCT entry_date,exit_date FROM hospitals WHERE client_id=$code AND date='$date'");
 				if (!$retv) {
 					die('Could not get data: ' . mysqli_error($con));
 				}
