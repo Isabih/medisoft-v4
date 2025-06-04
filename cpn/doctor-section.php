@@ -433,61 +433,62 @@
     }
 
     // Handle form submission
-    document.getElementById('cpnsForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
+    // Handle form submission
+document.getElementById('cpnsForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    // Validate form
+    if (!validateForm()) {
+        showError('Please fill in all required fields.');
+        return;
+    }
+    
+    // Set loading state
+    setLoadingState(true);
+    
+    try {
+        // Collect form data
+        const formData = collectFormData();
         
-        // Validate form
-        if (!validateForm()) {
-            showError('Please fill in all required fields.');
-            return;
+        // Make API call - FIXED URL PATH
+        const response = await fetch('/hie/medisoft/APIs/cpn/send-cpn.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok && result.success) {
+            // Success
+            showSuccess(result.message || 'CPNS data saved successfully!');
+            
+            // Reset form
+            document.getElementById('cpnsForm').reset();
+            
+            // Reload page after 2 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+            
+        } else {
+            // Error from API
+            const errorMessage = result.message || 'Failed to save data. Please try again.';
+            const errors = result.errors || [];
+            showError(errorMessage, errors);
         }
         
-        // Set loading state
-        setLoadingState(true);
-        
-        try {
-            // Collect form data
-            const formData = collectFormData();
-            
-            // Make API call
-            const response = await fetch('http://localhost/hie/medisoft/APIs/cpn/send-cpn.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData)
-            });
-            
-            const result = await response.json();
-            
-            if (response.ok && result.success) {
-                // Success
-                showSuccess(result.message || 'CPNS data saved successfully!');
-                
-                // Reset form
-                document.getElementById('cpnsForm').reset();
-                
-                // Reload page after 2 seconds
-                setTimeout(() => {
-                    window.location.reload();
-                }, 2000);
-                
-            } else {
-                // Error from API
-                const errorMessage = result.message || 'Failed to save data. Please try again.';
-                const errors = result.errors || [];
-                showError(errorMessage, errors);
-            }
-            
-        } catch (error) {
-            // Network or other errors
-            console.error('Error:', error);
-            showError('Network error. Please check your connection and try again.');
-        } finally {
-            // Remove loading state
-            setLoadingState(false);
-        }
-    });
+    } catch (error) {
+        // Network or other errors
+        console.error('Error:', error);
+        showError('Network error. Please check your connection and try again.');
+    } finally {
+        // Remove loading state
+        setLoadingState(false);
+    }
+});
 
     // Initialize form on page load
     document.addEventListener('DOMContentLoaded', function() {
