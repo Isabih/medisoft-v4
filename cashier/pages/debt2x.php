@@ -19,7 +19,7 @@ if(!$_SESSION['valid_user']){
 <div  style=" width:100%; box-shadow: 0px 0px 5px 0px #000; border: 1px solid #09F; overflow:auto;background-color:#FFF; left: 4px; top: 35px;">
 
 <?php
-include('link.php');
+include('../../link.php');
 
 if (isset($_POST['pay'])) {
     $dette = $_POST['dette_id'];
