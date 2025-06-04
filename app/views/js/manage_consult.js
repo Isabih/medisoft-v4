@@ -389,6 +389,27 @@ function checkQuantityConsumDetail() {
     $("#okConsult").prop("disabled", true);
   }
 }
+// consultation
+function checkQuantityConsum() {
+  let availableQtyDetail = parseInt($("#qttyConsum").val() || 0);
+  let enteredQty = parseInt($("#quantityConsum").val() || 0);
+  let feedback = $("#qtyconsum-feedback");
+
+  if (enteredQty > availableQtyDetail) {
+    feedback.html(
+      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`
+    );
+    $("#okConsult").prop("disabled", true);
+  } else if (availableQtyDetail > 0 && enteredQty > 0) {
+    feedback.html(
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`
+    );
+    $("#okConsult").prop("disabled", false);
+  } else {
+    feedback.html("");
+    $("#okConsult").prop("disabled", true);
+  }
+}
 
 function insertValueConsult(consult) {
   document.getElementById("searchConsult").value = consult.act;
@@ -427,7 +448,7 @@ function insertValueConsum(consum) {
   document.getElementById("searchConsum").value = consum.name_consommable;
   document.getElementById("priceConsum").value = consum.unit_price;
   document.getElementById("consum_id").value = consum.id;
-  document.getElementById("qttyConsumDetail").value = consum.qtty;
+  document.getElementById("qttyConsum").value = consum.qtty;
   document.getElementById("searchResultsConsum").innerHTML = "";
   document
     .getElementById("searchResultsConsum")
