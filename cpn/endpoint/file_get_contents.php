@@ -1,5 +1,5 @@
 <?php
-$response = file_get_contents("http://localhost/hie/medisoft/medisoft-API/APIs/all_patients.php?code=2181");
+$response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=2181");
 
 // Check if response is valid before decoding
 if ($response === FALSE) {
