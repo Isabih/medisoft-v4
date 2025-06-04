@@ -86,7 +86,7 @@ $services = getClientService($code, $date);
 							?>
 						</div>
 						<div class="col-md-8 d-flex align-items-center justify-content-end gap-3 rounded">
-							<div id="result" class="mt-1"></div>
+							<!-- <div id="result" class="mt-1"></div> -->
 							<?php if ($insu == "MUSA"): ?>
 
 								<!-- tm musa -->
@@ -106,9 +106,9 @@ $services = getClientService($code, $date);
 
 								<?php
 								if ($cat == 1) {
-									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
 								} else {
-									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
 								}
 								?>
 
@@ -163,5 +163,8 @@ $services = getClientService($code, $date);
 <!-- <script src="../app/views/js/manage_tot_insurance.js"></script> -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
+<script>
+
+</script>
 
 </html>
