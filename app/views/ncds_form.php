@@ -121,7 +121,7 @@
         }
       });
     });
-  });
+});
 
   document.addEventListener('change', function (event) {
     const target = event.target;
@@ -152,7 +152,7 @@
         }
       });
     }
-  });
+});
 
   function loadInsertedValues(client_id, date = null) {
     fetch(base_url + `app/api/fetch_ncds.php?client_id=${client_id}&date=${date || ''}`, {
