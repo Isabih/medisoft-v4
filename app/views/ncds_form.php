@@ -96,7 +96,7 @@
 
 <script>
   document.querySelectorAll('.live-input').forEach(input => {
-    input.addEventListener('blur', function () {
+    input.addEventListener('blur', function() {
       const client_id = document.getElementById('client_id').value;
       const date = document.getElementById('date').value;
       if (!client_id || this.value.length < 1) return;
@@ -121,9 +121,9 @@
         }
       });
     });
-});
+  });
 
-  document.addEventListener('change', function (event) {
+  document.addEventListener('change', function(event) {
     const target = event.target;
     if (target.matches('input[type="radio"], select')) {
       const client_id = document.getElementById('client_id').value;
@@ -152,15 +152,15 @@
         }
       });
     }
-});
+  });
 
   function loadInsertedValues(client_id, date = null) {
     fetch(base_url + `app/api/fetch_ncds.php?client_id=${client_id}&date=${date || ''}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      }
-    })
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
       .then(res => res.json())
       .then(data => {
         const mappings = {
@@ -229,52 +229,52 @@
           // ...existing code...
 
           // Auto-calculate BMI when height or poids changes
-         // ...existing code...
+          // ...existing code...
 
-function calculateBMI() {
-  const poidsInput = document.querySelector('input[name="poids"]');
-  const heightInput = document.querySelector('input[name="height"]');
-  const bmiInput = document.querySelector('input[name="bmi"]');
-  const client_id = document.getElementById('client_id').value;
-  const date = document.getElementById('date').value;
-  const poids = parseFloat(poidsInput?.value);
-  const height = parseFloat(heightInput?.value);
+          function calculateBMI() {
+            const poidsInput = document.querySelector('input[name="poids"]');
+            const heightInput = document.querySelector('input[name="height"]');
+            const bmiInput = document.querySelector('input[name="bmi"]');
+            const client_id = document.getElementById('client_id').value;
+            const date = document.getElementById('date').value;
+            const poids = parseFloat(poidsInput?.value);
+            const height = parseFloat(heightInput?.value);
 
-  if (poidsInput && heightInput && bmiInput && !isNaN(poids) && !isNaN(height) && height > 0) {
-    const bmi = (poids / ((height / 100) ** 2)).toFixed(2);
-    bmiInput.value = bmi;
-    bmiInput.readOnly = true;
-    bmiInput.classList.add('bg-light');
+            if (poidsInput && heightInput && bmiInput && !isNaN(poids) && !isNaN(height) && height > 0) {
+              const bmi = (poids / ((height / 100) ** 2)).toFixed(2);
+              bmiInput.value = bmi;
+              bmiInput.readOnly = true;
+              bmiInput.classList.add('bg-light');
 
-    // Save BMI automatically
-    if (client_id && date) {
-      fetch(base_url + 'app/api/insert_ncds.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({
-          client_id,
-          field: 'bmi',
-          value: bmi,
-          date
-        })
-      }).then(res => res.json()).then(data => {
-        if (data.status === 'success') {
-          loadInsertedValues(client_id, date);
-        }
-      });
-    }
-  } else if (bmiInput) {
-    bmiInput.value = '';
-  }
-}
+              // Save BMI automatically
+              if (client_id && date) {
+                fetch(base_url + 'app/api/insert_ncds.php', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                  },
+                  body: new URLSearchParams({
+                    client_id,
+                    field: 'bmi',
+                    value: bmi,
+                    date
+                  })
+                }).then(res => res.json()).then(data => {
+                  if (data.status === 'success') {
+                    loadInsertedValues(client_id, date);
+                  }
+                });
+              }
+            } else if (bmiInput) {
+              bmiInput.value = '';
+            }
+          }
 
-// Only add listeners ONCE, outside loadInsertedValues
-document.querySelector('input[name="poids"]').addEventListener('input', calculateBMI);
-document.querySelector('input[name="height"]').addEventListener('input', calculateBMI);
+          // Only add listeners ONCE, outside loadInsertedValues
+          document.querySelector('input[name="poids"]').addEventListener('input', calculateBMI);
+          document.querySelector('input[name="height"]').addEventListener('input', calculateBMI);
 
-// ...existing code...
+          // ...existing code...
 
           // ...existing code...
 
@@ -311,7 +311,7 @@ document.querySelector('input[name="height"]').addEventListener('input', calcula
   const bgContainer = document.getElementById('bg-container');
   const bgInput = document.querySelector('input[name="bg"]');
 
-  diagnosisSelect.addEventListener('change', function () {
+  diagnosisSelect.addEventListener('change', function() {
     const value = this.value;
 
     // Show/hide Asthma Classification
