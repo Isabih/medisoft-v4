@@ -20,15 +20,15 @@
                     &nbsp;<b>AGE</b>&nbsp;:&nbsp;
                     <font color=salmon size=+1>
                         <?php
-						if ($years < 1 && $mons < 1) {
-							echo $days . ' days';
-						} else if ($years < 1) {
-							echo $mons . ' mons';
-						} else {
-							echo $years . ' yrs';
-						}
-						echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
-						?>&nbsp;
+                        if ($years < 1 && $mons < 1) {
+                            echo $days . ' days';
+                        } else if ($years < 1) {
+                            echo $mons . ' mons';
+                        } else {
+                            echo $years . ' yrs';
+                        }
+                        echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
+                        ?>&nbsp;
                 </div>
                 <div class="p-1 bd-highlight">
                     &nbsp;<b>Sex:</b>&nbsp;:&nbsp;<?= $gender ?>
@@ -61,7 +61,7 @@
                                     &nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
                                 </div>
                                 <?php require_once __DIR__ . '/vitals.php';
-								?>
+                                ?>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
@@ -88,7 +88,8 @@
                                 <div class="d-flex">
                                     <div class="mr-4" style="width: 50%;">
                                         <div class="p-1 bd-highlight">
-                                            &nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= 'Gastric'; ?>
+                                            &nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= htmlspecialchars($vitals['Comorbidity'] ?? 'N/A'); ?>
+
                                         </div>
                                         <div class="p-1 bd-highlight">
                                             &nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
@@ -137,7 +138,7 @@
                                 <legend class="text-info" style="font-size:medium;">Treatment</legend>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
-																							?>
+                                                                                            ?>
                                 </div>
                                 <h4 class="p-2 bold">Substitution</h4>
                                 <div class="p-1 bd-highlight">
@@ -146,7 +147,7 @@
                                         <?= $vitals['Raison'] ?? 'N/A'; ?>
                                     </font>
                                     ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date; 
-																			?>
+                                                                            ?>
                                 </div>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -250,41 +251,39 @@
                                 <td>Asthma classification <br>/TTT</td>
                             </tr>
                             <tr style="font-size: medium;">
-                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
-                                <td>&nbsp;</td>
+                            <tr>
+                                <td></td>
+                                <?php
+                                for ($m = 1; $m <= 12; $m++) {
+                                    $value = $monthlyVitals17[$m] ?? '';
+                                    echo "<td>" . (!empty($value) ? htmlspecialchars($value) : '&nbsp;') . "</td>";
+                                }
+                                ?>
+
+                            </tr>
+
                             <tr style="font-size: medium;">
                                 <td><?= '1AS' ?? 'N/A'; ?> + 3 </td>
 
                                 <?php for ($m = 1; $m <= 12; $m++): ?>
-                                <td>
-                                    <?php
-										if (!empty($monthlyTTT[$m]['value_1'])) {
-											$value1 = $monthlyTTT[$m]['value_1'];
-											$items = [];
+                                    <td>
+                                        <?php
+                                        if (!empty($monthlyTTT[$m]['value_1'])) {
+                                            $value1 = $monthlyTTT[$m]['value_1'];
+                                            $items = [];
 
-											if (!empty($value1['group_66_198'])) {
-												$items[] = implode(', ', $value1['group_66_198']);
-											}
+                                            if (!empty($value1['group_66_198'])) {
+                                                $items[] = implode(', ', $value1['group_66_198']);
+                                            }
 
-											if (!empty($value1['add_plus_3'])) {
-												$items[] = '+3';
-											}
+                                            if (!empty($value1['add_plus_3'])) {
+                                                $items[] = '+3';
+                                            }
 
-											echo htmlspecialchars(implode(', ', $items));
-										}
-										?>
-                                </td>
+                                            echo htmlspecialchars(implode(', ', $items));
+                                        }
+                                        ?>
+                                    </td>
                                 <?php endfor; ?>
 
 
@@ -352,18 +351,18 @@
 
                                 </td>
                                 <?php for ($m = 1; $m <= 6; $m++): ?>
-                                <td>
-                                    <?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+                                    <td>
+                                        <?php
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
-                                </td>
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
+                                    </td>
                                 <?php endfor; ?>
                                 <td rowspan="2"></td>
                                 <td>&nbsp;</td>
@@ -378,9 +377,9 @@
                             <tr style="font-size: medium;">
                                 <td><?= '1AB' ?? 'N/A'; ?> </td>
                                 <?php for ($m = 1; $m <= 12; $m++): ?>
-                                <td>
-                                    <?= !empty($monthlyTTT[$m]['value_3']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_3'])) : ''; ?>
-                                </td>
+                                    <td>
+                                        <?= !empty($monthlyTTT[$m]['value_3']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_3'])) : ''; ?>
+                                    </td>
                                 <?php endfor; ?>
 
 
@@ -449,18 +448,18 @@
 								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td> -->
                                 <?php for ($m = 1; $m <= 6; $m++): ?>
-                                <td>
-                                    <?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+                                    <td>
+                                        <?php
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
-                                </td>
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
+                                    </td>
                                 <?php endfor; ?>
 
 
@@ -468,18 +467,18 @@
 
                                 <td rowspan="2"></td>
                                 <?php for ($m = 7; $m <= 12; $m++): ?>
-                                <td>
-                                    <?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+                                    <td>
+                                        <?php
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
-                                </td>
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
+                                    </td>
                                 <?php endfor; ?>
                                 <td rowspan="2">&nbsp;</td>
                                 <td rowspan="2">&nbsp;</td>
