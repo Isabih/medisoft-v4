@@ -182,6 +182,32 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 		}
 	}
 }
+
+
+
+
+
+// $monthlyVitals17 = array_fill(1, 12, '');
+
+// if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
+//     foreach ($dataDecoded['vitals'] as $row) {
+//         if (!isset($row['vitael_id'], $row['vitael'], $row['value'], $row['date'])) {
+//             continue;
+//         }
+
+//         if ((int)$row['vitael_id'] === 17) {
+//             $month = (int)date('n', strtotime($row['date']));
+//             $severityMap = [
+//                 1 => 'Mild',
+//                 2 => 'Moderate',
+//                 3 => 'Severe'
+//             ];
+//             $severity = $severityMap[$row['value']] ?? $row['value'];
+//             $monthlyVitals17[$month] = $severity;
+//         }
+//     }
+// }
+
 // Process pressure
 // Get monthly pressure directly from API result
 $monthlyPressure = $dataDecoded['monthly_pressure'] ?? array_fill(0, 37, []);
