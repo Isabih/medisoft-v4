@@ -1,6 +1,6 @@
 <form id="ncd-form">
   <div class="d-flex">
-    <!-- Corrected Zone radios -->
+    <!-- Zone radios -->
     <input type="radio" name="zone" id="zone-z" value="1" class="mx-1" required>
     <label for="zone-z">Z</label>
 
@@ -10,17 +10,18 @@
     <input type="radio" name="zone" id="zone-hd" value="3" class="mx-1">
     <label for="zone-hd">HD</label> ,&nbsp;&nbsp;
 
-    <!-- Corrected Case radios -->
+    <!-- Case radios -->
     <input type="radio" name="case" id="case-nc" value="1" class="mx-1">
     <label for="case-nc">NC</label>
 
     <input type="radio" name="case" id="case-ac" value="2" class="mx-1">
     <label for="case-ac">AC</label> ,&nbsp;&nbsp;
 
-
-    <input type="hidden" name="date" id="date" placeholder="Date" class="live-input mx-1" value="<?= $date ?>" required>
+    <!-- Hidden Inputs -->
+    <input type="hidden" name="date" id="date" value="<?= $date ?>" required>
     <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
 
+    <!-- Comorbidity -->
     <select name="comorbidity" id="comorbidity" class="live-input mx-1 rounded" size="1">
       <option value="">Comorbidity</option>
       <option value="1">Asthma</option>
@@ -28,21 +29,34 @@
       <option value="3">Heart Failure</option>
       <option value="4">Hypertension</option>
     </select>
-    <select name="classification" id="classification" class="live-input mx-1 rounded" size="1">
-      <option value="">Asthma Classification</option>
-      <option value="1">Mild  </option>
-      <option value="2">Moderate </option>
-      <option value="3">Severe </option>
-    </select>
+
+    <!-- Asthma Classification -->
+    <div id="classification-container" style="display: none;" class="mx-1">
+
+      <select name="classification" id="classification" class="live-input mx-1 rounded" size="1">
+        <option value="">Asthma Classification</option>
+        <option value="1">Mild</option>
+        <option value="2">Moderate</option>
+        <option value="3">Severe</option>
+      </select>
+    </div>
+
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
-    <input type="text" name="bg" placeholder="BG " class="live-input mx-1 rounded" size="5">
-    <!-- <input type="text" name="hba1c" placeholder="HbA1C " class="live-input mx-1 rounded" size="5"> -->
+
+    <!-- BG (Hidden by default) -->
+    <div id="bg-container" style="display: none;" class="mx-1">
+      <input type="text" name="bg" placeholder="BG" class="live-input mx-1 rounded" size="5">
+    </div>
+
+    <!-- More Inputs -->
     <input type="text" name="height" placeholder="Height" class="live-input mx-1 rounded" size="5">
     <input type="text" name="poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
-    <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
+    <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;"
+      max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
     <font size=+2>/</font>
-    <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded" style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
+    <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded"
+      style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
     <input type="text" name="rate" placeholder="Rate" class="live-input mx-1 rounded" size="5">
     <input type="text" name="raison" placeholder="Raison" class="live-input mx-1 rounded" size="15">
   </div>
@@ -127,24 +141,90 @@
           }
         };
 
-        const output = data.map(d => {
-          let displayValue = d.value || d.comment || '';
+        const today = new Date().toISOString().split('T')[0]; // 'YYYY-MM-DD'
 
-          // Convert value to readable form if vitael is zone/case/comorbidity
-          const key = d.vitael.toLowerCase(); // Ensure case-insensitive
-          if (mappings[key]) {
-            displayValue = mappings[key][d.value] || d.comment || d.value;
+        let output = '';
+
+        data.forEach(d => {
+          const key = d.vitael.toLowerCase();
+          const value = d.value || d.comment || '';
+          const date = d.date;
+
+          // Mapped values (for zone, case, comorbidity)
+          let displayValue = mappings[key]?.[d.value] || value;
+
+          // Always lock BMI/Height if any exist
+          if (key === 'bmi') {
+            const bmiInput = document.querySelector('input[name="bmi"]');
+            if (bmiInput) {
+              bmiInput.value = value;
+              bmiInput.readOnly = true;
+              bmiInput.classList.add('bg-light');
+            }
           }
 
-          return `
-          <div class="d-flex justify-content-between align-items-center m-2 p-2 border rounded bg-light">
-            <strong class="me-2">${d.vitael}:</strong>
-            <span>${displayValue}</span>
-          </div>
-        `;
-        }).join('');
+          if (key === 'height') {
+            const heightInput = document.querySelector('input[name="height"]');
+            if (heightInput) {
+              heightInput.value = value;
+              heightInput.readOnly = true;
+              heightInput.classList.add('bg-light');
+            }
+          }
+
+          // Set value for Poids (only if today)
+          if (key === 'poids' && date === today) {
+            const poidsInput = document.querySelector('input[name="poids"]');
+            if (poidsInput) {
+              poidsInput.value = value;
+            }
+          }
+
+          // (Optional) also handle today’s BMI value (already locked though)
+          if (key === 'bmi' && date === today) {
+            const bmiInput = document.querySelector('input[name="bmi"]');
+            if (bmiInput && !bmiInput.value) {
+              bmiInput.value = value;
+            }
+          }
+
+          // Preview display
+          output += `
+                    <div class="d-flex justify-content-between align-items-center m-2 p-2 border rounded bg-light">
+                        <strong class="me-2">${d.vitael}:</strong>
+                        <span>${displayValue}</span>
+                    </div>
+                `;
+        });
 
         document.getElementById('preview').innerHTML = `<div class="m-2 d-flex flex-wrap">${output}</div>`;
       });
   }
+</script>
+<script>
+  const comorbiditySelect = document.getElementById('comorbidity');
+  const classificationContainer = document.getElementById('classification-container');
+  const classificationSelect = document.getElementById('classification');
+  const bgContainer = document.getElementById('bg-container');
+  const bgInput = document.querySelector('input[name="bg"]');
+
+  comorbiditySelect.addEventListener('change', function() {
+    const value = this.value;
+
+    // Show/hide Asthma Classification
+    if (value === '1') {
+      classificationContainer.style.display = 'inline';
+    } else {
+      classificationContainer.style.display = 'none';
+      classificationSelect.value = '';
+    }
+
+    // Show/hide BG input for Diabete
+    if (value === '2') {
+      bgContainer.style.display = 'inline';
+    } else {
+      bgContainer.style.display = 'none';
+      bgInput.value = '';
+    }
+  });
 </script>
