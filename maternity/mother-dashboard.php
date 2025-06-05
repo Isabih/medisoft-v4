@@ -26,18 +26,18 @@
           </select>
         </div>
         <div class="col-md-4">
-          <label for="number">DDR/LMP:</label>
+          <label for="date">DDR/LMP:</label>
           <input type="date" class="form-control" id="DDR" name="DDR" required>
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-4">
-          <label for="number">DPA/EDD:</label>
+          <label for="date">DPA/EDD:</label>
           <input type="date" class="form-control" id="DPA" name="DPA" required>
         </div>
         <div class="col-md-4">
-          <label for="number">Gestational age in weeks:</label>
-          <input type="text" id="number" name="number" class="form-control" inputmode="numeric"
+          <label for="text">Gestational age in weeks:</label>
+          <input type="text" id="text" name="text" class="form-control" inputmode="numeric"
             pattern="^([7-9]|[1-8][0-9]|90)$" required placeholder="Enter weeks (7-90)">
         </div>
         <div class="col-md-4">

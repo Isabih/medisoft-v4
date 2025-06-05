@@ -5,14 +5,14 @@
 
         <div class="row mb-3">
             <div class="col-md-4">
-                <label>maternal outcome</label>
+                <label for="maternal_outcome">maternal outcome</label>
                 <div class="col-md-4">
                     <select class="form-select" id="maternal" name="maternal" required>
-                        <option value="" disabled selected>-- Select maternal outcome --</option>
-                        <option id=1 value="1">stable</option>
-                        <option id=2 value="2">referred</option>
-                        <option id=3 value="3a">died during labor, delivery, or within 24 hours after delivery</option>
-                        <option id=4 value="3b">died after 24 hours/option>
+                        <option value="maternal_outcome" disabled selected>-- Select maternal outcome --</option>
+                        <option id=maternal_outcome>stable</option>
+                        <option id=maternal_outcome>referred</option>
+                        <option id=maternal_outcome>died during labor, delivery, or within 24 hours after delivery</option>
+                        <option id=maternal_outcome>died after 24 hours/option>
                     </select>
                 </div>
             </div>
@@ -220,12 +220,12 @@
                         <input type="time" name="exposed_newborn" id="discordant_time"><br>
                     </div>
                     <div class="col-md-4">
-                    <div class="d-flex">
-                        place followup,if yes<br><input type="text" name="place" id="place"><br>
-                        Y <input type="radio" name="exposed" id="yes" required>&nbsp;&nbsp;
-                        N <input type="radio" name="exposed" id="no" required>
+                        <div class="d-flex">
+                            place followup,if yes<br><input type="text" name="place" id="place"><br>
+                            Y <input type="radio" name="exposed" id="yes" required>&nbsp;&nbsp;
+                            N <input type="radio" name="exposed" id="no" required>
+                        </div>
                     </div>
-                    </div>  
                 </div>
             </div>
 
@@ -253,9 +253,9 @@
 
 
 
-            <div class="text-end">
-                <button type="submit" class="btn btn-secondary">Save</button>
-            </div>
+                <div class="text-end">
+                    <button type="submit" class="btn btn-secondary">Save</button>
+                </div>
     </form>
 </div>
 </div>
