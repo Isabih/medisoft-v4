@@ -22,7 +22,7 @@
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
     exit;
-  }
+}
 
   $p1 = $_POST['p1'] ?? date('Y-m-01');
   $p2 = $_POST['p2'] ?? date('Y-m-d');
