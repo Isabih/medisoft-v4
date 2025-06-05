@@ -31,7 +31,7 @@
         <input type="text" name="text" required><br>
       </div>
       <div class="col-md-4">
-        <label class="form-label">Sex</label>&nbsp;&nbsp;
+        <label class="form-label required">Sex</label>&nbsp;&nbsp;
         M <input type="radio" name="sex" id="male" value="M" required>&nbsp;&nbsp;
         F <input type="radio" name="sex" id="female" value="F" required>
       </div>

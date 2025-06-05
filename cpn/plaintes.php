@@ -137,8 +137,4 @@ while ($r = mysqli_fetch_assoc($res0)) {
     });
 
   })();
-<<<<<<< HEAD
 </script>
-=======
-</script>
->>>>>>> d0e6203abb99ace716516c813c86910e1378997f
