@@ -38,7 +38,7 @@ include 'php/fun-opd.php';
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><!--mother_dashboard -->
-     
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
@@ -260,18 +260,6 @@ include 'php/fun-opd.php';
                             <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName2Div" type="button" role="tab"
                                 aria-controls="v-GroupName2Div" aria-selected="false"> baby Dashboard </button>
-
-
-                            <!-- <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-GroupName3Div" aria-selected="false"> Appointment </button>
-
-
-                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false"> Set Appointment </button> -->
-
-
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent"
                             style="width: 80%;">
@@ -292,26 +280,6 @@ include 'php/fun-opd.php';
                                 <section class="questions">
                                     <div class="row">
                                         <?php include 'dashboard.php' ?>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include './appoitment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 680px;overflow-x: hidden;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include 'appointments/set-appointment.php' ?>
-                                        </div>
                                     </div>
                                 </section>
                             </div>

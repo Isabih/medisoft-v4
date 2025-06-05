@@ -145,11 +145,7 @@ include 'php/fun-opd.php';
                             <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName1Div" type="button" role="tab"
                                 aria-controls="v-GroupName1Div" aria-selected="false">
-<<<<<<< HEAD
-                                Patient Dashboard
-=======
                                 Doctor Section
->>>>>>> d0e6203abb99ace716516c813c86910e1378997f
                             </button>
                         </div>
                         <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
@@ -166,11 +162,7 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
                                 aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
-<<<<<<< HEAD
-                                    Dashboard here
-=======
                                     <?php include './doctor-section.php' ?>
->>>>>>> d0e6203abb99ace716516c813c86910e1378997f
                                 </section>
                             </div>
                         </div>
