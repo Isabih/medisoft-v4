@@ -185,7 +185,7 @@
 								data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
 								aria-controls="nav-hypertansion" aria-selected="false"
 								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-								<?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
+								<?= substr('HYPERTENSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
