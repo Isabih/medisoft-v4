@@ -107,10 +107,7 @@
                       </span> <br>
                       <?= $vitals['Rate'] ?? 'N/A'; ?> bpm
                     </div>
-
                   </div>
-
-
                   <div class="ml-4" style="width: 50%;">
                     <div class="p-1 bd-highlight">
                       &nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
@@ -136,8 +133,7 @@
               <fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
                 <legend class="text-info" style="font-size:medium;">Treatment</legend>
                 <div class="p-1 bd-highlight">
-                  &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
-                                                                          ?>
+                  &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; ?>
                 </div>
                 <h4 class="p-2 bold">Substitution</h4>
                 <div class="p-1 bd-highlight">
@@ -145,8 +141,7 @@
                   &nbsp;<b>1ere: Raison</b> (<font color=blue>
                     <?= $vitals['Raison'] ?? 'N/A'; ?>
                   </font>
-                  ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date; 
-                                                        ?>
+                  ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date;?>
                 </div>
                 <div class="p-1 bd-highlight">
                   &nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
