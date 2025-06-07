@@ -30,7 +30,7 @@ $services = getClientService($code, $date);
 	<link href="css/bill.css" rel="stylesheet" type="text/css" />
 	<script src="../docs/js/signature_pad.umd.js"></script>
 	<script src="../app/views/js/manage_consult.js"></script>
-	<title>Medisoft OPD</title>
+	<title>Medisoft Reception</title>
 	<style>
 		body {
 			margin: 0;
