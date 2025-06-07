@@ -121,20 +121,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
           }
 
           $insertNcds = "INSERT INTO ncds (
-              client_id, date, date_admission, date_erollement, type, vitael_id, value, comment, exam_id, date_debut, date_raison, ttt, mois
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            client_id, date, date_admission, date_erollement, type, vitael_id, value, comment, exam_id, date_debut, date_raison, ttt, mois
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
           $stmt2 = $link->prepare($insertNcds);
 
           if (!$stmt2) {
             echo "Prepare for ncds failed: " . $link->error;
           } else {
-            $date_admission = $date;
-            $date_erollement = $type = $commentN = $date_debut = $date_raison = $ttt = NULL;
-            $vitael_id = $value = NULL;
+            // Ensure values are correctly set or defaulted
+            $date_admission  = $date;  // Example logic
+            $date_erollement = NULL;
+            $type            = NULL;
+            $vitael_id       = isset($vitael_id) && is_numeric($vitael_id) ? (int)$vitael_id : NULL;
+            $value           = isset($value) && is_numeric($value) ? (int)$value : NULL;
+            $commentN        = NULL;
+            $exam_id         = isset($exam_id) && is_numeric($exam_id) ? (int)$exam_id : NULL;
+            $date_debut      = NULL;
+            $date_raison     = NULL;
+            $ttt             = NULL;
+            $mois            = isset($mois) ? (int)$mois : 99;
 
             $stmt2->bind_param(
-              "ssssssssisssi",
+              "isssssiiisssi",
               $client_id,
               $date,
               $date_admission,
@@ -149,6 +158,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
               $ttt,
               $mois
             );
+
 
             if ($stmt2->execute()) {
               echo "ncds insert successful with mois = $mois.<br>";
