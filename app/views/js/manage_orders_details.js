@@ -190,7 +190,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    // alert(cat);
+    alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);

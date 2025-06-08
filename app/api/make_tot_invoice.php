@@ -167,7 +167,8 @@ try {
     "total_ambulance" => round($tm_ambulance_amount, 2),
     "total_to_be_paid" => $total_to_be_paid,
     "insu" => $insu,
-    "ambulance_count" => $ambulance_count
+    "ambulance_count" => $ambulance_count,
+    "categorie" => $catt,
   ]);
 } catch (Exception $e) {
   echo json_encode([
