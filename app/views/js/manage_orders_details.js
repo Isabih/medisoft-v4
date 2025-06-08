@@ -59,7 +59,7 @@ async function fetchOrders(code, date, insu, cat) {
     const tmAmbulance = Number(result.tm_ambulance) || 0;
 
     const totalDue = tm + totalNotInsured;
-
+    // alert(totalAmount);
     if (elements.total)
       elements.total.textContent = `${totalAmount.toFixed(0)} RWF`;
     if (elements.insured)
@@ -190,7 +190,7 @@ $(document).ready(function () {
     var service = $("#service").val(); // Retrieve service from hidden input
     var insu = $("#insu").val(); // Retrieve insu from hidden input
     var cat = $("#categorie").val(); // Retrieve insu from hidden input
-    alert(cat);
+    // alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
     loadConsultOrders(code, date, service);
@@ -273,60 +273,6 @@ $(document).ready(function () {
       }
     });
   });
-
-  // Function to fetch orders after receipt is inserted
-  // async function fetchOrders(client_id, receipt_date, insu, cat) {
-  //   const msgEl = document.getElementById("responseMsg");
-  //   const tableBody = document.querySelector("#orders-body");
-
-  //   if (!client_id || !receipt_date) {
-  //     if (msgEl) {
-  //       msgEl.innerHTML = `<div class="alert alert-warning">Missing URL parameters.</div>`;
-  //     }
-  //     return;
-  //   }
-
-  //   try {
-  //     if (msgEl)
-  //       msgEl.innerHTML = `<div class="alert alert-info">Loading orders...</div>`;
-  //     if (tableBody) tableBody.innerHTML = "";
-
-  //     const response = await fetch(
-  //       `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
-  //     );
-  //     const result = await response.json();
-
-  //     const renderOrders = (orders) => {
-  //       if (!Array.isArray(orders)) return;
-  //       orders.forEach((order) => {
-  //         const itemRow = document.createElement("tr");
-  //         itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-  //         tableBody.appendChild(itemRow);
-
-  //         const detailRow = document.createElement("tr");
-  //         const amount = Number(order.line_total) || 0;
-  //         const unit = Number(order.unityp) || 0;
-
-  //         detailRow.innerHTML = `
-  //           <td>${order.quantity} x ${unit.toFixed(0)}</td>
-  //           <td class="text-end">${amount.toFixed(0)} RWF</td>
-  //         `;
-  //         tableBody.appendChild(detailRow);
-  //       });
-  //     };
-
-  //     renderOrders(result.orders);
-
-  //     const totalAmount = Number(result.total_global) || 0;
-
-  //     if (msgEl) msgEl.innerHTML = "";
-  //   } catch (error) {
-  //     console.error("❌ Error fetching orders:", error);
-  //     if (msgEl) {
-  //       msgEl.innerHTML = `<div class="alert alert-danger">Failed to load order data. Please try again later.</div>`;
-  //     }
-  //   }
-  // }
 
   $("#orderConsultForm").submit(function (e) {
     e.preventDefault();
