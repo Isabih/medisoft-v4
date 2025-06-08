@@ -61,19 +61,26 @@
 			<input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
 			<input type="hidden" name="user_id" value="<?= $user ?>" id="">
 			<input type="hidden" name="service_id" value="1" id="">
-			<input type="text" id="tel" name="tel" class="form-control border border-secondary mb-2"
-				placeholder="TELEPHONE">
+			<div class="d-flex">
+				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE">
+				<select id="department_musa" name="department_aff" class="form-control border border-secondary my-2">
+					<option value="">Select a Zone</option>
+					<option value="Z">Zone</option>
+					<option value="HZ">Hors Zone</option>
+					<option value="HD">Hors District</option>
+				</select>
+			</div>
 			<!-- insurance musa  -->
 			<div class="d-flex">
 				<?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
 				<select id="categorie" name="insu_client_id" onchange="toggleInsurance()"
-					class="form-control border border-secondary my-2 mr-2">
+					class="form-control border border-secondary my-2 mr-2" style="display: none;">
 					<option value="">Select categorie</option>
 					<?php foreach ($categorie as $categorie): ?>
 						<option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
 					<?php endforeach; ?>
 				</select>
-				<select name="disability" id="disability" class="form-control border border-secondary my-2">
+				<select name="disability" id="disability" class="form-control border border-secondary my-2" style="display: none;">
 					<option value="">Select a Disability</option>
 					<option value="1">YES</option>
 					<option value="0">NO</option>
@@ -88,11 +95,8 @@
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
-			<input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2"
-				placeholder="Noms de l'adherant" style="display: none;">
-			<input type="text" id="departement_rssb" name="department_aff"
-				class="form-control border border-secondary mt-2" placeholder="Departement affectaire"
-				style="display: none;">
+			<input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
+			<input type="text" id="departement_rssb" name="department_aff" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
 
 			<!-- insurance rssb  -->
 
@@ -252,11 +256,8 @@
 			<legend id="radiant" style="display: none;">RADIANT</legend>
 			<legend id="prisoners" style="display: none;">PRISONER</legend>
 			<legend id="save" style="display: none;">SAVE THE CHILDREN</legend>
-			<input type="date" name="date" class="form-control border border-secondary mb-2"
-				value="<?php echo date('Y-m-d') ?>">
-			<div id="benes_eligibility" class="form-control mb-4"
-				style="background: none;border:none;color:green;height:20px;display:none;"></div>
-
+			<input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
+			<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
 			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2"
 				placeholder="BENEFICIARY NAME" style="display: none;" required>
 			<div id="suggestions" class="suggestions"></div>
