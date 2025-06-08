@@ -163,9 +163,9 @@ if (isset($_POST['paid'])) {
 
 		// ✅ Handle actual print when clicking the separate Print button
 		if (printBtn) {
-			printBtn.addEventListener("click", () => {
-				printDiv('printMe');
-			});
+			// printBtn.addEventListener("click", () => {
+			// 	printDiv('printMe');
+			// });
 		}
 	});
 
