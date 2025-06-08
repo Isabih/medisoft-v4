@@ -50,6 +50,7 @@ function toggleInsurance() {
     "prisoner",
     "benes_chef",
     "insurance_code",
+    // "departement_musa",
   ];
   let rssb = [
     "leg_rssb",
@@ -80,13 +81,7 @@ function toggleInsurance() {
   let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
   let eden = ["eden", "bene", "eden_percentages", "card_eden"];
   let ur = ["ur", "bene", "ur_percentages", "card_ur"];
-  let sanlam = [
-    "sanlam",
-    "bene",
-    "san_percentages",
-    "serie_san",
-    "affiliation_san",
-  ];
+  let sanlam = ["sanlam","bene","san_percentages","serie_san","affiliation_san"];
   let radiant = [
     "radiant",
     "bene",
