@@ -52,6 +52,7 @@ if (isset($_POST['paid'])) {
 				<?php echo strtoupper($district); ?> DISTRICT<br>
 				<?php echo strtoupper($hc); ?> HC<br>
 				<hr>
+				CATEGORIE #: <?php echo $cat; ?><br>
 				RECEIPT #: <?php echo $no; ?><br>
 				CLIENT (#:<?php echo $client_id; ?>)<br>
 				<strong><?php echo $name; ?></strong><br>
