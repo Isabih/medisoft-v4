@@ -141,7 +141,7 @@ try {
     } elseif ($insu === 'MUSA' && $categorie > 1) {
       $tm_ambulance_amount += $line_total_ambulance * 0.10; // 10% discount
     } elseif ($insu === 'PRIVE') {
-      $tm_ambulance_amount += $line_total_ambulance * 0.00; // No charge for private insurance
+      $tm_ambulance_amount += $line_total_ambulance ; // No charge for private insurance
     } elseif ($insu !== 'MUSA' && $insu !== 'PRIVE') {
       $tm_ambulance_amount += round($line_total_ambulance * ($categorie / 100), 2);
     } 
