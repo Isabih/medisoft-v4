@@ -131,9 +131,7 @@ $(document).ready(function () {
       }
       return;
     }
-
     const catPercent = parseFloat(cat) || 0;
-
     const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
       clientId
     )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
@@ -145,9 +143,7 @@ $(document).ready(function () {
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
-
       const data = await response.json();
-
       if (data.status === "success") {
         const totalInsured = parseFloat(data.total_insured) || 0;
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
@@ -184,7 +180,6 @@ $(document).ready(function () {
         }
 
         const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
-        alert(totalAmbulance);
 
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {
@@ -236,9 +231,7 @@ $(document).ready(function () {
           "http://localhost/hie/medisoft/app/api/insert_receipt.php",
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: {"Content-Type": "application/json",},
             body: JSON.stringify(payload),
           }
         );
@@ -1449,6 +1442,7 @@ $(document).ready(function () {
         tm_type: document.getElementById("tm_type").value,
         tm_item: document.getElementById("tm_item").value,
         unityp: document.getElementById("unityp").value,
+        cat: document.getElementById("cat").value,
       };
 
       // Check required fields
@@ -1471,6 +1465,7 @@ $(document).ready(function () {
       );
 
       const result = await response.json();
+      // alert(result);
 
       const alertType = result.status === "success" ? "success" : "danger";
       resultDiv.innerHTML = `<div class="alert alert-${alertType}">${result.message}</div>`;
@@ -1483,10 +1478,10 @@ $(document).ready(function () {
         musaBtn.classList.remove("btn-warning");
         musaBtn.classList.add("btn-success");
         musaBtn.disabled = true;
-
+        // categorie
         // Optional: Refresh orders and invoice
-        fetchOrders(data.client_id, data.date, data.insu);
-        fetchAndDisplayInvoiceData(data.client_id, data.date, data.insu);
+        // fetchOrders(data.client_id, data.date, data.insu, data.cat);
+        fetchAndDisplayInvoiceData(data.client_id, data.date, data.insu, data.cat);
       } else {
         musaBtn.disabled = false;
         musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";

@@ -94,6 +94,7 @@ $services = getClientService($code, $date);
 								<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
 								<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden>
 								<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
+								<input type="text" name="cat" value="<?= $cat ?>" id="cat" hidden>
 								<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
 								<input type="text" name="type" value="TM" id="tm_type" hidden>
 								<input type="text" name="unityp" value="200" id="unityp" hidden>
