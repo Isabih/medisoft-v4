@@ -36,7 +36,12 @@ class PatientController
         }
       }
 
-      // echo $insurance_id;
+      // zone and departement_rssb all are inserted into department_aff
+      if (isset($_POST["zone"]) && !empty($_POST["zone"])) {
+        $zone = htmlspecialchars($_POST["zone"]);
+      } else {
+        $zone = htmlspecialchars($_POST["departement_rssb"] ?? '');
+      }
 
       $data = [
         'district' => (int) $_POST["district"],
@@ -48,7 +53,7 @@ class PatientController
         'famille' => htmlspecialchars($_POST["famille"] ?? ''),
         'insurance_code' => htmlspecialchars($_POST["insurance_code"] ?? ''),
         'insurance_id' => $insurance_id,
-        'department_aff' => htmlspecialchars($_POST["department_aff"]),
+        'department_aff' => $zone,
         'beneficiary' => htmlspecialchars($_POST["beneficiary"]),
         'chef' => htmlspecialchars($_POST["chef"] ?? ''),
         'age' => htmlspecialchars($_POST["y"] . "-" . $_POST["m"] . "-" . $_POST["d"]),

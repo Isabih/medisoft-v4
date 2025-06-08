@@ -63,7 +63,7 @@
 			<input type="hidden" name="service_id" value="1" id="">
 			<div class="d-flex">
 				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE">
-				<select id="department_musa" name="department_aff" class="form-control border border-secondary my-2">
+				<select id="zone" name="zone" class="form-control border border-secondary my-2">
 					<option value="">Select a Zone</option>
 					<option value="Z">Zone</option>
 					<option value="HZ">Hors Zone</option>
@@ -96,7 +96,7 @@
 					style="display: none;">
 			</div>
 			<input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
-			<input type="text" id="departement_rssb" name="department_aff" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
+			<input type="text" id="departement_rssb" name="departement_rssb" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
 
 			<!-- insurance rssb  -->
 
