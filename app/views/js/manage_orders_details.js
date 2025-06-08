@@ -98,91 +98,6 @@ async function fetchOrders(code, date, insu, cat) {
   }
 }
 
-async function fetchAndDisplayInvoiceData(clientId, date, insurance, cat) {
-  setText("client_id", clientId);
-  setText("date", date);
-  setText("insu", insurance);
-
-  if (!clientId || !date || !insurance) {
-    const msgEl = document.getElementById("responseMsg");
-    if (msgEl) {
-      msgEl.innerHTML = `<div class="alert alert-warning">Missing required parameters.</div>`;
-    }
-    return;
-  }
-
-  const catPercent = parseFloat(cat) || 0;
-
-  const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
-    clientId
-  )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
-    insurance
-  )}&cat=${encodeURIComponent(cat)}`;
-
-  try {
-    const response = await fetch(apiUrl);
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    if (data.status === "success") {
-      const totalInsured = parseFloat(data.total_insured) || 0;
-      const totalNotInsured = parseFloat(data.total_not_insured) || 0;
-      const totalAmbulance = parseFloat(data.total_ambulance) || 0;
-      const tm = parseFloat(data.tm) || 0;
-
-      setText("not_insured", totalNotInsured.toFixed(2));
-      setText("ambulance", totalAmbulance.toFixed(2));
-      setText("total_insured", totalInsured.toFixed(2));
-
-      if (insurance === "PRIVE") {
-        const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
-        setText("insured", insuredSum.toFixed(2));
-      } else {
-        setText("insured", totalInsured.toFixed(2));
-      }
-
-      if (insurance === "PRIVE") {
-        const tmSum = totalInsured + totalAmbulance + totalNotInsured;
-        setText("tm", tmSum.toFixed(2));
-      } else {
-        setText("tm", tm.toFixed(2));
-      }
-
-      const insuredAmbulance = totalInsured + totalAmbulance;
-      setText("insured_ambulance", insuredAmbulance.toFixed(2));
-
-      if (insurance === "PRIVE") {
-        const assurance = totalInsured + totalAmbulance + totalNotInsured;
-        setText("assurance", assurance.toFixed(2));
-      } else {
-        const assurance = totalInsured - tm;
-        setText("assurance", assurance.toFixed(2));
-      }
-
-      const ambulanceContribution = totalAmbulance * (catPercent / 100);
-      const toBePaid =
-        insurance === "PRIVE"
-          ? totalInsured + totalNotInsured + totalAmbulance
-          : totalNotInsured + tm + ambulanceContribution;
-
-      setText("to_be_paid", toBePaid.toFixed(2));
-    } else {
-      const msgEl = document.getElementById("responseMsg");
-      if (msgEl) {
-        msgEl.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
-      }
-    }
-  } catch (error) {
-    const msgEl = document.getElementById("responseMsg");
-    if (msgEl) {
-      msgEl.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
-    }
-  }
-}
-
 $(document).ready(function () {
   $(document).ready(function () {
     var code = $("#code").val(); // Retrieve client ID from hidden input
@@ -203,6 +118,89 @@ $(document).ready(function () {
     fetchOrders(code, date, insu, cat);
     fetchAndDisplayInvoiceData(code, date, insu, cat);
   });
+
+  async function fetchAndDisplayInvoiceData(clientId, date, insurance, cat) {
+    setText("client_id", clientId);
+    setText("date", date);
+    setText("insu", insurance);
+
+    if (!clientId || !date || !insurance) {
+      const msgEl = document.getElementById("responseMsg");
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-warning">Missing required parameters.</div>`;
+      }
+      return;
+    }
+
+    const catPercent = parseFloat(cat) || 0;
+
+    const apiUrl = `http://localhost/hie/medisoft/app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+      clientId
+    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
+      insurance
+    )}&cat=${encodeURIComponent(cat)}`;
+
+    try {
+      const response = await fetch(apiUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      if (data.status === "success") {
+        const totalInsured = parseFloat(data.total_insured) || 0;
+        const totalNotInsured = parseFloat(data.total_not_insured) || 0;
+        const totalAmbulance = parseFloat(data.total_ambulance) || 0;
+        const tm = parseFloat(data.tm) || 0;
+
+        setText("not_insured", totalNotInsured.toFixed(2));
+        setText("ambulance", totalAmbulance.toFixed(2));
+        setText("total_insured", totalInsured.toFixed(2));
+
+        if (insurance === "PRIVE") {
+          const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
+          setText("insured", insuredSum.toFixed(2));
+        } else {
+          setText("insured", totalInsured.toFixed(2));
+        }
+
+        if (insurance === "PRIVE") {
+          const tmSum = totalInsured + totalAmbulance + totalNotInsured;
+          setText("tm", tmSum.toFixed(2));
+        } else {
+          setText("tm", tm.toFixed(2));
+        }
+
+        const insuredAmbulance = totalInsured + totalAmbulance;
+        setText("insured_ambulance", insuredAmbulance.toFixed(2));
+
+        if (insurance === "PRIVE") {
+          const assurance = totalInsured + totalAmbulance + totalNotInsured;
+          setText("assurance", assurance.toFixed(2));
+        } else {
+          const assurance = totalInsured - tm;
+          setText("assurance", assurance.toFixed(2));
+        }
+
+        const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
+        alert(totalAmbulance);
+
+        setText("to_be_paid", toBePaid.toFixed(2));
+      } else {
+        const msgEl = document.getElementById("responseMsg");
+        if (msgEl) {
+          msgEl.innerHTML = `<div class="alert alert-danger">${data.message}</div>`;
+        }
+      }
+    } catch (error) {
+      const msgEl = document.getElementById("responseMsg");
+      if (msgEl) {
+        msgEl.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+      }
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const payerBtn = document.getElementById("payerBtn");
     const printBtn = document.getElementById("printBtn");
