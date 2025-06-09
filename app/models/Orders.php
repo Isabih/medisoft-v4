@@ -183,8 +183,11 @@ class Orders
 
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie
-          FROM orders o JOIN products p ON o.item = p.prod_id  LEFT JOIN posologies pos ON o.order_id = pos.order_id  WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie,pos.duration, pos.date AS pos_date
+    FROM orders o 
+    LEFT JOIN products p ON o.item = p.prod_id  
+    LEFT JOIN posologies pos ON o.order_id = pos.order_id  
+    WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
