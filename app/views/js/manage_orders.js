@@ -185,7 +185,7 @@ $(document).ready(function () {
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${consult.act}</b>
-              (<span class="text-dark">${consult.quantity}</span> xxx 
+              (<span class="text-dark">${consult.quantity}</span> x 
               <span class="text-dark">${consult.unityp}</span> =
               <b class="text-dark">${formattedTotal} Frw</b>)
             </span>
@@ -388,8 +388,8 @@ $(document).ready(function () {
               <span>
                 <b class="text-dark">${order.description}</b>
                 (<span class="text-dark">${order.quantity}</span> x 
-                <span class="text-dark">${order.unityp}</span> X <span class="text-dark">${order.posologie}</span>  =
-                <b class="text-dark">${formattedTotal} Frw</b>)
+                <span class="text-dark">${order.unityp}</span> =
+                <b class="text-dark">${formattedTotal} Frw</b>)( <span class="text-danger">${order.posologie}</span> [<span class="text-primary"> ${order.duration} </span>] )
               </span>
               <button class="btn btn-sm btn-danger delete-drug"
                 data-id="${order.order_id}" 
@@ -633,7 +633,7 @@ $(document).ready(function () {
             <div class="border-bottom d-flex justify-content-between align-items-center">
               <span>
                 <b class="text-dark">${exams.act}</b>
-                (<span class="text-dark">${exams.quantity}</span> xxx 
+                (<span class="text-dark">${exams.quantity}</span> x 
                 <span class="text-dark">${exams.unityp}</span> =
                 <b class="text-dark">${formattedTotal} Frw</b>)
                 (<span class="${interpretationClass}">${exams.result_interpretation}</span>)
