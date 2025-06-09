@@ -320,8 +320,26 @@ class Orders
 
   public function getExamOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act  FROM orders o
-            JOIN acts a ON o.item = a.act_id WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT 
+    o.item,
+    o.quantity,
+    o.order_id,
+    o.unityp,
+    (o.quantity * o.unityp) AS tot,
+    a.act,
+    r.pos_neg_result,
+    r.comment,
+    CASE 
+      WHEN r.pos_neg_result = 1 THEN 'positive'
+      WHEN r.pos_neg_result = 3 THEN 'negative'
+      WHEN r.pos_neg_result = 2 THEN r.comment
+      ELSE r.comment
+    END AS result_interpretation
+    FROM orders o
+    LEFT JOIN lab_results r ON o.item = r.exam_id  AND o.client_id = r.client_id
+    LEFT JOIN acts a ON o.item = a.act_id 
+    WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0
+    ";
 
     if ($date) {
       $sql .= " AND o.date = :date";

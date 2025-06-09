@@ -116,7 +116,7 @@ $(document).ready(function () {
       totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
     } catch (error) {
       console.error("Error fetching updated orders after receipt:", error);
-      alert("Une erreur est survenue lors du chargement des données.");
+      // alert("Une erreur est survenue lors du chargement des données.");
     }
   }
 
@@ -179,12 +179,13 @@ $(document).ready(function () {
           let formattedTotal = parseFloat(consult.tot)
             .toFixed(2)
             .replace(".", ",");
-
+          // alert for all consults
+          alert(`Consultation: ${consult.act}, Quantity: ${consult.quantity}, Total: ${formattedTotal} Frw, Result: ${consult.result_interpretation}`);
           ordersConsultTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
               <b class="text-dark">${consult.act}</b>
-              (<span class="text-dark">${consult.quantity}</span> x 
+              (<span class="text-dark">${consult.quantity}</span> xxx 
               <span class="text-dark">${consult.unityp}</span> =
               <b class="text-dark">${formattedTotal} Frw</b>)
             </span>
@@ -590,9 +591,9 @@ $(document).ready(function () {
       return; // Exit early if the parameters are invalid, no need for a console log here
     }
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    // const encodedUrl = `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
+    //   code
+    // )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
       url: `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
@@ -615,23 +616,38 @@ $(document).ready(function () {
             .toFixed(2)
             .replace(".", ",");
 
+          // Determine the color class
+          let interpretationClass = '';
+          switch (exams.result_interpretation) {
+            case 'negative':
+              interpretationClass = 'text-success'; // green
+              break;
+            case 'positive':
+              interpretationClass = 'text-danger'; // red
+              break;
+            default:
+              interpretationClass = 'text-primary'; // blue
+          }
+
           ordersExamTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span>
-              <b class="text-dark">${exams.act}</b>
-              (<span class="text-dark">${exams.quantity}</span> x 
-              <span class="text-dark">${exams.unityp}</span> =
-              <b class="text-dark">${formattedTotal} Frw</b>)
-            </span>
-            <button class="btn btn-sm btn-danger delete-exam"
-              data-id="${exams.order_id}" 
-              data-client="${code}" 
-              data-date="${date}">
-              X
-            </button>
-          </div>
-        `);
+            <div class="border-bottom d-flex justify-content-between align-items-center">
+              <span>
+                <b class="text-dark">${exams.act}</b>
+                (<span class="text-dark">${exams.quantity}</span> xxx 
+                <span class="text-dark">${exams.unityp}</span> =
+                <b class="text-dark">${formattedTotal} Frw</b>)
+                (<span class="${interpretationClass}">${exams.result_interpretation}</span>)
+              </span>
+              <button class="btn btn-sm btn-danger delete-exam"
+                data-id="${exams.order_id}" 
+                data-client="${code}" 
+                data-date="${date}">
+                X
+              </button>
+            </div>
+          `);
         });
+
 
         $(".delete-exam").click(function () {
           const examId = $(this).data("id");
