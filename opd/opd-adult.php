@@ -109,12 +109,12 @@ include __DIR__ . '/php/fun-opd.php';
   <title>Medisoft OPD</title>
   <style>
     body {
-      margin: 0;
-      padding: 0;
-      background-image: url('../img/31.jpg');
-      background-size: cover;
-      background-attachment: fixed;
-      font-family: 'Arial', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-image: url('../img/31.jpg');
+        background-size: cover;
+        background-attachment: fixed;
+        font-family: 'Arial', sans-serif;
     }
     .input_vitals {
       width: 55px;
@@ -130,16 +130,16 @@ include __DIR__ . '/php/fun-opd.php';
 <?php ?>
 
 <body>
-  <div class="container-fluid">
-    <div class="card-body" style="background-color: #EFEFEF;">
-      <?php
+    <div class="container-fluid">
+        <div class="card-body" style="background-color: #EFEFEF;">
+            <?php
       require_once __DIR__ . '/sections/navbar.php';
       ?>
-      <div class="row">
-        <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-          <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-            <!-- <div class="bg-white m-2 d-flex"> -->
-            <?php
+            <div class="row">
+                <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+                    <div class="row h5 bg-light m-2 border border-light p-2 rounded">
+                        <!-- <div class="bg-white m-2 d-flex"> -->
+                        <?php
             require_once __DIR__ . '/sections/patient.php';
             $date_opd = $date;
             $period = date('F-Y', strtotime($date));
@@ -250,14 +250,14 @@ include __DIR__ . '/php/fun-opd.php';
           <?php
           require_once __DIR__ . '/sections/doctor-notes.php';
           ?>
-        </div>
-        <?php
+                </div>
+                <?php
         require_once __DIR__ . '/../app/rhie/history_popup.php';
         ?>
-        <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-          <div class="row">
-            <div class="col-md-2">
-              <?php
+                <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <?php
               echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
               if ($client['service_id'] == $_GET['service']) {
                 echo $service_name;
@@ -727,19 +727,19 @@ function turnGreen(form) {
                                                 $('#pcm13').prop('checked', true);
                                                 updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                             }" />
-                          <input type="radio" name="ist_selection" id="pcm13"
-                            onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
-                          )<br>
-                          Négatif
-                          <input type="radio" name="ist_selection" id="pcm14"
-                            onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                          Pas fait
-                          <input type="radio" name="ist_selection" id="pcm15"
-                            onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                          Pas Applicable
-                          <input type="radio" name="ist_selection" id="pcm16"
-                            onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                        </summary>
+                                                    <input type="radio" name="ist_selection" id="pcm13"
+                                                        onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
+                                                    )<br>
+                                                    Négatif
+                                                    <input type="radio" name="ist_selection" id="pcm14"
+                                                        onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                                                    Pas fait
+                                                    <input type="radio" name="ist_selection" id="pcm15"
+                                                        onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                                                    Pas Applicable
+                                                    <input type="radio" name="ist_selection" id="pcm16"
+                                                        onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                                                </summary>
 
                         <script>
                           // Function to update IST screening selection via API.
@@ -894,19 +894,19 @@ function turnGreen(form) {
                                                   $('#pcm31').prop('checked', true); 
                                                   updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                               }" />
-                          <input type="radio" name="ncd_selection" id="pcm31"
-                            onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
-                          )<br>
-                          Négatif
-                          <input type="radio" name="ncd_selection" id="pcm32"
-                            onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                          Pas fait
-                          <input type="radio" name="ncd_selection" id="pcm33"
-                            onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                          Pas Applicable
-                          <input type="radio" name="ncd_selection" id="pcm34"
-                            onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                        </summary>
+                                                    <input type="radio" name="ncd_selection" id="pcm31"
+                                                        onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
+                                                    )<br>
+                                                    Négatif
+                                                    <input type="radio" name="ncd_selection" id="pcm32"
+                                                        onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                                                    Pas fait
+                                                    <input type="radio" name="ncd_selection" id="pcm33"
+                                                        onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                                                    Pas Applicable
+                                                    <input type="radio" name="ncd_selection" id="pcm34"
+                                                        onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                                                </summary>
 
                         <script>
                           // Function to update NCDs screening selection via API.
@@ -1125,16 +1125,16 @@ function turnGreen(form) {
                                                   $('#pcm38').prop('checked', true);
                                                   updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                               }" />
-                          <input type="radio" name="ex_parasitologique" id="pcm46"
-                            onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
-                          )<br>
-                          Negatif
-                          <input type="radio" name="ex_parasitologique" id="pcm47"
-                            onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                          Non applicable
-                          <input type="radio" name="ex_parasitologique" id="pcm48"
-                            onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                        </summary>
+                                                    <input type="radio" name="ex_parasitologique" id="pcm46"
+                                                        onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
+                                                    )<br>
+                                                    Negatif
+                                                    <input type="radio" name="ex_parasitologique" id="pcm47"
+                                                        onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                                                    Non applicable
+                                                    <input type="radio" name="ex_parasitologique" id="pcm48"
+                                                        onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                                                </summary>
 
                         <script>
                           // Function to update Ex Parasitologique selection via API.
@@ -1206,9 +1206,7 @@ function turnGreen(form) {
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
             </div>
-          </div>
         </div>
-      </div>
     </div>
   </div>
   <script defer src="js/navbar.js"></script>
