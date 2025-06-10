@@ -1,152 +1,159 @@
 <?php
-/**
- * plaintes.php
- * — Fetch / insert / delete “plaintes” for indicator_id=9, today’s date,
- *   with prefix search and focus-triggered suggestions via Tom Select.
- */
 include('../link.php');
 
-// 1) Context from GET or POST
-$code    = $_REQUEST['client_id'] ?? null;
-$service = $_REQUEST['service']   ?? null;
-$ind_id  = 9; // fixed for plaintes
+$code      = $_REQUEST['client_id'] ?? null;
+$service   = $_REQUEST['service'] ?? null;
+$ind_id    = 9;
+$date_sql  = date('Y-m-d');
+$uid  = $_SESSION['user_id'] ?? null;
 
-// 2) Force today’s date
-$date_sql = date('Y-m-d');
-
-// 3) AJAX: fetch up to 10 comments (prefix match if q given; else all)
+// 1. Fetch autocomplete suggestions from plaintes table only
 if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
-    header('Content-Type: application/json');
-    $q_raw = $_GET['q'] ?? '';
-    $like  = mysqli_real_escape_string($link, $q_raw) . '%';
+  header('Content-Type: application/json');
+  $q_raw = $_GET['q'] ?? '';
+  $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
-    $sql = "
-      SELECT DISTINCT comment
-        FROM evaluations_old
-       WHERE client_id    = ?
-         AND date         = ?
-         AND indicator_id = ?
-         AND service      = ?
-         AND comment LIKE ?
-       ORDER BY comment ASC
-       LIMIT 10
-    ";
-    $stmt = mysqli_prepare($link, $sql);
-    mysqli_stmt_bind_param($stmt, "ssiss", $code, $date_sql, $ind_id, $service, $like);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
+  $sql = "SELECT DISTINCT plainte 
+            FROM plaintes 
+            WHERE LOWER(plainte) LIKE ? 
+            ORDER BY plainte ASC 
+            LIMIT 10";
+  $stmt = mysqli_prepare($link, $sql);
+  mysqli_stmt_bind_param($stmt, "s", $like);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
 
-    $out = [];
-    while ($row = mysqli_fetch_assoc($res)) {
-        $out[] = ['comment' => $row['comment']];
-    }
-    echo json_encode($out);
-    exit;
+  $out = [];
+  while ($row = mysqli_fetch_assoc($res)) {
+    $out[] = ['comment' => $row['plainte']];
+  }
+  echo json_encode($out);
+  exit;
 }
 
-// 4) AJAX: insert or delete
+// 2. Insert or delete plaintes
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
-    header('Content-Type: application/json');
-    $comment = trim($_POST['comment'] ?? '');
-    $mode    = $_POST['mode'];
-    if ($comment === '') {
-        echo json_encode(['status'=>'error','message'=>'Empty comment']);
-        exit;
+  header('Content-Type: application/json');
+  $comment = trim($_POST['comment'] ?? '');
+  $mode    = $_POST['mode'];
+
+  if ($comment === '') {
+    echo json_encode(['status' => 'error', 'message' => 'Empty comment']);
+    exit;
+  }
+
+  if ($mode === 'insert') {
+    $stmt = mysqli_prepare($link, "SELECT id FROM plaintes WHERE plainte = ?");
+    mysqli_stmt_bind_param($stmt, "s", $comment);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+
+    if ($row = mysqli_fetch_assoc($result)) {
+      $plainte_id = $row['id'];
+    } else {
+      $stmt = mysqli_prepare($link, "INSERT INTO plaintes (plainte) VALUES (?)");
+      mysqli_stmt_bind_param($stmt, "s", $comment);
+      mysqli_stmt_execute($stmt);
+      $plainte_id = mysqli_insert_id($link);
     }
 
-    if ($mode === 'insert') {
-        $sql = "
-          INSERT INTO evaluations_old
-            (client_id, date, indicator_id, service, comment)
-          VALUES (?, ?, ?, ?, ?)
-        ";
-    } else { // delete
-        $sql = "
-          DELETE FROM evaluations_old
-           WHERE client_id    = ?
-             AND date         = ?
-             AND indicator_id = ?
-             AND service      = ?
-             AND comment      = ?
-        ";
-    }
-
-    $stmt = mysqli_prepare($link, $sql);
-    mysqli_stmt_bind_param($stmt, "ssiss", $code, $date_sql, $ind_id, $service, $comment);
+    $stmt = mysqli_prepare($link, "INSERT IGNORE INTO evaluations_old (client_id, date, indicator_id, service, value, user_id) VALUES (?, ?, ?, ?, ? , ?)");
+    mysqli_stmt_bind_param($stmt, "ssiiii", $code, $date_sql, $ind_id, $service, $plainte_id, $uid);
     $ok = mysqli_stmt_execute($stmt);
 
     echo json_encode([
-      'status'  => $ok ? 'success' : 'error',
+      'status' => $ok ? 'success' : 'error',
       'message' => $ok ? '' : mysqli_error($link)
     ]);
     exit;
+  } elseif ($mode === 'delete') {
+    $stmt = mysqli_prepare($link, "SELECT id FROM plaintes WHERE plainte = ?");
+    mysqli_stmt_bind_param($stmt, "s", $comment);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($result);
+    $plainte_id = $row['id'] ?? null;
+
+    if ($plainte_id !== null) {
+      $stmt = mysqli_prepare($link, "DELETE FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? AND value = ?");
+      mysqli_stmt_bind_param($stmt, "ssiii", $code, $date_sql, $ind_id, $service, $plainte_id);
+      $ok = mysqli_stmt_execute($stmt);
+    } else {
+      $ok = false;
+    }
+
+    echo json_encode([
+      'status' => $ok ? 'success' : 'error',
+      'message' => $ok ? '' : 'Plainte not found'
+    ]);
+    exit;
+  }
 }
 
-// 5) Initial load: fetch all today’s comments (no limit)
+// 3. Initial load: get today's plaintes or fallback to last available date
 $initial = [];
-$sql0 = "
-  SELECT DISTINCT comment
-    FROM evaluations_old
-   WHERE client_id    = ?
-     AND date         = ?
-     AND indicator_id = ?
-     AND service      = ?
-   ORDER BY comment ASC
-";
-$stmt0 = mysqli_prepare($link, $sql0);
-mysqli_stmt_bind_param($stmt0, "ssii", $code, $date_sql, $ind_id, $service);
-mysqli_stmt_execute($stmt0);
-$res0 = mysqli_stmt_get_result($stmt0);
-while ($r = mysqli_fetch_assoc($res0)) {
-    $initial[] = $r['comment'];
+
+// Try today's plaintes
+$sql = "SELECT DISTINCT p.plainte
+        FROM evaluations_old evo
+        LEFT JOIN plaintes p ON evo.value = p.id
+        WHERE evo.client_id = ? AND evo.date = ? AND evo.indicator_id = ?
+        ORDER BY p.plainte ASC";
+$stmt = mysqli_prepare($link, $sql);
+mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
+mysqli_stmt_execute($stmt);
+$res = mysqli_stmt_get_result($stmt);
+while ($row = mysqli_fetch_assoc($res)) {
+  $initial[] = $row['plainte'];
+}
+
+// Fallback if no plaintes today
+if (empty($initial)) {
+  $sql = "SELECT DISTINCT p.plainte
+            FROM evaluations_old evo
+            LEFT JOIN plaintes p ON evo.value = p.id
+            WHERE evo.client_id = ? AND evo.indicator_id = ?
+            AND evo.date = (
+                SELECT MAX(date)
+                FROM evaluations_old
+                WHERE client_id = ? AND indicator_id = ?
+            )
+            ORDER BY p.plainte ASC";
+  $stmt = mysqli_prepare($link, $sql);
+  mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Plaintes (Live Search)</title>
-  <link
-    href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css"
-    rel="stylesheet"
-  />
-  <style>
-    .complaints-container {
-      margin: 1rem auto;
-      max-width: 85%;
-    }
-    .form-label {
-      display: block;
-      margin-bottom: .5rem;
-      font-weight: bold;
-    }
-  </style>
-</head>
-<body>
-  <div class="complaints-container">
-    <label class="form-label" for="plaintes-select">Plaintes</label>
-    <select
-      id="plaintes-select"
-      multiple
-      placeholder="Tapez ou sélectionnez…"
-    ></select>
-  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
-  <script>
-  (function(){
-    // Shared params for every request
+<!-- HTML -->
+<div class="col-md-7 p-3 rounded">
+  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+<script>
+  (function() {
     const baseParams = {
       client_id: '<?= addslashes($code) ?>',
-      service:   '<?= addslashes($service) ?>'
+      service: '<?= addslashes($service) ?>'
     };
 
-    // Send insert/delete via POST
     async function send(mode, comment) {
-      const body = new URLSearchParams({ mode, comment, ...baseParams });
-      const res  = await fetch('plaintes.php', {
+      const body = new URLSearchParams({
+        mode,
+        comment,
+        ...baseParams
+      });
+      const res = await fetch('plaintes.php', {
         method: 'POST',
-        headers: { 'Content-Type':'application/x-www-form-urlencoded' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
         body
       });
       const json = await res.json();
@@ -155,7 +162,6 @@ while ($r = mysqli_fetch_assoc($res0)) {
       }
     }
 
-    // Instantiate Tom Select
     const ts = new TomSelect('#plaintes-select', {
       plugins: ['remove_button'],
       create: true,
@@ -163,10 +169,11 @@ while ($r = mysqli_fetch_assoc($res0)) {
       valueField: 'comment',
       labelField: 'comment',
       searchField: ['comment'],
-      sortField: [{ field: 'comment', direction: 'asc' }],
+      sortField: [{
+        field: 'comment',
+        direction: 'asc'
+      }],
       preload: true,
-
-      // Always fetch suggestions, even if query is empty
       load: function(query, callback) {
         const params = new URLSearchParams(baseParams);
         params.set('mode', 'fetch');
@@ -176,20 +183,12 @@ while ($r = mysqli_fetch_assoc($res0)) {
           .then(data => callback(data))
           .catch(() => callback());
       },
-
-      // Pre‐populate with today’s existing comments
       items: <?= json_encode($initial) ?>,
-
-      onItemAdd:    value => send('insert', value),
+      onItemAdd: value => send('insert', value),
       onItemRemove: value => send('delete', value),
-
-      // Trigger the dropdown (and a fetch) when focused
       onFocus: function() {
         this.load('');
       }
     });
-
   })();
-  </script>
-</body>
-</html>
+</script>
