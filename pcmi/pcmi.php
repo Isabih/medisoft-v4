@@ -39,6 +39,7 @@ include 'php/fun-pcmi.php';
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="css/style.css">
 	<title>Medisoft PCMI</title>
@@ -320,13 +321,13 @@ include 'php/fun-pcmi.php';
 
 							</form>
 						</label>
-						<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 					</div>
-					<div class="m-2" style="width:85% !important;">
+					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
 						<?php include './plaintes.php' ?>
+						<div class="col-md-5 p-2 rounded text-center">
+							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+						</div>
 					</div>
-					<!-- <div class="m-2"><br></div> -->
-					<!-- <div class="m-2"><br></div> -->
 				</div>
 				<div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
 					aria-hidden="true">
