@@ -22,13 +22,14 @@
     <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
 
     <!-- Comorbidity -->
-    <select name="comorbidity" id="comorbidity" class="live-input mx-1 rounded" size="1">
-      <option value="">Comorbidity</option>
+    <select name="diagnosis" id="diagnosis" class="live-input mx-1 rounded" size="1">
+      <option value="">Select Diagnosis</option>
       <option value="1">Asthma</option>
       <option value="2">Diabete</option>
       <option value="3">Heart Failure</option>
       <option value="4">Hypertension</option>
     </select>
+    <input type="text" name="comorbidity" placeholder="type comorbidity..." class="live-input mx-1 rounded" size="15">
 
     <!-- Asthma Classification -->
     <div id="classification-container" style="display: none;" class="mx-1">
@@ -66,7 +67,7 @@
 
 <script>
   document.querySelectorAll('.live-input').forEach(input => {
-    input.addEventListener('keyup', function() {
+    input.addEventListener('blur', function() {
       const client_id = document.getElementById('client_id').value;
       if (!client_id || this.value.length < 1) return;
       const field = this.name;
@@ -133,7 +134,7 @@
             1: 'NC',
             2: 'AC'
           },
-          comorbidity: {
+          diagnosis: {
             1: 'Asthma',
             2: 'Diabete',
             3: 'Heart Failure',
@@ -200,15 +201,14 @@
         document.getElementById('preview').innerHTML = `<div class="m-2 d-flex flex-wrap">${output}</div>`;
       });
   }
-</script>
-<script>
-  const comorbiditySelect = document.getElementById('comorbidity');
+
+  const diagnosisSelect = document.getElementById('diagnosis');
   const classificationContainer = document.getElementById('classification-container');
   const classificationSelect = document.getElementById('classification');
   const bgContainer = document.getElementById('bg-container');
   const bgInput = document.querySelector('input[name="bg"]');
 
-  comorbiditySelect.addEventListener('change', function() {
+  diagnosisSelect.addEventListener('change', function() {
     const value = this.value;
 
     // Show/hide Asthma Classification
