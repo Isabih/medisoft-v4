@@ -7,20 +7,20 @@ $service = $_REQUEST['service']   ?? null;
 $ind_id  = 18; // Fixed index for plaintes
 $date_sql = date('Y-m-d');
 
-// 2. Fetch suggestions for autocompletion
+
+// 1. Fetch autocomplete suggestions from plaintes table only
 if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   header('Content-Type: application/json');
   $q_raw = $_GET['q'] ?? '';
-  $like  = mysqli_real_escape_string($link, $q_raw) . '%';
+  $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
   $sql = "SELECT DISTINCT plainte 
-            FROM ncds n
-            LEFT JOIN plaintes p ON n.value = p.id 
-            WHERE n.vitael_id = ? AND plainte LIKE ?
+            FROM plaintes 
+            WHERE LOWER(plainte) LIKE ? 
             ORDER BY plainte ASC 
             LIMIT 10";
   $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "is", $ind_id, $like);
+  mysqli_stmt_bind_param($stmt, "s", $like);
   mysqli_stmt_execute($stmt);
   $res = mysqli_stmt_get_result($stmt);
 
@@ -31,7 +31,6 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   echo json_encode($out);
   exit;
 }
-
 // 3. Insert or delete plaintes
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   header('Content-Type: application/json');
@@ -61,8 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
     }
 
     // Insert into ncds (avoid duplicates)
-    $stmt = mysqli_prepare($link, "
-            INSERT IGNORE INTO ncds (client_id, date, vitael_id, value)
+    $stmt = mysqli_prepare($link, "INSERT IGNORE INTO ncds (client_id, date, vitael_id, value)
             VALUES (?, ?, ?, ?)
         ");
     mysqli_stmt_bind_param($stmt, "ssii", $code, $date_sql, $ind_id, $plainte_id);
@@ -119,7 +117,7 @@ while ($row = mysqli_fetch_assoc($res)) {
   <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
 </div>
 
-<!-- JS: TomSelect -->
+<!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script>
   (function() {
@@ -168,7 +166,6 @@ while ($row = mysqli_fetch_assoc($res)) {
           .then(data => callback(data))
           .catch(() => callback());
       },
-      // Pre-fill from today's ncds
       items: <?= json_encode($initial) ?>,
       onItemAdd: value => send('insert', value),
       onItemRemove: value => send('delete', value),
