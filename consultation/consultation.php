@@ -38,6 +38,7 @@ $service_name = htmlspecialchars($client['service']);
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
   <link rel="stylesheet" href="css/accordion.css">
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
@@ -196,10 +197,12 @@ $service_name = htmlspecialchars($client['service']);
                 <?= check_box($link, 1, '', $code, $date, $service); ?>
                 </form>
               </label>
-              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
             </div>
-            <div class="m-2" style="width:85% !important;">
-              <?= plaintes($link, $date, $code, 9, $service); ?>
+            <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+              <?php include '../opd/plaintes.php' ?>
+              <div class="col-md-5 p-2 rounded text-center">
+                <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+              </div>
             </div>
           </div>
           <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
