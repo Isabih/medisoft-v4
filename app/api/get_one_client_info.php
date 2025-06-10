@@ -81,3 +81,27 @@ function getClientService($code, $date)
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
+function not_completed($link, $date, $service_id)
+{
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date'";
+  $result = mysqli_query($link, $sql);
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
+// Function to get the number of patients with lab results
+function getLabResultsCount($link, $date, $service_id)
+{
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM lab_results WHERE date = '$date' AND service = $service_id";
+  $result = mysqli_query($link, $sql);
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
