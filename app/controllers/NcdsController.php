@@ -35,6 +35,7 @@ class NcdsController
       'hba1c' => 14,
       'classification' => 17,
       'diagnosis' => 19,
+      'oxygene' => 20,
     ];
 
     if (!isset($vitael_map[$field])) return;
