@@ -20,6 +20,8 @@
           &nbsp;<b>AGE</b>&nbsp;:&nbsp;
           <font color=salmon size=+1>
             <?php
+            include '../../link2.php';
+
             if ($years < 1 && $mons < 1) {
               echo $days . ' days';
             } else if ($years < 1) {
@@ -133,7 +135,8 @@
               <fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
                 <legend class="text-info" style="font-size:medium;">Treatment</legend>
                 <div class="p-1 bd-highlight">
-                  &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; ?>
+                  &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
+                                                                          ?>
                 </div>
                 <h4 class="p-2 bold">Substitution</h4>
                 <div class="p-1 bd-highlight">
@@ -141,7 +144,8 @@
                   &nbsp;<b>1ere: Raison</b> (<font color=blue>
                     <?= $vitals['Raison'] ?? 'N/A'; ?>
                   </font>
-                  ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date;?>
+                  ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date;
+                                                        ?>
                 </div>
                 <div class="p-1 bd-highlight">
                   &nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -160,29 +164,45 @@
           </div>
           <nav>
             <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
-              <button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
-                data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
-                aria-controls="nav-diabete" aria-selected="true"
-                style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-                <?= substr('DIABETE', 0, 7); ?></button>&nbsp;
+              <?php
+              $diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
+              ?>
 
-              <button class="nav-link border border-info mr-1  custom-hover" id="nav-asthma-tab"
-                data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
-                aria-controls="nav-asthma" aria-selected="false"
-                style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-                <?= substr('ASTHMA', 0, 8); ?></button>&nbsp;
+              <?php if (in_array('Diabetes', $diagnoses)) : ?>
+                <button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
+                  data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
+                  aria-controls="nav-diabete" aria-selected="true"
+                  style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+                  <?= substr('DIABETE', 0, 7); ?>
+                </button>&nbsp;
+              <?php endif; ?>
 
-              <button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
-                data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
-                aria-controls="nav-heart-failure" aria-selected="false"
-                style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-                <?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
+              <?php if (in_array('Asthma', $diagnoses)) : ?>
+                <button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
+                  data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
+                  aria-controls="nav-asthma" aria-selected="false"
+                  style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+                  <?= substr('ASTHMA', 0, 8); ?>
+                </button>&nbsp;
+              <?php endif; ?>
 
-              <button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
-                data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
-                aria-controls="nav-hypertansion" aria-selected="false"
-                style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-                <?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
+              <?php if (in_array('Heart Failure', $diagnoses)) : ?>
+                <button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
+                  data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
+                  aria-controls="nav-heart-failure" aria-selected="false"
+                  style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+                  <?= substr('HEART FAILURE', 0, 13); ?>
+                </button>&nbsp;
+              <?php endif; ?>
+
+              <?php if (in_array('Hypertension', $diagnoses)) : ?>
+                <button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
+                  data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
+                  aria-controls="nav-hypertansion" aria-selected="false"
+                  style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+                  <?= substr('HYPERTANSION', 0, 12); ?>
+                </button>&nbsp;
+              <?php endif; ?>
 
               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
               <button class="btn btn-secondary m-1"
