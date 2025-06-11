@@ -1,7 +1,7 @@
 
 <!-- <div id="historyPopup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 80%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);"> -->
 <div id="ncds_followup" class="modal"
-	style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
+    style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
 
 	<div class="modal-content"
 		style="background-color: #fff; margin: 1% auto; padding: 5px; border: 1px solid #888; width: 93%; border-radius: 10px; overflow-y: auto; max-height: 90vh;">
@@ -19,11 +19,11 @@
 					&nbsp;<b>NAME</b>&nbsp;:&nbsp;<?= strtoupper($name); ?>
 				</div>
 
-				<div class="p-1 bd-highlight">
-					&nbsp;<b>AGE</b>&nbsp;:&nbsp;
-					<font color=salmon size=+1>
-						<?php
-						include '../../link2.php';
+                <div class="p-1 bd-highlight">
+                    &nbsp;<b>AGE</b>&nbsp;:&nbsp;
+                    <font color=salmon size=+1>
+                        <?php
+                        include '../../link2.php';
 
 						if ($years < 1 && $mons < 1) {
 							echo $days . ' days';
@@ -253,11 +253,11 @@
 						
 					</div>
 
-				</div>
-			</div>
+                </div>
+            </div>
 
-		</div>
-	</div>
+        </div>
+    </div>
 </div>
 
 <script src="../app/rhie/js/popup.js"></script>
