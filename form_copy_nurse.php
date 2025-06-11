@@ -687,7 +687,7 @@ $service = $_GET['service'];
 					$tot = 0;
 					if (!empty($id)) {
 						// use join to get the act name from acts table and orders table
-						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='2025-06-10' AND o.deleted=0 AND o.service = '$service'";
+						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='$date' AND o.deleted=0 AND o.service = '$service'";
 						$retval = mysqli_query($link, $products);
 						if (! $retval) {
 							die('Could not get data: ' . mysqli_error($link));
