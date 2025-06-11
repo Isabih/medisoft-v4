@@ -86,6 +86,8 @@ error_reporting(E_ERROR | E_PARSE); ?>
               $result = mysqli_stmt_get_result($stmt);
 
               while ($row = mysqli_fetch_assoc($result)) {
+                $district = $row['district'];
+
                 // Check and handle 'chef' value
                 if ($row['chef'] == '0') {
                   $row['chef'] = 'N/A';
@@ -105,6 +107,18 @@ error_reporting(E_ERROR | E_PARSE); ?>
                     $section = $row_add['sector'];
                   } else {
                     $section = 'Unknown';
+                  }
+                }
+                // Fetch District name
+                $address1 = "SELECT district FROM districts_client WHERE district_id = ?";
+                if ($stmt1 = mysqli_prepare($link, $address1)) {
+                  mysqli_stmt_bind_param($stmt1, "s", $district);
+                  mysqli_stmt_execute($stmt1);
+                  $result_add = mysqli_stmt_get_result($stmt1);
+                  if ($row_add = mysqli_fetch_assoc($result_add)) {
+                    $dist = $row_add['district'];
+                  } else {
+                    $dist = 'Unknown';
                   }
                 }
 
@@ -166,7 +180,12 @@ error_reporting(E_ERROR | E_PARSE); ?>
                                 </tr>
                                 <tr>
                                     <td width="20"><strong>Sex :</strong></td>
-                                    <td width="100"><strong><?php echo $row['sex']; ?></strong></td>
+                                    <td width="100"><strong><?php
+                                                  if ($row['sex'] == '0') {
+                                                    echo 'Female';
+                                                  } else {
+                                                    echo 'Male';
+                                                  } ?></strong></td>
                                 </tr>
                             </table>
                 </table>
@@ -176,7 +195,7 @@ error_reporting(E_ERROR | E_PARSE); ?>
                     <table>
                         <tr>
                             <td><strong>District :</strong></td>
-                            <td><strong><?php echo $row['district']; ?></strong></td>
+                            <td><strong><?php echo $dist; ?></strong></td>
                         </tr>
                         <tr>
                             <td><strong>Sector :</strong></td>
