@@ -233,8 +233,8 @@ include 'php/fun-opd.php';
                                 target="_blank" class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
-                            <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
+                            <a href="../fiche_display2.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
+                                target="_blank" class="btn btn-secondary position-relative m-2">
                                 Fiche du Patient
                             </a>
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
