@@ -13,7 +13,7 @@ error_reporting(E_ERROR | E_PARSE); ?>
     .section1 {
       display: inline-block;
       width: 30%;
-      
+
       float: left;
 
     }
@@ -75,7 +75,6 @@ error_reporting(E_ERROR | E_PARSE); ?>
           }
           while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
             $id = $defrowper['patient_id'];
-
             echo "<br><h3><u>FICHE DU PATIENT </u><font color='blue'>/" . $id . "</font></h3><br>";
             $sql = "SELECT * FROM patients WHERE patient_id = ?";
             if ($stmt = mysqli_prepare($link, $sql)) {
