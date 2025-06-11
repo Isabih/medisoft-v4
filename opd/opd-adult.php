@@ -109,13 +109,14 @@ include __DIR__ . '/php/fun-opd.php';
   <title>Medisoft OPD</title>
   <style>
     body {
-        margin: 0;
-        padding: 0;
-        background-image: url('../img/31.jpg');
-        background-size: cover;
-        background-attachment: fixed;
-        font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-image: url('../img/31.jpg');
+      background-size: cover;
+      background-attachment: fixed;
+      font-family: 'Arial', sans-serif;
     }
+
     .input_vitals {
       width: 55px;
       padding: 2px;
@@ -130,133 +131,133 @@ include __DIR__ . '/php/fun-opd.php';
 <?php ?>
 
 <body>
-    <div class="container-fluid">
-        <div class="card-body" style="background-color: #EFEFEF;">
-            <?php
+  <div class="container-fluid">
+    <div class="card-body" style="background-color: #EFEFEF;">
+      <?php
       require_once __DIR__ . '/sections/navbar.php';
       ?>
-            <div class="row">
-                <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-                    <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
-                        <?php
+      <div class="row">
+        <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+          <div class="row h5 bg-light m-2 border border-light p-2 rounded">
+            <!-- <div class="bg-white m-2 d-flex"> -->
+            <?php
             require_once __DIR__ . '/sections/patient.php';
             $date_opd = $date;
             $period = date('F-Y', strtotime($date));
             ?>
           </div>
-					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
-						<div class="row my-1 h6 bg-light border border-light p-2 rounded">
-							<?php include 'zone.php'; ?>
-							<div class="col-md-1 py-2 pl-4">
-								NC:
-								<input type="radio" name="nac_selection" id="pcm2"
-									onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-								AC:
-								<input type="radio" name="nac_selection" id="pcm3"
-									onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-								<script>
-									// Function to update NAC selection via API.
-									function updateNACSelection(selectedValue, date, client, service) {
-										$.ajax({
-											url: base_url + "APIs/opd/updateNACSelection.php",
-											type: "GET",
-											data: "value=" + selectedValue +
-												"&date=" + date +
-												"&client=" + client +
-												"&service=" + service +
-												"&type=radio",
-											success: function(response) {
-												console.log("NAC selection updated: " + response.message);
-											},
-											error: function(jXHR, textStatus, errorThrown) {
-												alert("Error updating NAC selection: " + errorThrown);
-											}
-										});
-									}
+          <div class="col-md-12 rounded" style="background-color: #6be3e9;">
+            <div class="row my-1 h6 bg-light border border-light p-2 rounded">
+              <?php include 'zone.php'; ?>
+              <div class="col-md-1 py-2 pl-4">
+                NC:
+                <input type="radio" name="nac_selection" id="pcm2"
+                  onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                AC:
+                <input type="radio" name="nac_selection" id="pcm3"
+                  onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                <script>
+                  // Function to update NAC selection via API.
+                  function updateNACSelection(selectedValue, date, client, service) {
+                    $.ajax({
+                      url: base_url + "APIs/opd/updateNACSelection.php",
+                      type: "GET",
+                      data: "value=" + selectedValue +
+                        "&date=" + date +
+                        "&client=" + client +
+                        "&service=" + service +
+                        "&type=radio",
+                      success: function(response) {
+                        console.log("NAC selection updated: " + response.message);
+                      },
+                      error: function(jXHR, textStatus, errorThrown) {
+                        alert("Error updating NAC selection: " + errorThrown);
+                      }
+                    });
+                  }
 
-									// On page load, retrieve the existing NAC selection and pre-check the radio button.
-									$(document).ready(function() {
-										$.ajax({
-											url: base_url + "APIs/opd/updateNACSelection.php",
-											type: "GET",
-											data: "action=get" +
-												"&date=" + "<?= $date_opd ?>" +
-												"&client=" + "<?= $code ?>" +
-												"&service=" + "<?= $service ?>",
-											success: function(response) {
-												if (response.status === 'success' && response
-													.selected !== null) {
-													$("input[name='nac_selection'][id='pcm" + response
-														.selected + "']").prop("checked", true);
-												}
-											},
-											error: function(jXHR, textStatus, errorThrown) {
-												console.log("Error retrieving NAC selection: " +
-													errorThrown);
-											}
-										});
-									});
-								</script>
-							</div>
-							<?php include 'input_vitals.php'; ?>
-							<div class="col-md-2 py-2 pl-4">
-								Transferée par CHW:
-								Oui
-								<input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
-								<script>
-									function updateChwTransfer(checked) {
-										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
-											value: checked ? 1 : 0,
-											client: clientId,
-											service: serviceId,
-											date: date
-										}, function(response) {
-											console.log("CHW transfer updated:", response);
-										});
-									}
+                  // On page load, retrieve the existing NAC selection and pre-check the radio button.
+                  $(document).ready(function() {
+                    $.ajax({
+                      url: base_url + "APIs/opd/updateNACSelection.php",
+                      type: "GET",
+                      data: "action=get" +
+                        "&date=" + "<?= $date_opd ?>" +
+                        "&client=" + "<?= $code ?>" +
+                        "&service=" + "<?= $service ?>",
+                      success: function(response) {
+                        if (response.status === 'success' && response
+                          .selected !== null) {
+                          $("input[name='nac_selection'][id='pcm" + response
+                            .selected + "']").prop("checked", true);
+                        }
+                      },
+                      error: function(jXHR, textStatus, errorThrown) {
+                        console.log("Error retrieving NAC selection: " +
+                          errorThrown);
+                      }
+                    });
+                  });
+                </script>
+              </div>
+              <?php include 'input_vitals.php'; ?>
+              <div class="col-md-2 py-2 pl-4">
+                Transferée par CHW:
+                Oui
+                <input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+                <script>
+                  function updateChwTransfer(checked) {
+                    $.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+                      value: checked ? 1 : 0,
+                      client: clientId,
+                      service: serviceId,
+                      date: date
+                    }, function(response) {
+                      console.log("CHW transfer updated:", response);
+                    });
+                  }
 
-									function fetchChwTransfer() {
-										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
-											action: 'get',
-											client: clientId,
-											service: serviceId,
-											date: date
-										}, function(response) {
-											if (response.status === 'success') {
-												document.getElementById('chwCheckbox').checked = response.chwTransfer;
-											}
-										});
-									}
+                  function fetchChwTransfer() {
+                    $.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+                      action: 'get',
+                      client: clientId,
+                      service: serviceId,
+                      date: date
+                    }, function(response) {
+                      if (response.status === 'success') {
+                        document.getElementById('chwCheckbox').checked = response.chwTransfer;
+                      }
+                    });
+                  }
 
-									$(document).ready(function() {
-										fetchChwTransfer();
-									});
-								</script>
+                  $(document).ready(function() {
+                    fetchChwTransfer();
+                  });
+                </script>
 
-							</div>
-						</div>
-					</div>
-					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include __DIR__ . '/./plaintes.php' ?>
-						<div class="col-md-5 p-2 rounded text-center">
-							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
-						</div>
-					</div>
+              </div>
+            </div>
+          </div>
+          <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+            <?php include __DIR__ . '/./plaintes.php' ?>
+            <div class="col-md-5 p-2 rounded text-center">
+              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+            </div>
+          </div>
         </div>
         <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
           <!-- doctor's note -->
           <?php
           require_once __DIR__ . '/sections/doctor-notes.php';
           ?>
-                </div>
-                <?php
+        </div>
+        <?php
         require_once __DIR__ . '/../app/rhie/history_popup.php';
         ?>
-                <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
-                    <div class="row">
-                        <div class="col-md-2">
-                            <?php
+        <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
+          <div class="row">
+            <div class="col-md-2">
+              <?php
               echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
               if ($client['service_id'] == $_GET['service']) {
                 echo $service_name;
@@ -280,52 +281,51 @@ include __DIR__ . '/php/fun-opd.php';
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                 data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
-            
-<form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
-  <input type="hidden" name="client_id" value="<?= $code ?>">
-  <input type="hidden" name="date" value="<?= $date ?>">
-  <input type="hidden" name="service" value="<?= $service ?>">
 
-  <button 
-    type="submit" 
-    name="completed" 
-    class="btn btn-warning position-relative m-2"
-    id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>"
-  >
-    Complete
-  </button>
-</form>
+              <form action="../app/views/complete_token.php" method="post" onsubmit="turnGreen(this)">
+                <input type="hidden" name="client_id" value="<?= $code ?>">
+                <input type="hidden" name="date" value="<?= $date ?>">
+                <input type="hidden" name="service" value="<?= $service ?>">
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
-  const button = document.getElementById(btnId);
-  const urlParams = new URLSearchParams(window.location.search);
+                <button
+                  type="submit"
+                  name="completed"
+                  class="btn btn-warning position-relative m-2"
+                  id="completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>">
+                  Complete
+                </button>
+              </form>
 
-  // If already marked as completed in localStorage
-  if (localStorage.getItem(btnId) === "completed") {
-    markButtonCompleted(button);
-  }
+              <script>
+                document.addEventListener("DOMContentLoaded", function() {
+                  const btnId = "completeBtn_<?= $code ?>_<?= $date ?>_<?= $service ?>";
+                  const button = document.getElementById(btnId);
+                  const urlParams = new URLSearchParams(window.location.search);
 
-  // If redirected with ?completed=1, mark it now
-  if (urlParams.get("completed") === "0") {
-    markButtonCompleted(button);
-    localStorage.setItem(btnId, "completed");
-  }
-});
+                  // If already marked as completed in localStorage
+                  if (localStorage.getItem(btnId) === "completed") {
+                    markButtonCompleted(button);
+                  }
 
-function markButtonCompleted(button) {
-  if (!button) return;
-  button.classList.remove("btn-warning");
-  button.classList.add("btn-success");
-  button.textContent = "Completed";
-  // button.disabled = true; // optional
-}
+                  // If redirected with ?completed=1, mark it now
+                  if (urlParams.get("completed") === "0") {
+                    markButtonCompleted(button);
+                    localStorage.setItem(btnId, "completed");
+                  }
+                });
 
-function turnGreen(form) {
-  // Do nothing visually here — only change after successful PHP redirect
-}
-</script>
+                function markButtonCompleted(button) {
+                  if (!button) return;
+                  button.classList.remove("btn-warning");
+                  button.classList.add("btn-success");
+                  button.textContent = "Completed";
+                  // button.disabled = true; // optional
+                }
+
+                function turnGreen(form) {
+                  // Do nothing visually here — only change after successful PHP redirect
+                }
+              </script>
 
 
               </form>
@@ -386,17 +386,17 @@ function turnGreen(form) {
                         service: service,
                         type: "radio"
                       },
-                      success: function (response) {
+                      success: function(response) {
                         console.log("Fever history updated: " + response.message);
                       },
-                      error: function (jXHR, textStatus, errorThrown) {
+                      error: function(jXHR, textStatus, errorThrown) {
                         alert("Error updating fever history: " + errorThrown);
                       }
                     });
                   }
 
                   // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-                  $(document).ready(function () {
+                  $(document).ready(function() {
                     $.ajax({
                       url: base_url + "APIs/opd/updateFeverHistorySelection.php",
                       type: "GET",
@@ -406,12 +406,12 @@ function turnGreen(form) {
                         client: "<?= $code ?>",
                         service: "<?= $service ?>"
                       },
-                      success: function (response) {
+                      success: function(response) {
                         if (response.status === 'success' && response.selected !== null) {
                           $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
                         }
                       },
-                      error: function (jXHR, textStatus, errorThrown) {
+                      error: function(jXHR, textStatus, errorThrown) {
                         console.log("Error retrieving fever history selection: " + errorThrown);
                       }
                     });
@@ -451,17 +451,17 @@ function turnGreen(form) {
                         "&client=" + client +
                         "&service=" + service +
                         "&type=radio",
-                      success: function (response) {
+                      success: function(response) {
                         console.log("Outcome selection updated: " + response.message);
                       },
-                      error: function (jXHR, textStatus, errorThrown) {
+                      error: function(jXHR, textStatus, errorThrown) {
                         alert("Error updating outcome selection: " + errorThrown);
                       }
                     });
                   }
 
                   // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
-                  $(document).ready(function () {
+                  $(document).ready(function() {
                     $.ajax({
                       url: base_url + "APIs/opd/updateOutcomeSelection.php",
                       type: "GET",
@@ -469,12 +469,12 @@ function turnGreen(form) {
                         "&date=" + "<?= $date_opd ?>" +
                         "&client=" + "<?= $code ?>" +
                         "&service=" + "<?= $service ?>",
-                      success: function (response) {
+                      success: function(response) {
                         if (response.status === 'success' && response.selected !== null) {
                           $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
                         }
                       },
-                      error: function (jXHR, textStatus, errorThrown) {
+                      error: function(jXHR, textStatus, errorThrown) {
                         console.log("Error retrieving outcome selection: " + errorThrown);
                       }
                     });
@@ -519,11 +519,11 @@ function turnGreen(form) {
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function (response) {
+                              success: function(response) {
                                 console.log("TB screening updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating TB screening: " +
                                   errorThrown);
                               }
@@ -531,7 +531,7 @@ function turnGreen(form) {
                           }
 
                           // On page load, retrieve the existing TB screening selection and pre-check the radio button.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateTBSelection.php",
                               type: "GET",
@@ -539,7 +539,7 @@ function turnGreen(form) {
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='tb_selection'][id='pcm" +
@@ -547,7 +547,7 @@ function turnGreen(form) {
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving TB screening selection: " +
@@ -597,11 +597,11 @@ function turnGreen(form) {
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function (response) {
+                              success: function(response) {
                                 console.log("HIV selection updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating HIV selection: " +
                                   errorThrown);
                               }
@@ -609,7 +609,7 @@ function turnGreen(form) {
                           }
 
                           // On page load, retrieve the existing HIV screening selection and pre-check the radio button.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateHIVSelection.php",
                               type: "GET",
@@ -617,7 +617,7 @@ function turnGreen(form) {
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   // Pre-check the radio button corresponding to the selected indicator.
@@ -626,7 +626,7 @@ function turnGreen(form) {
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving HIV selection: " +
@@ -670,11 +670,11 @@ function turnGreen(form) {
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function (response) {
+                              success: function(response) {
                                 console.log("Eye screening updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating Eye screening: " +
                                   errorThrown);
                               }
@@ -682,7 +682,7 @@ function turnGreen(form) {
                           }
 
                           // On page load, retrieve the existing Eye screening selection and pre-check the radio button.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateEyeSelection.php",
                               type: "GET",
@@ -690,7 +690,7 @@ function turnGreen(form) {
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='eye_selection'][id='pcm" +
@@ -698,7 +698,7 @@ function turnGreen(form) {
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Eye screening selection: " +
@@ -726,19 +726,19 @@ function turnGreen(form) {
                                                 $('#pcm13').prop('checked', true);
                                                 updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                             }" />
-                                                    <input type="radio" name="ist_selection" id="pcm13"
-                                                        onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
-                                                    )<br>
-                                                    Négatif
-                                                    <input type="radio" name="ist_selection" id="pcm14"
-                                                        onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas fait
-                                                    <input type="radio" name="ist_selection" id="pcm15"
-                                                        onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas Applicable
-                                                    <input type="radio" name="ist_selection" id="pcm16"
-                                                        onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
+                          <input type="radio" name="ist_selection" id="pcm13"
+                            onclick="updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ist_comment').val())" />
+                          )<br>
+                          Négatif
+                          <input type="radio" name="ist_selection" id="pcm14"
+                            onclick="updateISTSelection(14, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                          Pas fait
+                          <input type="radio" name="ist_selection" id="pcm15"
+                            onclick="updateISTSelection(15, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                          Pas Applicable
+                          <input type="radio" name="ist_selection" id="pcm16"
+                            onclick="updateISTSelection(16, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                        </summary>
 
                         <script>
                           // Function to update IST screening selection via API.
@@ -755,11 +755,11 @@ function turnGreen(form) {
                                 comment: comment,
                                 type: "radio"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 console.log("IST screening updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating IST screening: " +
                                   errorThrown);
                               }
@@ -768,7 +768,7 @@ function turnGreen(form) {
 
                           // On page load, retrieve the existing IST screening selection and pre-check the radio button.
                           // If indicator 13 is selected and a comment exists, populate the input box.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateISTSelection.php",
                               type: "GET",
@@ -778,7 +778,7 @@ function turnGreen(form) {
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='ist_selection'][id='pcm" +
@@ -791,7 +791,7 @@ function turnGreen(form) {
                                   }
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving IST screening selection: " +
@@ -834,12 +834,12 @@ function turnGreen(form) {
                                 service: service,
                                 type: "radio"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 console.log(
                                   "Nutrition screening updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating Nutrition screening: " +
                                   errorThrown);
                               }
@@ -847,7 +847,7 @@ function turnGreen(form) {
                           }
 
                           // On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateNutritionSelection.php",
                               type: "GET",
@@ -857,7 +857,7 @@ function turnGreen(form) {
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='nutrition_selection'][id='pcm" +
@@ -865,7 +865,7 @@ function turnGreen(form) {
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Nutrition screening selection: " +
@@ -893,19 +893,19 @@ function turnGreen(form) {
                                                   $('#pcm31').prop('checked', true); 
                                                   updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                               }" />
-                                                    <input type="radio" name="ncd_selection" id="pcm31"
-                                                        onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
-                                                    )<br>
-                                                    Négatif
-                                                    <input type="radio" name="ncd_selection" id="pcm32"
-                                                        onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas fait
-                                                    <input type="radio" name="ncd_selection" id="pcm33"
-                                                        onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Pas Applicable
-                                                    <input type="radio" name="ncd_selection" id="pcm34"
-                                                        onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
+                          <input type="radio" name="ncd_selection" id="pcm31"
+                            onclick="updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ncd_comment').val())" />
+                          )<br>
+                          Négatif
+                          <input type="radio" name="ncd_selection" id="pcm32"
+                            onclick="updateNCDsSelection(32, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                          Pas fait
+                          <input type="radio" name="ncd_selection" id="pcm33"
+                            onclick="updateNCDsSelection(33, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                          Pas Applicable
+                          <input type="radio" name="ncd_selection" id="pcm34"
+                            onclick="updateNCDsSelection(34, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                        </summary>
 
                         <script>
                           // Function to update NCDs screening selection via API.
@@ -922,11 +922,11 @@ function turnGreen(form) {
                                 comment: comment,
                                 type: "radio"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 console.log("NCDs selection updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating NCDs selection: " +
                                   errorThrown);
                               }
@@ -935,7 +935,7 @@ function turnGreen(form) {
 
                           // On page load, retrieve the existing NCDs screening selection and pre-check the radio button,
                           // and if the selection is 31, fill the input box with the stored comment.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateNCDsSelection.php",
                               type: "GET",
@@ -945,7 +945,7 @@ function turnGreen(form) {
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='ncd_selection'][id='pcm" +
@@ -958,7 +958,7 @@ function turnGreen(form) {
                                   }
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving NCDs selection: " +
@@ -1005,12 +1005,12 @@ function turnGreen(form) {
                                 service: service,
                                 type: "radio"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 console.log(
                                   "Registration status updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating registration status: " +
                                   errorThrown);
                               }
@@ -1018,7 +1018,7 @@ function turnGreen(form) {
                           }
 
                           // On page load, retrieve the existing registration status and pre-check the radio button.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateStatusEnregistrement.php",
                               type: "GET",
@@ -1028,7 +1028,7 @@ function turnGreen(form) {
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='status_selection'][id='pcm" +
@@ -1036,7 +1036,7 @@ function turnGreen(form) {
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving registration status: " +
@@ -1074,12 +1074,12 @@ function turnGreen(form) {
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function (response) {
+                              success: function(response) {
                                 console.log(
                                   "Gravidique selection updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating Gravidique selection: " +
                                   errorThrown);
                               }
@@ -1087,7 +1087,7 @@ function turnGreen(form) {
                           }
 
                           // On page load, retrieve the existing Gravidique selection and pre-check the radio button.
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateGravidiqueSelection.php",
                               type: "GET",
@@ -1095,7 +1095,7 @@ function turnGreen(form) {
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='gravidique_selection'][id='pcm" +
@@ -1103,7 +1103,7 @@ function turnGreen(form) {
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Gravidique selection: " +
@@ -1124,16 +1124,16 @@ function turnGreen(form) {
                                                   $('#pcm38').prop('checked', true);
                                                   updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                               }" />
-                                                    <input type="radio" name="ex_parasitologique" id="pcm46"
-                                                        onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
-                                                    )<br>
-                                                    Negatif
-                                                    <input type="radio" name="ex_parasitologique" id="pcm47"
-                                                        onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                                    Non applicable
-                                                    <input type="radio" name="ex_parasitologique" id="pcm48"
-                                                        onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
-                                                </summary>
+                          <input type="radio" name="ex_parasitologique" id="pcm46"
+                            onclick="updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', $('#ex_paras_comment').val())" />
+                          )<br>
+                          Negatif
+                          <input type="radio" name="ex_parasitologique" id="pcm47"
+                            onclick="updateExParasitologiqueSelection(47, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
+                          Non applicable
+                          <input type="radio" name="ex_parasitologique" id="pcm48"
+                            onclick="updateExParasitologiqueSelection(48, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" />
+                        </summary>
 
                         <script>
                           // Function to update Ex Parasitologique selection via API.
@@ -1150,19 +1150,19 @@ function turnGreen(form) {
                                 comment: comment,
                                 type: "radio"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 console.log(
                                   "Ex Parasitologique selection updated: " +
                                   response.message);
                               },
-                              error: function (jXHR, textStatus, errorThrown) {
+                              error: function(jXHR, textStatus, errorThrown) {
                                 alert("Error updating Ex Parasitologique selection: " +
                                   errorThrown);
                               }
                             });
                           }
 
-                          $(document).ready(function () {
+                          $(document).ready(function() {
                             $.ajax({
                               url: base_url + "APIs/opd/updateExParasitologiqueSelection.php",
                               type: "GET",
@@ -1172,7 +1172,7 @@ function turnGreen(form) {
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function (response) {
+                              success: function(response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='ex_parasitologique'][id='pcm" +
@@ -1185,7 +1185,7 @@ function turnGreen(form) {
                                   }
                                 }
                               },
-                              error: function (jXHR, textStatus,
+                              error: function(jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Ex Parasitologique selection: " +
@@ -1205,13 +1205,13 @@ function turnGreen(form) {
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
             </div>
+          </div>
         </div>
-    </div>
-  </div>
-  <script defer src="js/navbar.js"></script>
-  <script src="js/consultation.js"></script>
-  <script src="../app/views/js/manage_orders.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+      </div>
+      <script defer src="js/navbar.js"></script>
+      <script src="js/consultation.js"></script>
+      <script src="../app/views/js/manage_orders.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
