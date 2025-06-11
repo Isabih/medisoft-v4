@@ -17,8 +17,7 @@ function getAppointmentsByYear($client_id, $year)
   $database = new Database();
   $conn     = $database->connect();
 
-  $sql = "
-    SELECT 
+  $sql = " SELECT 
       app_date, 
       service, 
       status
@@ -44,8 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $service     = $_POST['service'];
   $comorbidity = $_POST['comorbidity'];
 
-  $sql = "
-    INSERT INTO appointement
+  $sql = " INSERT INTO appointement
       ( client_id, app_date, service, comorbidity, status, deleted, deleted_at )
     VALUES
       ( :client_id, :app_date, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00' )
@@ -154,7 +152,7 @@ if (!$isAjax):
             data-bs-target="#patient"
             type="button"
             role="tab">
-            <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>'s Appointment
+            <b><?= strtoupper(htmlspecialchars($name)); ?></b>'s Appointment
           </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -237,7 +235,7 @@ if (!$isAjax):
     box-shadow: 0 2px 8px rgba(0, 188, 212, 0.1);
   ">
               Set Appointment for
-              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>
+              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name)); ?></b>
             </legend>
 
             <?php if (!$isAjax): ?>
