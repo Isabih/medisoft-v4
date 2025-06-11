@@ -134,20 +134,49 @@ $dataDecoded = json_decode($json, true);
 if (!is_array($dataDecoded)) {
 	die("Decoded data is not an array.");
 }
+$monthlyVitals17 = $dataDecoded['monthly_severity_17'] ?? array_fill(1, 12, '');
 
 // Process vitals
 $vitals = [];
 $labResults = [];
 
+
 if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 	foreach ($dataDecoded['vitals'] as $row) {
-		if (isset($row['vitael_id']) && in_array($row['vitael_id'], [4, 6, 7, 8, 9, 10])) {
-			$vitals[$row['vitael']] = $row['comment'];
+		if (!isset($row['vitael_id'], $row['vitael'])) {
+			continue;
+		}
+
+		$vitaelId = $row['vitael_id'];
+		$vitaelKey = $row['vitael'];
+
+		if ($vitaelId == 10) {
+			// Map conditions for vitael_id == 10
+			$conditionMap = [
+				1 => 'Asthma',
+				2 => 'Diabetes',
+				3 => 'Heart Failure',
+				4 => 'Hypertension'
+			];
+			$value = $row['value'] ?? null;
+			$vitals[$vitaelKey] = isset($conditionMap[$value]) ? $conditionMap[$value] : $value;
+		} elseif ($vitaelId == 17) {
+			// Existing severity mapping for vitael_id == 17
+			$severityMap = [
+				1 => 'Mild',
+				2 => 'Moderate',
+				3 => 'Severe'
+			];
+			$value = $row['value'] ?? null;
+			$vitals[$vitaelKey] = isset($severityMap[$value]) ? $severityMap[$value] : $value;
+		} elseif (in_array($vitaelId, [4, 6, 7, 8, 9, 10])) {
+			$vitals[$vitaelKey] = $row['comment'] ?? null;
 		} else {
-			$vitals[$row['vitael']] = $row['value'];
+			$vitals[$vitaelKey] = $row['value'] ?? null;
 		}
 	}
 }
+
 // Process pressure
 $monthlyPressure = [];
 
