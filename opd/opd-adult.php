@@ -11,20 +11,20 @@ include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
-  $service = $client['service_id'];
-  $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-  exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Yellow') {
-  $service = $client['service_id'];
-  $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-  exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+    exit;
 } elseif ($client['age_group'] == 'Red') {
-  $service = $client['service_id'];
-  $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-  exit;
+    $service = $client['service_id'];
+    $date = $client['date'] ?? date('Y-m-d');
+    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+    exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
@@ -61,17 +61,17 @@ include 'php/fun-opd.php';
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
             <?php
-      require_once __DIR__ . '/sections/navbar.php';
-      ?>
+            require_once __DIR__ . '/sections/navbar.php';
+            ?>
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
                         <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
-            require_once __DIR__ . '/sections/patient.php';
-            $date_opd = $date;
-            $period = date('F-Y', strtotime($date));
-            ?>
+                        require_once __DIR__ . '/sections/patient.php';
+                        $date_opd = $date;
+                        $period = date('F-Y', strtotime($date));
+                        ?>
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
@@ -186,7 +186,7 @@ include 'php/fun-opd.php';
                             <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
                             Tension:
                             <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-              ?>&nbsp;,
+                            ?>&nbsp;,
                             Oxygen:
                             <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
                             Transferée par CHW:
@@ -207,30 +207,30 @@ include 'php/fun-opd.php';
                     aria-hidden="true">
                     <!-- doctor's note -->
                     <?php
-          require_once __DIR__ . '/sections/doctor-notes.php';
-          ?>
+                    require_once __DIR__ . '/sections/doctor-notes.php';
+                    ?>
                 </div>
                 <?php
-        require_once __DIR__ . '/../app/rhie/history_popup.php';
-        ?>
+                require_once __DIR__ . '/../app/rhie/history_popup.php';
+                ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-              echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-              if ($client['service_id'] == $_GET['service']) {
-                echo $service_name;
-              } else {
-                echo '<font size=2 color=white>Should be in </font>' . $service_name;
-              }
-              echo '</span>';
-              ?>
+                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if ($client['service_id'] == $_GET['service']) {
+                                echo $service_name;
+                            } else {
+                                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+                            }
+                            echo '</span>';
+                            ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
                                 (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-                                class="btn btn-secondary position-relative m-2">
+                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
+                                target="_blank" class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
                             <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
@@ -239,7 +239,7 @@ include 'php/fun-opd.php';
                             </a>
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                 data-bs-target="#drsNoteModal">Dr's Note</button>
-                            <button class="btn btn-info position-relative m-2">Edit</button>
+                            <!-- <button class="btn btn-info position-relative m-2">Edit</button> -->
                             <button class="btn btn-warning position-relative m-2">Complete</button>
                         </div>
 
@@ -405,8 +405,8 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-                require_once __DIR__ . '/../app/views/manage_consult.php';
-                ?>
+                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
                                 aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">

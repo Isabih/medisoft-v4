@@ -387,7 +387,6 @@ $(document).ready(function () {
               <span>
                 <b class="text-dark">${order.description}</b>
                 (<span class="text-dark">${order.quantity}</span> x 
-                <span class="text-dark">${order.unityp}</span> X <span class="text-dark">${order.posologie}</span>  =
                 <b class="text-dark">${formattedTotal} Frw</b>)
               </span>
               <button class="btn btn-sm btn-danger delete-drug"
