@@ -90,7 +90,7 @@
 								<div class="d-flex">
 									<div class="mr-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= 'Gastric'; ?>
+											&nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= $vitals['Comorbidity'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
@@ -165,44 +165,57 @@
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<?php
-							$diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
+							$diagnoses = getClientsWithDiagnosis($link, $client_id);
+							if (!is_array($diagnoses)) {
+								echo $diagnoses = [];
+							}
+							$activeSet = false;
 							?>
 
 							<?php if (in_array('Diabetes', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
+								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?> custom-hover"
+									id="nav-diabete-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
-									aria-controls="nav-diabete" aria-selected="true"
+									aria-controls="nav-diabete" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
+								<?php $activeSet = true; ?>
 							<?php endif; ?>
 
 							<?php if (in_array('Asthma', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
+								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?> custom-hover"
+									id="nav-asthma-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
-									aria-controls="nav-asthma" aria-selected="false"
+									aria-controls="nav-asthma" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('ASTHMA', 0, 8); ?>
 								</button>&nbsp;
+								<?php $activeSet = true; ?>
 							<?php endif; ?>
 
 							<?php if (in_array('Heart Failure', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
+								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?>"
+									id="nav-heart-failure-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
-									aria-controls="nav-heart-failure" aria-selected="false"
+									aria-controls="nav-heart-failure" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
+								<?php $activeSet = true; ?>
 							<?php endif; ?>
 
 							<?php if (in_array('Hypertension', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
+								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?>"
+									id="nav-hypertansion-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
-									aria-controls="nav-hypertansion" aria-selected="false"
+									aria-controls="nav-hypertansion" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
+								<?php $activeSet = true; ?>
 							<?php endif; ?>
+
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
