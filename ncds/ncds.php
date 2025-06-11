@@ -115,12 +115,10 @@ include 'php/fun-opd.php';
 								(RHIE)</button>
 							<button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">NCDs
 								Follow Up</button>
-							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-								class="btn btn-secondary position-relative m-2">
+							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 								Fiche MUSA
 							</a>
-							<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-								class="btn btn-secondary position-relative m-2">
+							<a href="../fiche_display2.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 								Fiche du Patient
 							</a>
 							<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"

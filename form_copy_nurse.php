@@ -355,10 +355,10 @@ $service = $_GET['service'];
 							<th colspan="7" style="width:40%;">
 								&nbsp;&nbsp;&nbsp;Telephone number/Numéro de
 								téléphone:<?php if ($tel !== '') {
-												echo '&nbsp;<u><b>' . $tel . '</b></u>';
-											} else {
-												echo '________________';
-											} ?>
+														echo '&nbsp;<u><b>' . $tel . '</b></u>';
+													} else {
+														echo '________________';
+													} ?>
 							</th>
 						</tr>
 						<tr>
@@ -634,8 +634,9 @@ $service = $_GET['service'];
 		<div style="background-color:#CCC;text-align:left;"><strong>DIAGNOSIS/DIAGNOSTIC</strong></div>
 		<?php
 		if (!empty($id)) {
-			$products = "SELECT dc.user AS nurse, d.english FROM diag_client dc INNER JOIN diags d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date'";
+			$products = "SELECT dc.user AS nurse, d.english FROM diag_client dc INNER JOIN diags d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date' AND dc.deleted = 0";
 			$retval = mysqli_query($link, $products);
+
 			if (!$retval) {
 				die('Could not get data: ' . mysqli_error($link));
 			}
@@ -646,13 +647,12 @@ $service = $_GET['service'];
 					echo '<b><i>First</i></b>';
 					$isFirstRow = false;
 				} else {
-					echo ' ,';
+					echo ', ';
 				}
-				echo '<i><b>- <font color="blue">' . $row['english'] . '</font></b></i>  / ';
+				echo '<i><b>- <font color="blue">' . $row['english'] . '</font></b></i> / ';
 			}
 
 			$products1 = "SELECT dc.user AS nurse, d.diagnostic FROM diag_client_s dc INNER JOIN diagnostic d ON dc.diag_id = d.id WHERE dc.client_id = $id AND dc.date = '$date'";
-
 			$retval2 = mysqli_query($link, $products1);
 
 			if (!$retval2) {
@@ -662,12 +662,12 @@ $service = $_GET['service'];
 			$isFirstRow = true;
 			while ($row = mysqli_fetch_array($retval2, MYSQLI_ASSOC)) {
 				if ($isFirstRow) {
-					echo '<b><i>Second</i></b>';
+					echo '<br><b><i>Second</i></b>';
 					$isFirstRow = false;
 				} else {
-					echo ' , ';
+					echo ', ';
 				}
-				echo '<i><b>- <font color="blue">' . $row['diagnostic'] . '</font></b></i></td></tr>';
+				echo '<i><b>- <font color="blue">' . $row['diagnostic'] . '</font></b></i>';
 			}
 		}
 		?>
@@ -687,7 +687,7 @@ $service = $_GET['service'];
 					$tot = 0;
 					if (!empty($id)) {
 						// use join to get the act name from acts table and orders table
-						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='$date' AND o.deleted=0 AND o.service = '$service'";
+						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='2025-06-10' AND o.deleted=0 AND o.service = '$service'";
 						$retval = mysqli_query($link, $products);
 						if (! $retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -1422,17 +1422,29 @@ $service = $_GET['service'];
 				<th>
 					<?php
 					if (!empty($id)) {
-						$products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+						$products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND deleted = 0";
 						$retval = mysqli_query($link, $products);
-						if (! $retval) {
+
+						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
 						}
+
+						$found = false;
 						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-							echo '<i>&nbsp;- ' . $row['ref'] . '</i><br>';
+							if (strtolower(trim($row['ref'])) !== 'none') {
+								$found = true;
+								echo '<i>&nbsp;- ' . $row['ref'] . '</i><br>';
+							}
 						}
+						if (!$found) {
+							echo '<i>&nbsp;- No references found</i><br>';
+						}
+					} else {
+						echo '<i>&nbsp;- ID is empty</i><br>';
 					}
 					?>
 				</th>
+
 				<th></th>
 				<th></th>
 				<th></th>
