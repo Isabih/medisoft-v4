@@ -13,13 +13,20 @@ if (!$clientId || !$date || !strtotime($date)) {
 
 error_log("📥 Received in API: client_id=$clientId, date=$date");
 
-$database = new Database();
-$dbh = $database->connect();
+try {
+    $database = new Database();
+    $dbh = $database->connect();
 
-$controller = new VitalSignsController($dbh);
-$controller->getVitalSigns($clientId, $date);
+    $controller = new VitalSignsController($dbh);
+    $result = $controller->getVitalSigns($clientId, $date);
 
-
-// admin
-
-// kabuyedm
+    echo json_encode([
+        'success' => true,
+        'vitals' => $result['vitals'],
+        'monthly_severity_17' => $result['monthly_severity_17']
+    ]);
+} catch (Exception $e) {
+    error_log("❌ Exception: " . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Server error']);
+}
