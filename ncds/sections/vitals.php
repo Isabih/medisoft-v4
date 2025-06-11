@@ -6,7 +6,7 @@ $clientId = $_GET['client_id'] ?? null;
 $date = $_GET['date'] ?? date('Y-m-d');
 
 if (!$clientId || !$date) {
-	return;
+    return;
 }
 
 error_log("client_id: $clientId, date: $date");
@@ -23,21 +23,21 @@ $tttData = [];
 $tttJson = file_get_contents($tttApiUrl);
 
 if (!empty($tttJson)) {
-	$decoded = json_decode($tttJson, true);
+    $decoded = json_decode($tttJson, true);
 
-	if (json_last_error() !== JSON_ERROR_NONE) {
-		error_log("❌ JSON Decode Error: " . json_last_error_msg());
-	} else {
-		error_log("✅ JSON successfully decoded");
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        error_log("❌ JSON Decode Error: " . json_last_error_msg());
+    } else {
+        error_log("✅ JSON successfully decoded");
 
 		$tttData = $decoded['ttt'] ?? $decoded;
 
-		foreach ($tttData as $index => $entry) {
-			$logMsg = "Entry #$index: ";
-			$logMsg .= isset($entry['value']) ? "value = {$entry['value']}" : "⚠️ value is missing";
-			error_log($logMsg);
-		}
-	}
+        foreach ($tttData as $index => $entry) {
+            $logMsg = "Entry #$index: ";
+            $logMsg .= isset($entry['value']) ? "value = {$entry['value']}" : "⚠️ value is missing";
+            error_log($logMsg);
+        }
+    }
 }
 
 $monthlyTTT = [];
@@ -102,29 +102,29 @@ foreach ($monthlyTTT as $mois => $data) {
 $finalValue2Display = [];
 
 foreach ($monthlyTTT as $month => $data) {
-	if (!empty($data['value_2'])) {
-		$finalValue2Display[$month] = implode(', ', $data['value_2']);
-	} else {
-		$finalValue2Display[$month] = '';
-	}
+    if (!empty($data['value_2'])) {
+        $finalValue2Display[$month] = implode(', ', $data['value_2']);
+    } else {
+        $finalValue2Display[$month] = '';
+    }
 }
 
 
 // Fetch pressure
 $pressureJson = file_get_contents($pressureApiUrl);
 if ($pressureJson === false) {
-	error_log("Failed to fetch pressure data");
+    error_log("Failed to fetch pressure data");
 }
 
 // Fetch vitals
 $json = file_get_contents($apiUrl);
 if ($json === false) {
-	die("Failed to fetch data from API");
+    die("Failed to fetch data from API");
 }
 
 $dataDecoded = json_decode($json, true);
 if (!is_array($dataDecoded)) {
-	die("Decoded data is not an array.");
+    die("Decoded data is not an array.");
 }
 $monthlyVitalsByMois = $dataDecoded['monthly_severity_17'] ?? array_fill(0, 37, '');
 $pressureVitals = [];
@@ -146,10 +146,10 @@ $labResults = [];
 
 
 if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
-	foreach ($dataDecoded['vitals'] as $row) {
-		if (!isset($row['vitael_id'], $row['vitael'])) {
-			continue;
-		}
+    foreach ($dataDecoded['vitals'] as $row) {
+        if (!isset($row['vitael_id'], $row['vitael'])) {
+            continue;
+        }
 
 		$vitaelId = $row['vitael_id'];
 		$vitaelKey = $row['vitael'];
@@ -232,12 +232,12 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 		// 	continue;
 		// }
 
-		// Skip if mois not set
-		if (!isset($lab['mois'])) {
-			continue;
-		}
+        // Skip if mois not set
+        if (!isset($lab['mois'])) {
+            continue;
+        }
 
-		$mois = (int)$lab['mois'];
+        $mois = (int)$lab['mois'];
 
 		if ($mois < 0 || $mois > 36 || $mois % 3 === 0) {
 			error_log("⛔ Skipped mois: $mois (divisible by 3 or out of range)");
@@ -246,20 +246,20 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 			error_log("✅ Accepted mois: $mois");
 		}
 
-		if (isset($lab['pos_neg_result'])) {
-			if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-				$labResults[$examId][$mois] = $lab['comment'];
-			} else {
-				$status = match ((int)$lab['pos_neg_result']) {
-					1 => 'Positive',
-					3 => 'Negative',
-					4 => 'Not Done',
-					default => 'Unknown'
-				};
-				$labResults[$examId][$mois] = $status;
-			}
-		}
-	}
+        if (isset($lab['pos_neg_result'])) {
+            if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
+                $labResults[$examId][$mois] = $lab['comment'];
+            } else {
+                $status = match ((int)$lab['pos_neg_result']) {
+                    1 => 'Positive',
+                    3 => 'Negative',
+                    4 => 'Not Done',
+                    default => 'Unknown'
+                };
+                $labResults[$examId][$mois] = $status;
+            }
+        }
+    }
 }
 // trial
 $flatLabResults = [];
