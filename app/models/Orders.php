@@ -354,8 +354,14 @@ class Orders
       $deleteStmt->execute();
 
       $this->db->commit();
+      http_response_code(200);
+      echo json_encode([
+        'status' => 'success',
+        'message' => 'Medicine deleted and stock updated.'
+      ]);
+      return;
 
-      return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
+      // return ['status' => 'success', 'message' => 'Medicine deleted and stock updated.'];
     } catch (Exception $e) {
       $this->db->rollBack();
       http_response_code(500);
