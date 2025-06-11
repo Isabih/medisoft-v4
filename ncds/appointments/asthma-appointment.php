@@ -13,7 +13,7 @@ $stmt = mysqli_prepare($link, "
            a.app_date,
            'Asthma' AS peak_flow
       FROM appointement a
-      JOIN patients    c ON a.patient_id = c.client_id
+      JOIN patients    c ON a.client_id = c.patient_id
      WHERE a.status      = 1
        AND a.deleted     = 0
        AND a.comorbidity = 1
@@ -23,6 +23,9 @@ $stmt = mysqli_prepare($link, "
 mysqli_stmt_bind_param($stmt, 's', $filterDate);
 mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $cid, $name, $appDate, $peakFlow);
+// die 
+if (mysqli_stmt_errno($stmt));  // Check for errors
+echo "<p class='text-danger'>Error fetching asthma appointments: " . mysqli_stmt_error($stmt) . "</p>";
 
 $rows = [];
 while (mysqli_stmt_fetch($stmt)) {

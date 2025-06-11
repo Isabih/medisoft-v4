@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/Database.php';
+require_once '../../link2.php';
 
 $database = new Database();
 $pdo = $database->connect();
@@ -13,8 +13,7 @@ if (!$pdo) {
 $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
-$categorie = $_GET['categorie'] ?? '';
-$catt = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
+$categorie = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID, date, and Insurance are required"]);
@@ -137,11 +136,15 @@ try {
   $tm_ambulance_amount = 0;
   foreach ($ambulance as $amb) {
     $line_total_ambulance = $amb['quantity'] * $amb['unityp'];
-    if ($insu === 'MUSA') {
-      $tm_ambulance_amount += $line_total_ambulance * 0.10;
-    } else {
-      $tm_ambulance_amount += $line_total_ambulance;
-    }
+    if ($insu === 'MUSA' && $ambulance_count == 1 && $categorie == 1) {
+      $tm_ambulance_amount += $line_total_ambulance * 0.00; // 100% discount
+    } elseif ($insu === 'MUSA' && $categorie > 1) {
+      $tm_ambulance_amount += $line_total_ambulance * 0.10; // 10% discount
+    } elseif ($insu === 'PRIVE') {
+      $tm_ambulance_amount += $line_total_ambulance ; // No charge for private insurance
+    } elseif ($insu !== 'MUSA' && $insu !== 'PRIVE') {
+      $tm_ambulance_amount += round($line_total_ambulance * ($categorie / 100), 2);
+    } 
   }
 
   if ($insu == 'PRIVE') {
@@ -149,7 +152,7 @@ try {
   } elseif ($insu == 'MUSA') {
     $tm = $tmRow ? floatval($tmRow['unityp']) : 0;
   } else {
-    $tm = round($total_insured * ($catt / 100), 2);
+    $tm = round($total_insured * ($categorie / 100), 2);
   }
 
   if ($insu == 'PRIVE') {
@@ -167,7 +170,8 @@ try {
     "total_ambulance" => round($tm_ambulance_amount, 2),
     "total_to_be_paid" => $total_to_be_paid,
     "insu" => $insu,
-    "ambulance_count" => $ambulance_count
+    "ambulance_count" => $ambulance_count,
+    "categorie" => $categorie,
   ]);
 } catch (Exception $e) {
   echo json_encode([

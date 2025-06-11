@@ -181,11 +181,11 @@
                                 style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
                                 <?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
-                            <button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
-                                data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
-                                aria-controls="nav-hypertansion" aria-selected="false"
-                                style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-                                <?= substr('HYPERTANSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
+							<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
+								data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
+								aria-controls="nav-hypertansion" aria-selected="false"
+								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+								<?= substr('HYPERTENSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                             <button class="btn btn-secondary m-1"

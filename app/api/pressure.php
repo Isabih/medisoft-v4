@@ -1,6 +1,6 @@
 <?php
 
-require_once '../config/database.php';
+require_once '../../link2.php';
 require_once '../models/ClientData.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;

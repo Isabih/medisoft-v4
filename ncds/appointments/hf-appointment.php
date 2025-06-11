@@ -23,6 +23,11 @@ $stmt = mysqli_prepare($link, "
 mysqli_stmt_bind_param($stmt, 's', $filterDate);
 mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $cid, $name, $appDate, $type);
+// Check for errors
+if (mysqli_stmt_errno($stmt)) {
+  echo "<p class='text-danger'>Error fetching heart failure appointments: " . mysqli_stmt_error($stmt) . "</p>";
+  exit;  // Stop further execution if there's an error
+}
 
 $rows = [];
 while (mysqli_stmt_fetch($stmt)) {

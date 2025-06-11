@@ -30,7 +30,7 @@ $services = getClientService($code, $date);
 	<link href="css/bill.css" rel="stylesheet" type="text/css" />
 	<script src="../docs/js/signature_pad.umd.js"></script>
 	<script src="../app/views/js/manage_consult.js"></script>
-	<title>Medisoft OPD</title>
+	<title>Medisoft Reception</title>
 	<style>
 		body {
 			margin: 0;
@@ -86,7 +86,7 @@ $services = getClientService($code, $date);
 							?>
 						</div>
 						<div class="col-md-8 d-flex align-items-center justify-content-end gap-3 rounded">
-							<div id="result" class="mt-1"></div>
+							<!-- <div id="result" class="mt-1"></div> -->
 							<?php if ($insu == "MUSA"): ?>
 
 								<!-- tm musa -->
@@ -94,6 +94,7 @@ $services = getClientService($code, $date);
 								<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
 								<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden>
 								<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
+								<input type="text" name="cat" value="<?= $cat ?>" id="cat" hidden>
 								<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
 								<input type="text" name="type" value="TM" id="tm_type" hidden>
 								<input type="text" name="unityp" value="200" id="unityp" hidden>
@@ -106,9 +107,9 @@ $services = getClientService($code, $date);
 
 								<?php
 								if ($cat == 1) {
-									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
 								} else {
-									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
 								}
 								?>
 
@@ -160,8 +161,11 @@ $services = getClientService($code, $date);
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>
-<!-- <script src="../app/views/js/manage_tot_insurance.js"></script> -->
+<script src="../app/views/js/manage_tot_insurance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
+<script>
+
+</script>
 
 </html>

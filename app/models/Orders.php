@@ -183,8 +183,11 @@ class Orders
 
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie
-          FROM orders o JOIN products p ON o.item = p.prod_id  LEFT JOIN posologies pos ON o.order_id = pos.order_id  WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie,pos.duration, pos.date AS pos_date
+    FROM orders o 
+    LEFT JOIN products p ON o.item = p.prod_id  
+    LEFT JOIN posologies pos ON o.order_id = pos.order_id  
+    WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
@@ -326,8 +329,26 @@ class Orders
 
   public function getExamOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act  FROM orders o
-            JOIN acts a ON o.item = a.act_id WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT 
+    o.item,
+    o.quantity,
+    o.order_id,
+    o.unityp,
+    (o.quantity * o.unityp) AS tot,
+    a.act,
+    r.pos_neg_result,
+    r.comment,
+    CASE 
+      WHEN r.pos_neg_result = 1 THEN 'positive'
+      WHEN r.pos_neg_result = 3 THEN 'negative'
+      WHEN r.pos_neg_result = 2 THEN r.comment
+      ELSE r.comment
+    END AS result_interpretation
+    FROM orders o
+    LEFT JOIN lab_results r ON o.item = r.exam_id  AND o.client_id = r.client_id
+    LEFT JOIN acts a ON o.item = a.act_id 
+    WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0
+    ";
 
     if ($date) {
       $sql .= " AND o.date = :date";

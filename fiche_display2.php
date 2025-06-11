@@ -4,48 +4,48 @@ error_reporting(E_ERROR | E_PARSE); ?>
 <html dir="ltr" lang="en">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link rel="shortcut icon" href="img/icon.jpg" type="image/x-icon" />
-    <link href="dist/css/style.min.css" rel="stylesheet">
-    <!-- <link rel="stylesheet" href="css/medisoft.css"> -->
-    <title>.::FICHE::.</title>
-    <style>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <link rel="shortcut icon" href="img/icon.jpg" type="image/x-icon" />
+  <link href="dist/css/style.min.css" rel="stylesheet">
+  <!-- <link rel="stylesheet" href="css/medisoft.css"> -->
+  <title>.::FICHE::.</title>
+  <style>
     .section1 {
-        width: 30%;
-        display: inline-block;
-        float: left;
+      display: inline-block;
+      width: 30%;
+      
+      float: left;
 
     }
 
     .second {
-        margin-top: 20px;
-        width: 50%;
+      margin-top: 20px;
+      width: 50%;
 
-        float: left;
+      float: left;
     }
 
     .third {
-        margin-top: 11%;
-        width: 20%;
+      margin-top: 11%;
+      width: 20%;
 
-        float: left;
+      float: left;
 
     }
 
     @page {
-        size: 25cm 27.7cm;
-        margin: 25mm 35mm 25mm 35mm;
+      size: 25cm 27.7cm;
+      margin: 25mm 35mm 25mm 35mm;
     }
-    </style>
+  </style>
 </head>
 
 <body style="background-color:#777;">
-    <div class="container" style="background-color:#FFF;">
-        <div style="position:relative;width:95%;left:20px;">
-            <div class="section1">
+  <div class="container" style="background-color:#FFF;">
+    <div style="position:relative;width:95%;left:20px;">
+      <div class="section1">
 
-                <?php
-        // require_once __DIR__ . '/sections/patient.php';
+        <?php
 
         $med1 = "SELECT *  FROM address ";
         $retvalmed1 = mysqli_query($link, $med1);
@@ -57,27 +57,14 @@ error_reporting(E_ERROR | E_PARSE); ?>
           $hc = $rowmed1['hc'];
         }
 
-        echo '<br /><br />
-                  <strong>
-                  REPUBLIC OF RWANDA <br />
-                  <img src="img/header.JPG" /><br />
-                  MINISTRY OF HEALTH<br />';
+        echo '<br /><br />  <strong> REPUBLIC OF RWANDA <br /> <img src="img/header.JPG" /><br /> MINISTRY OF HEALTH<br />';
         echo strtoupper($ds) . '&nbsp;DISTRICT<br />';
         echo strtoupper($hc) . '&nbsp;HC<br />';
-        // <font-size:>CLINIC DUTABARANE';
-        // echo'<br /><img src="img/bill2.PNG" width="100" height="73" />'; 
-        // echo'<br />GIKONDO SEJEM IRUHANDE'; 
-        // echo'<br />RWA ADEPR';
-        // echo'<br />Tel:0788 539 875 / 0781 838 110';
-        // echo'<br />TIN: 103438696<br />
-        echo '</strong>
-           </div>
-                  <div class="second">';
+        echo '</strong> </div> <div class="second">';
 
         if (isset($_GET['client_id'])) {
           $code = $_GET['client_id'];
           $defper = "SELECT DISTINCT patient_id, i.insurance, insurance_code, beneficiary,age 
-
           FROM patients p
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
@@ -134,21 +121,6 @@ error_reporting(E_ERROR | E_PARSE); ?>
                   }
                 }
 
-                // Fetch village name
-
-                /*
-                    $address2 = "SELECT village FROM villages WHERE village_id = ?";
-                    if ($stmt2 = mysqli_prepare($link, $address2)) {
-                        mysqli_stmt_bind_param($stmt2, "s", $village);
-                        mysqli_stmt_execute($stmt2);
-                        $result_village = mysqli_stmt_get_result($stmt2);
-                        if ($row_village = mysqli_fetch_assoc($result_village)) {
-                            $village_name = $row_village['village'];
-                        } else {
-                            $village_name = 'Unknown'; // Handle case where village is not found
-                        }
-                    }
-                    */
 
                 // Fetch cell name
                 $address3 = "SELECT cell FROM cells_client WHERE cell_id = ?";
@@ -170,78 +142,78 @@ error_reporting(E_ERROR | E_PARSE); ?>
         ?>
 
                 <table style=" border-collapse: collapse;" width="90%" border="0" bordercolor="#999999" cellspacing="0"
-                    cellpadding="0">
-                    <tr>
-                        <td width="">
-                            <table style=" border-collapse: collapse;" width="" border="0" bordercolor="#999999"
-                                cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td><strong>&nbsp;</strong></td>
-                                    <td><strong>&nbsp;</strong></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>&nbsp;</strong></td>
-                                    <td><strong>&nbsp;</strong></td>
-                                </tr>
-                            </table>
-                        </td>
-                        <td>
-                            <table style="font-size:15px; border-collapse: collapse;" width="90%" border="0"
-                                bordercolor="#999999" cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td width="120"><strong>Nom et prenom :</strong></td>
-                                    <td width="200"><strong><?php echo $row['beneficiary']; ?></strong></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Chef de famille :</strong></td>
-                                    <td><strong><?php echo $row['chef']; ?></strong></td>
-                                </tr>
+                  cellpadding="0">
+                  <tr>
+                    <td width="">
+                      <table style=" border-collapse: collapse;" width="" border="0" bordercolor="#999999"
+                        cellspacing="0" cellpadding="0">
+                        <tr>
+                          <td><strong>&nbsp;</strong></td>
+                          <td><strong>&nbsp;</strong></td>
+                        </tr>
+                        <tr>
+                          <td><strong>&nbsp;</strong></td>
+                          <td><strong>&nbsp;</strong></td>
+                        </tr>
+                      </table>
+                    </td>
+                    <td>
+                      <table style="font-size:15px; border-collapse: collapse;" width="90%" border="0"
+                        bordercolor="#999999" cellspacing="0" cellpadding="0">
+                        <tr>
+                          <td width="120"><strong>Nom et prenom :</strong></td>
+                          <td width="200"><strong><?php echo $row['beneficiary']; ?></strong></td>
+                        </tr>
+                        <tr>
+                          <td><strong>Chef de famille :</strong></td>
+                          <td><strong><?php echo $row['chef']; ?></strong></td>
+                        </tr>
 
-                                <tr>
-                                    <td><strong>No :</strong></td>
-                                    <td><strong><?php echo $row['tel']; ?></strong></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Age :</strong></td>
-                                    <td><strong><?php echo $row['age']; ?></strong></td>
-                                </tr>
-                                <tr>
-                                    <td width="20"><strong>Sex :</strong></td>
-                                    <td width="100"><strong><?php
+                        <tr>
+                          <td><strong>No :</strong></td>
+                          <td><strong><?php echo $row['tel']; ?></strong></td>
+                        </tr>
+                        <tr>
+                          <td><strong>Age :</strong></td>
+                          <td><strong><?php echo $row['age']; ?></strong></td>
+                        </tr>
+                        <tr>
+                          <td width="20"><strong>Sex :</strong></td>
+                          <td width="100"><strong><?php
                                                   if ($row['sex'] == '0') {
                                                     echo 'Female';
                                                   } else {
                                                     echo 'Male';
                                                   } ?></strong></td>
-                                </tr>
-                            </table>
+                        </tr>
+                      </table>
                 </table>
-            </div>
-            <div class="third">
-                <table>
-                    <table>
-                        <tr>
-                            <td><strong>District :</strong></td>
-                            <td><strong><?php echo $dist; ?></strong></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Sector :</strong></td>
-                            <td><strong><?php echo $section; ?></strong></td>
+      </div>
+      <div class="third">
+        <table>
+          <table>
+            <tr>
+              <td><strong>District :</strong></td>
+              <td><strong><?php echo $dist; ?></strong></td>
+            </tr>
+            <tr>
+              <td><strong>Sector :</strong></td>
+              <td><strong><?php echo $section; ?></strong></td>
 
-                        </tr>
-                        <tr>
-                            <td><strong>Cellule :</strong></td>
-                            <td><strong><?php echo $cellule; ?></strong></td>
-                        </tr>
-                    </table>
-                    </td>
-                    </tr>
-                </table>
+            </tr>
+            <tr>
+              <td><strong>Cellule :</strong></td>
+              <td><strong><?php echo $cellule; ?></strong></td>
+            </tr>
+          </table>
+          </td>
+          </tr>
+        </table>
 
-            </div>
+      </div>
 
-            <br>
-            <?php
+      <br>
+<?php
               }
             }
           }
@@ -353,8 +325,8 @@ error_reporting(E_ERROR | E_PARSE); ?>
         echo "</table>";
 
 ?>
-        </div>
     </div>
+  </div>
 </body>
 
 </html>

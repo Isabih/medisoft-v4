@@ -1,6 +1,6 @@
 <?php
 require_once(__DIR__ . '/../models/NcdsModel.php');
-require_once(__DIR__ . '/../config/Database.php');
+require_once(__DIR__ . '/../../link2.php');
 
 class NcdsController
 {
@@ -34,6 +34,8 @@ class NcdsController
       'bg' => 13,
       'hba1c' => 14,
       'classification' => 17,
+      'diagnosis' => 19,
+      'oxygene' => 20,
     ];
 
     if (!isset($vitael_map[$field])) return;
@@ -52,7 +54,7 @@ class NcdsController
       $extra_placeholders = '';
       $extra_data = [];
 
-      if (in_array($field, ['pressure', 'mode_admission', 'raison']) && !empty($value)) {
+      if (in_array($field, ['pressure', 'mode_admission', 'raison','comorbidity']) && !empty($value)) {
         $value_col = 'value, comment';
         $data = [
           ':value' => 0,

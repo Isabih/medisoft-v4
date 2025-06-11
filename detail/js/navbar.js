@@ -58,7 +58,7 @@ $(document).ready(function () {
   // ✅ Search patients
   $("#search").on("keyup", function () {
     let query = $(this).val();
-    if (query.length > 1) {
+    if (query.length > 0) {
       $.ajax({
         url: "http://localhost/hie/medisoft/app/api/search_patients.php",
         method: "GET",

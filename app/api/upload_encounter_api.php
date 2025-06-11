@@ -3,7 +3,7 @@
 <?php
 require_once '../models/UploadEncounterModel.php';
 require_once '../controllers/UploadEncounterController.php';
-require_once '../config/Database.php'; // Your DB connection
+require_once '../../link2.php'; // Your DB connection
 
 header('Content-Type: application/json');
 

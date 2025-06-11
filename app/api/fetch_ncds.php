@@ -1,5 +1,5 @@
 <?php
-require_once(__DIR__ . '/../config/Database.php');
+require_once(__DIR__ . '/../../link2.php');
 
 header("Content-Type: application/json");
 
@@ -18,10 +18,9 @@ $date = date('Y-m-d');
 $sql = "SELECT vs.vitael, n.value, n.comment
         FROM ncds n
         JOIN vitael_sign vs ON n.vitael_id = vs.id
-        WHERE n.client_id = ? AND n.date = ?";
+        WHERE n.client_id = ? AND n.date = ? AND n.vitael_id NOT IN ('', '18')";
 
 $stmt = $conn->prepare($sql);
 $stmt->execute([$client_id, $date]);
 
 echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
-

@@ -81,3 +81,59 @@ function getClientService($code, $date)
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
+function not_completed($link, $date, $service_id)
+{
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date'";
+  $result = mysqli_query($link, $sql);
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
+// Function to get the number of patients with lab results
+function getLabResultsCount($link, $date, $service_id)
+{
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM lab_results WHERE date = '$date' AND service = $service_id";
+  $result = mysqli_query($link, $sql);
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
+
+function getClientsWithDiagnosis($link, $client_id)
+{
+  $client_id = intval($client_id); // basic sanitization to prevent SQL injection
+
+  $sql = "SELECT DISTINCT CASE value WHEN 1 THEN 'Asthma' WHEN 2 THEN 'Diabetes' WHEN 3 THEN 'Hypertension' WHEN 4 THEN 'Heart Failure' ELSE 'Other' END AS diagnosis 
+  FROM ncds 
+  WHERE client_id = $client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4)";
+
+  $result = mysqli_query($link, $sql);
+
+  $diagnoses = [];
+  if ($result) {
+    while ($row = mysqli_fetch_assoc($result)) {
+      $diagnoses[] = $row['diagnosis'];
+    }
+  }
+
+  return $diagnoses;
+}
+
+
+// function getClientsWithDiagnosis( $link, $client_id)
+// {
+//   $sql = "SELECT DISTINCT CASE value WHEN 1 THEN 'Asthma' WHEN 2 THEN 'Diabetes' WHEN 3 THEN 'Hypertension' WHEN 4 THEN 'Heart Failure' ELSE 'Other' END AS diagnosis
+//     FROM ncds
+//     WHERE client_id = :client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4) ";
+
+//   $stmt = $link->prepare($sql);
+//   $stmt->execute(['client_id' => $client_id]);
+//   return $stmt->fetchAll(PDO::FETCH_COLUMN); // returns an array of diagnoses
+// }
