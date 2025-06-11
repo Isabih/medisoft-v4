@@ -15,47 +15,49 @@ class VitalSignsController
         try {
             $model = new ClientData($this->db);
 
-            // Normalize date input
             $formattedDate = date('Y-m-d', strtotime($date));
             $month = date('m', strtotime($formattedDate));
             $year = date('Y', strtotime($formattedDate));
 
-            // Fetch vital signs
             $vitalsStmt = $model->getVitalSignsWithNames($clientId, $formattedDate);
             $vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
 
             $pressureStmt = $model->getVitalSignsPressureOnly($clientId, $month, $year);
             $pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Fetch lab results with 3/6 month window validation
             $labs = $model->getLabResultsForClientWithWindow($clientId, $formattedDate);
 
-            // Merge vital signs
             $allVitals = array_merge($vitals, $pressureVitals);
 
-            // Build response
-            $response = [
+            // Monthly vitael_id = 17 severity
+            $monthlyVitals17 = array_fill(1, 12, '');
+            $severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
+
+            $v17Stmt = $model->getMonthlyVital17($clientId, $year);
+            $v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            foreach ($v17Data as $row) {
+                if (!isset($row['value'], $row['date'])) continue;
+                $m = (int)date('n', strtotime($row['date']));
+                if (empty($monthlyVitals17[$m])) {
+                    $monthlyVitals17[$m] = $severityMap[$row['value']] ?? $row['value'];
+                }
+            }
+
+            return [
                 'success' => true,
                 'client_id' => $clientId,
                 'date' => $formattedDate,
                 'vitals' => $allVitals,
-                'lab_results' => $labs
+                'lab_results' => $labs,
+                'monthly_severity_17' => $monthlyVitals17
             ];
-
-            // Log for debugging
-            error_log("Vitals: " . print_r($allVitals, true));
-            error_log("Lab Results: " . print_r($labs, true));
-
-            // Output response
-            header('Content-Type: application/json');
-            echo json_encode($response);
         } catch (Exception $e) {
             error_log("Error fetching data: " . $e->getMessage());
-            http_response_code(500);
-            echo json_encode([
+            return [
                 'success' => false,
                 'message' => 'An error occurred while fetching data.'
-            ]);
+            ];
         }
     }
 }
