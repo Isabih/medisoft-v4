@@ -105,3 +105,35 @@ function getLabResultsCount($link, $date, $service_id)
     return 0;
   }
 }
+
+function getClientsWithDiagnosis($link, $client_id)
+{
+  $client_id = intval($client_id); // basic sanitization to prevent SQL injection
+
+  $sql = "SELECT DISTINCT CASE value WHEN 1 THEN 'Asthma' WHEN 2 THEN 'Diabetes' WHEN 3 THEN 'Hypertension' WHEN 4 THEN 'Heart Failure' ELSE 'Other' END AS diagnosis 
+  FROM ncds 
+  WHERE client_id = $client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4)";
+
+  $result = mysqli_query($link, $sql);
+
+  $diagnoses = [];
+  if ($result) {
+    while ($row = mysqli_fetch_assoc($result)) {
+      $diagnoses[] = $row['diagnosis'];
+    }
+  }
+
+  return $diagnoses;
+}
+
+
+// function getClientsWithDiagnosis( $link, $client_id)
+// {
+//   $sql = "SELECT DISTINCT CASE value WHEN 1 THEN 'Asthma' WHEN 2 THEN 'Diabetes' WHEN 3 THEN 'Hypertension' WHEN 4 THEN 'Heart Failure' ELSE 'Other' END AS diagnosis
+//     FROM ncds
+//     WHERE client_id = :client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4) ";
+
+//   $stmt = $link->prepare($sql);
+//   $stmt->execute(['client_id' => $client_id]);
+//   return $stmt->fetchAll(PDO::FETCH_COLUMN); // returns an array of diagnoses
+// }
