@@ -178,7 +178,7 @@ include 'php/fun-opd.php';
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
         const tabButtons = document.querySelectorAll('#v-pills-tab button');
         const tabContent = document.getElementById('v-pills-tabContent');
 
@@ -215,7 +215,7 @@ include 'php/fun-opd.php';
 
         // Add event listener for tab clicks
         tabButtons.forEach(button => {
-            button.addEventListener('click', function () {
+            button.addEventListener('click', function() {
                 const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
                 localStorage.setItem('activeTabId', targetTabId);
             });

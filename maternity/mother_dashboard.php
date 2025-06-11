@@ -179,8 +179,8 @@
           </div>
           <div class="col-md-4">
             <label>complications to mother or to newborn during <br> labor delivery or 24 hours after delivery</label>
-            <select class="form-select" id="term" name="term" required>
-              <option value="" disabled selected>-- Select complication --</option>
+            <select class="form-control " id="term" name="term" required>
+              <option  value="" selected>-- Select complication --</option>
               <option id=1 value="1">fetal distress</option>
               <option id=2 value="2">antepartum hemorrhage</option>
               <option id=3 value="3">pre/eclampsia</option>
