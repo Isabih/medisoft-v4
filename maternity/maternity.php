@@ -5,7 +5,9 @@ session_start();
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
-
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 include '../link.php';
 include_once('../app/api/get_one_client_info.php');
 
@@ -37,11 +39,11 @@ include 'php/fun-opd.php';
     <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
     <link rel="shortcut icon" href="../img/favicon.ico" type="image/x-icon" />
     <link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><!--mother_dashboard -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/accordion.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
     <title>Medisoft MATERNITY</title>
@@ -56,8 +58,6 @@ include 'php/fun-opd.php';
         }
     </style>
 </head>
-<?php  ?>
-
 <body>
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
@@ -271,14 +271,14 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
                                 aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
-                                    <?php include 'mother-dashboard.php' ?>
+                                    <?php include 'mother_dashboard.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
                                 aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
-                                        <?php include 'dashboard.php' ?>
+                                        <?php include 'baby_dashboard.php' ?>
                                     </div>
                                 </section>
                             </div>
