@@ -24,6 +24,25 @@ class ClientData
 
         return $stmt;
     }
+    public function getMonthlyVital17($clientId, $year)
+    {
+        $query = "SELECT cd.client_id, cd.value, cd.vitael_id, v.vitael, cd.date
+        FROM ncds cd
+        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
+        WHERE cd.client_id = :client_id 
+          AND cd.vitael_id = 17
+          AND YEAR(cd.date) = :year
+        ORDER BY cd.date
+    ";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':year', $year, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt;
+    }
+
 
     public function getVitalSignsPressureOnly($clientId, $month, $year)
     {
