@@ -1437,7 +1437,7 @@ $service = $_GET['service'];
 							}
 						}
 						if (!$found) {
-							echo '<i>&nbsp;- No references found</i><br>';
+							echo '<i>&nbsp;</i><br>';
 						}
 					} else {
 						echo '<i>&nbsp;- ID is empty</i><br>';
