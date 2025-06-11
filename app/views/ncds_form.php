@@ -44,6 +44,7 @@
 
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
     <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="oxygene" placeholder="oxygene..." class="live-input mx-1 rounded" size="5">
 
     <!-- BG (Hidden by default) -->
     <div id="bg-container" style="display: none;" class="mx-1">
