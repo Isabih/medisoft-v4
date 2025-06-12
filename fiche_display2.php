@@ -180,7 +180,7 @@ error_reporting(E_ERROR | E_PARSE); ?>
                         <tr>
                           <td width="20"><strong>Sex :</strong></td>
                           <td width="100"><strong><?php
-                                                  if ($row['sex'] == '0') {
+                                                  if ($row['sex'] == '2') {
                                                     echo 'Female';
                                                   } else {
                                                     echo 'Male';
