@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -63,10 +64,12 @@ switch ($facmonth) {
 
 <body>
 	<br />
-	<table id='facilitiesTable' class='display' style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
+	<table id='facilitiesTable' class='display' style="font-size:13px; border-collapse: collapse;" widtd="0" border="1"
+		cellspacing="0" cellpadding="0">
 		<thead>
 			<tr>
-				<th bgcolor="#CCCCCC" style="text-transform:uppercase;" colspan="17">Relevé des Factures des indigents<?php echo '/mois- ' . $facmonth . '-' . $facyear ?></th>
+				<th bgcolor="#CCCCCC" style="text-transform:uppercase;" colspan="17">Relevé des Factures des
+					indigents<?php echo '/mois- ' . $facmonth . '-' . $facyear ?></th>
 			</tr>
 
 			<tr bgcolor="#E5E5E5">
@@ -113,14 +116,17 @@ switch ($facmonth) {
 				while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
 					$cid = $rowfac1['client_id'];
 					$odate = $rowfac1['date'];
-					$facture2 = "SELECT* FROM clients WHERE client_id=$cid AND insurance='PRIVE'";
+					$facture2 = "SELECT* FROM patients
+									INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id 
+					WHERE patient_id=$cid AND insurance='PRIVE'";
 					$retvalfac2 = mysqli_query($link, $facture2);
 					if (! $retvalfac2) {
 						die('Could not get data: ' . mysqli_error($link));
 					}
 					while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
 						$i++;
-						$code = $rowfac2['client_id'];
+						$code = $rowfac2['patient_id'];
 						echo '<td>' . $i . '</td>';
 						echo '<td>' . $odate . '</td>';
 						echo '<th>' . $rowfac2['client_id'] . '</th>';
@@ -292,7 +298,7 @@ switch ($facmonth) {
 		$grandmed = $gtmed;  ?>
 	</table>
 
-	
+
 
 	<script src="js/jquery.dataTables.min.js"></script>
 	<script src="js/jquery-3.6.0.min.js"></script>

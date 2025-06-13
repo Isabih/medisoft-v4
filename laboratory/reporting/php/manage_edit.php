@@ -68,7 +68,7 @@ function editing($link, $date1, $date2)
 
 function client_identite($link, $cid, $i)
 {
-  $identite=mysqli_query($link, "SELECT client_id,beneficiary FROM clients WHERE client_id=$cid");
+  $identite=mysqli_query($link, "SELECT patient_id,beneficiary FROM patients WHERE patient_id=$cid");
   while ($cl_row = mysqli_fetch_array($identite, MYSQLI_ASSOC)) {
 
     $client_id = $cl_row['client_id'];

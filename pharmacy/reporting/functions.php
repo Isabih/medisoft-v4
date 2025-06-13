@@ -1,6 +1,7 @@
 <?php
 
-include 'db.php';
+// include 'db.php';
+include '../../link.php';
 
 function getPeriods()
 {
@@ -12,7 +13,7 @@ function getPeriods()
 
     $query = "SELECT DISTINCT period FROM orders ORDER BY period DESC";
 
-    $stmt = $link->query($query); 
+    $stmt = $link->query($query);
 
     if (!$stmt) {
         die('Query failed: ' . $link->error);
@@ -32,13 +33,13 @@ function getItemsAndDescriptions($period)
     $query = "SELECT DISTINCT item, description FROM orders JOIN products ON orders.item = products.prod_id 
               WHERE orders.period = ? AND orders.type = 'med' 
               ORDER BY description";
-    
+
     $stmt = $link->prepare($query);
-    
+
     $stmt->bind_param("s", $period);  // "s" stands for string
-    
+
     $stmt->execute();
-    
+
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
@@ -52,11 +53,11 @@ function getQuantities($item, $date, $description)
               GROUP BY orders.item, orders.date, products.description, orders.unityp";
 
     $stmt = $link->prepare($query);
-    
+
     $stmt->bind_param("sss", $item, $date, $description); // "sss" means all parameters are strings
-    
+
     $stmt->execute();
-    
+
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
 
@@ -73,11 +74,11 @@ function getTotalQuantity($item, $period)
               AND orders.item = ?";
 
     $stmt = $link->prepare($query);
-    
+
     $stmt->bind_param("ss", $period, $item); // "ss" means both parameters are strings
-    
+
     $stmt->execute();
-    
+
     return $stmt->get_result()->fetch_object();
 }
 
@@ -92,15 +93,17 @@ function generateForm()
     </form>';
 }
 
-// Function to get products
-function getProducts($pdo)
+
+function getProducts($link)
 {
     global $link;
     $query = "SELECT * FROM products ORDER BY description";
-    $stmt = $pdo->prepare($query);
+    $stmt = $link->prepare($query);
     $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
+
+
 
 // Function to display product table
 function displayProductTable($products)
@@ -108,17 +111,18 @@ function displayProductTable($products)
     global $link;
     $i = 0;
     $total = 0;
-    ?>
-    <div class="m-2" style="width:99.9%; height:650px;border: 1px solid #09F; overflow:auto;background-color:#FFF;">
-        <table width="100%" border="0" style="font-size:17px; border:1 solid #CCC; border-collapse: collapse;" cellspacing="0" cellpadding="0">
-            <tr bgcolor="#AAD5FF"></tr>
-            <tr bgcolor="#CCCCCC">
-                <th width="10">No</th>
-                <th width="300">DESIGNATION</th>
-                <th>UNIT PRICE</th>
-                <th>STOCK QUANTITY</th>
-                <th>VALUE IN RWF</th>
-            </tr>
+?>
+<div class="m-2" style="width:99.9%; height:650px;border: 1px solid #09F; overflow:auto;background-color:#FFF;">
+    <table width="100%" border="0" style="font-size:17px; border:1 solid #CCC; border-collapse: collapse;"
+        cellspacing="0" cellpadding="0">
+        <tr bgcolor="#AAD5FF"></tr>
+        <tr bgcolor="#CCCCCC">
+            <th width="10">No</th>
+            <th width="300">DESIGNATION</th>
+            <th>UNIT PRICE</th>
+            <th>STOCK QUANTITY</th>
+            <th>VALUE IN RWF</th>
+        </tr>
         <?php
         foreach ($products as $row) {
             $i++;
@@ -138,27 +142,27 @@ function displayProductTable($products)
         echo '<th>TOTAL</th> <th></th> <th></th><th></th>';
         echo '<th style="text-align:right;padding-right:30px;">' . number_format($total, 0, ',', '.') . '</th>';
         echo '</tr></table>';
-    echo '</div>';
-}
+        echo '</div>';
+    }
 
-// Function to get address details
-function getAddressDetails($link)
-{
-    global $link;
-    $query = "SELECT * FROM address LIMIT 1";
-    $stmt = $link->prepare($query);
-    $stmt->execute();
-    return $stmt->fetch(PDO::FETCH_ASSOC);
-}
+    // Function to get address details
+    function getAddressDetails($link)
+    {
+        global $link;
+        $query = "SELECT * FROM address LIMIT 1";
+        $stmt = $link->prepare($query);
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 
-// Function to get products for inventory
-function getProductsInv($link)
-{
-    global $link;
-    $query = "SELECT * FROM products ORDER BY description ASC";
-    $stmt = $link->prepare($query);
-    $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+    // Function to get products for inventory
+    function getProductsInv($link)
+    {
+        global $link;
+        $query = "SELECT * FROM products ORDER BY description ASC";
+        $stmt = $link->prepare($query);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-?>
+        ?>

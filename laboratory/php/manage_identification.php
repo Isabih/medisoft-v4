@@ -2,7 +2,7 @@
 
 function client_identity($code,$date){
   global $link;
-  $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM clients WHERE client_id=$code");
+  $client_identity = mysqli_query($link, "SELECT DISTINCT *  FROM patients WHERE patient_id=$code");
   if (!$client_identity) {
     die('Could not get data: 6' . mysqli_error($link));
   }
@@ -24,7 +24,7 @@ function client_identity($code,$date){
     <div class="p-2 bd-highlight"><b>AGE:</b><font color="#F00"><?php if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')' ?>&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Phone:</strong> <?= $rowlast['tel'] ?>&nbsp;</div>
-    <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: red;"><?= $rowlast['client_id'];?></b></div>
+    <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: red;"><?= $rowlast['patient_id'];?></b></div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong> (<?= $rowlast['insurance'].' : '.$rowlast['insurance_code'] ?>)&nbsp;</strong></div>
     <!-- <div class="p-2 bd-highlight d-none d-md-block">UPDATE</div> -->
   <?php

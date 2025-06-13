@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../../link2.php';
 
 class Hospitalized
 {
@@ -17,7 +17,7 @@ class Hospitalized
 
     try {
       // Insert into hospital
-      $sql = "INSERT INTO hospital (client_id , order_id, entry_date, exit_date, date, user) VALUES (:client_id, :order_id, :entry_date, :exit_date, :date, :user)";
+      $sql = "INSERT INTO hospitals (client_id , order_id, entry_date, exit_date, date, user) VALUES (:client_id, :order_id, :entry_date, :exit_date, :date, :user)";
       $stmt = $this->db->prepare($sql);
       // Bind parameters using PDO's named parameters
       $stmt->bindParam(':entry_date', $data['entry_date'], PDO::PARAM_STR); //5
@@ -42,13 +42,13 @@ class Hospitalized
     }
   }
 
-  
+
   public function getHospital($client_id, $date = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description
     FROM orders o
     JOIN products p ON o.item = p.prod_id
-    WHERE o.type='med' AND o.client_id = :client_id";
+    WHERE o.type='med' AND o.client_id = :client_id LIMIT 5";
     if ($date) {
       $sql .= " AND o.date = :date";
     }

@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -8,22 +9,23 @@
 </head>
 <?php
 
-  error_reporting(0|1);
-  ini_set('memory_limit', '500M');
-  ini_set('max_execution_time', 0);
+error_reporting(0 | 1);
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
 ?>
 
 <?php
-  session_start();
-  if (!$_SESSION['valid_user']) {
-    header("Location: login.php");
-    exit;
-  }
+session_start();
+if (!$_SESSION['valid_user']) {
+  header("Location: login.php");
+  exit;
+}
 ?>
 <?php
-  include('link.php');
-  $period = $_GET['p'];
+include('link.php');
+$period = $_GET['p'];
 ?>
+
 <body>
   <!--<table width="0" border="0" cellspacing="0" cellpadding="0">
   <tr>
@@ -101,140 +103,143 @@
       <td bgcolor="#EFEFEF">85%</td>
     </tr>
     <?php
-      $i = 0;
-      $gtcons = 0;
-      $gtlab = 0;
-      $gtimg = 0;
-      $gthosp = 0;
-      $gtacts = 0;
-      $gtambu = 0;
-      $gtamba = 0;
-      $gtconso = 0;
-      $gtmed = 0;
-      $ggt = 0;
-      $gass = 0;
-      $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC"; // get the date 
-      $retvalmed = mysqli_query($link, $med);
-      if (!$retvalmed) {
+    $i = 0;
+    $gtcons = 0;
+    $gtlab = 0;
+    $gtimg = 0;
+    $gthosp = 0;
+    $gtacts = 0;
+    $gtambu = 0;
+    $gtamba = 0;
+    $gtconso = 0;
+    $gtmed = 0;
+    $ggt = 0;
+    $gass = 0;
+    $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC"; // get the date 
+    $retvalmed = mysqli_query($link, $med);
+    if (!$retvalmed) {
+      die('Could not get data: ' . mysqli_error($link));
+    }
+    while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+      $dat = $rowmed['date'];
+      $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 ";
+      $retvalfac1 = mysqli_query($link, $facture1);
+      if (!$retvalfac1) {
         die('Could not get data: ' . mysqli_error($link));
       }
-      while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-        $dat = $rowmed['date'];
-        $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 ";
-        $retvalfac1 = mysqli_query($link, $facture1);
-        if (!$retvalfac1) {
+
+      while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
+        $cid = $rowfac1['client_id'];
+        $odate = $rowfac1['date'];
+        $facture2 = "SELECT* FROM patients 
+          				INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
+          WHERE patient_id=$cid AND insurance='RSSB' ";
+        $retvalfac2 = mysqli_query($link, $facture2);
+        if (!$retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));
         }
-        
-        while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
-          $cid = $rowfac1['client_id'];
-          $odate = $rowfac1['date'];
-          $facture2 = "SELECT* FROM clients WHERE client_id=$cid AND insurance='RSSB' ";
-          $retvalfac2 = mysqli_query($link, $facture2);
-          if (!$retvalfac2) {
+        while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
+          $i++;
+          $code = $rowfac2['patient_id'];
+
+          echo '<td>' . $i . '</td>';
+          echo '<td>' . $odate . '</td>';
+          echo '<td>' . $cid . '</td>';
+          echo '<td>' . $rowfac2['serie'] . '&nbsp</td>';
+          echo '<td>' . $rowfac2['insurance_code'] . '&nbsp</td>';
+          echo '<td>' . $rowfac2['age'] . '</td>';
+          echo '<td>' . $rowfac2['sex'] . '</td>';
+          echo '<td>' . $rowfac2['beneficiary'] . '</td>';
+          echo '<td>' . $rowfac2['adherent'] . '</td>';
+          echo '<td>' . $rowfac2['department_aff'] . '</td>';
+          $cons = 0;
+          $lab = 0;
+          $img = 0;
+          $hosp = 0;
+          $acts = 0;
+          $conso = 0;
+          $ambu = 0;
+          $amba = 0;
+          // $conso=0;
+          $med = 0;
+
+          $tcons = 0;
+          $tlab = 0;
+          $timg = 0;
+          $thosp = 0;
+          $tacts = 0;
+          $tambu = 0;
+          $tamba = 0;
+          $tconso = 0;
+          $tmed = 0;
+          $gt = 0;
+          $ass = 0;
+          $facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND period='$period' AND date='$dat' AND insured=1";
+          $retvalfac = mysqli_query($link, $facture);
+          if (!$retvalfac) {
             die('Could not get data: ' . mysqli_error($link));
           }
-          while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
-            $i++;
-            $code = $rowfac2['client_id'];
-            
-            echo '<td>' . $i . '</td>';
-            echo '<td>' . $odate . '</td>';
-            echo '<td>' . $cid . '</td>';
-            echo '<td>' . $rowfac2['serie'] . '&nbsp</td>';
-            echo '<td>' . $rowfac2['insurance_code'] . '&nbsp</td>';
-            echo '<td>' . $rowfac2['age'] . '</td>';
-            echo '<td>' . $rowfac2['sex'] . '</td>';
-            echo '<td>' . $rowfac2['beneficiary'] . '</td>';
-            echo '<td>' . $rowfac2['adherent'] . '</td>';
-            echo '<td>' . $rowfac2['department_aff'] . '</td>';
-            $cons = 0;
-            $lab = 0;
-            $img = 0;
-            $hosp = 0;
-            $acts = 0;
-            $conso = 0;
-            $ambu = 0;
-            $amba = 0;
-            // $conso=0;
-            $med = 0;
-            
-            $tcons = 0;
-            $tlab = 0;
-            $timg = 0;
-            $thosp = 0;
-            $tacts = 0;
-            $tambu = 0;
-            $tamba = 0;
-            $tconso = 0;
-            $tmed = 0;
-            $gt = 0;
-            $ass = 0;
-            $facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND period='$period' AND date='$dat' AND insured=1";
-            $retvalfac = mysqli_query($link, $facture);
-            if (!$retvalfac) {
-              die('Could not get data: ' . mysqli_error($link));
+          while ($rowfac = mysqli_fetch_array($retvalfac, MYSQLI_ASSOC)) {
+            if ($rowfac['type'] == 'consultation') {
+              $cons = $rowfac['quantity'] * $rowfac['unityp'];
+              $tcons += $cons;
+            } elseif ($rowfac['type'] == 'laboratoire') {
+              $lab = $rowfac['quantity'] * $rowfac['unityp'];
+              $tlab += $lab;
+            } elseif ($rowfac['type'] == 'img') {
+              $img = $rowfac['quantity'] * $rowfac['unityp'];
+              $timg += $img;
+            } elseif ($rowfac['type'] == 'hospitalisation') {
+              $hosp = $rowfac['quantity'] * $rowfac['unityp'];
+              $thosp += $hosp;
+            } elseif ($rowfac['type'] == 'soins') {
+              $acts = $rowfac['quantity'] * $rowfac['unityp'];
+              $tacts += $acts;
+            } elseif ($rowfac['type'] == 'ambulance') {
+              $ambu = $rowfac['quantity'] * $rowfac['unityp'];
+              $tambu += $ambu;
+            } elseif ($rowfac['type'] == 'consommable' && $rowfac['item'] != '45') {
+              $conso = $rowfac['quantity'] * $rowfac['unityp'];
+              $tconso += $conso;
+            } elseif ($rowfac['type'] == 'med') {
+              $med = $rowfac['quantity'] * $rowfac['unityp'];
+              $tmed += $med;
+            } elseif ($rowfac['type'] == 'consommable' && $rowfac['item'] == '45') {
+              $amba = $rowfac['quantity'] * $rowfac['unityp'];
+              $tamba += $amba;
             }
-            while ($rowfac = mysqli_fetch_array($retvalfac, MYSQLI_ASSOC)) {
-              if ($rowfac['type'] == 'consultation') {
-                $cons = $rowfac['quantity'] * $rowfac['unityp'];
-                $tcons += $cons;
-              } elseif ($rowfac['type'] == 'laboratoire') {
-                $lab = $rowfac['quantity'] * $rowfac['unityp'];
-                $tlab += $lab;
-              } elseif ($rowfac['type'] == 'img') {
-                $img = $rowfac['quantity'] * $rowfac['unityp'];
-                $timg += $img;
-              } elseif ($rowfac['type'] == 'hospitalisation') {
-                $hosp = $rowfac['quantity'] * $rowfac['unityp'];
-                $thosp += $hosp;
-              } elseif ($rowfac['type'] == 'soins') {
-                $acts = $rowfac['quantity'] * $rowfac['unityp'];
-                $tacts += $acts;
-              } elseif ($rowfac['type'] == 'ambulance') {
-                $ambu = $rowfac['quantity'] * $rowfac['unityp'];
-                $tambu += $ambu;
-              } elseif ($rowfac['type'] == 'consommable' && $rowfac['item'] != '45') {
-                $conso = $rowfac['quantity'] * $rowfac['unityp'];
-                $tconso += $conso;
-              } elseif ($rowfac['type'] == 'med') {
-                $med = $rowfac['quantity'] * $rowfac['unityp'];
-                $tmed += $med;
-              } elseif ($rowfac['type'] == 'consommable' && $rowfac['item'] == '45') {
-                $amba = $rowfac['quantity'] * $rowfac['unityp'];
-                $tamba += $amba;
-              }
-            }
-            $gt = $tcons + $tlab + $timg + $thosp + $tacts + $tambu + $tconso + $tmed + $tamba;
-            $ass = $gt * 85 / 100;
-            $gtcons += $tcons;
-            $gtlab += $tlab;
-            $gtimg += $timg;
-            $gthosp += $thosp;
-            $gtacts += $tacts;
-            $gtconso += $tconso;
-            $gtambu += $tambu;
-            $gtamba += $tamba;
-            $gtmed += $tmed;
-            $ggt += $gt;
-            $gass += $ass;
-            echo '<td>' . $tcons . '</td>';
-            echo '<td>' . $tlab . '</td>';
-            echo '<td>' . $timg . '</td>';
-            echo '<td>' . $thosp . '</td>';
-            echo '<td>' . $tacts . '</td>';
-            echo'<td>'.$tconso.'</td>';	
-            // echo '<td>' . $tamba . '</td>';
-            echo '<td>' . $tambu . '</td>';
-            echo '<td>' . $tmed.'</td>';
-            // echo '<td>' . $tmed + $tconso.'</td>';
-            echo '<td>' . $gt . '</td>';
-            echo '<td>' . $gt * 0.15 . '</td>';
-            echo '<td>' . $ass . '</td></tr>';
           }
+          $gt = $tcons + $tlab + $timg + $thosp + $tacts + $tambu + $tconso + $tmed + $tamba;
+          $ass = $gt * 85 / 100;
+          $gtcons += $tcons;
+          $gtlab += $tlab;
+          $gtimg += $timg;
+          $gthosp += $thosp;
+          $gtacts += $tacts;
+          $gtconso += $tconso;
+          $gtambu += $tambu;
+          $gtamba += $tamba;
+          $gtmed += $tmed;
+          $ggt += $gt;
+          $gass += $ass;
+          echo '<td>' . $tcons . '</td>';
+          echo '<td>' . $tlab . '</td>';
+          echo '<td>' . $timg . '</td>';
+          echo '<td>' . $thosp . '</td>';
+          echo '<td>' . $tacts . '</td>';
+          echo '<td>' . $tconso . '</td>';
+          // echo '<td>' . $tamba . '</td>';
+          echo '<td>' . $tambu . '</td>';
+          echo '<td>' . $tmed . '</td>';
+          // echo '<td>' . $tmed + $tconso.'</td>';
+          echo '<td>' . $gt . '</td>';
+          echo '<td>' . $gt * 0.15 . '</td>';
+          echo '<td>' . $ass . '</td></tr>';
         }
       }
-      
+    }
+
     ?>
     <tr>
       <td bgcolor="#CCCCCC">&nbsp;</td>
@@ -260,9 +265,9 @@
       <td> <?php echo $ggt * 0.15; ?></td>
       <td> <?php echo $gass ?></td>
     </tr>
-    <?php 
-      $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso;
-      $grandmed = $gtmed;  
+    <?php
+    $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso;
+    $grandmed = $gtmed;
     ?>
     <tr>
       <td bgcolor="#CCCCCC">&nbsp;</td>

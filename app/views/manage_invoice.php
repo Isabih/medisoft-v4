@@ -22,8 +22,6 @@
                 <div id="medicines-data"></div>
                 <strong>TOTAL: total</strong>
                 <hr>
-                <!-- <span class="text-primary">Suggestion Prescription</span> -->
-                <!-- <hr> -->
             </td>
             <td id="ordersConsumTable">
                 <div id="consumable-data"></div>
@@ -37,6 +35,7 @@
                 <div id="hosp-data"></div>
                 <strong>TOTAL:.. .</strong>
             </td>
+
         </tr>
     </tbody>
 </table>
@@ -51,8 +50,9 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td class="border-bottom">&nbsp;</td>
-                        <td>Dia</td>
+                        <td class="border-bottom" id="ordersDiagTable">
+                            <div id="diag-data"></div>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -67,8 +67,9 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td class="border-bottom"></td>
-                        <td>Second</td>
+                        <td class="border-bottom" id="ordersSecDiagTable">
+                            <div id="secdiag-data"></div>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -83,8 +84,9 @@
                 </thead>
                 <tbody>
                     <tr class="bg-light fs-6">
-                        <td class="border-bottom">&nbsp;</td>
-                        <td>Referée</td>
+                        <td class="border-bottom" id="ordersreferTable">
+                            <div id="refer-data"></div>
+                        </td>
                     </tr>
                 </tbody>
             </table>

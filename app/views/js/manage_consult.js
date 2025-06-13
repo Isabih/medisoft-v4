@@ -1,7 +1,7 @@
-async function fetchConsults(query,insu) {
+async function fetchConsults(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consultation";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -12,10 +12,10 @@ async function fetchConsults(query,insu) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchExam(query,insu) {
+async function fetchExam(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "laboratoire";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -27,7 +27,7 @@ async function fetchExam(query,insu) {
   }
 }
 async function fetchDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_diagnostic.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -39,7 +39,7 @@ async function fetchDiag(query) {
   }
 }
 async function fetchSecondDiag(query) {
-  const url = `http://localhost/medisoft/app/api/get_diagnostic.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_diagnostic_sec.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -53,7 +53,7 @@ async function fetchSecondDiag(query) {
 async function fetchConsum(query) {
   // const insu = 2; // Change this dynamically if needed
   const type = "consommable";
-  const url = `http://localhost/medisoft/app/api/get_consumable.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_consumable.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -64,10 +64,36 @@ async function fetchConsum(query) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchActs(query,insu) {
+async function fetchConsumDetails(query) {
+  // const insu = 2; // Change this dynamically if needed
+  const type = "consommable";
+  const url = `http://localhost/hie/medisoft/app/api/get_consumable_no_med.php?query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showConsumDetails(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
+async function fetchActsDetails(query, insu) {
+  const url = `http://localhost/hie/medisoft/app/api/get_act_not_insured.php?insu=${insu}&query=${query}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("API Error");
+    const data = await response.json();
+    showActsDetails(data);
+  } catch (error) {
+    console.error("Error fetching data:", error);
+  }
+}
+async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -78,10 +104,10 @@ async function fetchActs(query,insu) {
     console.error("Error fetching data:", error);
   }
 }
-async function fetchHosp(query,insu) {
+async function fetchHosp(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "hospitalisation";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -95,7 +121,7 @@ async function fetchHosp(query,insu) {
 async function fetchAmb(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "ambulance";
-  const url = `http://localhost/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -155,12 +181,28 @@ function showSecondDiag(seconds) {
   seconds.forEach((second) => {
     const item = document.createElement("div");
     item.classList.add("suggestion-item");
-    item.textContent = ` - ${second.id} --:${second.english} / ${second.french}`;
+    item.textContent = ` - ${second.id} --:${second.diagnostic} `;
     item.onclick = () => insertValueSecondDiag(second);
     dropdown.appendChild(item);
   });
 
   dropdown.style.display = seconds.length > 0 ? "block" : "none";
+}
+function showConsumDetails(consums) {
+  const dropdown = document.getElementById("searchResultsConsumDetails");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  consums.forEach((consum) => {
+    const item = document.createElement("div");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
+    item.textContent = ` - ${consum.unit_price} FRW -->${consum.name_consommable}`;
+    item.onclick = () => insertValueConsumDetails(consum);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = consums.length > 0 ? "block" : "none";
 }
 function showConsum(consums) {
   const dropdown = document.getElementById("searchResultsConsum");
@@ -168,7 +210,9 @@ function showConsum(consums) {
 
   consums.forEach((consum) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
     item.textContent = ` - ${consum.unit_price} FRW -->${consum.name_consommable}`;
     item.onclick = () => insertValueConsum(consum);
     dropdown.appendChild(item);
@@ -176,13 +220,31 @@ function showConsum(consums) {
 
   dropdown.style.display = consums.length > 0 ? "block" : "none";
 }
+function showActsDetails(acts) {
+  const dropdown = document.getElementById("searchResultsActsDetails");
+  dropdown.innerHTML = ""; // Clear previous suggestions
+
+  acts.forEach((act) => {
+    const item = document.createElement("div");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
+    item.textContent = ` - ${act.price} FRW -->${act.act}`;
+    item.onclick = () => insertValueActsDetails(act);
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = acts.length > 0 ? "block" : "none";
+}
 function showActs(acts) {
   const dropdown = document.getElementById("searchResultsActs");
   dropdown.innerHTML = ""; // Clear previous suggestions
 
   acts.forEach((act) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
+
+    // item.classList.add("suggestion-item");
     item.textContent = ` - ${act.price} FRW -->${act.act}`;
     item.onclick = () => insertValueActs(act);
     dropdown.appendChild(item);
@@ -210,7 +272,7 @@ function showAmb(amb) {
 
   amb.forEach((amb) => {
     const item = document.createElement("div");
-    item.classList.add("suggestion-item");
+    item.classList.add("list-group-item", "list-group-item-action");
     item.textContent = ` - ${amb.price} FRW -->${amb.act}`;
     item.onclick = () => insertValueAmb(amb);
     dropdown.appendChild(item);
@@ -224,7 +286,7 @@ async function fetchDrugs(query) {
     return;
   }
 
-  const url = `http://localhost/medisoft/app/api/get_drug.php?query=${query}`;
+  const url = `http://localhost/hie/medisoft/app/api/get_drug.php?query=${query}`;
 
   try {
     const response = await fetch(url);
@@ -260,16 +322,20 @@ function updateStockMessage() {
   }
 }
 function checkQuantity() {
-  let availableQty = parseInt(document.getElementById("qtty").value || 0);
-  let enteredQty = parseInt(document.getElementById("quantity").value || 0);
-  let feedback = document.getElementById("qty-feedback");
+  let availableQty = parseInt($("#qtty").val() || 0);
+  let enteredQty = parseInt($("#quantity").val() || 0);
+  let submitBtn = $("#okConsult");
+  let posologieInput = $("input[name='posologie']");
+  let durationInput = $("input[name='duration']");
 
-  if (availableQty === 0) {
-    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
-  } else if (enteredQty > availableQty) {
-    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`;
+  if (availableQty === 0 || enteredQty === 0 || enteredQty > availableQty) {
+    submitBtn.prop("disabled", true);
+    posologieInput.prop("disabled", true);
+    durationInput.prop("disabled", true);
   } else {
-    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`;
+    submitBtn.prop("disabled", false);
+    posologieInput.prop("disabled", false);
+    durationInput.prop("disabled", false);
   }
 }
 function updateStockMessageConsum() {
@@ -283,18 +349,68 @@ function updateStockMessageConsum() {
   }
 }
 function checkQuantityConsum() {
-  let availableQty = parseInt(document.getElementById("qttyConsum").value || 0);
-  let enteredQty = parseInt(document.getElementById("quantityConsum").value || 0);
-  let feedback = document.getElementById("qtyconsum-feedback");
+  let availableQty = parseInt($("#qttyConsum").val() || 0);
+  let enteredQty = parseInt($("#quantityConsum").val() || 0);
+  let feedback = $("#qtyconsum-feedback");
 
-  if (availableQty === 0) {
-    feedback.innerHTML = `<div class="alert alert-danger">🚨 Stock Out!</div>`;
-  } else if (enteredQty > availableQty) {
-    feedback.innerHTML = `<div class="alert alert-warning">⚠ Warning! Only <strong>${availableQty}</strong> left.</div>`;
+  if (enteredQty > availableQty) {
+    feedback.html(
+      `<div class="alert alert-warning">⚠ Only ${availableQty} available.</div>`
+    );
+    $("#okConsult").prop("disabled", true);
+  } else if (availableQty > 0 && enteredQty > 0) {
+    feedback.html(
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQty}</strong> available.</div>`
+    );
+    $("#okConsult").prop("disabled", false);
   } else {
-    feedback.innerHTML = `<div class="alert alert-success">✅ Stock Sufficient: <strong>${availableQty}</strong> left.</div>`;
+    feedback.html("");
+    $("#okConsult").prop("disabled", true);
   }
 }
+//
+function checkQuantityConsumDetail() {
+  let availableQtyDetail = parseInt($("#availableQtyDetail").val() || 0);
+  let enteredQty = parseInt($("#quantityConsum").val() || 0);
+  let feedback = $("#qtyconsum-feedback");
+
+  if (enteredQty > availableQtyDetail) {
+    feedback.html(
+      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`
+    );
+    $("#okConsult").prop("disabled", true);
+  } else if (availableQtyDetail > 0 && enteredQty > 0) {
+    feedback.html(
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`
+    );
+    $("#okConsult").prop("disabled", false);
+  } else {
+    feedback.html("");
+    $("#okConsult").prop("disabled", true);
+  }
+}
+// consultation
+function checkQuantityConsum() {
+  let availableQtyDetail = parseInt($("#qttyConsum").val() || 0);
+  let enteredQty = parseInt($("#quantityConsum").val() || 0);
+  let feedback = $("#qtyconsum-feedback");
+
+  if (enteredQty > availableQtyDetail) {
+    feedback.html(
+      `<div class="alert alert-warning">⚠ Only ${availableQtyDetail} available.</div>`
+    );
+    $("#okConsult").prop("disabled", true);
+  } else if (availableQtyDetail > 0 && enteredQty > 0) {
+    feedback.html(
+      `<div class="alert alert-success">✅ Sufficient stock: <strong>${availableQtyDetail}</strong> available.</div>`
+    );
+    $("#okConsult").prop("disabled", false);
+  } else {
+    feedback.html("");
+    $("#okConsult").prop("disabled", true);
+  }
+}
+
 function insertValueConsult(consult) {
   document.getElementById("searchConsult").value = consult.act;
   document.getElementById("price").value = consult.price;
@@ -324,7 +440,7 @@ function insertValueDrug(drug) {
   updateStockMessage(); // Update stock message
 }
 function insertValueSecondDiag(second) {
-  document.getElementById("searchSecondDiag").value = second.english;
+  document.getElementById("searchSecondDiag").value = second.diagnostic;
   document.getElementById("secdiagid").value = second.id;
   document.getElementById("searchResultsSecondDiag").style.display = "none";
 }
@@ -333,15 +449,35 @@ function insertValueConsum(consum) {
   document.getElementById("priceConsum").value = consum.unit_price;
   document.getElementById("consum_id").value = consum.id;
   document.getElementById("qttyConsum").value = consum.qtty;
-  document.getElementById("insured-consum").value = consum.insured;
-  document.getElementById("searchResultsConsum").style.display = "none";
+  document.getElementById("searchResultsConsum").innerHTML = "";
+  document
+    .getElementById("searchResultsConsum")
+    .style.setProperty("display", "none", "important");
+  document.getElementById("quantityConsum").value = ""; // Reset quantity input
+  $("#okConsult").prop("disabled", true);
 }
+function insertValueConsumDetails(consum) {
+  document.getElementById("searchConsumDetail").value = consum.name_consommable;
+  document.getElementById("priceConsumDetail").value = consum.unit_price;
+  document.getElementById("consum_id_detail").value = consum.id;
+  document.getElementById("availableQtyDetail").value = consum.qtty;
+  document.getElementById("insured-consum_detail").value = consum.insured;
+  document.getElementById("searchResultsConsumDetails").style.display = "none";
+}
+
 function insertValueActs(act) {
   document.getElementById("searchActs").value = act.act;
   document.getElementById("act_med_id").value = act.act_id;
   document.getElementById("priceActs").value = act.price;
   document.getElementById("insured_acts").value = act.insured;
   document.getElementById("searchResultsActs").style.display = "none";
+}
+function insertValueActsDetails(act) {
+  document.getElementById("searchActsDetails").value = act.act;
+  document.getElementById("act_med_id_details").value = act.act_id;
+  document.getElementById("priceActsDetails").value = act.price;
+  document.getElementById("insured_acts_details").value = act.insured;
+  document.getElementById("searchResultsActsDetails").style.display = "none";
 }
 function insertValueHosp(hosp) {
   document.getElementById("searchHosp").value = hosp.act;

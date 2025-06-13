@@ -154,9 +154,9 @@
             <?php
             $i = 0;
 
-            $med = "SELECT DISTINCT orders.client_id, clients.beneficiary, clients.insurance, orders.date, orders.service
+            $med = "SELECT DISTINCT orders.client_id, patients.beneficiary, patients.insurance, orders.date, orders.service
                     FROM orders 
-                    JOIN clients ON orders.client_id = clients.client_id 
+                    JOIN patients ON orders.client_id = patients.patient_id 
                     WHERE orders.service = '$service_id' 
                     AND orders.date = '$date_filter' 
                     ORDER BY orders.date";
@@ -168,7 +168,7 @@
 
             while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
                 $i++;
-                $client = $rowmed['client_id'];
+                $client = $rowmed['patient_id'];
                 $ben = $rowmed['beneficiary'];
                 $serv = $rowmed['service'];
                 $insur = $rowmed['insurance'];
@@ -228,7 +228,7 @@
             var xhr = new XMLHttpRequest();
             xhr.open('POST', 'service_update.php', true);
             xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-            xhr.onload = function () {
+            xhr.onload = function() {
                 if (xhr.status === 200) {
                     alert('Service updated successfully!');
                     window.location.href = 'user_service_display.php';
@@ -245,12 +245,12 @@
         var input = document.getElementById('search-client').value.toLowerCase();
         var rows = document.querySelectorAll('.client-row');
 
-        rows.forEach(function (row) {
+        rows.forEach(function(row) {
             var clientId = row.getAttribute('data-client-id');
             if (clientId && clientId.toString().includes(input)) {
-                row.style.display = '';  // Show row if it matches search
+                row.style.display = ''; // Show row if it matches search
             } else {
-                row.style.display = 'none';  // Hide row if it doesn't match
+                row.style.display = 'none'; // Hide row if it doesn't match
             }
         });
     }

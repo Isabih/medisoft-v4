@@ -1,15 +1,15 @@
 <?php
 session_start();
 
-if(!$_SESSION['name']){
+if (!$_SESSION['name']) {
   header("Location: login.php");
   exit;
-} 
-if(isset($_SESSION['timeout'])){
-	$session_life = time() - $_SESSION['timeout'];
-	if($session_life > $idletime){
-		 header("Location: logout.php");
-	}
+}
+if (isset($_SESSION['timeout'])) {
+  $session_life = time() - $_SESSION['timeout'];
+  if ($session_life > $idletime) {
+    header("Location: logout.php");
+  }
 }
 ?>
 <!DOCTYPE html>
@@ -76,7 +76,7 @@ if(isset($_SESSION['timeout'])){
               $query = "SELECT * FROM $table WHERE qtty = 0";
             if ($title == "Out of Stock")
               $query = "SELECT * FROM $table WHERE balance = 0";
-            if ($title == "Total Patients"){
+            if ($title == "Total Patients") {
               $discharge = "SELECT DISTINCT client_id FROM $table WHERE date = '$date' AND cache = 1";
               $still = "SELECT DISTINCT client_id FROM $table WHERE date = '$date' AND cache NOT IN (1)";
               $comple = mysqli_query($con, $discharge);
@@ -84,17 +84,17 @@ if(isset($_SESSION['timeout'])){
               $completed = mysqli_num_rows($comple);
               $uncompleted = mysqli_num_rows($uncomple);
             }
-            if ($title == "Total Medicine"){
+            if ($title == "Total Medicine") {
               $most_used = "SELECT DISTINCT item FROM orders WHERE date = '$date' AND type ='med'";
               $drgs = mysqli_query($con, $most_used);
               $drugs_most_used = mysqli_num_rows($drgs);
             }
-            if ($title == "Total Consummables"){
+            if ($title == "Total Consummables") {
               $most_used = "SELECT DISTINCT item FROM orders WHERE date = '$date' AND type ='consommable'";
               $conso = mysqli_query($con, $most_used);
               $consos_most_used = mysqli_num_rows($conso);
             }
-            if ($title == "Total Exams"){
+            if ($title == "Total Exams") {
               $most_used = "SELECT DISTINCT item FROM orders WHERE date = '$date' AND type ='laboratoire'";
               $query = "SELECT * FROM $table WHERE type ='laboratoire'";
               $exam_avail = mysqli_query($con, $query);
@@ -102,7 +102,7 @@ if(isset($_SESSION['timeout'])){
               $exam = mysqli_query($con, $most_used);
               $exams_most_used = mysqli_num_rows($exam);
             }
-            if ($title == "Total Act Medical"){
+            if ($title == "Total Act Medical") {
               $most_used = "SELECT DISTINCT item FROM orders WHERE date = '$date' AND type NOT IN('laboratoire')";
               $query = "SELECT * FROM $table WHERE type NOT IN('laboratoire')";
               $exam_avail = mysqli_query($con, $query);
@@ -134,32 +134,43 @@ if(isset($_SESSION['timeout'])){
                 <div class="visual d-flex">
                   <a class="text-dark text-decoration-none d-flex mr-4" href="<?= $location ?>">
                     <div class="d-flex">
-                      <span class="h4"><?php if ($title == "Total Patients") echo $uncompleted;elseif ($title == "Total Exams") echo $avail.'';elseif ($title == "Total Act Medical") echo $avail_med_act.'';else echo $count ?> </span>
-                      <span class="h6 m-2"><i class="fa fa-play fa-rotate-270 text-warning"></i></span>
+                      <span
+                        class="h4"><?php if ($title == "Total Patients") echo $uncompleted;
+                                    elseif ($title == "Total Exams") echo $avail . '';
+                                    elseif ($title == "Total Act Medical") echo $avail_med_act . '';
+                                    else echo $count ?>
+                      </span>
+                      <span class="h6 m-2"><i
+                          class="fa fa-play fa-rotate-270 text-warning"></i></span>
                     </div>
                     <div class="d-flex">
-                      <?php if ($title == "Total Patients"){?>
-                      <span class="h4"><?= $completed ;?> </span>
-                      <span class="h6 mx-2 mt-1"><i class="fa fa-play fa-rotate-90 text-success"></i></span>
-                      <?php }elseif ($title == "Total Medicine"){?>
-                      <span class="h4"><?= $drugs_most_used ;?> </span>
-                      <span class="h6 mx-2 mt-1"><i class="fa fa-play fa-rotate-90 text-success"></i></span>
-                      <?php }elseif ($title == "Total Exams"){?>
-                      <span class="h4"><?= $exams_most_used ;?> </span>
-                      <span class="h6 mx-2 mt-1"><i class="fa fa-play fa-rotate-90 text-success"></i></span>
-                      <?php }elseif ($title == "Total Consummables"){?>
-                      <span class="h4"><?= $consos_most_used ;?> </span>
-                      <span class="h6 mx-2 mt-1"><i class="fa fa-play fa-rotate-90 text-success"></i></span>
-                      <?php }elseif ($title == "Total Act Medical"){?>
-                      <span class="h4"><?= $med_acts_most_used ;?> </span>
-                      <span class="h6 mx-2 mt-1"><i class="fa fa-play fa-rotate-90 text-success"></i></span>
-                      <?php }?>
+                      <?php if ($title == "Total Patients") { ?>
+                        <span class="h4"><?= $completed; ?> </span>
+                        <span class="h6 mx-2 mt-1"><i
+                            class="fa fa-play fa-rotate-90 text-success"></i></span>
+                      <?php } elseif ($title == "Total Medicine") { ?>
+                        <span class="h4"><?= $drugs_most_used; ?> </span>
+                        <span class="h6 mx-2 mt-1"><i
+                            class="fa fa-play fa-rotate-90 text-success"></i></span>
+                      <?php } elseif ($title == "Total Exams") { ?>
+                        <span class="h4"><?= $exams_most_used; ?> </span>
+                        <span class="h6 mx-2 mt-1"><i
+                            class="fa fa-play fa-rotate-90 text-success"></i></span>
+                      <?php } elseif ($title == "Total Consummables") { ?>
+                        <span class="h4"><?= $consos_most_used; ?> </span>
+                        <span class="h6 mx-2 mt-1"><i
+                            class="fa fa-play fa-rotate-90 text-success"></i></span>
+                      <?php } elseif ($title == "Total Act Medical") { ?>
+                        <span class="h4"><?= $med_acts_most_used; ?> </span>
+                        <span class="h6 mx-2 mt-1"><i
+                            class="fa fa-play fa-rotate-90 text-success"></i></span>
+                      <?php } ?>
                     </div>
                   </a>
-                  <?php if ($title == "Total Patients"){?>
-                  <span class="h3 ml-4 mr-1 text-success"><?= $completed + $uncompleted;?> </span>
-                  <div class="small font-weight-bold mt-2">Patients</div>
-                  <?php }?>
+                  <?php if ($title == "Total Patients") { ?>
+                    <span class="h3 ml-4 mr-1 text-success"><?= $completed + $uncompleted; ?> </span>
+                    <div class="small font-weight-bold mt-2">Patients</div>
+                  <?php } ?>
                 </div>
                 <div class="small font-weight-bold"><?= $title ?></div>
               </div>
@@ -197,38 +208,40 @@ if(isset($_SESSION['timeout'])){
                     $query = "SELECT unitp*qtty AS net_total FROM receipt WHERE date = '$date'";
                     $result = mysqli_query($con, $query);
 
-                    while ($row = mysqli_fetch_array($result)){
+                    while ($row = mysqli_fetch_array($result)) {
                       $total  = $total + $row['net_total'];
-                    
                     }
-                    $total_recept=$total;
+                    $total_recept = $total;
                     ?>
                     <th>Total Amount Paid</th>
-                    <th class="text-success">Frw. <font size=+1><?= number_format(round($total_recept,2)); ?></font></th>
+                    <th class="text-success">Frw. <font size=+1>
+                        <?= number_format(round($total_recept, 2)); ?></font>
+                    </th>
                   </tr>
                   <tr>
                   <?php
                   $total = 0;
                   $total_orders = 0;
-
-                  $query = "SELECT unityp*quantity AS total_amount,insured,insurance FROM orders,clients WHERE orders.date = '$date' AND orders.client_id=clients.client_id";
+                  $query = "SELECT unityp*quantity AS total_amount,insured,insurance FROM orders,patients WHERE orders.date = '$date' AND orders.client_id=patients.patient_id";
                   $result = mysqli_query($con, $query);
-                  while ($row = mysqli_fetch_array($result)){
-                    if($row['insurance'] =='MUSA' && $row['insured']==0)
-                    $total = $total + $row['total_amount'];
-                    elseif($row['insurance'] !='MUSA')
-                    $total = $total + $row['total_amount'];
+                  while ($row = mysqli_fetch_array($result)) {
+                    if ($row['insurance'] == 'MUSA' && $row['insured'] == 0)
+                      $total = $total + $row['total_amount'];
+                    elseif ($row['insurance'] != 'MUSA')
+                      $total = $total + $row['total_amount'];
                   }
-                  $total_orders=$total;
-
+                  $total_orders = $total;
                 }
                   ?>
                   <th>Total Amount Expected</th>
-                  <th>Frw. <font size=+1><?= number_format(round($total_orders,2)); ?></font></th>
+                  <th>Frw. <font size=+1><?= number_format(round($total_orders, 2)); ?></font>
+                  </th>
                   </tr>
                   <tr>
                     <th>Total Remain to pay</th>
-                    <th class="text-danger">Frw. <font size=+1><?= number_format(round($total_orders - $total_recept ,2)); ?></font></th>
+                    <th class="text-danger">Frw. <font size=+1>
+                        <?= number_format(round($total_orders - $total_recept, 2)); ?></font>
+                    </th>
                   </tr>
               </tbody>
             </table>
@@ -241,23 +254,40 @@ if(isset($_SESSION['timeout'])){
 
       <div class="row">
 
-        <?php 
+        <?php
         function createSectionInsu($insu, $location, $title)
         { ?>
           <div class="col-xs-12 col-sm-6 col-md-3 col-lg-3" style="padding: 10px;">
-            <div class="dashboard-stats" style="padding: 30px 15px;" onclick="location.href=<?= '\'' . $location . '\'' ?>">
+            <div class="dashboard-stats" style="padding: 30px 15px;"
+              onclick="location.href=<?= '\'' . $location . '\'' ?>">
               <div class="h5 text-center"><?= $title ?></div>
               <div class="row m-1">
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('MUSA')?></font><br> MUSA</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('RSSB')?></font><br> RSSB</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('PRIME')?></font><br> PRIME</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('MMI')?></font><br> MMI</div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('MUSA') ?></font><br> MUSA
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('RSSB') ?></font><br> RSSB
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('PRIME') ?></font><br> PRIME
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('MMI') ?></font><br> MMI
+                </div>
               </div>
               <div class="row m-1">
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('RADIANT')?></font><br> RADIA..</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('SANLAM')?></font><br> SANL..</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('INDIGENT')?></font><br> INDIG..</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('PRIVE')?></font><br> PRIVE</div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('RADIANT') ?></font><br> RADIA..
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('SANLAM') ?></font><br> SANL..
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('INDIGENT') ?></font><br> INDIG..
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('PRIVE') ?></font><br> PRIVE
+                </div>
               </div>
             </div>
           </div>
@@ -266,28 +296,46 @@ if(isset($_SESSION['timeout'])){
         function createSectionInsur($insu, $location, $title)
         { ?>
           <div class="col-xs-12 col-sm-6 col-md-3 col-lg-3" style="padding: 10px;">
-            <div class="dashboard-stats" style="padding: 30px 15px;" onclick="location.href=<?= '\'' . $location . '\'' ?>">
+            <div class="dashboard-stats" style="padding: 30px 15px;"
+              onclick="location.href=<?= '\'' . $location . '\'' ?>">
               <div class="h5 text-center"><?= $title ?></div>
               <div class="row m-1">
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('UR')?></font><br> MIS.UR</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('Save th Children')?></font><br>SAVE... </div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('UBF')?></font><br> UBF</div>
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('EDEN CARE')?></font><br> EDEN...</div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('UR') ?></font><br> MIS.UR
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('Save th Children') ?></font><br>SAVE...
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('UBF') ?></font><br> UBF
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('EDEN CARE') ?></font><br> EDEN...
+                </div>
               </div>
               <div class="row m-1">
-                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;"><font color=white size=+1><?php insurance('PRISONER')?></font><br> PRISO...</div>
-                <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
-                <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
-                <div class="col-md-3 p-2 mx-1 rounded border border-light"><font color=white size=+1><?php insurance('')?></font><br> ...</div>
+                <div class="col-md-3 p-2 mx-1 rounded " style="background-color: #09f;">
+                  <font color=white size=+1><?php insurance('PRISONER') ?></font><br> PRISO...
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded border border-light">
+                  <font color=white size=+1><?php insurance('') ?></font><br> ...
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded border border-light">
+                  <font color=white size=+1><?php insurance('') ?></font><br> ...
+                </div>
+                <div class="col-md-3 p-2 mx-1 rounded border border-light">
+                  <font color=white size=+1><?php insurance('') ?></font><br> ...
+                </div>
               </div>
             </div>
           </div>
         <?php
         }
-        function insurance($insu){
+        function insurance($insu)
+        {
           require 'link1.php';
           $date = date('Y-m-d');
-          $discharge = "SELECT DISTINCT orders.client_id FROM orders,clients WHERE orders.date = '$date' AND orders.client_id = clients.client_id AND insurance = '$insu'";
+          $discharge = "SELECT DISTINCT orders.client_id FROM orders,patients WHERE orders.date = '$date' AND orders.client_id = patients.patient_id AND insurance = '$insu'";
           $comple = mysqli_query($con, $discharge);
           $completed = mysqli_num_rows($comple);
           echo $completed;
@@ -295,7 +343,8 @@ if(isset($_SESSION['timeout'])){
         function createSection2($icon, $location, $title)
         { ?>
           <div class="col-xs-12 col-sm-6 col-md-3 col-lg-3" style="padding: 10px;">
-            <div class="dashboard-stats" style="padding: 30px 15px;" onclick="location.href=<?= '\'' . $location . '\'' ?>">
+            <div class="dashboard-stats" style="padding: 30px 15px;"
+              onclick="location.href=<?= '\'' . $location . '\'' ?>">
               <div class="text-center">
                 <span class="h1"><i class="fa fa-<? $icon ?> p-2"></i></span>
                 <div class="h5"><?= $title ?></div>

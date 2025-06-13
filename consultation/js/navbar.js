@@ -49,7 +49,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: "http://localhost/medisoft/app/api/search_patients.php",
+        url: "http://localhost/hie/medisoft/app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -61,13 +61,13 @@ $(document).ready(function () {
             response.data.forEach((client) => {
               let today = new Date().toISOString().split("T")[0];
               output += `<tr>
-                <td>${client.client_id}</td>
+                <td>${client.patient_id}</td>
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.patient_id}'>Go</a></td>
               </tr>`;
             });
           } else {
@@ -142,7 +142,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_complete.php",
+      url: "http://localhost/hie/medisoft/app/api/search_patients_complete.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
@@ -227,7 +227,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: "http://localhost/medisoft/app/api/search_patients_lab_results.php",
+      url: "http://localhost/hie/medisoft/app/api/search_patients_lab_results.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",

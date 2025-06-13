@@ -65,11 +65,13 @@ if (!$_SESSION['valid_user']) {
                 </div>
                 <div>
                   <label for="from">From</label>
-                  <input class="form-control" type="date" id="from" name="p1" value="<?= date('Y-m-d') ?>">
+                  <input class="form-control" type="date" id="from" name="p1"
+                    value="<?= date('Y-m-d') ?>">
                 </div>
                 <div>
                   <label for="to">To</label>
-                  <input class="form-control mx-2" type="date" id="to" name="p2" value="<?= date('Y-m-d') ?>">
+                  <input class="form-control mx-2" type="date" id="to" name="p2"
+                    value="<?= date('Y-m-d') ?>">
                 </div>
                 <div>
                   <label for="btn">&nbsp;</label>
@@ -152,10 +154,21 @@ if (!$_SESSION['valid_user']) {
               if (isset($p1) && isset($p2)) {
 
                 if ($color == 'opd') {
-                  $med = "SELECT DISTINCT orders.client_id,insurance,beneficiary,age,sex,police,tel,insurance_code,village,cellule,section,department_aff, famille,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) >=12783.8) order by orders.date";
+                  $med = "SELECT DISTINCT o.client_id,i.insurance,beneficiary,age,sex,police,tel,insurance_code,village,cellule,section,department_aff, famille,o.date,service 
+                  FROM orders o
+                  LEFT JOIN patients p 				
+                  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                  LEFT JOIN insurances i ON ip.insu_id = i.id
+                  WHERE o.client_id = p.patient_id 
+                  AND o.date BETWEEN '$p1' AND '$p2' AND (datediff(o.date,age) >=12783.8) order by o.date";
                 }
                 if ($color == 'opd_only') {
-                  $med = "SELECT DISTINCT orders.client_id,insurance,beneficiary,age,sex,police,insurance_code,village,cellule,section,department_aff,famille,orders.date,service FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.date BETWEEN '$p1' AND '$p2' AND (datediff(orders.date,age) >= 12783.8) order by orders.date";
+                  $med = "SELECT DISTINCT o.client_id,i.insurance,beneficiary,age,sex,police,insurance_code,village,cellule,section,department_aff,famille,o.date,service 
+                       FROM orders o
+                  LEFT JOIN patients p 				
+                  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                  LEFT JOIN insurances i ON ip.insu_id = i.id
+                  WHERE o.client_id = p.patient_id AND o.date BETWEEN '$p1' AND '$p2' AND (datediff(o.date,age) >= 12783.8) order by o.date";
                 }
 
                 $retvalmed = mysqli_query($link, $med);

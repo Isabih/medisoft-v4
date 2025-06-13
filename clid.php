@@ -7,23 +7,18 @@ $code = $_REQUEST['codec']; ?>
 		<td>BENEFICARY</td>
 		<td>CODE</td>
 		<td>INSURANCE CODE </td>
-		<td colspan="">CAT</td>
-		<td colspan="">CHEF DE F.</td>
-		<td colspan="">AGE</td>
-		<td colspan="">SEXE</td>
-		<!--<td colspan="">REG DATE</td>	-->
 		<td colspan="">&nbsp;</td>
 		<?php
 		include 'encounters/hie_credential.php';
 
 		$i = 0;
-		$defper = "SELECT * FROM clients WHERE insurance_code LIKE'%$code%'  ORDER BY client_id DESC LIMIT 20 ";
+		$defper = "SELECT * FROM patients WHERE insurance_code LIKE'%$code%'  ORDER BY patient_id DESC LIMIT 20 ";
 		$retvalper = mysqli_query($link, $defper);
 		if (!$retvalper) {
 			die('Could not get data: ' . mysqli_error($link));
 		}
 		while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-			$id = $defrowper['client_id'];
+			$id = $defrowper['patient_id'];
 			$insuranceCode = $defrowper['insurance_code'];
 
 			// Check if the client has a UPI
@@ -68,7 +63,7 @@ $code = $_REQUEST['codec']; ?>
 						mysqli_query($link, $insertUpidQuery);
 
 						// Update `nida` field in `clients`
-						$updateClientQuery = "UPDATE clients SET nida = '$insuranceCode' WHERE client_id = '$id'";
+						$updateClientQuery = "UPDATE patients SET nida = '$insuranceCode' WHERE patient_id = '$id'";
 						mysqli_query($link, $updateClientQuery);
 					}
 				}
@@ -82,10 +77,6 @@ $code = $_REQUEST['codec']; ?>
 			echo '<td>' . $defrowper['beneficiary'] . '</td>';
 			echo '<td>' . $id . '</td>';
 			echo '<td>' . $defrowper['insurance_code'] . '</td>';
-			echo '<td>' . $defrowper['categorie'] . '</td>';
-			echo '<td>' . $defrowper['chef'] . '</td>';
-			echo '<td>' . $defrowper['age'] . '</td>';
-			echo '<td>' . $defrowper['sex'] . '</td>';
 			echo ' <td>
 					<a target="_parent" href="../details.php?code1=' . $id . '&date=' . date('Y-m-d') . '">
 						<span class="btn bg-success text-white m-1 px-2 py-1 rounded">Ok</span>

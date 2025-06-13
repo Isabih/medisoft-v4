@@ -156,7 +156,7 @@ if (!$_SESSION['valid_user']) {
               $i = 0;
               $j = 0;
               $tot = 0;
-              $med = "SELECT DISTINCT orders.client_id,insurance,cellule,village,beneficiary,sex,age,department_aff,service,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+              $med = "SELECT DISTINCT orders.client_id,insurance,cellule,village,beneficiary,sex,age,department_aff,service,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
               $retvalmed = mysqli_query($link, $med);
               if (!$retvalmed) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -479,13 +479,13 @@ if (!$_SESSION['valid_user']) {
           <?php
           function counting_sex($link, $column, $sex, $service, $p1, $p2)
           {
-            $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
+            $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
             $counted = mysqli_num_rows($compte);
             return $counted;
           }
           function counting_zone($link, $column, $zone, $service, $p1, $p2)
           {
-            $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
+            $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
             $counted_zone = mysqli_num_rows($zone);
             return $counted_zone;
           }

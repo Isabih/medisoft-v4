@@ -1,4 +1,8 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 require_once __DIR__ . '/../models/Orders.php';
 
 header("Content-Type: application/json");
@@ -15,13 +19,14 @@ class OrdersAPI
   public function handleRequest()
   {
     $method = $_SERVER['REQUEST_METHOD'];
+    $med = json_decode(file_get_contents("php://input"), true);
 
     switch ($method) {
       case 'POST':
         $this->handleFullInsert(); // 🔄 Our new combined method
         break;
       case 'PUT':
-        $this->updateOrder();
+        $this->updateMed($med);
         break;
       case 'DELETE':
         $this->deleteOrder();
@@ -78,6 +83,7 @@ class OrdersAPI
       "type" => $input['type-encounter'] ?? null,
       "upid" => $input['upid'] ?? null,
       "order_id" => $order_id,
+      "client_id" => $input['client_id'],
       "date" => $input['date'] ?? date('Y-m-d'),
       "rhie_status" => $input['rhie_status'] ?? 0,
     ];
@@ -112,6 +118,7 @@ class OrdersAPI
     // 🎉 Final success response
     http_response_code(201);
     echo json_encode([
+      "status" => "success",
       "message" => "Order, encounter, and posologie created",
       "order_id" => $order_id,
       "encounter_id" => $encounterResult['encounter_id'],
@@ -119,23 +126,35 @@ class OrdersAPI
     ]);
   }
 
-  private function updateOrder()
+  private function updateMed($med)
   {
-    $input = json_decode(file_get_contents("php://input"), true);
-    if (!$input || !isset($input['id'])) {
+    if (!$med || empty($med['order_id']) || empty($med['client_id'])) {
       http_response_code(400);
-      echo json_encode(["message" => "Invalid input, ID required"]);
+      echo json_encode(["status" => "error", "message" => "Missing required fields: order_id and client_id"]);
       return;
     }
 
-    $result = $this->ordersModel->updateOrder($input);
-    if ($result) {
-      echo json_encode(["message" => "Order updated successfully"]);
+    $medData = [
+      "client_id" => $med['client_id'],
+      "order_id" => $med['order_id'],
+      "date" => $med['date'] ?? date('Y-m-d'),
+    ];
+
+    // Call the model method to perform the soft delete
+    $result = $this->ordersModel->updateMed($medData);
+
+    if (is_array($result) && isset($result['status']) && $result['status'] === 'success') {
+      http_response_code(200);
+      echo json_encode($result);
     } else {
       http_response_code(500);
-      echo json_encode(["message" => "Error updating order"]);
+      echo json_encode([
+        "status" => "error",
+        "message" => $result['message'] ?? "Failed to update med"
+      ]);
     }
   }
+
 
   private function deleteOrder()
   {
@@ -157,14 +176,12 @@ class OrdersAPI
 
   private function getOrders()
   {
-    // Check if the client_id is set in the GET request
     if (!isset($_GET['client_id'])) {
       http_response_code(400);
       echo json_encode(["message" => "Client ID required"]);
       return;
     }
 
-    // Sanitize and validate the client_id (ensure it's numeric)
     $client_id = filter_var($_GET['client_id'], FILTER_SANITIZE_NUMBER_INT);
     if (!is_numeric($client_id) || $client_id <= 0) {
       http_response_code(400);
@@ -172,35 +189,29 @@ class OrdersAPI
       return;
     }
 
-    // Sanitize the date and service parameters (if present)
     $date = isset($_GET['date']) ? $_GET['date'] : null;
     $service = isset($_GET['service']) ? $_GET['service'] : null;
 
-    // Validate the date format (YYYY-MM-DD)
     if ($date && !preg_match("/^\d{4}-\d{2}-\d{2}$/", $date)) {
       http_response_code(400);
       echo json_encode(["message" => "Invalid date format. Use YYYY-MM-DD."]);
       return;
     }
 
-    // Sanitize service parameter if present (ensure it's numeric)
     if ($service && !is_numeric($service)) {
       http_response_code(400);
       echo json_encode(["message" => "Invalid service ID"]);
       return;
     }
 
-    // Get orders from the model (this assumes you have a method `getDrugOrders`)
     $orders = $this->ordersModel->getDrugOrders($client_id, $date, $service);
 
-    // Check if the orders were successfully fetched
-    if ($orders === false) {
-      http_response_code(500);
-      echo json_encode(["message" => "Error fetching orders"]);
+    if ($orders === false || empty($orders)) {
+      http_response_code(404);
+      echo json_encode(["message" => "No orders found"]);
       return;
     }
 
-    // Return the orders as JSON
     echo json_encode($orders);
   }
 }

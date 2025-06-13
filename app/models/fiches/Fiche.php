@@ -1,19 +1,21 @@
 <?php
-require_once '../../config/Database.php';
+require_once '../../../link2.php';
 
-class Fiche {
+class Fiche
+{
     private $conn;
 
-    public function __construct() {
+    public function __construct()
+    {
         $database = new Database();
         $this->conn = $database->connect();
     }
 
-    public function getPatientReport() {
+    public function getPatientReport()
+    {
         $query = "SELECT * FROM patients ORDER BY created_at DESC";
         $stmt = $this->conn->prepare($query);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
-?>

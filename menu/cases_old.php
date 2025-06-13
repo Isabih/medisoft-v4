@@ -73,7 +73,7 @@
                // $qry=mysqli_query($link,"SELECT * FROM evaluations_old WHERE client_id=$code AND indicator_id IN (2,3) AND date='$date' AND user_id=$use_id");
                // if(!$qry){ die('Could Not Get Data:3 '.mysqli_error($link)); }
                // if($qry_ret=mysqli_num_rows($qry)>0){
-                     $last="SELECT * FROM clients WHERE client_id=$code";
+                     $last="SELECT * FROM patients WHERE patient_id=$code";
                      $retval_last = mysqli_query($link,$last);
                      if(! $retval_last ){  die('Could not get data: 2' . mysqli_error($link));   }                                  
                         while($res=mysqli_fetch_assoc($retval_last)){
@@ -115,7 +115,7 @@
                                             <td  scope="col" colspan="2" >
                   <!-- <label>Date of birth: </td><td  scope="col" colspan="2" ><input type="date" size="6" name="age" /><br><br> -->
                   <?php 
-                  $last="SELECT * FROM clients WHERE client_id=$code";
+                  $last="SELECT * FROM patients WHERE patient_id=$code";
                   $retval_last = mysqli_query($link,$last);
                   if(! $retval_last ){  die('Could not get data: 2' . mysqli_error($link));   }                                  
                      while($res=mysqli_fetch_assoc($retval_last)){

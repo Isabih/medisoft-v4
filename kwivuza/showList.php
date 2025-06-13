@@ -1,3 +1,13 @@
+<?php
+  error_reporting(1|0);
+  require '../link.php'; 
+  if (isset($_POST['code'])) {
+    $date = $_POST['date'];
+  }else{
+    $date = date('Y-m-d');
+  }
+  $query= mysqli_query($link,"SELECT DISTINCT client_id,voucher_rssb FROM orders WHERE date = '$date' ORDER BY voucher_rssb");
+?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>
@@ -23,7 +33,7 @@
             &emsp;<label class="font-weight-bold" for="">Date :&emsp;</label>
             <input type="date" class="form-control" value="<?=date('Y-m-d')?>" name="date">
             &emsp;
-            <button name="code" class="refresh">OK</button>
+            <button name="code" class="refresh">OK</button> &nbsp;&nbsp;&nbsp;Date: <?= $date; ?>
           </div>
         </form>
       </div>
@@ -33,15 +43,6 @@
       
       <div class="col col-md-12 table-responsive">
         <div class="table-responsive">
-          <?php
-            error_reporting(1|0);
-            require '../link.php'; 
-            if (isset($_POST['code'])) {
-              $date = $_POST['date'];
-            }else
-            $date = date('Y-m-d');
-            $query= mysqli_query($link,"SELECT DISTINCT client_id,voucher_rssb FROM orders WHERE date = '$date' ORDER BY voucher_rssb");
-          ?>
           <table class="table table-bordered table-striped table-hover" border="1">
             <thead>
               <tr>
@@ -50,8 +51,10 @@
                 <th>Patient Name</th>
                 <th>Voucher</th>
                 <th>Diagnostic</th>
+                <th>Recorded</th>
+                <th>Printed</th>
                 <th>Status</th>
-                <th>Action</th>
+                <!-- <th>Action</th> -->
               </tr>
             </thead>
             <tbody>
@@ -92,8 +95,30 @@
                       ?>
                     </td>
                     <td>
-                      <button name="" class="refresh">OK</button>
+                        <?php
+                          $query5= mysqli_query($link,"SELECT printed FROM orders WHERE date = '$date' AND client_id = '$id' AND printed=0");
+                          if(!$query5){die('Error here: ' . mysqli_error($link));}
+                          if($row = mysqli_num_rows($query5)>0){
+                            echo'<b style="color:salmon">Not Printed</b>';
+                          }else{
+                            echo'<b style="color:blue">Printed</b>';
+                          }
+                        ?>                  
                     </td>
+                    <td>
+                        <?php
+                          $query5= mysqli_query($link,"SELECT cache FROM orders WHERE date = '$date' AND client_id = '$id' AND (cache=0 OR cache=2)");
+                          if(!$query5){die('Error here: ' . mysqli_error($link));}
+                          if($row = mysqli_num_rows($query5)>0){
+                            echo'<b style="color:salmon">Not Completed</b>';
+                          }else{
+                            echo'<b style="color:#5ca3d3">Completed</b>';
+                          }
+                        ?> 
+                    </td>
+                    <!-- <td>
+                      <button name="" class="refresh">OK</button>
+                    </td> -->
                   </tr>
                   <?php 
                     endif;

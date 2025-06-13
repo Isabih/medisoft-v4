@@ -20,12 +20,13 @@ notes
 # # *.jar
 # uselater/
 # # # Maven
+ncds2
 # # target/
 # # dist/
 notes
 # # # JetBrains IDE
 # # .idea/
-
+notes
 # # # Unit test reports
 # # TEST*.xml
 
@@ -76,3 +77,4 @@ crosscheck/
 opd01/
 kwivuza01/
 
+app/api/debug_diagnostic.txt

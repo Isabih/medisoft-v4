@@ -94,7 +94,7 @@ function LoadVerso($page)
     // while ($row = mysqli_fetch_array($result)) {
 
     //     $page=$row['page'];
-    $query22 = "SELECT DISTINCT evaluations.client_id,evaluations.date FROM evaluations,clients WHERE evaluations.client_id=clients.client_id ORDER BY evaluations.id ASC";
+    $query22 = "SELECT DISTINCT evaluations.client_id,evaluations.date FROM evaluations,patients WHERE evaluations.client_id=patients.patient_id ORDER BY evaluations.id ASC";
     $result22 = mysqli_query($connect, $query22);
     while ($row22 = mysqli_fetch_array($result22)) {
         $i++;
@@ -102,9 +102,9 @@ function LoadVerso($page)
         $query1 = "SELECT DISTINCT evaluations.client_id,evaluations.date FROM evaluations WHERE evaluations.page=$page AND client_id=$code4 ORDER BY evaluations.id ASC";
         $result1 = mysqli_query($connect, $query1);
         while ($row1 = mysqli_fetch_array($result1)) {
-            $code = $row1['client_id'];
+            $code = $row1['patient_id'];
             $date = $row1['date'];
-            $query2 = "SELECT beneficiary,chef,age,sex FROM clients WHERE client_id=$code";
+            $query2 = "SELECT beneficiary,chef,age,sex FROM patients WHERE patient_id=$code";
             $result2 = mysqli_query($connect, $query2);
             while ($row2 = mysqli_fetch_array($result2)) {
                 // $i++;

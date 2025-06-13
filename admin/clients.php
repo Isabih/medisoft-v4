@@ -1,6 +1,7 @@
 <?php
 require_once '../link2.php'; // Ensure this path is correct
-
+ini_set('memory_limit', '500M');
+ini_set('max_execution_time', 0);
 // Initialize database connection
 $database = new Database();
 $pdo = $database->connect();
@@ -103,7 +104,6 @@ $nida_with_upid = $counts["nida_with_upid"] ?: 1; // Avoid division by zero
       $unique_nida_insured = $counts["nida_with_upid"];
       $unique_nida_insured_percentage = number_format(($unique_nida_insured / $total_clients) * 100, 2);
       ?>
-      
       <div class="col-md-4 mb-3">
         <div class="card text-white bg-success shadow">
           <div class="card-body text-center">

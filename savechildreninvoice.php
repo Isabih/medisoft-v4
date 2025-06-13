@@ -1,11 +1,12 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
 
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Facture Save the Children</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Facture Save the Children</title>
 </head>
 <?php
 ini_set('memory_limit', '500M');
@@ -27,60 +28,60 @@ $period = $_GET['p'];
 ?>
 
 <body>
-  <br />
-  <table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
-    <tr>
-      <th bgcolor="#CCCCCC" colspan="20">SUMMARY OF VOUCHERS FOR Save the Children (Save the Children)</th>
-    </tr>
-    <tr bgcolor="#E5E5E5">
-      <td scope="col">No</td>
-      <td scope="col">CODE</td>
-      <td scope="col">DATE</td>
-      <!-- <td  scope="col">VOUCHER IDENTIFICATION</td > -->
-      <td scope="col">BENEFICIARY AFFILIATION NUMBER</td>
-      <td scope="col">BENEFIFICIARY'S AGE</td>
-      <td scope="col">BENEFICIARY'S SEX</td>
-      <td scope="col">BENEFICIARY'S NAMES </td>
-      <td scope="col">PHONE NUMBER </td>
-      <!-- <td  scope="col">AFFILIATE'S NAME</td > -->
-      <!-- <td  scope="col">AFFILIATE'S AFFECTATION</td > -->
-      <td scope="col">COST FOR CONSULTATION</td>
-      <td scope="col">COST FOR LABORATORY TESTS</td>
-      <td scope="col">COST FOR MEDICAL IMAGING</td>
-      <td scope="col">COST FOR HOSPITALISATION</td>
-      <td scope="col">COST FOR PROCEDURES AND MATERIALS</td>
-      <td scope="col">COST FOR AMBULANCE</td>
-      <td scope="col">COST FOR OTHER CONSUMABLES</td>
-      <td scope="col">COST FOR MEDEDECINES</td>
-      <td scope="col">TOTAL AMOUNT</td>
-      <!-- <td scope="col">15% OF TOTAL AMOUNT</td> -->
-      <!-- <td scope="col">85% OF TOTAL AMOUNT</td> -->
-        
-    </tr>
-    <tr>
-      <td scope="row">&nbsp;</td>
-      <!-- <td>&nbsp;</td> -->
-      <!-- <td>&nbsp;</td> -->
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td>&nbsp;</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <td bgcolor="#EFEFEF">100%</td>
-      <!-- <td bgcolor="#EFEFEF">15%</td> -->
-      <!-- <td bgcolor="#EFEFEF">85%</td> -->
-    </tr>
-    <?php
+    <br />
+    <table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
+        <tr>
+            <th bgcolor="#CCCCCC" colspan="20">SUMMARY OF VOUCHERS FOR Save the Children (Save the Children)</th>
+        </tr>
+        <tr bgcolor="#E5E5E5">
+            <td scope="col">No</td>
+            <td scope="col">CODE</td>
+            <td scope="col">DATE</td>
+            <!-- <td  scope="col">VOUCHER IDENTIFICATION</td > -->
+            <td scope="col">BENEFICIARY AFFILIATION NUMBER</td>
+            <td scope="col">BENEFIFICIARY'S AGE</td>
+            <td scope="col">BENEFICIARY'S SEX</td>
+            <td scope="col">BENEFICIARY'S NAMES </td>
+            <td scope="col">PHONE NUMBER </td>
+            <!-- <td  scope="col">AFFILIATE'S NAME</td > -->
+            <!-- <td  scope="col">AFFILIATE'S AFFECTATION</td > -->
+            <td scope="col">COST FOR CONSULTATION</td>
+            <td scope="col">COST FOR LABORATORY TESTS</td>
+            <td scope="col">COST FOR MEDICAL IMAGING</td>
+            <td scope="col">COST FOR HOSPITALISATION</td>
+            <td scope="col">COST FOR PROCEDURES AND MATERIALS</td>
+            <td scope="col">COST FOR AMBULANCE</td>
+            <td scope="col">COST FOR OTHER CONSUMABLES</td>
+            <td scope="col">COST FOR MEDEDECINES</td>
+            <td scope="col">TOTAL AMOUNT</td>
+            <!-- <td scope="col">15% OF TOTAL AMOUNT</td> -->
+            <!-- <td scope="col">85% OF TOTAL AMOUNT</td> -->
+
+        </tr>
+        <tr>
+            <td scope="row">&nbsp;</td>
+            <!-- <td>&nbsp;</td> -->
+            <!-- <td>&nbsp;</td> -->
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <td bgcolor="#EFEFEF">100%</td>
+            <!-- <td bgcolor="#EFEFEF">15%</td> -->
+            <!-- <td bgcolor="#EFEFEF">85%</td> -->
+        </tr>
+        <?php
     $i = 0;
     $gtcons = 0;
     $gtlab = 0;
@@ -110,7 +111,10 @@ $period = $_GET['p'];
       while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
         $cid = $rowfac1['client_id'];
         $odate = $rowfac1['date'];
-        $facture2 = "SELECT* FROM clients WHERE client_id=$cid AND insurance='Save the Children' ";
+        $facture2 = "SELECT* FROM patients 
+        LEFT JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+        LEFT JOIN insurances ON insurance_patients.insu_id = insurances.id
+        WHERE patient_id=$cid AND insurance='Save the Children' ";
         $retvalfac2 = mysqli_query($link, $facture2);
         if (!$retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -118,8 +122,8 @@ $period = $_GET['p'];
 
         while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
           $i++;
-          $code = $rowfac2['client_id'];
-          echo'<tr>';
+          $code = $rowfac2['patient_id'];
+          echo '<tr>';
           echo '<td>' . $i . '</td>';
           echo '<td>' . $cid . '</td>';
           echo '<td>' . $odate . '</td>';
@@ -210,62 +214,66 @@ $period = $_GET['p'];
           echo '<td>' . $gt . '</td>';
           // echo '<td>' . $gt * 0.15 . '</td>';
           // echo '<td>' . $ass . '</td>';
-          echo'</tr>';
+          echo '</tr>';
         }
       }
     }
 
     ?>
-    <!-- <tr> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
-      <!-- <td bgcolor="#CCCCCC"><strong>SUB-TOTAL</strong></td> -->
-      <!-- <td><?php echo $gtcons ?></td> -->
-      <!-- <td><?php echo $gtlab ?></td> -->
-      <!-- <td><?php echo $gtimg ?></td> -->
-      <!-- <td><?php echo $gthosp ?></td> -->
-      <!-- <td><?php echo $gtacts ?></td> -->
-      <!-- <td><?php echo $gtambu ?></td> -->
-      <!-- <td><?php echo $gtconso ?></td> -->
-      <!-- <td><?php echo $gtmed ?></td> -->
-      <!-- <td><?php echo $ggt ?></td> -->
-      <!-- <td> <?php //echo $ggt * 0.15; ?></td> -->
-      <!-- <td> <?php //echo $gass ?></td> -->
-    <!-- </tr> -->
-    <?php $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso + $gtambu;
+        <!-- <tr> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC">&nbsp;</td> -->
+        <!-- <td bgcolor="#CCCCCC"><strong>SUB-TOTAL</strong></td> -->
+        <!-- <td><?php echo $gtcons ?></td> -->
+        <!-- <td><?php echo $gtlab ?></td> -->
+        <!-- <td><?php echo $gtimg ?></td> -->
+        <!-- <td><?php echo $gthosp ?></td> -->
+        <!-- <td><?php echo $gtacts ?></td> -->
+        <!-- <td><?php echo $gtambu ?></td> -->
+        <!-- <td><?php echo $gtconso ?></td> -->
+        <!-- <td><?php echo $gtmed ?></td> -->
+        <!-- <td><?php echo $ggt ?></td> -->
+        <!-- <td> <?php //echo $ggt * 0.15; 
+              ?></td> -->
+        <!-- <td> <?php //echo $gass 
+              ?></td> -->
+        <!-- </tr> -->
+        <?php $grand = $gtcons + $gtlab + $gtimg + $gthosp + $gtacts + $gtconso + $gtambu;
     $grandmed = $gtmed;  ?>
-    <tr>
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC">&nbsp;</td>
+        <tr>
+            <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
+            <!-- <td bgcolor="#CCCCCC">&nbsp;</td > -->
+            <td bgcolor="#CCCCCC">&nbsp;</td>
+            <td bgcolor="#CCCCCC">&nbsp;</td>
+            <td bgcolor="#CCCCCC">&nbsp;</td>
+            <td bgcolor="#CCCCCC">&nbsp;</td>
+            <td bgcolor="#CCCCCC">&nbsp;</td>
+            <td bgcolor="#CCCCCC">&nbsp;</td>
 
-      <td bgcolor="#CCCCCC">&nbsp;</td>
-      <td bgcolor="#CCCCCC"><strong>TOTAL</strong></td>
-      <td><?php echo $gtcons ?></td>
-      <td><?php echo $gtlab ?></td>
-      <td><?php echo $gtimg ?></td>
-      <td><?php echo $gthosp ?></td>
-      <td><?php echo $gtacts ?></td>
-      <td><?php echo $gtambu ?></td>
-      <td><?php echo $gtconso ?></td>
-      <td><?php echo $gtmed ?></td>
-      <td><?php echo ($grand + $grandmed) ?></td>
-      <!-- <td><?php //echo ($grand + $grandmed) * 15 / 100 ?></td> -->
-      <!-- <td><?php //echo ($grand + $grandmed) * 85 / 100 ?></td> -->
-    </tr>
-  </table>
+            <td bgcolor="#CCCCCC">&nbsp;</td>
+            <td bgcolor="#CCCCCC"><strong>TOTAL</strong></td>
+            <td><?php echo $gtcons ?></td>
+            <td><?php echo $gtlab ?></td>
+            <td><?php echo $gtimg ?></td>
+            <td><?php echo $gthosp ?></td>
+            <td><?php echo $gtacts ?></td>
+            <td><?php echo $gtambu ?></td>
+            <td><?php echo $gtconso ?></td>
+            <td><?php echo $gtmed ?></td>
+            <td><?php echo ($grand + $grandmed) ?></td>
+            <!-- <td><?php //echo ($grand + $grandmed) * 15 / 100 
+                ?></td> -->
+            <!-- <td><?php //echo ($grand + $grandmed) * 85 / 100 
+                ?></td> -->
+        </tr>
+    </table>
 
 </body>
 

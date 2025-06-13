@@ -1,4 +1,5 @@
 <?php
+
 require_once __DIR__ . '/../models/Patient.php';
 
 class PatientController
@@ -13,6 +14,35 @@ class PatientController
   public function handleRequest()
   {
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
+      $insurance_fields = [
+        'rssb_percentages',
+        'insu_client_id',
+        'mmi_percentages',
+        'prime_percentages',
+        'ubf_percentages',
+        'eden_percentages',
+        'ur_percentages',
+        'san_percentages',
+        'rad_percentages',
+        'prive_percentages'
+      ];
+
+      $insurance_id = 0;
+
+      foreach ($insurance_fields as $insu) {
+        if (!empty($_POST[$insu])) {
+          $insurance_id = (int) $_POST[$insu];
+          break;
+        }
+      }
+
+      // zone and departement_rssb all are inserted into department_aff
+      if (isset($_POST["zone"]) && !empty($_POST["zone"])) {
+        $zone = htmlspecialchars($_POST["zone"]);
+      } else {
+        $zone = htmlspecialchars($_POST["departement_rssb"] ?? '');
+      }
+
       $data = [
         'district' => (int) $_POST["district"],
         'section' => (int) $_POST["section"],
@@ -20,41 +50,37 @@ class PatientController
         'cellule' => (int) $_POST["cellule"],
         'village' => (int) $_POST["village"],
         'nida' => htmlspecialchars($_POST["nida"]),
-        'famille' => htmlspecialchars($_POST["famille"]) ?? '',
-        'insurance_code' => htmlspecialchars($_POST["insurance_code"]) ?? '',
-        'insurance_id' => (int) $_POST["insurance_id"] ?? 0,
-        'department_aff' => htmlspecialchars($_POST["department_aff"]) ?? '',
+        'famille' => htmlspecialchars($_POST["famille"] ?? ''),
+        'insurance_code' => htmlspecialchars($_POST["insurance_code"] ?? ''),
+        'insurance_id' => $insurance_id,
+        'department_aff' => $zone,
         'beneficiary' => htmlspecialchars($_POST["beneficiary"]),
-        'chef' => htmlspecialchars($_POST["chef"]) ?? '',
+        'chef' => htmlspecialchars($_POST["chef"] ?? ''),
         'age' => htmlspecialchars($_POST["y"] . "-" . $_POST["m"] . "-" . $_POST["d"]),
         'sex' => (int) $_POST["sex"],
         'tel' => htmlspecialchars($_POST["tel"]),
-        'num_affiliation' => htmlspecialchars($_POST["num_affiliation"]) ?? '',
-        'serie' => htmlspecialchars($_POST["serie"]) ?? '',
-        'adherent' => htmlspecialchars($_POST["adherent"]) ?? '',
-        'disability' => (int) $_POST["disability"] ?? '',
-        'prisoner' => (int) $_POST["prisoner"] ?? '',
+        'num_affiliation' => htmlspecialchars($_POST["num_affiliation"] ?? ''),
+        'serie' => htmlspecialchars($_POST["serie"] ?? ''),
+        'adherent' => htmlspecialchars($_POST["adherent"] ?? ''),
+        'disability' => (int) ($_POST["disability"] ?? 0),
+        'prisoner' => (int) ($_POST["prisoner"] ?? 0),
         'user_id' => (int) $_POST["user_id"],
-        'doctype' => htmlspecialchars($_POST["doctype"]),
+        'doctype' => htmlspecialchars($_POST["doctype"] ?? ''),
         'upid' => htmlspecialchars($_POST["upid"]),
-        'service_id' => (int) $_POST["service_id"], // Capture the service ID
-        'date' => $_POST["date"] // Capture the date
+        'service_id' => (int) $_POST["service_id"],
+        'date' => $_POST["date"]
       ];
 
       // Insert patient data
       $patient_id = $this->patientModel->insertPatient($data);
 
-      // If patient is inserted successfully, insert the service
       if ($patient_id) {
-          // Insert service data into clientts table
-          $this->patientModel->insertService($patient_id, $data['service_id'], $data['date']);
-          
-          // Redirect to the details page
-          $date = date("Y-m-d");
-          header("Location: ../../detail/details.php?code1=$patient_id&date=$date");
-          exit();
+        $this->patientModel->insertService($patient_id, $data['service_id'], $data['date']);
+        $date = date("Y-m-d");
+        header("Location: ../../detail/details.php?client_id=$patient_id&date=$date&service=" . $data['service_id']);
+        exit();
       } else {
-          echo "<div class='alert alert-danger'>Error inserting data!</div>";
+        echo "<div class='alert alert-danger'>Error inserting data!</div>";
       }
     }
   }

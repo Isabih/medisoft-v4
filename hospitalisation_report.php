@@ -244,10 +244,15 @@
 			}
 			echo $p1;
 			$i = 0;
-			$analy = "SELECT DISTINCT clients.client_id, clients.categorie, clients.beneficiary, clients.insurance, 
-                clients.age, orders.date, orders.time  FROM clients  INNER JOIN orders ON clients.client_id = orders.client_id 
-                WHERE orders.period = '$p1' AND orders.type = 'hospitalisation'  ORDER BY orders.time, clients.client_id, clients.categorie, 
-                clients.beneficiary, clients.insurance, clients.age, orders.date DESC";
+			$analy = "SELECT DISTINCT o.client_id, ip.categorie, p.beneficiary, i.insurance, 
+                p.age, o.date, o.time  
+       FROM orders o
+        LEFT JOIN patients p ON o.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+            WHERE o.client_id=p.patient_id AND 
+				o.period = '$p1' AND o.type = 'hospitalisation'  ORDER BY o.time, p.patient_id, ip.categorie, 
+                p.beneficiary, i.insurance, p.age, o.date DESC";
 			$retvalanaly = mysqli_query($link, $analy);
 			if (!$retvalanaly) {
 				die('Could not get data: ' . mysqli_error($link));
@@ -321,7 +326,7 @@
 				}
 				echo '</td>';
 				echo '<td style="width:140px;">';
-				$retv = mysqli_query($link, "SELECT DISTINCT entry_date,exit_date FROM hospital WHERE client_id=$code AND date='$date'");
+				$retv = mysqli_query($link, "SELECT DISTINCT entry_date,exit_date FROM hospitals WHERE client_id=$code AND date='$date'");
 				if (!$retv) {
 					die('Could not get data: ' . mysqli_error($con));
 				}
@@ -343,8 +348,8 @@
 	<script type="text/javascript" src="js/jquery.js"></script>
 	<script type="text/javascript" src="js/bootstrap.js"></script>
 	<script>
-		$(document).ready(function () {
-			$('#brand').change(function () {
+		$(document).ready(function() {
+			$('#brand').change(function() {
 				var brand_id = $(this).val();
 				$.ajax({
 					url: "load_data.php",
@@ -352,7 +357,7 @@
 					data: {
 						brand_id: brand_id
 					},
-					success: function (data) {
+					success: function(data) {
 						$('#show_product').html(data);
 					}
 				});

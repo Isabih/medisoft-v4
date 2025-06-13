@@ -12,8 +12,8 @@
         while ($row14 = $query14->fetch_assoc()) {    
             $date=$row14['date'];
             $query22=$link -> query( "SELECT DISTINCT evaluations_red.client_id,beneficiary,chef,age,sex 
-            FROM clients,evaluations_red 
-            WHERE evaluations_red.client_id=clients.client_id AND evaluations_red.date='$date' AND cache=0 
+            FROM patients,evaluations_red 
+            WHERE evaluations_red.client_id=patients.patient_id AND evaluations_red.date='$date' AND cache=0 
             ORDER BY evaluations_red.date ASC ");             
             while ($row2 = $query22->fetch_assoc()) {
                 $i++;                    
