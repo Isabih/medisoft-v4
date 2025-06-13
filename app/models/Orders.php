@@ -334,13 +334,16 @@ class Orders
       WHEN r.pos_neg_result = 1 THEN 'positive'
       WHEN r.pos_neg_result = 3 THEN 'negative'
       WHEN r.pos_neg_result = 2 THEN r.comment
-      ELSE r.comment
+      ELSE NULL
     END AS result_interpretation
     FROM orders o
-    LEFT JOIN lab_results r ON o.item = r.exam_id  AND o.client_id = r.client_id
+    LEFT JOIN lab_results r 
+    ON o.item = r.exam_id 
+    AND o.client_id = r.client_id " . ($date ? "AND DATE(r.date) = DATE(:date)" : "") . "
     LEFT JOIN acts a ON o.item = a.act_id 
-    WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0
-    ";
+    WHERE o.type = 'laboratoire' 
+    AND o.client_id = :client_id 
+    AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
@@ -364,7 +367,16 @@ class Orders
     }
 
     $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Hide null interpretations
+    foreach ($results as &$row) {
+      if (is_null($row['result_interpretation'])) {
+        $row['result_interpretation'] = '';
+      }
+    }
+
+    return $results;
   }
 
 
