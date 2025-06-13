@@ -73,7 +73,8 @@ function searchPatient($date, $column)
       $id = $row['client_id'];
       $vou_rssb = $row['voucher_rssb'];
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,1);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary 
+      FROM patients WHERE patient_id =$id AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -126,7 +127,7 @@ function searchPatientDate($date, $ids, $column)
       $id = $row['client_id'];
       $vou_rssb = $row['voucher_rssb'];
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,1);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -180,7 +181,7 @@ function searchPatientCode($id, $column)
       }
 
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,2);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -234,7 +235,7 @@ function searchPatientCodeAndDate($id, $dat, $column)
       }
 
       showDateRow($row, $cnt, $cnta, $vou_rssb, $mon, $mona,2);
-      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance='MUSA' ");
+      $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd  AND insurance_id IN (1,2,3) ");
       while ($row11 = mysqli_fetch_array($res)) {
         showIdentifRow($row11);
       }
@@ -613,11 +614,11 @@ function showButtons($id, $date)
         require('../../link.php');
         // Web Scraping 
         $his_name = [];
-        $sel = "SELECT * FROM patients WHERE patient_id = $id";
+        $sel = "SELECT tel,beneficiary,insurance_code,age FROM patients WHERE patient_id = $id";
         $qry = mysqli_query($link, $sel);
         $my_row = mysqli_fetch_array($qry);
 
-        $his_phone_nbr = $my_row['police'];
+        $his_phone_nbr = $my_row['tel'];
         $his_na = $my_row['beneficiary'];
         if(strpos(strtoupper($his_na),'BEBE ') !== false){$his_nam = substr($his_na,5);}else{$his_nam = $his_na;}
         $his_id = $my_row['insurance_code'];
@@ -665,13 +666,13 @@ function showButtons($id, $date)
           // print_r($lab);
 
           $act = [];
-          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
+          $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
           $retval = mysqli_query($link, $products);
           if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
-          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+          while ($rowact = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
             $act1 = $row['act'];
             $qttya = $row['quantity'];
-            array_push($act, $act1);
+            array_push($act, $rowact);
           }
         
 
@@ -729,7 +730,6 @@ function showButtons($id, $date)
         ?>
         <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id)?>','<?= htmlspecialchars($his_id)?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m2)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c2)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a2)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
         <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
-
       </td>
     </tr>
     <tr>
@@ -801,11 +801,11 @@ function showButtons2($id, $date, $column)
         require('../../link.php');
         // Web Scraping 
         $his_name = [];
-        $sel = "SELECT * FROM patients WHERE patient_id = $id";
+        $sel = "SELECT tel,beneficiary,insurance_code,age FROM patients WHERE patient_id = $id";
         $qry = mysqli_query($link, $sel);
         $my_row = mysqli_fetch_array($qry);
 
-        $his_phone_nbr = $my_row['police'];
+        $his_phone_nbr = $my_row['tel'];
         $his_na = $my_row['beneficiary'];
         if(strpos(strtoupper($his_na),'BEBE ') !== false){$his_nam = substr($his_na,5);}else{$his_nam = $his_na;}
         $his_id = $my_row['insurance_code'];
@@ -853,13 +853,13 @@ function showButtons2($id, $date, $column)
           // print_r($lab);
 
           $act = [];
-          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
+          $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
           $retval = mysqli_query($link, $products);
           if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
-          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+          while ($rowact2 = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
             $act1 = $row['act'];
             $qttya = $row['quantity'];
-            array_push($act, $act1);
+            array_push($act, $rowact2);
           }
 
 
@@ -922,7 +922,7 @@ function showButtons2($id, $date, $column)
         ?>
         <button class="print" onclick="scrape_rssb('<?= htmlspecialchars($id)?>','<?= htmlspecialchars($his_id)?>','<?= $years ?>','<?= htmlspecialchars(json_encode($his_name)) ?>','<?= $date ?>','<?= htmlspecialchars(json_encode($nurse)) ?>','<?= htmlspecialchars(json_encode($med_m1)) ?>','<?= htmlspecialchars(addslashes(json_encode($diag))) ?>','<?= htmlspecialchars(json_encode($consu)) ?>','<?= htmlspecialchars(json_encode($lab)) ?>','<?= htmlspecialchars(json_encode($act)) ?>','<?= htmlspecialchars(json_encode($conso_c1)) ?>','<?= htmlspecialchars(json_encode($ref)) ?>','<?= htmlspecialchars(json_encode($hosp)) ?>','<?= htmlspecialchars(json_encode($amb_a1)) ?>');alert('RSSB Data clicked..!');">RSSB DATA</button>
         <iframe src="../scrape_login/get_voucher.php" frameborder="0" style="background-color: #ccc;width:60px;height: 40px;border-radius:15px;"></iframe>
-
+  
       </td>
     </tr>
     <tr>

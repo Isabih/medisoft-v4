@@ -1,13 +1,3 @@
-<?php
-if (isset($_POST['reset_rssb_code'])) {
-  include "../link1.php";
-  $cid = $_POST['code'];
-  $datec = $_POST['dat'];  
-    $result = mysqli_query($con, "UPDATE orders SET voucher_rssb = '0' WHERE client_id = '$cid' AND date ='$datec'");    
-    if(!$result){die("Error: " . mysqli_error($con));}
-}
-?>
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
   <head>

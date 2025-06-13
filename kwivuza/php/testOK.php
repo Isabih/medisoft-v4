@@ -6,27 +6,15 @@ ini_set('max_execution_time', 0);
  require "../../link.php";
 $file = '../../scrape_login/.env_rssb_test';
 file_put_contents($file, '');
-$date1=date('Y-m-d', strtotime("-0 day"));
+$date1=date('Y-m-d', strtotime("-1 day"));
 // $date='2023-07-24';
 $i=0;
-$resultz = mysqli_query($link, "SELECT DISTINCT o.date as dates 
-FROM orders o 
-LEFT JOIN patients p ON o.client_id = p.patient_id
-LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-LEFT JOIN insurances i ON ip.insu_id = i.id
-WHERE o.client_id=p.patient_id 
-AND i.insurance='MUSA' AND voucher_rssb = 0 AND o.date>='2024-07-01' ORDER BY o.date");
+$resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND voucher_rssb = 0 AND orders.date>='2025-06-01' ORDER BY orders.date");
 while ($row12 = mysqli_fetch_array($resultz)) {  
   $date = $row12['dates'];
 
 if($date<=$date1){
-$resultc = mysqli_query($link, "SELECT DISTINCT o.client_id as id 
-FROM orders o 
-LEFT JOIN patients p ON o.client_id = p.patient_id
-LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-LEFT JOIN insurances i ON ip.insu_id = i.id
-WHERE o.client_id=p.patient_id 
-AND i.insurance='MUSA' AND o.date = '$date' AND voucher_rssb = 0");
+$resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND voucher_rssb = 0");
 while ($row1 = mysqli_fetch_array($resultc)) {
   $i++;
   $id = $row1['id'];
@@ -34,7 +22,7 @@ while ($row1 = mysqli_fetch_array($resultc)) {
 
   // Web Scraping 
   $his_name = [];
-  $sel = "SELECT * FROM patients WHERE patient_id = $id";
+  $sel = "SELECT * FROM clients WHERE client_id = $id";
   $qry = mysqli_query($link, $sel);
   $my_row = mysqli_fetch_array($qry);
 
@@ -43,6 +31,7 @@ while ($row1 = mysqli_fetch_array($resultc)) {
   if(strpos(strtoupper($his_na),'BEBE ') !== false){$his_nam = substr($his_na,5);}else{$his_nam = $his_na;}
   $his_id = $my_row['insurance_code'];
   $agedate = $my_row['age'];
+  $tel = $my_row['tel'];
   $hisDate = date("Y/d/m", strtotime($agedate));
   $today = date('Y-m-d');
   $years = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
@@ -154,6 +143,7 @@ $client = array(
   'AGE' => $years,
   'CNAME' => $his_name,
   'DATE' => $date,
+  'TELEPHONE' => $tel,
   'NURSE' => $nurse,
   'MED' => $med_m2,
   'DIAG' => $diag,
