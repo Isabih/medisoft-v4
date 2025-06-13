@@ -197,7 +197,6 @@
             echo '<option value="' . $row['period'] . '">' . $row['period'] . '</option>';
           }
           ?>
-
                 </select>
 
                 <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-1 rounded text-sm shadow">

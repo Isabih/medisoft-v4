@@ -118,19 +118,17 @@
 
             // Pagination logic
             $limit = 125; // Number of rows per page
-            $offset = ($page - 1) * $limit;
-            $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-
+            $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
             if (isset($_POST['finder']) || $_GET['finder']) {
               $today = $_POST['finder'];
               // Get the starting receipt_id for the current page
-              $start_receipt_id_query = "SELECT receipt_id FROM receipts WHERE receipt_date='$today' AND active>0 ORDER BY receipt_id DESC LIMIT 1 OFFSET " . (($page - 1) * $limit);
+              $start_receipt_id_query = "SELECT receipt_id FROM receipt WHERE date='$today' AND active>0 ORDER BY receipt_id DESC LIMIT 1 OFFSET " . (($page - 1) * $limit);
               $start_receipt_id_result = mysqli_query($link, $start_receipt_id_query);
               $start_receipt_id_row = mysqli_fetch_array($start_receipt_id_result, MYSQLI_ASSOC);
               $start_receipt_id = $start_receipt_id_row['receipt_id'] ?? 0;
 
               // Modified query for pagination
-              $products = "SELECT DISTINCT receipt_id FROM receipts WHERE receipt_date='$today' AND active>0 AND receipt_id <= $start_receipt_id ORDER BY receipt_id DESC LIMIT $limit";
+              $products = "SELECT DISTINCT receipt_id FROM receipt WHERE date='$today' AND active>0 AND receipt_id <= $start_receipt_id ORDER BY receipt_id DESC LIMIT $limit";
               $retval = mysqli_query($link, $products);
               if (!$retval) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -157,7 +155,7 @@
                 if (isset($_POST['finder']) || $_GET['finder']) {
                   $today = $_POST['finder'];
                   // Get total number of records for pagination
-                  $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipts WHERE receipt_date='$today' AND active>0";
+                  $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipt WHERE date='$today' AND active>0";
                   $count_result = mysqli_query($link, $count_query);
                   $count_row = mysqli_fetch_array($count_result, MYSQLI_ASSOC);
                   $total_records = $count_row['total'];

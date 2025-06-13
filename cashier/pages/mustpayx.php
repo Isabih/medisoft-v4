@@ -74,7 +74,7 @@
                 <tr>
                     <td>
                         <select class="form-control" style="width:230px;" name="item">';
-                            <!-- <option  value="souche">COPIES DES FACTURES</option> -->
+                            <option value="souche">COPIES DES FACTURES</option>
                             <option value="tableau">RELEVE DE CAISSE </option>
                         </select>
                     </td>
