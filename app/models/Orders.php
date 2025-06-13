@@ -212,7 +212,6 @@ class Orders
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-
   // update drugs
   public function updateMed($data)
   {
@@ -261,7 +260,6 @@ class Orders
       return;
     }
   }
-
 
   public function getConsultOrders($client_id, $date = null, $service = null)
   {
