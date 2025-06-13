@@ -76,7 +76,7 @@ $service = $_GET['service'];
 	</style>
 	<?php
 	include('link.php');
-	session_start();
+	// session_start();
 	$percentage = $_SESSION['percentage'];
 
 	error_reporting(E_ERROR | E_PARSE);
@@ -100,7 +100,11 @@ $service = $_GET['service'];
 	}
 	?>
 	<?php
-	$section = "SELECT * FROM patients WHERE patient_id='$id'"; // get the location 
+	$section = "SELECT p.patient_id,p.insurance_code,i.insurance,ip.categorie,p.famille,p.chef,p.beneficiary,p.serie,p.adherent,p.sex,p.department_aff,p.age,p.prisoner,p.tel
+	FROM patients p
+	LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+	LEFT JOIN insurances i ON ip.insu_id = i.id
+	WHERE patient_id='$id'"; // get the location 
 	$retval = mysqli_query($link, $section);
 	if (! $retval) {
 		die('Could not get data: ' . mysqli_error($link));
@@ -117,13 +121,13 @@ $service = $_GET['service'];
 		$adherent = $row['adherent'];
 		$department_aff = $row['department_aff'];
 		$age = $row['age'];
-		$sex = $row['sex'];
 		$prisoner = $row['prisoner'];
-		$police = $row['police'];
 		$tel = $row['tel'];
-		$date1 = $row['date'];
-		$mois = $row['mois'];
-		$time = $row['time'];
+		$sex = $row['sex'];
+		// $police = $row['police'];
+		// $date1 = $row['date'];
+		// $mois = $row['mois'];
+		// $time = $row['time'];
 	}
 	?>
 	<title>MUSA FORM | <?php echo $insurance_code; ?> | CLIENT ID: <?php echo $id; ?> | DATE: <?php echo $date; ?>
@@ -368,7 +372,7 @@ $service = $_GET['service'];
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($sex == 'F') {
+											<?php if ($sex == 2) {
 												echo '&nbsp;<b>&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';
@@ -382,7 +386,7 @@ $service = $_GET['service'];
 								<table border="1" class=" mt-1 ml-1">
 									<tr>
 										<th style="width:20px;">
-											<?php if ($sex == 'M') {
+											<?php if ($sex == 1) {
 												echo '&nbsp;<b>&#10004;</b>';
 											} else {
 												echo '&nbsp;&nbsp;';

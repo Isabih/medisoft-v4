@@ -177,7 +177,6 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
         }
     }
 }
-
 // Process pressure
 $monthlyPressure = [];
 

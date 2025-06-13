@@ -36,14 +36,14 @@ if (isset($_POST['paid'])) {
 	<input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
 	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
-	<button id="printBtn" class="button" style="display: none; position: absolute; left: 247px; top: 3px;" onclick="printDiv('printMe')">Print</button>
+	<button id="printBtn" class="button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
-	<button type="button" id="payerBtn" onclick="printDiv('printMe')" class="button" style="position: absolute; left: 247px; top: 3px;">
+	<button type="button" id="payerBtn" onclick="printDiv('printMe')" class="button" style="position: absolute; left: 267px; top: 3px;">
 		<span>PAYER</span>
 	</button>
 
 
-	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px;">
+	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px; font-size: 10px; padding: 10px;">
 		<div id="receipt">
 			<div class="center">
 				REPUBLIC OF RWANDA<br>
@@ -51,9 +51,9 @@ if (isset($_POST['paid'])) {
 				<?php echo strtoupper($district); ?> DISTRICT<br>
 				<?php echo strtoupper($hc); ?> HC<br>
 				<hr>
-				CATEGORIE #: <?php echo $cat; ?><br>
 				RECEIPT #: <?php echo $no; ?><br>
 				CLIENT (#:<?php echo $client_id; ?>)<br>
+				INSURANCE (#:<?php echo $insu; ?>)<br>
 				<strong><?php echo $name; ?></strong><br>
 				<hr>
 			</div>

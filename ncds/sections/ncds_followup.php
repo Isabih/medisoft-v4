@@ -67,40 +67,40 @@
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
-                                </div>
-                                <div class="p-1 bd-highlight">
-                                    &nbsp;<b>Date d'enrolement</b>&nbsp;:&nbsp;<?= $date; ?>
-                                </div>
-                                <div class="p-1 bd-highlight">
-                                    &nbsp;<b>District</b>&nbsp;:&nbsp;<?= strtoupper($data['district']); ?>
-                                </div>
-                                <div class="p-1 bd-highlight">
-                                    &nbsp;<b>Sector</b>&nbsp;:&nbsp;<?= strtoupper($data['sector']); ?>
-                                </div>
-                                <div class="p-1 bd-highlight">
-                                    &nbsp;<b>Cell</b>&nbsp;:&nbsp;<?= strtoupper($data['cell']); ?>
-                                </div>
-                                <div class="p-1 bd-highlight">
-                                    &nbsp;<b>Village</b>&nbsp;:&nbsp;<?= strtoupper($data['village']); ?>
-                                </div>
-                            </div>
-                            <fieldset class="col-md-5 border border-warning rounded m-1" style="font-size:16px;">
-                                <legend class="text-info" style="font-size:medium;">Status du patient au debut de
-                                    Treatement</legend>
-                                <div class="d-flex">
-                                    <div class="mr-4" style="width: 50%;">
-                                        <div class="p-1 bd-highlight">
-                                            &nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= $vitals['Comorbidity'] ?? 'N/A'; ?>
-                                        </div>
-                                        <div class="p-1 bd-highlight">
-                                            &nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
-                                        </div>
-                                        <div class="p-1 bd-highlight">
-                                            &nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
-                                        </div>
-                                        <div class="p-1 bd-highlight">
-                                            &nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
-                                        </div>
+								</div>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>Date d'enrolement</b>&nbsp;:&nbsp;<?= $date; ?>
+								</div>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>District</b>&nbsp;:&nbsp;<?= strtoupper($data['district']); ?>
+								</div>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>Sector</b>&nbsp;:&nbsp;<?= strtoupper($data['sector']); ?>
+								</div>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>Cell</b>&nbsp;:&nbsp;<?= strtoupper($data['cell']); ?>
+								</div>
+								<div class="p-1 bd-highlight">
+									&nbsp;<b>Village</b>&nbsp;:&nbsp;<?= strtoupper($data['village']); ?>
+								</div>
+							</div>
+							<fieldset class="col-md-5 border border-warning rounded m-1" style="font-size:16px;">
+								<legend class="text-info" style="font-size:medium;">Status du patient au debut de
+									Treatement</legend>
+								<div class="d-flex">
+									<div class="mr-4" style="width: 50%;">
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Comorbidity</b>&nbsp;:&nbsp;<?= $vitals['Comorbidity'] ?? 'N/A'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
+										</div>
+										<div class="p-1 bd-highlight">
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+										</div>
 
                                         <div class="p-1 bd-highlight">
                                             <b>TA (Pressure/Rate)</b> :
