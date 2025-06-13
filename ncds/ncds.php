@@ -7,7 +7,7 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+error_reporting(1|0);
 include '../link.php';
 include_once('../app/api/get_one_client_info.php');
 
