@@ -126,14 +126,42 @@ function getClientsWithDiagnosis($link, $client_id)
   return $diagnoses;
 }
 
+// function getClientPlaint($link,$client_id,$table,$plaintid,$plaint_value,$date){
+//   $client_id = intval($client_id); // basic sanitization to prevent SQL injection
+//   $sql = "SELECT COUNT(DISTINCT client_id) as count FROM $table WHERE client_id = $client_id AND $plaintid  IN $plaint_value AND date = '$date'";
+//   $result = mysqli_query($link, $sql);
+//   if ($result) {
+//     $row = mysqli_fetch_assoc($result);
+//     return $row['count'];
+//   } else {
+//     return 0;
+//   }
 
-// function getClientsWithDiagnosis( $link, $client_id)
-// {
-//   $sql = "SELECT DISTINCT CASE value WHEN 1 THEN 'Asthma' WHEN 2 THEN 'Diabetes' WHEN 3 THEN 'Hypertension' WHEN 4 THEN 'Heart Failure' ELSE 'Other' END AS diagnosis
-//     FROM ncds
-//     WHERE client_id = :client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4) ";
-
-//   $stmt = $link->prepare($sql);
-//   $stmt->execute(['client_id' => $client_id]);
-//   return $stmt->fetchAll(PDO::FETCH_COLUMN); // returns an array of diagnoses
 // }
+
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date)
+{
+  $client_id = intval($client_id); // prevent injection
+  $date = mysqli_real_escape_string($link, $date); // escape date
+  $column = mysqli_real_escape_string($link, $column); // escape column name
+  $table = mysqli_real_escape_string($link, $table); // escape table name
+
+  if (!is_array($values) || empty($values)) {
+    return 0; // nothing to check
+  }
+
+  // Filter and implode integer values only
+  $safe_values = array_map('intval', $values);
+  $in_clause = implode(',', $safe_values);
+
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM `$table` WHERE client_id = $client_id AND `$column` IN ($in_clause) AND `date` = '$date'";
+
+  $result = mysqli_query($link, $sql);
+
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
