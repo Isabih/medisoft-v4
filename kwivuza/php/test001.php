@@ -3,7 +3,7 @@
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<meta http-equiv="refresh" content="">
+	<meta http-equiv="refresh" content="300">
 	<script type="text/javascript" src="highslide/highslide-with-html.js"></script>
 	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
 	<title>Untitled Document</title>
@@ -25,14 +25,20 @@ $urlToCheck = "https://kwivuza.rssb.rw/rw/auth/login";
 $latency = checkLatency($urlToCheck);
 
 if ($latency !== false && $latency <= 60000) {
-
- $file = 'scrape_login/.env_rssb_test';
+  // echo "Latency to $urlToCheck is approximately {$latency}ms."; 
+  // error_reporting(1|0);
+ require "../../link.php";
+ $file = '../../scrape_login/.env_rssb_test';
  file_put_contents($file, '');
  $date1=date('Y-m-d', strtotime("-1 day"));
  $date=date('Y-m-d');
  $i=0;
-
- $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,patients WHERE patients.patient_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND voucher_rssb = 0 AND orders.printed=1 LIMIT 10");
+//  $resultz = mysqli_query($link, "SELECT DISTINCT orders.date as dates FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.period='SEPTEMBER-2023' AND insurance='MUSA' AND voucher_rssb = 0 AND orders.printed=1 ORDER BY orders.date");
+//  while ($row12 = mysqli_fetch_array($resultz)) {  
+//    $date = $row12['dates'];
+ 
+//  if($date<=$date1){
+ $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND orders.date = '2023-11-09' AND voucher_rssb = 0 AND orders.printed=1 AND orders.cache=1 LIMIT 10");
  while ($row1 = mysqli_fetch_array($resultc)) {   
    $idd = $row1['id'];
    $products = "SELECT client_id FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$idd AND diag_client.date='$date'";
@@ -46,14 +52,13 @@ if ($latency !== false && $latency <= 60000) {
  
    // Web Scraping 
    $his_name = [];
-   $sel = "SELECT * FROM patients WHERE patient_id = $id";
+   $sel = "SELECT * FROM clients WHERE client_id = $id";
    $qry = mysqli_query($link, $sel);
    $my_row = mysqli_fetch_array($qry);
  
    $his_phone_nbr = $my_row['police'];
-   $his_nam = $my_row['beneficiary'];
-  //  $his_na = $my_row['beneficiary'];
-  //  if(strpos(strtoupper($his_na),'BEBE ') !== false){$his_nam = substr($his_na,5);}else{$his_nam = $his_na;}
+   $his_na = $my_row['beneficiary'];
+   if(strpos(strtoupper($his_na),'BEBE ') !== false){$his_nam = substr($his_na,5);}else{$his_nam = $his_na;}
    $his_id = $my_row['insurance_code'];
    $agedate = $my_row['age'];
    $hisDate = date("Y/d/m", strtotime($agedate));
@@ -86,7 +91,7 @@ if ($latency !== false && $latency <= 60000) {
      }
  
      $lab = [];
-     $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND cache=0 AND orders.insured=1";
+     $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND cache=1 AND orders.insured=1";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -99,7 +104,7 @@ if ($latency !== false && $latency <= 60000) {
      // print_r($lab);
  
      $act = [];
-     $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND cache=0 AND orders.insured=1";
+     $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND cache=1 AND orders.insured=1";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -111,7 +116,7 @@ if ($latency !== false && $latency <= 60000) {
  
      $hosp = [];
      $dats = [];
-     $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND cache=0 AND orders.insured=1";
+     $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND cache=1 AND orders.insured=1";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -128,7 +133,7 @@ if ($latency !== false && $latency <= 60000) {
  
      //924
      $conso_c2 = [];
-     $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND cache=0 AND orders.insured=1";
+     $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND cache=1 AND orders.insured=1";
      $retval_c2 = mysqli_query($link, $products_c2);
      if (!$retval_c2) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row_c2 = mysqli_fetch_array($retval_c2, MYSQLI_ASSOC)) {
@@ -136,7 +141,7 @@ if ($latency !== false && $latency <= 60000) {
      }
  
      $consu = [];
-     $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND cache=0 AND orders.insured=1");
+     $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND cache=1 AND orders.insured=1");
      while ($row_med = mysqli_fetch_array($res)) {
        $consu1 = $row_med['act'];
        $qttycu = $row_med['quantity'];
@@ -144,7 +149,7 @@ if ($latency !== false && $latency <= 60000) {
      }
  
      $amb_a2 = [];
-     $products_a2 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND cache=0 AND orders.insured=1";
+     $products_a2 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND cache=1 AND orders.insured=1";
      $retval_a2 = mysqli_query($link, $products_a2);
      if (!$retval_a2) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row_a2 = mysqli_fetch_array($retval_a2, MYSQLI_ASSOC)) {
@@ -152,7 +157,7 @@ if ($latency !== false && $latency <= 60000) {
      }
  
      $med_m2 = [];
-     $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND cache=0 AND orders.insured=1";
+     $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND cache=1 AND orders.insured=1";
      $retval_m2 = mysqli_query($link, $products_m2);
      if (!$retval_m2) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row_m2 = mysqli_fetch_array($retval_m2, MYSQLI_ASSOC)) {

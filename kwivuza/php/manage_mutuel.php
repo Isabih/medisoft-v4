@@ -50,7 +50,7 @@
         $id=$row['client_id'];
         $mutuel=$row['mutuel'];
         showDateRow($row,$cnt,$cnta,$mutuel,$mon,$mona);         
-        $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id ");
+        $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$id ");
         while($row11 = mysqli_fetch_array($res)) {
           showIdentifRow($row11); 
         }
@@ -101,7 +101,7 @@
           $mona=$rowqa['num'];
         }
         showDateRow($row,$cnt,$cnta,$mutuel,$mon,$mona);         
-        $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd ");
+        $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$idd ");
         while($row11 = mysqli_fetch_array($res)) {
           showIdentifRow($row11); 
         }
