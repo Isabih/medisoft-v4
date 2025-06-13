@@ -1,17 +1,17 @@
 <!DOCTYPE html
-  PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-  <meta http-equiv="refresh" content="">
-  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-  <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
-  <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <link href="dist/css/style.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <meta http-equiv="refresh" content="">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
+    <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link href="dist/css/style.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
 
   <title>.::MEDICAMENTS</title>
@@ -22,7 +22,7 @@
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
     exit;
-}
+  }
 
   $p1 = $_POST['p1'] ?? date('Y-m-01');
   $p2 = $_POST['p2'] ?? date('Y-m-d');
@@ -132,8 +132,13 @@
 
 
 
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
+        <!-- DETAILS OF ALL INCOME -->
+        <div class="bg-white border border-blue-400 shadow-md rounded-xl p-6">
+            <h2 class="text-xl font-semibold text-center text-blue-600 mb-4 flex items-center justify-center">
+                <i class="fas fa-coins mr-2"></i> Details of All Income
+            </h2>
 
     <!-- DETAILS OF ALL INCOME -->
     <div class="bg-white border border-blue-400 shadow-md rounded-xl p-6">
@@ -154,41 +159,41 @@
         }
         ?>
 
-        <label class="text-sm font-medium">From:</label>
-        <input type="date" name="p11" value="<?php echo date('Y-m-d') ?>"
-          class="border rounded px-2 py-1 text-sm w-full md:w-auto" />
-        <label class="text-sm font-medium">To:</label>
-        <input type="date" name="p22" value="<?php echo date('Y-m-d') ?>"
-          class="border rounded px-2 py-1 text-sm w-full md:w-auto" />
+                <label class="text-sm font-medium">From:</label>
+                <input type="date" name="p11" value="<?php echo date('Y-m-d') ?>"
+                    class="border rounded px-2 py-1 text-sm w-full md:w-auto" />
+                <label class="text-sm font-medium">To:</label>
+                <input type="date" name="p22" value="<?php echo date('Y-m-d') ?>"
+                    class="border rounded px-2 py-1 text-sm w-full md:w-auto" />
 
-        <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded text-sm shadow">
-          <i class="fas fa-search mr-1"></i> OK
-        </button>
-      </form>
+                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded text-sm shadow">
+                    <i class="fas fa-search mr-1"></i> OK
+                </button>
+            </form>
 
-      <?php if (isset($_POST['p11']) && ($_POST['p22'])) {
+            <?php if (isset($_POST['p11']) && ($_POST['p22'])) {
         $p11 = $_POST['p11'];
         $p22 = $_POST['p22']; ?>
-        <div class="text-center mt-2">
-          <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
-            class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
-            <i class="fas fa-chart-line mr-1"></i> Details
-          </a>
+            <div class="text-center mt-2">
+                <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
+                    class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
+                    <i class="fas fa-chart-line mr-1"></i> Details
+                </a>
+            </div>
+            <?php } ?>
         </div>
-      <?php } ?>
-    </div>
 
-    <!-- DATA COLLECTION TOOLS -->
-    <div class="bg-white border border-gray-400 shadow-md rounded-xl p-6">
-      <h2 class="text-xl font-semibold text-center text-gray-700 mb-4 flex items-center justify-center">
-        <i class="fas fa-database mr-2"></i> Data Collection Tools
-      </h2>
+        <!-- DATA COLLECTION TOOLS -->
+        <div class="bg-white border border-gray-400 shadow-md rounded-xl p-6">
+            <h2 class="text-xl font-semibold text-center text-gray-700 mb-4 flex items-center justify-center">
+                <i class="fas fa-database mr-2"></i> Data Collection Tools
+            </h2>
 
-      <form action="cashier/cashier.php" method="POST" target="_blank"
-        class="flex flex-col md:flex-row items-center justify-center gap-3">
-        <label class="text-sm font-medium">Month:</label>
-        <select name="period" class="border rounded px-2 py-1 text-sm w-full md:w-auto">
-          <?php
+            <form action="cashier/cashier.php" method="POST" target="_blank"
+                class="flex flex-col md:flex-row items-center justify-center gap-3">
+                <label class="text-sm font-medium">Month:</label>
+                <select name="period" class="border rounded px-2 py-1 text-sm w-full md:w-auto">
+                    <?php
           $retval = mysqli_query($link, "SELECT DISTINCT period FROM orders ORDER BY period DESC");
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -200,32 +205,34 @@
 
         </select>
 
-        <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-1 rounded text-sm shadow">
-          <i class="fas fa-check-circle mr-1"></i> OK
-        </button>
-      </form>
+                </select>
+
+                <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-1 rounded text-sm shadow">
+                    <i class="fas fa-check-circle mr-1"></i> OK
+                </button>
+            </form>
+        </div>
+
     </div>
 
-  </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
+        <!-- Graph 1: Caisse vs Debts -->
+        <div class="bg-white p-4 rounded shadow">
+            <canvas id="incomeChart" class="w-full h-64"></canvas>
+        </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
-    <!-- Graph 1: Caisse vs Debts -->
-    <div class="bg-white p-4 rounded shadow">
-      <canvas id="incomeChart" class="w-full h-64"></canvas>
+        <!-- Graph 2: Weekly Income -->
+        <div class="bg-white p-4 rounded shadow">
+            <canvas id="weeklyChart" class="w-full h-64"></canvas>
+        </div>
+
+        <!-- Graph 3: Monthly Income -->
+        <div class="bg-white p-4 rounded shadow md:col-span-2">
+            <canvas id="monthlyChart" class="w-full h-64"></canvas>
+        </div>
     </div>
 
-    <!-- Graph 2: Weekly Income -->
-    <div class="bg-white p-4 rounded shadow">
-      <canvas id="weeklyChart" class="w-full h-64"></canvas>
-    </div>
-
-    <!-- Graph 3: Monthly Income -->
-    <div class="bg-white p-4 rounded shadow md:col-span-2">
-      <canvas id="monthlyChart" class="w-full h-64"></canvas>
-    </div>
-  </div>
-
-  <script>
+    <script>
     // Income Overview
     const incomeCtx = document.getElementById('incomeChart').getContext('2d');
     new Chart(incomeCtx, {
@@ -297,7 +304,7 @@
         }
       }
     });
-</script>
+    </script>
 
 
 
