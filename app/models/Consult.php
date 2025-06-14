@@ -118,18 +118,19 @@ class Consult
   private function getPriceColumn($insuranceName)
   {
     $map = [
-      'MUSA'        => 'ta',
-      'MEDIPLAN'    => 'td',
-      'SANLAM'      => 'td',
-      'PRIME'       => 'td',
-      'RADIANT'     => 'td',
-      'RSSB'        => 'tc',
-      'MMI'         => 'tb',
-      'UR'          => 'tb',
-      'INDIGENT'    => 'te',
-      'COMPASSION'  => 'te',
-      'PRIVE'       => 'te',
-      'EDEN CARE'   => 'td',
+      1  => 'ta',
+      2  => 'tc',
+      3  => 'te',
+      4  => 'tb',
+      5  => 'te',
+      6  => 'td',
+      7  => 'td',
+      8  => 'td',
+      9  => 'td',
+      16 => 'td',
+      17 => 'td',
+      18 => 'td',
+      19 => 'td',
     ];
 
     return $map[strtoupper(trim($insuranceName))] ?? 'te'; // default to 'te' safely
