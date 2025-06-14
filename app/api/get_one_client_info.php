@@ -15,10 +15,10 @@ function getClientInfo($code)
     p.insurance_code,
     p.age,
     CASE 
-        WHEN DATEDIFF(CURDATE(), p.age) <= 7 THEN 'Yellow'
-        WHEN DATEDIFF(CURDATE(), p.age) > 7 AND TIMESTAMPDIFF(MONTH, p.age, CURDATE()) < 2 THEN 'Red'
-        WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) < 5 THEN 'White'
-        ELSE 'Adult'
+      WHEN DATEDIFF(CURDATE(), p.age) <= 7 THEN 'Yellow'
+      WHEN DATEDIFF(CURDATE(), p.age) > 7 AND TIMESTAMPDIFF(MONTH, p.age, CURDATE()) < 2 THEN 'Red'
+      WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) < 5 THEN 'White'
+      ELSE 'Adult'
     END AS age_group,
     CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex,
     p.tel,
@@ -43,8 +43,9 @@ function getClientInfo($code)
     LEFT JOIN cells_client cc ON p.cellule = cc.cell_id
     LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
-    JOIN upid_patients u ON p.patient_id = u.client_id
-    WHERE p.patient_id LIKE :code LIMIT 1";
+    LEFT JOIN upid_patients u ON p.patient_id = u.client_id
+
+    WHERE p.patient_id = :code LIMIT 1";
 
     $stmt = $conn->prepare($sql);
     $searchTerm = "$code%";

@@ -79,6 +79,7 @@ function yellow_check_box($date, $code, $checked, $disabled)
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="css/style.css">
+  <script src="../app/views/js/manage_consult.js"></script>
 	<title>Medisoft PCMI</title>
 	<style>
 		body {
@@ -1244,5 +1245,6 @@ function yellow_check_box($date, $code, $checked, $disabled)
 </body>
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
-
+<script src="../app/views/js/manage_orders.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </html>
