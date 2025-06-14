@@ -2,7 +2,7 @@
 <html lang="en">
 <?php
 session_start();
-$service = $_GET['service'];
+$service1 = $_GET['service']??$_GET['service_id']??1;
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 $cat = isset($_GET['categorie']) ? trim($_GET['categorie']) : 1;
@@ -11,10 +11,10 @@ include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
-$service = $client['service_id'];
+$service2 = $client['service']??$client['service_id'];
 
 $services = getClientService($code, $date);
-
+$service = $service1 ? $service1 : $service2;
 ?>
 
 <head>
