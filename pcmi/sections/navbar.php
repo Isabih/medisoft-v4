@@ -21,13 +21,13 @@
 			 role="button" onclick="showPatientNotcomplete()">
 				Not Completed
 				<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark h4">
-					<?php echo not_completed($link,$date, 1); ?>
+					<?php echo not_completed($link,$date, 7); ?>
 				</span>
 			</button>
 			<button id="popupLaboTrigger" type="button" style="opacity: 0.8;" class="btn btn-secondary position-relative m-2" onclick="showPatientLabresult()">
 				Lab Results
 				<span class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
-					<?php echo getLabResultsCount($link,$date, 1); ?>
+					<?php echo getLabResultsCount($link,$date, 7); ?>
 
 				</span>
 			</button>
