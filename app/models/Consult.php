@@ -109,9 +109,29 @@ class Consult
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  private function getPriceColumn($insu)
+  // private function getPriceColumn($insu)
+  // {
+  //   $validColumns = ['ta', 'tb', 'tc', 'td', 'te'];
+  //   return $validColumns[$insu - 1] ?? 'te';  // Ensures valid column names
+  // }
+
+  private function getPriceColumn($insuranceName)
   {
-    $validColumns = ['ta', 'tb', 'tc', 'td', 'te'];
-    return $validColumns[$insu - 1] ?? 'te';  // Ensures valid column names
+    $map = [
+      'MUSA'        => 'ta',
+      'MEDIPLAN'    => 'td',
+      'SANLAM'      => 'td',
+      'PRIME'       => 'td',
+      'RADIANT'     => 'td',
+      'RSSB'        => 'tc',
+      'MMI'         => 'tb',
+      'UR'          => 'tb',
+      'INDIGENT'    => 'te',
+      'COMPASSION'  => 'te',
+      'PRIVE'       => 'te',
+      'EDEN CARE'   => 'td',
+    ];
+
+    return $map[strtoupper(trim($insuranceName))] ?? 'te'; // default to 'te' safely
   }
 }

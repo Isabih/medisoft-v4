@@ -266,6 +266,7 @@ function showHosp(hosps) {
 
   dropdown.style.display = hosps.length > 0 ? "block" : "none";
 }
+//
 function showAmb(amb) {
   const dropdown = document.getElementById("searchResultsAmb");
   dropdown.innerHTML = ""; // Clear previous suggestions
@@ -280,6 +281,7 @@ function showAmb(amb) {
 
   dropdown.style.display = amb.length > 0 ? "block" : "none";
 }
+//
 async function fetchDrugs(query) {
   if (query.length < 1) {
     document.getElementById("searchResultsDrugs").style.display = "none";
@@ -297,6 +299,7 @@ async function fetchDrugs(query) {
     console.error("Error fetching data:", error);
   }
 }
+//
 function showDrugs(drugs) {
   const dropdown = document.getElementById("searchResultsDrugs");
   dropdown.innerHTML = ""; // Clear previous searchResultsDrugs
@@ -311,6 +314,7 @@ function showDrugs(drugs) {
 
   dropdown.style.display = drugs.length > 0 ? "block" : "none";
 }
+//
 function updateStockMessage() {
   let availableQty = parseInt(document.getElementById("qtty").value || 0);
   let feedback = document.getElementById("qty-feedback");
@@ -321,6 +325,7 @@ function updateStockMessage() {
     feedback.innerHTML = `<div class="alert alert-info">📦 Stock Available: <strong>${availableQty}</strong></div>`;
   }
 }
+//
 function checkQuantity() {
   let availableQty = parseInt($("#qtty").val() || 0);
   let enteredQty = parseInt($("#quantity").val() || 0);
@@ -338,6 +343,7 @@ function checkQuantity() {
     durationInput.prop("disabled", false);
   }
 }
+//
 function updateStockMessageConsum() {
   let availableQty = parseInt(document.getElementById("qttyConsum").value || 0);
   let feedback = document.getElementById("qtyconsum-feedback");
@@ -348,6 +354,7 @@ function updateStockMessageConsum() {
     feedback.innerHTML = `<div class="alert alert-info">📦 Stock Available: <strong>${availableQty}</strong></div>`;
   }
 }
+//
 function checkQuantityConsum() {
   let availableQty = parseInt($("#qttyConsum").val() || 0);
   let enteredQty = parseInt($("#quantityConsum").val() || 0);

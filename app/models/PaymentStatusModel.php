@@ -11,13 +11,7 @@ class PaymentStatusModel
 
   public function getPaymentStatusByDate($date)
   {
-    $sql = "SELECT 
-    c.client_id, 
-    c.token, 
-    c.token_start,
-    s.service,
-    p.beneficiary, i.insurance,
-    up.upid,
+    $sql = "SELECT c.client_id,c.token,c.token_start,s.service,p.beneficiary, i.insurance,up.upid,
     CASE 
       WHEN r.receipt_id IS NOT NULL THEN 'Paid' 
       ELSE 'Not Paid' 
