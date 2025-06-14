@@ -133,6 +133,6 @@ class Consult
       19 => 'td',
     ];
 
-    return $map[strtoupper(trim($insuranceName))] ?? 'te'; // default to 'te' safely
+    return $map[strtoupper(trim($insuranceName))] ?? 'td'; // default to 'te' safely
   }
 }

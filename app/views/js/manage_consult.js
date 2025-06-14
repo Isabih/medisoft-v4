@@ -93,7 +93,7 @@ async function fetchActsDetails(query, insu) {
 async function fetchActs(query, insu) {
   // const insu = 2; // Change this dynamically if needed
   const type = "soins";
-  alert("Fetching acts for type: " + type + ", insurance: " + insu + ", query: " + query);
+  // alert("Fetching acts for type: " + type + ", insurance: " + insu + ", query: " + query);
   const url = `http://localhost/hie/medisoft/app/api/get_act.php?type=${type}&insu=${insu}&query=${query}`;
 
   try {
