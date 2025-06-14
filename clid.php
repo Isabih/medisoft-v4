@@ -22,16 +22,17 @@ $code = $_REQUEST['codec']; ?>
 			$insuranceCode = $defrowper['insurance_code'];
 
 			// Check if the client has a UPI
-			$upiQuery = "SELECT * FROM upids WHERE client_id = '$id'";
+			$upiQuery = "SELECT * FROM upid_patients WHERE client_id = '$id'";
 			$upiResult = mysqli_query($link, $upiQuery);
 			$upiExists = mysqli_num_rows($upiResult) > 0;
+			
 
 			// Generate UPI if it doesn't exist
 			if (!$upiExists) {
 				$data = json_encode([
 					"documentType" => "NID",
 					"documentNumber" => $insuranceCode,
-					"fosaid" => "0022"
+					"fosaid" => $fosaid
 				]);
 
 				$apiUrl = $hie_url . '/api/v1/citizens/getCitizen';
@@ -68,7 +69,10 @@ $code = $_REQUEST['codec']; ?>
 					}
 				}
 			}
-
+			$serviceQuery = "SELECT id FROM services WHERE id = 1";
+			$serviceResult = mysqli_query($link, $serviceQuery);
+			$serviceRow = mysqli_fetch_assoc($serviceResult);
+			$serviceid = $serviceRow['id'] ?? 'N/A';
 			$i++;
 			if ($i % 2 == 0)
 				echo '<tr bgcolor="#D9FFD9">';
@@ -78,7 +82,7 @@ $code = $_REQUEST['codec']; ?>
 			echo '<td>' . $id . '</td>';
 			echo '<td>' . $defrowper['insurance_code'] . '</td>';
 			echo ' <td>
-					<a target="_parent" href="../details.php?code1=' . $id . '&date=' . date('Y-m-d') . '">
+					<a target="_parent" href="details.php?client_id=' . $id . '&service=' . $serviceid . '&date=' . date('Y-m-d') . '">
 						<span class="btn bg-success text-white m-1 px-2 py-1 rounded">Ok</span>
 					</a>
 				   </td>';

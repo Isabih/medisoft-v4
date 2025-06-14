@@ -50,7 +50,7 @@ function toggleInsurance() {
     "prisoner",
     "benes_chef",
     "insurance_code",
-    // "departement_musa",
+    "famille",
   ];
   let rssb = [
     "leg_rssb",
