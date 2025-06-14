@@ -379,7 +379,6 @@ class Orders
     return $results;
   }
 
-
   // update exams/ orders 
   public function updateExam($data)
   {
@@ -438,7 +437,6 @@ class Orders
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-
   // update consum
   public function updateConsums($data)
   {
@@ -488,7 +486,6 @@ class Orders
     }
   }
 
-
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
@@ -519,7 +516,6 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
 
   // update acts
   public function updateActs($data)
@@ -628,7 +624,6 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
 
   // update hosp
   public function updateHosp($data)
