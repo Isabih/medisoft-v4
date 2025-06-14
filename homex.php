@@ -69,10 +69,10 @@ $users = $_SESSION['user_id'] ?? '';
 							</a>
 						</li>
 						<li class="nav-item">
-							<a class="nav-link text-primary" id="eligibility-tab" data-bs-toggle="tab"
+							<!-- <a class="nav-link text-primary" id="eligibility-tab" data-bs-toggle="tab"
 								href="#eligibility" role="tab" aria-controls="eligibility" aria-selected="false">
 								Eligibility
-							</a>
+							</a> -->
 						</li>
 						<li class="nav-item">
 							<a class="nav-link text-primary" id="new-service-tab" data-bs-toggle="tab"
