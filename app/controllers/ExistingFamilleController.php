@@ -18,14 +18,10 @@ class ServiceController
       $date = $_GET['date'] ?? date('Y-m-d');
 
       if ($client_id && $service_id && $date) {
-try {
-  $this->patientModel->insertService($client_id, $service_id, $date);
-  header("Location: /hie/medisoft/detail/details.php?client_id=$client_id&service=$service_id&date=$date");
-  exit();
-} catch (Exception $e) {
-  echo "Service insert failed: " . $e->getMessage();
-}
+        $this->patientModel->insertService($client_id, $service_id, $date);
 
+        header("Location: detail/details.php?client_id=$client_id&service=$service_id&date=$date");
+        exit();
       } else {
         echo "<div class='alert alert-danger'>Missing data to process service!</div>";
       }
