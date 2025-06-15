@@ -20,7 +20,7 @@
 					&nbsp;<b>AGE</b>&nbsp;:&nbsp;
 					<font color=salmon size=+1>
 						<?php
-						include __DIR__ . '/../../link2.php';
+						include __DIR__ . '/../link2.php';
 
 						if ($years < 1 && $mons < 1) {
 							echo $days . ' days';

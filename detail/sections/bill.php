@@ -2,6 +2,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <?php
 session_start(); // Start the session
+include __DIR__ . '/../../link_base_url.php';
+
 include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 include_once(__DIR__ . '/../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
 $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
@@ -83,6 +85,7 @@ if (isset($_POST['paid'])) {
 		</div>
 	</div>
 	<script>
+		const base_url = "<?= BASE_URL ?>";
 		document.addEventListener("DOMContentLoaded", () => {
 			const payerBtn = document.getElementById("payerBtn");
 			const printBtn = document.getElementById("printBtn");
@@ -115,7 +118,7 @@ if (isset($_POST['paid'])) {
 
 				try {
 					const response = await fetch(
-						"http://localhost/hie/medisoft/app/api/insert_receipt.php", {
+						base_url +"../app/api/insert_receipt.php", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json"

@@ -469,7 +469,7 @@ function prive($client_id, $date, $insu, $no, $client_idd, $name, $user, $paid, 
 					<?php endif; ?>
 
 					<hr style="border:1px solid #000;" />
-					Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
+					Dateeeee: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br />
 					By: <?php echo $_SESSION['name'] ?? ''; ?><br />
 				</center>
 			</font>

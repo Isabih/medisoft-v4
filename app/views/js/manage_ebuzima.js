@@ -136,7 +136,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: base_url +"../app/api/get_client_by_any.php",
+      url: base_url +"app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
