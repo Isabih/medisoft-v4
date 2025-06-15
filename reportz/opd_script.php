@@ -5,7 +5,7 @@ echo '<html><head>
     <meta http-equiv="refresh" content="" ></head>
     </html>';
 error_reporting(1 | 0);
-require 'report.class.php';
+require __DIR__ . '/report.class.php';
 include __DIR__ . '/../link.php';
 $start = microtime(true);
 $cashFile = '../cache' . DIRECTORY_SEPARATOR . 'opd.json';
@@ -524,7 +524,7 @@ if (file_exists($cashFile)) {
         }
     }
 } else {
-    require 'opd_index.php';
+    require __DIR__ . '/opd_index.php';
 }
 
 $end = microtime(true);

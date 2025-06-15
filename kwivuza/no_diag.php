@@ -1,6 +1,6 @@
 <?php
 error_reporting(1 | 0);
-require '../link.php';
+require __DIR__ . '/../link.php';
 if (isset($_POST['code'])) {
   $date = $_POST['date'];
 } else {

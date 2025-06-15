@@ -56,8 +56,8 @@ $pdf->AddPage();
 $pdf->SetFont('helvetica', '', 6);
 
 // -----------------------------------------------------------------------------
-// require '../link.php'; 
-// require '../fiche/php/manage_form.php';
+// require __DIR__ . '/../link.php'; 
+// require __DIR__ . '/../fiche/php/manage_form.php';
 // $i=1;
 // $max=3;
 
@@ -67,8 +67,8 @@ function LoadHeador()
   $output = '';
   // $pcmi_clt = json_decode(file_get_contents('familyMembers.json'));    
 
-  require '../link.php';
-  require '../fiche/php/manage_form.php';
+  require __DIR__ . '/../link.php';
+  require __DIR__ . '/../fiche/php/manage_form.php';
 
   // foreach($pcmi_clt as $pcmi){
   //     if($pcmi->date == $date){           
@@ -1345,7 +1345,7 @@ function LoadHeador()
 
 
 // function LoadPercentage($id,$date,$cons,$total,$total3,$total1,$total2,$total4) { 
-//   require '../link.php';  
+//   require __DIR__ . '/../link.php';  
 //   $gt=$cons+$total+$total3+$total1+$total2+$total4;
 //   $output='';
 //   $output='      
@@ -1356,7 +1356,7 @@ function LoadHeador()
 // }
 
 // function LoadFooter($id,$date,$beneficiary) { 
-//   require '../link.php';  
+//   require __DIR__ . '/../link.php';  
 
 //   ';
 
@@ -1364,7 +1364,7 @@ function LoadHeador()
 // }
 
 // function LoadForm() { 
-//   require '../link.php';  
+//   require __DIR__ . '/../link.php';  
 
 //   $output='';
 

@@ -19,7 +19,7 @@
         $period = $_POST['periode'];
     }
 
-    require '../registre/connect.php';
+    require __DIR__ . '/../registre/connect.php';
     $databaseName = $conn->query('SELECT DATABASE()')->fetchColumn();
     ?>
     <!-- Table Data -->

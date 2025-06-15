@@ -2,7 +2,7 @@
 ini_set('memory_limit', '5000M');
 ini_set('max_execution_time', 0);
 error_reporting(1 | 0);
-require 'report.class.php';
+require __DIR__ . '/report.class.php';
 include __DIR__ . '/../link.php';
 $start = microtime(true);
 $cashFile = '../cache' . DIRECTORY_SEPARATOR . 'yellow.json';
