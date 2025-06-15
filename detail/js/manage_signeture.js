@@ -28,7 +28,7 @@ document.getElementById("saveSig").addEventListener("click", () => {
   const code = document.getElementById("clientId").value;
   const date = document.getElementById("clientDate").value;
 
-  fetch(base_url +"../app/api/insert_signature.php", {
+  fetch(base_url +"app/api/insert_signature.php", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
