@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateExParasitologiqueSelection.php
  * 
@@ -27,7 +28,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust path if needed.
+include(__DIR__ . '/../../link.php'); // Adjust path if needed.
 session_start();
 
 // NOTE: Authentication check removed for public access/testing.
@@ -78,7 +79,7 @@ if (!$selectedValue) {
 }
 
 // Validate the selected value.
-if (!in_array($selectedValue, [46,47,48])) {
+if (!in_array($selectedValue, [46, 47, 48])) {
     echo json_encode(['status' => 'error', 'message' => 'Invalid selection for Ex Parasitologique']);
     exit;
 }
@@ -138,4 +139,3 @@ if (mysqli_num_rows($qry) > 0) {
     }
     echo json_encode(['status' => 'success', 'message' => 'Inserted new Ex Parasitologique selection with ' . $selectedValue]);
 }
-?>

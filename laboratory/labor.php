@@ -53,7 +53,7 @@
 
   <?php
 
-  include('../link.php');
+  include(__DIR__ . '/../link.php');
 
   $sql = "SELECT p.beneficiary, p.age, p.sex, p.tel, p.insurance, lr.result 
   FROM patients p 
@@ -116,13 +116,13 @@
       else {
         $lab_not += $row['unityp'];
       } //calculation for not insured services 
-      if ($actid==289 || $actid==288 || $actid==287 || $actid==286 || $actid==285 || $actid==284 || $actid==283 || $actid==282 || $actid==281 || $actid==280 || $actid==278 || $actid==277 || $actid==276 || $actid==275 || $actid==274 || $actid==273 || $actid==272 || $actid==271 || $actid==270 || $actid==269) {
+      if ($actid == 289 || $actid == 288 || $actid == 287 || $actid == 286 || $actid == 285 || $actid == 284 || $actid == 283 || $actid == 282 || $actid == 281 || $actid == 280 || $actid == 278 || $actid == 277 || $actid == 276 || $actid == 275 || $actid == 274 || $actid == 273 || $actid == 272 || $actid == 271 || $actid == 270 || $actid == 269) {
         $i++;
 
-        echo '<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-' . $row['act'].'</td>';
+        echo '<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-' . $row['act'] . '</td>';
       } else {
         $i++;
-        echo '<td><b>' . $i . '-' . $row['act'].'</td>';
+        echo '<td><b>' . $i . '-' . $row['act'] . '</td>';
       }
       $pos = "SELECT result FROM lab_results WHERE act='$act' AND client_id='" . $_POST['client_id'] . "' ";
       $retval1 = mysqli_query($link, $pos);

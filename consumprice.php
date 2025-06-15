@@ -1,6 +1,6 @@
 <?php
 session_start();
-include('link.php');
+include(__DIR__ . '/link.php');
 $code = $_REQUEST['product'];
 $products = "SELECT  unit_price FROM consommables  WHERE id='$code'";
 $retval = mysqli_query($link, $products);

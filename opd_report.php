@@ -152,7 +152,7 @@
                 <th style="text-align:center;width:39px;" class="verticalTableHeader">70+..ans </th>
             </tr>
             <?php
-            include('link.php');
+            include(__DIR__ . '/link.php');
             $i = 0;
             $k = 0;
             $a = 0;

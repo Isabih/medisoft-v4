@@ -50,7 +50,7 @@ $percent = $_SESSION['percentage'] ?? 0;
   $tdue = 0;
   function gaby($insu, $code, $date, $cat)
   {
-    include('link1.php');
+    include(__DIR__ . '/link1.php');
     $tottm = 0;
     $tot_insured = 0;
     $tot_not_insured = 0;

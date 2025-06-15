@@ -4,7 +4,7 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 ?>
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 error_reporting(1 | 0);
 // Include the main TCPDF library (search for installation path).
 require_once('../register-pdf/config/tcpdf_config_fiche.php');

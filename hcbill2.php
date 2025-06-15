@@ -8,7 +8,7 @@
 </head>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_POST['ukwezi'];
 $district = $_POST['district'];
 $hcbill = $_POST['bill'];

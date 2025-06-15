@@ -25,7 +25,7 @@
 
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
 
 
 
@@ -118,7 +118,7 @@
       </div>
 
       <div class="show">
-        <?php //include('sync.php');  
+        <?php //include(__DIR__ . '/sync.php');  
         ?>
 
 
@@ -261,7 +261,7 @@
 
 
 
-      include('billed.php');
+      include(__DIR__ . '/billed.php');
       $gtt = $tmusa;
 
 
@@ -271,7 +271,7 @@
 
 
 
-      include('billedv.php');
+      include(__DIR__ . '/billedv.php');
 
 
       $top = get_percentage($tmusav, $ded);
@@ -289,7 +289,7 @@
       ?>
 
       <?php
-      //include('link.php');
+      //include(__DIR__ . '/link.php');
 
 
       //$period='August-2018';
@@ -387,7 +387,7 @@
 
 
       <div style="position: absolute; overflow:hidden; background-color: #CCC; height: 485px; width:450px; left: 500px; top: 11px;">
-        <?php include('cbhitab.php'); ?>
+        <?php include(__DIR__ . '/cbhitab.php'); ?>
 
 
       </div>

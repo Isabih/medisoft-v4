@@ -20,7 +20,7 @@ session_start();
 ?>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 
 
@@ -414,7 +414,7 @@ switch ($facmonth) {
       }
     }
 
-    include('catego.php');
+    include(__DIR__ . '/catego.php');
     ?>
 
 

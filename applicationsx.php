@@ -1,7 +1,7 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::APPLICATIONS::.</title>
-<?php include('navbar.php'); ?>
-<?php include('lib/library.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
+<?php include(__DIR__ . '/lib/library.php'); ?>
 
 <div class="home-inner">
   <div class="container">
@@ -73,4 +73,4 @@
   </div>
 </div>
 
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

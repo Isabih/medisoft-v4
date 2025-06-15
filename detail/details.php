@@ -8,7 +8,7 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 $cat = isset($_GET['categorie']) ? trim($_GET['categorie']) : 1;
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once('../app/api/get_one_client_info.php');
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
@@ -69,7 +69,7 @@ $service = $service1 ? $service1 : $service2;
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
-						include_once('../app/logics/check_if_paid.php');
+						include_once(__DIR__ . '/../app/logics/check_if_paid.php');
 
 						?>
 					</div>

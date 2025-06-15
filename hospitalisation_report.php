@@ -18,11 +18,11 @@
 	?>
 
 	<?php
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	$tdue = 0;
 	function gaby($insu, $code, $date, $cat)
 	{
-		include('link1.php');
+		include(__DIR__ . '/link1.php');
 		$tottm = 0;
 		global $tot_insured;
 		$tot_insured = 0;

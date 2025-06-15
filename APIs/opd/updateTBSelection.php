@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateTBSelection.php
  * 
@@ -25,7 +26,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust the path as needed.
+include(__DIR__ . '/../../link.php'); // Adjust the path as needed.
 session_start();
 
 // NOTE: Removed authentication check for public access/testing.
@@ -115,4 +116,3 @@ if (mysqli_num_rows($qry) > 0) {
     }
     echo json_encode(['status' => 'success', 'message' => 'Inserted new TB screening selection with ' . $selectedValue]);
 }
-?>

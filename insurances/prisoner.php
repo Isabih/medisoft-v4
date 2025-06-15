@@ -90,4 +90,4 @@ require 'php/insert_upids.php';
 	</script>
 	<script src="location.js"></script>
 
-	<?php include('../foot.php'); ?>
+	<?php include(__DIR__ . '/../foot.php'); ?>

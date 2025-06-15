@@ -1,5 +1,5 @@
-<?php include('head.php'); ?>
-<?php include('../link.php') ?>
+<?php include(__DIR__ . '/head.php'); ?>
+<?php include(__DIR__ . '/../link.php') ?>
 <title>.::APPLICATIONS::.</title>
 
 <head>

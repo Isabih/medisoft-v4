@@ -16,7 +16,7 @@
   }
   ?>
   <?php
-  include('../../link.php');
+  include(__DIR__ . '/../../link.php');
   ?>
   <style>
     .coment:hover {
@@ -138,7 +138,7 @@
                   echo '<tr>';
                 }
                 echo '<td>' . $j++ . '</td>';
-                include('copy2.php');
+                include(__DIR__ . '/copy2.php');
               }
             }
             echo '</tr></table></center>';
@@ -163,7 +163,6 @@
                       echo "<strong>$i</strong> ";
                     } else {
                       echo "<a href='?page=$i'&finder=$today' class='btn btn-secondary' style='text-decoration:none'>$i</a> ";
-
                     }
                   }
                 }

@@ -2,8 +2,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <?php
 session_start(); // Start the session
-include_once('../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
-include_once('../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
+include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
+include_once(__DIR__ . '/../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
 $client_id = $_GET['code'] ?? null; // Get client ID from URL parameter
 $name = htmlspecialchars($_GET['name']) ?? ''; // Escape special characters
 $insu = htmlspecialchars($_GET['insu']) ?? ''; // Escape special characters
@@ -74,7 +74,7 @@ if (isset($_POST['paid'])) {
 					<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
 					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
 					<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
-					<?php endif; ?>
+				<?php endif; ?>
 			</div>
 
 			<hr>
@@ -82,103 +82,103 @@ if (isset($_POST['paid'])) {
 			By: <?php echo $_SESSION['name']; ?><br>
 		</div>
 	</div>
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const payerBtn = document.getElementById("payerBtn");
-		const printBtn = document.getElementById("printBtn");
-		const receiptBox = document.getElementById("printMe");
+	<script>
+		document.addEventListener("DOMContentLoaded", () => {
+			const payerBtn = document.getElementById("payerBtn");
+			const printBtn = document.getElementById("printBtn");
+			const receiptBox = document.getElementById("printMe");
 
-		if (!payerBtn) {
-			console.error("❌ payerBtn not found in DOM");
-			return;
-		}
-
-		payerBtn.addEventListener("click", async (event) => {
-			event.preventDefault();
-			console.log("✅ Payer button clicked");
-
-			const client_id = document.getElementById("code")?.value;
-			const receipt_date = document.getElementById("date")?.value;
-			const insu = document.getElementById("insu")?.value;
-			const cat = document.getElementById("categorie")?.value;
-
-			if (!client_id || !receipt_date || !insu || !cat) {
-				console.log("❌ Missing required fields.");
+			if (!payerBtn) {
+				console.error("❌ payerBtn not found in DOM");
 				return;
 			}
 
-			const payload = {
-				client_id: client_id,
-				receipt_date: receipt_date,
-				all: 1,
-			};
+			payerBtn.addEventListener("click", async (event) => {
+				event.preventDefault();
+				console.log("✅ Payer button clicked");
 
-			try {
-				const response = await fetch(
-					"http://localhost/hie/medisoft/app/api/insert_receipt.php", {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json"
-						},
-						body: JSON.stringify(payload),
-					});
+				const client_id = document.getElementById("code")?.value;
+				const receipt_date = document.getElementById("date")?.value;
+				const insu = document.getElementById("insu")?.value;
+				const cat = document.getElementById("categorie")?.value;
 
-				const result = await response.json();
-				console.log("📦 Response from insert_receipt.php:", result);
-
-				if (result.status === "success") {
-					console.log("✅ Receipt inserted, updating UI...");
-
-					// ✅ Show the Print button
-					if (printBtn) {
-						printBtn.style.display = "inline-block";
-					}
-
-					// ✅ Update the PAYER button
-					payerBtn.textContent = "PRINT";
-					payerBtn.classList.remove("btn-primary");
-					payerBtn.classList.add("btn-success");
-
-					if (receiptBox) {
-						receiptBox.style.border = "3px solid green";
-					}
-
-					// ✅ Refresh this page (assuming it's in an iframe)
-					if (window.self !== window.top) {
-						// inside an iframe
-						location.reload(); // reload only this iframe
-					}
-
-					// Optional call to update content
-					if (typeof fetchOrders === 'function') {
-						fetchOrders(client_id, receipt_date, insu, cat);
-					}
-				} else {
-					console.warn("❌ Insert failed:", result.message);
+				if (!client_id || !receipt_date || !insu || !cat) {
+					console.log("❌ Missing required fields.");
+					return;
 				}
-			} catch (error) {
-				console.error("❌ Error sending data to insert_receipt.php:", error);
+
+				const payload = {
+					client_id: client_id,
+					receipt_date: receipt_date,
+					all: 1,
+				};
+
+				try {
+					const response = await fetch(
+						"http://localhost/hie/medisoft/app/api/insert_receipt.php", {
+							method: "POST",
+							headers: {
+								"Content-Type": "application/json"
+							},
+							body: JSON.stringify(payload),
+						});
+
+					const result = await response.json();
+					console.log("📦 Response from insert_receipt.php:", result);
+
+					if (result.status === "success") {
+						console.log("✅ Receipt inserted, updating UI...");
+
+						// ✅ Show the Print button
+						if (printBtn) {
+							printBtn.style.display = "inline-block";
+						}
+
+						// ✅ Update the PAYER button
+						payerBtn.textContent = "PRINT";
+						payerBtn.classList.remove("btn-primary");
+						payerBtn.classList.add("btn-success");
+
+						if (receiptBox) {
+							receiptBox.style.border = "3px solid green";
+						}
+
+						// ✅ Refresh this page (assuming it's in an iframe)
+						if (window.self !== window.top) {
+							// inside an iframe
+							location.reload(); // reload only this iframe
+						}
+
+						// Optional call to update content
+						if (typeof fetchOrders === 'function') {
+							fetchOrders(client_id, receipt_date, insu, cat);
+						}
+					} else {
+						console.warn("❌ Insert failed:", result.message);
+					}
+				} catch (error) {
+					console.error("❌ Error sending data to insert_receipt.php:", error);
+				}
+			});
+
+			// ✅ Handle actual print when clicking the separate Print button
+			if (printBtn) {
+				// printBtn.addEventListener("click", () => {
+				// 	printDiv('printMe');
+				// });
 			}
 		});
 
-		// ✅ Handle actual print when clicking the separate Print button
-		if (printBtn) {
-			// printBtn.addEventListener("click", () => {
-			// 	printDiv('printMe');
-			// });
+		// Printing function
+		function printDiv(divId) {
+			const printContents = document.getElementById(divId).innerHTML;
+			const originalContents = document.body.innerHTML;
+			document.body.innerHTML = printContents;
+			window.print();
+			document.body.innerHTML = originalContents;
+			location.reload(); // Reload the iframe after printing (optional)
 		}
-	});
-
-	// Printing function
-	function printDiv(divId) {
-		const printContents = document.getElementById(divId).innerHTML;
-		const originalContents = document.body.innerHTML;
-		document.body.innerHTML = printContents;
-		window.print();
-		document.body.innerHTML = originalContents;
-		location.reload(); // Reload the iframe after printing (optional)
-	}
-</script>
+	</script>
 
 
 	<script src="../../app/views/js/manage_orders_details.js"></script>

@@ -83,7 +83,7 @@
 <body>
     <?php
     session_start();
-    include('link.php');
+    include(__DIR__ . '/link.php');
     $user_id = $_SESSION['user_id'];
     ?>
     <form action="perte.php" method="POST">

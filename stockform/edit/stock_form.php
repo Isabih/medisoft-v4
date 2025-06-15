@@ -73,7 +73,7 @@
 <body>
   <?php
   error_reporting(E_PARSE | E_ERROR);
-  include('../../link.php');
+  include(__DIR__ . '/../../link.php');
   $prod_id = $_GET['product'];
   include __DIR__ . '/stock_manage.php';
   ?>
@@ -102,7 +102,7 @@
         <th style="padding-left:-1px;" colspan="10">
           <table cellspacing="0" style="border-collapse:collapse; width:100%;" border="0" cellpadding="0">
             <tr>
-              <th colspan="13">&nbsp;<?php include('header.php') ?></th>
+              <th colspan="13">&nbsp;<?php include(__DIR__ . '/header.php') ?></th>
               <th></th>
               <th>
 

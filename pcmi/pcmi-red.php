@@ -7,7 +7,7 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once('../app/api/get_one_client_info.php');
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -37,7 +37,7 @@ function red_input_box($date, $code, $pcmid)
 {
 
   if (isset($code)) {
-    include('../link.php');
+    include(__DIR__ . '/../link.php');
     echo ' <input type="text" style="width:45px;padding:2px;border-radius:5px;border:0px;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
                     onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
     $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
@@ -54,7 +54,7 @@ function red_input_box($date, $code, $pcmid)
 function red_check_box($date, $code, $checked, $disabled)
 {
   if (isset($code)) {
-    include('../link.php');
+    include(__DIR__ . '/../link.php');
     echo '<input type="checkbox" id="pcm' . $checked . '" name="pcmi' . $checked . '" value="' . $checked . '" 
                     onclick="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false)"';
     $select = "SELECT * FROM evaluations_red WHERE client_id='$code' AND date='$date' AND pcmid=$checked";

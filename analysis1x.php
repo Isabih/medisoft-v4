@@ -18,13 +18,13 @@
 	}
 	?>
 	<?php
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	ini_set('memory_limit', '5000M');
 	ini_set('max_execution_time', 0);
 	$tdue = 0;
 	function gaby($insu, $code, $date, $cat)
 	{
-		include('link1.php');
+		include(__DIR__ . '/link1.php');
 		$tottm = 0;
 		$tot_insured = 0;
 		$tot_not_insured = 0;
