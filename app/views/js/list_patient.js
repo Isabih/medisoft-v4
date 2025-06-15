@@ -8,7 +8,7 @@ let servicesList = [];
 async function fetchServices() {
   try {
     const response = await fetch(
-      "http://localhost/hie/medisoft/app/api/get_services.php"
+      base_url +"../app/api/get_services.php"
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -155,7 +155,7 @@ $(document).on("click", ".go-btn", function (e) {
 
   // First, insert the service via AJAX
   $.ajax({
-    url: "http://localhost/hie/medisoft/app/api/add_service.php",
+    url: base_url +"../app/api/add_service.php",
     type: "POST",
     data: {
       client_id: client_id,
@@ -191,7 +191,7 @@ function loadPaymentStatus() {
   $("#selected-date-label").text(selectedDate);
 
   $.ajax({
-    url: "http://localhost/hie/medisoft/app/api/payment_status.php",
+    url: base_url +"../app/api/payment_status.php",
     method: "GET",
     data: {
       date: selectedDate,

@@ -1,4 +1,7 @@
 <head>
+    <?php 
+    include 'link_base_url.php';
+    ?>
     <meta charset="utf-8">
     <title>.::Home::.</title>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
@@ -69,5 +72,7 @@
         };
         xhr.send();
     }
-    </script>
+
+    // const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>

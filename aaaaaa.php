@@ -12,7 +12,7 @@
                 // Function to update zone selection via API.
                 function updateZoneSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                    url: "BASE_URL +/APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
