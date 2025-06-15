@@ -3,7 +3,7 @@ let servicesList = [];
 async function fetchServices() {
   try {
     const response = await fetch(
-      "http://localhost/hie/medisoft/app/api/get_services.php"
+      base_url +"../app/api/get_services.php"
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -20,7 +20,7 @@ async function fetchServices() {
 async function fetchPatients(query = "") {
   try {
     const response = await fetch(
-      `http://localhost/hie/medisoft/app/api/get_client_by_any.php?any=${query}`
+      base_url +`../app/api/get_client_by_any.php?any=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {

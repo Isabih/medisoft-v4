@@ -26,7 +26,7 @@ async function fetchServices() {
 async function fetchPatients(query = "") {
   try {
     const response = await fetch(
-      `http://localhost/hie/medisoft/app/api/get_client_by_any.php?any=${query}`
+      base_url +`../app/api/get_client_by_any.php?any=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -43,7 +43,7 @@ async function fetchPatients(query = "") {
 async function fetchPatientsCode(query = "") {
   try {
     const response = await fetch(
-      `http://localhost/hie/medisoft/app/api/get_client_by_client_id.php?code=${query}`
+      base_url +`../app/api/get_client_by_client_id.php?code=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {

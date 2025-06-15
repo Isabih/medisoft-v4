@@ -88,7 +88,7 @@ include 'php/fun-opd.php';
                                 // Function to update zone selection via API.
                                 function updateZoneSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                                        url: base_url +"../APIs/opd/updateZoneSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -107,7 +107,7 @@ include 'php/fun-opd.php';
                                 // On page load, retrieve the existing zone selection and pre-check the radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                                        url: base_url +"../APIs/opd/updateZoneSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
@@ -140,7 +140,7 @@ include 'php/fun-opd.php';
                                 // Function to update NAC selection via API.
                                 function updateNACSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                                        url: base_url +"../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -159,7 +159,7 @@ include 'php/fun-opd.php';
                                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                                        url: base_url +"../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
