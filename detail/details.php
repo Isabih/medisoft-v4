@@ -7,6 +7,7 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 $cat = isset($_GET['categorie']) ? trim($_GET['categorie']) : 1;
 include '../link.php';
+include '../link_base_url.php';
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
@@ -51,7 +52,9 @@ $service = $service1 ? $service1 : $service2;
 			}
 		}
 	</style>
-
+  <script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
 
 <body>
