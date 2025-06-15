@@ -1,4 +1,4 @@
-<?php require 'manage_adress.php' ?>
+<?php require __DIR__ . '/manage_adress.php' ?>
 
 <form method="POST" action="app/controllers/PatientController.php">
 	<div class="row g-2 mx-1 p-1 rounded">

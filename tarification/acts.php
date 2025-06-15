@@ -89,7 +89,7 @@
               </thead>
               <tbody id="acts_div">
                 <?php
-                require 'php/manage_acts.php';
+                require __DIR__ . '/php/manage_acts.php';
                 showActs(0);
                 ?>
               </tbody>

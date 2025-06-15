@@ -1,5 +1,5 @@
 <?php
-require '../../encounters/hie_credential.php';
+require __DIR__ . '/../../encounters/hie_credential.php';
 
 // $upid = "250215-0022-1505";
 $upid = $_GET['upid'];

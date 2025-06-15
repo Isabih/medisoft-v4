@@ -5,7 +5,7 @@ error_reporting(E_ERROR | E_PARSE);
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 session_start();
-require 'link.php';
+require __DIR__ . '/link.php';
 $percent = $_SESSION['percentage'] ?? 0;
 ?>
 <!DOCTYPE html>
@@ -162,7 +162,7 @@ $percent = $_SESSION['percentage'] ?? 0;
           <?php
           function createSection1($location, $title, $table)
           {
-            require 'link1.php';
+            require __DIR__ . '/link1.php';
             $from_date = isset($_GET['from_date']) ? $_GET['from_date'] : date('Y-m-d');
             $to_date = isset($_GET['to_date']) ? $_GET['to_date'] : date('Y-m-d');
 
@@ -460,7 +460,7 @@ $percent = $_SESSION['percentage'] ?? 0;
         }
         function insurance($insu)
         {
-          require 'link1.php';
+          require __DIR__ . '/link1.php';
           // $date = date('Y-m-d');
           $from_date = isset($_GET['from_date']) ? $_GET['from_date'] : date('Y-m-d');
           $to_date = isset($_GET['to_date']) ? $_GET['to_date'] : date('Y-m-d');

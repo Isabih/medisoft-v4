@@ -9,7 +9,7 @@ if (!$_SESSION['valid_user']) {
 include(__DIR__ . '/lib/library.php');
 include(__DIR__ . '/link.php');
 
-// require 'insurances/php/insert_upids.php';
+// require __DIR__ . '/insurances/php/insert_upids.php';
 
 // include(__DIR__ . '/./kwivuza/php/test.php');
 ?>
