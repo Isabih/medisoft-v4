@@ -1,9 +1,9 @@
 <?php
 ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);  
-error_reporting(0|E_ALL);
+ini_set('display_startup_errors', 1);
+error_reporting(0 | E_ALL);
 // require_once should use absolute or validated relative paths
-require_once '../../link2.php'; // Adjust if necessary
+require_once  __DIR__ . '/../../link2.php'; // Adjust if necessary
 
 try {
   // Initialize PDO connection

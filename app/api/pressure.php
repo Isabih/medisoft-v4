@@ -1,7 +1,7 @@
 <?php
 
-require_once '../../link2.php';
-require_once '../models/ClientData.php';
+require_once  __DIR__ . '/../../link2.php';
+require_once  __DIR__ . '/../models/ClientData.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
 $year = isset($_GET['year']) ? (int) $_GET['year'] : null;

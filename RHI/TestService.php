@@ -1,6 +1,6 @@
 <?php
 
-require_once './service/ServiceRequestHandler.php';
+require_once  __DIR__ . '/./service/ServiceRequestHandler.php';
 
 $data = [
     'id' => '1310d842-bdde-4c38-9fe6-d80b5e7215c0',

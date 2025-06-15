@@ -2,7 +2,7 @@
 
 function getClientInfo($code)
 {
-  require_once '../link2.php';
+  require_once  __DIR__ . '/../../link2.php';
 
   try {
     $db = new Database();
@@ -59,7 +59,7 @@ function getClientInfo($code)
 }
 function getClientService($code, $date)
 {
-  require_once '../link2.php';
+  require_once  __DIR__ . '/../../link2.php';
 
   try {
     $db = new Database();

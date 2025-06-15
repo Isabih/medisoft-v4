@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../../link2.php'; // Make sure the path is correct
+require_once  __DIR__ . '/../../link2.php'; // Make sure the path is correct
 
 // Initialize PDO connection
 $database = new Database();

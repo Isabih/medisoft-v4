@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../../link2.php';
+require_once  __DIR__ . '/../../link2.php';
 
 function calculateLineTotal($quantity, $price)
 {
@@ -130,7 +130,7 @@ try {
       $total_not_insured += $order['line_total_not_insured'];
     }
     if ($ambulance) {
-      $ordersInsured =$ambulance;
+      $ordersInsured = $ambulance;
     }
   } else {
     $ordersInsured = fetchOrders($pdo, $client_id, $date, 1, 'finished');
