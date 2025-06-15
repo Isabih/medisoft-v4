@@ -7,6 +7,7 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 
 include '../link.php';
+include '../link_base_url.php';
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
@@ -54,6 +55,9 @@ include 'php/fun-opd.php';
             font-family: 'Arial', sans-serif;
         }
     </style>
+      <script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
 <?php  ?>
 
