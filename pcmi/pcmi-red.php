@@ -6,6 +6,7 @@ $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include '../link.php';
+include '../link_base_url.php';
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
@@ -88,6 +89,9 @@ include 'php/fun-pcmi.php';
       font-family: 'Arial', sans-serif;
     }
   </style>
+  	<script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
 
 <body>
@@ -120,7 +124,7 @@ include 'php/fun-pcmi.php';
                 // Function to update zone selection via API.
                 function updateZoneSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                    url: base_url +"../APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
@@ -139,7 +143,7 @@ include 'php/fun-pcmi.php';
                 // On page load, retrieve the existing zone selection and pre-check the radio button.
                 $(document).ready(function() {
                   $.ajax({
-                    url: "http://localhost/medisoft/APIs/opd/updateZoneSelection.php",
+                    url: base_url +"../APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "action=get" +
                       "&date=" + "<?= $date_opd ?>" +
@@ -172,7 +176,7 @@ include 'php/fun-pcmi.php';
                 // Function to update NAC selection via API.
                 function updateNACSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                    url: base_url +"../APIs/opd/updateNACSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
@@ -191,7 +195,7 @@ include 'php/fun-pcmi.php';
                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
                 $(document).ready(function() {
                   $.ajax({
-                    url: "http://localhost/medisoft/APIs/opd/updateNACSelection.php",
+                    url: base_url +"../APIs/opd/updateNACSelection.php",
                     type: "GET",
                     data: "action=get" +
                       "&date=" + "<?= $date_opd ?>" +
@@ -482,7 +486,7 @@ include 'php/fun-pcmi.php';
 
                         <script>
                         function toggleBactCheckbox(indicatorId, date, client, service, isChecked) {
-                            $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                            $.get(base_url +"../APIs/pcm/updateBact.php", {
                                 value: indicatorId,
                                 date: date,
                                 client: client,
@@ -495,7 +499,7 @@ include 'php/fun-pcmi.php';
                         }
 
                         $(document).ready(function () {
-                            $.get("http://localhost/medisoft/APIs/pcm/updateBact.php", {
+                            $.get(base_url +"../APIs/pcm/updateBact.php", {
                                 action: "get",
                                 date: "<?= $date ?>",
                                 client: "<?= $code ?>"
@@ -581,7 +585,7 @@ include 'php/fun-pcmi.php';
                           <script>
                               function updateDiarrheeOuiNo(option, days) {
                                   const daysVal = option === 'no' ? days : '';
-                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                  $.get(base_url +"../APIs/pcm-red/updateDiarrhee.php", {
                                       value: 240,
                                       date: "<?= $date ?>",
                                       client: "<?= $code ?>",
@@ -594,7 +598,7 @@ include 'php/fun-pcmi.php';
                               }
 
                               function toggleDiarrheeCheckbox(id, date, client, service, isChecked) {
-                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                  $.get(base_url +"../APIs/pcm-red/updateDiarrhee.php", {
                                       value: id,
                                       date: date,
                                       client: client,
@@ -606,7 +610,7 @@ include 'php/fun-pcmi.php';
                               }
 
                               $(document).ready(function () {
-                                  $.get("http://localhost/medisoft/APIs/pcm-red/updateDiarrhee.php", {
+                                  $.get(base_url +"../APIs/pcm-red/updateDiarrhee.php", {
                                       action: "get",
                                       date: "<?= $date ?>",
                                       client: "<?= $code ?>"
@@ -726,7 +730,7 @@ include 'php/fun-pcmi.php';
                                     params.checked = data ? "true" : "false";
                                 }
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateAlim.php",
+                                    url: base_url +"../APIs/pcm-red/updateAlim.php",
                                     type: "GET",
                                     data: params,
                                     success: function(response) {
@@ -741,7 +745,7 @@ include 'php/fun-pcmi.php';
                             // On page load, retrieve all saved alimentation records and pre-populate the controls.
                             $(document).ready(function(){
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateAlim.php",
+                                    url: base_url +"../APIs/pcm-red/updateAlim.php",
                                     type: "GET",
                                     data: {
                                         action: "get",
@@ -801,7 +805,7 @@ include 'php/fun-pcmi.php';
                           <script>
                             function toggleVIHSidaCheckbox(indicatorId, date, client, service, isChecked) {
                               $.ajax({
-                                url: "http://localhost/medisoft/APIs/pcm-red/updateVIHSida.php",
+                                url: base_url +"../APIs/pcm-red/updateVIHSida.php",
                                 type: "GET",
                                 data: {
                                   value: indicatorId,
@@ -822,7 +826,7 @@ include 'php/fun-pcmi.php';
 
                             $(document).ready(function(){
                               $.ajax({
-                                url: "http://localhost/medisoft/APIs/pcm-red/updateVIHSida.php",
+                                url: base_url +"../APIs/pcm-red/updateVIHSida.php",
                                 type: "GET",
                                 data: {
                                   action: "get",
@@ -881,7 +885,7 @@ include 'php/fun-pcmi.php';
                         <script>
                           function toggleVaccStatusCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                              url: base_url +"../APIs/pcm-red/updateVaccStatus.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -902,7 +906,7 @@ include 'php/fun-pcmi.php';
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/medisoft/APIs/pcm-red/updateVaccStatus.php",
+                              url: base_url +"../APIs/pcm-red/updateVaccStatus.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -938,7 +942,7 @@ include 'php/fun-pcmi.php';
                           // Function to update "Autres problèmes" text input via API.
                           function updateAutresProblemes(indicatorId, date, client, service, text) {
                               $.ajax({
-                                  url: "http://localhost/medisoft/APIs/pcm-red/updateAutresProblemes.php",
+                                  url: base_url +"../APIs/pcm-red/updateAutresProblemes.php",
                                   type: "GET",
                                   data: {
                                       value: indicatorId,
@@ -960,7 +964,7 @@ include 'php/fun-pcmi.php';
                           // On page load, retrieve the saved "Autres problèmes" record and populate the input box.
                           $(document).ready(function(){
                               $.ajax({
-                                  url: "http://localhost/medisoft/APIs/pcm-red/updateAutresProblemes.php",
+                                  url: base_url +"../APIs/pcm-red/updateAutresProblemes.php",
                                   type: "GET",
                                   data: {
                                       action: "get",
@@ -1011,7 +1015,7 @@ include 'php/fun-pcmi.php';
                         <script>
                           function toggleConseilMereCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/medisoft/APIs/pcm-red/updateConseilMere.php",
+                              url: base_url +"../APIs/pcm-red/updateConseilMere.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1032,7 +1036,7 @@ include 'php/fun-pcmi.php';
 
                           $(document).ready(function(){
                             $.ajax({
-                              url: "http://localhost/medisoft/APIs/pcm-red/updateConseilMere.php",
+                              url: base_url +"../APIs/pcm-red/updateConseilMere.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1090,7 +1094,7 @@ include 'php/fun-pcmi.php';
                         <script>
                           function toggleRevenirCheckbox(indicatorId, date, client, service, isChecked) {
                             $.ajax({
-                              url: "http://localhost/medisoft/APIs/pcm-red/updateRevenirImmediatement.php",
+                              url: base_url +"../APIs/pcm-red/updateRevenirImmediatement.php",
                               type: "GET",
                               data: {
                                 value: indicatorId,
@@ -1111,7 +1115,7 @@ include 'php/fun-pcmi.php';
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: "http://localhost/medisoft/APIs/pcm-red/updateRevenirImmediatement.php",
+                              url: base_url +"../APIs/pcm-red/updateRevenirImmediatement.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -1155,7 +1159,7 @@ include 'php/fun-pcmi.php';
                         <script>
                             function updateRefer(date, client, service, value) {
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateRefer.php",
+                                    url: base_url +"../APIs/pcm-red/updateRefer.php",
                                     type: "GET",
                                     data: {
                                         value: 299,
@@ -1176,7 +1180,7 @@ include 'php/fun-pcmi.php';
 
                             $(document).ready(function() {
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateRefer.php",
+                                    url: base_url +"../APIs/pcm-red/updateRefer.php",
                                     type: "GET",
                                     data: {
                                         action: "get",
@@ -1213,7 +1217,7 @@ include 'php/fun-pcmi.php';
                         <script>
                             function updateVisite(indicatorId, date, client, service, data) {
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateVisite.php",
+                                    url: base_url +"../APIs/pcm-red/updateVisite.php",
                                     type: "GET",
                                     data: {
                                         value: indicatorId,
@@ -1234,7 +1238,7 @@ include 'php/fun-pcmi.php';
 
                             $(document).ready(function(){
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateVisite.php",
+                                    url: base_url +"../APIs/pcm-red/updateVisite.php",
                                     type: "GET",
                                     data: {
                                         action: "get",
@@ -1294,7 +1298,7 @@ include 'php/fun-pcmi.php';
                         <script>
                             function toggleFaitLeCheckbox(indicatorId, date, client, service, isChecked) {
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateFaitLe.php",
+                                    url: base_url +"../APIs/pcm-red/updateFaitLe.php",
                                     type: "GET",
                                     data: {
                                         value: indicatorId,
@@ -1315,7 +1319,7 @@ include 'php/fun-pcmi.php';
 
                             $(document).ready(function () {
                                 $.ajax({
-                                    url: "http://localhost/medisoft/APIs/pcm-red/updateFaitLe.php",
+                                    url: base_url +"../APIs/pcm-red/updateFaitLe.php",
                                     type: "GET",
                                     data: {
                                         action: "get",
