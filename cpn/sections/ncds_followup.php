@@ -103,7 +103,7 @@
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?>
+												<?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -136,7 +136,8 @@
 							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
 								<legend class="text-info" style="font-size:medium;">Treatment</legend>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28';//$date; ?>
+									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
+																																					?>
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
@@ -144,7 +145,8 @@
 									&nbsp;<b>1ere: Raison</b> (<font color=blue>
 										<?= $vitals['Raison'] ?? 'N/A'; ?>
 									</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28';//$date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date; 
+																												?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -207,7 +209,7 @@
 					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
 						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
-							<?php include 'diabetes-table.php' ?>
+							<?php include __DIR__ . '/diabetes-table.php' ?>
 						</div>
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
@@ -247,11 +249,11 @@
 								<td>Asthma classification <br>/TTT</td>
 							</tr>
 							<tr style="font-size: medium;">
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>
 								<td>&nbsp;</td>

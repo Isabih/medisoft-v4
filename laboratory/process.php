@@ -1,5 +1,5 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
   $dalt = urlencode($_POST["dataResult"]);

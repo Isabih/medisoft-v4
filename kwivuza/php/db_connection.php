@@ -1,5 +1,5 @@
 
-<?php 
-include '../../link.php';
+<?php
+include __DIR__ . '/../../link.php';
 ?>
 

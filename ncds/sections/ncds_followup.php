@@ -20,7 +20,7 @@
 					&nbsp;<b>AGE</b>&nbsp;:&nbsp;
 					<font color=salmon size=+1>
 						<?php
-						include '../../link2.php';
+						include __DIR__ . '/../../link2.php';
 
 						if ($years < 1 && $mons < 1) {
 							echo $days . ' days';
@@ -237,7 +237,7 @@
 					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
 						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
-							<?php include 'diabetes-table.php' ?>
+							<?php include __DIR__ . '/diabetes-table.php' ?>
 						</div>
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"

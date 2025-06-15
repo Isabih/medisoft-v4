@@ -13,8 +13,8 @@
 
   <div class="container">
     <?php
-    include 'php/manage_labo.php';
-    include 'sections/manage_lab.php';
+    include __DIR__ . '/php/manage_labo.php';
+    include __DIR__ . '/sections/manage_lab.php';
     ?>
     <div class="row border border-second p-2 rounded">
 
@@ -23,14 +23,14 @@
           <?php
           examin();
           ?>
-          </div>
-          <!-- Add more form elements with warning border as needed -->
-          <div class="col-3">
-            <button type="button" class="btn btn-primary">Confirm 1+</button>
-          </div>
-        </form>
       </div>
+      <!-- Add more form elements with warning border as needed -->
+      <div class="col-3">
+        <button type="button" class="btn btn-primary">Confirm 1+</button>
+      </div>
+      </form>
     </div>
+  </div>
   </div>
 
   <script src="../bootstrap/js/bootstrap.bundle.min.js"></script>

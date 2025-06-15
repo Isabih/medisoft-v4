@@ -2,12 +2,12 @@
 // gauge-chart.php
 
 session_start();
-include '../link.php'; // your mysqli connection
+include __DIR__ . '/../link.php'; // your mysqli connection
 
 $client_id = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 if (!$client_id) {
-    echo "<p class='text-danger'>Client ID missing.</p>";
-    return;
+  echo "<p class='text-danger'>Client ID missing.</p>";
+  return;
 }
 
 // Today’s date
@@ -30,9 +30,9 @@ mysqli_stmt_fetch($stmt);
 mysqli_stmt_close($stmt);
 
 if (!isset($latestRate)) {
-    // No reading today; default to zero
-    $latestRate = 0;
-    $rateTime   = null;
+  // No reading today; default to zero
+  $latestRate = 0;
+  $rateTime   = null;
 }
 
 // 2) (Optional) You can still load full history if needed, but we'll skip—gauge only shows today
@@ -55,13 +55,13 @@ if (!isset($latestRate)) {
   const bpm = <?= json_encode((int)$latestRate) ?>;
 
   // Compute status
-  const status = bpm === 0
-    ? 'No reading'
-    : bpm < 100
-      ? 'Normal – keep it steady'
-      : bpm < 140
-        ? 'Elevated – monitor closely'
-        : 'High – seek immediate care';
+  const status = bpm === 0 ?
+    'No reading' :
+    bpm < 100 ?
+    'Normal – keep it steady' :
+    bpm < 140 ?
+    'Elevated – monitor closely' :
+    'High – seek immediate care';
 
   document.getElementById('currentBpm').textContent = bpm;
   document.getElementById('bpmStatus').textContent = status;
@@ -69,7 +69,7 @@ if (!isset($latestRate)) {
   // Draw the gauge
   (function drawGauge() {
     const canvas = document.getElementById('gauge');
-    const ctx    = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
     const maxBPM = 200;
 
     // gray background arc
@@ -84,13 +84,13 @@ if (!isset($latestRate)) {
     ctx.beginPath();
     ctx.arc(150, 150, 120, Math.PI, angle);
     ctx.lineWidth = 20;
-    ctx.strokeStyle = bpm === 0
-      ? "#ccc"
-      : bpm < 100
-        ? "#2ecc71"
-        : bpm < 140
-          ? "#f1c40f"
-          : "#e74c3c";
+    ctx.strokeStyle = bpm === 0 ?
+      "#ccc" :
+      bpm < 100 ?
+      "#2ecc71" :
+      bpm < 140 ?
+      "#f1c40f" :
+      "#e74c3c";
     ctx.stroke();
 
     // needle

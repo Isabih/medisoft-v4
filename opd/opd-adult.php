@@ -6,30 +6,30 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 
-include '../link.php';
-include '../link_base_url.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../link_base_url.php';
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
   $service = $client['service_id'];
-  $date = $client['date']??date('Y-m-d');
+  $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
   exit;
 } elseif ($client['age_group'] == 'Yellow') {
   $service = $client['service_id'];
-  $date = $client['date']??date('Y-m-d');
+  $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
   exit;
 } elseif ($client['age_group'] == 'Red') {
   $service = $client['service_id'];
-  $date = $client['date']??date('Y-m-d');
+  $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
   exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
-include 'php/fun-opd.php';
+include __DIR__ . '/php/fun-opd.php';
 ?>
 
 <head>
@@ -93,7 +93,7 @@ include 'php/fun-opd.php';
                 // Function to update zone selection via API.
                 function updateZoneSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: base_url +"../APIs/opd/updateZoneSelection.php",
+                    url: base_url + "../APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
@@ -112,7 +112,7 @@ include 'php/fun-opd.php';
                 // On page load, retrieve the existing zone selection and pre-check the radio button.
                 $(document).ready(function() {
                   $.ajax({
-                    url: base_url +"../APIs/opd/updateZoneSelection.php",
+                    url: base_url + "../APIs/opd/updateZoneSelection.php",
                     type: "GET",
                     data: "action=get" +
                       "&date=" + "<?= $date_opd ?>" +
@@ -145,7 +145,7 @@ include 'php/fun-opd.php';
                 // Function to update NAC selection via API.
                 function updateNACSelection(selectedValue, date, client, service) {
                   $.ajax({
-                    url: base_url +"../APIs/opd/updateNACSelection.php",
+                    url: base_url + "../APIs/opd/updateNACSelection.php",
                     type: "GET",
                     data: "value=" + selectedValue +
                       "&date=" + date +
@@ -164,7 +164,7 @@ include 'php/fun-opd.php';
                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
                 $(document).ready(function() {
                   $.ajax({
-                    url: base_url +"../APIs/opd/updateNACSelection.php",
+                    url: base_url + "../APIs/opd/updateNACSelection.php",
                     type: "GET",
                     data: "action=get" +
                       "&date=" + "<?= $date_opd ?>" +
@@ -200,12 +200,12 @@ include 'php/fun-opd.php';
               </form>
             </label>
           </div>
-					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include './plaintes.php' ?>
-						<div class="col-md-5 p-2 rounded text-center">
-							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
-						</div>
-					</div>
+          <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+            <?php include __DIR__ . '/./plaintes.php' ?>
+            <div class="col-md-5 p-2 rounded text-center">
+              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+            </div>
+          </div>
         </div>
         <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
           aria-hidden="true">
@@ -286,7 +286,7 @@ include 'php/fun-opd.php';
                   // Function to update fever history selection via API.
                   function updateFeverHistorySelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: base_url +"../APIs/opd/updateFeverHistorySelection.php",
+                      url: base_url + "../APIs/opd/updateFeverHistorySelection.php",
                       type: "GET",
                       data: {
                         value: selectedValue,
@@ -307,7 +307,7 @@ include 'php/fun-opd.php';
                   // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: base_url +"../APIs/opd/updateFeverHistorySelection.php",
+                      url: base_url + "../APIs/opd/updateFeverHistorySelection.php",
                       type: "GET",
                       data: {
                         action: "get",
@@ -353,7 +353,7 @@ include 'php/fun-opd.php';
                   // Function to update outcome selection via API.
                   function updateOutcomeSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: base_url +"../APIs/opd/updateOutcomeSelection.php",
+                      url: base_url + "../APIs/opd/updateOutcomeSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -372,7 +372,7 @@ include 'php/fun-opd.php';
                   // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: base_url +"../APIs/opd/updateOutcomeSelection.php",
+                      url: base_url + "../APIs/opd/updateOutcomeSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -423,7 +423,7 @@ include 'php/fun-opd.php';
                           // Function to update TB screening selection via API.
                           function updateTBSelection(selectedValue, date, client, service) {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateTBSelection.php",
+                              url: base_url + "../APIs/opd/updateTBSelection.php",
                               type: "GET",
                               data: "value=" + selectedValue +
                                 "&date=" + date +
@@ -444,7 +444,7 @@ include 'php/fun-opd.php';
                           // On page load, retrieve the existing TB screening selection and pre-check the radio button.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateTBSelection.php",
+                              url: base_url + "../APIs/opd/updateTBSelection.php",
                               type: "GET",
                               data: "action=get" +
                                 "&date=" + "<?= $date_opd ?>" +
@@ -501,7 +501,7 @@ include 'php/fun-opd.php';
                           // Function to update HIV selection via API.
                           function updateHIVSelection(selectedValue, date, client, service) {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateHIVSelection.php",
+                              url: base_url + "../APIs/opd/updateHIVSelection.php",
                               type: "GET",
                               data: "value=" + selectedValue +
                                 "&date=" + date +
@@ -522,7 +522,7 @@ include 'php/fun-opd.php';
                           // On page load, retrieve the existing HIV screening selection and pre-check the radio button.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateHIVSelection.php",
+                              url: base_url + "../APIs/opd/updateHIVSelection.php",
                               type: "GET",
                               data: "action=get" +
                                 "&date=" + "<?= $date_opd ?>" +
@@ -574,7 +574,7 @@ include 'php/fun-opd.php';
                           // Function to update Eye screening selection via API.
                           function updateEyeSelection(selectedValue, date, client, service) {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateEyeSelection.php",
+                              url: base_url + "../APIs/opd/updateEyeSelection.php",
                               type: "GET",
                               data: "value=" + selectedValue +
                                 "&date=" + date +
@@ -595,7 +595,7 @@ include 'php/fun-opd.php';
                           // On page load, retrieve the existing Eye screening selection and pre-check the radio button.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateEyeSelection.php",
+                              url: base_url + "../APIs/opd/updateEyeSelection.php",
                               type: "GET",
                               data: "action=get" +
                                 "&date=" + "<?= $date_opd ?>" +
@@ -656,7 +656,7 @@ include 'php/fun-opd.php';
                           function updateISTSelection(selectedValue, date, client, service,
                             comment = "") {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateISTSelection.php",
+                              url: base_url + "../APIs/opd/updateISTSelection.php",
                               type: "GET",
                               data: {
                                 value: selectedValue,
@@ -681,7 +681,7 @@ include 'php/fun-opd.php';
                           // If indicator 13 is selected and a comment exists, populate the input box.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateISTSelection.php",
+                              url: base_url + "../APIs/opd/updateISTSelection.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -736,7 +736,7 @@ include 'php/fun-opd.php';
                           function updateNutritionSelection(selectedValue, date, client,
                             service) {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateNutritionSelection.php",
+                              url: base_url + "../APIs/opd/updateNutritionSelection.php",
                               type: "GET",
                               data: {
                                 value: selectedValue,
@@ -760,7 +760,7 @@ include 'php/fun-opd.php';
                           // On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateNutritionSelection.php",
+                              url: base_url + "../APIs/opd/updateNutritionSelection.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -823,7 +823,7 @@ include 'php/fun-opd.php';
                           function updateNCDsSelection(selectedValue, date, client, service,
                             comment = "") {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateNCDsSelection.php",
+                              url: base_url + "../APIs/opd/updateNCDsSelection.php",
                               type: "GET",
                               data: {
                                 value: selectedValue,
@@ -848,7 +848,7 @@ include 'php/fun-opd.php';
                           // and if the selection is 31, fill the input box with the stored comment.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateNCDsSelection.php",
+                              url: base_url + "../APIs/opd/updateNCDsSelection.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -907,7 +907,7 @@ include 'php/fun-opd.php';
                           function updateStatusEnregistrement(selectedValue, date, client,
                             service) {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateStatusEnregistrement.php",
+                              url: base_url + "../APIs/opd/updateStatusEnregistrement.php",
                               type: "GET",
                               data: {
                                 value: selectedValue,
@@ -931,7 +931,7 @@ include 'php/fun-opd.php';
                           // On page load, retrieve the existing registration status and pre-check the radio button.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateStatusEnregistrement.php",
+                              url: base_url + "../APIs/opd/updateStatusEnregistrement.php",
                               type: "GET",
                               data: {
                                 action: "get",
@@ -978,7 +978,7 @@ include 'php/fun-opd.php';
                           function updateGravidiqueSelection(selectedValue, date, client,
                             service) {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateGravidiqueSelection.php",
+                              url: base_url + "../APIs/opd/updateGravidiqueSelection.php",
                               type: "GET",
                               data: "value=" + selectedValue +
                                 "&date=" + date +
@@ -1000,7 +1000,7 @@ include 'php/fun-opd.php';
                           // On page load, retrieve the existing Gravidique selection and pre-check the radio button.
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateGravidiqueSelection.php",
+                              url: base_url + "../APIs/opd/updateGravidiqueSelection.php",
                               type: "GET",
                               data: "action=get" +
                                 "&date=" + "<?= $date_opd ?>" +
@@ -1051,7 +1051,7 @@ include 'php/fun-opd.php';
                           function updateExParasitologiqueSelection(selectedValue, date,
                             client, service, comment = "") {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateExParasitologiqueSelection.php",
+                              url: base_url + "../APIs/opd/updateExParasitologiqueSelection.php",
                               type: "GET",
                               data: {
                                 value: selectedValue,
@@ -1075,7 +1075,7 @@ include 'php/fun-opd.php';
 
                           $(document).ready(function() {
                             $.ajax({
-                              url: base_url +"../APIs/opd/updateExParasitologiqueSelection.php",
+                              url: base_url + "../APIs/opd/updateExParasitologiqueSelection.php",
                               type: "GET",
                               data: {
                                 action: "get",

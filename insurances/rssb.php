@@ -1,5 +1,5 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 require 'php/insert_upids.php';
 
 ?>
@@ -61,14 +61,14 @@ require 'php/insert_upids.php';
 						<input type="text" name="serie" id="" class="form-control m-1" placeholder="Serie No.	" required>
 						<input type="text" name="num_affiliation" id="" class="form-control m-1" placeholder="No. d'affiliation	" required>
 					</div>
-					<input type="text" name="adherent" id="" class="form-control m-1" placeholder="Noms de l'adherant	" required >
+					<input type="text" name="adherent" id="" class="form-control m-1" placeholder="Noms de l'adherant	" required>
 					<input type="text" name="department_aff" id="" class="form-control m-1" placeholder="Departement affectaire" required>
 					<select style="font-size:13px;" class="form-control m-1" style="font-size:16px;" name="categorie" required>
 						<option value="15">15%</option>
 					</select>
 				</div>
 				<div class="col-5">
-					<?php data_from_rhie($link,$name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
+					<?php data_from_rhie($link, $name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="insurance" value="RSSB" />

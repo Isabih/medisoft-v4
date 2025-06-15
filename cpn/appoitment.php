@@ -1,7 +1,7 @@
 <?php
 // appointment.php
 session_start();
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 // Fetch all upcoming (status=1, not deleted) appointments for JS filtering
 $res = mysqli_query($link, "
@@ -150,23 +150,23 @@ while ($row = mysqli_fetch_assoc($res)) {
 	<!-- Tables -->
 	<!-- All -->
 	<div id="table-all" class="table-section">
-		<?php include './appointments/all-appointment.php' ?>
+		<?php include __DIR__ . '/./appointments/all-appointment.php' ?>
 	</div>
 	<!-- Diabetes -->
 	<div id="table-diab" class="table-section">
-		<?php include './appointments/diabetes-appointment.php' ?>
+		<?php include __DIR__ . '/./appointments/diabetes-appointment.php' ?>
 	</div>
 	<!-- Hypertension -->
 	<div id="table-hyp" class="table-section">
-		<?php include './appointments/hypertension-appointment.php' ?>
+		<?php include __DIR__ . '/./appointments/hypertension-appointment.php' ?>
 	</div>
 	<!-- Asthma -->
 	<div id="table-asma" class="table-section">
-		<?php include './appointments/asthma-appointment.php' ?>
+		<?php include __DIR__ . '/./appointments/asthma-appointment.php' ?>
 	</div>
 	<!-- Heart Failure -->
 	<div id="table-hf" class="table-section">
-		<?php include './appointments/hf-appointment.php' ?>
+		<?php include __DIR__ . '/./appointments/hf-appointment.php' ?>
 	</div>
 
 </div><!-- /.container -->

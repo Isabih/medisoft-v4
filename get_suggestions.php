@@ -1,5 +1,5 @@
 <?php
-include 'link.php';
+include __DIR__ . '/link.php';
 
 if (!isset($_GET['q'])) {
     echo json_encode([]);

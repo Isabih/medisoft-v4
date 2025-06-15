@@ -3,7 +3,7 @@ header('Content-Type: application/json');
 
 // Include DB connection and required classes
 require '../../link2.php';
-include '../models/ClientRegistryModel.php';
+include __DIR__ . '/../models/ClientRegistryModel.php';
 
 // ✅ Create the DB connection instance
 $database = new Database();

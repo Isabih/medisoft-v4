@@ -1,8 +1,9 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 require 'php/insert_upids.php';
 
 ?>
+
 <head>
 	<meta charset="utf-8">
 	<title>.::SANLAM::.</title>
@@ -54,7 +55,7 @@ require 'php/insert_upids.php';
 			<!-- header section end -->
 			<form method="POST" action="../details.php" class="row m-3 p-3" style="height: 440px;" name="form1" onsubmit="return stringlength(document.form1.abc)">
 				<div class="col-5">
-				<?php date_location(); ?>
+					<?php date_location(); ?>
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 					<div class="d-flex m-1">
 						<input type="text" name="serie" id="" class="form-control m-1" placeholder="No. de feuille	" required>
@@ -66,14 +67,14 @@ require 'php/insert_upids.php';
 						<option value="5">5%</option>
 						<option value="10">10%</option>
 						<option value="15" selected>15%</option>
-						<option value="20">20%</option> 
+						<option value="20">20%</option>
 					</select>
 					<div class="d-flex m-1">
 
 					</div>
 				</div>
 				<div class="col-5">
-				<?php data_from_rhie($link,$name_rhie,$id_rhie,$dob_rhie,$sex_rhie); ?>
+					<?php data_from_rhie($link, $name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
 				</div>
 				<div class="col-12">
 					<button class="btn btn-primary mb-3 mt-2" onclick="return stringleng(document.form1.abc)"><span>Save</span></button>
@@ -102,6 +103,6 @@ require 'php/insert_upids.php';
 			}
 		});
 	</script>
-		<script src="location.js"></script>
+	<script src="location.js"></script>
 
 	<?php include('../foot.php'); ?>

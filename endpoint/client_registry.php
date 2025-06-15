@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<?php include '../encounters/hie_credential.php'; ?>
+<?php include __DIR__ . '/../encounters/hie_credential.php'; ?>
 
 <head>
   <meta charset="UTF-8">
