@@ -175,4 +175,4 @@ error_reporting(0);
 	</script>
 	<script src="location.js"></script>
 
-	<?php include('../foot.php'); ?>
+	<?php include(__DIR__ . '/../foot.php'); ?>

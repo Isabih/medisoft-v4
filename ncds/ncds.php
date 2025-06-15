@@ -10,7 +10,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once('../app/api/get_one_client_info.php');
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {

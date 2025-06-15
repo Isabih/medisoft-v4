@@ -124,7 +124,7 @@ $date = $_GET['date'];
   <div class="p-2" style="overflow-y: scroll;">
     <?php
     error_reporting(E_ERROR | E_PARSE);
-    include('link.php');
+    include(__DIR__ . '/link.php');
     if (isset($_POST['p1']) && ($_POST['p2'])) {
       $service = $_POST['service'];
       $p1 = $_POST['p1'];
@@ -134,7 +134,7 @@ $date = $_GET['date'];
     // if($service==1){
     //   // echo '1';
     //   $color=$_POST['color'];
-    //   include('client_services_pcmi.php');
+    //   include(__DIR__ . '/client_services_pcmi.php');
     // }else{
     ?>
     <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">

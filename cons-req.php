@@ -8,15 +8,62 @@
   <title>.::TARIFICATION</title>
   <script type="text/javascript" src="script.js"></script>
   <style>
-tr:hover{ border:1px solid #F00;}
-.button {border:hidden;display:inline-block;border-radius:4px;background-color:#069;color:#FFFFFF;text-align:center;font-size:16px;padding:7px;width:auto;transition: all 0.5s;cursor: pointer;margin: 2px;}
-.button span {cursor: pointer; display: inline-block; position: relative; transition: 0.5s;}
-.button span:after {content: '»'; position: absolute; opacity: 0; top: 0; right: -20px; transition: 0.5s;}
-.button:hover span {padding-right: 25px;}
-.button:hover span:after {opacity: 1; right: 0;}
-.test:hover{ background-color:#F4F4F4;}
-input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-size:16px;}
-</style>
+    tr:hover {
+      border: 1px solid #F00;
+    }
+
+    .button {
+      border: hidden;
+      display: inline-block;
+      border-radius: 4px;
+      background-color: #069;
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 16px;
+      padding: 7px;
+      width: auto;
+      transition: all 0.5s;
+      cursor: pointer;
+      margin: 2px;
+    }
+
+    .button span {
+      cursor: pointer;
+      display: inline-block;
+      position: relative;
+      transition: 0.5s;
+    }
+
+    .button span:after {
+      content: '»';
+      position: absolute;
+      opacity: 0;
+      top: 0;
+      right: -20px;
+      transition: 0.5s;
+    }
+
+    .button:hover span {
+      padding-right: 25px;
+    }
+
+    .button:hover span:after {
+      opacity: 1;
+      right: 0;
+    }
+
+    .test:hover {
+      background-color: #F4F4F4;
+    }
+
+    input,
+    select {
+      border: 1px solid #069;
+      height: 22px;
+      padding-left: 30px;
+      font-size: 16px;
+    }
+  </style>
   <script>
     function getVote(int) {
       if (window.XMLHttpRequest) {
@@ -43,7 +90,7 @@ input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-siz
     header("Location: login.php");
     exit;
   }
-  include('link.php');
+  include(__DIR__ . '/link.php');
   ////
   $user_id = $_SESSION['user_id'];
 
@@ -81,8 +128,7 @@ input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-siz
 
   if (isset($_POST['product']) && ($_POST['qtty'])) {
     $req_number = $_POST['code'];
-    if ($req_number == 0) 
-    {
+    if ($req_number == 0) {
       ///////////////// initial requisition //////////////////////////////
       $product = $_POST['product'];
       $qtty = $_POST['qtty'];
@@ -234,4 +280,5 @@ input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-siz
     </tr>
   </table>
 </body>
+
 </html>

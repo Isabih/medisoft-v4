@@ -2,8 +2,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <?php
 session_start();
-include_once('../../app/api/get_address.php');
-include_once('../../app/api/get_receipt.php');
+include_once(__DIR__ . '/../../app/api/get_address.php');
+include_once(__DIR__ . '/../../app/api/get_receipt.php');
 
 echo $per;
 

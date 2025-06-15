@@ -5,7 +5,7 @@ ini_set('max_execution_time', 0);
 <?php
 error_reporting(E_ERROR | E_PARSE);
 session_start();
-include('../link.php');
+include(__DIR__ . '/../link.php');
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {
@@ -19,6 +19,7 @@ $_SESSION['timeout'] = time();
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
       <meta http-equiv="refresh" content="">
       <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -81,6 +82,7 @@ $_SESSION['timeout'] = time();
             }
       </style>
 </head>
+
 <body>
       <form action="recto2.php" method="POST" target="_blank">
             <center>
@@ -148,7 +150,8 @@ $_SESSION['timeout'] = time();
                                           }
                                           ?>
                                     </select>
-                                    <!-- <input type="text" name="date" value="<?php //$d='2023-06-16'; echo $d;?>"> -->
+                                    <!-- <input type="text" name="date" value="<?php //$d='2023-06-16'; echo $d;
+                                                                                    ?>"> -->
                               </td>
                               <td><button class="button"><span>OK</span></button></td>
                         </tr>
@@ -156,4 +159,5 @@ $_SESSION['timeout'] = time();
             </center>
       </form>
 </body>
+
 </html>

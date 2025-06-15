@@ -1,6 +1,6 @@
 <?php
 error_reporting(E_PARSE | E_ERROR);
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 session_start();
 ////////////////////////
 if (!$_SESSION['name']) {
@@ -65,7 +65,7 @@ if ($select_query_run) {
   <script type="text/javascript">
     hs.graphicsDir = 'highslide/graphics/';
     hs.outlineType = 'rounded-white';
-    hs.wrapperClassName = 'draggable-header'; 
+    hs.wrapperClassName = 'draggable-header';
   </script>
 
   <script type="text/javascript">
@@ -81,17 +81,19 @@ if ($select_query_run) {
     }
 
     function checkTime(i) {
-      if (i < 10) { i = "0" + i; }
+      if (i < 10) {
+        i = "0" + i;
+      }
       return i;
     }
 
     function logout(int) {
       if (window.XMLHttpRequest) {
         xmlhttp = new XMLHttpRequest();
-      } else {  // code for IE6, IE5
+      } else { // code for IE6, IE5
         xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
       }
-      xmlhttp.onreadystatechange = function () {
+      xmlhttp.onreadystatechange = function() {
         if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
           alert(xmlhttp.responseText);
         } else {
@@ -156,4 +158,5 @@ if ($select_query_run) {
     }
   </style>
 
-  <?php //include('./kwivuza/php/test.php'); ?>
+  <?php //include(__DIR__ . '/./kwivuza/php/test.php'); 
+  ?>

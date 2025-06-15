@@ -6,58 +6,58 @@ if (!$_SESSION['valid_user']) {
 	header("Location: login.php");
 	exit;
 }
-include('lib/library.php');
-include('link.php');
+include(__DIR__ . '/lib/library.php');
+include(__DIR__ . '/link.php');
 
 // require 'insurances/php/insert_upids.php';
 
-// include('./kwivuza/php/test.php');
+// include(__DIR__ . '/./kwivuza/php/test.php');
 ?>
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="refresh" content="">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link href="css.css" rel="stylesheet" type="text/css" media="screen" />
-    <!--popup iframe settings -->
-    <script type="text/javascript" src="highslide/highslide-with-html.js"></script>
-    <link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
-    <!-- Bootstrap CSS -->
-    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+	<meta http-equiv="refresh" content="">
+	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<link href="css.css" rel="stylesheet" type="text/css" media="screen" />
+	<!--popup iframe settings -->
+	<script type="text/javascript" src="highslide/highslide-with-html.js"></script>
+	<link rel="stylesheet" type="text/css" href="highslide/highslide.css" />
+	<link rel="stylesheet" href="styles.css">
+	<link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
+	<!-- Bootstrap CSS -->
+	<!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> -->
 
-    <!-- Bootstrap JavaScript (required for modal) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<!-- Bootstrap JavaScript (required for modal) -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="http://code.jquery.com/jquery-latest.min.js" type="text/javascript"></script>
-    <script src="script.js"></script>
-    <script>
-    function getVote(int, id, date) {
-        if (window.XMLHttpRequest) {
-            // code for IE7+, Firefox, Chrome, Opera, Safari 
-            xmlhttp = new XMLHttpRequest();
-        } else { // code for IE6, IE5
-            xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
-        }
-        xmlhttp.onreadystatechange = function() {
-            if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
-                document.getElementById("poll").innerHTML = xmlhttp.responseText;
-            }
-        }
-        console.log('hello');
-        // xmlhttp.open("GET","details/orderdelete.php?product="+int+"&id="+id+"&date="+date,true);
-        xmlhttp.send();
-    }
-    </script>
-    <title>.::DETAILS::.</title>
-    <?php
+	<script src="http://code.jquery.com/jquery-latest.min.js" type="text/javascript"></script>
+	<script src="script.js"></script>
+	<script>
+		function getVote(int, id, date) {
+			if (window.XMLHttpRequest) {
+				// code for IE7+, Firefox, Chrome, Opera, Safari 
+				xmlhttp = new XMLHttpRequest();
+			} else { // code for IE6, IE5
+				xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
+			}
+			xmlhttp.onreadystatechange = function() {
+				if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
+					document.getElementById("poll").innerHTML = xmlhttp.responseText;
+				}
+			}
+			console.log('hello');
+			// xmlhttp.open("GET","details/orderdelete.php?product="+int+"&id="+id+"&date="+date,true);
+			xmlhttp.send();
+		}
+	</script>
+	<title>.::DETAILS::.</title>
+	<?php
 	include("head.php");
 	?>
-    <?php
+	<?php
 	////////////////////////
 	$idletime = 900;
 	if (isset($_SESSION['timeout'])) {
@@ -90,7 +90,7 @@ include('link.php');
 		}
 	}
 	?>
-    <?php
+	<?php
 	// error_reporting(E_ERROR | E_PARSE);
 	$loss = 0;
 	if (isset($_POST['loss'])) {
@@ -105,7 +105,7 @@ include('link.php');
 		$bkp = $rowstatus['bkp'];
 	}
 	// if ($bkp>=30)
-	// { include('bkp.php'); }
+	// { include(__DIR__ . '/bkp.php'); }
 
 	$user = $_SESSION['user'];
 	if (isset($_POST['nida']) && ($_POST['beneficiary'])) {
@@ -212,34 +212,34 @@ include('link.php');
 </head>
 
 <body id="home" class="text-dark">
-    <!-- Bootstrap service Modal -->
-    <div class="modal fade" id="updateServiceModal" tabindex="-1" aria-labelledby="updateServiceModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="updateServiceModalLabel">Update Service</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form action="update_service.php" method="POST">
-                        <input type="hidden" name="service_id" id="service_id">
+	<!-- Bootstrap service Modal -->
+	<div class="modal fade" id="updateServiceModal" tabindex="-1" aria-labelledby="updateServiceModalLabel"
+		aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="updateServiceModalLabel">Update Service</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form action="update_service.php" method="POST">
+						<input type="hidden" name="service_id" id="service_id">
 
-                        <div class="mb-3">
-                            <label for="service_name" class="form-label">Service Name</label>
-                            <input type="text" class="form-control" id="service_name" name="service_name" required>
-                        </div>
+						<div class="mb-3">
+							<label for="service_name" class="form-label">Service Name</label>
+							<input type="text" class="form-control" id="service_name" name="service_name" required>
+						</div>
 
-                        <button type="submit" class="btn btn-primary">Update Service</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    <nav class="navbar navbar-expand-sm bg-primary navbar-dark fixed-top show">
-        <div class="container">
+						<button type="submit" class="btn btn-primary">Update Service</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	<nav class="navbar navbar-expand-sm bg-primary navbar-dark fixed-top show">
+		<div class="container">
 
-            <?php
+			<?php
 			if (isset($_POST['code']) || ($_GET['code1'])) {
 				if (isset($_POST['code'])) {
 					$code = $_POST['code'];
@@ -265,14 +265,14 @@ include('link.php');
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
 			?>
-            <a style="color:white;font-size:18px;"
-                href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
-                onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
-                onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
-                <img src="img/edit1.png" width="20" height="20" />Modifier
-            </a>
+								<a style="color:white;font-size:18px;"
+									href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
+									onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
+									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+									<img src="img/edit1.png" width="20" height="20" />Modifier
+								</a>
 
-            <?php
+							<?php
 							}
 						}
 					} else {
@@ -288,13 +288,13 @@ include('link.php');
 							$checked = $rowid['checked'];
 							if ($checked == 0) {
 							?>
-            <a style="color:white;font-size:18px;"
-                href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
-                onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
-                onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
-                <img src="img/edit1.png" width="20" height="20" />Modifier
-            </a>
-            <?php
+								<a style="color:white;font-size:18px;"
+									href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
+									onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
+									onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+									<img src="img/edit1.png" width="20" height="20" />Modifier
+								</a>
+						<?php
 							}
 						}
 					}
@@ -307,21 +307,21 @@ include('link.php');
 					while ($rowlasti = mysqli_fetch_assoc($retval_lasti)) {
 						$code = $rowlasti['patient_id'];
 						?>
-            <a style="color:white;font-size:18px;"
-                href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
-                onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
-                onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
-                <img src="img/edit1.png" width="20" height="20" />Modifier
-            </a>
-            <?php
+						<a style="color:white;font-size:18px;"
+							href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
+							onmouseover="getVote(this.value,<?php echo $code; ?>,<?php echo date('Ymd', strtotime($date)); ?>)"
+							onclick="return hs.htmlExpand(this, { objectType:'iframe'} )">
+							<img src="img/edit1.png" width="20" height="20" />Modifier
+						</a>
+			<?php
 					}
 				}
 			}
 			?>
 
-            <button class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
-                <span class="navbar-toggler-icon">
-                    <?php
+			<button class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
+				<span class="navbar-toggler-icon">
+					<?php
 					$products = "SELECT count(msg) AS msgs FROM messages,users WHERE users.id=messages.from_id AND messages.to_id='$use_id' AND ifread=0 ORDER BY msg_date DESC";
 					$retval = mysqli_query($link, $products);
 					if (!$retval) {
@@ -336,28 +336,28 @@ include('link.php');
 						}
 					}
 					?>
-                </span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarCollapse">
-                <ul class="navbar-nav ml-auto">
-                    <li class="nav-item ml-auto">
-                        <?php
+				</span>
+			</button>
+			<div class="collapse navbar-collapse" id="navbarCollapse">
+				<ul class="navbar-nav ml-auto">
+					<li class="nav-item ml-auto">
+						<?php
 						if ($_SESSION['post'] != 'nurse' && $_SESSION['post'] != 'pharmacist' && $_SESSION['post'] != 'laboratin') {
 							echo '<a href="homex.php" class="nav-link text-dark"><span class="fas fa-home h3"></span> </a>';
 						}
 						?>
-                    </li>
-                    <li class="nav-item ml-auto">
-                        <a href="applicationsx.php" class="nav-link text-dark"><i class="fas fa-qrcode h3"></i> </a>
-                    </li>
-                    <li class="nav-item ml-auto">
-                        <a href="logout.php" class="nav-link text-dark"><i class="fas fa-power-off h3"></i> </a>
-                    </li>
-                    <li class="nav-item ml-auto">
-                        <a href="inbox.php"
-                            onclick="return hs.htmlExpand(this, { objectType:'iframe', width:1400,height:600} )"
-                            class="nav-link text-dark"><i class="far fa-comment-alt h3"></i>
-                            <?php
+					</li>
+					<li class="nav-item ml-auto">
+						<a href="applicationsx.php" class="nav-link text-dark"><i class="fas fa-qrcode h3"></i> </a>
+					</li>
+					<li class="nav-item ml-auto">
+						<a href="logout.php" class="nav-link text-dark"><i class="fas fa-power-off h3"></i> </a>
+					</li>
+					<li class="nav-item ml-auto">
+						<a href="inbox.php"
+							onclick="return hs.htmlExpand(this, { objectType:'iframe', width:1400,height:600} )"
+							class="nav-link text-dark"><i class="far fa-comment-alt h3"></i>
+							<?php
 							$products = "SELECT count(msg) AS msgs FROM messages,users WHERE users.id=messages.from_id AND messages.to_id='$use_id' AND ifread=0 ORDER BY msg_date DESC";
 							$retval = mysqli_query($link, $products);
 							if (!$retval) {
@@ -372,18 +372,18 @@ include('link.php');
 								}
 							}
 							?>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+						</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</nav>
 
-    <div class="container-fluid mt-4">
+	<div class="container-fluid mt-4">
 
-        <div class="card">
-            <div class="card-body">
-                <?php
+		<div class="card">
+			<div class="card-body">
+				<?php
 				if (!empty($code)) {
 					$days = mysqli_query($link, "SELECT * FROM diag_client WHERE client_id=$code");
 					$day = mysqli_fetch_array($days);
@@ -398,12 +398,12 @@ include('link.php');
 				}
 				?>
 
-                <div class="row">
-                    <div class="col-12 mb-3">
-                        <div class="d-flex justify-content-between align-items-center p-3"
-                            style="background-color:#CAE4FF; border-radius:10px; border:1px solid #F00; font-size:20px;">
+				<div class="row">
+					<div class="col-12 mb-3">
+						<div class="d-flex justify-content-between align-items-center p-3"
+							style="background-color:#CAE4FF; border-radius:10px; border:1px solid #F00; font-size:20px;">
 
-                            <?php
+							<?php
 							if (isset($_POST['code']) || ($_GET['code1'])) {
 								if (isset($_POST['code'])) {
 									$code = $_POST['code'];
@@ -459,7 +459,7 @@ include('link.php');
 									require_once __DIR__ . '/app/views/layouts/patient.php';
 									echo '</div>';
 							?>
-                            <!-- <div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']); ?></b></div>
+									<!-- <div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']); ?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille']; ?></div>
 									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
 									<div class="p-2 bd-highlight"><b>AGE:</b><font color=salmon size=+1><?php if (($nowyear - $year) < 1) {
@@ -472,7 +472,7 @@ include('link.php');
 									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id']; ?></b></div>
 									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;</div>
 									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div> -->
-                            <?php
+								<?php
 									// echo'||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									// break;
 								}
@@ -523,27 +523,27 @@ include('link.php');
 									$gender = $rowlast['sex'];
 
 								?>
-                            <div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']); ?></b></div>
-                            <div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille']; ?></div>
-                            <div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
-                            <div class="p-2 bd-highlight"><b>AGE:</b>
-                                <font color=salmon size=+1><?php if (($nowyear - $year) < 1) {
+									<div class="p-2 bd-highlight"><b><?= strtoupper($rowlast['beneficiary']); ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">- <?= $rowlast['famille']; ?></div>
+									<div class="p-2 bd-highlight"><b>DATE:</b><?= $date; ?></div>
+									<div class="p-2 bd-highlight"><b>AGE:</b>
+										<font color=salmon size=+1><?php if (($nowyear - $year) < 1) {
 																									echo $mons . ' mons';
 																								} else {
 																									echo $years . ' yrs';
 																								}
 																								echo ' </font>' ?>&nbsp;
-                            </div>
-                            <div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;
-                            </div>
-                            <div class="p-2 bd-highlight"><strong>CODE:</strong><b
-                                    style="color: salmon;"><?= $rowlast['patient_id']; ?></b></div>
-                            <div class="p-2 bd-highlight d-none d-md-block">
-                                (<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;
-                            </div>
-                            <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong>
-                                <?= $rowlast['tel']; ?>&nbsp;</div>
-                            <?php
+									</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;
+									</div>
+									<div class="p-2 bd-highlight"><strong>CODE:</strong><b
+											style="color: salmon;"><?= $rowlast['patient_id']; ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">
+										(<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;
+									</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong>
+										<?= $rowlast['tel']; ?>&nbsp;</div>
+							<?php
 									echo '||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
 								}
@@ -571,23 +571,23 @@ include('link.php');
 							?>
 
 
-                            <form method="get" action="homex.php" class="ml-3">
-                                <button class="btn btn-info" style="width:auto;">
-                                    <span> SUIVANT/NEXT</span>
-                                </button>
-                            </form>
-                            <!-- </div> -->
-                        </div>
-                        <a href="#" class="p-2 h3 m-2 bd-highlight shadow-sm text-decoration-none"
-                            style="background-color: salmon; border-radius: 0px 10px 0px 10px; " data-bs-toggle="modal"
-                            data-bs-target="#updateServiceModal"
-                            data-service="<?= htmlspecialchars($data['service']); ?>"><?= strtoupper(htmlspecialchars($data['service'])); ?>:</a>
-                        <span class="shadow p-3 mt-2 "
-                            style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
-                            |||
-                            <!-- <font size="+2" color="salmon"><?= $dayts ?> -->
-                            <!-- </font> days ago. -->
-                            <?php
+							<form method="get" action="homex.php" class="ml-3">
+								<button class="btn btn-info" style="width:auto;">
+									<span> SUIVANT/NEXT</span>
+								</button>
+							</form>
+							<!-- </div> -->
+						</div>
+						<a href="#" class="p-2 h3 m-2 bd-highlight shadow-sm text-decoration-none"
+							style="background-color: salmon; border-radius: 0px 10px 0px 10px; " data-bs-toggle="modal"
+							data-bs-target="#updateServiceModal"
+							data-service="<?= htmlspecialchars($data['service']); ?>"><?= strtoupper(htmlspecialchars($data['service'])); ?>:</a>
+						<span class="shadow p-3 mt-2 "
+							style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
+							|||
+							<!-- <font size="+2" color="salmon"><?= $dayts ?> -->
+							<!-- </font> days ago. -->
+							<?php
 							function convertDaysToYearsMonthsDays($dayts)
 							{
 								$years = intdiv($dayts, 365); // Get the number of full years
@@ -622,18 +622,18 @@ include('link.php');
 								echo "More than Year";
 							?>
 
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 
-    <div class="row">
-        <div class="col-8 ml-3">
-            <br /><br /><br />
-            <br />
-            <?php
+	<div class="row">
+		<div class="col-8 ml-3">
+			<br /><br /><br />
+			<br />
+			<?php
 			$med = "SELECT * FROM signatures WHERE client_id=$id AND date='$date'";
 			$rtvalmed = mysqli_query($link, $med);
 			if (!$rtvalmed) {
@@ -641,70 +641,70 @@ include('link.php');
 			}
 			if (mysqli_num_rows($rtvalmed) == 0) {
 			?>
-            <a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
-                onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
-                <div class="blink2"
-                    style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:470px;text-align:center;left:700px;top:42px;">
-                    Click To Upload Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
-                        GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
-            </a>
-            <?php } else { ?>
-            <a href="docs/index_edit.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
-                onclick="return hs.htmlExpand(this,{objectType:'iframe',height:800})">
-                <div
-                    style="z-index:1;position:absolute; background-color:#0F0;box-shadow:0px 0px 7px 0px #00F;width:370px;left:900px;top:97px;text-align:center;">
-                    Click To Update Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
-                        GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
-            </a>
+				<a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
+					onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
+					<div class="blink2"
+						style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:470px;text-align:center;left:700px;top:42px;">
+						Click To Upload Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
+							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
+				</a>
+			<?php } else { ?>
+				<a href="docs/index_edit.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
+					onclick="return hs.htmlExpand(this,{objectType:'iframe',height:800})">
+					<div
+						style="z-index:1;position:absolute; background-color:#0F0;box-shadow:0px 0px 7px 0px #00F;width:370px;left:900px;top:97px;text-align:center;">
+						Click To Update Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
+							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
+				</a>
 
-            <?php } ?>
+			<?php } ?>
 
-            <?php // echo $real_date; 
+			<?php // echo $real_date; 
 			if ($percentage == 1) {
 			?>
-            <iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-                src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>">
-            </iframe>
-            <?php } else { ?>
+				<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
+					src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>">
+				</iframe>
+			<?php } else { ?>
 
-            <iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-                src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>">
-            </iframe>
-            <?php }	?>
+				<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
+					src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>">
+				</iframe>
+			<?php }	?>
 
-            <!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
-            <iframe
-                style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
-                src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $real_date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
-            <!-- </div> -->
-            <!-- <div
+			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
+			<iframe
+				style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
+				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $real_date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
+			<!-- </div> -->
+			<!-- <div
 				style="position:absolute;background-color:#F00; box-shadow: 0px 0px 7px 0px #F00; width:auto; border: 1px solid #f00; left:1130px; top: 95px;">
 				<form method="" action="homex.php">
 					<button class="button" style="padding:0 5px;"><span> SUIVANT/NEXT</span></button>
 				</form>
 			</div> -->
-        </div>
-        <div class="col-3 bg-white m-1">
-            <div class=" col-md-12 form-group d-flex mt-2">
-                <input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
-            </div>
-            <div class="m-1" style="height:610px;">
-                <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
-                    <?php
+		</div>
+		<div class="col-3 bg-white m-1">
+			<div class=" col-md-12 form-group d-flex mt-2">
+				<input type="text" class="form-control border border-warning" placeholder="Search " id="searchInput">
+			</div>
+			<div class="m-1" style="height:610px;">
+				<table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
+					<?php
 					echo '<tr bgcolor="#FFFFFF"><td colspan="7"> <font color="#FF0000"><strong><center>TODAY\'S NOT PAID ITEMS</center></strong></font></td></tr>';
 					?>
-                    <?php // echo 'ni hano'. $real_date
+					<?php // echo 'ni hano'. $real_date
 					?>
-                    <tr bgcolor="#CCCCCC">
-                        <td><strong>No</strong></td>
-                        <td><strong>CODE</strong></td>
-                        <td><strong>BENEFICIARY</strong></td>
-                        <td><strong>INSURANCE</strong></td>
-                        <td><strong>Action</strong></td>
+					<tr bgcolor="#CCCCCC">
+						<td><strong>No</strong></td>
+						<td><strong>CODE</strong></td>
+						<td><strong>BENEFICIARY</strong></td>
+						<td><strong>INSURANCE</strong></td>
+						<td><strong>Action</strong></td>
 
-                    </tr>
-                    <tbody id="tableBody">
-                        <?php
+					</tr>
+					<tbody id="tableBody">
+						<?php
 						$p1 = date('Y-m-d');
 						// $p1 = $date;
 						$k = insured($link, $code, $date);
@@ -759,66 +759,66 @@ include('link.php');
 							return $avail_insu;
 						}
 						?>
-                    </tbody>
-                </table>
-            </div><br />
-        </div>
-    </div>
-    </div>
+					</tbody>
+				</table>
+			</div><br />
+		</div>
+	</div>
+	</div>
 
-    <?php
+	<?php
 	$_SESSION['id'] = $id;
 	$_SESSION['date'] = $date;
 	$_SESSION['cname'] = $cname;
 	$_SESSION['insurance'] = $insu;
 	?>
-    <script>
-    const searchInput = document.getElementById('searchInput');
-    const tableBody = document.getElementById('tableBody');
+	<script>
+		const searchInput = document.getElementById('searchInput');
+		const tableBody = document.getElementById('tableBody');
 
-    searchInput.addEventListener('input', function() {
-        const searchValue = this.value.toLowerCase();
+		searchInput.addEventListener('input', function() {
+			const searchValue = this.value.toLowerCase();
 
-        // Loop through each row in the table body
-        const rows = tableBody.getElementsByTagName('tr');
-        for (let i = 0; i < rows.length; i++) {
-            const row = rows[i];
-            const cells = row.getElementsByTagName('td');
+			// Loop through each row in the table body
+			const rows = tableBody.getElementsByTagName('tr');
+			for (let i = 0; i < rows.length; i++) {
+				const row = rows[i];
+				const cells = row.getElementsByTagName('td');
 
-            // Check if any cell in the row contains the search value
-            let found = false;
-            for (let j = 0; j < cells.length; j++) {
-                const cellValue = cells[j].textContent.toLowerCase();
-                if (cellValue.includes(searchValue)) {
-                    found = true;
-                    break;
-                }
-            }
+				// Check if any cell in the row contains the search value
+				let found = false;
+				for (let j = 0; j < cells.length; j++) {
+					const cellValue = cells[j].textContent.toLowerCase();
+					if (cellValue.includes(searchValue)) {
+						found = true;
+						break;
+					}
+				}
 
-            // Show or hide the row based on search result
-            if (found) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        }
-    });
+				// Show or hide the row based on search result
+				if (found) {
+					row.style.display = '';
+				} else {
+					row.style.display = 'none';
+				}
+			}
+		});
 
-    // a pop up for the services
-    document.addEventListener("DOMContentLoaded", function() {
-        var updateModal = document.getElementById('updateServiceModal');
-        updateModal.addEventListener('show.bs.modal', function(event) {
-            var button = event.relatedTarget;
-            var serviceName = button.getAttribute('data-service');
+		// a pop up for the services
+		document.addEventListener("DOMContentLoaded", function() {
+			var updateModal = document.getElementById('updateServiceModal');
+			updateModal.addEventListener('show.bs.modal', function(event) {
+				var button = event.relatedTarget;
+				var serviceName = button.getAttribute('data-service');
 
-            // Set modal input values
-            document.getElementById('service_name').value = serviceName;
-        });
-    });
-    </script>
-    <script type="text/javascript" src="js/jquery.js"></script>
-    <script type="text/javascript" src="js/bootstrap.js"></script>
-    <!-- <script type="text/javascript" src="../lib/search.js"></script> -->
+				// Set modal input values
+				document.getElementById('service_name').value = serviceName;
+			});
+		});
+	</script>
+	<script type="text/javascript" src="js/jquery.js"></script>
+	<script type="text/javascript" src="js/bootstrap.js"></script>
+	<!-- <script type="text/javascript" src="../lib/search.js"></script> -->
 </body>
 
 </html>

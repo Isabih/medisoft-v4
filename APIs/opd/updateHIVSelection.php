@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateHIVSelection.php
  *
@@ -22,7 +23,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust path as necessary.
+include(__DIR__ . '/../../link.php'); // Adjust path as necessary.
 session_start();
 
 // For testing, we allow public access.
@@ -113,4 +114,3 @@ if (mysqli_num_rows($qry) > 0) {
     }
     echo json_encode(['status' => 'success', 'message' => 'Inserted new HIV screening selection with ' . $selectedValue]);
 }
-?>

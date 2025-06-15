@@ -1,5 +1,5 @@
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 
 $code      = $_REQUEST['client_id'] ?? null;
 $service   = $_REQUEST['service'] ?? null;

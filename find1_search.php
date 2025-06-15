@@ -1,5 +1,5 @@
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 if (isset($_REQUEST['client'])) {
   $code = $_REQUEST['client'];
   $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
@@ -11,7 +11,7 @@ if (isset($_REQUEST['client'])) {
     $id = $defrowper['patient_id'];
   }
   if (!empty($id))
-    include('find_existing_p.php');
+    include(__DIR__ . '/find_existing_p.php');
   else
-    include('find_musa1.php');
+    include(__DIR__ . '/find_musa1.php');
 }

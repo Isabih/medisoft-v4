@@ -128,7 +128,7 @@ $date = $_GET['date'];
             <tr bgcolor="#AAD5FF">
                 <?php
                 error_reporting(E_ERROR | E_PARSE);
-                include('link.php');
+                include(__DIR__ . '/link.php');
                 if (isset($_POST['p1']) && ($_POST['p2'])) {
                     $service = $_POST['service'];
                     $p1 = $_POST['p1'];
@@ -175,7 +175,7 @@ $date = $_GET['date'];
                 // $user=$rowmed['user'];
                 // $diag=$rowmedz['diagnostic'];
                 // $plaintes=$rowmeds['comment'];
-            
+
                 if ($i % 2 == 0) {
                     echo '<tr bgcolor="#D9FFD9">';
                 } else {

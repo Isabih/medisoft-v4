@@ -38,7 +38,7 @@
   /////////////////////
   ?>
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   if (isset($_POST['tarif'])) {
     $id = $_POST['pid'];
     $date = date('Y-m-d');

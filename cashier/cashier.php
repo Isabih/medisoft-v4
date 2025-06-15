@@ -11,8 +11,8 @@ $period = "may-2025";
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <title>DATA COLLECTION TOOL ON UTMS-AUGUST 2019</title>
     <?php
-    include('../link.php');
-    include('function.php');
+    include(__DIR__ . '/../link.php');
+    include(__DIR__ . '/function.php');
     $date2 = date("Y-m-t", strtotime($period));
 
     ?>
@@ -53,10 +53,10 @@ $period = "may-2025";
         <!---------------------------------------------------------------------------------------------------------------------->
 
         <?php
-        columner(1,'CARNET', $period,322);
-        columner(1,'CARNET', $period,292);
-        columner(1,'CARNET', $period,70);
-        columner(1,'CARNET', $period,290);
+        columner(1, 'CARNET', $period, 322);
+        columner(1, 'CARNET', $period, 292);
+        columner(1, 'CARNET', $period, 70);
+        columner(1, 'CARNET', $period, 290);
         ?>
     </table> <br>
 </body>

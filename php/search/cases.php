@@ -1,4 +1,4 @@
-<?php include('../link.php') ?>
+<?php include(__DIR__ . '/../link.php') ?>
 <?php
 //  error_reporting(E_ERROR | E_PARSE);
 session_start();

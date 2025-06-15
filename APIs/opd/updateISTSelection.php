@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateISTSelection.php
  * 
@@ -28,7 +29,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust path if needed.
+include(__DIR__ . '/../../link.php'); // Adjust path if needed.
 session_start();
 
 // For testing, authentication is removed.
@@ -78,7 +79,7 @@ if (!$selectedValue) {
 }
 
 // Validate the selected value.
-if (!in_array($selectedValue, [13,14,15,16])) {
+if (!in_array($selectedValue, [13, 14, 15, 16])) {
     echo json_encode(['status' => 'error', 'message' => 'Invalid selection for IST screening']);
     exit;
 }
@@ -140,4 +141,3 @@ if (mysqli_num_rows($qry) > 0) {
     }
     echo json_encode(['status' => 'success', 'message' => 'Inserted new IST screening selection with ' . $selectedValue]);
 }
-?>

@@ -1,5 +1,5 @@
 <?php
-include_once('../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
+include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 ?>
 <nav>
     <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
@@ -102,7 +102,7 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
                 displayDiagnosticForm($code, $date);
             elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211,212], $date)):
+            elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
                 displayDiagnosticForm($code, $date);
             elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
                 displayDiagnosticForm($code, $date);
@@ -111,13 +111,13 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
             elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
                 displayDiagnosticForm($code, $date);
             elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);    
+                displayDiagnosticForm($code, $date);
             elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);    
+                displayDiagnosticForm($code, $date);
             elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);    
+                displayDiagnosticForm($code, $date);
             elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);    
+                displayDiagnosticForm($code, $date);
             ?>
 
             <?php

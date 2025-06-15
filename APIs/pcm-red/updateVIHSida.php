@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateVIHSida.php
  * 
@@ -33,7 +34,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust path if needed.
+include(__DIR__ . '/../../link.php'); // Adjust path if needed.
 session_start();
 
 // For testing purposes, authentication is not enforced.
@@ -51,7 +52,7 @@ if (!$date || !$client) {
 $date = date('Y-m-d', strtotime($date));
 
 // Define allowed indicator IDs for VIH/SIDA.
-$allowed = [273,274,275,276,277,278,279,280,281];
+$allowed = [273, 274, 275, 276, 277, 278, 279, 280, 281];
 
 // Retrieval mode: If action=get, return all checked indicator IDs for this client and date.
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
@@ -127,4 +128,3 @@ if ($checked === "true") {
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid checked parameter']);
 }
-?>

@@ -1,7 +1,7 @@
 
     <?php
 		// error_reporting(E_ERROR | E_PARSE);
-		// include('../link.php');
+		// include(__DIR__ . '/../link.php');
 		if (isset($_POST['period'])) {
 			$period = $_POST['period'];
 		}
@@ -9,7 +9,7 @@
 		$date2 = date("Y-m-t", strtotime($period));
 		function bytype($period, $date, $typ)
 		{
-			include('../link1.php');
+			include(__DIR__ . '/../link1.php');
 			$date2 = date("Y-m-t", strtotime($period));
 			$h = 0;
 			$gtotc = 0;
@@ -42,7 +42,7 @@
 		}
 		function tout($period, $date, $item)
 		{
-			include('../link1.php');
+			include(__DIR__ . '/../link1.php');
 			$date2 = date("Y-m-t", strtotime($period));
 			$h = 0;
 			$gtotc = 0;
@@ -93,13 +93,13 @@
 				$gcarnet += $carnet;
 			}
 			if ($dt == 30)
-			echo '<td colspan="">0</td>';
-			if ($dt == 28){
+				echo '<td colspan="">0</td>';
+			if ($dt == 28) {
 				echo '<td colspan="">0</td>';
 				echo '<td colspan="">0</td>';
 				echo '<td colspan="">0</td>';
 			}
-			if ($dt == 29){
+			if ($dt == 29) {
 				echo '<td colspan="">0</td>';
 				echo '<td colspan="">0</td>';
 			}

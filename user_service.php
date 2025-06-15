@@ -1,6 +1,6 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::CLIENTS FOR SELECTED SERVICE::.</title>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 
 <head>
     <style>

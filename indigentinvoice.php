@@ -14,7 +14,7 @@ ini_set('max_execution_time', 3000);
 ?>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 //$district=$_POST['district'];
 //$hcbill=$_POST['bill'];

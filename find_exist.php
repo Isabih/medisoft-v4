@@ -54,7 +54,7 @@
 
 <body>
 	<?php
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	//error_reporting(E_ERROR | E_PARSE);
 	echo '<table width="100%" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
 

@@ -79,7 +79,7 @@
 
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   error_reporting(E_PARSE | E_ERROR);
   session_start();
   if (isset($_POST['conf'])) {

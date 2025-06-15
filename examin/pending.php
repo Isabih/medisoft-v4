@@ -65,7 +65,7 @@
   }
   ?>
   <?php
-  include('../link.php');
+  include(__DIR__ . '/../link.php');
   ?>
 </head>
 
@@ -124,7 +124,7 @@ if(!$_SESSION['valid_user']){
     header("Location: login.php");
     exit;
 } */
-      //include('link.php');
+      //include(__DIR__ . '/link.php');
       ?>
       <?php
       //$date1=date('Y-m-d');

@@ -86,7 +86,7 @@
                 <th>num</th> -->
             </tr>
             <?php
-            include('link.php');
+            include(__DIR__ . '/link.php');
             $image_check_ticked = '<img width="15px;" height="15px;" style="mix-blend-mode:multiply;" src="img/screenshot72.png" />';
             $image_check_box = '<img width="15px;" height="15px;" style="mix-blend-mode:multiply;" src="img/screenshot73.png" />';
             $i = 0;

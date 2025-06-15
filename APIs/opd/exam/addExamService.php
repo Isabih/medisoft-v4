@@ -4,7 +4,7 @@ header("Content-Type: application/json");
 session_start();
 
 // Adjust the include path according to your project structure.
-include('../../../link.php');
+include(__DIR__ . '/../../../link.php');
 
 $response = [];
 
@@ -175,7 +175,7 @@ if ($actInsured == 1) {
     if ($retvalmed1 && $rowNum = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
         $no = $rowNum['voucher_no'];
     }
-    
+
     $azQuery = "SELECT DISTINCT voucher_no FROM orders 
                 WHERE client_id='$id' AND period='$period' AND date='$date' AND insured=1 
                 ORDER BY voucher_no DESC LIMIT 1";
@@ -185,7 +185,7 @@ if ($actInsured == 1) {
     } else {
         $numb = 0;
     }
-    
+
     $vn = ($numb == 0) ? ($no + 1) : $numb;
 } else {
     $vn = 0;
@@ -244,4 +244,3 @@ $response = [
 ];
 echo json_encode($response);
 exit;
-?>

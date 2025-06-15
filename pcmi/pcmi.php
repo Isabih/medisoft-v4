@@ -7,7 +7,7 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once('../app/api/get_one_client_info.php');
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'Adult') {
