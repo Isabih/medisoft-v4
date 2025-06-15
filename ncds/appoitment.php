@@ -1,7 +1,7 @@
 <?php
 // appointment.php
 session_start();
-include '../link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
+include __DIR__ . '/../link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
 
 // 1) Fetch all upcoming (status=1, not deleted) appointments for JS filtering
 $res = mysqli_query($link, "
@@ -25,39 +25,49 @@ while ($row = mysqli_fetch_assoc($res)) {
         transition: transform .3s, box-shadow .3s;
         cursor: pointer;
     }
+
     .card-hover:hover {
         transform: translateY(-6px);
         box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
     }
+
     .card-active {
         box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .5) !important;
     }
+
     .gradient-0 {
         background: linear-gradient(135deg, #6c757d, #5a6268);
         color: #fff;
     }
+
     .gradient-1 {
         background: linear-gradient(135deg, #4e73df, #224abe);
         color: #fff;
     }
+
     .gradient-2 {
         background: linear-gradient(135deg, #EA5E22, #EA5E22);
         color: #fff;
     }
+
     .gradient-3 {
         background: linear-gradient(135deg, #7D8586, #7D8586);
         color: #fff;
     }
+
     .gradient-4 {
         background: linear-gradient(135deg, #E80707, #E80707);
         color: #fff;
     }
+
     .icon-xl {
         font-size: 2.25rem;
     }
+
     .w-20 {
         width: 20%;
     }
+
     .table-section {
         display: none;
         margin-top: 20px;
@@ -143,23 +153,23 @@ while ($row = mysqli_fetch_assoc($res)) {
     <!-- Tables -->
     <!-- All -->
     <div id="table-all" class="table-section">
-        <?php include './appointments/all-appointment.php'; ?>
+        <?php include __DIR__ . '/./appointments/all-appointment.php'; ?>
     </div>
     <!-- Diabetes -->
     <div id="table-diab" class="table-section">
-        <?php include './appointments/diabetes-appointment.php'; ?>
+        <?php include __DIR__ . '/./appointments/diabetes-appointment.php'; ?>
     </div>
     <!-- Hypertension -->
     <div id="table-hyp" class="table-section">
-        <?php include './appointments/hypertension-appointment.php'; ?>
+        <?php include __DIR__ . '/./appointments/hypertension-appointment.php'; ?>
     </div>
     <!-- Asthma -->
     <div id="table-asma" class="table-section">
-        <?php include './appointments/asthma-appointment.php'; ?>
+        <?php include __DIR__ . '/./appointments/asthma-appointment.php'; ?>
     </div>
     <!-- Heart Failure -->
     <div id="table-hf" class="table-section">
-        <?php include './appointments/hf-appointment.php'; ?>
+        <?php include __DIR__ . '/./appointments/hf-appointment.php'; ?>
     </div>
 </div><!-- /.container -->
 

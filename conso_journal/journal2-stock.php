@@ -134,8 +134,7 @@ ini_set('max_execution_time', 30000);
 			<td><strong>TOTAL</strong></td>
 		</tr>
 		<?php
-		include 'umusambi.php';
-		umusambi($dbh, $period, 'orders','consommables' ,'name_consommable','id','consommable', 10000);
+		include __DIR__ . '/umusambi.php';
+		umusambi($dbh, $period, 'orders', 'consommables', 'name_consommable', 'id', 'consommable', 10000);
 		?>
 </body>
-

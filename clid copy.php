@@ -9,7 +9,7 @@ $code = $_REQUEST['codec']; ?>
 		<td>INSURANCE CODE </td>
 		<td colspan="">&nbsp;</td>
 		<?php
-		include 'encounters/hie_credential.php';
+		include __DIR__ . '/encounters/hie_credential.php';
 
 		$i = 0;
 		$defper = "SELECT * FROM patients WHERE insurance_code LIKE'%$code%'  ORDER BY patient_id DESC LIMIT 20 ";

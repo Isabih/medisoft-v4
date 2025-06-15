@@ -1,5 +1,5 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 if (!$link) {
   die("❌ Database connection failed: " . mysqli_connect_error());

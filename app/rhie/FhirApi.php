@@ -43,7 +43,7 @@ class FhirApi
 {
   public static function upload($resourceType, $data)
   {
-    include 'hie_credential.php';
+    include __DIR__ . '/hie_credential.php';
     $url = "$hie_url/shr/$resourceType";
 
     $ch = curl_init($url);

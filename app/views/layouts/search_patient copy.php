@@ -1,6 +1,6 @@
 <?php
 error_reporting(0);
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $documentNumber = $_GET['documentNumber'];
@@ -55,17 +55,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
 
 function formatNumber($num)
 {
-	$num = (int) $num;
-	$numStr = (string) $num;
-	if (strlen($numStr) == 1) {
-		return "000" . $numStr;
-	} elseif (strlen($numStr) == 2) {
-		return "00" . $numStr;
-	} elseif (strlen($numStr) == 3) {
-		return "0" . $numStr;
-	} else {
-		return $numStr;
-	}
+  $num = (int) $num;
+  $numStr = (string) $num;
+  if (strlen($numStr) == 1) {
+    return "000" . $numStr;
+  } elseif (strlen($numStr) == 2) {
+    return "00" . $numStr;
+  } elseif (strlen($numStr) == 3) {
+    return "0" . $numStr;
+  } else {
+    return $numStr;
+  }
 }
-
-?>

@@ -63,7 +63,7 @@
     <h2>Modal Example</h2>
 
     <?php
-    include '../link.php'; ?>
+    include __DIR__ . '/../link.php'; ?>
     <div class="col-md-12">
         <div class="card mt-4">
             <div class="card-body">
