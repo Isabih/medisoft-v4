@@ -1,6 +1,6 @@
 <head>
     <?php
-    include __DIR__ . '/link_base_url.php';
+    include __DIR__ . '/../../../link_base_url.php';
     ?>
     <meta charset="utf-8">
     <title>.::Home::.</title>

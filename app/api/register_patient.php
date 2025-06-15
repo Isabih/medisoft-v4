@@ -1,8 +1,8 @@
 <?php
-require_once '../../link2.php';
-require_once '../models/Patient.php';
-// require_once '../models/InsurancePatient.php';
-// require_once '../models/Client.php';
+require_once  __DIR__ . '/../../link2.php';
+require_once  __DIR__ . '/../models/Patient.php';
+// require_once  __DIR__ . '/../models/InsurancePatient.php';
+// require_once  __DIR__ . '/../models/Client.php';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
   header('Content-Type: application/json');

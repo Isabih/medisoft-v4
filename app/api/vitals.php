@@ -1,7 +1,7 @@
 <?php
 
-require_once '../../link2.php';
-require_once '../controllers/VitalSignsController.php';
+require_once  __DIR__ . '/../../link2.php';
+require_once  __DIR__ . '/../controllers/VitalSignsController.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
 $date = $_GET['date'] ?? null;

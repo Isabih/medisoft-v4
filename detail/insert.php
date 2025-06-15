@@ -1,6 +1,6 @@
 <?php
 // Include your database class
-require_once '../link2.php';
+require_once  __DIR__ . '/../link2.php';
 
 // Create a new Database connection
 $database = new Database();
