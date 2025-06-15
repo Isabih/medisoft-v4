@@ -1,6 +1,6 @@
 <?php 
 error_reporting(E_ERROR | E_PARSE);
-include('../../link.php');
+include( __dir__ .'../../link.php');
 session_start();
 if(!$_SESSION['valid_user']){
     header("Location: login.php");
@@ -10,14 +10,14 @@ if(!$_SESSION['valid_user']){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <?php include('../fragments/head.php'); ?>
+  <?php include( __dir__ .'../fragments/head.php'); ?>
 </head>
 <body class="bg-gray-50">
   <div class="flex min-h-screen">
-    <?php include('../fragments/sidebar.php'); ?>
+    <?php include( __dir__ .'../fragments/sidebar.php'); ?>
     
     <div class="flex-1 flex flex-col">
-      <?php include('../fragments/navbar.php'); ?>
+      <?php include( __dir__ .'../fragments/navbar.php'); ?>
       
       <!-- Main Content -->
       <main class="flex-1 p-6">

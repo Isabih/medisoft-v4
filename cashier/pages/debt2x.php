@@ -8,14 +8,14 @@ if(!$_SESSION['valid_user']){
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <?php include('../fragments/head.php'); ?>
+  <?php include( __dir__ .'../fragments/head.php'); ?>
 </head>
 <body class="bg-gray-50">
   <div class="flex min-h-screen">
-    <?php include('../fragments/sidebar.php'); ?>
+    <?php include( __dir__ .'../fragments/sidebar.php'); ?>
     
     <div class="flex-1 flex flex-col">
-      <?php include('../fragments/navbar.php'); ?>
+      <?php include( __dir__ .'../fragments/navbar.php'); ?>
 
       <div class="p-6">
         <div class="bg-white rounded-lg shadow-lg border border-blue-200 overflow-hidden">
@@ -26,7 +26,7 @@ if(!$_SESSION['valid_user']){
           </div>
 
           <?php
-          include('../../link.php');
+          include( __dir__ .'../../link.php');
 
           if (isset($_POST['pay'])) {
               $dette = $_POST['dette_id'];
