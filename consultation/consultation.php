@@ -95,7 +95,7 @@ $service_name = htmlspecialchars($client['service']);
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: base_url + "../APIs/opd/updateZoneSelection.php",
+                      url: base_url + "APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -114,7 +114,7 @@ $service_name = htmlspecialchars($client['service']);
                   // On page load, retrieve the existing zone selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: base_url + "../APIs/opd/updateZoneSelection.php",
+                      url: base_url + "APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -147,7 +147,7 @@ $service_name = htmlspecialchars($client['service']);
                   // Function to update NAC selection via API.
                   function updateNACSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: base_url + "../APIs/opd/updateNACSelection.php",
+                      url: base_url + "APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -166,7 +166,7 @@ $service_name = htmlspecialchars($client['service']);
                   // On page load, retrieve the existing NAC selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: base_url + "../APIs/opd/updateNACSelection.php",
+                      url: base_url + "APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -203,7 +203,7 @@ $service_name = htmlspecialchars($client['service']);
               </label>
             </div>
             <div class="row m-2 d-flex justify-content-between align-items-center rounded">
-              <?php include __DIR__ . '/../opd/plaintes.php' ?>
+              <?php include __DIR__ . '/plaintes.php' ?>
               <div class="col-md-5 p-2 rounded text-center">
                 <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
               </div>
