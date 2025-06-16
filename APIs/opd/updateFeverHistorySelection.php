@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateFeverHistorySelection.php
  *
@@ -25,7 +26,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust path if needed.
+include(__DIR__ . '/../../link.php'); // Adjust path if needed.
 session_start();
 
 // NOTE: Authentication check removed for public testing.
@@ -71,7 +72,7 @@ if (!$selectedValue) {
 }
 
 // Validate the selected value.
-if (!in_array($selectedValue, [35,36])) {
+if (!in_array($selectedValue, [35, 36])) {
     echo json_encode(['status' => 'error', 'message' => 'Invalid selection for fever history']);
     exit;
 }
@@ -114,4 +115,3 @@ if (mysqli_num_rows($qry) > 0) {
     }
     echo json_encode(['status' => 'success', 'message' => 'Inserted new fever history selection with ' . $selectedValue]);
 }
-?>

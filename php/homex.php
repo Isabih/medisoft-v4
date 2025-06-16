@@ -5,8 +5,8 @@ if (!$_SESSION['name']) {
   exit;
 }
 
-include 'link.php';
-include 'encounters/hie_credential.php';
+include __DIR__ . '/link.php';
+include __DIR__ . '/encounters/hie_credential.php';
 
 if (isset($_GET['action'])) {
   $action = $_GET['action'];
@@ -53,7 +53,7 @@ if (isset($_GET['action'])) {
 
   // 🔹 Fetch from API if not found in DB
   if ($action === 'fetch_from_api') {
-    include 'link.php';
+    include __DIR__ . '/link.php';
     $result = $link->query("SELECT MAX(client_id) AS last_id FROM patients");
     $row = $result->fetch_assoc();
     $lastId = $row['last_id'] ?? 0;

@@ -6,8 +6,9 @@ $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 
-include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../link_base_url.php';
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -28,7 +29,7 @@ if ($client['age_group'] == 'White') {
 }
 
 $service_name = htmlspecialchars($client['service']);
-include 'php/fun-opd.php';
+include __DIR__ . '/php/fun-opd.php';
 ?>
 
 <head>
@@ -54,6 +55,9 @@ include 'php/fun-opd.php';
             font-family: 'Arial', sans-serif;
         }
     </style>
+    <script>
+        const base_url = "<?= BASE_URL ?>";
+    </script>
 </head>
 <?php  ?>
 
@@ -88,7 +92,7 @@ include 'php/fun-opd.php';
                                 // Function to update zone selection via API.
                                 function updateZoneSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                                        url: base_url + "../APIs/opd/updateZoneSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -107,7 +111,7 @@ include 'php/fun-opd.php';
                                 // On page load, retrieve the existing zone selection and pre-check the radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                                        url: base_url + "../APIs/opd/updateZoneSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
@@ -140,7 +144,7 @@ include 'php/fun-opd.php';
                                 // Function to update NAC selection via API.
                                 function updateNACSelection(selectedValue, date, client, service) {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                                        url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "value=" + selectedValue +
                                             "&date=" + date +
@@ -159,7 +163,7 @@ include 'php/fun-opd.php';
                                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
                                 $(document).ready(function() {
                                     $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                                        url: base_url + "../APIs/opd/updateNACSelection.php",
                                         type: "GET",
                                         data: "action=get" +
                                             "&date=" + "<?= $date_opd ?>" +
@@ -197,7 +201,7 @@ include 'php/fun-opd.php';
                         <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                     </div>
                     <div class="m-2" style="width:85% !important;">
-                        <?php include './plaintes.php' ?>
+                        <?php include __DIR__ . '/./plaintes.php' ?>
                     </div>
                 </div>
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
@@ -225,12 +229,12 @@ include 'php/fun-opd.php';
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
-                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" 
-                            class="btn btn-secondary position-relative m-2">
+                            <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
+                                class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
                             <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-                             class="btn btn-secondary position-relative m-2">
+                                class="btn btn-secondary position-relative m-2">
                                 Fiche du Patient
                             </a>
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
@@ -245,7 +249,7 @@ include 'php/fun-opd.php';
                         <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
                             role="tablist" aria-orientation="vertical" style="width: 20%;">
                             <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
-                            
+
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                                 aria-selected="true">Consultation (drugs,acts,diag,..)</button>
@@ -282,14 +286,14 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
                                 aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
                                 <section class="questions">
-                                    <?php include 'patient-dashboard.php' ?>
+                                    <?php include __DIR__ . '/patient-dashboard.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
                                 aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
                                 <section class="questions">
                                     <div class="row">
-                                        <?php include 'nurse-dashboard.php' ?>
+                                        <?php include __DIR__ . '/nurse-dashboard.php' ?>
                                     </div>
                                 </section>
                             </div>
@@ -298,7 +302,7 @@ include 'php/fun-opd.php';
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-12 ">
-                                            <?php include './appoitment.php' ?>
+                                            <?php include __DIR__ . '/./appoitment.php' ?>
                                         </div>
                                     </div>
                                 </section>
@@ -308,7 +312,7 @@ include 'php/fun-opd.php';
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-12 ">
-                                            <?php include 'appointments/set-appointment.php' ?>
+                                            <?php include __DIR__ . '/appointments/set-appointment.php' ?>
                                         </div>
                                     </div>
                                 </section>

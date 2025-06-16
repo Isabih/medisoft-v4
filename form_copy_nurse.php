@@ -75,7 +75,7 @@ $service = $_GET['service'];
 		}
 	</style>
 	<?php
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	// session_start();
 	$percentage = $_SESSION['percentage'];
 

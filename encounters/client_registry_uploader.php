@@ -1,8 +1,8 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
-include 'hie_credential.php';
+include __DIR__ . '/hie_credential.php';
 
 if ($argc < 2) {
     die("Client ID is required!\n");

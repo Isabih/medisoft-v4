@@ -96,16 +96,16 @@ if (!$_SESSION['valid_user']) {
           <fieldset>
             <legend>File Download</legend>
             <!-- <form action="" method="post"> -->
-              <div class="d-flex">
-                <div class="mx-4">
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
-                </div>
-                <div class="mx-4">
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
-                </div>
+            <div class="d-flex">
+              <div class="mx-4">
+                <label for="btn">&nbsp;</label>
+                <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
               </div>
+              <div class="mx-4">
+                <label for="btn">&nbsp;</label>
+                <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
+              </div>
+            </div>
             <!-- </form> -->
           </fieldset>
         </div>
@@ -115,7 +115,7 @@ if (!$_SESSION['valid_user']) {
           <center>
             <?php
             error_reporting(E_ERROR | E_PARSE);
-            include('link.php');
+            include(__DIR__ . '/link.php');
             if (isset($_POST['p1']) && ($_POST['p2'])) {
               $service = $_POST['service'];
               $p1 = $_POST['p1'];

@@ -1,6 +1,6 @@
 <?php
 error_reporting(0);
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $documentNumber = $_GET['documentNumber'];
@@ -45,4 +45,3 @@ function formatNumber($num)
 {
   return str_pad((int)$num, 4, '0', STR_PAD_LEFT);
 }
-?>

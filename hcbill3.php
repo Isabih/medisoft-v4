@@ -14,7 +14,7 @@ ini_set('max_execution_time', 0);
 ?>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 $facyear = date("Y", strtotime($period));
 $facmonth = mb_substr($period, 0, 3);

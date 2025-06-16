@@ -50,7 +50,7 @@ function toggleInsurance() {
     "prisoner",
     "benes_chef",
     "insurance_code",
-    // "departement_musa",
+    "famille",
   ];
   let rssb = [
     "leg_rssb",
@@ -184,7 +184,7 @@ function handleDocumentTypeChange() {
     nidaInput.value = "Generating...";
     upidInput.value = "Fetching...";
 
-    fetch("http://localhost/hie/medisoft/app/api/generate_upid_tempid.php")
+    fetch(base_url +"app/api/generate_upid_tempid.php")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
@@ -218,7 +218,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/get_client_by_any.php",
+      url: base_url +"app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",

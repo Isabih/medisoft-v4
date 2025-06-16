@@ -18,12 +18,12 @@
     <?php
     ini_set('memory_limit', '5000M');
     ini_set('max_execution_time', 0);
-    include('../../link.php');
+    include(__dir__ . '../../link.php');
     $p1 = $_GET['p1'];
     $p2 = $_GET['p2'];
     function should($pa, $pb)
     {
-        include('link1.php');
+        include(__dir__ . 'link1.php');
         echo '<tr><td colspan="3"><strong><em>Pour les prives</em></strong></td></tr>';
         $p1 = $pa;
         $p2 = $pb;

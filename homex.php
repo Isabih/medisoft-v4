@@ -2,10 +2,10 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 $title = "Register Patient";
-include 'app/views/layouts/header.php';
+include __DIR__ . '/app/views/layouts/header.php';
 session_start();
-include 'link.php';
-include 'encounters/hie_credential.php';
+include __DIR__ . '/link.php';
+include __DIR__ . '/encounters/hie_credential.php';
 
 $insurances = $link->query("SELECT id, insurance FROM insurances");
 $services = $link->query("SELECT id, service FROM services");
@@ -48,7 +48,7 @@ $users = $_SESSION['user_id'] ?? '';
 					</div>
 					<div class="col-12 col-md-3 col-lg-3">
 						<!-- <button id="addPatientBtn" class="btn btn-primary float-md-right float-lg-right h4">+ ADD New -->
-							<!-- Patient</button> -->
+						<!-- Patient</button> -->
 					</div>
 				</div>
 			</div>
@@ -69,10 +69,10 @@ $users = $_SESSION['user_id'] ?? '';
 							</a>
 						</li>
 						<li class="nav-item">
-							<a class="nav-link text-primary" id="eligibility-tab" data-bs-toggle="tab"
+							<!-- <a class="nav-link text-primary" id="eligibility-tab" data-bs-toggle="tab"
 								href="#eligibility" role="tab" aria-controls="eligibility" aria-selected="false">
 								Eligibility
-							</a>
+							</a> -->
 						</li>
 						<li class="nav-item">
 							<a class="nav-link text-primary" id="new-service-tab" data-bs-toggle="tab"
@@ -90,21 +90,21 @@ $users = $_SESSION['user_id'] ?? '';
 						<div class="tab-pane fade show active" id="existing" role="tabpanel"
 							aria-labelledby="existing-tab">
 							<div class="row mt-3" id="patientList">
-								<?php include 'app/views/list_patients.php'; ?>
+								<?php include __DIR__ . '/app/views/list_patients.php'; ?>
 							</div>
 						</div>
 
 						<!-- Add New Patient -->
 						<div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
 							<div id="addPatientForm" onmousemove="compareInputs()">
-								<?php include 'app/views/register_patient.php'; ?>
+								<?php include __DIR__ . '/app/views/register_patient.php'; ?>
 							</div>
 						</div>
 
 						<!-- Eligibility -->
 						<div class="tab-pane fade" id="eligibility" role="tabpanel" aria-labelledby="eligibility-tab">
 							<div class="row mt-3" id="patientList">
-								<?php include 'app/views/list_patients.php'; ?>
+								<?php include __DIR__ . '/app/views/list_patients.php'; ?>
 							</div>
 						</div>
 
@@ -113,7 +113,7 @@ $users = $_SESSION['user_id'] ?? '';
 							<div class="p-3">
 								<h5> New Service</h5>
 								<div class="row mt-3" id="patientList">
-									<?php include 'app/views/new_service.php'; ?>
+									<?php include __DIR__ . '/app/views/new_service.php'; ?>
 								</div>
 							</div>
 						</div>
@@ -133,7 +133,7 @@ $users = $_SESSION['user_id'] ?? '';
 			<div class="p-3">
 				<h5> New Service</h5>
 				<div class="row mt-3" id="patientList">
-					<?php include 'app/views/list_patients.php'; ?>
+					<?php include __DIR__ . '/app/views/list_patients.php'; ?>
 				</div>
 
 			</div>
@@ -152,4 +152,4 @@ $users = $_SESSION['user_id'] ?? '';
 
 	</div>
 	</div>
-	<?php include 'app/views/layouts/footer.php'; ?>
+	<?php include __DIR__ . '/app/views/layouts/footer.php'; ?>

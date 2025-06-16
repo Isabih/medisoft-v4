@@ -1,4 +1,4 @@
-<?php require 'manage_adress.php' ?>
+<?php require __DIR__ . '/manage_adress.php' ?>
 
 <form method="POST" action="app/controllers/PatientController.php">
 	<div class="row g-2 mx-1 p-1 rounded">
@@ -265,7 +265,7 @@
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
 			<input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID"
 				required>
-			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()">
+			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" style="display: none;">
 
 			<input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required
 				readonly>

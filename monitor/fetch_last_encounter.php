@@ -1,6 +1,6 @@
 <?php
 
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 $query = "
     SELECT type,client_id, item_id, date, rhie_uploaded_at 
@@ -18,4 +18,3 @@ if ($lastEncounter) {
 } else {
     echo json_encode(["error" => "No uploaded encounters found."]);
 }
-?>

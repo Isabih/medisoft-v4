@@ -1,7 +1,7 @@
 <?php
 error_reporting(0);
-include 'link.php'; // Ensure the database connection is included
-// include '../encounters/hie_credential.php';
+include __DIR__ . '/link.php'; // Ensure the database connection is included
+// include __DIR__ . '/../encounters/hie_credential.php';
 $datePart = date("ymd");
 $result = $link->query("SELECT MAX(client_id) AS last_id FROM clients");
 $row = $result->fetch_assoc();

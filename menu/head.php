@@ -1,6 +1,6 @@
 <?php
 error_reporting(E_PARSE | E_ERROR);
-include('../link.php');
+include(__DIR__ . '/../link.php');
 session_start();
 if (!$_SESSION['name']) {
   header("Location: ../login.php");

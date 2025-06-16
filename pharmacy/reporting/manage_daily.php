@@ -1,6 +1,6 @@
 <?php
 session_start();
-include 'functions.php'; 
+include __DIR__ . '/functions.php';
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ?>
@@ -100,103 +100,103 @@ error_reporting(E_ALL);
 
       <form action="" method="POST">
         <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
-        <tr>
-    <?php
-    $periods = getPeriods();
+          <tr>
+            <?php
+            $periods = getPeriods();
 
-    $selectedPeriod = isset($_POST['period']) ? $_POST['period'] : '';
-    ?>
-    <td>MONTH:&nbsp;&nbsp;&nbsp;</td>
-    <td>
-        <select name="period" class="period">
-            <?php 
-            if (!empty($periods)) {
-                foreach ($periods as $periodOption) : ?>
-                    <option value="<?php echo htmlspecialchars($periodOption, ENT_QUOTES, 'UTF-8'); ?>" 
-                        <?php echo ($selectedPeriod == $periodOption) ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($periodOption, ENT_QUOTES, 'UTF-8'); ?>
-                    </option>
-                <?php endforeach; 
-            } else {
-                echo '<option disabled>No periods available</option>';
-            }
+            $selectedPeriod = isset($_POST['period']) ? $_POST['period'] : '';
             ?>
-        </select>
-    </td>
-    <td>
-      <button class="btn btn-success m-1"><span>Go</span></button>
-    </td>
-  </tr>
-</table>
-<hr />
-</form>
-      
-      <?php 
-      if ($selectedPeriod) : 
+            <td>MONTH:&nbsp;&nbsp;&nbsp;</td>
+            <td>
+              <select name="period" class="period">
+                <?php
+                if (!empty($periods)) {
+                  foreach ($periods as $periodOption) : ?>
+                    <option value="<?php echo htmlspecialchars($periodOption, ENT_QUOTES, 'UTF-8'); ?>"
+                      <?php echo ($selectedPeriod == $periodOption) ? 'selected' : ''; ?>>
+                      <?php echo htmlspecialchars($periodOption, ENT_QUOTES, 'UTF-8'); ?>
+                    </option>
+                <?php endforeach;
+                } else {
+                  echo '<option disabled>No periods available</option>';
+                }
+                ?>
+              </select>
+            </td>
+            <td>
+              <button class="btn btn-success m-1"><span>Go</span></button>
+            </td>
+          </tr>
+        </table>
+        <hr />
+      </form>
+
+      <?php
+      if ($selectedPeriod) :
         $da = date("t", strtotime($selectedPeriod));
         $col = $da + 3;
       ?>
-      
-      <table width="0" style="font-size:15px; border-collapse: collapse;" border="1" cellspacing="0" cellpadding="3">
-        <tr bgcolor="#BDF">
-          <td colspan="<?php echo $col; ?>">
-            <strong>
-              <center><?php echo 'MONTH: ' . strtoupper($selectedPeriod); ?></center>
-            </strong>
-          </td>
-        </tr>
-        <tr bgcolor="#CCCCCC">
-          <td width="20"><strong>NO</strong></td>
-          <td><strong>INDICATION</strong></td>
-          <?php for ($d1 = 1; $d1 <= $da; $d1++) : ?>
-            <td><strong><?php echo $d1; ?></strong></td>
-          <?php endfor; ?>
-          <td><strong>TOTAL</strong></td>
-        </tr>
-        
-        <?php
-        $items = getItemsAndDescriptions($selectedPeriod); //function from functions file
 
-        foreach ($items as $index => $item) {
-          $i = $index + 1; // Incremental row index
-          $rowBgColor = $i % 2 == 0 ? '#D9FFD9' : '#FFFFFF';
-          echo '<tr bgcolor="' . $rowBgColor . '">';
-          
-          echo '<td>' . $i . '</td>';
-          echo '<td>' . htmlspecialchars($item['description'] ?? '') . '</td>';  // Fixed line
+        <table width="0" style="font-size:15px; border-collapse: collapse;" border="1" cellspacing="0" cellpadding="3">
+          <tr bgcolor="#BDF">
+            <td colspan="<?php echo $col; ?>">
+              <strong>
+                <center><?php echo 'MONTH: ' . strtoupper($selectedPeriod); ?></center>
+              </strong>
+            </td>
+          </tr>
+          <tr bgcolor="#CCCCCC">
+            <td width="20"><strong>NO</strong></td>
+            <td><strong>INDICATION</strong></td>
+            <?php for ($d1 = 1; $d1 <= $da; $d1++) : ?>
+              <td><strong><?php echo $d1; ?></strong></td>
+            <?php endfor; ?>
+            <td><strong>TOTAL</strong></td>
+          </tr>
 
-          $startDate = date("Y-m-01", strtotime($selectedPeriod)); // First day of the month
-          $endDate = date("Y-m-t", strtotime($selectedPeriod)); // Last day of the month
-      
-          $totalQuantity = 0;
-          
-          while ($startDate <= $endDate) {
+          <?php
+          $items = getItemsAndDescriptions($selectedPeriod); //function from functions file
+
+          foreach ($items as $index => $item) {
+            $i = $index + 1; // Incremental row index
+            $rowBgColor = $i % 2 == 0 ? '#D9FFD9' : '#FFFFFF';
+            echo '<tr bgcolor="' . $rowBgColor . '">';
+
+            echo '<td>' . $i . '</td>';
+            echo '<td>' . htmlspecialchars($item['description'] ?? '') . '</td>';  // Fixed line
+
+            $startDate = date("Y-m-01", strtotime($selectedPeriod)); // First day of the month
+            $endDate = date("Y-m-t", strtotime($selectedPeriod)); // Last day of the month
+
+            $totalQuantity = 0;
+
+            while ($startDate <= $endDate) {
               $quantities = getQuantities($item['item'], $startDate, $item['description']); // Fixed line
-              
+
               $quantity = 0;
               foreach ($quantities as $q) {
-                  $quantity += $q['sum'];  // Fixed line for array access
+                $quantity += $q['sum'];  // Fixed line for array access
               }
-      
+
               echo '<td><strong>';
               echo ($quantity == 0) ? '' : htmlspecialchars($quantity);
               echo '</strong></td>';
-      
+
               // Move to the next day
               $startDate = date("Y-m-d", strtotime($startDate . ' +1 day'));
+            }
+
+            $total = getTotalQuantity($item['item'], $selectedPeriod); // Fixed line
+
+            echo '<td align="right"><font color="#FF0000"><strong>' . htmlspecialchars($total->tot) . '</strong></font></td>';
+
+            echo '</tr>';
           }
-      
-          $total = getTotalQuantity($item['item'], $selectedPeriod); // Fixed line
-          
-          echo '<td align="right"><font color="#FF0000"><strong>' . htmlspecialchars($total->tot) . '</strong></font></td>';
-          
-          echo '</tr>';
-      }
-      
-      
-        ?>
-      </table>
-      
+
+
+          ?>
+        </table>
+
       <?php endif; ?>
     </div>
   </div>

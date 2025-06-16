@@ -1,4 +1,4 @@
-<?php include('link.php'); //include('head.php');
+<?php include(__DIR__ . '/link.php'); //include(__DIR__ . '/head.php');
 error_reporting(E_ERROR | E_PARSE); ?>
 <!DOCTYPE html>
 <html dir="ltr" lang="en">

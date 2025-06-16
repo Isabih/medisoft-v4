@@ -2,8 +2,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <?php
 // Include necessary files
-include_once('../../app/api/get_address.php');  // populates $ds, $hc
-include_once('../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
+include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds, $hc
+include_once(__DIR__ . '/../../app/api/get_receipt.php');  // populates $no, $code, $name, $insu, totals, etc.
 
 // Sanitize and assign GET parameters safely
 $client_id = isset($_GET['code']) ? (int) $_GET['code'] : 0;

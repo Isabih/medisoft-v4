@@ -20,15 +20,15 @@
                     &nbsp;<b>AGE</b>&nbsp;:&nbsp;
                     <font color=salmon size=+1>
                         <?php
-						if ($years < 1 && $mons < 1) {
-							echo $days . ' days';
-						} else if ($years < 1) {
-							echo $mons . ' mons';
-						} else {
-							echo $years . ' yrs';
-						}
-						echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
-						?>&nbsp;
+                        if ($years < 1 && $mons < 1) {
+                            echo $days . ' days';
+                        } else if ($years < 1) {
+                            echo $mons . ' mons';
+                        } else {
+                            echo $years . ' yrs';
+                        }
+                        echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
+                        ?>&nbsp;
                 </div>
                 <div class="p-1 bd-highlight">
                     &nbsp;<b>Sex:</b>&nbsp;:&nbsp;<?= $gender ?>
@@ -61,7 +61,7 @@
                                     &nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
                                 </div>
                                 <?php require_once __DIR__ . '/vitals.php';
-								?>
+                                ?>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
@@ -103,7 +103,7 @@
                                         <div class="p-1 bd-highlight">
                                             <b>TA (Pressure/Rate)</b> :
                                             <span style="border-bottom: 1px solid #000;">
-                                                <?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?>
+                                                <?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?>
                                             </span> <br>
                                             <?= $vitals['Rate'] ?? 'N/A'; ?> bpm
                                         </div>
@@ -136,7 +136,8 @@
                             <fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
                                 <legend class="text-info" style="font-size:medium;">Treatment</legend>
                                 <div class="p-1 bd-highlight">
-                                    &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28';//$date; ?>
+                                    &nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
+                                                                                            ?>
                                 </div>
                                 <h4 class="p-2 bold">Substitution</h4>
                                 <div class="p-1 bd-highlight">
@@ -144,7 +145,8 @@
                                     &nbsp;<b>1ere: Raison</b> (<font color=blue>
                                         <?= $vitals['Raison'] ?? 'N/A'; ?>
                                     </font>
-                                    ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28';//$date; ?>
+                                    ),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date; 
+                                                                            ?>
                                 </div>
                                 <div class="p-1 bd-highlight">
                                     &nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -181,11 +183,11 @@
                                 style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
                                 <?= substr('HEART FAILURE', 0, 13); ?></button>&nbsp;
 
-							<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
-								data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
-								aria-controls="nav-hypertansion" aria-selected="false"
-								style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-								<?= substr('HYPERTENSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
+                            <button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
+                                data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
+                                aria-controls="nav-hypertansion" aria-selected="false"
+                                style=" border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+                                <?= substr('HYPERTENSION', 0, 12); ?></button>&nbsp;&nbsp;&nbsp;
 
                             &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                             <button class="btn btn-secondary m-1"
@@ -207,7 +209,7 @@
                     <div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
                         aria-labelledby="nav-diabete-tab">
                         <div class="col-md-12">
-                            <?php include 'diabetes-table.php' ?>
+                            <?php include __DIR__ . '/diabetes-table.php' ?>
                         </div>
                     </div>
                     <div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
@@ -247,11 +249,11 @@
                                 <td>Asthma classification <br>/TTT</td>
                             </tr>
                             <tr style="font-size: medium;">
-                                <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-                                <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
+                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
+                                <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
                                 <td>&nbsp;</td>
                                 <td>&nbsp;</td>
                                 <td>&nbsp;</td>
@@ -406,15 +408,15 @@
                                 <?php for ($m = 1; $m <= 6; $m++): ?>
                                 <td>
                                     <?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
                                 </td>
                                 <?php endfor; ?>
 
@@ -425,15 +427,15 @@
                                 <?php for ($m = 7; $m <= 12; $m++): ?>
                                 <td>
                                     <?php
-										$sys = $monthlyPressure[$m]['Systolic'] ?? null;
-										$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+                                        $sys = $monthlyPressure[$m]['Systolic'] ?? null;
+                                        $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
 
-										if ($sys || $dia) {
-											echo ($sys ?? '?') . '/' . ($dia ?? '?');
-										} else {
-											echo '&nbsp;';
-										}
-										?>
+                                        if ($sys || $dia) {
+                                            echo ($sys ?? '?') . '/' . ($dia ?? '?');
+                                        } else {
+                                            echo '&nbsp;';
+                                        }
+                                        ?>
                                 </td>
                                 <?php endfor; ?>
                                 <td rowspan="2">&nbsp;</td>

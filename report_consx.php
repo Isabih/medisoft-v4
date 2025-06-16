@@ -62,7 +62,7 @@
         }
     </style>
     <?php
-    include('link.php');
+    include(__DIR__ . '/link.php');
     session_start();
     if (!$_SESSION['valid_user']) {
         header("Location: login.php");

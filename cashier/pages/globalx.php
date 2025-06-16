@@ -16,54 +16,55 @@
 
     <title>.::MEDICAMENTS</title>
     <?php
-  include('../../link1.php');
-  include('../../link.php');
-  session_start();
-  if (!$_SESSION['valid_user']) {
-    header("Location: login.php");
-    exit;
-  }
 
-  $p1 = $_POST['p1'] ?? date('Y-m-01');
-  $p2 = $_POST['p2'] ?? date('Y-m-d');
 
-  // Total in Caisse
-  $cashQuery = "SELECT SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND date BETWEEN '$p1' AND '$p2'";
-  $cashResult = mysqli_query($con, $cashQuery);
-  $cashRow = mysqli_fetch_assoc($cashResult);
-  $tcashier = 125000;
 
-  // Total Debts
-  $debtQuery = "SELECT SUM(unitp * qtty) AS total FROM receipt WHERE active = 2 AND date BETWEEN '$p1' AND '$p2'";
-  $debtResult = mysqli_query($con, $debtQuery);
-  $debtRow = mysqli_fetch_assoc($debtResult);
-  $tdette = $debtRow['total'] ?? 0;
+    session_start();
+    if (!$_SESSION['valid_user']) {
+        header("Location: login.php");
+        exit;
+    }
 
-  $_SESSION['tcashier'] = $tcashier;
-  $_SESSION['tdette'] = $tdette;
+    $p1 = $_POST['p1'] ?? date('Y-m-01');
+    $p2 = $_POST['p2'] ?? date('Y-m-d');
 
-  // Weekly Income
-  $weeklyQuery = "SELECT DAYOFWEEK(date) AS day, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEARWEEK(date, 1) = YEARWEEK(CURDATE(), 1) GROUP BY DAYOFWEEK(date)";
-  $weeklyResult = mysqli_query($con, $weeklyQuery);
-  $weeklyData = array_fill(1, 7, 0);
-  while ($row = mysqli_fetch_assoc($weeklyResult)) {
-    $weeklyData[$row['day']] = $row['total'];
-  }
+    // Total in Caisse
+    $cashQuery = "SELECT SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND date BETWEEN '$p1' AND '$p2'";
+    $cashResult = mysqli_query($con, $cashQuery);
+    $cashRow = mysqli_fetch_assoc($cashResult);
+    $tcashier = 125000;
 
-  // Monthly Income
-  $monthlyQuery = "SELECT MONTH(date) AS month, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEAR(date) = YEAR(CURDATE()) GROUP BY MONTH(date)";
-  $monthlyResult = mysqli_query($con, $monthlyQuery);
-  $monthlyData = array_fill(1, 12, 0);
-  while ($row = mysqli_fetch_assoc($monthlyResult)) {
-    $monthlyData[$row['month']] = $row['total'];
-  }
+    // Total Debts
+    $debtQuery = "SELECT SUM(unitp * qtty) AS total FROM receipt WHERE active = 2 AND date BETWEEN '$p1' AND '$p2'";
+    $debtResult = mysqli_query($con, $debtQuery);
+    $debtRow = mysqli_fetch_assoc($debtResult);
+    $tdette = $debtRow['total'] ?? 0;
 
-  $tcashier = 150000;  // Dummy total cash
-  $tdette = 50000;     // Dummy debts
+    $_SESSION['tcashier'] = $tcashier;
+    $_SESSION['tdette'] = $tdette;
 
-  $weeklyData = [0, 10000, 15000, 20000, 18000, 12000, 22000]; // Sun to Sat
-  $monthlyData = [10000, 12000, 18000, 15000, 20000, 22000, 25000, 23000, 24000, 26000, 28000, 30000];
-  ?>
+    // Weekly Income
+    $weeklyQuery = "SELECT DAYOFWEEK(date) AS day, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEARWEEK(date, 1) = YEARWEEK(CURDATE(), 1) GROUP BY DAYOFWEEK(date)";
+    $weeklyResult = mysqli_query($con, $weeklyQuery);
+    $weeklyData = array_fill(1, 7, 0);
+    while ($row = mysqli_fetch_assoc($weeklyResult)) {
+        $weeklyData[$row['day']] = $row['total'];
+    }
+
+    // Monthly Income
+    $monthlyQuery = "SELECT MONTH(date) AS month, SUM(unitp * qtty) AS total FROM receipt WHERE active = 1 AND YEAR(date) = YEAR(CURDATE()) GROUP BY MONTH(date)";
+    $monthlyResult = mysqli_query($con, $monthlyQuery);
+    $monthlyData = array_fill(1, 12, 0);
+    while ($row = mysqli_fetch_assoc($monthlyResult)) {
+        $monthlyData[$row['month']] = $row['total'];
+    }
+
+    $tcashier = 150000;  // Dummy total cash
+    $tdette = 50000;     // Dummy debts
+
+    $weeklyData = [0, 10000, 15000, 20000, 18000, 12000, 22000]; // Sun to Sat
+    $monthlyData = [10000, 12000, 18000, 15000, 20000, 22000, 25000, 23000, 24000, 26000, 28000, 30000];
+    ?>
 
 
 </head>
@@ -144,15 +145,15 @@
             <form action="globalx.php" method="post"
                 class="flex flex-col md:flex-row items-center justify-center gap-3 mb-4">
                 <?php
-        $products = "SELECT DISTINCT item FROM receipt ORDER BY item ASC";
-        $retval = mysqli_query($con, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($con));
-        }
-        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          echo '<input type="hidden" value="' . $row['item'] . '" name="item">';
-        }
-        ?>
+                $products = "SELECT DISTINCT item FROM receipt ORDER BY item ASC";
+                $retval = mysqli_query($con, $products);
+                if (!$retval) {
+                    die('Could not get data: ' . mysqli_error($con));
+                }
+                while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                    echo '<input type="hidden" value="' . $row['item'] . '" name="item">';
+                }
+                ?>
 
                 <label class="text-sm font-medium">From:</label>
                 <input type="date" name="p11" value="<?php echo date('Y-m-d') ?>"
@@ -167,8 +168,8 @@
             </form>
 
             <?php if (isset($_POST['p11']) && ($_POST['p22'])) {
-        $p11 = $_POST['p11'];
-        $p22 = $_POST['p22']; ?>
+                $p11 = $_POST['p11'];
+                $p22 = $_POST['p22']; ?>
             <div class="text-center mt-2">
                 <a href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"
                     class="inline-block bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1 rounded shadow text-sm">
@@ -189,14 +190,14 @@
                 <label class="text-sm font-medium">Month:</label>
                 <select name="period" class="border rounded px-2 py-1 text-sm w-full md:w-auto">
                     <?php
-          $retval = mysqli_query($link, "SELECT DISTINCT period FROM orders ORDER BY period DESC");
-          if (!$retval) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-            echo '<option value="' . $row['period'] . '">' . $row['period'] . '</option>';
-          }
-          ?>
+                    $retval = mysqli_query($link, "SELECT DISTINCT period FROM orders ORDER BY period DESC");
+                    if (!$retval) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                        echo '<option value="' . $row['period'] . '">' . $row['period'] . '</option>';
+                    }
+                    ?>
                 </select>
 
                 <button type="submit" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-1 rounded text-sm shadow">

@@ -32,14 +32,14 @@
       <!-- header section -->
       <?php
       session_start();
-      include '../link.php';
-      include '../link1.php';
+      include __DIR__ . '/../link.php';
+      include __DIR__ . '/../link1.php';
       require "../php/header.php";
       require "section/manage_pointage.php";
       require "php/manage_pointage.php";
       createHeaderPointage('home', $_SESSION['name'], $_SESSION['post']);
 
-      // include '../link.php';
+      // include __DIR__ . '/../link.php';
 
       if (isset($_POST['code'], $_POST['date'], $_POST['pharmacy'])) {
         $id = $_POST['code'];
@@ -55,7 +55,7 @@
       <div class="row">
         <div class="col-md-4 col-sm-12 sidebar">
           <!-- side bar section -->
-          <?php include '../lib/section/inservice.php'; ?>
+          <?php include __DIR__ . '/../lib/section/inservice.php'; ?>
           <!-- side bar section end -->
           <?php
           // Define two DateTime objects
@@ -91,11 +91,11 @@
           <div class="row">
             <div class="col-md-12 border border-light">
               <!-- from section folder manage_pointage file-->
-              <?php 
-              if(empty($pending))
-              $pending = 0;
+              <?php
+              if (empty($pending))
+                $pending = 0;
               identification($code, $date, $pending, $link);
-              diag_nurse($code, $link); 
+              diag_nurse($code, $link);
 
               // Query to get the current database name
               $result = $link->query("SELECT DATABASE()");
@@ -112,28 +112,28 @@
           <div class="row">
             <div class="col-md-11 m-2 bg-light">
               <div class="row rounded border border-info" style="height: 400px;">
-                <?php if(paid($link,$code,$date)==0){?>
-                <div class="col-md-6 border border-secondary" style="overflow: auto; height:400px;">
-                  <label class="shadow p-2 bg-info rounded" for="">
-                    <font size=+2>Medicaments</font>
-                  </label>
-                  <!-- this function from php folder manage_pointage file-->
-                  <?php medicaments($link, $code, $date, $insu); ?>
-                </div>
-                <div class="col-md-6 border border-secondary" style="overflow: auto; height:400px;">
-                  <label class="shadow p-2 bg-info rounded" for="">
-                    <font size=+2>Consommables</font>
-                  </label>
-                  <!-- this function from php folder manage_pointage file-->
-                  <?php consommables($link, $code, $date, $insu); ?>
-                </div>
-                <?php }else{?>
-                <div class="col-md-12 border border-secondary" style="overflow: auto; height:400px;">
-                  <label class="shadow m-4 p-2 bg-danger rounded" for="">
-                    <font size=+2 color=white>Not PAID (return to reception first to pay)</font>
-                  </label>
-                </div>
-                <?php }?>
+                <?php if (paid($link, $code, $date) == 0) { ?>
+                  <div class="col-md-6 border border-secondary" style="overflow: auto; height:400px;">
+                    <label class="shadow p-2 bg-info rounded" for="">
+                      <font size=+2>Medicaments</font>
+                    </label>
+                    <!-- this function from php folder manage_pointage file-->
+                    <?php medicaments($link, $code, $date, $insu); ?>
+                  </div>
+                  <div class="col-md-6 border border-secondary" style="overflow: auto; height:400px;">
+                    <label class="shadow p-2 bg-info rounded" for="">
+                      <font size=+2>Consommables</font>
+                    </label>
+                    <!-- this function from php folder manage_pointage file-->
+                    <?php consommables($link, $code, $date, $insu); ?>
+                  </div>
+                <?php } else { ?>
+                  <div class="col-md-12 border border-secondary" style="overflow: auto; height:400px;">
+                    <label class="shadow m-4 p-2 bg-danger rounded" for="">
+                      <font size=+2 color=white>Not PAID (return to reception first to pay)</font>
+                    </label>
+                  </div>
+                <?php } ?>
 
               </div>
               <div class="row">
@@ -142,12 +142,12 @@
                     <input type="hidden" class="form-control" value="2" name="pharmacy" placeholder="qtty">
                     <input type="hidden" class="form-control" value="<?php echo $code ?> " name="code" placeholder="qtty <?php echo $id ?>">
                     <input type="hidden" class="form-control" value="<?php echo $date ?>" name="date" placeholder="qtty <?php echo $date ?>">
-                    <?php if($current_db!='remerakgl' && paid($link,$code,$date)==0){?>
+                    <?php if ($current_db != 'remerakgl' && paid($link, $code, $date) == 0) { ?>
                       <button class="btn btn text-white" style="background: indigo;" type="submit">Confirm</button>
-                    <?php }else{
-                      if($insu!='MUSA' && paid($link,$code,$date)==0)
-                      echo '<button class="btn btn text-white" style="background: indigo;" type="submit">Confirm</button>';
-                    } 
+                    <?php } else {
+                      if ($insu != 'MUSA' && paid($link, $code, $date) == 0)
+                        echo '<button class="btn btn text-white" style="background: indigo;" type="submit">Confirm</button>';
+                    }
                     ?>
 
                   </form>
@@ -169,18 +169,18 @@
                         die('Could not get data: ' . mysqli_error($link));
                       }
                       if (mysqli_num_rows($rtvalmed) > 0) {
-                        if ($insu == 'MUSA' && paid($link,$code,$date)==0) {
+                        if ($insu == 'MUSA' && paid($link, $code, $date) == 0) {
                           echo '<form action="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank" method="POST">';
                           echo '<input type="hidden" class="form-control" value="2" name="pharmacy" placeholder="qtty">';
                           echo '<input type="hidden" class="form-control" value="' . $code . ' " name="code">';
                           echo '<input type="hidden" class="form-control" value="' . $date . '" name="date">';
                           // echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank">';
 
-                          if($printed==0){
+                          if ($printed == 0) {
                             echo '<button class="btn btn-primary text-white">PRINT MUSA-FICHE</button>';
-                          } else{
+                          } else {
                             echo '<button class="btn btn-success text-white">MUSA-FICHE PRINTED</button>';
-                          } 
+                          }
                           // echo '</a>';
                           echo '</form>';
                         }

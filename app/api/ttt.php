@@ -1,6 +1,6 @@
 <?php
-require_once '../../link2.php';
-require_once '../models/ClientData.php';
+require_once  __DIR__ . '/../../link2.php';
+require_once  __DIR__ . '/../models/ClientData.php';
 
 $clientId = $_GET['client_id'] ?? null;
 $month = $_GET['month'] ?? null;

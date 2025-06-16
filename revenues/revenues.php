@@ -1,6 +1,6 @@
-<?php include('../head.php'); ?>
+<?php include(__DIR__ . '/../head.php'); ?>
 <title>.::REVENUES::.</title>
-<?php include('../navbar.php'); ?>
+<?php include(__DIR__ . '/../navbar.php'); ?>
 
 
-<?php include('../foot.php'); ?>
+<?php include(__DIR__ . '/../foot.php'); ?>

@@ -1,23 +1,23 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta http-equiv="refresh" content="15">
-    <title>Untitled Document</title>
-    <style>
-    .delx:hover {
-        background-color: #F63;
-        border: 1px solid #F00;
-    }
-    </style>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="refresh" content="15">
+	<title>Untitled Document</title>
+	<style>
+		.delx:hover {
+			background-color: #F63;
+			border: 1px solid #F00;
+		}
+	</style>
 </head>
 
 <body bgcolor="#BFDFFF">
-    <?php
+	<?php
 	error_reporting(E_ERROR | E_PARSE);
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	session_start();
 	if (isset($_POST["order"])) {
 		$user = $_SESSION['name'];

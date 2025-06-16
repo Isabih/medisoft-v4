@@ -11,7 +11,7 @@ function fetchAPIOPDNew($url)
 }
 
 if ($code):
-  $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+  $response = fetchAPIOPDNew(BASE_URL . "../app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error
@@ -108,7 +108,7 @@ if ($code):
               &nbsp;<b>PHONE</b>&nbsp;:&nbsp;<?= strtoupper($data['tel']); ?>
             </div>
             <div class="p-1 bd-highlight d-none d-md-block">
-              <b>CATEGORY</b>:&nbsp;<font color="salmon" size=+2><?= $data['categorie']??''; ?></font>
+              <b>CATEGORY</b>:&nbsp;<font color="salmon" size=+2><?= $data['categorie'] ?? ''; ?></font>
             </div>
           </div>
         </div>

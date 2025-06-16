@@ -1,7 +1,6 @@
 <?php
 
-// include 'db.php';
-include '../../link.php';
+include __DIR__ . '/db.php';
 
 function getPeriods()
 {

@@ -1,7 +1,7 @@
 <?php
 
-require_once './service/ServiceRequestHandler.php';
-require_once '../link.php';
+require_once  __DIR__ . '/./service/ServiceRequestHandler.php';
+require_once  __DIR__ . '/../link.php';
 
 class ActsUploader
 {

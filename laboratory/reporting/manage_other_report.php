@@ -1,6 +1,6 @@
 <?php
 session_start();
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 error_reporting(E_ERROR | E_PARSE);
@@ -74,7 +74,7 @@ error_reporting(E_ERROR | E_PARSE);
                 </div>
                 <div class="col-md-2"><button class="btn btn-primary"><span>OK</span></button></div>
               </div>
- 
+
             </div>
         </div>
         </form>
@@ -98,8 +98,8 @@ error_reporting(E_ERROR | E_PARSE);
               echo '</th></tr>';
             }
             title();
-            
-            echo'<tbody id="tableBody">';
+
+            echo '<tbody id="tableBody">';
             if (isset($_POST['item_id'])) {
               exrep4($link, $choice, $date1, $date2);
             }

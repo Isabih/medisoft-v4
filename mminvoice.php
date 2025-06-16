@@ -15,7 +15,7 @@ if (!$_SESSION['valid_user']) {
   header("Location: login.php");
   exit;
 }
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 ?>
 

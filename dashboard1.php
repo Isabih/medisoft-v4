@@ -68,7 +68,7 @@ if (isset($_SESSION['timeout'])) {
           <?php
           function createSection1($location, $title, $table)
           {
-            require 'link1.php';
+            require __DIR__ . '/link1.php';
             $date = date('Y-m-d');
             // $date = '2024-04-19';
             $query = "SELECT * FROM $table";
@@ -196,7 +196,7 @@ if (isset($_SESSION['timeout'])) {
             <table class="table table-bordered table-striped table-hover">
               <tbody>
                 <?php
-                require 'link1.php';
+                require __DIR__ . '/link1.php';
                 if ($con) {
                   $date = date('Y-m-d');
                   // $date = '2024-04-19';
@@ -333,7 +333,7 @@ if (isset($_SESSION['timeout'])) {
         }
         function insurance($insu)
         {
-          require 'link1.php';
+          require __DIR__ . '/link1.php';
           $date = date('Y-m-d');
           $discharge = "SELECT DISTINCT orders.client_id FROM orders,patients WHERE orders.date = '$date' AND orders.client_id = patients.patient_id AND insurance = '$insu'";
           $comple = mysqli_query($con, $discharge);

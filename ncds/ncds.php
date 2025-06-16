@@ -7,9 +7,10 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+error_reporting(1 | 0);
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../link_base_url.php';
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -30,7 +31,7 @@ if ($client['age_group'] == 'White') {
 }
 
 $service_name = htmlspecialchars($client['service']);
-include 'php/fun-opd.php';
+include __DIR__ . '/php/fun-opd.php';
 ?>
 
 <head>
@@ -57,6 +58,9 @@ include 'php/fun-opd.php';
 			font-family: 'Arial', sans-serif;
 		}
 	</style>
+	<script>
+		const base_url = "<?= BASE_URL ?>";
+	</script>
 </head>
 <?php ?>
 
@@ -81,7 +85,7 @@ include 'php/fun-opd.php';
 						</label>
 					</div>
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include './plaintes.php' ?>
+						<?php include __DIR__ . '/plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
 							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 						</div>
@@ -174,14 +178,14 @@ include 'php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
 								<section class="questions">
-									<?php include 'patient-dashboard.php' ?>
+									<?php include __DIR__ . '/patient-dashboard.php' ?>
 								</section>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
 								aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
 								<section class="questions">
 									<div class="row">
-										<?php include 'nurse-dashboard.php' ?>
+										<?php include __DIR__ . '/nurse-dashboard.php' ?>
 									</div>
 								</section>
 							</div>
@@ -190,7 +194,7 @@ include 'php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include './appoitment.php' ?>
+											<?php include __DIR__ . '/appoitment.php' ?>
 										</div>
 									</div>
 								</section>
@@ -200,7 +204,7 @@ include 'php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include 'appointments/set-appointment.php' ?>
+											<?php include __DIR__ . '/appointments/set-appointment.php' ?>
 										</div>
 									</div>
 								</section>

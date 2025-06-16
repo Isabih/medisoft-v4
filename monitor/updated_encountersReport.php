@@ -1,5 +1,5 @@
 <?php
-include 'link.php';
+include __DIR__ . '/link.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -7,7 +7,7 @@ include 'link.php';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Encounters</title>    
+  <title>Encounters</title>
   <meta http-equiv="refresh" content="1">
 
   <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -157,15 +157,15 @@ $stmt->execute();
 $lastEncounter = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if ($lastEncounter) {
-    echo '<div class="card">';
-    echo '<div class="card-body">';
-    echo '<h5 class="card-title">Last Uploaded Encounter</h5>';
-    echo '<p><strong>Type:</strong> ' . htmlspecialchars($lastEncounter["type"]) . '</p>';
-    echo '<p><strong>Date:</strong> ' . htmlspecialchars($lastEncounter["date"]) . '</p>';
-    echo '<p><strong>Uploaded At:</strong> ' . htmlspecialchars($lastEncounter["rhie_uploaded_at"]) . '</p>';
-    echo '</div>';
-    echo '</div>';
+  echo '<div class="card">';
+  echo '<div class="card-body">';
+  echo '<h5 class="card-title">Last Uploaded Encounter</h5>';
+  echo '<p><strong>Type:</strong> ' . htmlspecialchars($lastEncounter["type"]) . '</p>';
+  echo '<p><strong>Date:</strong> ' . htmlspecialchars($lastEncounter["date"]) . '</p>';
+  echo '<p><strong>Uploaded At:</strong> ' . htmlspecialchars($lastEncounter["rhie_uploaded_at"]) . '</p>';
+  echo '</div>';
+  echo '</div>';
 } else {
-    echo '<p>No uploaded encounters found.</p>';
+  echo '<p>No uploaded encounters found.</p>';
 }
 ?>

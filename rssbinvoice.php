@@ -22,7 +22,7 @@ if (!$_SESSION['valid_user']) {
 }
 ?>
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 ?>
 

@@ -5,8 +5,9 @@ session_start();
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
-include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../link_base_url.php';
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'Adult') {
@@ -28,7 +29,7 @@ if ($client['age_group'] == 'Adult') {
 
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
-include 'php/fun-pcmi.php';
+include __DIR__ . '/php/fun-pcmi.php';
 ?>
 
 <head>
@@ -39,10 +40,12 @@ include 'php/fun-pcmi.php';
 	<link href="../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
-	<link rel="stylesheet" href="css/accordion.css">
 	<link rel="stylesheet" href="css/style.css">
-	<title>Medisoft PCMI</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
+	<link rel="stylesheet" href="css/accordion.css">
+	<script src="../app/views/js/manage_consult.js"></script>
+	<script src="js/pcmi.js"></script>
+	<title>Medisoft PCMI<?= $client['age_group'] ?></title>
 	<style>
 		body {
 			margin: 0;
@@ -53,6 +56,9 @@ include 'php/fun-pcmi.php';
 			font-family: 'Arial', sans-serif;
 		}
 	</style>
+	<script>
+		const base_url = "<?= BASE_URL ?>";
+	</script>
 </head>
 
 <body>
@@ -85,7 +91,7 @@ include 'php/fun-pcmi.php';
 								// Function to update zone selection via API.
 								function updateZoneSelection(selectedValue, date, client, service) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+										url: base_url + "APIs/opd/updateZoneSelection.php",
 										type: "GET",
 										data: "value=" + selectedValue +
 											"&date=" + date +
@@ -104,7 +110,7 @@ include 'php/fun-pcmi.php';
 								// On page load, retrieve the existing zone selection and pre-check the radio button.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+										url: base_url + "APIs/opd/updateZoneSelection.php",
 										type: "GET",
 										data: "action=get" +
 											"&date=" + "<?= $date_opd ?>" +
@@ -137,7 +143,7 @@ include 'php/fun-pcmi.php';
 								// Function to update NAC selection via API.
 								function updateNACSelection(selectedValue, date, client, service) {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+										url: base_url + "APIs/opd/updateNACSelection.php",
 										type: "GET",
 										data: "value=" + selectedValue +
 											"&date=" + date +
@@ -156,7 +162,7 @@ include 'php/fun-pcmi.php';
 								// On page load, retrieve the existing NAC selection and pre-check the radio button.
 								$(document).ready(function() {
 									$.ajax({
-										url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+										url: base_url + "APIs/opd/updateNACSelection.php",
 										type: "GET",
 										data: "action=get" +
 											"&date=" + "<?= $date_opd ?>" +
@@ -186,7 +192,7 @@ include 'php/fun-pcmi.php';
 								const date = '<?= $date ?>';
 
 								function updateTailleAPI(val) {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTaille.php`, {
+									$.get(base_url + `APIs/pcm/updateTaille.php`, {
 										value: val,
 										client: clientId,
 										service: serviceId,
@@ -197,7 +203,7 @@ include 'php/fun-pcmi.php';
 								}
 
 								function fetchTaille() {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTaille.php`, {
+									$.get(base_url + `APIs/pcm/updateTaille.php`, {
 										action: 'get',
 										client: clientId,
 										service: serviceId,
@@ -221,7 +227,7 @@ include 'php/fun-pcmi.php';
 								style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
 							<script>
 								function updateTemperatureAPI(val) {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTemperature.php`, {
+									$.get(base_url + `APIs/pcm/updateTemperature.php`, {
 										value: val,
 										client: clientId,
 										service: serviceId,
@@ -232,7 +238,7 @@ include 'php/fun-pcmi.php';
 								}
 
 								function fetchTemperature() {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateTemperature.php`, {
+									$.get(base_url + `APIs/pcm/updateTemperature.php`, {
 										action: 'get',
 										client: clientId,
 										service: serviceId,
@@ -257,7 +263,7 @@ include 'php/fun-pcmi.php';
 								style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
 							<script>
 								function updateOxygenAPI(val) {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateOxygen.php`, {
+									$.get(base_url + `APIs/pcm/updateOxygen.php`, {
 										value: val,
 										client: clientId,
 										service: serviceId,
@@ -268,7 +274,7 @@ include 'php/fun-pcmi.php';
 								}
 
 								function fetchOxygen() {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateOxygen.php`, {
+									$.get(base_url + `APIs/pcm/updateOxygen.php`, {
 										action: 'get',
 										client: clientId,
 										service: serviceId,
@@ -291,7 +297,7 @@ include 'php/fun-pcmi.php';
 
 							<script>
 								function updateChwTransfer(checked) {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateChwTransfer.php`, {
+									$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
 										value: checked ? 1 : 0,
 										client: clientId,
 										service: serviceId,
@@ -302,7 +308,7 @@ include 'php/fun-pcmi.php';
 								}
 
 								function fetchChwTransfer() {
-									$.get(`http://localhost/hie/medisoft/APIs/pcm/updateChwTransfer.php`, {
+									$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
 										action: 'get',
 										client: clientId,
 										service: serviceId,
@@ -323,7 +329,7 @@ include 'php/fun-pcmi.php';
 						</label>
 					</div>
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include './plaintes.php' ?>
+						<?php include __DIR__ . '/./plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
 							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 						</div>
@@ -498,7 +504,7 @@ include 'php/fun-pcmi.php';
 												function updateSignesGeneraux(el) {
 													const pcmid = parseInt(el.value);
 													const isChecked = el.checked ?? el.type === 'radio';
-													$.get(`http://localhost/hie/medisoft/APIs/pcm/updateSignesGeneraux.php`, {
+													$.get(base_url + `APIs/pcm/updateSignesGeneraux.php`, {
 														pcmid: pcmid,
 														value: isChecked ? 1 : 0,
 														client: clientId,
@@ -510,7 +516,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function uncheckSignesGeneraux(pcmid) {
-													$.get(`http://localhost/hie/medisoft/APIs/pcm/updateSignesGeneraux.php`, {
+													$.get(base_url + `APIs/pcm/updateSignesGeneraux.php`, {
 														pcmid: pcmid,
 														value: 0,
 														client: clientId,
@@ -522,7 +528,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchSignesGeneraux() {
-													$.get(`http://localhost/hie/medisoft/APIs/pcm/updateSignesGeneraux.php`, {
+													$.get(base_url + `APIs/pcm/updateSignesGeneraux.php`, {
 														action: 'get',
 														client: clientId,
 														service: serviceId,
@@ -633,7 +639,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateRespiratoire(pcmid, val) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateTouxDifficulteRespiratoire.php", {
+													$.get(base_url + "APIs/pcm/updateTouxDifficulteRespiratoire.php", {
 														pcmid: pcmid,
 														value: val,
 														client: clientId,
@@ -645,7 +651,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchRespiratoire() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateTouxDifficulteRespiratoire.php", {
+													$.get(base_url + "APIs/pcm/updateTouxDifficulteRespiratoire.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -758,7 +764,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateDiarrhee(pcmid, val) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateDiarrhee.php", {
+													$.get(base_url + "APIs/pcm/updateDiarrhee.php", {
 														pcmid: pcmid,
 														value: val,
 														client: clientId,
@@ -770,7 +776,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchDiarrhee() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateDiarrhee.php", {
+													$.get(base_url + "APIs/pcm/updateDiarrhee.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -839,7 +845,7 @@ include 'php/fun-pcmi.php';
 
 													<script>
 														function updateFievre(pcmid, val) {
-															$.get("http://localhost/hie/medisoft/APIs/pcm/updateFievre.php", {
+															$.get(base_url + "APIs/pcm/updateFievre.php", {
 																pcmid: pcmid,
 																value: val,
 																client: clientId,
@@ -851,7 +857,7 @@ include 'php/fun-pcmi.php';
 														}
 
 														function fetchFievre() {
-															$.get("http://localhost/hie/medisoft/APIs/pcm/updateFievre.php", {
+															$.get(base_url + "APIs/pcm/updateFievre.php", {
 																action: "get",
 																client: clientId,
 																service: serviceId,
@@ -911,7 +917,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updateFievre(pcmid, val) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateFievre1.php", {
+																$.get(base_url + "APIs/pcm/updateFievre1.php", {
 																	pcmid: pcmid,
 																	value: val,
 																	client: clientId,
@@ -923,7 +929,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchFievre() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateFievre1.php", {
+																$.get(base_url + "APIs/pcm/updateFievre1.php", {
 																	action: "get",
 																	client: clientId,
 																	service: serviceId,
@@ -1013,7 +1019,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updateRougeole(pcmid, val) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateRougeole.php", {
+																$.get(base_url + "APIs/pcm/updateRougeole.php", {
 																	pcmid: pcmid,
 																	value: val,
 																	client: clientId,
@@ -1025,7 +1031,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchRougeole() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateRougeole.php", {
+																$.get(base_url + "APIs/pcm/updateRougeole.php", {
 																	action: "get",
 																	client: clientId,
 																	service: serviceId,
@@ -1083,7 +1089,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updatePaludisme(pcmid, val) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updatePaludisme.php", {
+																$.get(base_url + "APIs/pcm/updatePaludisme.php", {
 																	pcmid: pcmid,
 																	value: val,
 																	client: clientId,
@@ -1095,7 +1101,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchPaludisme() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updatePaludisme.php", {
+																$.get(base_url + "APIs/pcm/updatePaludisme.php", {
 																	action: "get",
 																	client: clientId,
 																	service: serviceId,
@@ -1138,7 +1144,7 @@ include 'php/fun-pcmi.php';
 														</td>
 														<script>
 															function updateRougeoleClassification(pcmid, val) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateRougeoleClassification.php", {
+																$.get(base_url + "APIs/pcm/updateRougeoleClassification.php", {
 																	pcmid: pcmid,
 																	value: val,
 																	client: clientId,
@@ -1151,7 +1157,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchRougeoleClassification() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateRougeoleClassification.php", {
+																$.get(base_url + "APIs/pcm/updateRougeoleClassification.php", {
 																	action: "get",
 																	client: clientId,
 																	service: serviceId,
@@ -1235,7 +1241,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateEarProblems(pcmid, val) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateEarProblems.php", {
+													$.get(base_url + "APIs/pcm/updateEarProblems.php", {
 														pcmid: pcmid,
 														value: val,
 														client: clientId,
@@ -1247,7 +1253,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchEarProblems() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateEarProblems.php", {
+													$.get(base_url + "APIs/pcm/updateEarProblems.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -1347,7 +1353,7 @@ include 'php/fun-pcmi.php';
 
 															<script>
 																function updateTb(pcmid, value) {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
+																	$.get(base_url + "APIs/pcm/updateTbRiskAssessment.php", {
 																		pcmid: pcmid,
 																		value: value,
 																		client: clientId,
@@ -1359,7 +1365,7 @@ include 'php/fun-pcmi.php';
 																}
 
 																function fetchTbData() {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateTbRiskAssessment.php", {
+																	$.get(base_url + "APIs/pcm/updateTbRiskAssessment.php", {
 																		action: "get",
 																		client: clientId,
 																		service: serviceId,
@@ -1448,7 +1454,7 @@ include 'php/fun-pcmi.php';
 
 															<script>
 																function updateHx(pcmid, value) {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
+																	$.get(base_url + "APIs/pcm/updateRadiologyHivChecks.php", {
 																		pcmid: pcmid,
 																		value: value,
 																		client: clientId,
@@ -1460,7 +1466,7 @@ include 'php/fun-pcmi.php';
 																}
 
 																function fetchHx() {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateRadiologyHivChecks.php", {
+																	$.get(base_url + "APIs/pcm/updateRadiologyHivChecks.php", {
 																		action: "get",
 																		client: clientId,
 																		service: serviceId,
@@ -1513,7 +1519,7 @@ include 'php/fun-pcmi.php';
 
 															<script>
 																function updateTbClassification(pcmid, value) {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateTbClassification.php", {
+																	$.get(base_url + "APIs/pcm/updateTbClassification.php", {
 																		pcmid: pcmid,
 																		value: value,
 																		client: clientId,
@@ -1526,7 +1532,7 @@ include 'php/fun-pcmi.php';
 																}
 
 																function fetchTbClassification() {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateTbClassification.php", {
+																	$.get(base_url + "APIs/pcm/updateTbClassification.php", {
 																		action: "get",
 																		client: clientId,
 																		service: serviceId,
@@ -1634,7 +1640,7 @@ include 'php/fun-pcmi.php';
 														</td>
 														<script>
 															function updateVaccine(pcmid, value) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateVaccinationRecord.php", {
+																$.get(base_url + "APIs/pcm/updateVaccinationRecord.php", {
 																	pcmid: pcmid,
 																	value: value,
 																	client: <?= $code ?>,
@@ -1646,7 +1652,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchVaccines() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateVaccinationRecord.php", {
+																$.get(base_url + "APIs/pcm/updateVaccinationRecord.php", {
 																	action: "get",
 																	client: <?= $code ?>,
 																	service: <?= $service ?>,
@@ -1682,7 +1688,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updateVaccinAdmin(pcmid, value, isComment = false) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
+																$.get(base_url + "APIs/pcm/updateVaccinToAdminister.php", {
 																	pcmid: pcmid,
 																	value: value,
 																	comment: isComment,
@@ -1695,7 +1701,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchVaccinAdmin() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateVaccinToAdminister.php", {
+																$.get(base_url + "APIs/pcm/updateVaccinToAdminister.php", {
 																	action: "get",
 																	client: <?= $code ?>,
 																	service: <?= $service ?>,
@@ -1767,7 +1773,7 @@ include 'php/fun-pcmi.php';
 
 															<script>
 																function updateVit(pcmid, value) {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateDewormingVitamin.php", {
+																	$.get(base_url + "APIs/pcm/updateDewormingVitamin.php", {
 																		pcmid: pcmid,
 																		value: value,
 																		client: clientId,
@@ -1780,7 +1786,7 @@ include 'php/fun-pcmi.php';
 																}
 
 																function fetchVitData() {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateDewormingVitamin.php", {
+																	$.get(base_url + "APIs/pcm/updateDewormingVitamin.php", {
 																		action: "get",
 																		client: clientId,
 																		service: serviceId,
@@ -1832,7 +1838,7 @@ include 'php/fun-pcmi.php';
 
 															<script>
 																function updateScheduled(pcmid, value, comment = '') {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateScheduledSupplements.php", {
+																	$.get(base_url + "APIs/pcm/updateScheduledSupplements.php", {
 																		pcmid: pcmid,
 																		value: value,
 																		comment: comment,
@@ -1846,7 +1852,7 @@ include 'php/fun-pcmi.php';
 																}
 
 																function fetchScheduledSupplements() {
-																	$.get("http://localhost/hie/medisoft/APIs/pcm/updateScheduledSupplements.php", {
+																	$.get(base_url + "APIs/pcm/updateScheduledSupplements.php", {
 																		action: "get",
 																		client: clientId,
 																		service: serviceId,
@@ -1991,7 +1997,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateAlimentation(pcmid, value) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
+													$.get(base_url + "APIs/pcm/updateNutritionEvaluation.php", {
 														pcmid,
 														value,
 														client: clientId,
@@ -2003,7 +2009,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function updateAlimentationComment(pcmid, comment) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
+													$.get(base_url + "APIs/pcm/updateNutritionEvaluation.php", {
 														pcmid,
 														comment,
 														client: clientId,
@@ -2015,7 +2021,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchAlimentation() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateNutritionEvaluation.php", {
+													$.get(base_url + "APIs/pcm/updateNutritionEvaluation.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -2092,7 +2098,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateOtherProblems(pcmid, value, comment = '') {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateOtherProblems.php", {
+													$.get(base_url + "APIs/pcm/updateOtherProblems.php", {
 														pcmid: pcmid,
 														value: value,
 														comment: comment,
@@ -2105,7 +2111,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchOtherProblems() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateOtherProblems.php", {
+													$.get(base_url + "APIs/pcm/updateOtherProblems.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -2181,7 +2187,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateMotherAdvice(pcmid, value) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateMotherAdvice.php", {
+													$.get(base_url + "APIs/pcm/updateMotherAdvice.php", {
 														pcmid: pcmid,
 														value: value,
 														client: clientId,
@@ -2193,7 +2199,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function updateMotherAdviceDate(pcmid, value) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateMotherAdvice.php", {
+													$.get(base_url + "APIs/pcm/updateMotherAdvice.php", {
 														pcmid: pcmid,
 														comment: value,
 														value: 1,
@@ -2206,7 +2212,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchMotherAdvice() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateMotherAdvice.php", {
+													$.get(base_url + "APIs/pcm/updateMotherAdvice.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -2267,7 +2273,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateQri(pcmid, value) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateImmediateReturn.php", {
+													$.get(base_url + "APIs/pcm/updateImmediateReturn.php", {
 														pcmid: pcmid,
 														value: value,
 														client: clientId,
@@ -2279,7 +2285,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchQriData() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateImmediateReturn.php", {
+													$.get(base_url + "APIs/pcm/updateImmediateReturn.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -2352,7 +2358,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateSuivi(pcmid, value = '', comment = '') {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateSuivi.php", {
+													$.get(base_url + "APIs/pcm/updateSuivi.php", {
 														pcmid: pcmid,
 														value: value,
 														comment: comment,
@@ -2365,7 +2371,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchSuivi() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateSuivi.php", {
+													$.get(base_url + "APIs/pcm/updateSuivi.php", {
 														action: 'get',
 														client: clientId,
 														service: serviceId,
@@ -2484,7 +2490,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateAnemia(pcmid, val) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateAnemia.php", {
+													$.get(base_url + "APIs/pcm/updateAnemia.php", {
 														pcmid: pcmid,
 														value: val,
 														client: clientId,
@@ -2496,7 +2502,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchAnemia() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateAnemia.php", {
+													$.get(base_url + "APIs/pcm/updateAnemia.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -2639,7 +2645,7 @@ include 'php/fun-pcmi.php';
 
 											<script>
 												function updateNutrition(pcmid, value) {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateNutritionStatus.php", {
+													$.get(base_url + "APIs/pcm/updateNutritionStatus.php", {
 														pcmid: pcmid,
 														value: value,
 														client: clientId,
@@ -2651,7 +2657,7 @@ include 'php/fun-pcmi.php';
 												}
 
 												function fetchNutrition() {
-													$.get("http://localhost/hie/medisoft/APIs/pcm/updateNutritionStatus.php", {
+													$.get(base_url + "APIs/pcm/updateNutritionStatus.php", {
 														action: "get",
 														client: clientId,
 														service: serviceId,
@@ -2737,7 +2743,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updateHivStatus(pcmid, value) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateHivStatus.php", {
+																$.get(base_url + "APIs/pcm/updateHivStatus.php", {
 																	pcmid: pcmid,
 																	value: value,
 																	client: clientId,
@@ -2749,7 +2755,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchHivStatus() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateHivStatus.php", {
+																$.get(base_url + "APIs/pcm/updateHivStatus.php", {
 																	action: "get",
 																	client: clientId,
 																	service: serviceId,
@@ -2805,7 +2811,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updateParentSerology(pcmid, value) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateParentSerology.php", {
+																$.get(base_url + "APIs/pcm/updateParentSerology.php", {
 																	pcmid: pcmid,
 																	value: value,
 																	client: clientId,
@@ -2817,7 +2823,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchParentSerology() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateParentSerology.php", {
+																$.get(base_url + "APIs/pcm/updateParentSerology.php", {
 																	action: 'get',
 																	client: clientId,
 																	service: serviceId,
@@ -2862,7 +2868,7 @@ include 'php/fun-pcmi.php';
 
 														<script>
 															function updateHivDiagnosis(pcmid, value) {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateHivClassification.php", {
+																$.get(base_url + "APIs/pcm/updateHivClassification.php", {
 																	pcmid: pcmid,
 																	value: value,
 																	client: clientId,
@@ -2874,7 +2880,7 @@ include 'php/fun-pcmi.php';
 															}
 
 															function fetchHivDiagnosis() {
-																$.get("http://localhost/hie/medisoft/APIs/pcm/updateHivClassification.php", {
+																$.get(base_url + "APIs/pcm/updateHivClassification.php", {
 																	action: "get",
 																	client: clientId,
 																	service: serviceId,
@@ -2919,5 +2925,7 @@ include 'php/fun-pcmi.php';
 </body>
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
+<script src="../app/views/js/manage_orders.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </html>

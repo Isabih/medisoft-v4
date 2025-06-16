@@ -172,7 +172,7 @@
 
         function dette($date1) //show cash in dettes
         {
-            include('link1.php');
+            include(__DIR__ . '/link1.php');
             $gtotal = 0;
             $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1'";
             $retval = mysqli_query($con, $products);

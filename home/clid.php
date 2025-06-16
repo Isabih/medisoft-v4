@@ -1,5 +1,5 @@
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 $code = $_REQUEST['codec'];
 echo '<table width="98%" border="1" style="font-size:15px; border-collapse: collapse;" bgcolor="#FFFFFF" cellspacing="0" cellpadding="0">
                             <tr bgcolor="#CCCCCC" >
