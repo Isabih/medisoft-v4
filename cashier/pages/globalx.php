@@ -17,7 +17,6 @@
      <title>.::MEDICAMENTS</title>
   <?php
   include('../../link.php');
-  include('../../link1.php');
 
   session_start();
   if (!$_SESSION['valid_user']) {
@@ -36,6 +35,7 @@
   }
   function caisse($date1, $date2)//show cash  in hands 
   {
+  include('../../link1.php');
 
     $gtotal = 0;
     $products = "SELECT o.unityp, o.quantity 
@@ -59,6 +59,7 @@
   }// end of show cash  in hands
   function dette($date1, $date2)//show cash  in dettes
   {
+  include('../../link1.php');
 
     $gtotal = 0;
     $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date BETWEEN '$date1' AND '$date2'";
@@ -77,6 +78,7 @@
   } //end of show cash  in dettes
   function item($p11, $p22, $item) //filter by item
   {
+  include('../../link1.php');
 
     $gtotal = 0;
     $number = 0;
