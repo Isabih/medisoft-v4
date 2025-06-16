@@ -118,7 +118,7 @@ if (isset($_POST['paid'])) {
 
 				try {
 					const response = await fetch(
-						base_url +"../app/api/insert_receipt.php", {
+						base_url +"app/api/insert_receipt.php", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json"
