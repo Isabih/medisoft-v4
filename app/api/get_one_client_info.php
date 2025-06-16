@@ -127,20 +127,8 @@ function getClientsWithDiagnosis($link, $client_id)
   return $diagnoses;
 }
 
-// function getClientPlaint($link,$client_id,$table,$plaintid,$plaint_value,$date){
-//   $client_id = intval($client_id); // basic sanitization to prevent SQL injection
-//   $sql = "SELECT COUNT(DISTINCT client_id) as count FROM $table WHERE client_id = $client_id AND $plaintid  IN $plaint_value AND date = '$date'";
-//   $result = mysqli_query($link, $sql);
-//   if ($result) {
-//     $row = mysqli_fetch_assoc($result);
-//     return $row['count'];
-//   } else {
-//     return 0;
-//   }
 
-// }
-
-function getClientPlaint($link, $client_id, $table, $column, $values = [], $date)
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date =null)
 {
   $client_id = intval($client_id); // prevent injection
   $date = mysqli_real_escape_string($link, $date); // escape date
