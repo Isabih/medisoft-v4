@@ -210,6 +210,7 @@ include 'php/fun-opd.php';
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
+                // require_once __DIR__ . '/sections/followup.php';
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
@@ -217,7 +218,7 @@ include 'php/fun-opd.php';
                             <?php
                             echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
                             if ($_GET['service'] == 2) {
-                                echo '<font size=2 color=white>CPN</font>';
+                                echo '<font size=2 color=white>Maternity</font>';
                             } else {
                                 echo '<font size=2 color=white>Should be in </font>' . $service_name;
                             }
@@ -226,10 +227,13 @@ include 'php/fun-opd.php';
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
+                           <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button>
+                                
                             <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
                             </a>
+                            
                             <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche du Patient
