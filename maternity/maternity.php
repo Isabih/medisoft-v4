@@ -210,7 +210,7 @@ include 'php/fun-opd.php';
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
-                // require_once __DIR__ . '/sections/followup.php';
+                require_once __DIR__ . '/sections/followup.php';
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
