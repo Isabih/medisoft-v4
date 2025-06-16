@@ -1,5 +1,5 @@
 <?php
-include(__DIR__ . '/../link.php');
+include('../link.php');
 
 // 1. Get request context
 $code    = $_REQUEST['client_id'] ?? null;

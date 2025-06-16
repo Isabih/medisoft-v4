@@ -1,7 +1,7 @@
 <?php
 // appointments/hypertension-appointment.php
 session_start();
-include __DIR__ . '/../../link.php';  // adjust path as needed
+include '../../link.php';  // adjust path as needed
 
 // Use today or passed filter_date
 $filterDate = $_GET['filter_date'] ?? date('Y-m-d');
@@ -26,14 +26,14 @@ mysqli_stmt_bind_result($stmt, $cid, $name, $appDate, $type);
 
 $rows = [];
 while (mysqli_stmt_fetch($stmt)) {
-  $rows[] = ['name' => $name, 'type' => $type, 'date' => $appDate];
+    $rows[] = ['name'=>$name, 'type'=>$type, 'date'=>$appDate];
 }
 mysqli_stmt_close($stmt);
 ?>
 <div class="d-flex mb-3 align-items-center">
   <label for="hypDate" class="me-2 fw-bold">Select Date:</label>
   <input type="date" id="hypDate" class="form-control w-auto"
-    value="<?= htmlspecialchars($filterDate) ?>">
+         value="<?= htmlspecialchars($filterDate) ?>">
 </div>
 <div class="table-responsive">
   <table class="table table-bordered">
@@ -46,13 +46,12 @@ mysqli_stmt_close($stmt);
     </thead>
     <tbody id="hypAptBody">
       <?php if ($rows): foreach ($rows as $r): ?>
-          <tr>
-            <td><?= htmlspecialchars($r['name']) ?></td>
-            <td><?= htmlspecialchars($r['type']) ?></td>
-            <td><?= htmlspecialchars($r['date']) ?></td>
-          </tr>
-        <?php endforeach;
-      else: ?>
+        <tr>
+          <td><?= htmlspecialchars($r['name']) ?></td>
+          <td><?= htmlspecialchars($r['type']) ?></td>
+          <td><?= htmlspecialchars($r['date']) ?></td>
+        </tr>
+      <?php endforeach; else: ?>
         <tr>
           <td colspan="3" class="text-center text-muted">
             No hypertension appointments for <?= htmlspecialchars($filterDate) ?>
@@ -64,19 +63,19 @@ mysqli_stmt_close($stmt);
 </div>
 
 <script>
-  // Live filter by date without reload
-  (function() {
-    const inp = document.getElementById('hypDate');
-    const body = document.getElementById('hypAptBody');
-    inp.addEventListener('change', () => {
-      const d = inp.value;
-      fetch(`./appointments/hypertension-appointment.php?filter_date=${d}`)
-        .then(res => res.text())
-        .then(html => {
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          body.innerHTML = doc.getElementById('hypAptBody').innerHTML;
-        })
-        .catch(console.error);
-    });
-  })();
+// Live filter by date without reload
+(function(){
+  const inp = document.getElementById('hypDate');
+  const body = document.getElementById('hypAptBody');
+  inp.addEventListener('change', () => {
+    const d = inp.value;
+    fetch(`./appointments/hypertension-appointment.php?filter_date=${d}`)
+      .then(res => res.text())
+      .then(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        body.innerHTML = doc.getElementById('hypAptBody').innerHTML;
+      })
+      .catch(console.error);
+  });
+})();
 </script>

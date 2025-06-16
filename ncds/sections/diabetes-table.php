@@ -1,7 +1,7 @@
 <?php
 // diabetes-table.php
 session_start();
-include __DIR__ . '/../link.php';
+include '../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
 // Prepare an array for calendar-month BG values (1 = Jan, …, 12 = Dec)

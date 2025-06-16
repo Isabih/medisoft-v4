@@ -7,10 +7,9 @@ $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
-error_reporting(1 | 0);
-include __DIR__ . '/../link.php';
-include __DIR__ . '/../link_base_url.php';
-include_once(__DIR__ . '/../app/api/get_one_client_info.php');
+error_reporting(E_ALL);
+include '../link.php';
+include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -31,7 +30,7 @@ if ($client['age_group'] == 'White') {
 }
 
 $service_name = htmlspecialchars($client['service']);
-include __DIR__ . '/php/fun-opd.php';
+include 'php/fun-opd.php';
 ?>
 
 <head>
@@ -43,8 +42,8 @@ include __DIR__ . '/php/fun-opd.php';
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<link rel="stylesheet" href="css/accordion.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="js/opd.js"></script>
 	<title>Medisoft NCDs</title>
@@ -58,9 +57,6 @@ include __DIR__ . '/php/fun-opd.php';
 			font-family: 'Arial', sans-serif;
 		}
 	</style>
-	<script>
-		const base_url = "<?= BASE_URL ?>";
-	</script>
 </head>
 <?php ?>
 
@@ -85,7 +81,7 @@ include __DIR__ . '/php/fun-opd.php';
 						</label>
 					</div>
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include __DIR__ . '/plaintes.php' ?>
+						<?php include './plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
 							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 						</div>
@@ -178,14 +174,14 @@ include __DIR__ . '/php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
 								<section class="questions">
-									<?php include __DIR__ . '/patient-dashboard.php' ?>
+									<?php include 'patient-dashboard.php' ?>
 								</section>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
 								aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
 								<section class="questions">
 									<div class="row">
-										<?php include __DIR__ . '/nurse-dashboard.php' ?>
+										<?php include 'nurse-dashboard.php' ?>
 									</div>
 								</section>
 							</div>
@@ -194,7 +190,7 @@ include __DIR__ . '/php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include __DIR__ . '/appoitment.php' ?>
+											<?php include './appoitment.php' ?>
 										</div>
 									</div>
 								</section>
@@ -204,7 +200,7 @@ include __DIR__ . '/php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include __DIR__ . '/appointments/set-appointment.php' ?>
+											<?php include 'appointments/set-appointment.php' ?>
 										</div>
 									</div>
 								</section>
