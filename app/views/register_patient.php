@@ -44,11 +44,7 @@
 					else
 						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
 				else:
-				?>
-					<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off"
-						value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code"
-						onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)"
-						autofocus="autofocus" />
+				?><input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
 				<?php endif; ?>
 				<input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
 					placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
