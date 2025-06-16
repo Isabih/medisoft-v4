@@ -1,7 +1,7 @@
 <?php
 // appointments/hf-appointment.php
-session_start();
-include '../../link.php';  // adjust path if needed
+// session_start();
+// include '../../link.php';  // adjust path if needed
 
 // Determine the date to filter by (today if none provided)
 $filterDate = $_GET['filter_date'] ?? date('Y-m-d');
