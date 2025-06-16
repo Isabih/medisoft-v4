@@ -1,7 +1,7 @@
 <?php
 // nurse-dashboard.php
-session_start();
-include '../link.php'; // mysqli connection
+// session_start();
+// include '../link.php'; // mysqli connection
 
 // Dates
 $today     = date('Y-m-d');

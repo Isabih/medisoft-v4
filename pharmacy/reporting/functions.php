@@ -92,15 +92,17 @@ function generateForm()
     </form>';
 }
 
-// Function to get products
-function getProducts($pdo)
+
+function getProducts($link)
 {
     global $link;
     $query = "SELECT * FROM products ORDER BY description";
-    $stmt = $pdo->prepare($query);
+    $stmt = $link->prepare($query);
     $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
+
+
 
 // Function to display product table
 function displayProductTable($products)
