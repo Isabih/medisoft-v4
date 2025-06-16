@@ -37,7 +37,7 @@
   function caisse($date1, $date2)//show cash  in hands 
   {
   include(__dir__.'/../../link1.php');
-
+    // echo $date1 . '_____' . $date2;
     $gtotal = 0;
     $products = "SELECT o.unityp, o.quantity 
       FROM orders o
@@ -56,7 +56,8 @@
     else
       echo 0;
     $t = $gtotal;
-    $_SESSION['tcashier'] = $t;
+     return $_SESSION['tcashier'] = $t ;
+   
   }// end of show cash  in hands
   function dette($date1, $date2)//show cash  in dettes
   {
@@ -155,7 +156,7 @@ while ($row = mysqli_fetch_assoc($monthlyResult)) {
         <i class="fas fa-cash-register text-blue-600 text-3xl"></i>
         <div>
           <p class="text-sm font-semibold text-blue-700">Total in Caisse</p>
-          <p class="text-xl font-bold text-blue-900"><?= number_format($_SESSION['tcashier'] ?? 0) ?> FRW</p>
+          <p class="text-xl font-bold text-blue-900"><?= caisse($p1, $p2);//number_format($_SESSION['tcashier'] ?? 0) ?> FRW</p>
         </div>
       </div>
     </div>
@@ -166,7 +167,7 @@ while ($row = mysqli_fetch_assoc($monthlyResult)) {
         <i class="fas fa-money-bill-wave text-red-600 text-3xl"></i>
         <div>
           <p class="text-sm font-semibold text-red-700">Debts</p>
-          <p class="text-xl font-bold text-red-900"><?= number_format($_SESSION['tdette'] ?? 0) ?> FRW</p>
+          <p class="text-xl font-bold text-red-900"><?= number_format($_SESSION['tcashier'] ?? 0)?> FRW</p>
         </div>
       </div>
     </div>
