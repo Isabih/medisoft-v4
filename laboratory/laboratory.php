@@ -4,6 +4,8 @@ if (!$_SESSION['valid_user']) {
     header("Location: ../login.php");
     exit;
 }
+include __DIR__ . '/../link_base_url.php';
+
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -31,6 +33,9 @@ if (!$_SESSION['valid_user']) {
             font-family: 'Arial', sans-serif;
         }
     </style>
+      <script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
 
 <body>

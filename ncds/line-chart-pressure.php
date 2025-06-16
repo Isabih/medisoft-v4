@@ -1,8 +1,8 @@
 <?php
 // line-chart-pressure.php
 
-session_start();
-include '../link.php';
+// session_start();
+// include '../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
 if (!$client_id) {
