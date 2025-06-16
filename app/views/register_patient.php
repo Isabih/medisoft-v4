@@ -261,7 +261,7 @@
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
 			<input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID"
 				required>
-			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" style="display: none;">
+			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()"	required>
 
 			<input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required
 				readonly>
