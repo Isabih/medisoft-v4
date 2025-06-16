@@ -20,7 +20,7 @@
 					&nbsp;<b>AGE</b>&nbsp;:&nbsp;
 					<font color=salmon size=+1>
 						<?php
-						include __DIR__ . '/../link2.php';
+						include '../../link2.php';
 
 						if ($years < 1 && $mons < 1) {
 							echo $days . ' days';
@@ -165,57 +165,44 @@
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<?php
-							$diagnoses = getClientsWithDiagnosis($link, $client_id);
-							if (!is_array($diagnoses)) {
-								echo $diagnoses = [];
-							}
-							$activeSet = false;
+							$diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
 							?>
 
 							<?php if (in_array('Diabetes', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?> custom-hover"
-									id="nav-diabete-tab"
+								<button class="nav-link border border-info mr-1 active custom-hover" id="nav-diabete-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
-									aria-controls="nav-diabete" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
+									aria-controls="nav-diabete" aria-selected="true"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
-								<?php $activeSet = true; ?>
 							<?php endif; ?>
 
 							<?php if (in_array('Asthma', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?> custom-hover"
-									id="nav-asthma-tab"
+								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
-									aria-controls="nav-asthma" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
+									aria-controls="nav-asthma" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('ASTHMA', 0, 8); ?>
 								</button>&nbsp;
-								<?php $activeSet = true; ?>
 							<?php endif; ?>
 
 							<?php if (in_array('Heart Failure', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?>"
-									id="nav-heart-failure-tab"
+								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"
-									aria-controls="nav-heart-failure" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
+									aria-controls="nav-heart-failure" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
-								<?php $activeSet = true; ?>
 							<?php endif; ?>
 
 							<?php if (in_array('Hypertension', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 <?= !$activeSet ? 'active' : '' ?>"
-									id="nav-hypertansion-tab"
+								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-hypertansion" type="button" role="tab"
-									aria-controls="nav-hypertansion" aria-selected="<?= !$activeSet ? 'true' : 'false' ?>"
+									aria-controls="nav-hypertansion" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
-								<?php $activeSet = true; ?>
 							<?php endif; ?>
-
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
@@ -237,7 +224,7 @@
 					<div class="tab-pane fade show active mx-2 m-3" id="nav-diabete" role="tabpanel"
 						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
-							<?php include __DIR__ . '/diabetes-table.php' ?>
+							<?php include 'diabetes-table.php' ?>
 						</div>
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-asthma" role="tabpanel"
@@ -306,12 +293,12 @@
 											if (!empty($value1['add_plus_3'])) {
 												$items[] = '+3';
 											}
+
 											echo htmlspecialchars(implode(', ', $items));
 										}
 										?>
 									</td>
 								<?php endfor; ?>
-							</tr>
 
 						</table>
 					</div>

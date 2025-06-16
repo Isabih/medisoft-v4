@@ -1,6 +1,6 @@
 <?php
 error_reporting(1 | 0);
-include(__DIR__ . '/../link.php');
+include('../link.php');
 session_start();
 // Check if a group parameter is passed and if it is "zone"
 if (isset($_REQUEST['group']) && $_REQUEST['group'] == 'zone') {

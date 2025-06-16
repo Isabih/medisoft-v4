@@ -1,5 +1,5 @@
 <?php
-require_once  __DIR__ . '/../link2.php';
+require_once '../link2.php';
 $database = new Database();
 $conn     = $database->connect();
 
@@ -13,7 +13,7 @@ $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
 
 function getAppointmentsByYear($client_id, $year)
 {
-  require_once  __DIR__ . '/../link2.php';
+  require_once '../link2.php';
   $database = new Database();
   $conn     = $database->connect();
 
