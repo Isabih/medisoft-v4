@@ -1,4 +1,4 @@
 <?php
   $page = 'globalx.php';
-  include('../fragments/layout.php');
+  include(__dir__.'/../fragments/layout.php');
 ?>
