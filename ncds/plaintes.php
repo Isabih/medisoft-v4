@@ -102,9 +102,9 @@ function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
   $initial = [];
 
   $sql = "SELECT DISTINCT p.plainte
-            FROM evaluations_old evo
-            LEFT JOIN plaintes p ON evo.value = p.id
-            WHERE evo.client_id = ? AND evo.date = ? AND evo.indicator_id = ?
+            FROM ncds nc
+            LEFT JOIN plaintes p ON nc.value = p.id
+            WHERE nc.client_id = ? AND nc.date = ? AND nc.vitael_id = ?
             ORDER BY p.plainte ASC";
 
   $stmt = mysqli_prepare($link, $sql);
@@ -133,13 +133,13 @@ $initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
 // Fallback if no plaintes for today
 if (empty($initial)) {
   $sql = "SELECT DISTINCT p.plainte
-            FROM evaluations_old evo
-            LEFT JOIN plaintes p ON evo.value = p.id
-            WHERE evo.client_id = ? AND evo.indicator_id = ?
-            AND evo.date = (
+            FROM ncds nc
+            LEFT JOIN plaintes p ON nc.value = p.id
+            WHERE nc.client_id = ? AND nc.vitael_id = ?
+            AND nc.date = (
                 SELECT MAX(date)
-                FROM evaluations_old
-                WHERE client_id = ? AND indicator_id = ?
+                FROM ncds
+                WHERE client_id = ? AND vitael_id = ?
             )
             ORDER BY p.plainte ASC";
 
