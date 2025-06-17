@@ -13,7 +13,7 @@ class ClientData
     {
         $query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
         FROM ncds cd 
-        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date AND cd.vitael_id NOT IN (11, 12)";
+        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date AND cd.vitael_id NOT IN (11, 12, 1, 2)";
 
         error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
@@ -50,7 +50,7 @@ class ClientData
                   FROM ncds cd 
                   LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
                   WHERE cd.client_id = :client_id 
-                    AND cd.vitael_id IN (11, 12, 16)
+                    AND cd.vitael_id IN (11, 12, 16,1,2)
                     AND MONTH(cd.date) = :month 
                     AND YEAR(cd.date) = :year";
 
