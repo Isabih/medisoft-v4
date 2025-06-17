@@ -65,6 +65,7 @@ $(document).ready(function () {
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
+                <td>${client.age}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
                 <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.patient_id}'>Go</a></td>
@@ -105,6 +106,8 @@ $(document).ready(function () {
 // search patient that are not complete
 function showPatientNotcompletes() {
   let serviceId = getQueryParam("service"); // Get the service ID from the URL
+  let query = $(this).val();
+  let date = getQueryParam("date"); // Ensure we have the correct service ID
 
   if (!serviceId) {
     alert("No service ID found in the URL.");
@@ -112,7 +115,7 @@ function showPatientNotcompletes() {
   }
 
   $("#patientNotcomplete").modal("show"); // Open the popup
-  loadClientList(serviceId, ""); // Load all clients for the service
+  loadClientList(serviceId, date, query);
 }
 
 function getQueryParam(name) {
@@ -124,27 +127,30 @@ $(document).ready(function () {
   $("#popupTrigger").on("click", function () {
     // When popup button is clicked
     let serviceId = getQueryParam("service"); // Fetch fresh service ID
+    let date = getQueryParam("date"); // Ensure we have the correct service ID
 
     if (serviceId) {
-      loadClientList(serviceId, ""); // Load patients on popup open
+      loadClientList(serviceId, date, ""); // Load patients on popup open
     }
   });
 
   $("#searchNotcomplete").on("keyup", function () {
     let query = $(this).val();
     let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
+    let date = getQueryParam("date"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
-      loadClientList(serviceId, query);
+      // alert(query  + "-- " + serviceId + "--" + date);
+      loadClientList(serviceId, date, query);
     }
   });
 
-  function loadClientList(serviceId, searchQuery) {
+  function loadClientList(serviceId, date, searchQuery) {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
       url: base_url +"app/api/search_patients_complete.php",
       method: "GET",
-      data: { service: serviceId, search: searchQuery },
+      data: { service: serviceId, date: date, search: searchQuery },
       dataType: "json",
       success: function (response) {
         let output = "";
@@ -156,6 +162,7 @@ $(document).ready(function () {
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
+              <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
               <td><a href='#' class='btn btn-primary go-btn-complete' data-id='${client.client_id}'>Go</a></td>
@@ -189,7 +196,7 @@ $(document).ready(function () {
 
 // search patient lab result
 function showPatientLabresults() {
-  let serviceId = 16; // Get the service ID from the URL
+  let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
   if (!serviceId) {
     alert("No service ID found in the URL.");
@@ -208,7 +215,7 @@ function getQueryParam(name) {
 $(document).ready(function () {
   $("#popupLaboTrigger").on("click", function () {
     // When popup button is clicked
-    let serviceId = 16; // Fetch fresh service ID
+    let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
     if (serviceId) {
       loadClientList(serviceId, ""); // Load patients on popup open
@@ -241,6 +248,7 @@ $(document).ready(function () {
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
+              <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
               <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.client_id}'>Go</a></td>
