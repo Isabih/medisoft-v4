@@ -47,7 +47,9 @@ if ($code):
     $vill = $data['village'];
     $service_name = $data['service'];
     $service_id = $data['service_id'];
-    $date = $_GET['date'] ?? date('Y-m-d');
+    // we need posted date and get date
+
+    $date = $_POST['date'] ??  $_GET['date'] ?? date('Y-m-d');
     $code = htmlspecialchars($data['client_id']);
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
