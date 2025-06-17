@@ -160,6 +160,17 @@ function toggleInsurance() {
     save.forEach((id) => (document.getElementById(id).style.display = "block"));
 }
 
+document.getElementById("telephone").addEventListener("input", function () {
+	const telInput = this.value.trim();
+	const regex = /^07[2-9][0-9]{7}$/;
+
+	if (telInput === "00" || !regex.test(telInput)) {
+		this.setCustomValidity("Please enter a valid Rwandan phone number like 078xxxxxxx");
+	} else {
+		this.setCustomValidity("");
+	}
+});
+
 function handleDocumentTypeChange() {
 	const type = document.getElementById("documentType").value.toLowerCase();
 	const documentNumberInput = document.getElementById("documentNumber");
