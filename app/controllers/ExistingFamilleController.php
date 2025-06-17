@@ -20,7 +20,7 @@ class ServiceController
       if ($client_id && $service_id && $date) {
         $this->patientModel->insertService($client_id, $service_id, $date);
 
-        header("Location: detail/details.php?client_id=$client_id&service=$service_id&date=$date");
+        header("Location: ../../detail/details.php?client_id=$client_id&service=$service_id&date=$date");
         exit();
       } else {
         echo "<div class='alert alert-danger'>Missing data to process service!</div>";

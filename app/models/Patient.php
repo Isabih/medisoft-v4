@@ -26,8 +26,7 @@ class Patient
     $this->db->beginTransaction();
 
     try {
-      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) 
-                  VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
+      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
 
       $stmt = $this->db->prepare($sql);
 
@@ -57,8 +56,7 @@ class Patient
 
       // Insert into upids
       if (!empty($data['upid'])) {
-        $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) 
-                          VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
+        $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
         $stmtUpid = $this->db->prepare($sqlUpid);
 
         $stmtUpid->bindParam(':upid', $data['upid'], PDO::PARAM_STR);
