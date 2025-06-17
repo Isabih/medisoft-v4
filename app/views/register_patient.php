@@ -262,14 +262,13 @@
 			<legend id="save" style="display: none;">SAVE THE CHILDREN</legend>
 			<input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
 			<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
-			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2"
-				placeholder="BENEFICIARY NAME" style="display: none;" required>
+			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
 			<div id="suggestions" class="suggestions"></div>
 			<input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
 			<input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID"
 				required>
-			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" required>
+			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2 " style="display: none;" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" required>
 
 			<input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required
 				readonly>
