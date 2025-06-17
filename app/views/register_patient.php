@@ -35,11 +35,11 @@
 				<?php
 					$id = $familyInfo[0]->id ?? null;
 					if (empty($id))
-						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)"/>';
 					else
-						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
+						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" />';
 				else:
-				?><input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
+				?><input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
 				<?php endif; ?>
 				<input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
 					placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
@@ -62,15 +62,7 @@
 					<option value="HD">Hors District</option>
 				</select>
 			</div>
-			<div class="d-flex">
-				<select id="gender" name="sex" class="form-control border border-secondary my-2 mr-2" required>
-					<option value="1">Male</option>
-					<option value="2">Female</option>
-				</select>
-				<select id="services" name="service_id" class="form-control border border-secondary my-2" required>
-					<option value="">Select a Service</option>
-				</select>
-			</div>
+
 			<!-- insurance musa  -->
 			<div class="d-flex">
 				<?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
@@ -146,7 +138,7 @@
 			<div class="d-flex">
 				<input id="scheme_prime" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Scheme Name" style="display: none;">
-				<input id="card_prime" type="text" name="insurance_code"
+				<input id="card_prime" type="text" name="insurance_code_prime"
 					class="form-control border border-secondary ml-2" placeholder="Card no" style="display: none;">
 			</div>
 			<!-- insurance PRIME  -->
@@ -160,7 +152,7 @@
 				<?php endforeach; ?>
 			</select>
 			<!-- card no UBF -->
-			<input id="card_ubf" type="text" name="insurance_code" class="form-control border border-secondary ml-2"
+			<input id="card_ubf" type="text" name="insurance_code_ubf" class="form-control border border-secondary ml-2"
 				placeholder="Card no" style="display: none;">
 
 			<!-- insurance UBF  -->
@@ -174,7 +166,7 @@
 				<?php endforeach; ?>
 			</select>
 			<!-- card no EDEN -->
-			<input id="card_eden" type="text" name="insurance_code" class="form-control border border-secondary ml-2"
+			<input id="card_eden" type="text" name="insurance_code_eden" class="form-control border border-secondary ml-2"
 				placeholder="Card no" style="display: none;">
 
 			<!-- insurance EDEN  -->
@@ -188,7 +180,7 @@
 				<?php endforeach; ?>
 			</select>
 			<!-- card no UR -->
-			<input id="card_ur" type="text" name="insurance_code" class="form-control border border-secondary ml-2"
+			<input id="card_ur" type="text" name="insurance_code_ur" class="form-control border border-secondary ml-2"
 				placeholder="Card no" style="display: none;">
 
 			<!-- insurance UR  -->
@@ -241,6 +233,15 @@
 				<span class="bg-light mr-5">Prisoner</span>
 				Yes<input type="checkbox" value="yes" name="prisoner" class="mx-2">&emsp;&emsp;&emsp;
 				No<input type="checkbox" value="no" name="prisoner" class="mx-2">
+			</div>
+			<div class="d-flex">
+				<select id="gender" name="sex" class="form-control border border-secondary my-2 mr-2" required>
+					<option value="1">Male</option>
+					<option value="2">Female</option>
+				</select>
+				<select id="services" name="service_id" class="form-control border border-secondary my-2" required>
+					<option value="">Select a Service</option>
+				</select>
 			</div>
 		</div>
 		<fieldset class="col-md-3 mx-1 rounded">

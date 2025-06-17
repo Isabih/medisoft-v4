@@ -36,6 +36,19 @@ class PatientController
         }
       }
 
+      $insurance_code = '';
+      $insurance_code_fields = [
+        'insurance_code_musa', 'insurance_code_prime', 'insurance_code_ubf'
+        , 'insurance_code_eden', 'insurance_code_ur', 
+      ];
+
+      foreach ($insurance_code_fields as $field) {
+        if (!empty($_POST[$field])) {
+          $insurance_code = htmlspecialchars($_POST[$field]);
+          break;
+        }
+      }
+
       // zone and departement_rssb all are inserted into department_aff
       if (isset($_POST["zone"]) && !empty($_POST["zone"])) {
         $zone = htmlspecialchars($_POST["zone"]);
@@ -51,7 +64,7 @@ class PatientController
         'village' => (int) $_POST["village"],
         'nida' => htmlspecialchars($_POST["nida"]),
         'famille' => htmlspecialchars($_POST["famille"] ?? ''),
-        'insurance_code' => htmlspecialchars($_POST["insurance_code"] ?? ''),
+        'insurance_code' => $insurance_code,
         'insurance_id' => $insurance_id,
         'department_aff' => $zone,
         'beneficiary' => htmlspecialchars($_POST["beneficiary"]),
