@@ -1,10 +1,8 @@
 <?php require __DIR__ . '/register/manage_adress.php' ?>
-
 <form method="POST" action="app/controllers/PatientController.php">
 	<div class="row g-2 mx-1 p-1 rounded">
 		<div class="col-md-12 d-flex rounded mb-2">
-			<div id="documentNumberContainer" class="position-relative col-md-4">
-				<!-- Identification Type select option -->
+			<div class="position-relative col-md-4">
 				<label for="documentType">Identification Type <font color=red>*</font></label>
 				<select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
 					<option value="">Select Identification Type</option>
@@ -17,7 +15,7 @@
 				<!-- select insurance option -->
 				<label for="insurance_id">Insurance Type <font color=red>*</font></label>
 				<select id="insurance_id" name="insurance_id" onchange="toggleInsurance()"
-					class="form-control border border-secondary mb-2" required>
+					class="form-control border border-secondary mb-2" required disabled>
 					<option value="">Select Insurance</option>
 					<?php foreach ($insurances as $insurance): ?>
 						<option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
@@ -25,14 +23,12 @@
 				</select>
 			</div>
 		</div>
-
 		<div class="col-md-3">
-			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *">
-			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *">
-			<input type="hidden" id="tempid_value" value="<?= $temp ?>">
-			<input type="hidden" id="generated_upid" value="<?= $generatedUPID ?>">
+			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *" style="display: none;">
+			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *" style="display: none;">
+			<input type="hidden" id="nida" name="nida">
+			<input type="hidden" id="upid" name="upid">
 			<div id="musa" style="display: none;">
-
 				<?php
 				if (file_exists($file)):
 				?>
@@ -63,6 +59,15 @@
 					<option value="Z">Zone</option>
 					<option value="HZ">Hors Zone</option>
 					<option value="HD">Hors District</option>
+				</select>
+			</div>
+			<div class="d-flex">
+				<select id="gender" name="sex" class="form-control border border-secondary my-2 mr-2" required>
+					<option value="1">Male</option>
+					<option value="2">Female</option>
+				</select>
+				<select id="services" name="service_id" class="form-control border border-secondary my-2" required>
+					<option value="">Select a Service</option>
 				</select>
 			</div>
 			<!-- insurance musa  -->
@@ -260,7 +265,7 @@
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
 			<input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID"
 				required>
-			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()"	required>
+			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" required>
 
 			<input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required
 				readonly>
@@ -272,15 +277,6 @@
 				<input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year"
 					required>
 			</div>
-			<!-- <input type="text" id="gender" name="sex" class="form-control border border-secondary my-2" placeholder="GENDER"> -->
-			<select id="gender" name="sex" class="form-control border border-secondary my-2" required>
-				<option value="1">Male</option>
-				<option value="2">Female</option>
-			</select>
-			<select id="services" name="service_id" class="form-control border border-secondary my-2" required>
-				<option value="">Select a Service</option>
-			</select>
-
 		</fieldset>
 		<fieldset class="col-md-6 mx-1 rounded">
 			<legend>Existing family and Information from RHIE or NIDA</legend>
@@ -293,7 +289,6 @@
 		</div>
 	</div>
 </form>
-
 <script>
 	// Function to fetch services and populate the select dropdown
 	window.onload = function() {
