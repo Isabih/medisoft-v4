@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
   $("#addPatientBtn").click(function () {
     $("#patientList").addClass("d-none"); // Hide existing patients
@@ -81,13 +82,7 @@ function toggleInsurance() {
   let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
   let eden = ["eden", "bene", "eden_percentages", "card_eden"];
   let ur = ["ur", "bene", "ur_percentages", "card_ur"];
-  let sanlam = [
-    "sanlam",
-    "bene",
-    "san_percentages",
-    "serie_san",
-    "affiliation_san",
-  ];
+  let sanlam = ["sanlam","bene","san_percentages","serie_san","affiliation_san"];
   let radiant = [
     "radiant",
     "bene",
@@ -254,7 +249,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: base_url + "app/api/get_client_by_any.php",
+      url: base_url +"app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",
