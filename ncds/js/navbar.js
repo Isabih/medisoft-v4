@@ -135,7 +135,7 @@ $(document).ready(function () {
     let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
     let date = getQueryParam("date"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
-      alert(date);
+      alert(query  + "-- " + serviceId + "--" + date);
       loadClientList(serviceId, date, query);
     }
   });
@@ -192,7 +192,7 @@ $(document).ready(function () {
 
 // search patient lab result
 function showPatientLabresults() {
-  let serviceId = 16; // Get the service ID from the URL
+  let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
   if (!serviceId) {
     alert("No service ID found in the URL.");
@@ -211,7 +211,7 @@ function getQueryParam(name) {
 $(document).ready(function () {
   $("#popupLaboTrigger").on("click", function () {
     // When popup button is clicked
-    let serviceId = 16; // Fetch fresh service ID
+    let serviceId = getQueryParam("service"); // Get the service ID from the URL
 
     if (serviceId) {
       loadClientList(serviceId, ""); // Load patients on popup open

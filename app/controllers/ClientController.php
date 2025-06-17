@@ -31,7 +31,7 @@ class Client
 
   public function readNotComplete($service, $date, $search = '')
   {
-    if( empty($date)) {
+    if (empty($date)) {
       $date = date('Y-m-d');
     }
     $sql = "SELECT 
@@ -56,26 +56,30 @@ class Client
       JOIN upid_patients u ON p.patient_id = u.patient_id
       WHERE s.id = :service AND c.date = :date
     ";
-  
+
     if (!empty($search)) {
-      $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
+      $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search)";
     }
-  
+
     $sql .= " ORDER BY c.token_start DESC LIMIT 50";
-  
+
     $stmt = $this->link->prepare($sql);
     $stmt->bindParam(':service', $service, PDO::PARAM_INT);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-  
+
+    // if (!empty($search)) {
+    //   $searchTerm = "%$search%";
+    //   $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    // }
     if (!empty($search)) {
       $searchTerm = "%$search%";
-      $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search', $searchTerm, PDO::PARAM_STR);
     }
-  
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-  
+
 
   // Read all clients waiting
   public function readLabo($service, $search = '')
