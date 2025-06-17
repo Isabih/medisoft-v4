@@ -1,4 +1,4 @@
-<?php require __DIR__ . '/manage_adress.php' ?>
+<?php require __DIR__ . '/register/manage_adress.php' ?>
 
 <form method="POST" action="app/controllers/PatientController.php">
 	<div class="row g-2 mx-1 p-1 rounded">
@@ -6,8 +6,7 @@
 			<div id="documentNumberContainer" class="position-relative col-md-4">
 				<!-- Identification Type select option -->
 				<label for="documentType">Identification Type <font color=red>*</font></label>
-				<select id="documentType" name="documentType" class="form-control mb-2"
-					onchange="handleDocumentTypeChange()">
+				<select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
 					<option value="">Select Identification Type</option>
 					<option value="NID">NIDA</option>
 					<option value="UPI">UPID</option>
