@@ -511,7 +511,7 @@ function showHospRow($con, $id, $date)
     $res_hosp = mysqli_query($con, "SELECT act FROM acts WHERE act_id = '$prod' AND insured = 1");
     while ($hosp_row = mysqli_fetch_array($res_hosp)) {
       $d++;
-      $res_prod = mysqli_query($con, "SELECT * FROM hospital WHERE client_id=$id AND date='$date' ");
+      $res_prod = mysqli_query($con, "SELECT * FROM hospitals WHERE client_id=$id AND date='$date' ");
       while ($prod_row = mysqli_fetch_array($res_prod)) {
         clone_with_hosp($d, $hosp_row['act'], $prod_row['entry_date'], $prod_row['exit_date']);
       }
@@ -698,7 +698,10 @@ function showButtons($id, $date)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $hosp1 = $row['act'];
           $qttya = $row['quantity'];
-          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date FROM hospital WHERE client_id=$id AND date='$date' ");
+          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date 
+          FROM orders o
+          LEFT JOIN hospitals h ON o.order_id = h.order_id  
+          WHERE h.client_id=$id AND h.date='$date' ");
           while ($prod_row = mysqli_fetch_array($res_prod)) {
             $entry = $prod_row['entry_date'];
             $exit = $prod_row['exit_date'];
@@ -905,7 +908,10 @@ function showButtons2($id, $date, $column)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $hosp1 = $row['act'];
           $qttya = $row['quantity'];
-          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date FROM hospital WHERE client_id=$id AND date='$date' ");
+          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date 
+          FROM orders o
+          LEFT JOIN hospitals h ON o.order_id = h.order_id  
+          WHERE h.client_id=$id AND h.date='$date' ");
           while ($prod_row = mysqli_fetch_array($res_prod)) {
             $entry = $prod_row['entry_date'];
             $exit = $prod_row['exit_date'];
