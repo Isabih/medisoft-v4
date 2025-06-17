@@ -74,7 +74,7 @@
       const field = this.name;
       const value = this.value;
 
-      fetch('http://localhost/hie/medisoft/app/api/insert_ncds.php', {
+      fetch(base_url +'app/api/insert_ncds.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
@@ -102,7 +102,7 @@
 
       console.log('Change detected:', client_id, field, value);
 
-      fetch('http://localhost/hie/medisoft/app/api/insert_ncds.php', {
+      fetch(base_url +'app/api/insert_ncds.php', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
@@ -122,7 +122,7 @@
   });
 
   function loadInsertedValues(client_id) {
-    fetch(`http://localhost/hie/medisoft/app/api/fetch_ncds.php?client_id=${client_id}`)
+    fetch(base_url +`app/api/fetch_ncds.php?client_id=${client_id}`)
       .then(res => res.json())
       .then(data => {
         const mappings = {
