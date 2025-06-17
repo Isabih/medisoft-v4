@@ -296,7 +296,7 @@
 	// Function to fetch services and populate the select dropdown
 	window.onload = function() {
 		// API endpoint
-		const apiUrl = 'http://localhost/hie/medisoft/app/api/get_services.php';
+		const apiUrl = base_url +'app/api/get_services.php';
 
 		// Fetch data from the API
 		fetch(apiUrl)
