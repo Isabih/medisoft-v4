@@ -111,7 +111,11 @@ function getClientsWithDiagnosis($link, $client_id)
 {
   $client_id = intval($client_id); // basic sanitization to prevent SQL injection
 
-  $sql = "SELECT DISTINCT CASE value WHEN 1 THEN 'Asthma' WHEN 2 THEN 'Diabetes' WHEN 3 THEN 'Hypertension' WHEN 4 THEN 'Heart Failure' ELSE 'Other' END AS diagnosis 
+  $sql = "SELECT DISTINCT CASE value 
+  WHEN 1 THEN 'Asthma' 
+  WHEN 2 THEN 'Diabetes' 
+  WHEN 3 THEN 'Heart Failure' 
+  WHEN 4 THEN 'Hypertension' ELSE 'Other' END AS diagnosis 
   FROM ncds 
   WHERE client_id = $client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4)";
 
