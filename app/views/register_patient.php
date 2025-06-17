@@ -2,7 +2,8 @@
 <form method="POST" action="app/controllers/PatientController.php">
 	<div class="row g-2 mx-1 p-1 rounded">
 		<div class="col-md-12 d-flex rounded mb-2">
-			<div class="position-relative col-md-4">
+			<div id="documentNumberContainer" class="position-relative col-md-4">
+				<!-- Identification Type select option -->
 				<label for="documentType">Identification Type <font color=red>*</font></label>
 				<select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
 					<option value="">Select Identification Type</option>
@@ -23,12 +24,14 @@
 				</select>
 			</div>
 		</div>
+
 		<div class="col-md-3">
-			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *" style="display: none;">
-			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *" style="display: none;">
-			<input type="hidden" id="nida" name="nida">
-			<input type="hidden" id="upid" name="upid">
+			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *" style=" display:none;">
+			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *"  style=" display:none;">
+			<input type="hidden" id="tempid_value" value="<?= $temp ?>">
+			<input type="hidden" id="generated_upid" value="<?= $generatedUPID ?>">
 			<div id="musa" style="display: none;">
+
 				<?php
 				if (file_exists($file)):
 				?>
@@ -62,7 +65,6 @@
 					<option value="HD">Hors District</option>
 				</select>
 			</div>
-
 			<!-- insurance musa  -->
 			<div class="d-flex">
 				<?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
