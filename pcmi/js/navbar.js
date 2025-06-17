@@ -61,14 +61,14 @@ $(document).ready(function () {
             response.data.forEach((client) => {
               let today = new Date().toISOString().split("T")[0];
               output += `<tr>
-                <td>${client.patient_id}</td>
+                <td>${client.client_id}</td>
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
                 <td>${client.age}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.patient_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
               </tr>`;
             });
           } else {
