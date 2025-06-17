@@ -68,7 +68,6 @@ include 'php/fun-opd.php';
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
                         require_once __DIR__ . '/sections/patient.php';
                         $date_opd = $date;
