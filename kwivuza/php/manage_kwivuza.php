@@ -701,7 +701,7 @@ function showButtons($id, $date)
           $res_prod = mysqli_query($link, "SELECT entry_date,exit_date 
           FROM orders o
           LEFT JOIN hospitals h ON o.order_id = h.order_id  
-          WHERE h.client_id=$id AND h.date='$date' ");
+          WHERE h.client_id=$id AND h.date='$date' AND o.deleted=0");
           while ($prod_row = mysqli_fetch_array($res_prod)) {
             $entry = $prod_row['entry_date'];
             $exit = $prod_row['exit_date'];
@@ -911,7 +911,7 @@ function showButtons2($id, $date, $column)
           $res_prod = mysqli_query($link, "SELECT entry_date,exit_date 
           FROM orders o
           LEFT JOIN hospitals h ON o.order_id = h.order_id  
-          WHERE h.client_id=$id AND h.date='$date' ");
+          WHERE h.client_id=$id AND h.date='$date' AND o.deleted =0");
           while ($prod_row = mysqli_fetch_array($res_prod)) {
             $entry = $prod_row['entry_date'];
             $exit = $prod_row['exit_date'];
