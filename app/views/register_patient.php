@@ -53,7 +53,8 @@
 			<input type="hidden" name="user_id" value="<?= $user ?>" id="">
 			<input type="hidden" name="service_id" value="1" id="">
 			<div class="d-flex">
-				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" required>
+				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" pattern="^07[2-9][0-9]{7}$" maxlength="10" minlength="10" title="Enter a valid Rwandan phone number starting with 07 (e.g. 0781234567)" required>
+				<!-- <input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" required> -->
 				<select id="zone" name="zone" class="form-control border border-secondary my-2">
 					<option value="">Select a Zone</option>
 					<option value="Z">Zone</option>
