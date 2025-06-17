@@ -59,7 +59,7 @@ include 'php/fun-opd.php';
 		}
 	</style>
 	  <script>
-    const base_url = "<?= BASE_URL ?>";
+    const base_url = "<?= BASE_URL?>";
   </script>
 </head>
 <?php ?>
