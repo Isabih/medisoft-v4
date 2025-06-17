@@ -58,7 +58,7 @@ class Client
     ";
 
     if (!empty($search)) {
-      $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search)";
+      $sql .= " AND (p.beneficiary LIKE :search1 OR p.nida LIKE :search2 OR p.patient_id LIKE :search3)";
     }
 
     $sql .= " ORDER BY c.token_start DESC LIMIT 50";
@@ -73,7 +73,9 @@ class Client
     // }
     if (!empty($search)) {
       $searchTerm = "%$search%";
-      $stmt->bindValue(':search', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search1', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search2', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search3', $searchTerm, PDO::PARAM_INT);
     }
 
     $stmt->execute();

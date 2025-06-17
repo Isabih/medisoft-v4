@@ -50,7 +50,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: base_url +"app/api/search_patients.php",
+        url: base_url + "app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -104,6 +104,8 @@ $(document).ready(function () {
 // search patient that are not complete
 function showPatientNotcompletes() {
   let serviceId = getQueryParam("service"); // Get the service ID from the URL
+  let query = $(this).val();
+  let date = getQueryParam("date"); // Ensure we have the correct service ID
 
   if (!serviceId) {
     alert("No service ID found in the URL.");
@@ -111,7 +113,7 @@ function showPatientNotcompletes() {
   }
 
   $("#patientNotcomplete").modal("show"); // Open the popup
-  loadClientList(serviceId, ""); // Load all clients for the service
+  loadClientList(serviceId, date, query);
 }
 
 function getQueryParam(name) {
@@ -135,7 +137,7 @@ $(document).ready(function () {
     let serviceId = getQueryParam("service"); // Ensure we have the correct service ID
     let date = getQueryParam("date"); // Ensure we have the correct service ID
     if (query.length > 0 && serviceId) {
-      alert(query  + "-- " + serviceId + "--" + date);
+      // alert(query  + "-- " + serviceId + "--" + date);
       loadClientList(serviceId, date, query);
     }
   });
@@ -144,7 +146,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: base_url +"app/api/search_patients_complete.php",
+      url: base_url + "app/api/search_patients_complete.php",
       method: "GET",
       data: { service: serviceId, date: date, search: searchQuery },
       dataType: "json",
@@ -230,7 +232,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: base_url +"app/api/search_patients_lab_results.php",
+      url: base_url + "app/api/search_patients_lab_results.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
