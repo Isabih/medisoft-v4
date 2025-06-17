@@ -331,10 +331,11 @@ class Orders
     r.pos_neg_result,
     r.comment,
     CASE 
-      WHEN r.pos_neg_result = 1 THEN 'positive'
-      WHEN r.pos_neg_result = 3 THEN 'negative'
-      WHEN r.pos_neg_result = 2 THEN r.comment
-      ELSE NULL
+    WHEN r.pos_neg_result = 1 THEN 'positive'
+    WHEN r.pos_neg_result = 3 THEN 'negative'
+    WHEN r.pos_neg_result = 2 THEN r.comment
+    WHEN r.pos_neg_result IN ('O+', 'O-','A+','A-','AB-','AB+','B-','B+') THEN r.pos_neg_result
+    ELSE NULL
     END AS result_interpretation
     FROM orders o
     LEFT JOIN lab_results r 
