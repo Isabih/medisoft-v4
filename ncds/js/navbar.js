@@ -242,14 +242,14 @@ $(document).ready(function () {
         if (response && response.status === "success") {
           response.data.forEach((client) => {
             output += `<tr>
-              <td>${client.client_id}</td>
+              <td>${client.patient_id}</td>
               <td>${client.beneficiary}</td>
               <td>${client.upid}</td>
               <td>${client.nida}</td>
               <td>${client.age}</td>
               <td>${client.sex}</td>
               <td><input type='date' class='form-control visit-date' value='${today}'></td>
-              <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.client_id}'>Go</a></td>
+              <td><a href='#' class='btn btn-primary go-btn-lab' data-id='${client.patient_id}'>Go</a></td>
             </tr>`;
           });
         } else {

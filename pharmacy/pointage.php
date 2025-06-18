@@ -179,11 +179,11 @@
                       }
                       if (mysqli_num_rows($rtvalmed) > 0) {
                         if ($insu == 'MUSA' && paid($link, $code, $date) == 0) {
-                          echo '<form action="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank" method="POST">';
+                          echo '<form action="../form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank" method="POST">';
                           echo '<input type="hidden" class="form-control" value="2" name="pharmacy" placeholder="qtty">';
                           echo '<input type="hidden" class="form-control" value="' . $code . ' " name="code">';
                           echo '<input type="hidden" class="form-control" value="' . $date . '" name="date">';
-                          // echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank">';
+                          // echo '&nbsp;<a style="background-color:#fff;position:relative;right:0px;" href="../form_copy_nurse.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . '" target="_blank">';
 
                           if ($printed == 0) {
                             echo '<button class="btn btn-primary text-white">PRINT MUSA-FICHE</button>';
