@@ -8,7 +8,7 @@ include '../link.php';
 		<th colspan="18" style="text-align:center;">HYPERTANSION</th>
 	</tr>
 	<tr style="font-size: small;">
-		<!-- <td>Mois 0 <br> Month 0 </td> -->
+		<td>Mois 0 <br> Month 0 </td>
 		<td>Mois 1 <br> Month 1 </td>
 		<td>Mois 2 <br> Month 2 </td>
 		<td>Mois 3 <br> Month 3 </td>
@@ -63,11 +63,8 @@ include '../link.php';
 				?>
 			</td>
 		<?php endfor; ?>
-
-
-
-
-		<td rowspan="2"></td>
+		<td rowspan=""></td>
+		<td rowspan=""></td>
 		<?php for ($m = 7; $m <= 12; $m++): ?>
 			<td>
 				<?php
@@ -87,6 +84,8 @@ include '../link.php';
 		<td rowspan="2"></td>
 	</tr>
 	<tr style="font-size: medium;">
+		<td rowspan=""></td>
+
 		<?php for ($m = 1; $m <= 12; $m++): ?>
 			<td>
 

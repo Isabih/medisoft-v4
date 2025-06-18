@@ -67,24 +67,26 @@ class ClientData
     public function getMonthlyTTTWithProducts($clientId, $month, $year)
     {
         $query = "SELECT 
-    n1.client_id,
-    n1.date,
-    n1.ttt,
-    p.ncds,
-    n2.value
-FROM ncds n1
-JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
-LEFT JOIN ncds n2 
-    ON n1.client_id = n2.client_id 
-    AND DATE(n1.date) = DATE(n2.date)
-    AND n2.value IS NOT NULL
-WHERE n1.client_id = :client_id
-  AND n1.ttt IS NOT NULL
-  AND MONTH(n1.date) = :month
-  AND YEAR(n1.date) = :year
-  AND n2.value IN (1, 2, 3, 4);
+        n1.client_id,
+        n2.vitael_id,
+        n1.date,
+        n1.ttt,
+        p.ncds,
+        n2.value
+        FROM ncds n1
+        JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
+        LEFT JOIN ncds n2 
+        ON n1.client_id = n2.client_id 
+        AND DATE(n1.date) = DATE(n2.date)
+        AND n2.value IS NOT NULL
+        WHERE n1.client_id = :client_id
+        AND n2.vitael_id = 19
+        AND n1.ttt IS NOT NULL
+        AND MONTH(n1.date) = :month
+        AND YEAR(n1.date) = :year
+        AND n2.value IN (1, 2, 3, 4);
 
-";
+    ";
 
 
 
