@@ -2,15 +2,10 @@
 <html lang="en">
 <?php
 session_start();
-if (!$_SESSION['name']) {
-  header("Location: ../login.php");
-  exit;
-}
-if (isset($_SESSION['timeout'])) {
-  $session_life = time() - $_SESSION['timeout'];
-  if ($session_life > $idletime) {
-    header("Location: ../logout.php");
-  }
+
+if (!$_SESSION['valid_user']) {
+	header("Location: login.php");
+	exit;
 }
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
