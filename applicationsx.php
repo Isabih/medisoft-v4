@@ -37,7 +37,7 @@
             app_card('PRICING', 'img/tarif.JPG', 'pricingx.php');
             app_card('HISTORIQUE', 'img/client.JPG', 'clientsx.php');
             app_card('REPORTS', 'img/report.png', 'applications-fichex.php');
-            app_card('VERIFICATION', 'img/cbhi.jpg', 'accessx.php');
+            app_card('VERIFICATION', 'https://cdn-icons-png.flaticon.com/512/847/847969.png', 'accessx.php');
             app_card('USERS', 'img/users.png', 'usercontrolx.php');
             app_card('CONSUMABLES', 'img/cons-image.png', 'consum-recx.php');
           } else {
@@ -49,7 +49,7 @@
             app_card('PRICING', 'img/tarif.JPG', 'pricingx.php');
             app_card('HISTORIQUE', 'img/client.JPG', 'clientsx.php');
             app_card('REPORTS', 'img/report.png', 'applications-fichex.php');
-            app_card('VERIFICATION', 'img/cbhi.jpg', 'accessx.php');
+            app_card('Medisoft Admin', 'https://cdn-icons-png.flaticon.com/512/847/847969.png', 'admin/admin-panel.php');
             app_card('USERS', 'img/users.png', 'usercontrolx.php');
             app_card('CONSUMABLES', 'img/cons-image.png', 'consum-recx.php');
             app_card('CONSULTATION', 'img/consult.png', 'applications1x.php');
