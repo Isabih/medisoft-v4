@@ -23,8 +23,8 @@ class ClientRegistryModel
   {
     $sql = "SELECT
         u.upid AS UPID,
-        c.age AS birthdate,
-        TIMESTAMPDIFF(YEAR, c.age, CURDATE()) AS age,
+        STR_TO_DATE(c.age, '%d-%m-%Y') AS birthdate,
+        TIMESTAMPDIFF(YEAR, STR_TO_DATE(c.age, '%d-%m-%Y'), CURDATE()) AS age,
         c.sex AS gender,
         c.tel AS phone,
         'Rwanda' AS country,
