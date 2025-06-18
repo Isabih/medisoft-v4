@@ -84,7 +84,7 @@ class PatientController
         'adherent' => htmlspecialchars($_POST["adherent"] ?? ''),
         'disability' => (int) ($_POST["disability"] ?? 0),
         'prisoner' => (int) ($_POST["prisoner"] ?? 0),
-        'user_id' => (int) $_POST["user_id"],
+        'user_id' => isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : (int) $_POST["user_id"],
         'doctype' => htmlspecialchars($_POST["documentType"] ?? ''),
         'upid' => htmlspecialchars($_POST["upid"]),
         'service_id' => (int) $_POST["service_id"],
