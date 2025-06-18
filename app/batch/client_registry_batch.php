@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../link_base_url.php';
 require_once __DIR__ . '/../config/hie_config.php';
 require_once __DIR__ . '/../models/ClientRegistryModel.php';
 require_once __DIR__ . '/../controllers/ClientRegistryController.php';
@@ -10,7 +11,7 @@ $config = [
   'url' => 'https://devhie.moh.gov.rw:5000',
   'username' => 'MRS_MEDISOFT',
   'password' => 'Medisoft@hie2025',
-  'local_api_url' => 'http://localhost/hie/medisoft/app/api/view_upid_data.php'
+  'local_api_url' => BASE_URL . 'app/api/view_upid_data.php'
 ];
 
 // ✅ Create the DB connection instance
