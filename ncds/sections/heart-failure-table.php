@@ -70,7 +70,7 @@ include '../link.php';
         <td rowspan="2">&nbsp;</td>
     </tr>
     <tr style="font-size: medium;">
-        <td><?= '1AB' ?? 'N/A'; ?> </td>
+        <td> </td>
         <?php for ($m = 1; $m <= 12; $m++): ?>
             <td>
                 <?= !empty($monthlyTTT[$m]['value_3']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_3'])) : ''; ?>

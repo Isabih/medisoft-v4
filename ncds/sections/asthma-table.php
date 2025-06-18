@@ -50,7 +50,7 @@ include '../link.php';
         </tr>
 
         <tr style="font-size: medium;">
-            <td><?= '1AS' ?? 'N/A'; ?> + 3 </td>
+            <td></td>
 
             <?php for ($m = 1; $m <= 12; $m++): ?>
             <td>
