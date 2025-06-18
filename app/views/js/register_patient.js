@@ -82,14 +82,8 @@ function toggleInsurance() {
   let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
   let eden = ["eden", "bene", "eden_percentages", "card_eden"];
   let ur = ["ur", "bene", "ur_percentages", "card_ur"];
-  let sanlam = ["sanlam","bene","san_percentages","serie_san","affiliation_san"];
-  let radiant = [
-    "radiant",
-    "bene",
-    "rad_percentages",
-    "serie_rad",
-    "affiliation_rad",
-  ];
+  let sanlam = ["sanlam", "bene", "san_percentages", "serie_san", "affiliation_san"];
+  let radiant = ["radiant", "bene", "rad_percentages", "serie_rad", "affiliation_rad"];
   let prisoner = ["prisoners", "bene"];
   let save = ["save", "bene"];
 
@@ -115,45 +109,90 @@ function toggleInsurance() {
     if (el) el.style.display = "none";
   });
 
-  if (selectValue === 1)
-    musa.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 2)
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 3)
-    prive.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 4)
-    mmi.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 5)
-    indigent.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 6)
-    prime.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 7)
-    ubf.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 8)
-    eden.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 9)
-    ur.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 16)
-    sanlam.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 17)
-    radiant.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 18)
-    prisoner.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 19)
-    save.forEach((id) => (document.getElementById(id).style.display = "block"));
+  // Disable musa inputs by default
+  setInputsEnabled("musa", false);
+
+  // Show and enable relevant fields
+  if (selectValue === 1) {
+    musa.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+    setInputsEnabled("musa", true);
+  } else if (selectValue === 2) {
+    rssb.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 3) {
+    prive.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 4) {
+    mmi.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 5) {
+    indigent.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 6) {
+    prime.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 7) {
+    ubf.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 8) {
+    eden.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 9) {
+    ur.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 16) {
+    sanlam.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 17) {
+    radiant.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 18) {
+    prisoner.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 19) {
+    save.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  }
 }
+
+// Helper function to enable/disable inputs inside a container
+function setInputsEnabled(containerId, enabled) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const inputs = container.querySelectorAll('input, select, textarea, button');
+  inputs.forEach((input) => {
+    input.disabled = !enabled;
+  });
+}
+
 
 document.getElementById("telephone").addEventListener("input", function () {
 	const telInput = this.value.trim();

@@ -38,8 +38,15 @@ class PatientController
 
       $insurance_code = '';
       $insurance_code_fields = [
-        'insurance_code_musa', 'insurance_code_prime', 'insurance_code_ubf'
-        , 'insurance_code_eden', 'insurance_code_ur', 
+        'insurance_code_musa', 
+        'insurance_code_prime', 
+        'insurance_code_ubf', 
+        'insurance_code_eden', 
+        'insurance_code_ur', 
+        'num_affiliation_rssb',
+        'num_affiliation_mmi',
+        'num_affiliation_sanlam',
+        'num_affiliation_radiant',
       ];
 
       foreach ($insurance_code_fields as $field) {
@@ -78,7 +85,7 @@ class PatientController
         'disability' => (int) ($_POST["disability"] ?? 0),
         'prisoner' => (int) ($_POST["prisoner"] ?? 0),
         'user_id' => (int) $_POST["user_id"],
-        'doctype' => htmlspecialchars($_POST["doctype"] ?? ''),
+        'doctype' => htmlspecialchars($_POST["documentType"] ?? ''),
         'upid' => htmlspecialchars($_POST["upid"]),
         'service_id' => (int) $_POST["service_id"],
         'date' => $_POST["date"]

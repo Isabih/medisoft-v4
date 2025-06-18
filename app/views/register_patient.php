@@ -27,30 +27,32 @@
 
 		<div class="col-md-3">
 			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *" style=" display:none;">
-			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *"  style=" display:none;">
+			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *" style=" display:none;">
 			<input type="hidden" id="tempid_value" value="<?= $temp ?>">
 			<input type="hidden" id="generated_upid" value="<?= $generatedUPID ?>">
 			<div id="musa" style="display: none;">
-
-				<?php
-				if (file_exists($file)):
-				?>
-				<?php
+				<?php if (file_exists($file)): ?>
+					<?php
 					$id = $familyInfo[0]->id ?? null;
 					if (empty($id))
-						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)"/>';
+						echo '<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)"/>';
 					else
-						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" />';
-				else:
-				?><input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
+						echo '<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" />';
+					?>
+				<?php else: ?>
+					<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
 				<?php endif; ?>
-				<input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
+
+				<input disabled id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
 					placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
+
 				<div id="bene_suggestions" class="list-group position-fixed"
 					style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
-				<input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
+
+				<input disabled type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
 					placeholder="SELECT A NAME">
 			</div>
+
 			<?php location(); ?>
 			<input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
 			<input type="hidden" name="user_id" value="<?= $user ?>" id="">
@@ -86,7 +88,7 @@
 			<div class="d-flex">
 				<input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_rssb" type="text" name="num_affiliation"
+				<input id="affiliation_rssb" type="text" name="num_affiliation_rssb"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -119,7 +121,7 @@
 			<div class="d-flex">
 				<input id="serie_mmi" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_mmi" type="text" name="num_affiliation"
+				<input id="affiliation_mmi" type="text" name="num_affiliation_mmi"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -199,7 +201,7 @@
 			<div class="d-flex">
 				<input id="serie_san" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_san" type="text" name="num_affiliation"
+				<input id="affiliation_san" type="text" name="num_affiliation_sanlam"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -217,7 +219,7 @@
 			<div class="d-flex">
 				<input id="serie_rad" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_rad" type="text" name="num_affiliation"
+				<input id="affiliation_rad" type="text" name="num_affiliation_radiant"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -268,7 +270,7 @@
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
 			<input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID"
 				required>
-			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2 " style="display: none;" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" required>
+			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2 " style="display: none;" value="0" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" required>
 
 			<input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required
 				readonly>
@@ -296,7 +298,7 @@
 	// Function to fetch services and populate the select dropdown
 	window.onload = function() {
 		// API endpoint
-		const apiUrl = base_url +'app/api/get_services.php';
+		const apiUrl = base_url + 'app/api/get_services.php';
 
 		// Fetch data from the API
 		fetch(apiUrl)
