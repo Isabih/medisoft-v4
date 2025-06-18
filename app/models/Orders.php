@@ -56,8 +56,7 @@ class Orders
       $order_id = $this->db->lastInsertId();
 
       if ($data['service'] == 10 && $data['type'] === 'med') {
-        $ncds = "INSERT INTO ncds (client_id, ttt, date) 
-                 VALUES (:client_id, :ttt, :date)";
+        $ncds = "INSERT INTO ncds (client_id, ttt, date) VALUES (:client_id, :ttt, :date)";
 
         $stmt = $this->db->prepare($ncds);
         $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);

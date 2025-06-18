@@ -101,7 +101,7 @@ class Patient
 
       // 3. Insert the new service record
       $stmt = $this->db->prepare(" INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?) ");
-      $user_id = 1; // Replace with session user ID if needed
+      $user_id = $_SESSION['user_id']; // Replace with session user ID if needed
       $stmt->execute([$patient_id, $service_id, $token, $date, $user_id]);
 
       return true;
