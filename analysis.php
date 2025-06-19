@@ -311,7 +311,7 @@
           $produc = "SELECT DISTINCT orders.item
           FROM orders
           JOIN receipts ON orders.order_id = receipts.order_id
-          WHERE receipts.type = 'Remboursement'
+          WHERE orders.type = 'Remboursement'
             AND orders.item = '$item'
             AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
             AND receipts.active NOT IN (0, 2);
@@ -328,9 +328,9 @@
         if ($type == 'TM') {
           $produc = "SELECT DISTINCT acts.act
           FROM orders
-          JOIN receipt ON orders.order_id = receipt.order_id
+          JOIN receipts ON orders.order_id = receipts.order_id
           JOIN acts ON orders.item = acts.act_id
-          WHERE receipt.type = 'TM'
+          WHERE orders.type = 'TM'
             AND orders.item = '$item'
             AND receipt.receipt_date BETWEEN '$p1' AND '$p2'
             AND receipt.active NOT IN (0, 2);
@@ -349,7 +349,7 @@
           FROM orders
           JOIN receipts ON orders.order_id = receipts.order_id
           JOIN acts ON orders.item = acts.act_id
-          WHERE receipts.type = 'TM'
+          WHERE orders.type = 'TM'
             AND orders.item = '$item'
             AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
             AND receipts.active NOT IN (0, 2);
@@ -369,7 +369,7 @@
           $produc = "SELECT DISTINCT orders.item
           FROM orders
           JOIN receipts ON orders.order_id = receipts.order_id
-          WHERE receipts.type = 'TM'
+          WHERE orders.type = 'TM'
             AND orders.item LIKE '%$item%'
             AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
             AND receipts.active NOT IN (0, 2);
@@ -389,7 +389,7 @@
           FROM orders
           JOIN receipts ON orders.order_id = receipts.order_id
           JOIN acts ON orders.item = acts.act_id
-          WHERE receipts.type = '$type'
+          WHERE orders.type = '$type'
             AND orders.item = '$item'
             AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
             AND receipts.active NOT IN (0, 2);
