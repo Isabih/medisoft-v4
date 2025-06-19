@@ -20,10 +20,10 @@ echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 // $labResult = $controller->generateLabEncounters();
 // echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 
-// // --- DIAG ENCOUNTERS ---
-// echo "🔸 Generating diag encounters..." . PHP_EOL;
-// $diagResult = $controller->generateDiagEncounters();
-// echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
+// --- DIAG ENCOUNTERS ---
+echo "🔸 Generating diag encounters..." . PHP_EOL;
+$diagResult = $controller->generateDiagEncounters();
+echo "✅ Diagnostic: {$diagResult['message']}" . PHP_EOL;
 
 // --- Plaint ENCOUNTERS ---
 echo "🔸 Generating plaint encounters..." . PHP_EOL;
