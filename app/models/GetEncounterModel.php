@@ -80,25 +80,33 @@ class EncounterModel
     public function getPlaintEncounterData($date, $client_id)
     {
         $sql = "SELECT 
-                em.encount_id AS main_encount_id,
-                em.upid,
-                em.client_id,
-                em.date AS main_date,
-                ep.encount_id AS med_encount_id,
-                ep.source_id,
-                'Consultation Encounter' AS main_display,
-                'Chief Complaint' AS display,
-                'Chief Complaint' AS div_display,
-                pl.plainte AS full_description,
-                evo.time AS order_time,
-                evo.user_id AS user,
-                'Complaint-000' AS code
-            FROM encounter_main em
-            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'plaint_eval_old'
-            INNER JOIN evaluations_old evo ON evo.id = ep.source_id AND evo.client_id = em.client_id AND evo.date = em.date
-            LEFT JOIN plaintes pl ON pl.id = evo.value
-            WHERE ep.rhie_status = 2 AND evo.indicator_id = 9
-            AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
+            em.encount_id AS main_encount_id,
+            em.upid,
+            em.client_id,
+            em.date AS main_date,
+            ep.encount_id AS med_encount_id,
+            ep.source_id,
+            'Consultation Encounter' AS main_display,
+            'Chief Complaint' AS display,
+            'Chief Complaint' AS div_display,
+            pl.plainte AS full_description,
+            evo.time AS order_time,
+            evo.user_id AS user,
+            'Complaint-000' AS code
+        FROM (
+            SELECT *,
+                ROW_NUMBER() OVER (PARTITION BY value, date ORDER BY id ASC) AS rn
+            FROM evaluations_old
+            WHERE indicator_id = 9
+        ) AS evo
+        INNER JOIN encounter_patients ep ON ep.source_id = evo.id 
+            AND ep.client_id = evo.client_id AND ep.date = evo.date 
+            AND ep.type = 'plaint_eval_old' AND ep.rhie_status = 2
+        INNER JOIN encounter_main em ON em.client_id = evo.client_id 
+            AND em.date = evo.date AND em.type = 'consultation'
+        LEFT JOIN plaintes pl ON pl.id = evo.value
+        WHERE rn = 1 AND em.date = '$date' AND em.client_id = $client_id;
+
         ";
 
         $stmt = $this->conn->prepare($sql);
