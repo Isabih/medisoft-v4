@@ -50,19 +50,19 @@ class EncounterModel
     public function getDiagEncounterData($date, $client_id)
     {
         $sql = "SELECT 
-                em.encount_id AS main_encount_id,
-                em.upid,
-                em.client_id,
-                em.date AS main_date,
-                ep.encount_id AS med_encount_id,
-                ep.source_id,
-                'Consultation Encounter' AS main_display,
-                'Diagnostic' AS display,
-                'Diagnostic' AS div_display,
-                d.english AS full_description,
-                dc.time AS order_time,
-                dc.user AS user,
-                'Diag-000' AS code
+            em.encount_id AS main_encount_id,
+            em.upid,
+            em.client_id,
+            em.date AS main_date,
+            ep.encount_id AS med_encount_id,
+            ep.source_id,
+            'Consultation Encounter' AS main_display,
+            'Diagnostic' AS display,
+            'Diagnostic' AS div_display,
+            d.english AS full_description,
+            dc.time AS order_time,
+            dc.user AS user,
+            'Diag-000' AS code
             FROM encounter_main em
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'diagnostic'
             INNER JOIN diag_client dc ON dc.id = ep.source_id AND dc.client_id = em.client_id AND dc.date = em.date
