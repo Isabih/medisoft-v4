@@ -87,7 +87,8 @@ $finalMonthlyTTT = [];
 foreach ($monthlyTTT as $month => $data) {
 	$entriesByValue = [];
 
-	// Handle value_1 display
+	// Value 1
+	// Value 1
 	$v1Entries = [];
 
 	if (!empty($data['value_1']['group_66_198'])) {
@@ -99,12 +100,13 @@ foreach ($monthlyTTT as $month => $data) {
 	}
 
 	if (!empty($data['value_1']['add_plus_3'])) {
-		$v1Entries[] = '+ 3';
+		$v1Entries[] = '+';
 	}
 
 	$entriesByValue['value_1'] = $v1Entries;
 
-	// Copy value_2, value_3, value_4
+
+	// Values 2–4
 	for ($v = 2; $v <= 4; $v++) {
 		$key = "value_$v";
 		$entriesByValue[$key] = !empty($data[$key]) ? $data[$key] : [];
@@ -112,7 +114,6 @@ foreach ($monthlyTTT as $month => $data) {
 
 	$finalMonthlyTTT[$month] = $entriesByValue;
 }
-
 
 
 $finalValue2Display = [];
@@ -193,10 +194,12 @@ if (!empty($pressureJson)) {
 
 	if (is_array($pressureData) && isset($pressureData['vitals']) && is_array($pressureData['vitals'])) {
 		foreach ($pressureData['vitals'] as $row) {
+			// Basic validation
 			if (empty($row['date']) || empty($row['vitael']) || !isset($row['value'])) {
 				error_log("Skipping incomplete pressure data row: " . json_encode($row));
 				continue;
 			}
+
 			$timestamp = strtotime($row['date']);
 			if (!$timestamp) {
 				error_log("Invalid date format in pressure data: " . $row['date']);
@@ -206,12 +209,25 @@ if (!empty($pressureJson)) {
 			$month = (int)date('n', $timestamp);
 			$label = $row['vitael'];
 			$value = $row['value'];
+			$vitaelId = $row['vitael_id'] ?? null;
 
 			if (!isset($monthlyPressure[$month])) {
 				$monthlyPressure[$month] = [];
 			}
 
-			$monthlyPressure[$month][$label] = $value;
+			// Special logic for vitael_id = 19
+			if ($vitaelId == 19) {
+				if ($value == 3) {
+					$monthlyPressure[$month]['Special Tight 3'] = $value;
+				} elseif ($value == 4) {
+					$monthlyPressure[$month]['Special Tight 4'] = $value;
+				} else {
+					$monthlyPressure[$month]['Special Other'] = $value;
+				}
+			} else {
+				// Standard vital
+				$monthlyPressure[$month][$label] = $value;
+			}
 		}
 	} else {
 		error_log("Pressure data missing 'vitals' array or not structured properly.");
@@ -219,6 +235,7 @@ if (!empty($pressureJson)) {
 } else {
 	error_log("Pressure JSON could not be fetched or is empty.");
 }
+
 
 // Process lab results
 $labResults = [];

@@ -1,4 +1,5 @@
 <?php
+// diabetes-table.php
 session_start();
 include '../link.php';
 ?>
@@ -47,17 +48,19 @@ include '../link.php';
         </td>
         <?php for ($m = 1; $m <= 6; $m++): ?>
             <td>
-                <?php
+            <?php
                 $sys = $monthlyPressure[$m]['Systolic'] ?? null;
                 $dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+                $hasSpecialTight3 = isset($monthlyPressure[$m]['Special Tight 3']);
 
-                if ($sys || $dia) {
+                if ($hasSpecialTight3 && ($sys || $dia)) {
                     echo ($sys ?? '?') . '/' . ($dia ?? '?');
                 } else {
                     echo '&nbsp;';
                 }
-                ?>
+            ?>
             </td>
+
         <?php endfor; ?>
         <td rowspan="2"></td>
         <td>&nbsp;</td>
@@ -70,7 +73,7 @@ include '../link.php';
         <td rowspan="2">&nbsp;</td>
     </tr>
     <tr style="font-size: medium;">
-        <td> </td>
+        <td><?= '1AB' ?? 'N/A'; ?> </td>
         <?php for ($m = 1; $m <= 12; $m++): ?>
             <td>
                 <?= !empty($monthlyTTT[$m]['value_3']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_3'])) : ''; ?>
