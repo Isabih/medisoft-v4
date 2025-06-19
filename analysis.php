@@ -332,8 +332,8 @@
           JOIN acts ON orders.item = acts.act_id
           WHERE orders.type = 'TM'
             AND orders.item = '$item'
-            AND receipt.receipt_date BETWEEN '$p1' AND '$p2'
-            AND receipt.active NOT IN (0, 2);
+            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
           ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
