@@ -96,8 +96,8 @@ class EncounterModel
             FROM encounter_main em
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'plaint_eval_old'
             INNER JOIN evaluations_old evo ON evo.id = ep.source_id AND evo.client_id = em.client_id AND evo.date = em.date
-            LEFT JOIN plaintes pl ON pl.id = ep.source_id
-            WHERE ep.rhie_status = 2 
+            LEFT JOIN plaintes pl ON pl.id = evo.value
+            WHERE ep.rhie_status = 2 AND indicator_id = 9
             AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
