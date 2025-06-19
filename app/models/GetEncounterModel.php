@@ -89,7 +89,7 @@ class EncounterModel
                 'Consultation Encounter' AS main_display,
                 'Chief Complaint' AS display,
                 'Chief Complaint' AS div_display,
-                pl.comment AS full_description,
+                pl.plainte AS full_description,
                 evo.time AS order_time,
                 evo.user_id AS user,
                 'Complaint-000' AS code
