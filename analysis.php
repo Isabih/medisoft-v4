@@ -7,7 +7,9 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <title>.::ALL-INCOMES</title>
   <?php
-  error_reporting(E_ERROR | E_PARSE);
+  error_reporting(E_ALL);
+  ini_set('display_errors', 1);
+  // error_reporting(E_ERROR | E_PARSE);
   session_start();
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
@@ -210,7 +212,14 @@
       $tot = 0;
       $t = 0;
       $ggtot = 0;
-      $analy = "SELECT DISTINCT item,type  FROM receipt WHERE date BETWEEN '$p1' AND '$p2' ORDER BY item ASC";
+      
+      // $analy = "SELECT DISTINCT orders.item,orders.type  FROM orders,receipts WHERE receipts.receipt_date BETWEEN '$p1' AND '$p2' ORDER BY orders.item ASC";
+          $analy = "SELECT DISTINCT orders.item, orders.type
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          WHERE receipts.receipt_date BETWEEN '$p1' AND '$p2'
+          ORDER BY orders.item ASC";
+
       $retvalanaly = mysqli_query($link, $analy);
       if (!$retvalanaly) {
         die('Could not get data: ' . mysqli_error($link));
@@ -222,7 +231,23 @@
         $typ = $rowanaly['type'];
         $j = 0;
         $qtte2 = 0;
-        $analy1 = "SELECT qtty,unitp,type  FROM receipt WHERE  item='$item' AND type='$typ' AND date BETWEEN '$p1' AND '$p2' AND active NOT IN(0,2)";
+        $analy1 = "SELECT 
+              orders.quantity, 
+              orders.client_id, 
+              orders.unityp, 
+              orders.type, 
+              i.insurance,
+              i.insurance AS insurance_name
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          JOIN patients p ON orders.client_id = p.patient_id
+          LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+          LEFT JOIN insurances i ON ip.insu_id = i.id
+          WHERE orders.item = '$item'
+            AND orders.type = '$typ'
+            AND orders.date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+          ";
         $retvalanaly1 = mysqli_query($link, $analy1);
         if (!$retvalanaly1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -230,23 +255,30 @@
         while ($rowanaly1 = mysqli_fetch_array($retvalanaly1, MYSQLI_ASSOC)) {
           $j++;
           $cli = $rowanaly1['client_id'];
-          $insu = $rowanaly1['insurance'];
+          $insu = $rowanaly1['insurance_name'];
           $type = $rowanaly1['type'];
           if ($insu == 'MUSA' && $type == 'ambulance') {
-            $qtte = $rowanaly1['qtty'];
+            $qtte = $rowanaly1['quantity'];
             $qtte2 += $qtte;
-            $tot = ($rowanaly1['qtty'] * $rowanaly1['unitp']) / 10;
+            $tot = ($rowanaly1['quantity'] * $rowanaly1['unityp']) / 10;
             $gtot += $tot;
           } else {
-            $qtte = $rowanaly1['qtty'];
+            $qtte = $rowanaly1['quantity'];
             $qtte2 += $qtte;
-            $tot = $rowanaly1['qtty'] * $rowanaly1['unitp'];
+            $tot = $rowanaly1['quantity'] * $rowanaly1['unityp'];
             $gtot += $tot;
           }
         }
         $i++;
         if ($type == 'consommable') {
-          $produc = "SELECT DISTINCT consommables.name_consommable FROM receipt,consommables WHERE receipt.item=consommables.id AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2' AND active NOT IN(0,2)  ";
+          $produc = "SELECT DISTINCT consommables.name_consommable
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          JOIN consommables ON orders.item = consommables.id
+          WHERE orders.item = '$item'
+            AND orders.date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+ ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -257,7 +289,14 @@
         }
 
         if ($type == 'med') {
-          $produc = "SELECT DISTINCT products.description FROM receipt,products WHERE receipt.item=products.prod_id AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+          $produc = "SELECT DISTINCT products.description
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          JOIN products ON orders.item = products.prod_id
+          WHERE orders.item = '$item'
+            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -268,7 +307,15 @@
         }
 
         if ($type == 'Remboursement' && $item == 'Remboursement-dette') {
-          $produc = "SELECT DISTINCT receipt.item FROM receipt WHERE receipt.type='Remboursement' AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+
+          $produc = "SELECT DISTINCT orders.item
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          WHERE receipts.type = 'Remboursement'
+            AND orders.item = '$item'
+            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+     ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -279,7 +326,15 @@
         }
 
         if ($type == 'TM') {
-          $produc = "SELECT DISTINCT acts.act FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.type='TM' AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+          $produc = "SELECT DISTINCT acts.act
+          FROM orders
+          JOIN receipt ON orders.order_id = receipt.order_id
+          JOIN acts ON orders.item = acts.act_id
+          WHERE receipt.type = 'TM'
+            AND orders.item = '$item'
+            AND receipt.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipt.active NOT IN (0, 2);
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -290,18 +345,35 @@
         }
 
         if ($type == 'TM' && $item == 'MUSA-TM') {
-          $produc = "SELECT DISTINCT receipt.item FROM receipt WHERE receipt.type='TM' AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+          $produc = "SELECT DISTINCT acts.act
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          JOIN acts ON orders.item = acts.act_id
+          WHERE receipts.type = 'TM'
+            AND orders.item = '$item'
+            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
           }
           while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-            echo '<tr><td><center>' . $i . '</center></td><td>' . $rw['item'] . '</td><td><center>' . $qtte2 . '</center></td><td><font color="#000000"><strong><center>' . $gtot . '</center></strong></font></td></tr>';
+            echo '<tr><td><center>' . $i . '</center></td><td>TM-' . $rw['act'] . '</td><td><center>' . $qtte2 . '</center></td><td><font color="#000000"><strong><center>' . $gtot . '</center></strong></font></td></tr>';
           }
         }
 
         if ($type == 'TM' && strpos($item, 'TM') !== false && $item !== 'MUSA-TM') {
-          $produc = "SELECT DISTINCT receipt.item FROM receipt WHERE receipt.type='TM' AND receipt.item LIKE '%$item%' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+
+
+          $produc = "SELECT DISTINCT orders.item
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          WHERE receipts.type = 'TM'
+            AND orders.item LIKE '%$item%'
+            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -312,7 +384,17 @@
         }
 
         if ($type == 'soins' || $type == 'ambulance' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
-          $produc = "SELECT DISTINCT acts.act FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+
+          $produc = "SELECT DISTINCT acts.act
+          FROM orders
+          JOIN receipts ON orders.order_id = receipts.order_id
+          JOIN acts ON orders.item = acts.act_id
+          WHERE receipts.type = '$type'
+            AND orders.item = '$item'
+            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
+            AND receipts.active NOT IN (0, 2);
+          ";
+          
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
