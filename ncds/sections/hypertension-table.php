@@ -8,7 +8,7 @@ include '../link.php';
 		<th colspan="18" style="text-align:center;">HYPERTANSION</th>
 	</tr>
 	<tr style="font-size: small;">
-		<td>Mois 0 <br> Month 0 </td>
+		<!-- <td>Mois 0 <br> Month 0 </td> -->
 		<td>Mois 1 <br> Month 1 </td>
 		<td>Mois 2 <br> Month 2 </td>
 		<td>Mois 3 <br> Month 3 </td>
@@ -43,19 +43,14 @@ include '../link.php';
 		<td>Fond d'Oeil</td>
 	</tr>
 	<tr style="font-size: medium;">
-		<!-- <td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td>
-								<td><?= $vitals['systolic'] . '/' . $vitals['diastolic'] ?? 'N/A'; ?></td> -->
 		<?php for ($m = 1; $m <= 6; $m++): ?>
 			<td>
 				<?php
 				$sys = $monthlyPressure[$m]['Systolic'] ?? null;
 				$dia = $monthlyPressure[$m]['Diastolic'] ?? null;
+				$hasSpecialTight3 = isset($monthlyPressure[$m]['Special Tight 4']);
 
-				if ($sys || $dia) {
+				if ($hasSpecialTight3 && ($sys || $dia)) {
 					echo ($sys ?? '?') . '/' . ($dia ?? '?');
 				} else {
 					echo '&nbsp;';
@@ -63,8 +58,8 @@ include '../link.php';
 				?>
 			</td>
 		<?php endfor; ?>
-		<td rowspan=""></td>
-		<td rowspan=""></td>
+
+		<td rowspan="2"></td>
 		<?php for ($m = 7; $m <= 12; $m++): ?>
 			<td>
 				<?php
@@ -84,8 +79,6 @@ include '../link.php';
 		<td rowspan="2"></td>
 	</tr>
 	<tr style="font-size: medium;">
-		<td rowspan=""></td>
-
 		<?php for ($m = 1; $m <= 12; $m++): ?>
 			<td>
 
