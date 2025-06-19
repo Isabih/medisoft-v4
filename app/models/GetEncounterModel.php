@@ -89,13 +89,14 @@ class EncounterModel
                 'Consultation Encounter' AS main_display,
                 'Chief Complaint' AS display,
                 'Chief Complaint' AS div_display,
-                evo.comment AS full_description,
+                pl.comment AS full_description,
                 evo.time AS order_time,
                 evo.user_id AS user,
                 'Complaint-000' AS code
             FROM encounter_main em
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'plaint_eval_old'
             INNER JOIN evaluations_old evo ON evo.id = ep.source_id AND evo.client_id = em.client_id AND evo.date = em.date
+            LEFT JOIN plaintes pl ON pl.id = ep.source_id
             WHERE ep.rhie_status = 2 
             AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
         ";
