@@ -39,18 +39,18 @@ class EncounterModel
     return $stmt->execute([$test_id]);
   }
 
-  public function markDiagAsUploaded($diag_id)
+  public function markDiagAsUploaded($client_id,$date)
   {
-    $sql = "UPDATE diag_client SET rhie_status = 1 WHERE id = ?";
+    $sql = "UPDATE diag_client SET rhie_status = 1 WHERE client_id = ? AND date = ?";
     $stmt = $this->db->prepare($sql);
-    return $stmt->execute([$diag_id]);
+    return $stmt->execute([$client_id,$date]);
   }
   
-  public function markPlaintEvalOldAsUploaded($client_id)
+  public function markPlaintEvalOldAsUploaded($client_id,$date)
   {
-    $sql = "UPDATE evaluations_old SET rhie_status = 1 WHERE client_id = ? AND indicator_id = 9";
+    $sql = "UPDATE evaluations_old SET rhie_status = 1 WHERE client_id = ? AND indicator_id = 9 AND date = ?";
     $stmt = $this->db->prepare($sql);
-    return $stmt->execute([$client_id]);
+    return $stmt->execute([$client_id,$date]);
   }
   
   public function markVitalEvalOldAsUploaded($vital_id)
