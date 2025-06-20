@@ -543,7 +543,7 @@ function showReferRow($con, $id, $date)
   $d = 55;
 
   echo '<tr><td><b>References </b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''");
+  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref ='none'");
   while ($row_med = mysqli_fetch_array($res)) {
     $d++;
     clonee($d, $row_med['ref']);
