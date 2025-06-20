@@ -11,14 +11,14 @@ $controller = new EncounterController();
 echo "🟡 Starting batch encounter generation..." . PHP_EOL;
 
 // --- MEDICINE ENCOUNTERS ---
-// echo "🔸 Generating medicine encounters..." . PHP_EOL;
-// $medResult = $controller->generateEncounters();
-// echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
+echo "🔸 Generating medicine encounters..." . PHP_EOL;
+$medResult = $controller->generateEncounters();
+echo "✅ Medicine: {$medResult['message']}" . PHP_EOL;
 
-// // --- LAB ENCOUNTERS ---
-// echo "🔸 Generating lab encounters..." . PHP_EOL;
-// $labResult = $controller->generateLabEncounters();
-// echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
+// --- LAB ENCOUNTERS ---
+echo "🔸 Generating lab encounters..." . PHP_EOL;
+$labResult = $controller->generateLabEncounters();
+echo "✅ Lab: {$labResult['message']}" . PHP_EOL;
 
 // --- DIAG ENCOUNTERS ---
 echo "🔸 Generating diag encounters..." . PHP_EOL;
