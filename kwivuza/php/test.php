@@ -134,7 +134,7 @@
 
           $hosp = [];
           $dats = [];
-          $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND orders.insured=1";
+          $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND orders.insured=1 AND orders.deleted = 0";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));

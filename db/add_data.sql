@@ -1,0 +1,1 @@
+INSERT INTO `services` (`id`, `service`) VALUES (NULL, 'RECEPTION');

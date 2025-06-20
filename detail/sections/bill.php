@@ -13,7 +13,7 @@ $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special character
 $perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
-
+$user = $_SESSION['user_id'];
 $paid = 0;
 if (isset($_POST['paid'])) {
 	$paid = 1;
@@ -34,8 +34,10 @@ if (isset($_POST['paid'])) {
 	<input type="text" id="code" value="<?php echo $client_id; ?>" />
 	<input type="text" id="date" value="<?php echo $date; ?>" hidden />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
+	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
 	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
-	<input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
+	<input type="hidden" id="tm_type" value="TM" />
+	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
 	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
 	<button id="printBtn" class="button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
@@ -104,7 +106,55 @@ if (isset($_POST['paid'])) {
 				const receipt_date = document.getElementById("date")?.value;
 				const insu = document.getElementById("insu")?.value;
 				const cat = document.getElementById("categorie")?.value;
+				const tmAmount = document.getElementById('tm-amount').textContent;
+				const tmValue = parseInt(tmAmount, 10); // Still useful for display/log if needed
 
+				const data = {
+					client_id: client_id,
+					insu: insu,
+					date: receipt_date,
+					service: document.getElementById("service").value,
+					user: document.getElementById("userId").value,
+					tm_type: document.getElementById("tm_type").value,
+					tm_item: document.getElementById("tm_item").value,
+					unityp: tmValue,
+					cat: cat,
+				};
+				//alert on data
+				alert(data.unityp)
+				
+				// Check required fields
+				if (!data.client_id || !data.date || !data.service || !data.user) {
+					throw new Error("Please fill all required fields.");
+				}
+
+				// Convert to x-www-form-urlencoded format
+				const formData = new URLSearchParams(data).toString();
+
+				// ✅ Only insert TM if unityp > 0 and insu is not "MUSA"
+				if (parseInt(data.unityp, 10) > 0 && data.insu.toUpperCase() !== "MUSA") {
+					try {
+						const tmResponse = await fetch(base_url + "app/api/insert_tm.php", {
+							method: "POST",
+							headers: {
+								"Content-Type": "application/x-www-form-urlencoded",
+							},
+							body: formData,
+						});
+
+						if (!tmResponse.ok) {
+							console.warn("⚠️ TM insert failed with status:", tmResponse.status);
+						} else {
+							console.log("✅ TM data inserted successfully.");
+						}
+					} catch (error) {
+						console.error("❌ Network error during TM insert:", error);
+					}
+				} else {
+					console.log("ℹ️ TM insert skipped: unityp <= 0 or insu is MUSA");
+				}
+
+				// Check again for receipt required fields
 				if (!client_id || !receipt_date || !insu || !cat) {
 					console.log("❌ Missing required fields.");
 					return;
@@ -118,7 +168,7 @@ if (isset($_POST['paid'])) {
 
 				try {
 					const response = await fetch(
-						base_url +"app/api/insert_receipt.php", {
+						base_url + "app/api/insert_receipt.php", {
 							method: "POST",
 							headers: {
 								"Content-Type": "application/json"
@@ -148,7 +198,6 @@ if (isset($_POST['paid'])) {
 
 						// ✅ Refresh this page (assuming it's in an iframe)
 						if (window.self !== window.top) {
-							// inside an iframe
 							location.reload(); // reload only this iframe
 						}
 
@@ -163,6 +212,7 @@ if (isset($_POST['paid'])) {
 					console.error("❌ Error sending data to insert_receipt.php:", error);
 				}
 			});
+
 
 			// ✅ Handle actual print when clicking the separate Print button
 			if (printBtn) {
