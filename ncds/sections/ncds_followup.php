@@ -171,15 +171,6 @@
 							$diagnoses = getClientsWithDiagnosis($link, $client_id);
 							?>
 
-							<?php if (in_array('Diabetes', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
-									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
-									aria-controls="nav-diabete" aria-selected="true"
-									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-									<?= substr('DIABETE', 0, 7); ?>
-								</button>&nbsp;
-							<?php endif; ?>
-
 							<?php //if (in_array('Asthma', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
@@ -189,6 +180,15 @@
 								</button>&nbsp;
 							<?php //endif; ?>
 
+							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
+								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
+									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
+									aria-controls="nav-diabete" aria-selected="true"
+									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+									<?= substr('DIABETE', 0, 7); ?>
+								</button>&nbsp;
+							<?php //endif; ?>
+							
 							<?php //if (in_array('Heart Failure', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-heart-failure" type="button" role="tab"

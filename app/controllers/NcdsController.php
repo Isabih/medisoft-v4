@@ -43,15 +43,17 @@ class NcdsController
     $date = $_POST['date'] ?? date('Y-m-d');
 
     try {
+      // Check if record exists
       $stmt = $this->conn->prepare("SELECT id FROM ncds WHERE client_id = ? AND vitael_id = ? AND date = ?");
       $stmt->execute([$client_id, $vitael_id, $date]);
       $exists = $stmt->fetch();
 
+      // Prepare default values
       $columns = 'value';
       $placeholders = ':value';
       $data = [':value' => $value];
 
-      // Special case handling
+      // Handle special cases
       if ($field === 'mois') {
         $columns = 'value, mois';
         $placeholders = ':value, :mois';
@@ -70,10 +72,11 @@ class NcdsController
         $data = [':value' => 0, ':comment' => $value];
       }
 
+      // Build SQL query
       if ($exists) {
         // UPDATE
         if ($field === 'mois') {
-          $sql = "UPDATE ncds SET value = :value, mois = :mois WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
+          $sql = "UPDATE ncds SET value = :value, mois = :mois WHERE client_id = :client_id AND date = :date";
         } elseif ($field === 'raison') {
           $sql = "UPDATE ncds SET value = :value, comment = :comment, date_raison = :date_raison WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
         } elseif ($field === 'mode_admission') {
@@ -88,15 +91,27 @@ class NcdsController
         $sql = "INSERT INTO ncds (client_id, date_erollement, date, vitael_id, $columns) VALUES (:client_id, CURDATE(), :date, :vitael_id, $placeholders)";
       }
 
-      // Add common parameters
+      // Common params
       $data[':client_id'] = $client_id;
       $data[':vitael_id'] = $vitael_id;
       $data[':date'] = $date;
 
+      // Execute INSERT or UPDATE
       $stmt = $this->conn->prepare($sql);
       $stmt->execute($data);
+
+      // Additional UPDATE if it's "mois"
+      if ($field === 'mois') {
+        $stmtUpdate = $this->conn->prepare("UPDATE ncds SET mois = :mois WHERE client_id = :client_id AND date = :date
+      ");
+        $stmtUpdate->execute([
+          ':mois' => $value,
+          ':client_id' => $client_id,
+          ':date' => $date
+        ]);
+      }
     } catch (PDOException $e) {
-      error_log("DB Error: " . $e->getMessage());
+      error_log("DB Error in upsertField: " . $e->getMessage());
     }
   }
 }

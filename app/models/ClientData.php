@@ -24,7 +24,7 @@ class ClientData
 
 		return $stmt;
 	}
-	public function getMonthlyVital17($clientId, $year)
+	public function getMonthlyVitalClassification($clientId, $year)
 	{
 		$query = "SELECT cd.client_id, cd.value, cd.vitael_id, v.vitael, cd.date
         FROM ncds cd
@@ -124,17 +124,12 @@ class ClientData
 	// }
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
-		$query = "
-        SELECT 
-                    lr.pos_neg_result, lr.comment, lr.exam_id, lr.client_id, lr.date,
-            n.mois
-        FROM lab_results lr
-        LEFT JOIN ncds n ON 
-            n.client_id = lr.client_id 
-            AND n.exam_id = lr.exam_id 
-            AND DATE(n.date) = DATE(lr.date)
-        WHERE lr.exam_id IN (119, 243, 296, 17) 
-          AND lr.client_id = :client_id
+		$query = "SELECT lr.pos_neg_result,  lr.comment, lr.exam_id, lr.client_id, lr.date,n.mois
+			FROM lab_results lr
+			LEFT JOIN ncds n ON n.client_id = lr.client_id 
+			AND n.exam_id = lr.exam_id 
+			AND DATE(n.date) = DATE(lr.date)
+			WHERE n.vitael_id IN (22, 23, 24, 25) AND lr.client_id = :client_id 
     ";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
