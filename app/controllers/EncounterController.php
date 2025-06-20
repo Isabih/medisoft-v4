@@ -334,10 +334,10 @@ class EncounterController
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlaintEvalOldAsUploaded($client_id,$date);
+        $this->model->markVitalEvalOldAsUploaded($client_id,$date);
       }
 
-      echo "✔️ Inserted encounter for Plaint Eval_old ID {$vital_sign['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Vital Sign Eval_old ID {$vital_sign['source_id']}" . PHP_EOL;
     }
   }
 }
