@@ -53,11 +53,11 @@ class EncounterModel
     return $stmt->execute([$client_id,$date]);
   }
   
-  public function markVitalEvalOldAsUploaded($vital_id)
+  public function markVitalEvalOldAsUploaded($client_id,$date)
   {
-    $sql = "UPDATE evaluations_old SET rhie_status = 1 WHERE id = ?";
+    $sql = "UPDATE evaluations_old SET rhie_status = 1 WHERE client_id = ? AND date = ?";
     $stmt = $this->db->prepare($sql);
-    return $stmt->execute([$vital_id]);
+    return $stmt->execute([$client_id,$date]);
   }
 
   public function checkMainEncounterExists($upid, $client_id, $date, $type)
