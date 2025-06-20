@@ -35,7 +35,7 @@ if (isset($_POST['paid'])) {
 	<input type="text" id="date" value="<?php echo $date; ?>" hidden />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
 	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
-	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
+	<input type="text" id="service" value="17" hidden />
 	<input type="hidden" id="tm_type" value="TM" />
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
 	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
