@@ -35,7 +35,7 @@ class EncounterController
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
-            WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE()
+            WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
