@@ -1,4 +1,5 @@
 <?php
+// diabetes-table.php
 session_start();
 include '../link.php';
 ?>
@@ -50,7 +51,7 @@ include '../link.php';
         </tr>
 
         <tr style="font-size: medium;">
-            <td></td>
+            <td><?= '1AS' ?? 'N/A'; ?> + 3 </td>
 
             <?php for ($m = 1; $m <= 12; $m++): ?>
             <td>

@@ -7,7 +7,9 @@
 		<div class="modal-content">
 			<div class="modal-header">
 				<div class="p-1 bd-highlight">
-					<b>CODE</b>:&nbsp;<font color="salmon" size=+1><?= $data['client_id']; ?></font>
+					<b>CODE</b>:&nbsp;<font color="salmon" size=+1><?php
+					echo $client_id = $data['client_id']; 
+					 ?></font>
 				</div>
 				<div class="p-1 bd-highlight">
 					<b>UPID</b>:&nbsp;<font color="black" size=+1><?= $data['upid']; ?></font>
@@ -113,35 +115,40 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $labResults[296] ?? 'Not Done'; ?>
+											<?= $flatLabResults[243] ?? 'Not Done'; ?>
+
 										</div>
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-											<?= $labResults[243] ?? 'Not Done'; ?>
+											<?= $flatLabResults[295] ?? 'Not Done'; ?>
 										</div>
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
 												&nbsp;<span style="border-bottom: 1px solid #000;">
-													<?= $labResults[119] ?? 'Not Done'; ?>
+													<?= $flatLabResults[119] ?? 'Not Donepp'; ?>
 												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
 									</div>
+
 								</div>
 							</fieldset>
 							<fieldset class="col-md-4 border border-warning rounded m-1" style="font-size:16px;">
 								<legend class="text-info" style="font-size:medium;">Treatment</legend>
 								<div class="p-1 bd-highlight">
-									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= $date; ?>
+									&nbsp;<b>Date de debut du 1er Treatment</b>&nbsp;:&nbsp;<?= '2024-03-28'; //$date; 
+																																					?>
 								</div>
 								<h4 class="p-2 bold">Substitution</h4>
 								<div class="p-1 bd-highlight">
+
 									&nbsp;<b>1ere: Raison</b> (<font color=blue>
 										<?= $vitals['Raison'] ?? 'N/A'; ?>
 									</font>
-									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= $date; ?>
+									),&nbsp;&nbsp;<b>Date</b>:&nbsp;&nbsp;<?= '2025-03-28'; //$date;
+																												?>
 								</div>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>2ere: Raison</b> (<font color=blue>-</font>
@@ -161,14 +168,17 @@
 					<nav>
 						<div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
 							<?php
-							$diagnoses = getClientsWithDiagnosis($link, $data['client_id']);
+							$diagnoses = getClientsWithDiagnosis($link, $client_id);
 							?>
 
-							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
-								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab" data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab" aria-controls="nav-diabete" aria-selected="true" style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
+							<?php if (in_array('Diabetes', $diagnoses)) : ?>
+								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
+									data-bs-toggle="tab" data-bs-target="#nav-diabete" type="button" role="tab"
+									aria-controls="nav-diabete" aria-selected="true"
+									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; ?>
 
 							<?php //if (in_array('Asthma', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
@@ -206,9 +216,11 @@
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
 							<button class="btn btn-info m-1"
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2025</button>
-						</div>
+
+
 					</nav>
 				</div>
+
 				<br>
 				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
 					style="height: 300px; background:#d0e4fe;">
@@ -225,11 +237,15 @@
 					<div class="tab-pane fade mx-2 m-3" id="nav-heart-failure" role="tabpanel"
 						aria-labelledby="nav-heart-failure-tab">
 						<?php include 'heart-failure-table.php' ?>
+						
 					</div>
 					<div class="tab-pane fade mx-2 m-3" id="nav-hypertansion" role="tabpanel"
 						aria-labelledby="nav-hypertansion-tab">
 						<?php include 'hypertension-table.php' ?>
+
+						
 					</div>
+
 				</div>
 			</div>
 

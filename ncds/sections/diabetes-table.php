@@ -101,10 +101,16 @@ if ($client_id) {
     <td></td>
   </tr>
   <tr style="font-size: medium;">
+  
     <?php for ($m = 1; $m <= 12; $m++): ?>
       <td>
-        <?= !empty($monthlyTTT[$m]['value_2']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_2'])) : ''; ?>
+
+        <?= !empty($finalMonthlyTTT[$m]['value_2']) ? htmlspecialchars(implode(', ', array_unique($finalMonthlyTTT[$m]['value_2']))) : ''; ?>
+
       </td>
     <?php endfor; ?>
+
+
+
   </tr>
 </table>
