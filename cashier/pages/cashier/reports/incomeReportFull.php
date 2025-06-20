@@ -1,5 +1,5 @@
 <div class="bg-gray-100 p-6 text-gray-800" x-data="incomeReportFull()" x-init="fetchReport()">
-    <div class="max-w-6xl mx-auto bg-white rounded shadow-md p-6">
+    <div class="w-full md:w-1/4 mx-auto bg-white rounded shadow-md p-6">
         <div class="flex justify-between items-center mb-6">
             <div>
                 <img src="assets/img/moh.png" style="height: 100px;" />
