@@ -115,26 +115,36 @@ class EncounterModel
     public function getVitalEncounterData($date, $client_id)
     {
         $sql = "SELECT
-                em.encount_id AS main_encount_id,
-                em.upid,
-                em.client_id,
-                em.date AS main_date,
-                ep.encount_id AS med_encount_id,
-                ep.source_id,
-                'Vital Sign Encounter' AS main_display,
-                'Vital Sign' AS display,
-                'Vital Sign' AS div_display,
-                po.indicators AS full_description,
-                evo.value AS result,
-                evo.time AS order_time,
-                evo.user_id AS user,
-                'Vital-000' AS code
-            FROM encounter_main em
-            INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'vital_eval_old'
-            INNER JOIN evaluations_old evo ON evo.id = ep.source_id AND evo.client_id = em.client_id AND evo.date = em.date
-            LEFT JOIN pcm_old po ON evo.indicator_id = po.id
-            WHERE ep.rhie_status = 2
-            AND em.type = 'encountervital' AND em.date = '$date' AND em.client_id = $client_id
+            em.encount_id AS main_encount_id,
+            em.upid,
+            em.client_id,
+            em.date AS main_date,
+            ep.encount_id AS med_encount_id,
+            ep.source_id,
+            'Vital Sign Encounter' AS main_display,
+            'Vital Sign' AS display,
+            'Vital Sign' AS div_display,
+            po.indicators AS full_description,
+            CASE 
+                WHEN evo.indicator_id = 45 THEN evo.comment 
+                ELSE evo.value 
+            END AS result,
+            evo.time AS order_time,
+            evo.user_id AS user,
+            'Vital-000' AS code
+        FROM encounter_main em
+        INNER JOIN encounter_patients ep 
+            ON ep.client_id = em.client_id 
+            AND ep.date = em.date 
+            AND ep.type = 'vital_eval_old'
+        INNER JOIN evaluations_old evo 
+            ON evo.id = ep.source_id 
+            AND evo.client_id = em.client_id 
+            AND evo.date = em.date
+        LEFT JOIN pcm_old po 
+            ON evo.indicator_id = po.id
+        WHERE ep.rhie_status = 2 AND em.type = 'encountervital' AND em.date = '$date' AND em.client_id = $client_id;
+
         ";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();

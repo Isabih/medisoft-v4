@@ -31,9 +31,9 @@ $plaintResult = $controller->generatePlaintEvalOldEncounters();
 echo "✅ Plaint Eval Old: {$plaintResult['message']}" . PHP_EOL;
 
 // --- Vital ENCOUNTERS ---
-// echo "🔸 Generating Vital encounters..." . PHP_EOL;
-// $vitalResult = $controller->generateVitalEvalOldEncounters();
-// echo "✅ Vital Eval Old: {$vitalResult['message']}" . PHP_EOL;
+echo "🔸 Generating Vital encounters..." . PHP_EOL;
+$vitalResult = $controller->generateVitalEvalOldEncounters();
+echo "✅ Vital Eval Old: {$vitalResult['message']}" . PHP_EOL;
 
 // --- OPTIONAL: More types like radiology, vitals etc.
 // echo "🔸 Generating radiology encounters..." . PHP_EOL;
