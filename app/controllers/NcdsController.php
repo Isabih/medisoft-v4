@@ -16,8 +16,6 @@ class NcdsController
 
   public function upsertField($client_id, $field, $value)
   {
-    // error_log("🔄 upsertField called with client_id: $client_id, field: $field, value: $value"); 
-
     $vitael_map = [
       'bmi' => 1,
       'height' => 2,
@@ -36,6 +34,7 @@ class NcdsController
       'classification' => 17,
       'diagnosis' => 19,
       'oxygene' => 20,
+      'mois' => 21,
     ];
 
     if (!isset($vitael_map[$field])) return;
@@ -44,71 +43,56 @@ class NcdsController
     $date = $_POST['date'] ?? date('Y-m-d');
 
     try {
-      // ✅ Check if record already exists for client, field, and date
       $stmt = $this->conn->prepare("SELECT id FROM ncds WHERE client_id = ? AND vitael_id = ? AND date = ?");
       $stmt->execute([$client_id, $vitael_id, $date]);
       $exists = $stmt->fetch();
 
-      // Determine which column to update based on the field
-      $extra_cols = '';
-      $extra_placeholders = '';
-      $extra_data = [];
+      $columns = 'value';
+      $placeholders = ':value';
+      $data = [':value' => $value];
 
-      if (in_array($field, ['pressure', 'mode_admission', 'raison','comorbidity']) && !empty($value)) {
-        $value_col = 'value, comment';
-        $data = [
-          ':value' => 0,
-          ':comment' => $value
-        ];
-
-        // Add conditional date columns
-        if ($field === 'raison') {
-          $extra_cols = ', date_raison';
-          $extra_placeholders = ', :date_raison';
-          $extra_data[':date_raison'] = $date;
-        } elseif ($field === 'mode_admission') {
-          $extra_cols = ', date_admission';
-          $extra_placeholders = ', :date_admission';
-          $extra_data[':date_admission'] = $date;
-        }
-
-        $columns = 'value, comment' . $extra_cols;
-        $placeholders = ':value, :comment' . $extra_placeholders;
-        $data = array_merge($data, $extra_data);
-      } else {
-        $value_col = 'value';
-        $columns = 'value';
-        $placeholders = ':value';
-        $data = [
-          ':value' => $value
-        ];
+      // Special case handling
+      if ($field === 'mois') {
+        $columns = 'value, mois';
+        $placeholders = ':value, :mois';
+        $data = [':value' => 0, ':mois' => $value];
+      } elseif ($field === 'raison') {
+        $columns = 'value, comment, date_raison';
+        $placeholders = ':value, :comment, :date_raison';
+        $data = [':value' => 0, ':comment' => $value, ':date_raison' => $date];
+      } elseif ($field === 'mode_admission') {
+        $columns = 'value, comment, date_admission';
+        $placeholders = ':value, :comment, :date_admission';
+        $data = [':value' => 0, ':comment' => $value, ':date_admission' => $date];
+      } elseif (in_array($field, ['pressure', 'comorbidity'])) {
+        $columns = 'value, comment';
+        $placeholders = ':value, :comment';
+        $data = [':value' => 0, ':comment' => $value];
       }
 
-      // ✅ Update or Insert
       if ($exists) {
-        if ($columns === 'value, comment' . $extra_cols) {
-          $set_clause = 'value = :value, comment = :comment';
-          if ($field === 'raison') {
-            $set_clause .= ', date_raison = :date_raison';
-          } elseif ($field === 'mode_admission') {
-            $set_clause .= ', date_admission = :date_admission';
-          }
-          $sql = "UPDATE ncds SET $set_clause WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
+        // UPDATE
+        if ($field === 'mois') {
+          $sql = "UPDATE ncds SET value = :value, mois = :mois WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
+        } elseif ($field === 'raison') {
+          $sql = "UPDATE ncds SET value = :value, comment = :comment, date_raison = :date_raison WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
+        } elseif ($field === 'mode_admission') {
+          $sql = "UPDATE ncds SET value = :value, comment = :comment, date_admission = :date_admission WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
+        } elseif (in_array($field, ['pressure', 'comorbidity'])) {
+          $sql = "UPDATE ncds SET value = :value, comment = :comment WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
         } else {
           $sql = "UPDATE ncds SET value = :value WHERE client_id = :client_id AND vitael_id = :vitael_id AND date = :date";
         }
       } else {
-        $sql = "INSERT INTO ncds (client_id, date_erollement, date, vitael_id, $columns) 
-            VALUES (:client_id, CURDATE(), :date, :vitael_id, $placeholders)";
+        // INSERT
+        $sql = "INSERT INTO ncds (client_id, date_erollement, date, vitael_id, $columns) VALUES (:client_id, CURDATE(), :date, :vitael_id, $placeholders)";
       }
 
-
-      // Add remaining parameters to $data
+      // Add common parameters
       $data[':client_id'] = $client_id;
       $data[':vitael_id'] = $vitael_id;
       $data[':date'] = $date;
 
-      // Prepare and execute
       $stmt = $this->conn->prepare($sql);
       $stmt->execute($data);
     } catch (PDOException $e) {
