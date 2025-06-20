@@ -88,6 +88,7 @@ if (isset($_POST['paid'])) {
 	</div>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
+
 		document.addEventListener("DOMContentLoaded", () => {
 			const payerBtn = document.getElementById("payerBtn");
 			const printBtn = document.getElementById("printBtn");
@@ -102,92 +103,86 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
-				const client_id = document.getElementById("code")?.value;
-				const receipt_date = document.getElementById("date")?.value;
-				const insu = document.getElementById("insu")?.value;
-				const cat = document.getElementById("categorie")?.value;
-				const tmAmount = document.getElementById('tm-amount').textContent;
-				const tmValue = parseInt(tmAmount, 10); // Still useful for display/log if needed
-
-				const data = {
-					client_id: client_id,
-					insu: insu,
-					date: receipt_date,
-					service: document.getElementById("service").value,
-					user: document.getElementById("userId").value,
-					tm_type: document.getElementById("tm_type").value,
-					tm_item: document.getElementById("tm_item").value,
-					unityp: tmValue,
-					cat: cat,
-				};
-				//alert on data
-				alert(data.unityp)
-				
-				// Check required fields
-				if (!data.client_id || !data.date || !data.service || !data.user) {
-					throw new Error("Please fill all required fields.");
-				}
-
-				// Convert to x-www-form-urlencoded format
-				const formData = new URLSearchParams(data).toString();
-
-				// ✅ Only insert TM if unityp > 0 and insu is not "MUSA"
-				if (parseInt(data.unityp, 10) > 0 && data.insu.toUpperCase() !== "MUSA") {
-					try {
-						const tmResponse = await fetch(base_url + "app/api/insert_tm.php", {
-							method: "POST",
-							headers: {
-								"Content-Type": "application/x-www-form-urlencoded",
-							},
-							body: formData,
-						});
-
-						if (!tmResponse.ok) {
-							console.warn("⚠️ TM insert failed with status:", tmResponse.status);
-						} else {
-							console.log("✅ TM data inserted successfully.");
-						}
-					} catch (error) {
-						console.error("❌ Network error during TM insert:", error);
-					}
-				} else {
-					console.log("ℹ️ TM insert skipped: unityp <= 0 or insu is MUSA");
-				}
-
-				// Check again for receipt required fields
-				if (!client_id || !receipt_date || !insu || !cat) {
-					console.log("❌ Missing required fields.");
-					return;
-				}
-
-				const payload = {
-					client_id: client_id,
-					receipt_date: receipt_date,
-					all: 1,
-				};
-
 				try {
-					const response = await fetch(
-						base_url + "app/api/insert_receipt.php", {
-							method: "POST",
-							headers: {
-								"Content-Type": "application/json"
-							},
-							body: JSON.stringify(payload),
-						});
+					// Grab values
+					const client_id = document.getElementById("code")?.value?.trim();
+					const receipt_date = document.getElementById("date")?.value?.trim();
+					const insu = document.getElementById("insu")?.value?.trim();
+					const cat = document.getElementById("categorie")?.value?.trim();
+					const tmAmount = document.getElementById("tm-amount").textContent.trim();
+					const tmValue = parseInt(tmAmount, 10) || 0;
 
-					const result = await response.json();
-					console.log("📦 Response from insert_receipt.php:", result);
+					const service = document.getElementById("service")?.value?.trim();
+					const user = document.getElementById("userId")?.value?.trim();
+					const tm_type = document.getElementById("tm_type")?.value?.trim();
+					const tm_item = document.getElementById("tm_item")?.value?.trim();
 
-					if (result.status === "success") {
-						console.log("✅ Receipt inserted, updating UI...");
+					// Check required fields
+					if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
+						console.error("❌ Missing one or more required fields.");
+						alert("Missing required information.");
+						return;
+					}
 
-						// ✅ Show the Print button
-						if (printBtn) {
-							printBtn.style.display = "inline-block";
+					// Insert TM if needed
+					if (tmValue > 0 && insu.toUpperCase() !== "MUSA") {
+						const formData = new URLSearchParams({
+							client_id,
+							insu,
+							date: receipt_date,
+							service,
+							user,
+							tm_type,
+							tm_item,
+							unityp: tmValue,
+							cat
+						}).toString();
+
+						try {
+							const tmResponse = await fetch(`${base_url}app/api/insert_tm.php`, {
+								method: "POST",
+								headers: {
+									"Content-Type": "application/x-www-form-urlencoded"
+								},
+								body: formData
+							});
+
+							if (!tmResponse.ok) {
+								console.warn("⚠️ TM insert failed:", tmResponse.status);
+							} else {
+								console.log("✅ TM data inserted.");
+							}
+						} catch (err) {
+							console.error("❌ TM fetch error:", err);
 						}
+					} else {
+						console.log("ℹ️ TM insert skipped (no amount or MUSA).");
+					}
 
-						// ✅ Update the PAYER button
+					// Insert receipt (always attempt regardless of TM insert)
+					const receiptPayload = {
+						client_id,
+						receipt_date,
+						all: 1
+					};
+
+					const receiptRes = await fetch(`${base_url}app/api/insert_receipt.php`, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify(receiptPayload)
+					});
+
+					const receiptResult = await receiptRes.json();
+					console.log("📦 Receipt API response:", receiptResult);
+
+					if (receiptResult.status === "success") {
+						console.log("✅ Receipt inserted successfully");
+
+						// Update UI
+						if (printBtn) printBtn.style.display = "inline-block";
+
 						payerBtn.textContent = "PRINT";
 						payerBtn.classList.remove("btn-primary");
 						payerBtn.classList.add("btn-success");
@@ -196,40 +191,34 @@ if (isset($_POST['paid'])) {
 							receiptBox.style.border = "3px solid green";
 						}
 
-						// ✅ Refresh this page (assuming it's in an iframe)
+						// Refresh iframe (if inside iframe)
 						if (window.self !== window.top) {
-							location.reload(); // reload only this iframe
+							location.reload();
 						}
 
-						// Optional call to update content
-						if (typeof fetchOrders === 'function') {
+						// Optional update
+						if (typeof fetchOrders === "function") {
 							fetchOrders(client_id, receipt_date, insu, cat);
 						}
 					} else {
-						console.warn("❌ Insert failed:", result.message);
+						console.warn("❌ Receipt insert failed:", receiptResult.message);
+						alert("Receipt failed: " + receiptResult.message);
 					}
-				} catch (error) {
-					console.error("❌ Error sending data to insert_receipt.php:", error);
+
+				} catch (mainErr) {
+					console.error("❌ Main error in payerBtn handler:", mainErr);
 				}
 			});
-
-
-			// ✅ Handle actual print when clicking the separate Print button
-			if (printBtn) {
-				// printBtn.addEventListener("click", () => {
-				// 	printDiv('printMe');
-				// });
-			}
 		});
 
-		// Printing function
+		// Print function
 		function printDiv(divId) {
 			const printContents = document.getElementById(divId).innerHTML;
 			const originalContents = document.body.innerHTML;
 			document.body.innerHTML = printContents;
 			window.print();
 			document.body.innerHTML = originalContents;
-			location.reload(); // Reload the iframe after printing (optional)
+			location.reload();
 		}
 	</script>
 
