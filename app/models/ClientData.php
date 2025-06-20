@@ -129,7 +129,7 @@ class ClientData
 			LEFT JOIN ncds n ON n.client_id = lr.client_id 
 			AND n.exam_id = lr.exam_id 
 			AND DATE(n.date) = DATE(lr.date)
-			WHERE n.vitael_id IN (22, 23, 24, 25) AND lr.client_id = :client_id 
+			WHERE n.vitael_id IN (22, 23, 24) AND lr.client_id = :client_id 
     ";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
@@ -144,11 +144,11 @@ class ClientData
 		$reference = new DateTime($referenceDate);
 
 		foreach ($results as $result) {
-			$examId = (int)$result['exam_id'];
+			$examId = (int)$result['vitael_id'];
 			$resultDate = new DateTime($result['date']);
 
 			// Determine required period in months
-			$monthsWindow = in_array($examId, [119, 243, 296]) ? 6 : 3;
+			$monthsWindow = in_array($examId, [22, 23, 24]) ? 6 : 3;
 
 			// Calculate cutoff date
 			$cutoff = (clone $reference)->modify("-{$monthsWindow} months");
