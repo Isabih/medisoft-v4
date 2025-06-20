@@ -289,7 +289,7 @@ class EncounterController
     $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
     FROM evaluations_old evo 
     JOIN upid_patients u ON evo.client_id = u.client_id 
-    WHERE evo.indicator_id IN (7,8,38,45) AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE() 
+    WHERE evo.indicator_id IN (7,8,37,38,45) AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE() 
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
