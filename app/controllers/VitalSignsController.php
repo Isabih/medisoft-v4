@@ -33,7 +33,7 @@ class VitalSignsController
             $monthlyVitals17 = array_fill(1, 12, '');
             $severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
 
-            $v17Stmt = $model->getMonthlyVital17($clientId, $year);
+            $v17Stmt = $model->getMonthlyVitalClassification($clientId, $year);
             $v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
 
             foreach ($v17Data as $row) {
