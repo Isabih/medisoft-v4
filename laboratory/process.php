@@ -134,7 +134,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $date_erollement = NULL;
             $type            = NULL;
             $vitael_id       = isset($vitael_id) && is_numeric($vitael_id) ? (int)$vitael_id : NULL;
-            $value           = isset($value) && is_numeric($value) ? (int)$value : NULL;
+            $value           = isset($value) && is_numeric($value) ? (int)$value : 0;
             $commentN        = NULL;
             $exam_id         = isset($exam_id) && is_numeric($exam_id) ? (int)$exam_id : NULL;
             $date_debut      = NULL;
