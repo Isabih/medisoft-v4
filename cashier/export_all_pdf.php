@@ -23,7 +23,10 @@ $queries = [
 
   "SELECT item AS label, quantity, unityp, quantity * unityp AS amount
      FROM cashier_details_create_TM_view
-     WHERE tm_date BETWEEN :from AND :to"
+     WHERE tm_date BETWEEN :from AND :to",
+  "SELECT item AS label, quantity, unityp, quantity * unityp AS amount 
+    FROM orders
+    WHERE date BETWEEN :from AND :to AND type = 'TM'",
 ];
 
 $data = [];
