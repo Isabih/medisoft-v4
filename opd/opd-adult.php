@@ -1138,10 +1138,10 @@ include __DIR__ . '/php/fun-opd.php';
       </div>
     </div>
   </div>
+  <script defer src="js/navbar.js"></script>
+  <script src="js/consultation.js"></script>
+  <script src="../app/views/js/manage_orders.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-<script src="js/navbar.js"></script>
-<script src="js/consultation.js"></script>
-<script src="../app/views/js/manage_orders.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </html>
