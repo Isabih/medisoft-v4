@@ -1,120 +1,74 @@
-            <label class="my-1 h6 bg-light border border-light p-2 rounded">
-              Zone:
-              <input type="radio" name="zone_selection" id="pcm39"
-                onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              HZ:
-              <input type="radio" name="zone_selection" id="pcm40"
-                onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              HD:
-              <input type="radio" name="zone_selection" id="pcm41"
-                onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              <script>
-                // Function to update zone selection via API.
-                function updateZoneSelection(selectedValue, date, client, service) {
-                  $.ajax({
-                    url: "BASE_URL +/APIs/opd/updateZoneSelection.php",
-                    type: "GET",
-                    data: "value=" + selectedValue +
-                      "&date=" + date +
-                      "&client=" + client +
-                      "&service=" + service +
-                      "&type=radio",
-                    success: function(response) {
-                      console.log("Zone selection updated: " + response.message);
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      alert("Error updating zone selection: " + errorThrown);
-                    }
-                  });
-                }
+CREATE TABLE `orders` (
+  `order_id` int NOT NULL,
+  `client_id` varchar(20) NOT NULL,
+  `item` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `type` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `quantity` int NOT NULL DEFAULT '1',
+  `unityp` float NOT NULL,
+  `date` date DEFAULT NULL,
+  `status` varchar(20) DEFAULT NULL,
+  `insured` tinyint NOT NULL DEFAULT '1',
+  `deleted` int NOT NULL DEFAULT '0',
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
-                // On page load, retrieve the existing zone selection and pre-check the radio button.
-                $(document).ready(function() {
-                  $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
-                    type: "GET",
-                    data: "action=get" +
-                      "&date=" + "<?= $date_opd ?>" +
-                      "&client=" + "<?= $code ?>" +
-                      "&service=" + "<?= $service ?>",
-                    success: function(response) {
-                      if (response.status === 'success' && response
-                        .selected !== null) {
-                        $("input[name='zone_selection'][id='pcm" + response
-                          .selected + "']").prop("checked", true);
-                      }
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      console.log("Error retrieving zone selection: " +
-                        errorThrown);
-                    }
-                  });
-                });
-              </script>
-              ,&nbsp;&nbsp;
-              Poids:
-              <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-              NC:
-              <input type="radio" name="nac_selection" id="pcm2"
-                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              AC:
-              <input type="radio" name="nac_selection" id="pcm3"
-                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              <script>
-                // Function to update NAC selection via API.
-                function updateNACSelection(selectedValue, date, client, service) {
-                  $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
-                    type: "GET",
-                    data: "value=" + selectedValue +
-                      "&date=" + date +
-                      "&client=" + client +
-                      "&service=" + service +
-                      "&type=radio",
-                    success: function(response) {
-                      console.log("NAC selection updated: " + response.message);
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      alert("Error updating NAC selection: " + errorThrown);
-                    }
-                  });
-                }
 
-                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                $(document).ready(function() {
-                  $.ajax({
-                    url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
-                    type: "GET",
-                    data: "action=get" +
-                      "&date=" + "<?= $date_opd ?>" +
-                      "&client=" + "<?= $code ?>" +
-                      "&service=" + "<?= $service ?>",
-                    success: function(response) {
-                      if (response.status === 'success' && response
-                        .selected !== null) {
-                        $("input[name='nac_selection'][id='pcm" + response
-                          .selected + "']").prop("checked", true);
-                      }
-                    },
-                    error: function(jXHR, textStatus, errorThrown) {
-                      console.log("Error retrieving NAC selection: " +
-                        errorThrown);
-                    }
-                  });
-                });
-              </script>
-              ,&nbsp;&nbsp;
-              Taille:
-              <?= input_box($link, 8, $code, $date, 45, $service); ?>,
-              Temperature:
-              <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-              Tension:
-              <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-              ?>&nbsp;,
-              Oxygen:
-              <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-              Transferée par CHW:
-              Oui
-              <?= check_box($link, 1, '', $code, $date, $service); ?>
-              </form>
-            </label>
+CREATE TABLE `patients` (
+  `patient_id` int NOT NULL,
+  `insurance_id` int NOT NULL,
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `insurances` (
+  `id` int NOT NULL,
+  `insurance` varchar(80) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `insurance_patients` (
+  `id` int NOT NULL,
+  `categorie` int NOT NULL,
+  `percentage` int NOT NULL DEFAULT '100',
+  `insu_id` int NOT NULL,
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `receipts` (
+  `receipt_id` int NOT NULL,
+  `client_id` int NOT NULL,
+  `order_id` int NOT NULL,
+  `receipt_date` date NOT NULL,
+  `deleted` int NOT NULL DEFAULT '0',
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+
+-- cashier_details_TM_view 
+
+-- cashier_details_create_TM_view 
+
+-- cashier_details_consommables_view 
+
+CREATE TABLE `consommables` (
+  `id` int NOT NULL,
+  `name_consommable` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `full_desc` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `insured` tinyint NOT NULL DEFAULT '1',
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+
+-- cashier_details_products_view 
+
+CREATE TABLE `products` (
+  `prod_id` int NOT NULL,
+  `description` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `full_desc` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `insured` tinyint NOT NULL DEFAULT '1',
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- cashier_details_acts_view 
+
+CREATE TABLE `acts` (
+  `act_id` int NOT NULL,
+  `act_old` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `act` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `category` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
