@@ -27,4 +27,9 @@ LEFT JOIN patients p ON p.patient_id = o.client_id
 LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
 LEFT JOIN insurances i ON i.id = ip.insu_id
 LEFT JOIN products pr ON pr.prod_id = o.item
-WHERE r.deleted = 0 AND o.deleted = 0 AND o.type ='med';
+WHERE r.deleted = 0 AND o.deleted = 0 AND o.type ='med'
+  AND o.unityp > 0
+  AND (
+      o.insured = 0
+      OR i.insurance = 'PRIVE'
+  );

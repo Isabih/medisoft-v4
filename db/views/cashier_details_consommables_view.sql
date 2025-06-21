@@ -29,4 +29,9 @@ LEFT JOIN insurances i ON i.id = ip.insu_id
 LEFT JOIN consommables c ON c.id = o.item
 WHERE r.deleted = 0
   AND o.deleted = 0
-  AND o.type = 'consommable';
+  AND o.type = 'consommable'
+  AND o.unityp > 0
+  AND (
+      o.insured = 0
+      OR i.insurance = 'PRIVE'
+  );

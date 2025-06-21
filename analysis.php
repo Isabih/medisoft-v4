@@ -10,20 +10,23 @@ $conn = $db->connect();
 // Define all view queries with item label mapping
 $queries = [
   "SELECT product_name AS label, quantity, unityp, quantity * unityp AS amount
-     FROM cashier_details_products_view
-     WHERE order_date BETWEEN :from AND :to",
+    FROM cashier_details_products_view
+    WHERE order_date BETWEEN :from AND :to",
 
   "SELECT act AS label, quantity, unityp, quantity * unityp AS amount
-     FROM cashier_details_acts_view
-     WHERE order_date BETWEEN :from AND :to",
+    FROM cashier_details_acts_view
+    WHERE order_date BETWEEN :from AND :to",
 
   "SELECT name_consommable AS label, quantity, unityp, quantity * unityp AS amount
-     FROM cashier_details_consommables_view
-     WHERE order_date BETWEEN :from AND :to",
+    FROM cashier_details_consommables_view
+    WHERE order_date BETWEEN :from AND :to",
 
   "SELECT item AS label, quantity, unityp, quantity * unityp AS amount
-     FROM cashier_details_create_TM_view
-     WHERE tm_date BETWEEN :from AND :to"
+    FROM cashier_details_create_TM_view
+    WHERE tm_date BETWEEN :from AND :to",
+  "SELECT item AS label, quantity, unityp, quantity * unityp AS amount 
+    FROM orders
+    WHERE date BETWEEN :from AND :to AND type = 'TM'",
 ];
 
 // Merge all data
@@ -55,7 +58,7 @@ $grandTotal = array_sum(array_column($mergedData, 'amount'));
 
 <head>
   <meta charset="UTF-8">
-  <title>Combined Item Summary</title>
+  <title>Cashier Summary</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {
@@ -89,7 +92,7 @@ $grandTotal = array_sum(array_column($mergedData, 'amount'));
           <span class="badge bg-primary">Total Items: <?= count($mergedData) ?></span>
           <span class="badge bg-success">Grand Total: <?= number_format($grandTotal, 0) ?> RWF</span>
           <a href="cashier/export_all_excel.php?from=<?= $from ?>&to=<?= $to ?>" class="btn btn-success">Export to Excel</a>
-          <a href="cashier/export_all_pdf.php?from=<?= $from ?>&to=<?= $to ?>" class="btn btn-danger">Export to PDF</a>
+          <!-- <a href="cashier/export_all_pdf.php?from=<?= $from ?>&to=<?= $to ?>" class="btn btn-danger">Export to PDF</a> -->
 
         </div>
       </div>
