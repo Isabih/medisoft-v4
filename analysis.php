@@ -1,9 +1,10 @@
 <?php
 require_once 'link2.php';
 
-$from = $_GET['from'] ?? date('Y-m-01');
-$to = $_GET['to'] ?? date('Y-m-d');
-
+// $from = $_GET['from'] ?? date('Y-m-01');
+// $to = $_GET['to'] ?? date('Y-m-d');
+$from = $_GET['p1'];
+$to = $_GET['p2'];
 $db = new Database();
 $conn = $db->connect();
 
