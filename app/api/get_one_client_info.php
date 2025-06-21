@@ -132,7 +132,7 @@ function getClientsWithDiagnosis($link, $client_id)
 }
 
 
-function getClientPlaint($link, $client_id, $table, $column, $values = [], $date =null)
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null)
 {
   $client_id = intval($client_id); // prevent injection
   $date = mysqli_real_escape_string($link, $date); // escape date
@@ -158,3 +158,20 @@ function getClientPlaint($link, $client_id, $table, $column, $values = [], $date
     return 0;
   }
 }
+
+function getGreatestMois($link, $client_id)
+{
+  $client_id = intval($client_id); // prevent SQL injection
+  // $date = mysqli_real_escape_string($link, $date); // escape input AND `date` = '$date'
+
+  $sql = "SELECT MAX(mois) as max_mois FROM `ncds` WHERE client_id = $client_id AND `mois` != 99";
+
+  $result = mysqli_query($link, $sql);
+
+  if ($result && $row = mysqli_fetch_assoc($result)) {
+    return $row['max_mois'] !== null ? intval($row['max_mois']) : null;
+  }
+
+  return null;
+}
+

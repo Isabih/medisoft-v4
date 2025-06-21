@@ -24,83 +24,75 @@ class ClientData
 
 		return $stmt;
 	}
-	public function getMonthlyVitalClassification($clientId, $year)
+	public function getMonthlyVitalClassification($clientId)
 	{
-		$query = "SELECT cd.client_id, cd.value, cd.vitael_id, v.vitael, cd.date
-        FROM ncds cd
-        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
-        WHERE cd.client_id = :client_id 
-          AND cd.vitael_id = 17
-          AND YEAR(cd.date) = :year
-        ORDER BY cd.date
-    ";
+		$sql = "SELECT cd.client_id, cd.value, cd.mois, cd.vitael_id, v.vitael
+FROM ncds cd
+LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
+WHERE cd.client_id = :client_id
+  AND cd.vitael_id = 21
+  AND cd.mois != 99
+  AND cd.date = (
+      SELECT MAX(date)
+      FROM ncds
+      WHERE client_id = :client_id AND vitael_id = 21 AND mois != 99
+  )
+ORDER BY cd.mois
+";
 
-		$stmt = $this->conn->prepare($query);
+		$stmt = $this->conn->prepare($sql);
 		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->bindParam(':year', $year, PDO::PARAM_INT);
 		$stmt->execute();
 
 		return $stmt;
 	}
 
 
-	public function getVitalSignsPressureOnly($clientId, $month, $year)
+	public function getVitalSignsPressureOnlyByMois($clientId, $mois)
 	{
 		$query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, 
-       cd.date_admission, cd.date,
+       cd.date_admission, cd.date, cd.mois,
        CASE 
          WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
          WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
          ELSE 'normal'
-            END AS display_type
-        FROM ncds cd 
-        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-        WHERE cd.client_id = :client_id 
-        AND cd.vitael_id IN (11, 12, 16, 1, 2, 19)
-        AND MONTH(cd.date) = :month 
-        AND YEAR(cd.date) = :year
-        ";
+        END AS display_type
+    FROM ncds cd 
+    LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+    WHERE cd.client_id = :client_id 
+      AND cd.vitael_id IN (11, 12, 16, 1, 2, 19)
+      AND cd.mois = :mois";
 
-		error_log("Fetching pressure vitals for client_id=$clientId in $month/$year");
+		error_log("Fetching pressure vitals for client_id=$clientId at mois=$mois");
 
 		$stmt = $this->conn->prepare($query);
 		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->bindParam(':month', $month, PDO::PARAM_INT);
-		$stmt->bindParam(':year', $year, PDO::PARAM_INT);
+		$stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
 		$stmt->execute();
 
 		return $stmt;
 	}
-	public function getMonthlyTTTWithProducts($clientId, $month, $year)
+
+
+	public function getTTTWithProductsByMois($clientId, $mois)
 	{
 		$query = "SELECT 
-            n1.client_id,n1.vitael_id,
-            n1.date,
-            n1.ttt,
-            p.ncds,
-            n2.value
-            FROM ncds n1
-            JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
-            LEFT JOIN ncds n2 
-            ON n1.client_id = n2.client_id 
-            AND DATE(n1.date) = DATE(n2.date)
-            AND n2.value IS NOT NULL
-        WHERE n1.client_id = :client_id
-        AND n1.ttt IS NOT NULL
-        AND MONTH(n1.date) = :month
-        AND YEAR(n1.date) = :year
-        AND n2.value IN (1, 2, 3, 4) AND n2.vitael_id = 19;
-
-        ";
-
-
-
-		error_log("Fetching monthly TTT with product info for client_id=$clientId in $month/$year");
+		n1.client_id, n1.vitael_id, n1.date, n1.ttt, p.ncds, n2.value
+	FROM ncds n1
+	JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
+	LEFT JOIN ncds n2 
+		ON n1.client_id = n2.client_id 
+		AND DATE(n1.date) = DATE(n2.date)
+		AND n2.value IS NOT NULL
+	WHERE n1.client_id = :client_id
+		AND n1.ttt IS NOT NULL
+		AND n1.mois = :mois
+		AND n2.value IN (1, 2, 3, 4)
+		AND n2.vitael_id = 19";
 
 		$stmt = $this->conn->prepare($query);
 		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->bindParam(':month', $month, PDO::PARAM_INT);
-		$stmt->bindParam(':year', $year, PDO::PARAM_INT);
+		$stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
 		$stmt->execute();
 
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);

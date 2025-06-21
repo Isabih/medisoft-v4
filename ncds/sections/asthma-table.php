@@ -5,17 +5,16 @@ include '../link.php';
 ?>
 <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
         <tr>
-            <th colspan="18" style="text-align:center;">ASTHMA<?php echo $como = 1; ?></th>
-
+            <th colspan="18" style="text-align:center;">ASTHMA<?php $como = 1; ?></th>
         </tr>
         <tr style="font-size: small;">
-            <td>Mois 0 <br> Month 0 </td>
+            <td>Mois  <br> Month 0 </td>
             <td>Mois 1 <br> Month 1 </td>
             <td>Mois 2 <br> Month 2 </td>
             <td>Mois 3 <br> Month 3 </td>
             <td>Mois 4 <br> Month 4 </td>
             <td>Mois 5 <br> Month 5 </td>
-            <td>Mois 6 <br> Month 6 </td>
+            <td>Mois <?=getGreatestMois($link, $client_id)?> <br> Month 6 </td>
             <td>Mois 7 <br> Month 7 </td>
             <td>Mois 8 <br> Month 8 </td>
             <td>Mois 9 <br> Month 9 </td>
@@ -40,20 +39,16 @@ include '../link.php';
         </tr>
         <tr style="font-size: medium;">
         <tr>
-            <td></td>
             <?php
-            for ($m = 1; $m <= 12; $m++) {
+            for ($m = 0; $m <= 12; $m++) {
                 $value = $monthlyVitals17[$m] ?? '';
                 echo "<td>" . (!empty($value) ? htmlspecialchars($value) : '&nbsp;') . "</td>";
             }
             ?>
-
         </tr>
 
         <tr style="font-size: medium;">
-            <td><?= '1AS' ?? 'N/A'; ?> + 3 </td>
-
-            <?php for ($m = 1; $m <= 12; $m++): ?>
+            <?php for ($m = 0; $m <= 12; $m++): ?>
             <td>
                 <?php
                 $entries = $finalMonthlyTTT[$m]['value_1'] ?? [];

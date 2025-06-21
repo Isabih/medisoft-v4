@@ -257,16 +257,11 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 
 		$mois = (int)$lab['mois'];
 
-		// Filter mois for exam 17 (mois multiples of 3 except 0)
-		if ($examId === 17) {
-			if ($mois === 0 || $mois % 3 !== 0) {
-				continue;
-			}
+		if ($mois < 0 || $mois > 36 || $mois % 3 === 0) {
+			error_log("⛔ Skipped mois: $mois (divisible by 3 or out of range)");
+			continue;
 		} else {
-			// For other exams, mois multiples of 6 except 0
-			if ($mois === 0 || $mois % 6 !== 0) {
-				continue;
-			}
+			error_log("✅ Accepted mois: $mois");
 		}
 
 		if (isset($lab['pos_neg_result'])) {
