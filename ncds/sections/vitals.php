@@ -144,7 +144,7 @@ $dataDecoded = json_decode($json, true);
 if (!is_array($dataDecoded)) {
 	die("Decoded data is not an array.");
 }
-$monthlyVitals17 = $dataDecoded['monthly_severity_17'] ?? array_fill(1, 12, '');
+$monthlyVitalsByMois = $dataDecoded['monthly_severity_17'] ?? array_fill(0, 37, '');
 
 // Process vitals
 $vitals = [];

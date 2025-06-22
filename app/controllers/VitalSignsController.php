@@ -38,17 +38,18 @@ class VitalSignsController
 			$v17Stmt = $model->getMonthlyVitalClassification($clientId);
 			$v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
 
-			$monthlyVitalsByMois = []; // dynamic range, not fixed to 12 months
+			// $monthlyVitalsByMois = []; // dynamic range, not fixed to 12 months
 			$severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
+
+			$monthlyVitalsByMois = array_fill(0, 37, '');
 
 			foreach ($v17Data as $row) {
 				if (!isset($row['value'], $row['mois'])) continue;
 
 				$mois = (int)$row['mois'];
-				if (!isset($monthlyVitalsByMois[$mois])) {
-					$monthlyVitalsByMois[$mois] = $severityMap[$row['value']] ?? $row['value'];
-				}
+				$monthlyVitalsByMois[$mois] = $severityMap[$row['value']] ?? $row['value'];
 			}
+
 
 
 			return [

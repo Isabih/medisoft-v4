@@ -30,12 +30,12 @@ class ClientData
 FROM ncds cd
 LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
 WHERE cd.client_id = :client_id
-  AND cd.vitael_id = 21
+  AND cd.vitael_id = 17
   AND cd.mois != 99
   AND cd.date = (
       SELECT MAX(date)
       FROM ncds
-      WHERE client_id = :client_id AND vitael_id = 21 AND mois != 99
+      WHERE client_id = :client_id AND vitael_id = 17 AND mois != 99
   )
 ORDER BY cd.mois
 ";
