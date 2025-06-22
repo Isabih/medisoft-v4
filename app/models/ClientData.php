@@ -26,19 +26,22 @@ class ClientData
 	}
 	public function getMonthlyVitalClassification($clientId)
 	{
-		$sql = "SELECT cd.client_id, cd.value, cd.mois, cd.vitael_id, v.vitael
-FROM ncds cd
-LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
-WHERE cd.client_id = :client_id
-  AND cd.vitael_id = 17
-  AND cd.mois != 99
-  AND cd.date = (
-      SELECT MAX(date)
-      FROM ncds
-      WHERE client_id = :client_id AND vitael_id = 17 AND mois != 99
-  )
-ORDER BY cd.mois
-";
+		$sql = "SELECT 
+			cd21.client_id,
+			cd21.mois,
+			cd17.value ,
+			v17.vitael 		
+		FROM ncds cd21
+		LEFT JOIN ncds cd17 
+			ON cd21.client_id = cd17.client_id
+			AND cd21.mois = cd17.mois
+			AND cd17.vitael_id = 17
+		LEFT JOIN vitael_sign v17 ON cd17.vitael_id = v17.id
+		WHERE cd21.client_id = :client_id
+			AND cd21.vitael_id = 21
+			AND cd21.mois != 99
+		ORDER BY cd21.mois;
+		";
 
 		$stmt = $this->conn->prepare($sql);
 		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
