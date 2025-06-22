@@ -101,14 +101,53 @@ class NcdsController
       $stmt->execute($data);
 
       // Additional UPDATE if it's "mois"
+      // Additional logic if field is "mois"
       if ($field === 'mois') {
-        $stmtUpdate = $this->conn->prepare("UPDATE ncds SET mois = :mois WHERE client_id = :client_id AND date = :date
-      ");
+        // Update mois field
+        $stmtUpdate = $this->conn->prepare("UPDATE ncds SET mois = :mois WHERE client_id = :client_id AND date = :date");
         $stmtUpdate->execute([
           ':mois' => $value,
           ':client_id' => $client_id,
           ':date' => $date
         ]);
+
+        // Check if classification (vitael_id = 17) exists for this client on the same date
+        $stmtCheck17 = $this->conn->prepare("SELECT id FROM ncds 
+        WHERE client_id = :client_id AND vitael_id = 17 AND date = :date
+        ");
+        $stmtCheck17->execute([
+          ':client_id' => $client_id,
+          ':date' => $date
+        ]);
+        
+        $classificationExists = $stmtCheck17->fetch();
+        
+        if (!$classificationExists) {
+          // Try to get the latest previous classification value for the same client
+          $stmtLastValue = $this->conn->prepare("SELECT value FROM ncds 
+          WHERE client_id = :client_id AND vitael_id = 17 
+          ORDER BY date DESC, id DESC 
+          LIMIT 1
+          ");
+          $stmtLastValue->execute([
+            ':client_id' => $client_id
+          ]);
+          
+          $last = $stmtLastValue->fetch();
+          $lastValue = $last ? $last['value'] : 1; // if not found, use 1 as default
+          
+          // Insert classification with either last value or 1
+          $stmtInsert17 = $this->conn->prepare("INSERT INTO ncds (client_id, date_erollement, date, vitael_id, value, mois) 
+          VALUES (:client_id, CURDATE(), :date, 17, :value, :mois)
+          ");
+          
+          $stmtInsert17->execute([
+            ':client_id' => $client_id,
+            ':date' => $date,
+            ':value' => $lastValue,
+            ':mois' => $value
+          ]);
+        }
       }
     } catch (PDOException $e) {
       error_log("DB Error in upsertField: " . $e->getMessage());
