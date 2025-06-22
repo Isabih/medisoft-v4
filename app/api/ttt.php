@@ -1,24 +1,25 @@
 <?php
 require_once __DIR__ . '/../../link2.php';
-require_once __DIR__ . '/../models/ClientData.php';
+require_once __DIR__ . '/../controllers/VitalSignsController.php';
 
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
 $date = $_GET['date'] ?? null;
 $mois = isset($_GET['mois']) ? (int) $_GET['mois'] : null;
 
-if (!$clientId || $mois === null || !$date) {
-    http_response_code(400);
-    echo json_encode(["error" => "Missing client_id, date, or mois"]);
-    exit;
+if (!$clientId || ($mois === null && !$date)) {
+	echo json_encode(['success' => false, 'message' => 'Missing client_id or mois/date']);
+	exit;
 }
 
-$db = (new Database())->connect();
-$model = new ClientData($db);
-
 try {
-    $data = $model->getTTTWithProductsByMois($clientId, $mois);
-    echo json_encode(["ttt" => $data]);
+	$database = new Database();
+	$dbh = $database->connect();
+
+	$controller = new VitalSignsController($dbh);
+	$result = $controller->getTTTByMois($clientId, $mois, $date);
+
+	echo json_encode($result);
 } catch (Exception $e) {
-    http_response_code(500);
-    echo json_encode(["error" => "Server error: " . $e->getMessage()]);
+	http_response_code(500);
+	echo json_encode(['success' => false, 'message' => 'Server error']);
 }

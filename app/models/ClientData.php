@@ -77,53 +77,34 @@ class ClientData
 	}
 
 
-public function getTTTWithProductsByMois($clientId, $mois)
-{
-	$query = "SELECT 
-			n1.client_id, 
-			n1.vitael_id, 
-			n1.date, 
-			n1.ttt, 
-			p.ncds ,
-			n2.value
-		FROM ncds n1
-		JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
-		LEFT JOIN ncds n2 
-			ON n1.client_id = n2.client_id 
-			AND DATE(n1.date) = DATE(n2.date)
-			AND n2.vitael_id = 19
-			AND n2.value IN (1, 2, 3, 4)
-		WHERE n1.client_id = :client_id
-			AND n1.ttt IS NOT NULL
-			AND n1.mois = :mois
-		ORDER BY n1.date ASC
-	";
+	public function getTTTWithProductsByMois($clientId)
+	{
+		$query = "SELECT 
+		cd21.client_id,
+		cd21.mois,
+		cd26.value,
+		cd26.ttt,
+		p.ncds
+	FROM ncds cd21
+	LEFT JOIN ncds cd26 
+		ON cd21.client_id = cd26.client_id
+		AND cd21.mois = cd26.mois
+		AND cd26.vitael_id = 26
+	LEFT JOIN products p 
+		ON CAST(cd26.ttt AS UNSIGNED) = p.prod_id
+	WHERE cd21.client_id = :client_id
+		AND cd21.vitael_id = 21
+		AND cd21.mois BETWEEN 0 AND 36
+	ORDER BY cd21.mois ASC;";
 
-	$stmt = $this->conn->prepare($query);
-	$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-	$stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
-	$stmt->execute();
+		$stmt = $this->conn->prepare($query);
+		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+		$stmt->execute();
 
-	return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 
 
-
-
-	// public function getLabResultsForClient($clientId, $date)
-	// {
-	//     $query = "SELECT lr.pos_neg_result,lr.comment,lr.exam_id,lr.client_id,lr.date FROM lab_results lr
-	//               WHERE lr.exam_id IN (119, 243, 296, 17) AND lr.client_id = :client_id AND DATE(lr.date) = :date";
-
-	//     error_log("Fetching lab results for client_id=$clientId on date=$date");
-
-	//     $stmt = $this->conn->prepare($query);
-	//     $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-	//     $stmt->bindParam(':date', $date);
-	//     $stmt->execute();
-
-	//     return $stmt;
-	// }
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
 		$query = "SELECT lr.pos_neg_result,  lr.comment, lr.exam_id, lr.client_id, lr.date,n.mois
