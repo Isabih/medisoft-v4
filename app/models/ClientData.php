@@ -77,29 +77,36 @@ class ClientData
 	}
 
 
-	public function getTTTWithProductsByMois($clientId, $mois)
-	{
-		$query = "SELECT 
-		n1.client_id, n1.vitael_id, n1.date, n1.ttt, p.ncds, n2.value
-	FROM ncds n1
-	JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
-	LEFT JOIN ncds n2 
-		ON n1.client_id = n2.client_id 
-		AND DATE(n1.date) = DATE(n2.date)
-		AND n2.value IS NOT NULL
-	WHERE n1.client_id = :client_id
-		AND n1.ttt IS NOT NULL
-		AND n1.mois = :mois
-		AND n2.value IN (1, 2, 3, 4)
-		AND n2.vitael_id = 19";
+public function getTTTWithProductsByMois($clientId, $mois)
+{
+	$query = "SELECT 
+			n1.client_id, 
+			n1.vitael_id, 
+			n1.date, 
+			n1.ttt, 
+			p.ncds ,
+			n2.value
+		FROM ncds n1
+		JOIN products p ON CAST(n1.ttt AS UNSIGNED) = p.prod_id
+		LEFT JOIN ncds n2 
+			ON n1.client_id = n2.client_id 
+			AND DATE(n1.date) = DATE(n2.date)
+			AND n2.vitael_id = 19
+			AND n2.value IN (1, 2, 3, 4)
+		WHERE n1.client_id = :client_id
+			AND n1.ttt IS NOT NULL
+			AND n1.mois = :mois
+		ORDER BY n1.date ASC
+	";
 
-		$stmt = $this->conn->prepare($query);
-		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
-		$stmt->execute();
+	$stmt = $this->conn->prepare($query);
+	$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+	$stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
+	$stmt->execute();
 
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
-	}
+	return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 
 
 

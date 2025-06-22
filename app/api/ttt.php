@@ -1,22 +1,14 @@
 <?php
-require_once  __DIR__ . '/../../link2.php';
-require_once  __DIR__ . '/../models/ClientData.php';
+require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../models/ClientData.php';
 
-$clientId = $_GET['client_id'] ?? null;
-$month = $_GET['month'] ?? null;
-$year = $_GET['year'] ?? null;
+$clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
+$date = $_GET['date'] ?? null;
+$mois = isset($_GET['mois']) ? (int) $_GET['mois'] : null;
 
-// Validate inputs
-if (!$clientId || !$month || !$year) {
+if (!$clientId || $mois === null || !$date) {
     http_response_code(400);
-    echo json_encode(["error" => "Missing client_id, month, or year"]);
-    exit;
-}
-
-// Ensure month and year are numeric and valid
-if (!is_numeric($month) || !is_numeric($year) || $month < 1 || $month > 12 || $year < 1900) {
-    http_response_code(400);
-    echo json_encode(["error" => "Invalid month or year"]);
+    echo json_encode(["error" => "Missing client_id, date, or mois"]);
     exit;
 }
 
@@ -24,7 +16,7 @@ $db = (new Database())->connect();
 $model = new ClientData($db);
 
 try {
-    $data = $model->getMonthlyTTTWithProducts((int)$clientId, (int)$month, (int)$year);
+    $data = $model->getTTTWithProductsByMois($clientId, $mois);
     echo json_encode(["ttt" => $data]);
 } catch (Exception $e) {
     http_response_code(500);
