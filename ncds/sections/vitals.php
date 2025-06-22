@@ -14,8 +14,7 @@ $apiUrl = BASE_URL . "app/api/vitals.php?client_id=$clientId&date=$date";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
 $pressureApiUrl = BASE_URL . "app/api/pressure.php?client_id=$clientId&year=$year";
-$tttApiUrl = BASE_URL . "app/api/ttt.php?client_id=$clientId&month=$month&year=$year";
-
+$tttApiUrl = BASE_URL . "app/api/ttt.php?client_id=$clientId&mois=$mois";
 
 $tttData = [];
 
@@ -30,11 +29,7 @@ if (!empty($tttJson)) {
 	} else {
 		error_log("✅ JSON successfully decoded");
 
-		if (isset($decoded['ttt']) && is_array($decoded['ttt'])) {
-			$tttData = $decoded['ttt'];
-		} elseif (is_array($decoded)) {
-			$tttData = $decoded;
-		}
+		$tttData = $decoded['ttt'] ?? $decoded;
 
 		foreach ($tttData as $index => $entry) {
 			$logMsg = "Entry #$index: ";
@@ -47,14 +42,14 @@ if (!empty($tttJson)) {
 $monthlyTTT = [];
 
 foreach ($tttData as $entry) {
-	if (!empty($entry['date']) && isset($entry['ncds'], $entry['ttt'], $entry['value'])) {
-		$monthNum = (int)date('n', strtotime($entry['date']));
+	if (isset($entry['mois'], $entry['ncds'], $entry['ttt'], $entry['value'])) {
+		$mois = (int)$entry['mois'];
 		$prodId = (int)$entry['ttt'];
 		$value = (int)$entry['value'];
 		$ncds = is_array($entry['ncds']) ? implode(', ', $entry['ncds']) : htmlspecialchars($entry['ncds']);
 
-		if (!isset($monthlyTTT[$monthNum])) {
-			$monthlyTTT[$monthNum] = [
+		if (!isset($monthlyTTT[$mois])) {
+			$monthlyTTT[$mois] = [
 				'value_1' => [
 					'group_66_198' => [],
 					'add_plus_3' => false
@@ -66,55 +61,41 @@ foreach ($tttData as $entry) {
 		}
 
 		if ($value === 1) {
-			if ($prodId === 66 || $prodId === 198) {
-				$monthlyTTT[$monthNum]['value_1']['group_66_198'][$prodId][] = $ncds;
+			if (in_array($prodId, [66, 198])) {
+				$monthlyTTT[$mois]['value_1']['group_66_198'][$prodId][] = $ncds;
 			} else {
-				$monthlyTTT[$monthNum]['value_1']['add_plus_3'] = true;
+				$monthlyTTT[$mois]['value_1']['add_plus_3'] = true;
 			}
-		}
-		// For values 2, 3, 4: exclude prodId 66 and 198
-		elseif (in_array($value, [2, 3, 4])) {
-			if ($prodId !== 66 && $prodId !== 198) {
-				$monthlyTTT[$monthNum]['value_' . $value][] = $ncds;
-			}
+		} elseif (in_array($value, [2, 3, 4]) && !in_array($prodId, [66, 198])) {
+			$monthlyTTT[$mois]["value_$value"][] = $ncds;
 		}
 	}
 }
-
-
 
 $finalMonthlyTTT = [];
 
-foreach ($monthlyTTT as $month => $data) {
+foreach ($monthlyTTT as $mois => $data) {
 	$entriesByValue = [];
 
 	// Value 1
-	// Value 1
 	$v1Entries = [];
-
-	if (!empty($data['value_1']['group_66_198'])) {
-		foreach ($data['value_1']['group_66_198'] as $prodEntries) {
-			foreach ((array)$prodEntries as $entry) {
-				$v1Entries[] = $entry;
-			}
-		}
+	foreach ($data['value_1']['group_66_198'] as $entries) {
+		foreach ($entries as $e) $v1Entries[] = $e;
 	}
-
 	if (!empty($data['value_1']['add_plus_3'])) {
 		$v1Entries[] = '+3';
 	}
-
 	$entriesByValue['value_1'] = $v1Entries;
 
-
-	// Values 2–4
+	// Value 2–4
 	for ($v = 2; $v <= 4; $v++) {
 		$key = "value_$v";
-		$entriesByValue[$key] = !empty($data[$key]) ? $data[$key] : [];
+		$entriesByValue[$key] = $data[$key] ?? [];
 	}
 
-	$finalMonthlyTTT[$month] = $entriesByValue;
+	$finalMonthlyTTT[$mois] = $entriesByValue;
 }
+
 
 
 $finalValue2Display = [];
