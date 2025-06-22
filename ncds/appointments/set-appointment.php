@@ -310,7 +310,7 @@ if (!$isAjax):
         display: block;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-      "> Comorbidity:</label>
+      "> Diagnostic:</label>
                 <select
                   name="comorbidity"
                   class="form-control"

@@ -30,6 +30,7 @@ $allowed_tables = [
   'receipts',
   'recyclebin',
   'upid_patients',
+  'appointement',
   'users'
 ];
 
@@ -48,8 +49,8 @@ try {
   }
 
   $conn->exec($sql);
-  echo "<h3 style='color:green;'>Successfully reset <strong>$table</strong>.</h3>";
-  echo "<p><a href='admin-panel.php'>⬅️ Back to Admin Panel</a></p>";
+  // redirect to admin panel with success message
+  header("Location: admin-panel.php?success=1&table=" . urlencode($table));
 } catch (PDOException $e) {
   echo "<h3 style='color:red;'>Error: " . $e->getMessage() . "</h3>";
 }

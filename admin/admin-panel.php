@@ -23,6 +23,7 @@ $tables = [
   'receipts',
   'recyclebin',
   'upid_patients',
+  'appointement',
   'users'
 ];
 ?>
@@ -39,7 +40,12 @@ $tables = [
   <div class="container mt-5">
     <div class="card border-primary shadow">
       <div class="card-header bg-primary text-white">
-        <h3>Admin Table Reset Panel</h3>
+        <h3>
+          Admin Table Reset Panel
+          <?php if($_GET['success']):;?>
+          <span class="bg-light text-success rounded p-1">Successfully reset <strong><?= $_GET['table'] ?></strong>.</span>
+          <?php endif; ?>
+        </h3>
       </div>
       <div class="card-body">
         <div class="row">
