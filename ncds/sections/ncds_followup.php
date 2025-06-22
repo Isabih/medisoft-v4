@@ -214,14 +214,13 @@
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2024</button>
 							<button class="btn btn-info m-1"
 								onclick="showNCDSFollowup('<?= $code ?>', '<?= $period ?>', '<?= $use_id ?>', '<?= $name ?>', '<?= $cat ?>')">2025</button>
-
-
+						</div>
 					</nav>
 				</div>
 
 				<br>
 				<div class="tab-content mx-4 rounded border border-secondary shadow-sm" id="nav-tabContent"
-					style="height: 300px; background:#d0e4fe;">
+					style="height: 300px; background:#d0e4fe;overflow-y: auto;">
 					<div class="tab-pane fade show mx-2 m-3" id="nav-diabete" role="tabpanel"
 						aria-labelledby="nav-diabete-tab">
 						<div class="col-md-12">
