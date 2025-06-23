@@ -145,7 +145,7 @@ if (!$isAjax):
             data-bs-target="#patient"
             type="button"
             role="tab">
-            <b><?= strtoupper(htmlspecialchars($name)); ?></b>'s Appointment
+            <b><?= strtoupper(htmlspecialchars($name))??'No Patient'; ?></b>'s Appointment
           </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -227,7 +227,7 @@ if (!$isAjax):
     box-shadow: 0 2px 8px rgba(0, 188, 212, 0.1);
   ">
               Set Appointment for
-              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name)); ?></b>
+              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name))??'No Patient'; ?></b>
             </legend>
 
             <?php if (!$isAjax): ?>
