@@ -9,14 +9,9 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         <button class="nav-link border border-info mr-1" id="nav-exam-tab" data-bs-toggle="tab"
             data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam"
             aria-selected="false"><?= substr('EXAMS', 0, 5); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-diag-tab" 
-        data-bs-toggle="tab"
-        data-bs-target="#nav-diag"
-        data-tab="diag"
-        type="button" role="tab"
-        aria-controls="nav-diag" aria-selected="false">
-    <?= substr('DIAGNOSTICS', 0, 8); ?>
-</button>
+        <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
+            data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
+            aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
             type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
@@ -95,47 +90,41 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
         <form id="orderDiagForm">
             <?php
-            if (isset($_GET['tab']) && $_GET['tab'] === 'diag') {
-                ob_start();
-                echo '<div id="diag-container"><form id="orderDiagForm">';
-                if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 4 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 5 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 9 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                    displayDiagnosticForm($code, $date);
-                else:
-                    echo '<div class="alert alert-danger">You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
-                endif;
-                echo '</form></div>';
-                echo ob_get_clean();
-                exit; 
-            }
+            if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 4 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 5 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 9 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
             ?>
 
-           
+            <?php
+            else:
+                echo '<div class="alert alert-danger">You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+            endif;
+            ?>
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
@@ -293,6 +282,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
+        <!-- call form from app/views ncds_form.php -->
         <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
     </div>
 
@@ -319,42 +309,3 @@ function displayDiagnosticForm($code, $date)
 <?php
 }
 ?>
-<script>
-    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
-        tab.addEventListener('shown.bs.tab', function () {
-            const tabKey = this.getAttribute('data-tab');
-            if (!tabKey) return; 
-
-            const targetId = this.getAttribute('data-bs-target').substring(1);
-            const container = document.getElementById(targetId);
-
-            container.innerHTML = `
-            <div class="d-flex justify-content-center p-3">
-                <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-                </div>
-            </div>`;
-
-            fetch(`<?= $_SERVER['PHP_SELF'] ?>?tab=${tabKey}&code=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>`)
-                .then(response => response.text())
-                .then(html => {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(html, 'text/html');
-                    const newContent = doc.querySelector('#diag-container');
-                    if (newContent) {
-                        container.innerHTML = newContent.innerHTML;
-                    } else {
-                        container.innerHTML = '<div class="alert alert-danger">Failed to load diagnostics.</div>';
-                    }
-                })
-                .catch(error => {
-                    console.error(error);
-                    container.innerHTML = '<div class="alert alert-danger">Error loading tab content.</div>';
-                });
-        });
-
-        if (tab.classList.contains('active') && tab.getAttribute('data-tab')) {
-            tab.dispatchEvent(new Event('shown.bs.tab'));
-        }
-    });
-</script>
