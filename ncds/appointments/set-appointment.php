@@ -17,10 +17,7 @@ function getAppointmentsByYear($client_id, $year)
   $database = new Database();
   $conn     = $database->connect();
 
-  $sql = "SELECT app_date,service,status FROM appointement 
-        WHERE client_id = :client_id 
-        AND app_date <= :year_end 
-        AND deleted = 0";
+  $sql = "SELECT app_date,service,status FROM appointement WHERE client_id = :client_id AND app_date <= :year_end AND deleted = 0";
 
   $stmt = $conn->prepare($sql);
   $stmt->execute([
