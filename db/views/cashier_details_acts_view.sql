@@ -1,7 +1,5 @@
 DROP VIEW IF EXISTS cashier_details_acts_view;
 
-DROP VIEW IF EXISTS cashier_details_acts_view;
-
 CREATE VIEW cashier_details_acts_view AS
 SELECT
     r.receipt_id,
