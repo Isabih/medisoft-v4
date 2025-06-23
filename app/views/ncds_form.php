@@ -1,6 +1,6 @@
-<form id="ncd-form">
-  <div class="d-flex">
-    <div class="d-flex">
+<form id="ncd-form" class="container-fluid">
+  <div class="d-flex flex-wrap gap-2">
+    <div class="d-flex flex-wrap align-items-center">
       <!-- Zone radios -->
       <label>Z</label>
       <input type="radio" name="zone" id="zone-z" value="1" class="mx-1" required>
@@ -24,7 +24,7 @@
     </div>
 
     <!-- Diagnosis -->
-    <select name="diagnosis" id="diagnosis" class="live-input mx-1 rounded" size="1">
+    <select name="diagnosis" id="diagnosis" class="live-input mx-1 rounded " size="1">
       <option value="">Select Diagnosis</option>
       <option value="1">Asthma</option>
       <option value="2">Diabete</option>

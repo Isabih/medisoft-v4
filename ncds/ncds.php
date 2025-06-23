@@ -95,10 +95,13 @@ include 'php/fun-opd.php';
 						?>
 					</div>
 					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
-						<label class="my-1 h6 bg-light border border-light p-2 rounded">
-							<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
-						</label>
+						<div class="d-flex flex-wrap align-items-center gap-2 p-2">
+							<label class="h6 bg-light border border-light p-2 rounded mb-0">
+								<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
+							</label>
+						</div>
 					</div>
+
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
 						<?php include './plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
