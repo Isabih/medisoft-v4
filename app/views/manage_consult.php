@@ -9,9 +9,14 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         <button class="nav-link border border-info mr-1" id="nav-exam-tab" data-bs-toggle="tab"
             data-bs-target="#nav-exam" type="button" role="tab" aria-controls="nav-exam"
             aria-selected="false"><?= substr('EXAMS', 0, 5); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
-            data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
-            aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
+        <button class="nav-link border border-info mr-1" id="nav-diag-tab" 
+        data-bs-toggle="tab"
+        data-bs-target="#nav-diag"
+        data-tab="diag"
+        type="button" role="tab"
+        aria-controls="nav-diag" aria-selected="false">
+    <?= substr('DIAGNOSTICS', 0, 8); ?>
+</button>
         <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
             type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
@@ -88,44 +93,49 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     </div>
 
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
-        <form id="orderDiagForm">
+        <!-- <form id="orderDiagForm"> -->
             <?php
-            if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 4 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 5 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 9 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
-            elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
-                displayDiagnosticForm($code, $date);
+            if (isset($_GET['tab']) && $_GET['tab'] === 'diag') {
+                ob_start();
+                echo '<div id="diag-container"><form id="orderDiagForm">';
+                if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 4 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 5 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 9 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                    displayDiagnosticForm($code, $date);
+                else:
+                    echo '<div class="alert alert-danger">You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+                endif;
+                echo '</form></div>';
+                echo ob_get_clean();
+            }
             ?>
 
-            <?php
-            else:
-                echo '<div class="alert alert-danger">You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
-            endif;
-            ?>
-        </form>
+           
+        <!-- </form> -->
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
         <form id="orderDrugForm">
@@ -282,7 +292,6 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
-        <!-- call form from app/views ncds_form.php -->
         <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
     </div>
 
@@ -291,21 +300,92 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 <?php
 function displayDiagnosticForm($code, $date)
 {
-?>
-    <div class="d-flex">
-        <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-            placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-        <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-    </div>
-    <div id="searchResultsDiag" class="suggestions-box"></div>
-    <input type="hidden" name="client_id" value="<?= $code ?>">
-    <input type="hidden" name="diag_id" id="diagid" readonly>
-    <input type="hidden" name="diag_id_sec" value="0" readonly>
-    <input type="hidden" name="date" value="<?= $date ?>">
-    <input type="hidden" name="ref" value="none" readonly>
-    <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-    <input type="hidden" name="online" value="0" readonly>
-    <input type="hidden" name="rhie_status" value="0" readonly>
-<?php
+    ?>
+    <form id="orderDiagForm" method="POST" action="">
+        <div class="d-flex">
+            <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+                placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+            <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+        </div>
+        <div id="searchResultsDiag" class="suggestions-box"></div>
+        <input type="hidden" name="client_id" value="<?= $code ?>">
+        <input type="hidden" name="diag_id" id="diagid" readonly>
+        <input type="hidden" name="diag_id_sec" value="0" readonly>
+        <input type="hidden" name="date" value="<?= $date ?>">
+        <input type="hidden" name="ref" value="none" readonly>
+        <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+        <input type="hidden" name="online" value="0" readonly>
+        <input type="hidden" name="rhie_status" value="0" readonly>
+    </form>
+    <?php
 }
+
 ?>
+<script>
+ document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+    tab.addEventListener('shown.bs.tab', function () {
+        const tabKey = this.getAttribute('data-tab');
+        if (!tabKey) return;
+
+        const targetId = this.getAttribute('data-bs-target').substring(1);
+        const container = document.getElementById(targetId);
+
+        container.innerHTML = `
+            <div class="d-flex justify-content-center p-3">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>`;
+
+        fetch(`<?= $_SERVER['PHP_SELF'] ?>?tab=${tabKey}&code=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>`)
+            .then(response => response.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newContent = doc.querySelector('#diag-container');
+                if (newContent) {
+                    container.innerHTML = newContent.innerHTML;
+                    attachDiagFormHandler(); // 👈 Add submit logic here
+                } else {
+                    container.innerHTML = '<div class="alert alert-danger">Failed to load diagnostics.</div>';
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                container.innerHTML = '<div class="alert alert-danger">Error loading tab content.</div>';
+            });
+    });
+
+    if (tab.classList.contains('active') && tab.getAttribute('data-tab')) {
+        tab.dispatchEvent(new Event('shown.bs.tab'));
+    }
+});
+
+// 👇 Attach AJAX or normal form submit handler
+function attachDiagFormHandler() {
+    const form = document.getElementById('orderDiagForm');
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault(); // Prevent default page reload
+
+        const formData = new FormData(form);
+
+        fetch("", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.text())
+        .then(result => {
+            alert("Diagnostic submitted successfully!");
+            // Optional: clear fields or reload diagnostics
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error submitting form.");
+        });
+    });
+}
+</script>
+
+
