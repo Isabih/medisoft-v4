@@ -502,40 +502,4 @@ function insertValueAmb(amb) {
   document.getElementById("searchResultsAmb").style.display = "none";
 }
 // tabs switch
- document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
-        tab.addEventListener('shown.bs.tab', function () {
-            const tabKey = this.getAttribute('data-tab');
-            if (!tabKey) return; 
-
-            const targetId = this.getAttribute('data-bs-target').substring(1);
-            const container = document.getElementById(targetId);
-
-            container.innerHTML = `
-            <div class="d-flex justify-content-center p-3">
-                <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-                </div>
-            </div>`;
-
-            fetch(`<?= $_SERVER['PHP_SELF'] ?>?tab=${tabKey}&code=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>`)
-                .then(response => response.text())
-                .then(html => {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(html, 'text/html');
-                    const newContent = doc.querySelector('#diag-container');
-                    if (newContent) {
-                        container.innerHTML = newContent.innerHTML;
-                    } else {
-                        container.innerHTML = '<div class="alert alert-danger">Failed to load diagnostics.</div>';
-                    }
-                })
-                .catch(error => {
-                    console.error(error);
-                    container.innerHTML = '<div class="alert alert-danger">Error loading tab content.</div>';
-                });
-        });
-
-        if (tab.classList.contains('active') && tab.getAttribute('data-tab')) {
-            tab.dispatchEvent(new Event('shown.bs.tab'));
-        }
-    });
+ 
