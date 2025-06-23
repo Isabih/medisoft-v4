@@ -9,7 +9,7 @@ $filterDate = $_GET['filter_date'] ?? date('Y-m-d');
 // Fetch all appointments for that date, joined to client name, collapsed to unique patients
 $stmt = mysqli_prepare($link,
   "SELECT DISTINCT a.client_id, c.beneficiary, a.app_date,
-          CASE a.comorbidity
+          CASE a.diagnosis
             WHEN 2 THEN 'Diabetes'
             WHEN 4 THEN 'Hypertension'
             WHEN 1 THEN 'Asthma'

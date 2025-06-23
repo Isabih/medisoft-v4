@@ -1,5 +1,5 @@
 <?php
-// $client_id = 296; // Example client ID
+$client_id = 296; // Example client ID
 $year = date('Y'); // Current year
 
 function getAppointmentsByYear($client_id, $year)
