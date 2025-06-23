@@ -17,13 +17,19 @@ function getAppointmentsByYear($client_id, $year)
   $database = new Database();
   $conn     = $database->connect();
 
-  $sql = "SELECT app_date,service,status FROM appointement WHERE client_id = :client_id AND YEAR(app_date) <= :year AND deleted = 0";
+  $sql = "SELECT app_date,service,status FROM appointement 
+        WHERE client_id = :client_id 
+        AND app_date <= :year_end 
+        AND deleted = 0";
 
   $stmt = $conn->prepare($sql);
   $stmt->execute([
     ':client_id' => $client_id,
-    ':year'      => $year
+    ':year_end'  => $year . '-12-31'
   ]);
+
+
+
 
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -36,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $diagnosis = $_POST['diagnosis'];
 
   $sql = " INSERT INTO appointement( client_id, app_date, service, diagnosis, status, deleted, deleted_at )
-    VALUES( :client_id, :app_date, :service, :diagnosis, 1, 0, '0000-00-00 00:00:00' )
+    VALUES( :client_id, :app_date, :service, :diagnosis, 1, 0, now() )
   ";
 
   $stmt = $conn->prepare($sql);
