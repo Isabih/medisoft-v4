@@ -69,78 +69,78 @@ class VitalSignsController
 		}
 	}
 
-public function getTTTByMois($clientId, $mois = null, $fallbackDate = null)
-{
-	try {
-		$model = new ClientData($this->db);
+	public function getTTTByMois($clientId, $mois = null, $fallbackDate = null)
+	{
+		try {
+			$model = new ClientData($this->db);
 
-		// Derive mois from date if not explicitly provided
-		if ($mois === null && $fallbackDate) {
-			$dateObj = new DateTime($fallbackDate);
-			$enrollment = new DateTime('2020-01-01'); // Replace if dynamic
-			$mois = $dateObj->diff($enrollment)->m + ($dateObj->diff($enrollment)->y * 12);
-		}
-
-		// Initialize structure with 37 empty strings for each disease
-		$finalMonthlyTTT = [
-			'asthma' => array_fill(0, 37, ''),
-			'diabete' => array_fill(0, 37, ''),
-			'heart_failure' => array_fill(0, 37, ''),
-			'hypertension' => array_fill(0, 37, '')
-		];
-
-		// Fetch data from model
-		$data = $model->getTTTWithProductsByMois($clientId);
-
-		foreach ($data as $row) {
-			if (!isset($row['mois'], $row['value'])) {
-				continue;
+			// Derive mois from date if not explicitly provided
+			if ($mois === null && $fallbackDate) {
+				$dateObj = new DateTime($fallbackDate);
+				$enrollment = new DateTime('2020-01-01'); // Replace if dynamic
+				$mois = $dateObj->diff($enrollment)->m + ($dateObj->diff($enrollment)->y * 12);
 			}
 
-			$moisIndex = (int)$row['mois'];
-			$value = trim($row['value']);
+			// Initialize structure with 37 empty strings for each disease
+			$finalMonthlyTTT = [
+				'asthma' => array_fill(0, 37, ''),
+				'diabete' => array_fill(0, 37, ''),
+				'heart_failure' => array_fill(0, 37, ''),
+				'hypertension' => array_fill(0, 37, '')
+			];
 
-			switch ((int)$value) {
-				case 1:
-					$finalMonthlyTTT['asthma'][$moisIndex] = $value;
-					break;
-				case 2:
-					$finalMonthlyTTT['diabete'][$moisIndex] = $value;
-					break;
-				case 3:
-					$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
-					break;
-				case 4:
-					$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
-					break;
-				default:
-					// If value is text like "1A", "1B", handle appropriately
-					if (str_starts_with($value, '1')) {
+			// Fetch data from model
+			$data = $model->getTTTWithProductsByMois($clientId);
+
+			foreach ($data as $row) {
+				if (!isset($row['mois'], $row['value'])) {
+					continue;
+				}
+
+				$moisIndex = (int)$row['mois'];
+				$value = trim($row['value']);
+
+				switch ((int)$value) {
+					case 1:
 						$finalMonthlyTTT['asthma'][$moisIndex] = $value;
-					} elseif (str_starts_with($value, '2')) {
+						break;
+					case 2:
 						$finalMonthlyTTT['diabete'][$moisIndex] = $value;
-					} elseif (str_starts_with($value, '3')) {
+						break;
+					case 3:
 						$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
-					} elseif (str_starts_with($value, '4')) {
+						break;
+					case 4:
 						$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
-					}
+						break;
+					default:
+						// If value is text like "1A", "1B", handle appropriately
+						if (str_starts_with($value, '1')) {
+							$finalMonthlyTTT['asthma'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '2')) {
+							$finalMonthlyTTT['diabete'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '3')) {
+							$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '4')) {
+							$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
+						}
+				}
 			}
-		}
 
-		return [
-			'success' => true,
-			'client_id' => $clientId,
-			'mois' => $mois,
-			'monthly_ttt' => $finalMonthlyTTT
-		];
-	} catch (Exception $e) {
-		error_log("❌ getTTTByMois Error: " . $e->getMessage());
-		return [
-			'success' => false,
-			'message' => 'Failed to fetch TTT by mois'
-		];
+			return [
+				'success' => true,
+				'client_id' => $clientId,
+				'mois' => $mois,
+				'monthly_ttt' => $finalMonthlyTTT
+			];
+		} catch (Exception $e) {
+			error_log("❌ getTTTByMois Error: " . $e->getMessage());
+			return [
+				'success' => false,
+				'message' => 'Failed to fetch TTT by mois'
+			];
+		}
 	}
-}
 
 
 }
