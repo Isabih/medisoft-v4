@@ -4,10 +4,9 @@
 // include '../link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
 
 // 1) Fetch all upcoming (status=1, not deleted) appointments for JS filtering
-$res = mysqli_query($link, "
-    SELECT 
+$res = mysqli_query($link, "SELECT 
       client_id, 
-      comorbidity, 
+      diagnosis, 
       app_date             -- no more `date`, use `app_date`
     FROM appointement
     WHERE status = 1
@@ -25,39 +24,49 @@ while ($row = mysqli_fetch_assoc($res)) {
         transition: transform .3s, box-shadow .3s;
         cursor: pointer;
     }
+
     .card-hover:hover {
         transform: translateY(-6px);
         box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
     }
+
     .card-active {
         box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .5) !important;
     }
+
     .gradient-0 {
         background: linear-gradient(135deg, #6c757d, #5a6268);
         color: #fff;
     }
+
     .gradient-1 {
         background: linear-gradient(135deg, #4e73df, #224abe);
         color: #fff;
     }
+
     .gradient-2 {
         background: linear-gradient(135deg, #EA5E22, #EA5E22);
         color: #fff;
     }
+
     .gradient-3 {
         background: linear-gradient(135deg, #7D8586, #7D8586);
         color: #fff;
     }
+
     .gradient-4 {
         background: linear-gradient(135deg, #E80707, #E80707);
         color: #fff;
     }
+
     .icon-xl {
         font-size: 2.25rem;
     }
+
     .w-20 {
         width: 20%;
     }
+
     .table-section {
         display: none;
         margin-top: 20px;
@@ -88,7 +97,7 @@ while ($row = mysqli_fetch_assoc($res)) {
         </div>
         <!-- Diabetes -->
         <div class="w-20 p-2">
-            <div id="card-diab" class="card gradient-1 card-hover h-100" data-comorbidity="2">
+            <div id="card-diab" class="card gradient-1 card-hover h-100" data-diagnosis="2">
                 <div class="card-body d-flex align-items-center">
                     <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
                     <div>
@@ -101,7 +110,7 @@ while ($row = mysqli_fetch_assoc($res)) {
         </div>
         <!-- Hypertension -->
         <div class="w-20 p-2">
-            <div id="card-hyp" class="card gradient-2 card-hover h-100" data-comorbidity="4">
+            <div id="card-hyp" class="card gradient-2 card-hover h-100" data-diagnosis="4">
                 <div class="card-body d-flex align-items-center">
                     <span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
                     <div>
@@ -114,7 +123,7 @@ while ($row = mysqli_fetch_assoc($res)) {
         </div>
         <!-- Asthma -->
         <div class="w-20 p-2">
-            <div id="card-asma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
+            <div id="card-asma" class="card gradient-3 card-hover h-100" data-diagnosis="1">
                 <div class="card-body d-flex align-items-center">
                     <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
                     <div>
@@ -127,7 +136,7 @@ while ($row = mysqli_fetch_assoc($res)) {
         </div>
         <!-- Heart Failure -->
         <div class="w-20 p-2">
-            <div id="card-hf" class="card gradient-4 card-hover h-100" data-comorbidity="3">
+            <div id="card-hf" class="card gradient-4 card-hover h-100" data-diagnosis="3">
                 <div class="card-body d-flex align-items-center">
                     <span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
                     <div>
@@ -172,7 +181,7 @@ while ($row = mysqli_fetch_assoc($res)) {
         return document.getElementById('monthFilter').value;
     }
 
-    // count unique client_ids by comorbidity for the selected month
+    // count unique client_ids by diagnosis for the selected month
     function countFor(code) {
         const [y, m] = getYM().split('-').map(x => +x);
         const s = new Set();
@@ -182,7 +191,7 @@ while ($row = mysqli_fetch_assoc($res)) {
             if (
                 d.getFullYear() === y &&
                 d.getMonth() + 1 === m &&
-                (code === 'all' || a.comorbidity == code)
+                (code === 'all' || a.diagnosis == code)
             ) {
                 s.add(a.client_id);
             }

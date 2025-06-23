@@ -2,7 +2,7 @@
 require_once '../link2.php';
 $database = new Database();
 $conn     = $database->connect();
-
+error_reporting(E_ALL);
 $year = date('Y');
 
 $success = '';
@@ -17,15 +17,7 @@ function getAppointmentsByYear($client_id, $year)
   $database = new Database();
   $conn     = $database->connect();
 
-  $sql = " SELECT 
-      app_date, 
-      service, 
-      status
-    FROM appointement
-    WHERE client_id = :client_id
-      AND YEAR(app_date) <= :year
-      AND deleted = 0
-  ";
+  $sql = "SELECT app_date,service,status FROM appointement WHERE client_id = :client_id AND YEAR(app_date) <= :year AND deleted = 0";
 
   $stmt = $conn->prepare($sql);
   $stmt->execute([
@@ -41,12 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $client_id   = $_POST['client_id'];
   $app_date    = $_POST['app_date'];
   $service     = $_POST['service'];
-  $comorbidity = $_POST['comorbidity'];
+  $diagnosis = $_POST['diagnosis'];
 
-  $sql = " INSERT INTO appointement
-      ( client_id, app_date, service, comorbidity, status, deleted, deleted_at )
-    VALUES
-      ( :client_id, :app_date, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00' )
+  $sql = " INSERT INTO appointement( client_id, app_date, service, diagnosis, status, deleted, deleted_at )
+    VALUES( :client_id, :app_date, :service, :diagnosis, 1, 0, '0000-00-00 00:00:00' )
   ";
 
   $stmt = $conn->prepare($sql);
@@ -55,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       ':client_id'   => $client_id,
       ':app_date'    => $app_date,
       ':service'     => $service,
-      ':comorbidity' => $comorbidity
+      ':diagnosis' => $diagnosis
     ]);
     $success = "Appointment saved successfully!";
   } catch (PDOException $e) {
@@ -202,8 +192,7 @@ if (!$isAjax):
       <!-- ── 7) Set Appointment Form ── -->
       <div class="tab-pane fade" id="set" role="tabpanel">
         <div class="text-center p-5">
-          <fieldset class="row col-md-4 border p-3 mx-auto" style="
-  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+          <fieldset class="row col-md-4 border p-3 mx-auto" style="  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
   border: 2px solid #00bcd4 !important;
   border-radius: 12px;
   box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
@@ -312,7 +301,7 @@ if (!$isAjax):
         letter-spacing: 0.5px;
       "> Diagnostic:</label>
                 <select
-                  name="comorbidity"
+                  name="diagnosis"
                   class="form-control"
                   required
                   style="
