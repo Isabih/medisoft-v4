@@ -56,10 +56,12 @@ class Orders
       $order_id = $this->db->lastInsertId();
 
       if ($data['service'] == 10 && $data['type'] === 'med') {
-        $ncds = "INSERT INTO ncds (client_id, ttt, date) VALUES (:client_id, :ttt, :date)";
+        $vitael_id = 26;
+        $ncds = "INSERT INTO ncds (client_id, vitael_id, ttt, date) VALUES (:client_id, :vitael_id, :ttt, :date)";
 
         $stmt = $this->db->prepare($ncds);
         $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+        $stmt->bindParam(':vitael_id', $vitael_id, PDO::PARAM_INT);
         $stmt->bindParam(':ttt', $data['item'], PDO::PARAM_STR);
         $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
 

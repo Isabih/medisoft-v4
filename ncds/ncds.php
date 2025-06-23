@@ -178,6 +178,11 @@ include 'php/fun-opd.php';
 								aria-controls="v-GroupName4Div" aria-selected="false">
 								Set Appointment
 							</button>
+							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
+								data-bs-target="#v-GroupName5Div" type="button" role="tab"
+								aria-controls="v-GroupName5Div" aria-selected="false">
+								Set NCDs Drugs
+							</button>
 						</div>
 						<div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
 							<div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
@@ -193,14 +198,14 @@ include 'php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
 								<section class="questions">
-									<?php include 'patient-dashboard.php' ?>
+									<?php include  __DIR__ . '/patient-dashboard.php' ?>
 								</section>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
 								aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
 								<section class="questions">
 									<div class="row">
-										<?php include 'nurse-dashboard.php' ?>
+										<?php include  __DIR__ . '/nurse-dashboard.php' ?>
 									</div>
 								</section>
 							</div>
@@ -209,7 +214,7 @@ include 'php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include './appoitment.php' ?>
+											<?php include  __DIR__ . '/appoitment.php' ?>
 										</div>
 									</div>
 								</section>
@@ -219,7 +224,17 @@ include 'php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include 'appointments/set-appointment.php' ?>
+											<?php include  __DIR__ . '/appointments/set-appointment.php' ?>
+										</div>
+									</div>
+								</section>
+							</div>
+							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
+								aria-labelledby="v-GroupName5Div-tab" style="height: 680px;overflow-x: hidden;">
+								<section class="questions">
+									<div class="row">
+										<div class="col-md-12 ">
+											<?php include  __DIR__ . '/drugs.php' ?>
 										</div>
 									</div>
 								</section>
