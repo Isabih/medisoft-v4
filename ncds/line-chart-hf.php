@@ -12,8 +12,7 @@ if (!$client_id) {
 
 // Pull a full year's worth of Heart Failure readings (vitael_id = 10)
 $oneYearAgo = date('Y-m-d', strtotime('-1 year'));
-$stmt = mysqli_prepare($link, "
-    SELECT `date`, `value`
+$stmt = mysqli_prepare($link, "SELECT `date`, `value`
       FROM ncds
      WHERE client_id = ?
        AND vitael_id = 10
