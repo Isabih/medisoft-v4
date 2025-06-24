@@ -1,4 +1,6 @@
 
+SELECT p.nida, up.document_number FROM `patients` p LEFT JOIN upid_patients up ON up.patient_id = p.patient_id WHERE up.patient_id IS NULL;
+
 INSERT INTO `services` (`id`, `service`) VALUES (NULL, 'RECEPTION');
 
 ALTER TABLE `appointement` CHANGE `comorbidity` `diagnosis` VARCHAR(50) NOT NULL DEFAULT '0';
