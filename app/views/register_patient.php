@@ -1,13 +1,11 @@
-<?php require __DIR__ . '/manage_adress.php' ?>
-
+<?php require __DIR__ . '/register/manage_adress.php' ?>
 <form method="POST" action="app/controllers/PatientController.php">
 	<div class="row g-2 mx-1 p-1 rounded">
 		<div class="col-md-12 d-flex rounded mb-2">
 			<div id="documentNumberContainer" class="position-relative col-md-4">
 				<!-- Identification Type select option -->
 				<label for="documentType">Identification Type <font color=red>*</font></label>
-				<select id="documentType" name="documentType" class="form-control mb-2"
-					onchange="handleDocumentTypeChange()">
+				<select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
 					<option value="">Select Identification Type</option>
 					<option value="NID">NIDA</option>
 					<option value="UPI">UPID</option>
@@ -18,7 +16,7 @@
 				<!-- select insurance option -->
 				<label for="insurance_id">Insurance Type <font color=red>*</font></label>
 				<select id="insurance_id" name="insurance_id" onchange="toggleInsurance()"
-					class="form-control border border-secondary mb-2" required>
+					class="form-control border border-secondary mb-2" required disabled>
 					<option value="">Select Insurance</option>
 					<?php foreach ($insurances as $insurance): ?>
 						<option value="<?= $insurance['id']; ?>"><?= $insurance['insurance']; ?></option>
@@ -28,41 +26,40 @@
 		</div>
 
 		<div class="col-md-3">
-			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *">
-			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *">
+			<input type="text" id="documentNumber" class="form-control mb-2" placeholder="Enter NIDA *" style=" display:none;">
+			<input type="text" id="documentUPID" class="form-control mb-2" placeholder="Enter UPID *" style=" display:none;">
 			<input type="hidden" id="tempid_value" value="<?= $temp ?>">
 			<input type="hidden" id="generated_upid" value="<?= $generatedUPID ?>">
 			<div id="musa" style="display: none;">
-
-				<?php
-				if (file_exists($file)):
-				?>
-				<?php
+				<?php if (file_exists($file)): ?>
+					<?php
 					$id = $familyInfo[0]->id ?? null;
 					if (empty($id))
-						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)"/>';
+						echo '<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)"/>';
 					else
-						echo '<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code" onKeyup="getVote2(this.value)" />';
-				else:
-				?>
-					<input style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off"
-						value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code"
-						onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)"
-						autofocus="autofocus" />
+						echo '<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="' . $id . '" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" />';
+					?>
+				<?php else: ?>
+					<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
 				<?php endif; ?>
-				<input id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
+
+				<input disabled id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
 					placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
+
 				<div id="bene_suggestions" class="list-group position-fixed"
 					style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
-				<input type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
+
+				<input disabled type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
 					placeholder="SELECT A NAME">
 			</div>
+
 			<?php location(); ?>
 			<input type="hidden" name="section" value="<?= $section['fosaid'] ?>" id="">
 			<input type="hidden" name="user_id" value="<?= $user ?>" id="">
 			<input type="hidden" name="service_id" value="1" id="">
 			<div class="d-flex">
-				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" required>
+				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" pattern="^07[2-9][0-9]{7}$" maxlength="10" minlength="10" title="Enter a valid Rwandan phone number starting with 07 (e.g. 0781234567)" required>
+				<!-- <input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" required> -->
 				<select id="zone" name="zone" class="form-control border border-secondary my-2">
 					<option value="">Select a Zone</option>
 					<option value="Z">Zone</option>
@@ -91,7 +88,7 @@
 			<div class="d-flex">
 				<input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_rssb" type="text" name="num_affiliation"
+				<input id="affiliation_rssb" type="text" name="num_affiliation_rssb"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -124,7 +121,7 @@
 			<div class="d-flex">
 				<input id="serie_mmi" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_mmi" type="text" name="num_affiliation"
+				<input id="affiliation_mmi" type="text" name="num_affiliation_mmi"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -145,7 +142,7 @@
 			<div class="d-flex">
 				<input id="scheme_prime" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Scheme Name" style="display: none;">
-				<input id="card_prime" type="text" name="insurance_code"
+				<input id="card_prime" type="text" name="insurance_code_prime"
 					class="form-control border border-secondary ml-2" placeholder="Card no" style="display: none;">
 			</div>
 			<!-- insurance PRIME  -->
@@ -159,7 +156,7 @@
 				<?php endforeach; ?>
 			</select>
 			<!-- card no UBF -->
-			<input id="card_ubf" type="text" name="insurance_code" class="form-control border border-secondary ml-2"
+			<input id="card_ubf" type="text" name="insurance_code_ubf" class="form-control border border-secondary ml-2"
 				placeholder="Card no" style="display: none;">
 
 			<!-- insurance UBF  -->
@@ -173,7 +170,7 @@
 				<?php endforeach; ?>
 			</select>
 			<!-- card no EDEN -->
-			<input id="card_eden" type="text" name="insurance_code" class="form-control border border-secondary ml-2"
+			<input id="card_eden" type="text" name="insurance_code_eden" class="form-control border border-secondary ml-2"
 				placeholder="Card no" style="display: none;">
 
 			<!-- insurance EDEN  -->
@@ -187,7 +184,7 @@
 				<?php endforeach; ?>
 			</select>
 			<!-- card no UR -->
-			<input id="card_ur" type="text" name="insurance_code" class="form-control border border-secondary ml-2"
+			<input id="card_ur" type="text" name="insurance_code_ur" class="form-control border border-secondary ml-2"
 				placeholder="Card no" style="display: none;">
 
 			<!-- insurance UR  -->
@@ -204,7 +201,7 @@
 			<div class="d-flex">
 				<input id="serie_san" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_san" type="text" name="num_affiliation"
+				<input id="affiliation_san" type="text" name="num_affiliation_sanlam"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -222,7 +219,7 @@
 			<div class="d-flex">
 				<input id="serie_rad" type="text" name="serie" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
-				<input id="affiliation_rad" type="text" name="num_affiliation"
+				<input id="affiliation_rad" type="text" name="num_affiliation_radiant"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
@@ -241,6 +238,15 @@
 				Yes<input type="checkbox" value="yes" name="prisoner" class="mx-2">&emsp;&emsp;&emsp;
 				No<input type="checkbox" value="no" name="prisoner" class="mx-2">
 			</div>
+			<div class="d-flex">
+				<select id="gender" name="sex" class="form-control border border-secondary my-2 mr-2" required>
+					<option value="1">Male</option>
+					<option value="2">Female</option>
+				</select>
+				<select id="services" name="service_id" class="form-control border border-secondary my-2" required>
+					<option value="">Select a Service</option>
+				</select>
+			</div>
 		</div>
 		<fieldset class="col-md-3 mx-1 rounded">
 			<legend id="leg_musa" style="display: none;">Mutuel de Sante (CBHI)</legend>
@@ -258,14 +264,13 @@
 			<legend id="save" style="display: none;">SAVE THE CHILDREN</legend>
 			<input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
 			<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
-			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2"
-				placeholder="BENEFICIARY NAME" style="display: none;" required>
+			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
 			<div id="suggestions" class="suggestions"></div>
 			<input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
 			<input type="text" id="nida" name="nida" class="form-control mb-2" placeholder="BENEFICIARY NIDA ID"
 				required>
-			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" style="display: none;">
+			<input id="famille" type="text" name="famille" class="form-control border border-secondary mb-2 " style="display: none;" value="0" placeholder="BENEFICIARY CBHI ID" onchange="compareInputs()" required>
 
 			<input type="text" id="upid" name="upid" class="form-control mb-2" placeholder="BENEFICIARY UPID" required
 				readonly>
@@ -277,15 +282,6 @@
 				<input type="text" id="y" name="y" class="form-control border border-secondary " placeholder="Year"
 					required>
 			</div>
-			<!-- <input type="text" id="gender" name="sex" class="form-control border border-secondary my-2" placeholder="GENDER"> -->
-			<select id="gender" name="sex" class="form-control border border-secondary my-2" required>
-				<option value="1">Male</option>
-				<option value="2">Female</option>
-			</select>
-			<select id="services" name="service_id" class="form-control border border-secondary my-2" required>
-				<option value="">Select a Service</option>
-			</select>
-
 		</fieldset>
 		<fieldset class="col-md-6 mx-1 rounded">
 			<legend>Existing family and Information from RHIE or NIDA</legend>
@@ -298,12 +294,11 @@
 		</div>
 	</div>
 </form>
-
 <script>
 	// Function to fetch services and populate the select dropdown
 	window.onload = function() {
 		// API endpoint
-		const apiUrl = 'http://localhost/hie/medisoft/app/api/get_services.php';
+		const apiUrl = base_url + 'app/api/get_services.php';
 
 		// Fetch data from the API
 		fetch(apiUrl)

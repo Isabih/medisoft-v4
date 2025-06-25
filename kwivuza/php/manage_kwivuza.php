@@ -29,9 +29,10 @@ if (isset($_GET['action']) && $_GET['action'] == "searchdatecode") {
   $id = $_GET['id'];
   require('../../link1.php');
   echo '<select name="date_code" style="width: 140px;padding: 6px 6px;border-radius:5px;" onchange="searchPatientDate(this.value, ' . $id . ' ,\'PATIENT_DATE\');">';
-  $result = mysqli_query($con, "SELECT DISTINCT date FROM orders WHERE client_id = '$id' ORDER BY date DESC");
+  $result = mysqli_query($con, "SELECT DISTINCT date, service FROM orders WHERE client_id = '$id' AND deleted = 0 ORDER BY date DESC");
   while ($row = mysqli_fetch_array($result)) {
     $dated = $row['date'];
+    $service = $row['service'];
     echo '<option>' . $dated . '</option>';
     // exit;
   }
@@ -44,29 +45,29 @@ function searchPatient($date, $column)
   if ($con) {
     $seq_no = 0;
     if ($column == "PATIENT_DATE") {
-      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date'");
+      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND deleted = 0");
       while ($row1 = mysqli_fetch_array($resultc)) {
         $cnt = $row1['num'];
       }
 
-      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND voucher_rssb !=0");
+      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND voucher_rssb !=0  AND deleted = 0");
       while ($row1a = mysqli_fetch_array($resultcd)) {
         $cnta = $row1a['num'];
       }
 
       $per = date('F-Y', strtotime($date));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'");
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'  AND deleted = 0");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0  AND deleted = 0");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
     }
 
-    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE date = '$date' LIMIT 1");
+    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE date = '$date' AND deleted = 0 LIMIT 1");
     while ($row = mysqli_fetch_array($result)) {
       $seq_no++;
       $id = $row['client_id'];
@@ -98,29 +99,29 @@ function searchPatientDate($date, $ids, $column)
   if ($con) {
     $seq_no = 0;
     if ($column == "PATIENT_DATE") {
-      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date'");
+      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND deleted = 0");
       while ($row1 = mysqli_fetch_array($resultc)) {
         $cnt = $row1['num'];
       }
 
-      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND voucher_rssb !=0");
+      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE date = '$date' AND voucher_rssb !=0  AND deleted = 0");
       while ($row1a = mysqli_fetch_array($resultcd)) {
         $cnta = $row1a['num'];
       }
 
       $per = date('F-Y', strtotime($date));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'");
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'   AND deleted = 0");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0   AND deleted = 0");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
     }
 
-    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE date = '$date' AND client_id='$ids' LIMIT 1");
+    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE date = '$date' AND client_id='$ids' AND deleted = 0 LIMIT 1");
     while ($row = mysqli_fetch_array($result)) {
       $seq_no++;
       $id = $row['client_id'];
@@ -151,30 +152,30 @@ function searchPatientCode($id, $column)
   if ($con) {
     $seq_no = 0;
     if ($column == "PATIENT_ID") {
-      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id'");
+      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id' AND deleted = 0");
       while ($row1 = mysqli_fetch_array($resultc)) {
         $cnt = $row1['num'];
       }
 
-      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id' AND voucher_rssb !=0");
+      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id' AND voucher_rssb !=0 AND deleted = 0");
       while ($row1a = mysqli_fetch_array($resultcd)) {
         $cnta = $row1a['num'];
       }
     }
 
-    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE client_id = '$id' ORDER BY date DESC LIMIT 1");
+    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE client_id = '$id' AND deleted = 0 ORDER BY date DESC LIMIT 1");
     while ($row = mysqli_fetch_array($result)) {
       $seq_no++;
       $idd = $row['client_id'];
       $dated = $row['date'];
       $vou_rssb = $row['voucher_rssb'];
       $per = date('F-Y', strtotime($dated));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'");
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'  AND deleted = 0");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND deleted = 0 AND voucher_rssb !=0");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
@@ -205,30 +206,30 @@ function searchPatientCodeAndDate($id, $dat, $column)
   if ($con) {
     $seq_no = 0;
     if ($column == "PATIENT_ID") {
-      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id'");
+      $resultc = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id' AND deleted = 0");
       while ($row1 = mysqli_fetch_array($resultc)) {
         $cnt = $row1['num'];
       }
 
-      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id' AND voucher_rssb !=0");
+      $resultcd = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE client_id = '$id' AND deleted = 0 AND voucher_rssb !=0");
       while ($row1a = mysqli_fetch_array($resultcd)) {
         $cnta = $row1a['num'];
       }
     }
 
-    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE client_id = '$id' ORDER BY date DESC LIMIT 1");
+    $result = mysqli_query($con, "SELECT DISTINCT client_id,date,voucher_rssb FROM orders WHERE client_id = '$id' AND deleted = 0 ORDER BY date DESC LIMIT 1");
     while ($row = mysqli_fetch_array($result)) {
       $seq_no++;
       $idd = $row['client_id'];
       $dated = $row['date'];
       $vou_rssb = $row['voucher_rssb'];
       $per = date('F-Y', strtotime($dated));
-      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'");
+      $resmon = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per'   AND deleted = 0");
       while ($rowq = mysqli_fetch_array($resmon)) {
         $mon = $rowq['num'];
       }
 
-      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND voucher_rssb !=0");
+      $resmona = mysqli_query($con, "SELECT count(DISTINCT client_id ) as num FROM orders WHERE period = '$per' AND deleted = 0 AND voucher_rssb !=0");
       while ($rowqa = mysqli_fetch_array($resmona)) {
         $mona = $rowqa['num'];
       }
@@ -416,7 +417,7 @@ function showConsultRow($con, $id, $date)
 {
   $d = 30;
   echo '<tr><td><b>Consultation </b></td><td>';
-  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='consultation' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='consultation' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     if ($prod) {
@@ -435,7 +436,7 @@ function showLabRow($con, $id, $date)
   $d = 35;
 
   echo '<tr><td><b>Laboratory </b></td><td>';
-  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='laboratoire' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='laboratoire' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     if ($prod) {
@@ -454,7 +455,7 @@ function showMedRow($con, $id, $date)
   $d = 45;
 
   echo '<tr><td><b>Medicines</b></td><td>';
-  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='med' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='med' AND date='$date'  AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     $res_prod = mysqli_query($con, "SELECT description FROM products WHERE prod_id = '$prod' AND insured = 1");
@@ -471,7 +472,7 @@ function showConsumRow($con, $id, $date)
   $d = 70;
 
   echo '<tr><td><b>Consommables</b></td><td>';
-  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='consommable' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='consommable' AND deleted = 0 AND date='$date'");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     $res_prod = mysqli_query($con, "SELECT name_consommable FROM consommables WHERE id = '$prod' AND insured = 1");
@@ -488,7 +489,7 @@ function showActRow($con, $id, $date)
   $d = 90;
 
   echo '<tr><td><b>Acts Medical</b></td><td>';
-  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='soins' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='soins' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     $res_prod = mysqli_query($con, "SELECT act FROM acts WHERE act_id = '$prod' AND insured = 1");
@@ -505,13 +506,13 @@ function showHospRow($con, $id, $date)
   $d = 100;
 
   echo '<tr><td><b>Hospitalisation</b></td><td>';
-  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='hospitalisation' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='hospitalisation' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     $res_hosp = mysqli_query($con, "SELECT act FROM acts WHERE act_id = '$prod' AND insured = 1");
     while ($hosp_row = mysqli_fetch_array($res_hosp)) {
       $d++;
-      $res_prod = mysqli_query($con, "SELECT * FROM hospital WHERE client_id=$id AND date='$date' ");
+      $res_prod = mysqli_query($con, "SELECT * FROM hospitals WHERE client_id=$id AND date='$date' ");
       while ($prod_row = mysqli_fetch_array($res_prod)) {
         clone_with_hosp($d, $hosp_row['act'], $prod_row['entry_date'], $prod_row['exit_date']);
       }
@@ -525,7 +526,7 @@ function showAmbulanceRow($con, $id, $date)
   $d = 40;
 
   echo '<tr><td><b>Ambulance</b></td><td>';
-  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='ambulance' AND date='$date'");
+  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='ambulance' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     $res_prod = mysqli_query($con, "SELECT act FROM acts WHERE act_id = '$prod' AND insured = 1");
@@ -542,7 +543,7 @@ function showReferRow($con, $id, $date)
   $d = 55;
 
   echo '<tr><td><b>References </b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''");
+  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref ='none'");
   while ($row_med = mysqli_fetch_array($res)) {
     $d++;
     clonee($d, $row_med['ref']);
@@ -580,7 +581,7 @@ function showButtons($id, $date)
         <!-- <img src="../img/verified.png" width="45" height="45"> -->
       </button>&emsp;
       <?php
-      $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id");
+      $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id AND deleted = 0");
       while ($row_vouch = mysqli_fetch_array($resultc)) {
         $vouch = $row_vouch['voucher_rssb'];
       }
@@ -598,13 +599,13 @@ function showButtons($id, $date)
       <button class="print">
         <?php
         require('../../link1.php');
-        $retval = mysqli_query($con, "SELECT MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date'");
+        $retval = mysqli_query($con, "SELECT MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date' AND deleted=0");
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($con));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../form_copy.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEss</a>';
 
           // echo '&nbsp;<a href="../fiche/fishe-musa_pdf.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
         }
@@ -661,7 +662,7 @@ function showButtons($id, $date)
         }
 
         $lab = [];
-        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -676,7 +677,7 @@ function showButtons($id, $date)
         // print_r($lab);
 
         $act = [];
-        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -690,7 +691,7 @@ function showButtons($id, $date)
 
         $hosp = [];
         $dats = [];
-        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -698,7 +699,10 @@ function showButtons($id, $date)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $hosp1 = $row['act'];
           $qttya = $row['quantity'];
-          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date FROM hospital WHERE client_id=$id AND date='$date' ");
+          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date 
+          FROM orders o
+          LEFT JOIN hospitals h ON o.order_id = h.order_id  
+          WHERE h.client_id=$id AND h.date='$date' AND o.deleted=0");
           while ($prod_row = mysqli_fetch_array($res_prod)) {
             $entry = $prod_row['entry_date'];
             $exit = $prod_row['exit_date'];
@@ -709,7 +713,7 @@ function showButtons($id, $date)
 
         //924
         $conso_c2 = [];
-        $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1";
+        $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1  AND orders.deleted=0";
         $retval_c2 = mysqli_query($link, $products_c2);
         if (!$retval_c2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -719,7 +723,7 @@ function showButtons($id, $date)
         }
 
         $consu = [];
-        $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1");
+        $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0");
         while ($row_med = mysqli_fetch_array($res)) {
           $consu1 = $row_med['act'];
           $qttycu = $row_med['quantity'];
@@ -727,7 +731,7 @@ function showButtons($id, $date)
         }
 
         $amb_a2 = [];
-        $products_a2 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.insured=1";
+        $products_a2 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.insured=1   AND orders.deleted=0";
         $retval_a2 = mysqli_query($link, $products_a2);
         if (!$retval_a2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -737,7 +741,7 @@ function showButtons($id, $date)
         }
 
         $med_m2 = [];
-        $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1";
+        $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1   AND orders.deleted=0";
         $retval_m2 = mysqli_query($link, $products_m2);
         if (!$retval_m2) {
           die('Could not get data: ' . mysqli_error($link));
@@ -784,7 +788,7 @@ function showButtons2($id, $date, $column)
       </button>&emsp;
 
       <?php
-      $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id");
+      $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id AND deleted=0");
       while ($row_vouch = mysqli_fetch_array($resultc)) {
         $vouch = $row_vouch['voucher_rssb'];
       }
@@ -807,13 +811,18 @@ function showButtons2($id, $date, $column)
       <button class="print">
         <?php
         require('../../link1.php');
-        $retval = mysqli_query($con, "SELECT MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date'");
+        $retval = mysqli_query($con, "SELECT service, MAX(voucher_no) AS voucher
+        FROM orders
+        WHERE client_id = $id AND date = '$date' AND deleted = 0
+        GROUP BY service;
+        ");
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($con));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $vn = $row['voucher'];
-          echo '&nbsp;<a href="../form_copy.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+          $service1 = $row['service'];
+          echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '&service=' . $service1 . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHEdd</a>';
         }
         ?>
       </button>
@@ -868,7 +877,7 @@ function showButtons2($id, $date, $column)
         }
 
         $lab = [];
-        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -883,7 +892,7 @@ function showButtons2($id, $date, $column)
         // print_r($lab);
 
         $act = [];
-        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -897,7 +906,7 @@ function showButtons2($id, $date, $column)
 
         $hosp = [];
         $dats = [];
-        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT act,quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='hospitalisation' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -905,7 +914,10 @@ function showButtons2($id, $date, $column)
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $hosp1 = $row['act'];
           $qttya = $row['quantity'];
-          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date FROM hospital WHERE client_id=$id AND date='$date' ");
+          $res_prod = mysqli_query($link, "SELECT entry_date,exit_date 
+          FROM orders o
+          LEFT JOIN hospitals h ON o.order_id = h.order_id  
+          WHERE h.client_id=$id AND h.date='$date' AND o.deleted =0");
           while ($prod_row = mysqli_fetch_array($res_prod)) {
             $entry = $prod_row['entry_date'];
             $exit = $prod_row['exit_date'];
@@ -916,7 +928,7 @@ function showButtons2($id, $date, $column)
 
         //924
         $conso_c1 = [];
-        $products_c1 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1";
+        $products_c1 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1  AND orders.deleted=0";
         $retval_c1 = mysqli_query($link, $products_c1);
         if (!$retval_c1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -926,7 +938,7 @@ function showButtons2($id, $date, $column)
         }
 
         $consu = [];
-        $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1");
+        $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0");
         while ($row_med = mysqli_fetch_array($res)) {
           $consu1 = $row_med['act'];
           $qttycu = $row_med['quantity'];
@@ -939,7 +951,7 @@ function showButtons2($id, $date, $column)
         }
 
         $amb_a1 = [];
-        $products_a1 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.insured=1";
+        $products_a1 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.insured=1   AND orders.deleted=0";
         $retval_a1 = mysqli_query($link, $products_a1);
         if (!$retval_a1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -949,7 +961,7 @@ function showButtons2($id, $date, $column)
         }
 
         $med_m1 = [];
-        $products_m1 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1";
+        $products_m1 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1    AND orders.deleted=0";
         $retval_m1 = mysqli_query($link, $products_m1);
         if (!$retval_m1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -997,7 +1009,7 @@ function updateVouch($id, $date, $vou)
 {
   require "../../link1.php";
   if ($con) {
-    $query = "UPDATE orders SET voucher_rssb = '$vou' WHERE client_id = '$id' AND date ='$date'";
+    $query = "UPDATE orders SET voucher_rssb = '$vou' WHERE client_id = '$id' AND date ='$date'  AND deleted=0";
     $result = mysqli_query($con, $query);
     echo ($result) ? "cache updated" : "failed to update cache";
     // header('location:../show.php');/

@@ -3,6 +3,11 @@ const sectorSelect = document.getElementById("sector");
 const cellSelect = document.getElementById("cell");
 const villageSelect = document.getElementById("village");
 
+const sectorWrapper = document.getElementById("sectorWrapper");
+const cellWrapper = document.getElementById("cellWrapper");
+const villageWrapper = document.getElementById("villageWrapper");
+
+// Fetch districts on page load
 fetch("insurances/php/fetch_districts.php")
   .then((response) => response.json())
   .then((data) => {
@@ -23,6 +28,15 @@ districtSelect.addEventListener("change", () => {
   const districtId = districtSelect.value;
   sectorSelect.innerHTML =
     '<option value="" disabled selected>Select a sector</option>';
+  cellSelect.innerHTML =
+    '<option value="" disabled selected>Select a cell</option>';
+  villageSelect.innerHTML =
+    '<option value="" disabled selected>Select a village</option>';
+
+  sectorWrapper.style.display = "block";
+  cellWrapper.style.display = "none";
+  villageWrapper.style.display = "none";
+
   fetch(`insurances/php/fetch_sectors.php?district_id=${districtId}`)
     .then((response) => response.json())
     .then((data) => {
@@ -44,6 +58,12 @@ sectorSelect.addEventListener("change", () => {
   const sectorId = sectorSelect.value;
   cellSelect.innerHTML =
     '<option value="" disabled selected>Select a cell</option>';
+  villageSelect.innerHTML =
+    '<option value="" disabled selected>Select a village</option>';
+
+  cellWrapper.style.display = "block";
+  villageWrapper.style.display = "none";
+
   fetch(`insurances/php/fetch_cells.php?sector_id=${sectorId}`)
     .then((response) => response.json())
     .then((data) => {
@@ -65,6 +85,9 @@ cellSelect.addEventListener("change", () => {
   const cellId = cellSelect.value;
   villageSelect.innerHTML =
     '<option value="" disabled selected>Select a village</option>';
+
+  villageWrapper.style.display = "block";
+
   fetch(`insurances/php/fetch_villages.php?cell_id=${cellId}`)
     .then((response) => response.json())
     .then((data) => {

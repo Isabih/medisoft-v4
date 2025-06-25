@@ -3,61 +3,144 @@ require_once __DIR__ . '/../models/ClientData.php';
 
 class VitalSignsController
 {
-    private $db;
+	private $db;
 
-    public function __construct($db)
-    {
-        $this->db = $db;
-    }
+	public function __construct($db)
+	{
+		$this->db = $db;
+	}
 
-    public function getVitalSigns($clientId, $date)
-    {
-        try {
-            $model = new ClientData($this->db);
+	public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
+	{
+		try {
+			$model = new ClientData($this->db);
 
-            $formattedDate = date('Y-m-d', strtotime($date));
-            $month = date('m', strtotime($formattedDate));
-            $year = date('Y', strtotime($formattedDate));
+			// fallback if mois is missing
+			if (!$mois && $fallbackDate) {
+				// Attempt to derive mois from date
+				$dateObj = new DateTime($fallbackDate);
+				$now = new DateTime();
+				$mois = $now->diff($dateObj)->m + ($now->diff($dateObj)->y * 12);
+			}
 
-            $vitalsStmt = $model->getVitalSignsWithNames($clientId, $formattedDate);
-            $vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
+			// 1. General vitals (excluding BP)
+			$vitalsStmt = $model->getVitalSignsWithNames($clientId, $fallbackDate);
+			$vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            $pressureStmt = $model->getVitalSignsPressureOnly($clientId, $month, $year);
-            $pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
+			// 2. BP and pressure vitals by mois
+			$pressureStmt = $model->getVitalSignsPressureOnlyByMois($clientId, $mois);
+			$pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            $labs = $model->getLabResultsForClientWithWindow($clientId, $formattedDate);
+			// 3. Lab results with mois
+			$labs = $model->getLabResultsForClientWithWindow($clientId, $fallbackDate);
 
-            $allVitals = array_merge($vitals, $pressureVitals);
+			// 4. Monthly severity 17 vitals (optional)
+			$v17Stmt = $model->getMonthlyVitalClassification($clientId);
+			$v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Monthly vitael_id = 17 severity
-            $monthlyVitals17 = array_fill(1, 12, '');
-            $severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
+			// $monthlyVitalsByMois = []; // dynamic range, not fixed to 12 months
+			$severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
 
-            $v17Stmt = $model->getMonthlyVital17($clientId, $year);
-            $v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
+			$monthlyVitalsByMois = array_fill(0, 37, '');
 
-            foreach ($v17Data as $row) {
-                if (!isset($row['value'], $row['date'])) continue;
-                $m = (int)date('n', strtotime($row['date']));
-                if (empty($monthlyVitals17[$m])) {
-                    $monthlyVitals17[$m] = $severityMap[$row['value']] ?? $row['value'];
-                }
-            }
+			foreach ($v17Data as $row) {
+				if (!isset($row['value'], $row['mois'])) continue;
 
-            return [
-                'success' => true,
-                'client_id' => $clientId,
-                'date' => $formattedDate,
-                'vitals' => $allVitals,
-                'lab_results' => $labs,
-                'monthly_severity_17' => $monthlyVitals17
-            ];
-        } catch (Exception $e) {
-            error_log("Error fetching data: " . $e->getMessage());
-            return [
-                'success' => false,
-                'message' => 'An error occurred while fetching data.'
-            ];
-        }
-    }
+				$mois = (int)$row['mois'];
+				$monthlyVitalsByMois[$mois] = $severityMap[$row['value']] ?? $row['value'];
+			}
+
+
+
+			return [
+				'success' => true,
+				'client_id' => $clientId,
+				'mois' => $mois,
+				'vitals' => array_merge($vitals, $pressureVitals),
+				'lab_results' => $labs,
+				'monthly_severity_17' => $monthlyVitalsByMois
+			];
+		} catch (Exception $e) {
+			error_log("❌ Exception in getVitalSignsByMois: " . $e->getMessage());
+			return [
+				'success' => false,
+				'message' => 'An error occurred while fetching data by mois.'
+			];
+		}
+	}
+
+	public function getTTTByMois($clientId, $mois = null, $fallbackDate = null)
+	{
+		try {
+			$model = new ClientData($this->db);
+
+			// Derive mois from date if not explicitly provided
+			if ($mois === null && $fallbackDate) {
+				$dateObj = new DateTime($fallbackDate);
+				$enrollment = new DateTime('2020-01-01'); // Replace if dynamic
+				$mois = $dateObj->diff($enrollment)->m + ($dateObj->diff($enrollment)->y * 12);
+			}
+
+			// Initialize structure with 37 empty strings for each disease
+			$finalMonthlyTTT = [
+				'asthma' => array_fill(0, 37, ''),
+				'diabete' => array_fill(0, 37, ''),
+				'heart_failure' => array_fill(0, 37, ''),
+				'hypertension' => array_fill(0, 37, '')
+			];
+
+			// Fetch data from model
+			$data = $model->getTTTWithProductsByMois($clientId);
+
+			foreach ($data as $row) {
+				if (!isset($row['mois'], $row['value'])) {
+					continue;
+				}
+
+				$moisIndex = (int)$row['mois'];
+				$value = trim($row['value']);
+
+				switch ((int)$value) {
+					case 1:
+						$finalMonthlyTTT['asthma'][$moisIndex] = $value;
+						break;
+					case 2:
+						$finalMonthlyTTT['diabete'][$moisIndex] = $value;
+						break;
+					case 3:
+						$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
+						break;
+					case 4:
+						$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
+						break;
+					default:
+						// If value is text like "1A", "1B", handle appropriately
+						if (str_starts_with($value, '1')) {
+							$finalMonthlyTTT['asthma'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '2')) {
+							$finalMonthlyTTT['diabete'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '3')) {
+							$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '4')) {
+							$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
+						}
+				}
+			}
+
+			return [
+				'success' => true,
+				'client_id' => $clientId,
+				'mois' => $mois,
+				'monthly_ttt' => $finalMonthlyTTT
+			];
+		} catch (Exception $e) {
+			error_log("❌ getTTTByMois Error: " . $e->getMessage());
+			return [
+				'success' => false,
+				'message' => 'Failed to fetch TTT by mois'
+			];
+		}
+	}
+
+
 }

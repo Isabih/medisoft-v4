@@ -367,7 +367,7 @@
             while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
             {
               $vn=$row['voucher'];            
-              echo '&nbsp;<a href="../form_copy.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+              echo '&nbsp;<a href="../form_copy_nurse.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
             }
           ?>
         </button>
@@ -415,7 +415,7 @@
             while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
             {
               $vn=$row['voucher'];            
-              echo '&nbsp;<a href="../form_copy.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+              echo '&nbsp;<a href="../form_copy_nurse.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
             }
           ?>
         </button>

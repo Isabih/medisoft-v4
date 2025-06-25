@@ -1,5 +1,5 @@
 <?php
-include(__DIR__ . '/../link.php');
+include('../link.php');
 
 // 1. Get request context
 $code    = $_REQUEST['client_id'] ?? null;
@@ -97,81 +97,135 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 }
 
 // 4. Initial load: get today's selected plaintes
-$initial = [];
-$sql = "SELECT DISTINCT p.plainte
-        FROM ncds n
-        LEFT JOIN plaintes p ON n.value = p.id
-        WHERE n.client_id = ? AND n.date = ? AND n.vitael_id = ?
-        ORDER BY p.plainte ASC";
-$stmt = mysqli_prepare($link, $sql);
-mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
-mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-while ($row = mysqli_fetch_assoc($res)) {
-  $initial[] = $row['plainte'];
+function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
+{
+  $initial = [];
+
+  $sql = "SELECT DISTINCT p.plainte
+            FROM ncds nc
+            LEFT JOIN plaintes p ON nc.value = p.id
+            WHERE nc.client_id = ? AND nc.date = ? AND nc.vitael_id = ?
+            ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  if ($stmt === false) {
+    // Handle preparation error
+    error_log("MySQLi prepare failed: " . mysqli_error($link));
+    return $initial;
+  }
+
+  mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+
+  mysqli_stmt_close($stmt);
+
+  return $initial;
 }
+
+// Attempt to fetch plaintes for today
+$initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
+
+// Fallback if no plaintes for today
+if (empty($initial)) {
+  $sql = "SELECT DISTINCT p.plainte
+            FROM ncds nc
+            LEFT JOIN plaintes p ON nc.value = p.id
+            WHERE nc.client_id = ? AND nc.vitael_id = ?
+            AND nc.date = (
+                SELECT MAX(date)
+                FROM ncds
+                WHERE client_id = ? AND vitael_id = ?
+            )
+            ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+}
+
 ?>
 
-<!-- HTML -->
+
+
+
+<!-- HTML Section -->
 <div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
+    <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
+        <?php if (!empty($initial)): ?>
+        <?php foreach ($initial as $item): ?>
+        <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
+        <?php endforeach; ?>
+        <?php else: ?>
+        <option disabled>Aucune plainte trouvée</option>
+        <?php endif; ?>
+    </select>
 </div>
 
 <!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script>
-  (function() {
+(function() {
     const baseParams = {
-      client_id: '<?= addslashes($code) ?>',
-      service: '<?= addslashes($service) ?>'
+        client_id: '<?= addslashes($code) ?>',
+        service: '<?= addslashes($service) ?>'
     };
 
     async function send(mode, comment) {
-      const body = new URLSearchParams({
-        mode,
-        comment,
-        ...baseParams
-      });
-      const res = await fetch('plaintes.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body
-      });
-      const json = await res.json();
-      if (json.status !== 'success') {
-        console.error('Error:', json.message);
-      }
+        const body = new URLSearchParams({
+            mode,
+            comment,
+            ...baseParams
+        });
+        const res = await fetch('plaintes.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body
+        });
+        const json = await res.json();
+        if (json.status !== 'success') {
+            console.error('Error:', json.message);
+        }
     }
 
     const ts = new TomSelect('#plaintes-select', {
-      plugins: ['remove_button'],
-      create: true,
-      maxItems: null,
-      valueField: 'comment',
-      labelField: 'comment',
-      searchField: ['comment'],
-      sortField: [{
-        field: 'comment',
-        direction: 'asc'
-      }],
-      preload: true,
-      load: function(query, callback) {
-        const params = new URLSearchParams(baseParams);
-        params.set('mode', 'fetch');
-        if (query.length) params.set('q', query);
-        fetch('plaintes.php?' + params.toString())
-          .then(r => r.json())
-          .then(data => callback(data))
-          .catch(() => callback());
-      },
-      items: <?= json_encode($initial) ?>,
-      onItemAdd: value => send('insert', value),
-      onItemRemove: value => send('delete', value),
-      onFocus: function() {
-        this.load('');
-      }
+        plugins: ['remove_button'],
+        create: true,
+        maxItems: null,
+        valueField: 'comment',
+        labelField: 'comment',
+        searchField: ['comment'],
+        sortField: [{
+            field: 'comment',
+            direction: 'asc'
+        }],
+        preload: true,
+        load: function(query, callback) {
+            const params = new URLSearchParams(baseParams);
+            params.set('mode', 'fetch');
+            if (query.length) params.set('q', query);
+            fetch('plaintes.php?' + params.toString())
+                .then(r => r.json())
+                .then(data => callback(data))
+                .catch(() => callback());
+        },
+        items: <?= json_encode($initial) ?>,
+        onItemAdd: value => send('insert', value),
+        onItemRemove: value => send('delete', value),
+        onFocus: function() {
+            this.load('');
+        }
     });
-  })();
+})();
 </script>

@@ -12,42 +12,52 @@ class UploadEncounterController
     $this->hie_password = $creds['password'];
   }
 
-  public function upload($client_id, $date,$type)
+  public function upload($client_id, $date, $type)
   {
-    // Fetch data from different encounter types
-    if($type === "encountermedicine")
-    $allData = $this->model->getEncounterData($client_id, $date);
-    if($type === "encountervital")
-    $allData = $this->model->getVitalEncounterData($client_id, $date);
-    if($type === "consultation")
-    $allData = $this->model->getDiagEncounterData($client_id, $date);
-    if($type === "consultation")
-    $allData = $this->model->getPlaintEncounterData($client_id, $date);
-    if($type === "encounterlabo")
-    $allData = $this->model->getLaboEncounterData($client_id, $date);
-
-    // Combine all observation types
-    // $allData = array_merge($medications, $vitals, $diagnostics, $labo, $plaint); // , $labs...
+    // Determine the correct data retrieval method
+    switch ($type) {
+      case "encountermedicine":
+        $allData = $this->model->getEncounterData($client_id, $date);
+        break;
+      case "encountervital":
+        $allData = $this->model->getVitalEncounterData($client_id, $date);
+        break;
+      case "consultation":
+        // Combine multiple sources for consultation
+        $diagData = $this->model->getDiagEncounterData($client_id, $date);
+        $plaintData = $this->model->getPlaintEncounterData($client_id, $date);
+        $allData = array_merge($diagData ?? [], $plaintData ?? []);
+        break;
+      case "encounterlabo":
+        $allData = $this->model->getLaboEncounterData($client_id, $date);
+        break;
+      default:
+        echo "❌ Unknown encounter type: $type\n";
+        return;
+    }
 
     if (empty($allData)) {
-      echo "❌ No data found.\n";
+      echo "❌ No data found for type: $type\n";
       return;
     }
 
     $fosa = $this->model->getFosaDetails();
     $grouped = [];
 
-    // Group observations by their main encounter ID
+    // Group observations by main_encount_id
     foreach ($allData as $row) {
-      $grouped[$row['main_encount_id']]['main'] = $row;
-      $grouped[$row['main_encount_id']]['obs'][] = $row;
+      $mainId = $row['main_encount_id'];
+      if (!isset($grouped[$mainId])) {
+        $grouped[$mainId]['main'] = $row;
+        $grouped[$mainId]['obs'] = [];
+      }
+      $grouped[$mainId]['obs'][] = $row;
     }
 
     foreach ($grouped as $main_id => $group) {
       $main = $group['main'];
       $observations = $group['obs'];
 
-      // Upload all observations first
       foreach ($observations as $obs) {
         $obsPayload = $this->prepareObservationPayload($obs, $main_id);
         $resp = $this->sendObservationToRHIE('Observation', $obsPayload);
@@ -62,7 +72,7 @@ class UploadEncounterController
         }
       }
 
-      // Upload the main encounter
+      // Upload main encounter
       $encounterPayload = $this->prepareEncounterPayload($main, $fosa);
       $response = $this->sendToRHIE('Encounter', $encounterPayload);
 
@@ -71,9 +81,12 @@ class UploadEncounterController
         echo "✅ Encounter uploaded: $main_id\n";
       } else {
         echo "❌ Encounter upload failed: $main_id\n";
+        echo "➡ HTTP Status: {$response['info_code']}\n";
+        echo "➡ Response: {$response['response']}\n";
       }
     }
   }
+
 
   private function prepareEncounterPayload($data, $fosa)
   {
@@ -108,20 +121,19 @@ class UploadEncounterController
 
   private function prepareObservationPayload($data, $encounter_id)
   {
-    if($data['display']==="Lab Result" || $data['display']==="Vital Sign")
-    {
-      $display=$data['full_description'];
-      $descript=$data['result'];
-    }else{
-      $display=$data['display'];
-      $descript=$data['full_description'];
+    if ($data['display'] === "Lab Result" || $data['display'] === "Vital Sign") {
+      $display = $data['full_description'];
+      $descript = $data['result'];
+    } else {
+      $display = $data['display'];
+      $descript = $data['full_description'];
     }
     return [
       "resourceType" => "Observation",
       "id" => $data['med_encount_id'],
       "text" => [
         "status" => "generated",
-        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>".$data['div_display']."</div>"
+        "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>" . $data['div_display'] . "</div>"
       ],
       "status" => "final",
       "code" => [

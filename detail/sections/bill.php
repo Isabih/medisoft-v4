@@ -13,7 +13,7 @@ $service = htmlspecialchars($_GET['service']) ?? ''; // Escape special character
 $perc = htmlspecialchars($_GET['percentage']) ?? 0; // Escape special characters
 $cat = $_GET['cat'] ?? 0; // Escape special characters
 $date = htmlspecialchars($_GET['date']) ?? date('Y-m-d'); // Escape special characters
-
+$user = $_SESSION['user_id'];
 $paid = 0;
 if (isset($_POST['paid'])) {
 	$paid = 1;
@@ -34,8 +34,10 @@ if (isset($_POST['paid'])) {
 	<input type="text" id="code" value="<?php echo $client_id; ?>" />
 	<input type="text" id="date" value="<?php echo $date; ?>" hidden />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
-	<input type="text" id="service" value="<?php echo $service; ?>" hidden />
-	<input type="hidden" id="percentage" value="<?php echo $perc; ?>" />
+	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
+	<input type="text" id="service" value="17" hidden />
+	<input type="hidden" id="tm_type" value="TM" />
+	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
 	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
 	<button id="printBtn" class="button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
@@ -70,11 +72,11 @@ if (isset($_POST['paid'])) {
 			<div>
 				<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
 				<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
+				<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
 
 				<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 					<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 					<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
-					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
 					<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
 				<?php endif; ?>
 			</div>
@@ -86,6 +88,7 @@ if (isset($_POST['paid'])) {
 	</div>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
+
 		document.addEventListener("DOMContentLoaded", () => {
 			const payerBtn = document.getElementById("payerBtn");
 			const printBtn = document.getElementById("printBtn");
@@ -100,44 +103,88 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
-				const client_id = document.getElementById("code")?.value;
-				const receipt_date = document.getElementById("date")?.value;
-				const insu = document.getElementById("insu")?.value;
-				const cat = document.getElementById("categorie")?.value;
-
-				if (!client_id || !receipt_date || !insu || !cat) {
-					console.log("❌ Missing required fields.");
-					return;
-				}
-
-				const payload = {
-					client_id: client_id,
-					receipt_date: receipt_date,
-					all: 1,
-				};
-
 				try {
-					const response = await fetch(
-						base_url +"../app/api/insert_receipt.php", {
-							method: "POST",
-							headers: {
-								"Content-Type": "application/json"
-							},
-							body: JSON.stringify(payload),
-						});
+					// Grab values
+					const client_id = document.getElementById("code")?.value?.trim();
+					const receipt_date = document.getElementById("date")?.value?.trim();
+					const insu = document.getElementById("insu")?.value?.trim();
+					const cat = document.getElementById("categorie")?.value?.trim();
+					//
+					const tmElement = 0;
+					const tmAmount = document.getElementById("tm-amount").textContent.trim()? tmElement : "0";
+					const tmValue = parseInt(tmAmount, 10) || 0;
 
-					const result = await response.json();
-					console.log("📦 Response from insert_receipt.php:", result);
+					const service = document.getElementById("service")?.value?.trim();
+					const user = document.getElementById("userId")?.value?.trim();
+					const tm_type = document.getElementById("tm_type")?.value?.trim();
+					const tm_item = document.getElementById("tm_item")?.value?.trim();
 
-					if (result.status === "success") {
-						console.log("✅ Receipt inserted, updating UI...");
+					// Check required fields
+					if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
+						console.error("❌ Missing one or more required fields.");
+						alert("Missing required information.");
+						return;
+					}
 
-						// ✅ Show the Print button
-						if (printBtn) {
-							printBtn.style.display = "inline-block";
+					// Insert TM if needed
+					if (tmValue > 0 && insu.toUpperCase() !== "MUSA") {
+						const formData = new URLSearchParams({
+							client_id,
+							insu,
+							date: receipt_date,
+							service,
+							user,
+							tm_type,
+							tm_item,
+							unityp: tmValue,
+							cat
+						}).toString();
+
+						try {
+							const tmResponse = await fetch(`${base_url}app/api/insert_tm.php`, {
+								method: "POST",
+								headers: {
+									"Content-Type": "application/x-www-form-urlencoded"
+								},
+								body: formData
+							});
+
+							if (!tmResponse.ok) {
+								console.warn("⚠️ TM insert failed:", tmResponse.status);
+							} else {
+								console.log("✅ TM data inserted.");
+							}
+						} catch (err) {
+							console.error("❌ TM fetch error:", err);
 						}
+					} else {
+						console.log("ℹ️ TM insert skipped (no amount or MUSA).");
+					}
 
-						// ✅ Update the PAYER button
+					// Insert receipt (always attempt regardless of TM insert)
+					const receiptPayload = {
+						client_id,
+						receipt_date,
+						all: 1
+					};
+
+					const receiptRes = await fetch(`${base_url}app/api/insert_receipt.php`, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify(receiptPayload)
+					});
+
+					const receiptResult = await receiptRes.json();
+					console.log("📦 Receipt API response:", receiptResult);
+
+					if (receiptResult.status === "success") {
+						console.log("✅ Receipt inserted successfully");
+
+						// Update UI
+						if (printBtn) printBtn.style.display = "inline-block";
+
 						payerBtn.textContent = "PRINT";
 						payerBtn.classList.remove("btn-primary");
 						payerBtn.classList.add("btn-success");
@@ -146,40 +193,34 @@ if (isset($_POST['paid'])) {
 							receiptBox.style.border = "3px solid green";
 						}
 
-						// ✅ Refresh this page (assuming it's in an iframe)
+						// Refresh iframe (if inside iframe)
 						if (window.self !== window.top) {
-							// inside an iframe
-							location.reload(); // reload only this iframe
+							location.reload();
 						}
 
-						// Optional call to update content
-						if (typeof fetchOrders === 'function') {
+						// Optional update
+						if (typeof fetchOrders === "function") {
 							fetchOrders(client_id, receipt_date, insu, cat);
 						}
 					} else {
-						console.warn("❌ Insert failed:", result.message);
+						console.warn("❌ Receipt insert failed:", receiptResult.message);
+						alert("Receipt failed: " + receiptResult.message);
 					}
-				} catch (error) {
-					console.error("❌ Error sending data to insert_receipt.php:", error);
+
+				} catch (mainErr) {
+					console.error("❌ Main error in payerBtn handler:", mainErr);
 				}
 			});
-
-			// ✅ Handle actual print when clicking the separate Print button
-			if (printBtn) {
-				// printBtn.addEventListener("click", () => {
-				// 	printDiv('printMe');
-				// });
-			}
 		});
 
-		// Printing function
+		// Print function
 		function printDiv(divId) {
 			const printContents = document.getElementById(divId).innerHTML;
 			const originalContents = document.body.innerHTML;
 			document.body.innerHTML = printContents;
 			window.print();
 			document.body.innerHTML = originalContents;
-			location.reload(); // Reload the iframe after printing (optional)
+			location.reload();
 		}
 	</script>
 
