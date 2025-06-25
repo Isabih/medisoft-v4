@@ -21,15 +21,25 @@ UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = '';
 
 
 -- update District name with it's code
-SELECT client_id, village, district, cellule FROM clients LIMIT 10;
+SELECT client_id, village, district, cellule FROM clients WHERE cellule = '';
+
+UPDATE clients c JOIN cells_client v ON c.cellule = v.cell_id SET c.sector = v.cell_id;
+
+
+UPDATE clients c JOIN villages v ON c.village = v.village SET c.cellule = v.cell_id WHERE c.cellule = '';
+
 
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id;
 SELECT village FROM `clients` WHERE village REGEXP '[^0-9]';
+
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id WHERE c.village REGEXP '[^0-9]';
+
+UPDATE clients c  SET c.village = 117302 WHERE c.village REGEXP '[^0-9]';
 UPDATE `clients` SET `village` = '1110201' WHERE `clients`.`village` = '';
 
 ALTER TABLE clients MODIFY COLUMN sector VARCHAR(50);
 ALTER TABLE clients MODIFY COLUMN sector INTEGER;
+117302
 
 UPDATE clients 
 SET sector = CASE 
@@ -54,7 +64,7 @@ SET cellule = CASE
     WHEN LENGTH(CAST(village AS CHAR)) = 7 THEN LEFT(CAST(village AS CHAR), 5)
 END;
 
-UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
+UPDATE clients SET district = LEFT(CAST(village AS CHAR), 2);
 
 -- update District name with it's code 
 UPDATE clients SET section = 440;
