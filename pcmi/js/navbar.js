@@ -43,13 +43,14 @@ function closePatientLabresult() {
     popup.style.display = "none"; // Hide the modal
   }
 }
+
 // serching patient to be seen
 $(document).ready(function () {
   $("#search").on("keyup", function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: base_url +"app/api/search_patients.php",
+        url: base_url + "app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
@@ -61,14 +62,14 @@ $(document).ready(function () {
             response.data.forEach((client) => {
               let today = new Date().toISOString().split("T")[0];
               output += `<tr>
-                <td>${client.client_id}</td>
+                <td>${client.patient_id}</td>
                 <td>${client.beneficiary}</td>
                 <td>${client.upid}</td>
                 <td>${client.nida}</td>
                 <td>${client.age}</td>
                 <td>${client.sex}</td>
                 <td><input type='date' class='form-control visit-date' value='${today}'></td>
-                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.client_id}'>Go</a></td>
+                <td><a href='#' class='btn btn-primary go-btn-search' data-id='${client.patient_id}'>Go</a></td>
               </tr>`;
             });
           } else {
@@ -94,8 +95,9 @@ $(document).ready(function () {
     e.preventDefault();
     let client_id = $(this).data("id");
     let date = $(this).closest("tr").find(".visit-date").val(); // Get selected date
-    serviceId = getQueryParam("service"); // Get the service ID from the URL
-    window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+    let serviceId = getQueryParam("service"); // Get the service ID from the URL
+
+    window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
   });
 });
 
@@ -144,7 +146,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: base_url +"app/api/search_patients_complete.php",
+      url: base_url + "app/api/search_patients_complete.php",
       method: "GET",
       data: { service: serviceId, date: date, search: searchQuery },
       dataType: "json",
@@ -183,7 +185,7 @@ $(document).ready(function () {
     let date = $(this).closest("tr").find(".visit-date").val();
     let serviceId = getQueryParam("service"); // Get latest service ID
     if (serviceId) {
-      window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }
@@ -230,7 +232,7 @@ $(document).ready(function () {
     let today = new Date().toISOString().split("T")[0];
 
     $.ajax({
-      url: base_url +"app/api/search_patients_lab_results.php",
+      url: base_url + "app/api/search_patients_lab_results.php",
       method: "GET",
       data: { service: serviceId, search: searchQuery },
       dataType: "json",
@@ -269,7 +271,7 @@ $(document).ready(function () {
     let date = $(this).closest("tr").find(".visit-date").val();
     let serviceId = getQueryParam("service"); // Get latest service ID
     if (serviceId) {
-      window.location.href = `pcmi.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
+      window.location.href = `opd-adult.php?service=${serviceId}&client_id=${client_id}&date=${date}`;
     } else {
       alert("Service ID missing! Cannot proceed.");
     }

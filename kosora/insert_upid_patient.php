@@ -36,20 +36,45 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $message = "<div class='alert alert-warning'>⚠️ Please fill in all required fields.</div>";
   }
 }
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_category"])) {
+  $insurance_patient_id = $_POST["insurance_patient_id"] ?? null;
+  $new_insurance_id = $_POST["new_insurance_id"] ?? null;
+
+  if ($insurance_patient_id && $new_insurance_id) {
+    $db = new Database();
+    $conn = $db->connect();
+
+    $stmt = $conn->prepare("UPDATE patients SET insurance_id = :insurance_id WHERE patient_id = :patient_id");
+
+    try {
+      $stmt->execute([
+        ':insurance_id' => $new_insurance_id,
+        ':patient_id' => $insurance_patient_id
+      ]);
+      $message .= "<div class='alert alert-info mt-4'>✅ Patient's insurance updated successfully.</div>";
+    } catch (PDOException $e) {
+      $message .= "<div class='alert alert-danger mt-4'>❌ Error updating category: " . $e->getMessage() . "</div>";
+    }
+  } else {
+    $message .= "<div class='alert alert-warning mt-4'>⚠️ Please provide both Patient ID and Insurance ID.</div>";
+  }
+}
 ?>
 
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Insert UPID Patient</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- jQuery for live search -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <!-- Your custom script that uses $ goes here, after jQuery -->
+<head>
+  <meta charset="UTF-8">
+  <title>Insert UPID Patient</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- jQuery for live search -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <!-- Your custom script that uses $ goes here, after jQuery -->
   <script>
     $(document).ready(function() {
       $("#nida_search").on("input", function() {
@@ -125,6 +150,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <button type="submit" class="btn btn-primary">Insert</button>
   </form>
 
+  <hr class="my-5">
+  <h3>🔄 Update Category (Insurance)</h3>
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Patient ID</label>
+      <input type="number" name="insurance_patient_id" class="form-control" placeholder="Enter patient ID" required>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">New Insurance ID</label>
+      <input type="number" name="new_insurance_id" class="form-control" placeholder="Enter new insurance ID" required>
+    </div>
+
+    <button type="submit" name="update_category" class="btn btn-warning">Update Category</button>
+  </form>
 
 </body>
 
