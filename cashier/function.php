@@ -1,7 +1,7 @@
 
     <?php
 		// error_reporting(E_ERROR | E_PARSE);
-		// include( __dir__ .'../link.php');
+		// include('../link.php');
 		if (isset($_POST['period'])) {
 			$period = $_POST['period'];
 		}
@@ -9,7 +9,7 @@
 		$date2 = date("Y-m-t", strtotime($period));
 		function bytype($period, $date, $typ)
 		{
-			include( __dir__ .'../link1.php');
+			include('../link1.php');
 			$date2 = date("Y-m-t", strtotime($period));
 			$h = 0;
 			$gtotc = 0;
@@ -42,7 +42,7 @@
 		}
 		function tout($period, $date, $item)
 		{
-			include( __dir__ .'../link1.php');
+			include('../link1.php');
 			$date2 = date("Y-m-t", strtotime($period));
 			$h = 0;
 			$gtotc = 0;

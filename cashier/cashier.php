@@ -11,8 +11,8 @@ $period = "may-2025";
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
     <title>DATA COLLECTION TOOL ON UTMS-AUGUST 2019</title>
     <?php
-    include( __dir__ .'../link.php');
-    include( __dir__ .'function.php');
+    include('../link.php');
+    include('function.php');
     $date2 = date("Y-m-t", strtotime($period));
 
     ?>

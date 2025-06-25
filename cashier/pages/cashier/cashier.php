@@ -56,7 +56,7 @@
 </head>
 
 <body>
-    <?php require __dir__ . '../../../link.php'; ?>
+    <?php require '../../../link.php'; ?>
 
     <?php
     if (isset($_POST['period'])) {
@@ -105,7 +105,7 @@
         </thead>
         <tbody>
             <?php
-            require __dir__ . 'logic.php';
+            require 'logic.php';
 
             $calendarData = displayDataForMonth($link, $date, $date2);
 

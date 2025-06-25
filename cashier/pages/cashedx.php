@@ -5,20 +5,20 @@ if (!$_SESSION['valid_user']) {
   header("Location: login.php");
   exit;
 }
-include( __dir__ .'../../link.php'); // make sure DB link is included
+include('../../link.php'); // make sure DB link is included
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <?php include( __dir__ .'../fragments/head.php'); ?>
+  <?php include('../fragments/head.php'); ?>
 </head>
 <body class="bg-gray-50">
   <div class="flex min-h-screen">
-    <?php include( __dir__ .'../fragments/sidebar.php'); ?>
+    <?php include('../fragments/sidebar.php'); ?>
     
     <div class="flex-1 flex flex-col">
-      <?php include( __dir__ .'../fragments/navbar.php'); ?>
+      <?php include('../fragments/navbar.php'); ?>
       
       <main class="flex-1 p-6">
         <div class="max-w-7xl mx-auto">
@@ -165,7 +165,7 @@ include( __dir__ .'../../link.php'); // make sure DB link is included
                     $row_class = ($j % 2 == 0) ? 'bg-gray-50' : 'bg-white';
                     echo '<tr class="' . $row_class . ' hover:bg-blue-50 transition-colors">';
                     echo '<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">' . $j++ . '</td>';
-                    include( __dir__ .'copy2.php');
+                    include('copy2.php');
                     echo '</tr>';
                   }
                   ?>

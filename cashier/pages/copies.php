@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <?php include( __dir__ .'../fragments/head.php'); ?>
+  <?php include('../fragments/head.php'); ?>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -37,7 +37,7 @@
 <body class="bg-gray-50 min-h-screen">
   <?php
   error_reporting(E_ERROR | E_PARSE);
-  include( __dir__ .'../../link.php');
+  include('../../link.php');
   
   $choice = isset($_POST['item']) ? $_POST['item'] : '';
   $date = isset($_POST['date']) ? $_POST['date'] : '';
@@ -135,14 +135,14 @@
                 if ($choice == 'souche') {
                     // Include souche report
                     if (file_exists('../../souche_loader.php')) {
-                        include( __dir__ .'../../souche_loader.php');
+                        include('../../souche_loader.php');
                     } else {
                         throw new Exception('Souche report file not found');
                     }
                 } else {
                     // Include standard report
                     if (file_exists('../../releve.php')) {
-                        include( __dir__ .'../../releve.php');
+                        include('../../releve.php');
                     } else {
                         throw new Exception('Standard report file not found');
                     }
