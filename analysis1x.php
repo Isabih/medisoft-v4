@@ -31,7 +31,7 @@
 		$tot = 0;
 		global $due;
 		$due = 0;
-		$histo = "SELECT * FROM orders WHERE client_id=$code AND date='$date' AND status !=1"; // get the date 
+		$histo = "SELECT * FROM orders WHERE client_id=$code AND date='$date' AND status !=1 AND deleted=0"; // get the date 
 		$retval1 = mysqli_query($con, $histo);
 		if (!$retval1) {
 			die('Could not get data: ' . mysqli_error($con));
@@ -62,7 +62,7 @@
 			}
 			if ($cat == 1 && $insu == 'MUSA' && $type == 'ambulance') {
 			} elseif ($cat !== 1 && $insu == 'MUSA' && $type == 'ambulance') {
-				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0 AND orders.deleted=0";
 				$retv = mysqli_query($con, $produc);
 				if (!$retv) {
 					die('Could not get data:' . mysqli_error($con));
@@ -72,7 +72,7 @@
 					echo '-TM Ambulance(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')x10%=' . ($rw['quantity'] * $rw['unityp']) * 0.1 . '(<font color="blue"> ' . strtoupper($usr) . '</font>)<br>';
 				}
 			} elseif ($insu !== 'MUSA' && $type == 'ambulance') {
-				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0 AND orders.deleted=0";
 				$retv = mysqli_query($con, $produc);
 				if (!$retv) {
 					die('Could not get data:' . mysqli_error($con));
@@ -84,7 +84,7 @@
 			}
 
 			if ($type == 'soins' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
-				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+				$produc = "SELECT acts.act,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,acts WHERE orders.user=users.id AND orders.item=acts.act_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0 AND orders.deleted=0";
 				$retv = mysqli_query($con, $produc);
 				if (!$retv) {
 					die('Could not get data:' . mysqli_error($con));
@@ -116,7 +116,11 @@
 			}
 
 			if ($type == 'med') {
-				$produc = "SELECT products.description,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,products WHERE orders.user=users.id AND orders.item=products.prod_id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+				$produc = "SELECT products.description,orders.quantity,orders.unityp,orders.user,fullname,orders.insured 
+				FROM orders o
+				LEFT JOIN products p ON o.item = p.prod_id
+				LEFT JOIN users u ON o.user = u.id
+				WHERE o.user=u.id AND o.item=p.prod_id AND o.item='$item' AND o.client_id='$code' AND o.date='$date' AND o.status=0 AND o.deleted=0";
 				$retv = mysqli_query($con, $produc);
 				if (!$retv) {
 					die('Could not get data:' . mysqli_error($con));
@@ -145,7 +149,7 @@
 			}
 
 			if ($type == 'consommable') {
-				$produc = "SELECT consommables.name_consommable,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,consommables WHERE orders.user=users.id AND orders.item=consommables.id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status!=1 AND orders.order_id='$order' AND item NOT IN(288)";
+				$produc = "SELECT consommables.name_consommable,orders.quantity,orders.unityp,orders.user,fullname,orders.insured FROM users,orders,consommables WHERE orders.user=users.id AND orders.item=consommables.id AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status!=1 AND orders.order_id='$order' AND item NOT IN(288) AND orders.deleted=0";
 				$retv = mysqli_query($con, $produc);
 				if (!$retv) {
 					die('Could not get data:' . mysqli_error($con));
@@ -173,7 +177,7 @@
 				}
 			}
 			if ($type == 'TM') {
-				$produc = "SELECT orders.item,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders WHERE orders.user=users.id AND orders.type='TM' AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0";
+				$produc = "SELECT orders.item,orders.quantity,orders.unityp,orders.user,fullname FROM users,orders WHERE orders.user=users.id AND orders.type='TM' AND orders.item='$item' AND orders.client_id='$code' AND orders.date='$date' AND orders.status=0 AND orders.deleted=0";
 				$retv = mysqli_query($con, $produc);
 				if (!$retv) {
 					die('Could not get data:' . mysqli_error($con));
@@ -277,10 +281,10 @@
 				$i = 0;
 				$analy = "SELECT  DISTINCT p.patient_id,ip.categorie, p.beneficiary,i.insurance, o.date 
 				FROM orders o
-        LEFT JOIN patients p ON o.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-				WHERE p.patient_id=o.client_id AND o.date='$p1' AND item NOT IN(288) AND o.status!=1 ORDER BY o.date DESC";
+				LEFT JOIN patients p ON o.client_id = p.patient_id
+				LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+				LEFT JOIN insurances i ON ip.insu_id = i.id
+				WHERE p.patient_id=o.client_id AND o.date='$p1' AND item NOT IN(288) AND o.status!=1 AND o.deleted=0 ORDER BY o.date DESC";
 				$retvalanaly = mysqli_query($link, $analy);
 				if (!$retvalanaly) {
 					die('Could not get data: ' . mysqli_error($link));
@@ -296,7 +300,7 @@
 					else
 						echo '<tr bgcolor="">';
 					echo '<td>' . $i . '</td>';
-					echo ' <td>' . $rowanaly['client_id'] . '</td>';
+					echo ' <td>' . $rowanaly['patient_id'] . '</td>';
 					echo '<td>' . $rowanaly['beneficiary'] . '</td>';
 					echo '<td>' . $rowanaly['insurance'] . '</td>';
 					echo '<td>'; //items				
