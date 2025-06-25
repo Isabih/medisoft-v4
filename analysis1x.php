@@ -116,7 +116,7 @@
 			}
 
 			if ($type == 'med') {
-				$produc = "SELECT products.description,orders.quantity,orders.unityp,orders.user,fullname,orders.insured 
+				$produc = "SELECT p.description,o.quantity,o.unityp,o.user,fullname,o.insured 
 				FROM orders o
 				LEFT JOIN products p ON o.item = p.prod_id
 				LEFT JOIN users u ON o.user = u.id
