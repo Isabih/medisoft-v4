@@ -6,7 +6,20 @@ include __DIR__ . '/app/views/layouts/header.php';
 session_start();
 include __DIR__ . '/link.php';
 include __DIR__ . '/encounters/hie_credential.php';
-
+if (!$_SESSION['name']) {
+  header("Location: login.php");
+  exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+  $session_life = time() - $_SESSION['timeout'];
+  if ($session_life > $idletime) {
+    header("Location: logout.php");
+  }
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $insurances = $link->query("SELECT id, insurance FROM insurances");
 $services = $link->query("SELECT id, service FROM services");
 $sections = $link->query("SELECT fosaid FROM address");

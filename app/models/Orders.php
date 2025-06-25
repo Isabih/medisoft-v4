@@ -56,11 +56,12 @@ class Orders
       $order_id = $this->db->lastInsertId();
 
       if ($data['service'] == 10 && $data['type'] === 'med') {
-        $ncds = "INSERT INTO ncds (client_id, ttt, date) 
-                 VALUES (:client_id, :ttt, :date)";
+        $vitael_id = 26;
+        $ncds = "INSERT INTO ncds (client_id, vitael_id, ttt, date) VALUES (:client_id, :vitael_id, :ttt, :date)";
 
         $stmt = $this->db->prepare($ncds);
         $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+        $stmt->bindParam(':vitael_id', $vitael_id, PDO::PARAM_INT);
         $stmt->bindParam(':ttt', $data['item'], PDO::PARAM_STR);
         $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
 
@@ -331,10 +332,11 @@ class Orders
     r.pos_neg_result,
     r.comment,
     CASE 
-      WHEN r.pos_neg_result = 1 THEN 'positive'
-      WHEN r.pos_neg_result = 3 THEN 'negative'
-      WHEN r.pos_neg_result = 2 THEN r.comment
-      ELSE NULL
+    WHEN r.pos_neg_result = 1 THEN 'positive'
+    WHEN r.pos_neg_result = 3 THEN 'negative'
+    WHEN r.pos_neg_result = 2 THEN r.comment
+    WHEN r.pos_neg_result IN ('O+', 'O-','A+','A-','AB-','AB+','B-','B+') THEN r.pos_neg_result
+    ELSE NULL
     END AS result_interpretation
     FROM orders o
     LEFT JOIN lab_results r 

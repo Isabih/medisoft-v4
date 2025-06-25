@@ -16,7 +16,10 @@
     <td colspan="3"></td>';
   $code = $_POST['client'];
   $i = 0;
-  $defper = "SELECT * FROM patients WHERE insurance_code ='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  ORDER BY patient_id DESC LIMIT 1000 ";
+  $defper = "SELECT * FROM patients p
+  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+  LEFT JOIN insurances i ON ip.insu_id = i.id
+  WHERE insurance_code ='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  ORDER BY patient_id DESC LIMIT 1000 ";
   $retvalper = mysqli_query($link, $defper);
   if (!$retvalper) {
     die('Could not get data: ' . mysqli_error($link));
@@ -25,7 +28,6 @@
     $id = $defrowper['patient_id'];
     $client_id = $defrowper['patient_id'];
     $insurance = $defrowper['insurance'];
-    $date = $defrowper['date'];
     $i++;
     echo '<tbody id="tableBody">';
     if ($i % 2 == 0)

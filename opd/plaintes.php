@@ -36,7 +36,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   header('Content-Type: application/json');
   $comment = trim($_POST['comment'] ?? '');
   $mode    = $_POST['mode'];
-
   if ($comment === '') {
     echo json_encode(['status' => 'error', 'message' => 'Empty comment']);
     exit;
@@ -91,23 +90,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 }
 
 // 3. Initial load: get today's plaintes or fallback to last available date
-$initial = [];
+function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
+{
+  $initial = [];
 
-// Try today's plaintes
-$sql = "SELECT DISTINCT p.plainte
-        FROM evaluations_old evo
-        LEFT JOIN plaintes p ON evo.value = p.id
-        WHERE evo.client_id = ? AND evo.date = ? AND evo.indicator_id = ?
-        ORDER BY p.plainte ASC";
-$stmt = mysqli_prepare($link, $sql);
-mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
-mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-while ($row = mysqli_fetch_assoc($res)) {
-  $initial[] = $row['plainte'];
+  $sql = "SELECT DISTINCT p.plainte
+            FROM evaluations_old evo
+            LEFT JOIN plaintes p ON evo.value = p.id
+            WHERE evo.client_id = ? AND evo.date = ? AND evo.indicator_id = ?
+            ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  if ($stmt === false) {
+    // Handle preparation error
+    error_log("MySQLi prepare failed: " . mysqli_error($link));
+    return $initial;
+  }
+
+  mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+
+  mysqli_stmt_close($stmt);
+
+  return $initial;
 }
 
-// Fallback if no plaintes today
+// Attempt to fetch plaintes for today
+$initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
+
+// Fallback if no plaintes for today
 if (empty($initial)) {
   $sql = "SELECT DISTINCT p.plainte
             FROM evaluations_old evo
@@ -119,20 +135,35 @@ if (empty($initial)) {
                 WHERE client_id = ? AND indicator_id = ?
             )
             ORDER BY p.plainte ASC";
+
   $stmt = mysqli_prepare($link, $sql);
   mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id);
   mysqli_stmt_execute($stmt);
   $res = mysqli_stmt_get_result($stmt);
+
   while ($row = mysqli_fetch_assoc($res)) {
     $initial[] = $row['plainte'];
   }
 }
+
 ?>
 
-<!-- HTML -->
+
+
+
+<!-- HTML Section -->
 <div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
+  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
+    <?php if (!empty($initial)): ?>
+      <?php foreach ($initial as $item): ?>
+        <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <option disabled>Aucune plainte trouvée</option>
+    <?php endif; ?>
+  </select>
 </div>
+
 
 <!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>

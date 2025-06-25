@@ -1,8 +1,8 @@
 <?php
-require_once  __DIR__ . '/../link2.php';
+require_once '../link2.php';
 $database = new Database();
 $conn     = $database->connect();
-
+error_reporting(E_ALL);
 $year = date('Y');
 
 $success = '';
@@ -13,25 +13,20 @@ $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
 
 function getAppointmentsByYear($client_id, $year)
 {
-  require_once  __DIR__ . '/../link2.php';
+  require_once '../link2.php';
   $database = new Database();
   $conn     = $database->connect();
 
-  $sql = " SELECT 
-      app_date, 
-      service, 
-      status
-    FROM appointement
-    WHERE client_id = :client_id
-      AND YEAR(app_date) <= :year
-      AND deleted = 0
-  ";
+  $sql = "SELECT app_date,service,status FROM appointement WHERE client_id = :client_id AND app_date <= :year_end AND deleted = 0";
 
   $stmt = $conn->prepare($sql);
   $stmt->execute([
     ':client_id' => $client_id,
-    ':year'      => $year
+    ':year_end'  => $year . '-12-31'
   ]);
+
+
+
 
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -41,12 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $client_id   = $_POST['client_id'];
   $app_date    = $_POST['app_date'];
   $service     = $_POST['service'];
-  $comorbidity = $_POST['comorbidity'];
+  $diagnosis = $_POST['diagnosis'];
 
-  $sql = " INSERT INTO appointement
-      ( client_id, app_date, service, comorbidity, status, deleted, deleted_at )
-    VALUES
-      ( :client_id, :app_date, :service, :comorbidity, 1, 0, '0000-00-00 00:00:00' )
+  $sql = " INSERT INTO appointement( client_id, app_date, service, diagnosis, status, deleted, deleted_at )
+    VALUES( :client_id, :app_date, :service, :diagnosis, 1, 0, now() )
   ";
 
   $stmt = $conn->prepare($sql);
@@ -55,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       ':client_id'   => $client_id,
       ':app_date'    => $app_date,
       ':service'     => $service,
-      ':comorbidity' => $comorbidity
+      ':diagnosis' => $diagnosis
     ]);
     $success = "Appointment saved successfully!";
   } catch (PDOException $e) {
@@ -152,7 +145,7 @@ if (!$isAjax):
             data-bs-target="#patient"
             type="button"
             role="tab">
-            <b><?= strtoupper(htmlspecialchars($name)); ?></b>'s Appointment
+            <b><?= strtoupper(htmlspecialchars($name))??'No Patient'; ?></b>'s Appointment
           </button>
         </li>
         <li class="nav-item" role="presentation">
@@ -202,8 +195,7 @@ if (!$isAjax):
       <!-- ── 7) Set Appointment Form ── -->
       <div class="tab-pane fade" id="set" role="tabpanel">
         <div class="text-center p-5">
-          <fieldset class="row col-md-4 border p-3 mx-auto" style="
-  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+          <fieldset class="row col-md-4 border p-3 mx-auto" style="  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
   border: 2px solid #00bcd4 !important;
   border-radius: 12px;
   box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
@@ -235,7 +227,7 @@ if (!$isAjax):
     box-shadow: 0 2px 8px rgba(0, 188, 212, 0.1);
   ">
               Set Appointment for
-              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name)); ?></b>
+              <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($name))??'No Patient'; ?></b>
             </legend>
 
             <?php if (!$isAjax): ?>
@@ -310,9 +302,9 @@ if (!$isAjax):
         display: block;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-      "> Comorbidity:</label>
+      "> Diagnostic:</label>
                 <select
-                  name="comorbidity"
+                  name="diagnosis"
                   class="form-control"
                   required
                   style="

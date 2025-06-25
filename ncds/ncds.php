@@ -2,15 +2,30 @@
 <html lang="en">
 <?php
 session_start();
+
+if (!$_SESSION['valid_user']) {
+	header("Location: ../login.php");
+	exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: ../logout.php");
+	}
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
-include __DIR__ . '/../link.php';
+include '../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once(__DIR__ . '/../app/api/get_one_client_info.php');
+include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -31,7 +46,7 @@ if ($client['age_group'] == 'White') {
 }
 
 $service_name = htmlspecialchars($client['service']);
-include __DIR__ . '/php/fun-opd.php';
+include 'php/fun-opd.php';
 ?>
 
 <head>
@@ -80,12 +95,15 @@ include __DIR__ . '/php/fun-opd.php';
 						?>
 					</div>
 					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
-						<label class="my-1 h6 bg-light border border-light p-2 rounded">
-							<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
-						</label>
+						<div class="d-flex flex-wrap align-items-center gap-2 p-2">
+							<label class="h6 bg-light border border-light p-2 rounded mb-0">
+								<?php include_once(__DIR__ . '/../app/views/ncds_form.php'); ?>
+							</label>
+						</div>
 					</div>
+
 					<div class="row m-2 d-flex justify-content-between align-items-center rounded">
-						<?php include __DIR__ . '/plaintes.php' ?>
+						<?php include './plaintes.php' ?>
 						<div class="col-md-5 p-2 rounded text-center">
 							<?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
 						</div>
@@ -163,6 +181,11 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-controls="v-GroupName4Div" aria-selected="false">
 								Set Appointment
 							</button>
+							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
+								data-bs-target="#v-GroupName5Div" type="button" role="tab"
+								aria-controls="v-GroupName5Div" aria-selected="false">
+								Set NCDs Drugs
+							</button>
 						</div>
 						<div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
 							<div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
@@ -178,14 +201,14 @@ include __DIR__ . '/php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
 								<section class="questions">
-									<?php include __DIR__ . '/patient-dashboard.php' ?>
+									<?php include  __DIR__ . '/patient-dashboard.php' ?>
 								</section>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
 								aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
 								<section class="questions">
 									<div class="row">
-										<?php include __DIR__ . '/nurse-dashboard.php' ?>
+										<?php include  __DIR__ . '/nurse-dashboard.php' ?>
 									</div>
 								</section>
 							</div>
@@ -194,7 +217,7 @@ include __DIR__ . '/php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include __DIR__ . '/appoitment.php' ?>
+											<?php include  __DIR__ . '/appoitment.php' ?>
 										</div>
 									</div>
 								</section>
@@ -204,7 +227,17 @@ include __DIR__ . '/php/fun-opd.php';
 								<section class="questions">
 									<div class="row">
 										<div class="col-md-12 ">
-											<?php include __DIR__ . '/appointments/set-appointment.php' ?>
+											<?php include  __DIR__ . '/appointments/set-appointment.php' ?>
+										</div>
+									</div>
+								</section>
+							</div>
+							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
+								aria-labelledby="v-GroupName5Div-tab" style="height: 680px;overflow-x: hidden;">
+								<section class="questions">
+									<div class="row">
+										<div class="col-md-12 ">
+											<?php include  __DIR__ . '/drugs.php' ?>
 										</div>
 									</div>
 								</section>

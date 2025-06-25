@@ -1,7 +1,7 @@
 <?php
 // diabetes-table.php
 session_start();
-include __DIR__ . '/../link.php';
+include '../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
 // Prepare an array for calendar-month BG values (1 = Jan, …, 12 = Dec)
@@ -101,10 +101,16 @@ if ($client_id) {
     <td></td>
   </tr>
   <tr style="font-size: medium;">
+  
     <?php for ($m = 1; $m <= 12; $m++): ?>
       <td>
-        <?= !empty($monthlyTTT[$m]['value_2']) ? htmlspecialchars(implode(', ', $monthlyTTT[$m]['value_2'])) : ''; ?>
+
+        <?= !empty($finalMonthlyTTT[$m]['value_2']) ? htmlspecialchars(implode(', ', array_unique($finalMonthlyTTT[$m]['value_2']))) : ''; ?>
+
       </td>
     <?php endfor; ?>
+
+
+
   </tr>
 </table>

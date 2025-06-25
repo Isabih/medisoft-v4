@@ -1,14 +1,13 @@
 <?php
 // appointments/hf-appointment.php
-session_start();
-include __DIR__ . '/../../link.php';  // adjust path if needed
+// session_start();
+// include '../../link.php';  // adjust path if needed
 
 // Determine the date to filter by (today if none provided)
 $filterDate = $_GET['filter_date'] ?? date('Y-m-d');
 
 // Fetch distinct heart-failure patients with appointments on that date
-$stmt = mysqli_prepare($link, "
-    SELECT DISTINCT a.client_id,
+$stmt = mysqli_prepare($link, "SELECT DISTINCT a.client_id,
            c.beneficiary,
            a.app_date,
            'Heart Failure' AS type
@@ -16,7 +15,7 @@ $stmt = mysqli_prepare($link, "
       JOIN patients    c ON a.client_id = c.patient_id
      WHERE a.status       = 1
        AND a.deleted      = 0
-       AND a.comorbidity  = 3
+       AND a.diagnosis  = 3
        AND a.app_date     = ?
      ORDER BY c.beneficiary
 ");

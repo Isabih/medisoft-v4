@@ -17,7 +17,11 @@
     $name = $_SESSION['name'];
     ?>
     <?php
+<<<<<<< HEAD
     include( __dir__ .'link.php');
+=======
+    include('../../link.php');
+>>>>>>> main
     ?>
     <style>
     .coment:hover {

@@ -1,8 +1,8 @@
 <?php
 // line-chart-pressure.php
 
-session_start();
-include __DIR__ . '/../link.php';
+// session_start();
+// include '../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
 if (!$client_id) {
@@ -12,8 +12,7 @@ if (!$client_id) {
 
 // Pull a full year’s worth of systolic (11) & diastolic (12) readings
 $oneYearAgo = date('Y-m-d', strtotime('-1 year'));
-$stmt = mysqli_prepare($link, "
-    SELECT `date`, vitael_id, value
+$stmt = mysqli_prepare($link, "SELECT `date`, vitael_id, value
       FROM ncds
      WHERE client_id = ?
        AND vitael_id IN (11,12)

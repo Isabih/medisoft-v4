@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../link_base_url.php';
 require_once __DIR__ . '/../config/hie_config.php';
 require_once __DIR__ . '/../models/ClientRegistryModel.php';
 require_once __DIR__ . '/../controllers/ClientRegistryController.php';

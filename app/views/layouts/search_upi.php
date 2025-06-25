@@ -1,6 +1,6 @@
 <?php
 error_reporting(0);
-include __DIR__ . '/../link.php';
+include __DIR__ . '/../../../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentUPID'])) {
   $documentUPID = $_GET['documentUPID'];
