@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <?php include( __dir__ .'../fragments/head.php'); ?>
+  <?php include('../fragments/head.php'); ?>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="text/javascript" language="javascript">
     function getVote1(int) {
@@ -43,7 +43,7 @@
 
 <body class="bg-gray-50 min-h-screen">
   <?php
-  include( __dir__ .'../../link.php');
+  include('../../link.php');
   if (isset($_POST['user']) && ($_POST['date'])) {
       $user = $_POST['user'];
       $date = $_POST['date'];
