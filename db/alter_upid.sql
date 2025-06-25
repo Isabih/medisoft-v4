@@ -2,6 +2,7 @@
 
 DELETE u1 FROM upids u1 JOIN upids u2 ON u1.document_number = u2.document_number AND u1.upid_id > u2.upid_id;
 SELECT * FROM upids u1 JOIN upids u2 ON u1.document_number = u2.document_number AND u1.upid_id > u2.upid_id;
+SELECT * FROM patients u1 JOIN patients u2 ON u1.nida = u2.nida AND u1.patient_id > u2.patient_id;
 
 UPDATE upids u JOIN encounters e ON u.upid = e.upid SET u.client_id = e.client_id WHERE u.client_id = 0;
 

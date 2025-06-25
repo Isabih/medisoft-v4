@@ -21,10 +21,11 @@ UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = '';
 
 
 -- update District name with it's code
-SELECT client_id, village, district FROM clients LIMIT 10;
+SELECT client_id, village, district, cellule FROM clients LIMIT 10;
 
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id;
-
+SELECT village FROM `clients` WHERE village REGEXP '[^0-9]';
+UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id WHERE c.village REGEXP '[^0-9]';
 UPDATE `clients` SET `village` = '1110201' WHERE `clients`.`village` = '';
 
 ALTER TABLE clients MODIFY COLUMN sector VARCHAR(50);
@@ -77,6 +78,7 @@ UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save th
 ALTER TABLE clients
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 2 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
+-- Transfer unique family IDs to nida in patients table
 UPDATE patients c
 JOIN (
     SELECT famille
@@ -86,6 +88,20 @@ JOIN (
     HAVING COUNT(*) = 1
       AND famille NOT IN (
           SELECT nida FROM patients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;
+
+-- Transfer unique family IDs to nida in clients table
+UPDATE clients c
+JOIN (
+    SELECT famille
+    FROM clients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM clients WHERE LENGTH(nida) = 16
       )
 ) AS sub ON c.famille = sub.famille
 SET c.nida = c.famille;
