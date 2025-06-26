@@ -28,17 +28,17 @@ include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-if ($client['age_group'] == 'White') {
+if ($client['age_group'] == 'White' && $service == 7) {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
   exit;
-} elseif ($client['age_group'] == 'Yellow') {
+} elseif ($client['age_group'] == 'Yellow' && $service == 7) {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
   exit;
-} elseif ($client['age_group'] == 'Red') {
+} elseif ($client['age_group'] == 'Red' && $service == 7) {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
