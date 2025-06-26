@@ -171,6 +171,7 @@ class Client
     return $stmt->fetch(PDO::FETCH_ASSOC);
   }
 
+  // JOIN clientts c ON p.patient_id = c.client_id
   // Search for clients
   public function search($query)
   {
@@ -180,7 +181,6 @@ class Client
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,s.service
     FROM patients p
-    JOIN clientts c ON p.patient_id = c.client_id
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id    
     LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
