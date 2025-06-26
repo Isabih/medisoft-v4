@@ -149,20 +149,20 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
       location.reload();
     };
 
-    function generateUPID(patientID) {
-      alert("Generating UPID for patient ID: " + patientID);
-      if (!patientID) {
-        alert("❌ Invalid patient ID");
+    function generateUPID(patientID, nida) {
+      alert(nida + " : " + patientID);
+      if (!patientID || !nida) {
+        alert("❌ Missing patient ID or NIDA");
         return;
       }
-      fetch('generate_upid.php?patientID=' + patientID)
+
+      fetch(`generate_upid.php?patientID=${patientID}&nida=${nida}`)
         .then(res => res.json())
         .then(data => {
           if (data.error) {
             alert("❌ " + data.error);
           } else {
             alert(`✅ UPID generated: ${data.upid}`);
-            // refresh table or update row if needed
           }
         })
         .catch(err => alert("❌ Request failed: " + err));
