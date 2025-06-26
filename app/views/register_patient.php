@@ -71,7 +71,7 @@
 			<div class="d-flex">
 				<?php $categorie = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 1"); ?>
 				<select id="categorie" name="insu_client_id" onchange="toggleInsurance()"
-					class="form-control border border-secondary my-2 mr-2" style="display: none;">
+					class="form-control border border-secondary my-2 mr-2" style="display: none;" required>
 					<option value="">Select categorie</option>
 					<?php foreach ($categorie as $categorie): ?>
 						<option value="<?= $categorie['id']; ?>"><?= $categorie['categorie']; ?></option>
