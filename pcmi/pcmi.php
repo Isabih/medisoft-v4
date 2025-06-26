@@ -4,7 +4,7 @@
 session_start();
 
 if (!$_SESSION['valid_user']) {
-	header("Location: login.php");
+	header("Location: ../login.php");
 	exit;
 }
 ////////////////////////
