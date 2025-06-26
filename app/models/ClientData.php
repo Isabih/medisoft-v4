@@ -11,9 +11,9 @@ class ClientData
 
 	public function getVitalSignsWithNames($clientId, $date)
 	{
-		$query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date 
+		$query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date
         FROM ncds cd 
-        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date AND cd.vitael_id NOT IN (11, 12, 1, 2)";
+        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date AND cd.vitael_id NOT IN (11, 12, 1, 2) ";
 
 		error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
@@ -50,31 +50,41 @@ class ClientData
 		return $stmt;
 	}
 
+public function getVitalSignsPressureOnlyByMois($clientId, $mois)
+{
+    $query = "
+        SELECT 
+            cd.client_id,
+            cd.value,
+            cd.comment,
+            cd.vitael_id,
+            v.vitael,
+            cd.date_admission,
+            cd.date,
+            cd.mois,
+            CASE 
+                WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
+                WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
+                ELSE 'normal'
+            END AS display_type
+        FROM ncds cd 
+        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+        WHERE cd.client_id = :client_id 
+          AND cd.vitael_id IN (11, 12, 19)  -- systolic, diastolic, diagnosis only
+          AND cd.mois = :mois
+        ORDER BY cd.vitael_id ASC, cd.date ASC
+    ";
 
-	public function getVitalSignsPressureOnlyByMois($clientId, $mois)
-	{
-		$query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, 
-       cd.date_admission, cd.date, cd.mois,
-       CASE 
-         WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
-         WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
-         ELSE 'normal'
-        END AS display_type
-    FROM ncds cd 
-    LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-    WHERE cd.client_id = :client_id 
-      AND cd.vitael_id IN (11, 12, 16, 1, 2, 19)
-      AND cd.mois = :mois";
+    error_log("✅ Fetching pressure vitals for client_id=$clientId at mois=$mois");
 
-		error_log("Fetching pressure vitals for client_id=$clientId at mois=$mois");
+    $stmt = $this->conn->prepare($query);
+    $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+    $stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
+    $stmt->execute();
 
-		$stmt = $this->conn->prepare($query);
-		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
-		$stmt->execute();
+    return $stmt;
+}
 
-		return $stmt;
-	}
 
 
 	public function getTTTWithProductsByMois($clientId)

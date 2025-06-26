@@ -53,7 +53,23 @@ if ($client_id) {
         <td>HEART FAILURE TTT</td>
         <?php endfor; ?>
     </tr>
+    <tr>
+    <?php 
+    for ($m = 0; $m <= 36; $m++):
+        $pressureData = $monthlyPressure[$m] ?? [];
 
+        if (
+            isset($pressureData['diagnosis_value']) && $pressureData['diagnosis_value'] == 3 &&
+            !empty($pressureData['systolic']) && !empty($pressureData['diastolic'])
+        ) {
+            $display = htmlspecialchars($pressureData['systolic'] . '/' . $pressureData['diastolic']);
+        } else {
+            $display = '<span style="color:#ccc;">-</span>';
+        }
+    ?>
+        <td><?= $display ?></td>
+    <?php endfor; ?>
+</tr>
     <tr style="font-size: medium;">
         <?php for ($m = 0; $m <= 36; $m++): ?>
         <td>

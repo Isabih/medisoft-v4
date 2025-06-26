@@ -172,51 +172,37 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 $monthlyPressure = [];
 
 if (!empty($pressureJson)) {
-	$pressureData = json_decode($pressureJson, true);
+    $pressureData = json_decode($pressureJson, true);
 
-	if (is_array($pressureData) && isset($pressureData['vitals']) && is_array($pressureData['vitals'])) {
-		foreach ($pressureData['vitals'] as $row) {
-			// Basic validation
-			if (empty($row['date']) || empty($row['vitael']) || !isset($row['value'])) {
-				error_log("Skipping incomplete pressure data row: " . json_encode($row));
-				continue;
-			}
+    foreach ($pressureData['vitals'] as $row) {
+        if (!isset($row['date'], $row['vitael_id'], $row['value'])) continue;
 
-			$timestamp = strtotime($row['date']);
-			if (!$timestamp) {
-				error_log("Invalid date format in pressure data: " . $row['date']);
-				continue;
-			}
+        $timestamp = strtotime($row['date']);
+        if (!$timestamp) continue;
 
-			$month = (int)date('n', $timestamp);
-			$label = $row['vitael'];
-			$value = $row['value'];
-			$vitaelId = $row['vitael_id'] ?? null;
+        // Calculate 'mois' directly if present, else derive relative month
+        $month = isset($row['mois']) ? (int)$row['mois']
+               : (int)floor(($timestamp - min(array_map(fn($r)=>strtotime($r['date']), $pressureData['vitals']))) / (30*24*60*60));
 
-			if (!isset($monthlyPressure[$month])) {
-				$monthlyPressure[$month] = [];
-			}
+        $vitaelId = (int)$row['vitael_id'];
+        $value = $row['value'];
 
-			// Special logic for vitael_id = 19
-			if ($vitaelId == 19) {
-				if ($value == 3) {
-					$monthlyPressure[$month]['Special Tight 3'] = $value;
-				} elseif ($value == 4) {
-					$monthlyPressure[$month]['Special Tight 4'] = $value;
-				} else {
-					$monthlyPressure[$month]['Special Other'] = $value;
-				}
-			} else {
-				// Standard vital
-				$monthlyPressure[$month][$label] = $value;
-			}
-		}
-	} else {
-		error_log("Pressure data missing 'vitals' array or not structured properly.");
-	}
-} else {
-	error_log("Pressure JSON could not be fetched or is empty.");
+        $mp =& $monthlyPressure[$month];
+        if (!isset($mp)) $mp = [];
+
+        if ($vitaelId === 19) {
+            $mp['diagnosis_value'] = (int)$value;
+        }
+        if ($vitaelId === 11) {
+            $mp['systolic'] = $value;
+        }
+        if ($vitaelId === 12) {
+            $mp['diastolic'] = $value;
+        }
+    }
 }
+
+
 
 
 // Process lab results
