@@ -15,7 +15,7 @@ $service = isset($_GET['service']) ? trim($_GET['service']) : '';
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 
 if (!empty($service)) {
-    $data = $client->readLabo($service, $search);
+    $data = $client->readLabo($service, $date=null, $search);
     if (!empty($data)) {
         echo json_encode(["status" => "success", "data" => $data]);
     } else {
