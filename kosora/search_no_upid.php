@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__.'/../link2.php';
+require_once __DIR__ . '/../link2.php';
 $db = new Database();
 $conn = $db->connect();
 
@@ -20,13 +20,13 @@ $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 foreach ($results as $p) {
   echo "<tr>
-    <td>{$p['patient_id']}</td>
-    <td>" . htmlspecialchars($p['beneficiary']) . "</td>
-    <td>{$p['age']}</td>
-    <td>{$p['nida']}</td>
-    <td>
-      <button class='btn btn-sm btn-primary' onclick='editPatient(" . json_encode($p) . ")'>Edit</button>
-      <button class='btn btn-sm btn-warning' onclick='generateUPID({$p['patient_id']})'>Generate UPID</button>
-    </td>
-  </tr>";
+  <td>{$p['patient_id']}</td>
+  <td>" . htmlspecialchars($p['beneficiary']) . "</td>
+  <td>{$p['age']}</td>
+  <td>{$p['nida']}</td>
+  <td>
+    <button class='btn btn-sm btn-primary' onclick='editPatient(" . json_encode($p) . ")'>Edit</button>
+    <button class='btn btn-sm btn-warning' onclick='generateUPID(" . json_encode($p['patient_id']) . ", " . json_encode($p['nida']) . ")'>Generate UPID</button>
+  </td>
+</tr>";
 }
