@@ -12,20 +12,20 @@ class ClientData
 	public function getVitalSignsWithNames($clientId, $date)
 	{
 		$query = "SELECT 
-    cd.client_id, 
-    cd.value, 
-    cd.comment, 
-    cd.vitael_id, 
-    v.vitael, 
-    cd.date_admission, 
-    cd.date
-FROM ncds cd 
-LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-WHERE 
-    cd.client_id = :client_id 
-    AND DATE(cd.date) = :date 
-    AND cd.vitael_id NOT IN (11, 12, 1, 2)
-";
+			cd.client_id, 
+			cd.value, 
+			cd.comment, 
+			cd.vitael_id, 
+			v.vitael, 
+			cd.date_admission, 
+			cd.date
+		FROM ncds cd 
+		LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+		WHERE 
+			cd.client_id = :client_id 
+			AND DATE(cd.date) = :date 
+			AND cd.vitael_id NOT IN (11, 12, 1, 2)
+		";
 
 
 
@@ -38,6 +38,35 @@ WHERE
 
 		return $stmt;
 	}
+	// systolic, diastolic, BMI and height
+public function getVitalSignsPressureBmiHeight($clientId, $date)
+{
+    try {
+        $query = "SELECT 
+                    ncds.value,
+                    ncds.vitael_id,
+                    v.vitael AS name
+                FROM ncds
+                JOIN vitael_sign v ON ncds.vitael_id = v.id
+                WHERE ncds.client_id = :client_id
+                  AND DATE(ncds.date) = :date
+                  AND ncds.vitael_id IN (1, 2, 11, 12)
+        ";
+
+        error_log("🧪 Running vitals query for client_id=$clientId and date=$date");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':date', $date);
+        $stmt->execute();
+
+        return $stmt;
+    } catch (PDOException $e) {
+        error_log("❌ SQL error in getVitalSignsPressureBmiHeight: " . $e->getMessage());
+        return null;
+    }
+}
+
 	public function getMonthlyVitalClassification($clientId)
 	{
 		$sql = "SELECT 

@@ -126,6 +126,19 @@ if (!is_array($dataDecoded)) {
 	die("Decoded data is not an array.");
 }
 $monthlyVitalsByMois = $dataDecoded['monthly_severity_17'] ?? array_fill(0, 37, '');
+$pressureVitals = [];
+
+if (isset($dataDecoded['pressure_bmi_height']) && is_array($dataDecoded['pressure_bmi_height'])) {
+	foreach ($dataDecoded['pressure_bmi_height'] as $row) {
+		if (!isset($row['vitael_id'], $row['name'])) {
+			continue;
+		}
+
+		$vitaelKey = $row['name']; // keep original case
+		$pressureVitals[$vitaelKey] = $row['value'] ?? null;
+	}
+}
+
 
 // Process vitals
 $vitals = [];
@@ -140,6 +153,7 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 
 		$vitaelId = $row['vitael_id'];
 		$vitaelKey = $row['vitael'];
+		
 
 		// if ($vitaelId == 10) {
 		// 	// Map conditions for vitael_id == 10
