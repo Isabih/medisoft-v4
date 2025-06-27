@@ -405,7 +405,7 @@
                         o.client_id,
                         o.order_id,
                         o.item,
-                        o.type AS order_type,
+                        o.type,
                         o.quantity,
                         o.unityp,
                         o.status,
@@ -438,7 +438,7 @@
                     $acts_result = safe_query($link, $acts_query, 'ACTS data retrieval');
                     $tm_result = safe_query($link, $tm_query, 'TM data retrieval');
                     $prod_result = safe_query($link, $prod_query, 'Product data retrieval');
-                    $musa_result = safe_query($link, $musa_query, 'Product data retrieval');
+                    $musa_result = safe_query($link, $musa_query, 'MUSA data retrieval');
 
                     // Process ACTS results
                     if ($acts_result) {
