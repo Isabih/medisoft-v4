@@ -98,16 +98,16 @@
 											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $pressureBmiHeight['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $pressureVitals['Height'] ?? 'N/A'; ?>
 										</div>
 
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?>
+												<?= $pressureVitals['Systolic'] . '/' . $pressureVitals['Diastolic'] ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
