@@ -146,7 +146,9 @@ include 'php/fun-opd.php';
 							<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
 								data-bs-target="#drsNoteModal">Dr's Note</button>
 							<button class="btn btn-info position-relative m-2" hidden>Edit</button>
-							<button class="btn btn-warning position-relative m-2">Complete</button>
+							<form action="" method="post">
+								<button name="completed" class="btn btn-warning position-relative m-2">Complete</button>
+							</form>
 						</div>
 
 					</div>
