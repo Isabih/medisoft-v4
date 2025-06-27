@@ -241,7 +241,7 @@
         // Initialize variables
         $ds = '';
         $hc = '';
-        $date = isset($_POST['date']) ? $_POST['date'] : date('Y-m-d');
+        $date = isset($_POST['date']) ? $_['date'] : date('Y-m-d');
         $errors = array();
         $success_messages = array();
 
@@ -398,10 +398,46 @@
                         LEFT JOIN patients p ON p.patient_id = cdp.client_id
                         WHERE cdp.receipt_date = '$date_escaped'
                     ";
+
+                    $musa_query = "SELECT
+                        r.receipt_id,
+                        r.receipt_date,
+                        o.client_id,
+                        o.order_id,
+                        o.item,
+                        o.type AS order_type,
+                        o.quantity,
+                        o.unityp,
+                        o.status,
+                        o.date AS order_date,
+                        o.insured AS order_insured,
+                        ip.categorie,
+                        ip.percentage,
+                        i.insurance,
+                        c.name_consommable AS item_name,
+                        a.act AS item_name,
+                        p.beneficiary AS client_name,
+                        '' AS user_name
+                    FROM orders o
+                    LEFT JOIN receipts r ON r.order_id = o.order_id
+                    LEFT JOIN patients p ON p.patient_id = o.client_id
+                    LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+                    LEFT JOIN insurances i ON i.id = ip.insu_id 
+                    LEFT JOIN consommables c ON c.id = o.item
+                    LEFT JOIN acts a ON a.act_id = o.item
+                    WHERE r.deleted = 0
+                    AND o.deleted = 0
+                    AND o.unityp > 0
+                    AND (
+                        o.insured = 0
+                        OR i.insurance = 'MUSA'
+                    )
+                    AND o.date = '$date_escaped'";
                     // Execute queries with error handling
                     $acts_result = safe_query($link, $acts_query, 'ACTS data retrieval');
                     $tm_result = safe_query($link, $tm_query, 'TM data retrieval');
                     $prod_result = safe_query($link, $prod_query, 'Product data retrieval');
+                    $musa_result = safe_query($link, $musa_query, 'Product data retrieval');
 
                     // Process ACTS results
                     if ($acts_result) {
@@ -454,6 +490,30 @@
                     // Process Product results
                     if ($prod_result) {
                         while ($row = mysqli_fetch_array($prod_result, MYSQLI_ASSOC)) {
+                            $client_id = $row['client_id'];
+                            if (!isset($receipts[$client_id])) {
+                                $receipts[$client_id] = array(
+                                    'client_id' => $client_id,
+                                    'client_name' => $row['client_name'] ?? 'Unknown Client',
+                                    'items' => array(),
+                                    'total' => 0
+                                );
+                            }
+                            $receipts[$client_id]['items'][] = array(
+                                'name' => $row['item_name'],
+                                'type' => $row['type'],
+                                'quantity' => $row['quantity'],
+                                'unityp' => $row['unityp'],
+                                'total' => $row['item_total'],
+                                'receipt_id' => $row['receipt_id']
+                            );
+                            $receipts[$client_id]['total'] += $row['item_total'];
+                        }
+                    }
+
+                    // Process MUSA results
+                    if ($musa_result) {
+                        while ($row = mysqli_fetch_array($musa_result, MYSQLI_ASSOC)) {
                             $client_id = $row['client_id'];
                             if (!isset($receipts[$client_id])) {
                                 $receipts[$client_id] = array(
