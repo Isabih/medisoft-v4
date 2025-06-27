@@ -241,7 +241,7 @@
         // Initialize variables
         $ds = '';
         $hc = '';
-        $date = isset($_POST['date']) ? $_['date'] : date('Y-m-d');
+        $date = isset($_POST['date']) ? $_POST['date'] : date('Y-m-d');
         $errors = array();
         $success_messages = array();
 
