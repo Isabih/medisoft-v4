@@ -400,42 +400,42 @@
                     ";
 
                     $musa_query = "SELECT
-    r.receipt_id,
-    r.receipt_date,
-    o.client_id,
-    o.order_id,
-    o.item,
-    o.type,
-    o.quantity,
-    o.unityp,
-    o.status,
-    o.date AS order_date,
-    o.insured AS order_insured,
-    ip.categorie,
-    ip.percentage,
-    i.insurance,
-    (o.quantity * o.unityp) AS item_total,
-    CASE 
-        WHEN o.item = 'TM-MUSA' THEN 'TM-MUSA'
-        ELSE COALESCE(c.name_consommable, a.act)
-    END AS item_name,
-    p.beneficiary AS client_name,
-    '' AS user_name
-FROM orders o
-LEFT JOIN receipts r ON r.order_id = o.order_id
-LEFT JOIN patients p ON p.patient_id = o.client_id
-LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
-LEFT JOIN insurances i ON i.id = ip.insu_id
-LEFT JOIN consommables c ON c.id = o.item
-LEFT JOIN acts a ON a.act_id = o.item
-WHERE r.deleted = 0
-  AND o.deleted = 0
-  AND o.unityp > 0
-  AND (
-      o.insured = 0
-      OR i.insurance = 'MUSA'
-  )
-  AND o.date = '$date_escaped'
+                        r.receipt_id,
+                        r.receipt_date,
+                        o.client_id,
+                        o.order_id,
+                        o.item,
+                        o.type,
+                        o.quantity,
+                        o.unityp,
+                        o.status,
+                        o.date AS order_date,
+                        o.insured AS order_insured,
+                        ip.categorie,
+                        ip.percentage,
+                        i.insurance,
+                        (o.quantity * o.unityp) AS item_total,
+                        CASE 
+                            WHEN o.item = 'TM-MUSA' THEN 'TM-MUSA'
+                            ELSE COALESCE(c.name_consommable, a.act)
+                        END AS item_name,
+                        p.beneficiary AS client_name,
+                        '' AS user_name
+                    FROM orders o
+                    LEFT JOIN receipts r ON r.order_id = o.order_id
+                    LEFT JOIN patients p ON p.patient_id = o.client_id
+                    LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
+                    LEFT JOIN insurances i ON i.id = ip.insu_id
+                    LEFT JOIN consommables c ON c.id = o.item
+                    LEFT JOIN acts a ON a.act_id = o.item
+                    WHERE r.deleted = 0
+                    AND o.deleted = 0
+                    AND o.unityp > 0
+                    AND (
+                        o.insured = 0
+                        OR i.insurance = 'MUSA'
+                    )
+                    AND o.date = '$date_escaped'
 
                     ";
                     // Execute queries with error handling
@@ -560,7 +560,7 @@ WHERE r.deleted = 0
                                 $item['quantity'] . 'x' . $item['unityp'] . ')x10% = ' .
                                 number_format($item['total'], 0) . ' FRW</div><br>';
                         } else {
-                            echo '<div>-' . htmlspecialchars($item['name']) . ' (' .
+                            echo '<div>-' . $item['name'] . ' (' .
                                 $item['quantity'] . 'x' . $item['unityp'] . ' = ' .
                                 number_format($item['total'], 0) . ' FRW)</div><br>';
                         }
