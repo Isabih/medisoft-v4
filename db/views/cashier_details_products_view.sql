@@ -1,4 +1,4 @@
-DROP VIEW IF EXISTS cashier_details_products_view;
+-- DROP VIEW IF EXISTS cashier_details_products_view;
 
 CREATE VIEW cashier_details_products_view AS
 SELECT
