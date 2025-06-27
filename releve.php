@@ -556,13 +556,13 @@ WHERE r.deleted = 0
                     echo '<td class="item-details">';
                     foreach ($data['items'] as $item) {
                         if ($item['type'] == 'TM') {
-                            echo '<div>' . htmlspecialchars($item['name']) . ' (' .
+                            echo '<div>-' . htmlspecialchars($item['name']) . ' (' .
                                 $item['quantity'] . 'x' . $item['unityp'] . ')x10% = ' .
-                                number_format($item['total'], 0) . ' FRW</div>';
+                                number_format($item['total'], 0) . ' FRW</div><br>';
                         } else {
-                            echo '<div>' . htmlspecialchars($item['name']) . ' (' .
+                            echo '<div>-' . htmlspecialchars($item['name']) . ' (' .
                                 $item['quantity'] . 'x' . $item['unityp'] . ' = ' .
-                                number_format($item['total'], 0) . ' FRW)</div>';
+                                number_format($item['total'], 0) . ' FRW)</div><br>';
                         }
                     }
                     echo '</td>';
