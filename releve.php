@@ -341,14 +341,12 @@
                 $i = 0;
                 $gtot = 0;
                 $receipts = array();
-                
                 // Only proceed if database connection exists
                 if (isset($link) && $link) {
                     $date_escaped = mysqli_real_escape_string($link, $date);
                     
                     // Fixed ACTS query
-                    $acts_query = "
-                        SELECT 
+                    $acts_query = "SELECT 
                             cda.receipt_id,
                             cda.client_id,
                             cda.receipt_date,
@@ -365,8 +363,7 @@
                     ";
                     
                     // Fixed TM query
-                    $tm_query = "
-                        SELECT 
+                    $tm_query = "SELECT 
                             CONCAT(ctm.client_id, '-', ctm.tm_date) AS receipt_id,
                             ctm.client_id,
                             ctm.tm_date AS receipt_date,
@@ -382,9 +379,25 @@
                         WHERE ctm.tm_date = '$date_escaped'
                     ";
                     
+                    $prod_query = "SELECT 
+                            CONCAT(ctm.client_id, '-', ctm.tm_date) AS receipt_id,
+                            cdp.client_id,
+                            cdp.tm_date AS receipt_date,
+                            cdp.item AS item_name,
+                            cdp.type,
+                            cdp.quantity,
+                            cdp.unityp,
+                            (cdp.quantity * cdp.unityp) AS item_total,
+                            p.beneficiary AS client_name,
+                            '' AS user_name
+                        FROM cashier_details_products_view cdp
+                        LEFT JOIN patients p ON p.patient_id = cdp.client_id
+                        WHERE cdp.tm_date = '$date_escaped'
+                    ";
                     // Execute queries with error handling
                     $acts_result = safe_query($link, $acts_query, 'ACTS data retrieval');
                     $tm_result = safe_query($link, $tm_query, 'TM data retrieval');
+                    $prod_result = safe_query($link, $prod_query, 'Product data retrieval');
                     
                     // Process ACTS results
                     if ($acts_result) {
@@ -413,6 +426,30 @@
                     // Process TM results
                     if ($tm_result) {
                         while ($row = mysqli_fetch_array($tm_result, MYSQLI_ASSOC)) {
+                            $client_id = $row['client_id'];
+                            if (!isset($receipts[$client_id])) {
+                                $receipts[$client_id] = array(
+                                    'client_id' => $client_id,
+                                    'client_name' => $row['client_name'] ?? 'Unknown Client',
+                                    'items' => array(),
+                                    'total' => 0
+                                );
+                            }
+                            $receipts[$client_id]['items'][] = array(
+                                'name' => $row['item_name'],
+                                'type' => $row['type'],
+                                'quantity' => $row['quantity'],
+                                'unityp' => $row['unityp'],
+                                'total' => $row['item_total'],
+                                'receipt_id' => $row['receipt_id']
+                            );
+                            $receipts[$client_id]['total'] += $row['item_total'];
+                        }
+                    }
+
+                    // Process Product results
+                    if ($prod_result) {
+                        while ($row = mysqli_fetch_array($prod_result, MYSQLI_ASSOC)) {
                             $client_id = $row['client_id'];
                             if (!isset($receipts[$client_id])) {
                                 $receipts[$client_id] = array(
