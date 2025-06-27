@@ -415,15 +415,14 @@
                         ip.percentage,
                         i.insurance,
                         (o.quantity * o.unityp) AS item_total,
-                        c.name_consommable AS item_name,
-                        a.act AS item_name,
+                        COALESCE(c.name_consommable, a.act) AS item_name,  -- Picks whichever is not null
                         p.beneficiary AS client_name,
                         '' AS user_name
                     FROM orders o
                     LEFT JOIN receipts r ON r.order_id = o.order_id
                     LEFT JOIN patients p ON p.patient_id = o.client_id
                     LEFT JOIN insurance_patients ip ON ip.id = p.insurance_id
-                    LEFT JOIN insurances i ON i.id = ip.insu_id 
+                    LEFT JOIN insurances i ON i.id = ip.insu_id
                     LEFT JOIN consommables c ON c.id = o.item
                     LEFT JOIN acts a ON a.act_id = o.item
                     WHERE r.deleted = 0
@@ -433,7 +432,8 @@
                         o.insured = 0
                         OR i.insurance = 'MUSA'
                     )
-                    AND o.date = '$date_escaped'";
+                    AND o.date = '$date_escaped'
+                    ";
                     // Execute queries with error handling
                     $acts_result = safe_query($link, $acts_query, 'ACTS data retrieval');
                     $tm_result = safe_query($link, $tm_query, 'TM data retrieval');
