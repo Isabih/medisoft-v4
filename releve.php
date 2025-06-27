@@ -414,6 +414,7 @@
                         ip.categorie,
                         ip.percentage,
                         i.insurance,
+                        (o.quantity * o.unityp) AS item_total,
                         c.name_consommable AS item_name,
                         a.act AS item_name,
                         p.beneficiary AS client_name,
