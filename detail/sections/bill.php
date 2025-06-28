@@ -103,126 +103,71 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
+				// Collect all values
+				const client_id = document.getElementById("code")?.value?.trim();
+				const receipt_date = document.getElementById("date")?.value?.trim();
+				const insu = document.getElementById("insu")?.value?.trim();
+				const cat = document.getElementById("categorie")?.value?.trim();
+				const service = document.getElementById("service")?.value?.trim();
+				const user = document.getElementById("userId")?.value?.trim();
+				const tm_type = document.getElementById("tm_type")?.value?.trim();
+				const tm_item = document.getElementById("tm_item")?.value?.trim();
+				const tmAmount = document.getElementById("tm-amount").textContent.trim();
+				const tmValue = parseInt(tmAmount, 10) || 0;
+
+				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
+					alert("Missing required information.");
+					return;
+				}
+
+				// Submit both TM + receipt in one request
+				const formData = new URLSearchParams({
+					client_id,
+					insu,
+					date: receipt_date,
+					service,
+					user,
+					tm_type,
+					tm_item,
+					unityp: tmValue,
+					cat
+				}).toString();
+
 				try {
-					// Grab values
-					const client_id = document.getElementById("code")?.value?.trim();
-					const receipt_date = document.getElementById("date")?.value?.trim();
-					const insu = document.getElementById("insu")?.value?.trim();
-					const cat = document.getElementById("categorie")?.value?.trim();
-					//
-					const tmElement = 0;
-					const tmAmount = document.getElementById("tm-amount").textContent.trim()? tmElement : "0";
-					const tmValue = parseInt(tmAmount, 10) || 0;
-
-					const service = document.getElementById("service")?.value?.trim();
-					const user = document.getElementById("userId")?.value?.trim();
-					const tm_type = document.getElementById("tm_type")?.value?.trim();
-					const tm_item = document.getElementById("tm_item")?.value?.trim();
-
-					// Check required fields
-					if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
-						console.error("❌ Missing one or more required fields.");
-						alert("Missing required information.");
-						return;
-					}
-
-					// Insert TM if needed
-					if (tmValue > 0 && insu.toUpperCase() !== "MUSA") {
-						const formData = new URLSearchParams({
-							client_id,
-							insu,
-							date: receipt_date,
-							service,
-							user,
-							tm_type,
-							tm_item,
-							unityp: tmValue,
-							cat
-						}).toString();
-
-						try {
-							const tmResponse = await fetch(`${base_url}app/api/insert_tm.php`, {
-								method: "POST",
-								headers: {
-									"Content-Type": "application/x-www-form-urlencoded"
-								},
-								body: formData
-							});
-
-							if (!tmResponse.ok) {
-								console.warn("⚠️ TM insert failed:", tmResponse.status);
-							} else {
-								console.log("✅ TM data inserted.");
-							}
-						} catch (err) {
-							console.error("❌ TM fetch error:", err);
-						}
-					} else {
-						console.log("ℹ️ TM insert skipped (no amount or MUSA).");
-					}
-
-					// Insert receipt (always attempt regardless of TM insert)
-					const receiptPayload = {
-						client_id,
-						receipt_date,
-						all: 1
-					};
-
-					const receiptRes = await fetch(`${base_url}app/api/insert_receipt.php`, {
+					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
 						method: "POST",
 						headers: {
-							"Content-Type": "application/json"
+							"Content-Type": "application/x-www-form-urlencoded"
 						},
-						body: JSON.stringify(receiptPayload)
+						body: formData
 					});
 
-					const receiptResult = await receiptRes.json();
-					console.log("📦 Receipt API response:", receiptResult);
+					const result = await response.json();
+					console.log("🧾 Combined API response:", result);
 
-					if (receiptResult.status === "success") {
-						console.log("✅ Receipt inserted successfully");
+					if (result.status === "success") {
+						alert("✅ Receipt and TM processed successfully.");
 
-						// Update UI
 						if (printBtn) printBtn.style.display = "inline-block";
-
 						payerBtn.textContent = "PRINT";
 						payerBtn.classList.remove("btn-primary");
 						payerBtn.classList.add("btn-success");
 
-						if (receiptBox) {
-							receiptBox.style.border = "3px solid green";
-						}
+						if (receiptBox) receiptBox.style.border = "3px solid green";
 
-						// Refresh iframe (if inside iframe)
-						if (window.self !== window.top) {
-							location.reload();
-						}
-
-						// Optional update
-						if (typeof fetchOrders === "function") {
-							fetchOrders(client_id, receipt_date, insu, cat);
-						}
+						if (window.self !== window.top) location.reload();
+						if (typeof fetchOrders === "function") fetchOrders(client_id, receipt_date, insu, cat);
 					} else {
-						console.warn("❌ Receipt insert failed:", receiptResult.message);
-						alert("Receipt failed: " + receiptResult.message);
+						alert("❌ Failed: " + result.message);
 					}
-
-				} catch (mainErr) {
-					console.error("❌ Main error in payerBtn handler:", mainErr);
+				} catch (err) {
+					console.error("❌ Error:", err);
+					alert("An unexpected error occurred while processing.");
 				}
 			});
 		});
-
-		// Print function
-		function printDiv(divId) {
-			const printContents = document.getElementById(divId).innerHTML;
-			const originalContents = document.body.innerHTML;
-			document.body.innerHTML = printContents;
-			window.print();
-			document.body.innerHTML = originalContents;
-			location.reload();
-		}
 	</script>
+
 
 
 	<script src="../../app/views/js/manage_orders_details.js"></script>
