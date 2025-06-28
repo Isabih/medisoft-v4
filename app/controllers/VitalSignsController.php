@@ -3,57 +3,144 @@ require_once __DIR__ . '/../models/ClientData.php';
 
 class VitalSignsController
 {
-    private $db;
+	private $db;
 
-    public function __construct($db)
-    {
-        $this->db = $db;
-    }
+	public function __construct($db)
+	{
+		$this->db = $db;
+	}
 
-    public function getVitalSigns($clientId, $date)
-    {
-        try {
-            $model = new ClientData($this->db);
+	public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
+	{
+		try {
+			$model = new ClientData($this->db);
 
-            // Extract month and year for pressure reading
-            $month = date('m', strtotime($date));
-            $year = date('Y', strtotime($date));
+			// fallback if mois is missing
+			if (!$mois && $fallbackDate) {
+				// Attempt to derive mois from date
+				$dateObj = new DateTime($fallbackDate);
+				$now = new DateTime();
+				$mois = $now->diff($dateObj)->m + ($now->diff($dateObj)->y * 12);
+			}
 
-            // Fetch non-pressure vitals for specific date
-            $vitalsStmt = $model->getVitalSignsWithNames($clientId, $date);
-            $vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
+			// 1. General vitals (excluding BP)
+			$vitalsStmt = $model->getVitalSignsWithNames($clientId, $fallbackDate);
+			$vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Fetch pressure (vitael_id 11, 12) for the month
-            $pressureStmt = $model->getVitalSignsPressureOnly($clientId, $month, $year);
-            $pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
+			// 2. BP and pressure vitals by mois
+			$pressureStmt = $model->getVitalSignsPressureOnlyByMois($clientId, $mois);
+			$pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Fetch lab results for the date
-            $labStmt = $model->getLabResultsForClient($clientId, $date);
-            $labs = $labStmt->fetchAll(PDO::FETCH_ASSOC);
+			// 3. Lab results with mois
+			$labs = $model->getLabResultsForClientWithWindow($clientId, $fallbackDate);
 
-            // Combine vitals: daily + pressure
-            $allVitals = array_merge($vitals, $pressureVitals);
+			// 4. Monthly severity 17 vitals (optional)
+			$v17Stmt = $model->getMonthlyVitalClassification($clientId);
+			$v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            $response = [
-                'success' => true,
-                'client_id' => $clientId,
-                'date' => $date,
-                'vitals' => $allVitals,
-                'lab_results' => $labs
-            ];
+			// $monthlyVitalsByMois = []; // dynamic range, not fixed to 12 months
+			$severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
 
-            error_log("Vitals: " . print_r($allVitals, true));
-            error_log("Lab Results: " . print_r($labs, true));
+			$monthlyVitalsByMois = array_fill(0, 37, '');
 
-            header('Content-Type: application/json');
-            echo json_encode($response);
-        } catch (PDOException $e) {
-            error_log("Error fetching data: " . $e->getMessage());
-            http_response_code(500);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Database error'
-            ]);
-        }
-    }
+			foreach ($v17Data as $row) {
+				if (!isset($row['value'], $row['mois'])) continue;
+
+				$mois = (int)$row['mois'];
+				$monthlyVitalsByMois[$mois] = $severityMap[$row['value']] ?? $row['value'];
+			}
+
+
+
+			return [
+				'success' => true,
+				'client_id' => $clientId,
+				'mois' => $mois,
+				'vitals' => array_merge($vitals, $pressureVitals),
+				'lab_results' => $labs,
+				'monthly_severity_17' => $monthlyVitalsByMois
+			];
+		} catch (Exception $e) {
+			error_log("❌ Exception in getVitalSignsByMois: " . $e->getMessage());
+			return [
+				'success' => false,
+				'message' => 'An error occurred while fetching data by mois.'
+			];
+		}
+	}
+
+	public function getTTTByMois($clientId, $mois = null, $fallbackDate = null)
+	{
+		try {
+			$model = new ClientData($this->db);
+
+			// Derive mois from date if not explicitly provided
+			if ($mois === null && $fallbackDate) {
+				$dateObj = new DateTime($fallbackDate);
+				$enrollment = new DateTime('2020-01-01'); // Replace if dynamic
+				$mois = $dateObj->diff($enrollment)->m + ($dateObj->diff($enrollment)->y * 12);
+			}
+
+			// Initialize structure with 37 empty strings for each disease
+			$finalMonthlyTTT = [
+				'asthma' => array_fill(0, 37, ''),
+				'diabete' => array_fill(0, 37, ''),
+				'heart_failure' => array_fill(0, 37, ''),
+				'hypertension' => array_fill(0, 37, '')
+			];
+
+			// Fetch data from model
+			$data = $model->getTTTWithProductsByMois($clientId);
+
+			foreach ($data as $row) {
+				if (!isset($row['mois'], $row['value'])) {
+					continue;
+				}
+
+				$moisIndex = (int)$row['mois'];
+				$value = trim($row['value']);
+
+				switch ((int)$value) {
+					case 1:
+						$finalMonthlyTTT['asthma'][$moisIndex] = $value;
+						break;
+					case 2:
+						$finalMonthlyTTT['diabete'][$moisIndex] = $value;
+						break;
+					case 3:
+						$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
+						break;
+					case 4:
+						$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
+						break;
+					default:
+						// If value is text like "1A", "1B", handle appropriately
+						if (str_starts_with($value, '1')) {
+							$finalMonthlyTTT['asthma'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '2')) {
+							$finalMonthlyTTT['diabete'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '3')) {
+							$finalMonthlyTTT['heart_failure'][$moisIndex] = $value;
+						} elseif (str_starts_with($value, '4')) {
+							$finalMonthlyTTT['hypertension'][$moisIndex] = $value;
+						}
+				}
+			}
+
+			return [
+				'success' => true,
+				'client_id' => $clientId,
+				'mois' => $mois,
+				'monthly_ttt' => $finalMonthlyTTT
+			];
+		} catch (Exception $e) {
+			error_log("❌ getTTTByMois Error: " . $e->getMessage());
+			return [
+				'success' => false,
+				'message' => 'Failed to fetch TTT by mois'
+			];
+		}
+	}
+
+
 }

@@ -5,7 +5,7 @@ header("Content-Type: application/json; charset=UTF-8");
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-include_once('../controllers/initialize.php');
+include_once(__DIR__ . '/../controllers/initialize.php');
 
 $database = new Databasee();
 $db = $database->getConnection();
@@ -15,7 +15,7 @@ $service = isset($_GET['service']) ? trim($_GET['service']) : '';
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 
 if (!empty($service)) {
-    $data = $client->readLabo($service, $search);
+    $data = $client->readLabo($service, $date=null, $search);
     if (!empty($data)) {
         echo json_encode(["status" => "success", "data" => $data]);
     } else {
@@ -25,4 +25,3 @@ if (!empty($service)) {
     echo json_encode(["status" => "error", "message" => "No service term provided"]);
 }
 exit;
-?>

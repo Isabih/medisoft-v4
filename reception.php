@@ -1,11 +1,11 @@
 <?php
 $title = "Reception";
-include 'app/views/layouts/header.php';
+include __DIR__ . '/app/views/layouts/header.php';
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 session_start();
-include 'link.php';
-include 'encounters/hie_credential.php';
+include __DIR__ . '/link.php';
+include __DIR__ . '/encounters/hie_credential.php';
 $services = $link->query("SELECT id, service FROM services");
 
 ?>
@@ -35,7 +35,7 @@ $services = $link->query("SELECT id, service FROM services");
         </div>
         <div class="card-body border border-primary" style="height:650px;">
           <div class="mt-3" style="height:650px;" onmousemove="compareInputs()">
-            <?php include 'app/views/manage_reception.php'; ?>
+            <?php include __DIR__ . '/app/views/manage_reception.php'; ?>
           </div>
         </div>
       </div>

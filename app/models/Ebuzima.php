@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../../link2.php';
 
 class Ebuzima
 {
@@ -76,7 +76,7 @@ class Ebuzima
     }
   }
 
-  public function insertOrientation($client_id, $orientation,$priority, $date)
+  public function insertOrientation($client_id, $orientation, $priority, $date)
   {
     try {
       // Check if the client already has this service on the same date
@@ -89,8 +89,8 @@ class Ebuzima
       }
 
       $stmt = $this->db->prepare("INSERT INTO orientations (client_id, patient_from, patient_to, priority, date, user) VALUES (?, ?, ?, ?, NOW(), ?)");
-      $user_id = $_SESSION['name'] ?? 'Unknown User'; 
-      $reception='Reception';
+      $user_id = $_SESSION['name'] ?? 'Unknown User';
+      $reception = 'Reception';
       $stmt->execute([$client_id, $reception, $orientation, $priority, $date, $user_id]);
 
       return true;
@@ -99,4 +99,3 @@ class Ebuzima
     }
   }
 }
-?>

@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../../link2.php';
 require_once __DIR__ . '/../controllers/PaymentStatusController.php';
 
 // Prevent any accidental output before JSON

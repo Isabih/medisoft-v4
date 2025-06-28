@@ -1,6 +1,6 @@
 <?php
 session_start();
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 if (!$_SESSION['valid_user']) {
   header("Location: ../../login.php");
   exit;
@@ -34,8 +34,8 @@ if (!$_SESSION['valid_user']) {
 </head>
 
 <body>
-<?php include "../sections/sidenav-reporting.html"; ?>
-<div class="container-fluid">
+  <?php include "../sections/sidenav-reporting.html"; ?>
+  <div class="container-fluid">
     <div class="container" style="height: 97vh; overflow: auto;">
       <!-- header section -->
       <?php
@@ -97,7 +97,7 @@ if (!$_SESSION['valid_user']) {
               $i = 0;
               $j = 0;
               $tot = 0;
-              $med = "SELECT DISTINCT orders.client_id,beneficiary,orders.date FROM orders,clients WHERE orders.client_id = clients.client_id AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+              $med = "SELECT DISTINCT orders.client_id,beneficiary,orders.date FROM orders,patients WHERE orders.client_id = patients.patient_id AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
               $retvalmed = mysqli_query($link, $med);
               if (!$retvalmed) {
                 die('Could not get data: ' . mysqli_error($link));

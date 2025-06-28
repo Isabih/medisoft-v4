@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/Database.php';
+require_once  __DIR__ . '/../../link2.php';
 
 function jsonResponse($status, $msg = '')
 {

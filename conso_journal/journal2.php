@@ -95,8 +95,8 @@ ini_set('max_execution_time', 30000);
 	<title>DATA COLLECTION TOOL ON UTMS-AUGUST 2019</title>
 	<?php
 	// error_reporting(1|0);
-	include('../link.php');
-	// include('function.php') 
+	include(__DIR__ . '/../link.php');
+	// include(__DIR__ . '/function.php') 
 	if (isset($_POST['period'])) {
 		$period = $_POST['period'];
 	}
@@ -139,7 +139,9 @@ ini_set('max_execution_time', 30000);
 			<td rowspan="" width="20"><strong>NO</strong></td>
 			<td><strong>INDICATION</strong></td>
 			<?php
-			for ($d1 = 1; $d1 <= $da; $d1++) {echo '<td><strong>' . $d1 . '</strong></td>'; }
+			for ($d1 = 1; $d1 <= $da; $d1++) {
+				echo '<td><strong>' . $d1 . '</strong></td>';
+			}
 			?>
 			<td><strong>TOTAL</strong></td>
 		</tr>

@@ -29,7 +29,7 @@ $(document).ready(function () {
   async function fetchOrders(code, date, insu) {
     try {
       const response = await fetch(
-        `http://localhost/hie/medisoft/app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
+        base_url +`app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}`
       );
 
       const result = await response.json(); // parse once!
@@ -116,7 +116,7 @@ $(document).ready(function () {
       totDueElement.textContent = `${totalDue.toFixed(0)} RWF`;
     } catch (error) {
       console.error("Error fetching updated orders after receipt:", error);
-      alert("Une erreur est survenue lors du chargement des données.");
+      // console.log("Une erreur est survenue lors du chargement des données.");
     }
   }
 
@@ -130,18 +130,18 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_consults.php",
+      url: base_url +"app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderConsultForm")[0].reset();
         loadConsultOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
@@ -155,12 +155,12 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_consults.php?client_id=${encodeURIComponent(
+    const encodedUrl = base_url +`app/api/order_consults.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -179,7 +179,8 @@ $(document).ready(function () {
           let formattedTotal = parseFloat(consult.tot)
             .toFixed(2)
             .replace(".", ",");
-
+          // alert for all consults
+          // console.log(`Consultation: ${consult.act}, Quantity: ${consult.quantity}, Total: ${formattedTotal} Frw, Result: ${consult.result_interpretation}`);
           ordersConsultTable.append(`
           <div class="border-bottom d-flex justify-content-between align-items-center">
             <span>
@@ -210,7 +211,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_consults.php",
+            url: base_url +"app/api/order_consults.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -268,7 +269,7 @@ $(document).ready(function () {
 
     // Step 1: Check if diagnostic exists
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/check_diagnostic.php",
+      url: base_url +"app/api/check_diagnostic.php",
       type: "POST",
       contentType: "application/json",
       dataType: "json",
@@ -286,7 +287,7 @@ $(document).ready(function () {
             });
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
+            url: base_url +"app/api/order_drugs.php",
             type: "POST",
             contentType: "application/json",
             dataType: "json",
@@ -357,7 +358,7 @@ $(document).ready(function () {
       return;
     }
 
-    const url = `http://localhost/hie/medisoft/app/api/order_drugs.php?client_id=${encodeURIComponent(
+    const url = base_url +`app/api/order_drugs.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
@@ -387,8 +388,8 @@ $(document).ready(function () {
               <span>
                 <b class="text-dark">${order.description}</b>
                 (<span class="text-dark">${order.quantity}</span> x 
-                <span class="text-dark">${order.unityp}</span> X <span class="text-dark">${order.posologie}</span>  =
-                <b class="text-dark">${formattedTotal} Frw</b>)
+                <span class="text-dark">${order.unityp}</span> =
+                <b class="text-dark">${formattedTotal} Frw</b>)( <span class="text-danger">${order.posologie}</span> [<span class="text-primary"> ${order.duration} </span>] )
               </span>
               <button class="btn btn-sm btn-danger delete-drug"
                 data-id="${order.order_id}" 
@@ -413,7 +414,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_drugs.php",
+            url: base_url +"app/api/order_drugs.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -421,12 +422,12 @@ $(document).ready(function () {
               if (res.status === "success") {
                 loadDrugOrders(clientId, drugDate, service);
               } else {
-                alert("Failed to delete drug order.");
+                console.log("Failed to delete drug order.");
               }
             },
             error: function (jqXHR, textStatus, errorThrown) {
               console.error("Delete error:", textStatus, errorThrown);
-              alert("Error deleting drug order!");
+              console.log("Error deleting drug order!");
             },
           });
         });
@@ -434,7 +435,7 @@ $(document).ready(function () {
       error: function (jqXHR, textStatus, errorThrown) {
         console.error("Load error:", textStatus, errorThrown);
         console.error("Response text:", jqXHR.responseText);
-        alert("Error loading drug orders!");
+        console.log("Error loading drug orders!");
       },
     });
   }
@@ -467,7 +468,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_consums.php",
+      url: base_url +"app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -492,7 +493,7 @@ $(document).ready(function () {
 
   function loadConsumOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersConsumTable = $("#ordersConsumTable #consumable-data");
@@ -539,7 +540,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_consums.php",
+            url: base_url +"app/api/order_consums.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -549,13 +550,13 @@ $(document).ready(function () {
               }
             },
             error: function () {
-              alert("Error deleting consumable order!");
+              console.log("Error deleting consumable order!");
             },
           });
         });
       },
       error: function () {
-        alert("Error loading orders!");
+        console.log("Error loading orders!");
       },
     });
   }
@@ -570,18 +571,18 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_exams.php",
+      url: base_url +"app/api/order_exams.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderExamForm")[0].reset();
         loadExamOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
@@ -590,12 +591,12 @@ $(document).ready(function () {
       return; // Exit early if the parameters are invalid, no need for a console log here
     }
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    // const encodedUrl = base_url +`app/api/order_exams.php?client_id=${encodeURIComponent(
+    //   code
+    // )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -615,23 +616,38 @@ $(document).ready(function () {
             .toFixed(2)
             .replace(".", ",");
 
+          // Determine the color class
+          let interpretationClass = '';
+          switch (exams.result_interpretation) {
+            case 'negative':
+              interpretationClass = 'text-success'; // green
+              break;
+            case 'positive':
+              interpretationClass = 'text-danger'; // red
+              break;
+            default:
+              interpretationClass = 'text-primary'; // blue
+          }
+
           ordersExamTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span>
-              <b class="text-dark">${exams.act}</b>
-              (<span class="text-dark">${exams.quantity}</span> x 
-              <span class="text-dark">${exams.unityp}</span> =
-              <b class="text-dark">${formattedTotal} Frw</b>)
-            </span>
-            <button class="btn btn-sm btn-danger delete-exam"
-              data-id="${exams.order_id}" 
-              data-client="${code}" 
-              data-date="${date}">
-              X
-            </button>
-          </div>
-        `);
+            <div class="border-bottom d-flex justify-content-between align-items-center">
+              <span>
+                <b class="text-dark">${exams.act}</b>
+                (<span class="text-dark">${exams.quantity}</span> x 
+                <span class="text-dark">${exams.unityp}</span> =
+                <b class="text-dark">${formattedTotal} Frw</b>)
+                (<span class="${interpretationClass}">${exams.result_interpretation}</span>)
+              </span>
+              <button class="btn btn-sm btn-danger delete-exam"
+                data-id="${exams.order_id}" 
+                data-client="${code}" 
+                data-date="${date}">
+                X
+              </button>
+            </div>
+          `);
         });
+
 
         $(".delete-exam").click(function () {
           const examId = $(this).data("id");
@@ -645,7 +661,7 @@ $(document).ready(function () {
           };
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_exams.php",
+            url: base_url +"app/api/order_exams.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -687,24 +703,24 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_act_medicals.php",
+      url: base_url +"app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderActForm")[0].reset();
         loadActsOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
   function loadActsOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -753,7 +769,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: "http://localhost/hie/medisoft/app/api/order_act_medicals.php",
+              url: base_url +"app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -769,17 +785,17 @@ $(document).ready(function () {
                   status,
                   error
                 );
-                alert("Error deleting order!");
+                console.log("Error deleting order!");
               },
             });
           });
         } else {
-          alert("Invalid data received for orders.");
+          console.log("Invalid data received for orders.");
         }
       },
       error: function (xhr, status, error) {
         console.error("Error loading orders:", xhr.responseText, status, error);
-        alert("Error loading orders!");
+        console.log("Error loading orders!");
       },
     });
   }
@@ -793,18 +809,18 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_hospitalized.php",
+      url: base_url +"app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderHospForm")[0].reset();
         loadHospOrders(code, date, service);
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
@@ -814,11 +830,11 @@ $(document).ready(function () {
       return;
     }
 
-    const url = `http://localhost/hie/medisoft/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
+    const url = base_url +`app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
     console.log("Fetching hospitalized orders from:", url);
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         console.log("Hospitalized order response:", response);
@@ -900,7 +916,7 @@ $(document).ready(function () {
           console.log("Sending soft-delete payload:", deletePayload);
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_hospitalized.php",
+            url: base_url +"app/api/order_hospitalized.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify(deletePayload),
@@ -912,7 +928,7 @@ $(document).ready(function () {
             },
             error: function (xhr, status, error) {
               console.error("Delete error:", xhr.responseText, status, error);
-              alert("Error deleting order!");
+              console.log("Error deleting order!");
             },
           });
         });
@@ -924,7 +940,7 @@ $(document).ready(function () {
           status,
           error
         );
-        alert("Error loading orders!");
+        console.log("Error loading orders!");
       },
     });
   }
@@ -938,7 +954,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_ambulance.php",
+      url: base_url +"app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -948,13 +964,13 @@ $(document).ready(function () {
         fetchOrders(code, date, insu);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
   function loadAmbOrders(code, date, service) {
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -982,7 +998,7 @@ $(document).ready(function () {
         });
       },
       error: function () {
-        alert("Error loading ambulance orders!");
+        console.log("Error loading ambulance orders!");
       },
     });
   }
@@ -1007,7 +1023,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_ambulance.php",
+      url: base_url +"app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
@@ -1016,7 +1032,7 @@ $(document).ready(function () {
         if (res.status === "success") {
           loadAmbOrders(clientId, orderDate); // Reload orders after deletion
         } else {
-          alert("Failed to delete order: " + res.message);
+          console.log("Failed to delete order: " + res.message);
         }
       },
       error: function (xhr, status, error) {
@@ -1024,7 +1040,7 @@ $(document).ready(function () {
         // console.error("XHR Response:", xhr.responseText);
         // console.error("Status:", status);
         // console.error("Error:", error);
-        alert("Error deleting ambulance order!");
+        console.log("Error deleting ambulance order!");
       },
     });
   });
@@ -1037,17 +1053,17 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_diagnostic.php",
+      url: base_url +"app/api/order_diagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderDiagForm")[0].reset();
         loadDiagOrders(code, date, service);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
@@ -1061,12 +1077,12 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_diagnostic.php?client_id=${encodeURIComponent(
+    const encodedUrl = base_url +`app/api/order_diagnostic.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_diagnostic.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDiagTable = $("#ordersDiagTable #diag-data");
@@ -1103,7 +1119,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_diagnostic.php",
+            url: base_url +"app/api/order_diagnostic.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1143,17 +1159,17 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php",
+      url: base_url +"app/api/order_seconddiagnostic.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderSecondDiagForm")[0].reset();
         loadSecDiagOrders(code, date, service);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
@@ -1162,7 +1178,7 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
+    const encodedUrl = base_url +`app/api/order_seconddiagnostic.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}`;
 
@@ -1177,7 +1193,7 @@ $(document).ready(function () {
           try {
             response = JSON.parse(response);
           } catch (e) {
-            alert("Server returned invalid data.");
+            console.log("Server returned invalid data.");
             return;
           }
         }
@@ -1211,7 +1227,7 @@ $(document).ready(function () {
           const diagDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_seconddiagnostic.php",
+            url: base_url +"app/api/order_seconddiagnostic.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1225,20 +1241,20 @@ $(document).ready(function () {
                 if (json.status === "success") {
                   loadSecDiagOrders(clientId, diagDate, service);
                 } else {
-                  alert("Failed to update: " + json.message);
+                  console.log("Failed to update: " + json.message);
                 }
               } catch (e) {
-                alert("Unexpected server response");
+                console.log("Unexpected server response");
               }
             },
             error: function (xhr, status, error) {
-              alert("Error during update: " + xhr.responseText);
+              console.log("Error during update: " + xhr.responseText);
             },
           });
         });
       },
       error: function (xhr, status, error) {
-        alert("Error loading secondary diagnostic orders: " + xhr.responseText);
+        console.log("Error loading secondary diagnostic orders: " + xhr.responseText);
       },
     });
   }
@@ -1252,29 +1268,29 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/order_reference.php",
+      url: base_url +"app/api/order_reference.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
-        // alert(response.message);
+        // console.log(response.message);
         $("#orderreferForm")[0].reset();
         loadReferOrders(code, date, service);
       },
       error: function () {
-        alert("Error submitting order!");
+        console.log("Error submitting order!");
       },
     });
   });
   function loadReferOrders(code, date, service) {
     if (!code || !date || !service) return;
 
-    const encodedUrl = `http://localhost/hie/medisoft/app/api/order_reference.php?client_id=${encodeURIComponent(
+    const encodedUrl = base_url +`app/api/order_reference.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: `http://localhost/hie/medisoft/app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url +`app/api/order_reference.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersReferTable = $("#ordersreferTable #refer-data");
@@ -1310,7 +1326,7 @@ $(document).ready(function () {
           const referDate = $(this).data("date");
 
           $.ajax({
-            url: "http://localhost/hie/medisoft/app/api/order_reference.php",
+            url: base_url +"app/api/order_reference.php",
             type: "PUT",
             contentType: "application/json",
             data: JSON.stringify({
@@ -1353,7 +1369,7 @@ $(document).ready(function () {
 
     try {
       const response = await fetch(
-        "http://localhost/hie/medisoft/app/api/insert_receipt.php",
+        base_url +"app/api/insert_receipt.php",
         {
           method: "POST",
           headers: {
@@ -1387,13 +1403,13 @@ $(document).ready(function () {
 
         $("#receipt-iframe").css("border", "2px solid green");
       } else {
-        alert("Error: " + data.message);
+        console.log("Error: " + data.message);
         button.innerHTML = "<span>PAYER</span>";
         button.disabled = false;
       }
     } catch (err) {
       console.error("Failed to insert receipt:", err);
-      alert("Failed to insert receipt");
+      console.log("Failed to insert receipt");
       button.innerHTML = "<span>PAYER</span>";
       button.disabled = false;
     }

@@ -1,6 +1,6 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::MUSA FORMS::.</title>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 
 <!-- <div class="container"> -->
 <div class="col-lg-12 mt-5">
@@ -13,4 +13,4 @@
 </div>
 <!-- </div> -->
 
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

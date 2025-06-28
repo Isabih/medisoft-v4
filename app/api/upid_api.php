@@ -1,7 +1,7 @@
 <?php
-include '../../link2.php';
-include '../models/PatientUPID.php';
-include '../controllers/UPIDController.php';
+include __DIR__ . '/../../link2.php';
+include __DIR__ . '/../models/PatientUPID.php';
+include __DIR__ . '/../controllers/UPIDController.php';
 
 header('Content-Type: application/json');
 

@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+   PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -13,7 +14,7 @@
       header("Location: login.php");
       exit;
    }
-   include('link.php');
+   include(__DIR__ . '/link.php');
    ?>
    <!----------------------------------------------------------------------------------------------->
    <?php
@@ -22,14 +23,14 @@
       $i = 1;
       // $gtotal=0;
       $tm = 0;
-      $products = "SELECT * FROM clients WHERE client_id = $receipt ";
+      $products = "SELECT * FROM patients WHERE patient_id = $receipt ";
       $retval = mysqli_query($link, $products);
       if (!$retval) {
          die('Could not get data: ' . mysqli_error($link));
       }
 
       while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-         $id = $row['client_id'];
+         $id = $row['patient_id'];
          $date = $row['date'];
          $cname = $row['beneficiary'];
          $name = $_SESSION['name'];
@@ -68,7 +69,7 @@
       echo '<td>' . $j++ . '</td>';
       /////////////////////////////////////////////////////////////////////////////////////////////					 
       $vn = $row['voucher_no'];
-      $products3 = "SELECT orders.date,orders.client_id,clients.beneficiary FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.voucher_no=$vn ";
+      $products3 = "SELECT orders.date,orders.client_id,patients.beneficiary FROM orders,patients WHERE patients.patient_id=orders.client_id AND orders.voucher_no=$vn ";
       $retval3 = mysqli_query($link, $products3);
       if (!$retval3) {
          die('Could not get data: ' . mysqli_error($link));

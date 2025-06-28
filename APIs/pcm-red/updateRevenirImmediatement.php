@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateRevenirImmediatement.php
  * 
@@ -13,7 +14,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 session_start();
 
 $user_id = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 0;
@@ -106,4 +107,3 @@ if ($checked === "true") {
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid checked value']);
 }
-?>

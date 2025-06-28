@@ -1,6 +1,6 @@
 <?php
-include '../link.php';
-include 'hie_credential.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/hie_credential.php';
 
 $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
 $fid = $result->fetch_assoc()['fosaid'];
@@ -71,7 +71,7 @@ if ($hasRows) {
                 // Ensure UPID is unique before inserting
                 $checkQuery = "SELECT upid FROM upids WHERE upid = '$upid'";
                 $checkResult = mysqli_query($link, $checkQuery);
-                
+
                 if (mysqli_num_rows($checkResult) == 0) {  // If UPID does not already exist
                     // Update the UPID in `upids` table
                     $updateQuery = "UPDATE upids SET upid = '$upid' WHERE upid_id = '$upid_id'";
@@ -112,4 +112,3 @@ function formatNumber($num)
         return $numStr;
     }
 }
-?>

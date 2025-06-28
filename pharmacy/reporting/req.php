@@ -121,7 +121,7 @@
   }
   ?>
   <?php
-  include('../../link.php');
+  include(__DIR__ . '/../../link.php');
   $user_id = $_SESSION['user_id'];
   if (isset($_POST['comment'])) {
     $code = $_POST['code'];
@@ -290,7 +290,7 @@
         <tr>
           <td>
             <form action="req.php" method="post">
-              <input type="hidden" value="<?=$code?>" name="conf" /> 
+              <input type="hidden" value="<?= $code ?>" name="conf" />
               <button class="button"><span>Confirm</span></button>
             </form>
           </td>

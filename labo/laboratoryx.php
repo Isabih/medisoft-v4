@@ -1,5 +1,5 @@
-<?php include('head.php'); ?>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 <title>::LABORATORY::</title>
 <?php
 if ($_SESSION['post'] != 'laboratin' & $_SESSION['acc'] != 'accountant' & $_SESSION['post'] != 'titulaire' & $_SESSION['post'] != 'admin' & $_SESSION['post'] != 'Verification' & $_SESSION['manager'] != 'manager') {
@@ -40,4 +40,4 @@ if ($_SESSION['post'] != 'laboratin' & $_SESSION['acc'] != 'accountant' & $_SESS
   </div>
   </div>
 
-  <?php include('../foot.php'); ?>
+  <?php include(__DIR__ . '/../foot.php'); ?>

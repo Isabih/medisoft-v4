@@ -4,6 +4,10 @@ SELECT COUNT(*) AS total
 FROM patients
 WHERE CHAR_LENGTH(famille) = 16;
 
+SELECT COUNT(*) AS total
+FROM clients
+WHERE CHAR_LENGTH(famille) = 16;
+
 -- all nnida must look like famille on this step
 UPDATE patients SET nida = famille WHERE CHAR_LENGTH(famille) = 16;
 UPDATE clients SET nida = famille WHERE CHAR_LENGTH(famille) = 16;

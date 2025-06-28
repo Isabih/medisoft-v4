@@ -6,7 +6,7 @@
 # # Node artifact files
 # # node_modules/
 # # dist/
-
+cashier-2
 # # # Compiled Java class files
 # # *.class
 
@@ -20,6 +20,7 @@ notes
 # # *.jar
 # uselater/
 # # # Maven
+ncds2
 # # target/
 # # dist/
 notes
@@ -77,3 +78,6 @@ opd01/
 kwivuza01/
 
 app/api/debug_diagnostic.txt
+
+.tkb
+kanpilot.toml

@@ -5,7 +5,7 @@ header("Content-Type: application/json; charset=UTF-8");
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-include_once('../controllers/initialize.php');
+include_once(__DIR__ . '/../controllers/initialize.php');
 
 $database = new Databasee();
 $db = $database->getConnection();
@@ -26,4 +26,3 @@ if (!empty($service)) {
     echo json_encode(["status" => "error", "message" => "No service term provided"]);
 }
 exit;
-?>

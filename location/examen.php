@@ -1,5 +1,5 @@
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 error_reporting(E_ERROR | E_PARSE);
 $id = $_GET['id'];
 $insu = $_GET['insu'];
@@ -28,7 +28,7 @@ if (isset($_POST['sector'])) {
   $prod = $_POST['cell'];
   $id = $_POST['id'];
   $service = $_POST['service'];
-  $b = mysqli_query($link, "UPDATE clients SET district = '$dist', sector ='$qtty', cellule ='$prod'  WHERE client_id = '$id' "); //update the stock qtty
+  $b = mysqli_query($link, "UPDATE patients SET district = '$dist', sector ='$qtty', cellule ='$prod'  WHERE patient_id = '$id' "); //update the stock qtty
 }
 
 ?>

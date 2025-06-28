@@ -1,6 +1,6 @@
 <?php
 error_reporting(0);
-include '../link.php';
+include __DIR__ . '/../../../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $documentNumber = $_GET['documentNumber'];
@@ -9,8 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
     echo json_encode(["error" => "Invalid NID format"]);
     exit;
   }
+  // select fosiad from address 
+  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  $fid = $result->fetch_assoc()['fosaid'];
 
-  $fosaid = formatNumber(513);
+  $fosaid = formatNumber($fid);
   $documentType = "NID";
 
   $username = "MRS_MEDISOFT";
@@ -45,4 +48,3 @@ function formatNumber($num)
 {
   return str_pad((int)$num, 4, '0', STR_PAD_LEFT);
 }
-?>

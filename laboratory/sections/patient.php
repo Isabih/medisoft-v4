@@ -11,7 +11,7 @@ function fetchAPIOPDNew($url)
 }
 
 if ($code):
-  $response = fetchAPIOPDNew("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
+  $response = fetchAPIOPDNew(BASE_URL . "app/api/all_patients.php?code=" . $code);
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error
@@ -47,7 +47,9 @@ if ($code):
     $vill = $data['village'];
     $service_name = $data['service'];
     $service_id = $data['service_id'];
-    $date = $_GET['date'] ?? date('Y-m-d');
+    // we need posted date and get date
+
+    $date = $_POST['date'] ??  $_GET['date'] ?? date('Y-m-d');
     $code = htmlspecialchars($data['client_id']);
     $period = date('F-Y', strtotime($date));
     $use_id = htmlspecialchars($data['user_id']);
@@ -108,7 +110,7 @@ if ($code):
               &nbsp;<b>PHONE</b>&nbsp;:&nbsp;<?= strtoupper($data['tel']); ?>
             </div>
             <div class="p-1 bd-highlight d-none d-md-block">
-              <b>CATEGORY</b>:&nbsp;<font color="salmon" size=+2><?= $data['categorie']??''; ?></font>
+              <b>CATEGORY</b>:&nbsp;<font color="salmon" size=+2><?= $data['categorie'] ?? ''; ?></font>
             </div>
           </div>
         </div>

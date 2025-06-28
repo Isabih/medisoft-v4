@@ -1,7 +1,7 @@
 <?php
 error_reporting(0);
-include '../link.php';
-include 'hie_credential.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/hie_credential.php';
 if ($argc < 2) {
   die("Client ID is required!\n");
 }
@@ -100,7 +100,7 @@ ob_end_clean();
 
 function uploadToApi($data)
 {
-  include 'hie_credential.php';
+  include __DIR__ . '/hie_credential.php';
 
   $url = "$hie_url/shr/Encounter";
   $username = $hie_username;
@@ -140,7 +140,6 @@ function updateRhieStatus($dbh, $encount_id, $client_id)
     $stmt->bindParam(':encount_id', $encount_id, PDO::PARAM_STR);
     $stmt->execute();
     $stmt->closeCursor();
-    
   } catch (PDOException $e) {
     file_put_contents('error_log.txt', "Error updating rhie_status: " . $e->getMessage() . "\n", FILE_APPEND);
   }

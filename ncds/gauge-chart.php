@@ -1,8 +1,8 @@
 <?php
 // gauge-chart.php
 
-session_start();
-include '../link.php'; // your mysqli connection
+// session_start();
+// include '../link.php'; // your mysqli connection
 
 $client_id = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 if (!$client_id) {

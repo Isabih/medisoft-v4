@@ -117,7 +117,7 @@
 	</style>
 </head>
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 session_start();
 error_reporting(E_ERROR | E_PARSE);
 if (!$_SESSION['valid_user']) {
