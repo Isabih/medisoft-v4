@@ -31,4 +31,4 @@ WHERE o.deleted = 0
         AND tm.type = 'TM'
         AND tm.deleted = 0
   )
-GROUP BY o.date, o.client_id, i.insurance, p.insurance_id, ip.percentage;
+GROUP BY o.date, o.client_id, i.insurance, p.insurance_id, ip.percentage, r.receipt_id,r.receipt_date;
