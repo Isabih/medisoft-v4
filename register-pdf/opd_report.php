@@ -74,7 +74,7 @@
                 <th style="text-align:center;width:39px;" class="verticalTableHeader">70+..ans </th>
             </tr>
             <?php
-            include('link.php');
+            include(__DIR__ . '/link.php');
             $i = 0;
             $a = 0;
             $query1 = "SELECT DISTINCT evaluations_old.client_id,evaluations_old.date,evaluations_old.mensuel,evaluations_old.journalier FROM evaluations_old ORDER BY evaluations_old.journalier ASC ";
@@ -86,7 +86,7 @@
                 $date = $row1['date'];
                 $jour = $row1['journalier'];
                 $mensuel = $row1['mensuel'];
-                $query2 = "SELECT * FROM clients WHERE client_id=$code";
+                $query2 = "SELECT * FROM patients WHERE patient_id=$code";
                 $result2 = mysqli_query($link, $query2);
                 while ($row2 = mysqli_fetch_array($result2)) {
                     $i++;

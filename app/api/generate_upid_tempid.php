@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/Database.php'; // Make sure the path is correct
+require_once  __DIR__ . '/../../link2.php'; // Make sure the path is correct
 
 // Initialize PDO connection
 $database = new Database();
@@ -11,7 +11,7 @@ function formatNumber($num)
   return str_pad((int)$num, 4, "0", STR_PAD_LEFT);
 }
 
-$datetimePart = date("ymdHis"); // 12 characters
+$datetimePart = date("ymdHi"); // 12 characters
 $stmt = $pdo->query("SELECT MAX(patient_id) AS last_id FROM patients");
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 $lastId = $row['last_id'] ?? 0;

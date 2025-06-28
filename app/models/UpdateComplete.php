@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../../link2.php';
 
 class Complete
 {
@@ -38,6 +38,105 @@ class Complete
 			return ['status' => 'error', 'message' => 'Missing code or date'];
 		}
 	}
+	public function insertTmAndReceipt()
+	{
+		$this->db->beginTransaction();
+
+		try {
+			$client_id = $_POST['client_id'] ?? null;
+			$voucher_no = $_POST['voucher_no'] ?? 0;
+			$service = $_POST['service'] ?? null;
+			$period = $_POST['date'] ?? date('F-Y', strtotime($_POST['date'] ?? date('Y-m-d')));
+			$date = $_POST['date'] ?? date('Y-m-d');
+			$user = $_POST['user'] ?? '';
+			$item = $_POST['tm_item'] ?? 'TM-' . ($_POST['insu'] ?? 'UNKNOWN');
+			$type = $_POST['type'] ?? 'TM';
+			$unityp = $_POST['unityp'] ?? 200;
+			$insured = 0;
+			$quantity = $_POST['quantity'] ?? 1;
+			$status = 'finished';
+
+			if (!$client_id || !$date || !$service || !$user) {
+				throw new Exception("Missing required TM or receipt fields.");
+			}
+
+			// // 1. Insert or Update TM
+			// $checkSql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			// $checkStmt = $this->db->prepare($checkSql);
+			// $checkStmt->execute([
+			// 	':client_id' => $client_id,
+			// 	':item' => $item,
+			// 	':date' => $date
+			// ]);
+
+			// $existingOrderId = $checkStmt->fetchColumn();
+
+			// if ($existingOrderId) {
+			// 	$updateSql = "UPDATE orders SET unityp = :unityp WHERE order_id = :order_id";
+			// 	$updateStmt = $this->db->prepare($updateSql);
+			// 	$updateStmt->execute([
+			// 		':unityp' => $unityp,
+			// 		':order_id' => $existingOrderId
+			// 	]);
+			// } else {
+				$insertSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user)
+						  VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
+				$insertStmt = $this->db->prepare($insertSql);
+				$insertStmt->execute([
+					':client_id' => $client_id,
+					':voucher_no' => $voucher_no,
+					':item' => $item,
+					':type' => $type,
+					':unityp' => $unityp,
+					':quantity' => $quantity,
+					':service' => $service,
+					':period' => $period,
+					':date' => $date,
+					':status' => $status,
+					':insured' => $insured,
+					':user' => $user
+				]);
+			// }
+
+			// 2. Create Receipt for all finished orders
+			$stmt = $this->db->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
+			$last = $stmt->fetch(PDO::FETCH_ASSOC);
+			$new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
+
+			$orders = $this->db->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
+			$orders->execute([':client_id' => $client_id, ':date' => $date]);
+			$orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
+
+			if (empty($orderList)) {
+				throw new Exception("No finished orders found for receipt.");
+			}
+
+			$insert = $this->db->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
+			foreach ($orderList as $order_id) {
+				$insert->execute([
+					':receipt_id' => $new_receipt_id,
+					':client_id' => $client_id,
+					':order_id' => $order_id,
+					':receipt_date' => $date
+				]);
+			}
+
+			$update = $this->db->prepare("UPDATE orders SET status = 1 WHERE client_id = :client_id AND date = :date AND status = 'finished'");
+			$update->execute([':client_id' => $client_id, ':date' => $date]);
+
+			$this->db->commit();
+
+			return [
+				"status" => "success",
+				"message" => "TM inserted/updated and receipt created.",
+				"receipt_id" => $new_receipt_id,
+				"total_items" => count($orderList)
+			];
+		} catch (Exception $e) {
+			$this->db->rollBack();
+			return ['status' => 'error', 'message' => $e->getMessage()];
+		}
+	}
 
 	public function insertTm()
 	{
@@ -62,18 +161,18 @@ class Complete
 			$quantity = $_POST['quantity'] ?? 1;
 			$status = 'finished';
 
-			$checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
-			$checkStmt = $this->db->prepare($checkSql);
-			$checkStmt->execute([
-				':client_id' => $client_id,
-				':item' => $item,
-				':date' => $date,
-			]);
+			// $checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			// $checkStmt = $this->db->prepare($checkSql);
+			// $checkStmt->execute([
+			// 	':client_id' => $client_id,
+			// 	':item' => $item,
+			// 	':date' => $date,
+			// ]);
 
-			if ($checkStmt->fetchColumn() > 0) {
-				$this->db->rollBack();
-				return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
-			}
+			// if ($checkStmt->fetchColumn() > 0) {
+			// 	$this->db->rollBack();
+			// 	return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
+			// }
 
 			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) 
 				VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";

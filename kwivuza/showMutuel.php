@@ -34,7 +34,7 @@
     <div class="col col-md-12 table-responsive">
       <div class="table-responsive">
         <?php
-        require 'php/manage_mutuel.php';
+        require __DIR__ . '/php/manage_mutuel.php';
         ?>
         <table class="table table-bordered table-striped table-hover" border="1">
           <thead>

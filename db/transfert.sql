@@ -1,4 +1,16 @@
 
+-- how many clients are in the view clients_with_insurance_mapping?
+SELECT COUNT(*) AS total_clients
+FROM clients_with_insurance_mapping;
+
+-- how many duplicates are in the view clients_with_insurance_mapping?
+SELECT COUNT(*) AS total_duplicates
+FROM (
+  SELECT client_id, COUNT(*) AS count
+  FROM clients_with_insurance_mapping
+  GROUP BY client_id HAVING count > 1
+) AS duplicates;
+
 
 UPDATE clients
 SET cellule = CONCAT(sector, '01')

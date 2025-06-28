@@ -53,16 +53,16 @@
 
   <?php
 
-  include('../link.php');
+  include(__DIR__ . '/../link.php');
 
-  $sql = "SELECT clients.beneficiary, clients.age, clients.sex, clients.tel, clients.insurance, lab_results.result FROM clients INNER JOIN lab_results ON clients.client_id = lab_results.client_id WHERE clients.client_id = '" . $_POST['client_id'] . "' AND lab_results.date = '" . $_POST['date'] . "' LIMIT 1";
-
-
+  $sql = "SELECT p.beneficiary, p.age, p.sex, p.tel, p.insurance, lr.result 
+  FROM patients p 
+  LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+  LEFT JOIN insurances i ON ip.insu_id = i.id
+  INNER JOIN lab_results lr ON p.patient_id = lr.client_id 
+  WHERE p.patient_id = '" . $_POST['client_id'] . "' AND lr.date = '" . $_POST['date'] . "' LIMIT 1";
   $result = $link->query($sql);
-
-
-  echo '
-<div class="position-relative">
+  echo '<div class="position-relative">
   <div class="position-absolute top-0 end-0" style="margin-right: 2%">';
   if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
@@ -116,13 +116,13 @@
       else {
         $lab_not += $row['unityp'];
       } //calculation for not insured services 
-      if ($actid==289 || $actid==288 || $actid==287 || $actid==286 || $actid==285 || $actid==284 || $actid==283 || $actid==282 || $actid==281 || $actid==280 || $actid==278 || $actid==277 || $actid==276 || $actid==275 || $actid==274 || $actid==273 || $actid==272 || $actid==271 || $actid==270 || $actid==269) {
+      if ($actid == 289 || $actid == 288 || $actid == 287 || $actid == 286 || $actid == 285 || $actid == 284 || $actid == 283 || $actid == 282 || $actid == 281 || $actid == 280 || $actid == 278 || $actid == 277 || $actid == 276 || $actid == 275 || $actid == 274 || $actid == 273 || $actid == 272 || $actid == 271 || $actid == 270 || $actid == 269) {
         $i++;
 
-        echo '<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-' . $row['act'].'</td>';
+        echo '<tr><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-' . $row['act'] . '</td>';
       } else {
         $i++;
-        echo '<td><b>' . $i . '-' . $row['act'].'</td>';
+        echo '<td><b>' . $i . '-' . $row['act'] . '</td>';
       }
       $pos = "SELECT result FROM lab_results WHERE act='$act' AND client_id='" . $_POST['client_id'] . "' ";
       $retval1 = mysqli_query($link, $pos);

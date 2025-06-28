@@ -1,10 +1,10 @@
 <?php
 header('Content-Type: application/json');
 
-require '../config/Database.php';
-require '../config/hie_config.php';
-require '../models/ClientRegistryModel.php';
-require '../controllers/ClientRegistryController.php';
+require __DIR__ . '/../../link2.php';
+require __DIR__ . '/../config/hie_config.php';
+require __DIR__ . '/../models/ClientRegistryModel.php';
+require __DIR__ . '/../controllers/ClientRegistryController.php';
 
 // ✅ Create the DB connection instance
 $database = new Database();

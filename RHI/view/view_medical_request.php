@@ -1,5 +1,5 @@
 <?php
-include '../../encounters/hie_credential.php';
+include __DIR__ . '/../../encounters/hie_credential.php';
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['searchSet'], $_GET['value'], $_GET['page'], $_GET['size'])) {
     $searchSet = $_GET['searchSet'];
     $value = $_GET['value'];

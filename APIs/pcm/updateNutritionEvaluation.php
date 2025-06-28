@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateNutritionEvaluation.php
  * 
@@ -17,7 +18,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 session_start();
 
 $user_id = $_SESSION['user_id'] ?? 0;
@@ -89,4 +90,3 @@ if (mysqli_num_rows($check) > 0) {
         echo json_encode(['status' => 'success', 'message' => 'No insert performed']);
     }
 }
-?>

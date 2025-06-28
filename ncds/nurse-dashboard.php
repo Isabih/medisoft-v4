@@ -1,7 +1,7 @@
 <?php
 // nurse-dashboard.php
-session_start();
-include '../link.php'; // mysqli connection
+// session_start();
+// include '../link.php'; // mysqli connection
 
 // Dates
 $today     = date('Y-m-d');
@@ -19,8 +19,7 @@ $stmt = mysqli_prepare($link,
     "SELECT COUNT(*) 
        FROM appointement 
       WHERE app_date = ? 
-        AND status = 1 
-        AND deleted = 0"
+        AND status = 1 AND deleted = 0"
 );
 mysqli_stmt_bind_param($stmt, 's', $today);
 mysqli_stmt_execute($stmt);
@@ -44,9 +43,9 @@ mysqli_stmt_close($stmt);
 
 // 4) Tomorrow's Appointments List (by app_date)
 $stmt = mysqli_prepare($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, c.beneficiary
+    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
        FROM appointement a
-       JOIN clients c ON a.client_id = c.client_id
+       JOIN patients p ON a.client_id = p.patient_id
       WHERE a.app_date = ? 
         AND a.status = 1 
         AND a.deleted = 0
@@ -59,7 +58,7 @@ $tomorrowList = [];
 while (mysqli_stmt_fetch($stmt)) {
     $tomorrowList[] = [
         'client'    => $tmClient,
-        'comorbidity'=> $tmComorb,
+        'diagnosis'=> $tmComorb,
         'date'      => $tmAppDate,
         'name'      => $tmName
     ];
@@ -68,9 +67,9 @@ mysqli_stmt_close($stmt);
 
 // 5) All upcoming appointments for JS (by app_date)
 $res = mysqli_query($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, c.beneficiary
+    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
        FROM appointement a
-       JOIN clients c ON a.client_id = c.client_id
+       JOIN patients p ON a.client_id = p.patient_id
       WHERE a.status = 1 
         AND a.deleted = 0
       ORDER BY a.app_date ASC"
@@ -85,8 +84,10 @@ $res = mysqli_query($link,
     "SELECT description, qtty 
        FROM products 
       WHERE qtty < 300 
+        AND ncds != '0' 
       ORDER BY qtty ASC"
 );
+
 $lowProducts = [];
 while ($p = mysqli_fetch_assoc($res)) {
     $lowProducts[] = $p;

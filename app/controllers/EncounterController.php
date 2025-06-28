@@ -35,7 +35,7 @@ class EncounterController
     $sql = "SELECT o.order_id, o.date, o.time, o.client_id, u.upid
             FROM orders o
             JOIN upid_patients u ON o.client_id = u.client_id
-            WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE()
+            WHERE o.type = 'med' AND o.rhie_status = 0 AND o.date BETWEEN ? AND CURRENT_DATE() AND o.deleted = 0
             ORDER BY o.date, o.client_id, o.time";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
@@ -148,21 +148,25 @@ class EncounterController
   {
     $sql = "WITH ranked_diags AS ( 
     SELECT 
-        u.upid, 
-        dc.client_id, 
-        dc.id AS source_id, 
-        dc.date AS source_date, 
-        LENGTH(COALESCE(d.english, '')) AS diag_length, 
-        ROW_NUMBER() OVER (PARTITION BY dc.client_id ORDER BY LENGTH(COALESCE(d.english, '')) DESC) AS rn 
+      u.upid, 
+      dc.client_id, 
+      dc.id AS source_id, 
+      dc.date AS source_date, 
+      d.english AS diagnosis,
+      LENGTH(COALESCE(d.english, '')) AS diag_length, 
+      ROW_NUMBER() OVER (
+          PARTITION BY dc.client_id 
+          ORDER BY LENGTH(COALESCE(d.english, '')) DESC
+      ) AS rn 
     FROM diag_client dc 
-    JOIN upid_patients u ON dc.client_id = u.client_id 
+    JOIN upid_patients u ON dc.client_id = u.patient_id 
     INNER JOIN diags d ON dc.diag_id = d.id 
-    WHERE dc.rhie_status = 0 
-      AND dc.date BETWEEN ? AND CURRENT_DATE() 
-) 
-SELECT upid, client_id, source_id, source_date 
-FROM ranked_diags 
-WHERE rn = 1";
+    WHERE dc.rhie_status = 0 AND dc.date BETWEEN ? AND CURRENT_DATE()
+    ) 
+    SELECT upid, client_id, source_id,source_date, diagnosis 
+    FROM ranked_diags 
+    WHERE rn = 1;
+    ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
     $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -206,7 +210,7 @@ WHERE rn = 1";
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markDiagAsUploaded($diag['source_id']);
+        $this->model->markDiagAsUploaded($client_id,$date);
       }
 
       echo "✔️ Inserted encounter for Diagnostic ID {$diag['source_id']}" . PHP_EOL;
@@ -215,18 +219,29 @@ WHERE rn = 1";
 
   public function generatePlaintEvalOldEncounters($startDate = '2025-04-18')
   {
-    $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
-    FROM evaluations_old evo 
-    JOIN upid_patients u ON evo.client_id = u.client_id 
-    WHERE evo.indicator_id = 9 AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE()";
+    $sql = "SELECT upid, client_id, id AS source_id, date AS source_date
+    FROM (
+      SELECT 
+        u.upid,
+        evo.client_id,
+        evo.id,
+        evo.date,
+        ROW_NUMBER() OVER (PARTITION BY u.upid ORDER BY evo.date ASC, evo.id ASC) AS rn
+      FROM evaluations_old evo
+      JOIN upid_patients u ON evo.client_id = u.client_id
+      WHERE evo.indicator_id = 9
+        AND evo.rhie_status = 0
+        AND evo.date BETWEEN ? AND CURRENT_DATE()
+    ) AS filtered
+    WHERE rn = 1";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
-    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $plaintes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
-    foreach ($diags as $diag) {
-      $key = $diag['client_id'] . '_' . $diag['source_date'];
-      $grouped[$key][] = $diag;
+    foreach ($plaintes as $plainte) {
+      $key = $plainte['client_id'] . '_' . $plainte['source_date'];
+      $grouped[$key][] = $plainte;
     }
 
     foreach ($grouped as $group) {
@@ -247,25 +262,25 @@ WHERE rn = 1";
           2,
           date('Y-m-d H:i:s')
         ]);
-      } 
+      }
 
-      foreach ($group as $diag) {
+      foreach ($group as $plainte) {
         $this->model->insertEncounter([
           $this->generateUuid(),
           'plaint_eval_old',
           $upid,
           $client_id,
-          $diag['source_id'],
+          $plainte['source_id'],
           'evaluations_old',
-          $diag['source_date'],
+          $plainte['source_date'],
           date('Y-m-d H:i:s'),
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlaintEvalOldAsUploaded($diag['source_id']);
+        $this->model->markPlaintEvalOldAsUploaded($client_id,$date);
       }
 
-      echo "✔️ Inserted encounter for Plaint Eval_old ID {$diag['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Plaint Eval_old ID {$plainte['source_id']}" . PHP_EOL;
     }
   }
 
@@ -274,16 +289,16 @@ WHERE rn = 1";
     $sql = "SELECT u.upid, evo.client_id, evo.id AS source_id, evo.date AS source_date
     FROM evaluations_old evo 
     JOIN upid_patients u ON evo.client_id = u.client_id 
-    WHERE evo.indicator_id IN (7,8,38,45) AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE() 
+    WHERE evo.indicator_id IN (7,8,37,38,45) AND evo.rhie_status = 0 AND evo.date BETWEEN ? AND CURRENT_DATE() 
     ";
     $stmt = $this->db->prepare($sql);
     $stmt->execute([$startDate]);
-    $diags = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $vital_signs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $grouped = [];
-    foreach ($diags as $diag) {
-      $key = $diag['client_id'] . '_' . $diag['source_date'];
-      $grouped[$key][] = $diag;
+    foreach ($vital_signs as $vital_sign) {
+      $key = $vital_sign['client_id'] . '_' . $vital_sign['source_date'];
+      $grouped[$key][] = $vital_sign;
     }
 
     foreach ($grouped as $group) {
@@ -306,27 +321,23 @@ WHERE rn = 1";
         ]);
       }
 
-      foreach ($group as $diag) {
+      foreach ($group as $vital_sign) {
         $this->model->insertEncounter([
           $this->generateUuid(),
           'vital_eval_old',
           $upid,
           $client_id,
-          $diag['source_id'],
+          $vital_sign['source_id'],
           'evaluations_old',
-          $diag['source_date'],
+          $vital_sign['source_date'],
           date('Y-m-d H:i:s'),
           2,
           date('Y-m-d H:i:s')
         ]);
-        $this->model->markPlaintEvalOldAsUploaded($diag['source_id']);
+        $this->model->markVitalEvalOldAsUploaded($client_id,$date);
       }
 
-      echo "✔️ Inserted encounter for Plaint Eval_old ID {$diag['source_id']}" . PHP_EOL;
+      echo "✔️ Inserted encounter for Vital Sign Eval_old ID {$vital_sign['source_id']}" . PHP_EOL;
     }
   }
 }
-
-
-
-

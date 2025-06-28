@@ -2,7 +2,7 @@
 
 function getClientInfo($code)
 {
-  require_once '../link2.php';
+  require_once  __DIR__ . '/../../link2.php';
 
   try {
     $db = new Database();
@@ -15,10 +15,10 @@ function getClientInfo($code)
     p.insurance_code,
     p.age,
     CASE 
-        WHEN DATEDIFF(CURDATE(), p.age) <= 7 THEN 'Yellow'
-        WHEN DATEDIFF(CURDATE(), p.age) > 7 AND TIMESTAMPDIFF(MONTH, p.age, CURDATE()) < 2 THEN 'Red'
-        WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) < 5 THEN 'White'
-        ELSE 'Adult'
+      WHEN DATEDIFF(CURDATE(), p.age) <= 7 THEN 'Yellow'
+      WHEN DATEDIFF(CURDATE(), p.age) > 7 AND TIMESTAMPDIFF(MONTH, p.age, CURDATE()) < 2 THEN 'Red'
+      WHEN TIMESTAMPDIFF(YEAR, p.age, CURDATE()) < 5 THEN 'White'
+      ELSE 'Adult'
     END AS age_group,
     CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex,
     p.tel,
@@ -43,8 +43,9 @@ function getClientInfo($code)
     LEFT JOIN cells_client cc ON p.cellule = cc.cell_id
     LEFT JOIN villages v ON p.village = v.village_id
     LEFT JOIN services s ON c.service_id = s.id
-    JOIN upid_patients u ON p.patient_id = u.client_id
-    WHERE p.patient_id LIKE :code LIMIT 1";
+    LEFT JOIN upid_patients u ON p.patient_id = u.client_id
+
+    WHERE p.patient_id = :code LIMIT 1";
 
     $stmt = $conn->prepare($sql);
     $searchTerm = "$code%";
@@ -58,7 +59,7 @@ function getClientInfo($code)
 }
 function getClientService($code, $date)
 {
-  require_once '../link2.php';
+  require_once  __DIR__ . '/../../link2.php';
 
   try {
     $db = new Database();
@@ -81,3 +82,96 @@ function getClientService($code, $date)
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
+function not_completed($link, $date, $service_id)
+{
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date'";
+  $result = mysqli_query($link, $sql);
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
+// Function to get the number of patients with lab results
+function getLabResultsCount($link, $date, $service_id)
+{
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM lab_results WHERE date = '$date' AND service = $service_id";
+  $result = mysqli_query($link, $sql);
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
+
+function getClientsWithDiagnosis($link, $client_id)
+{
+  $client_id = intval($client_id); // basic sanitization to prevent SQL injection
+
+  $sql = "SELECT DISTINCT CASE value 
+  WHEN 1 THEN 'Asthma' 
+  WHEN 2 THEN 'Diabetes' 
+  WHEN 3 THEN 'Heart Failure' 
+  WHEN 4 THEN 'Hypertension' ELSE 'Other' END AS diagnosis 
+  FROM ncds 
+  WHERE client_id = $client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4)";
+
+  $result = mysqli_query($link, $sql);
+
+  $diagnoses = [];
+  if ($result) {
+    while ($row = mysqli_fetch_assoc($result)) {
+      $diagnoses[] = $row['diagnosis'];
+    }
+  }
+
+  return $diagnoses;
+}
+
+
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null)
+{
+  $client_id = intval($client_id); // prevent injection
+  $date = mysqli_real_escape_string($link, $date); // escape date
+  $column = mysqli_real_escape_string($link, $column); // escape column name
+  $table = mysqli_real_escape_string($link, $table); // escape table name
+
+  if (!is_array($values) || empty($values)) {
+    return 0; // nothing to check
+  }
+
+  // Filter and implode integer values only
+  $safe_values = array_map('intval', $values);
+  $in_clause = implode(',', $safe_values);
+
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM `$table` WHERE client_id = $client_id AND `$column` IN ($in_clause) AND `date` = '$date'";
+
+  $result = mysqli_query($link, $sql);
+
+  if ($result) {
+    $row = mysqli_fetch_assoc($result);
+    return $row['count'];
+  } else {
+    return 0;
+  }
+}
+
+function getGreatestMois($link, $client_id)
+{
+  $client_id = intval($client_id); // prevent SQL injection
+  // $date = mysqli_real_escape_string($link, $date); // escape input AND `date` = '$date'
+
+  $sql = "SELECT MAX(mois) as max_mois FROM `ncds` WHERE client_id = $client_id AND `mois` != 99";
+
+  $result = mysqli_query($link, $sql);
+
+  if ($result && $row = mysqli_fetch_assoc($result)) {
+    return $row['max_mois'] !== null ? intval($row['max_mois']) : null;
+  }
+
+  return null;
+}
+

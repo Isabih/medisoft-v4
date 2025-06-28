@@ -52,7 +52,7 @@
       } else { // code for IE6, IE5
         xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
       }
-      xmlhttp.onreadystatechange = function () {
+      xmlhttp.onreadystatechange = function() {
         if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
           console.log(xmlhttp.responseText);
         }
@@ -63,7 +63,7 @@
   </script>
 </head>
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 session_start();
 if (!$_SESSION['valid_user']) {
   header("Location: login.php");

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+﻿<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -13,7 +14,7 @@ ini_set('max_execution_time', 0);
 ?>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 $facyear = date("Y", strtotime($period));
 $facmonth = mb_substr($period, 0, 3);
@@ -64,7 +65,8 @@ switch ($facmonth) {
 <body>
 	<table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
 		<tr>
-			<th bgcolor="#CCCCCC" style="text-transform:uppercase;" colspan="17">RELEVE DES FACTURES MUTUELLE DE SANTE/ <?php echo '' . $facmonth . '-' . $facyear ?></th>
+			<th bgcolor="#CCCCCC" style="text-transform:uppercase;" colspan="17">RELEVE DES FACTURES MUTUELLE DE SANTE/
+				<?php echo '' . $facmonth . '-' . $facyear ?></th>
 		</tr>
 		<tr bgcolor="#E5E5E5">
 			<td scope="col">No</td>
@@ -113,11 +115,14 @@ switch ($facmonth) {
 			while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
 				$cid = $rowfac1['client_id'];
 				$odate = $rowfac1['date'];
-				$facture2 = "SELECT * FROM clients WHERE client_id=$cid AND insurance='MUSA'";
+				$facture2 = "SELECT * FROM patients 
+				INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
+				WHERE patient_id=$cid AND insurance_id IN (1,2,3)";
 				$retvalfac2 = mysqli_query($link, $facture2);
-				if (!$retvalfac2) {
-					die('Could not get data: ' . mysql_error($link));
-				}
+				// if (!$retvalfac2) {
+				// 	die('Could not get data: ' . mysql_error($link));
+				// }
 				while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
 					$i++;
 					$code = $rowfac2['client_id'];

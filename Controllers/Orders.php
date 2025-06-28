@@ -7,9 +7,11 @@ error_reporting(E_ALL);
 header("Content-Type: application/json"); // Ensure response is JSON
 
 
-class Orders extends Database {
-    
-    public function __construct() {
+class Orders extends Database
+{
+
+    public function __construct()
+    {
         parent::__construct("orders"); // Connects to the "orders" table
     }
 
@@ -21,7 +23,8 @@ class Orders extends Database {
      * @param float $unit_price - The price of the act
      * @return array - Success or error response
      */
-    public function insertOrder($client_id, $act, $type, $unit_price,$quantity,$date,$period) {
+    public function insertOrder($client_id, $act, $type, $unit_price, $quantity, $date, $period)
+    {
         try {
             // Check if client_id is provided (only if it's NOT auto-increment)
             if (!is_null($client_id) && !$this->isValidClient($client_id)) {
@@ -31,8 +34,8 @@ class Orders extends Database {
             // Insert query
             $query = "INSERT INTO orders (client_id, item, type, unityp, quantity,date,period) VALUES (?, ?, ?, ?, ?, ?, ?)";
             $stmt = $this->conn->prepare($query);
-            $stmt->bind_param("issdiss", $client_id, $act, $type, $unit_price, $quantity,$date,$period); 
-            
+            $stmt->bind_param("issdiss", $client_id, $act, $type, $unit_price, $quantity, $date, $period);
+
             // Execute and check result
             if ($stmt->execute()) {
                 return ["status" => "success", "message" => "Order placed successfully"];
@@ -50,7 +53,8 @@ class Orders extends Database {
      * @param int $client_id
      * @return bool - Returns true if client exists, false otherwise
      */
-    private function isValidClient($client_id) {
+    private function isValidClient($client_id)
+    {
         try {
             $stmt = $this->conn->prepare("SELECT client_id FROM clients WHERE client_id = ? LIMIT 1");
             $stmt->bind_param("i", $client_id); // "i" = integer
@@ -62,7 +66,6 @@ class Orders extends Database {
             return false;
         }
     }
-    
 }
 
 // Handle order insertion request
@@ -78,13 +81,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $client_id = $_POST["client_id"] ?? null; // Can be NULL if auto-increment
     $act = $_POST["act_id"];
     $unityp = floatval($_POST["unityp"]);
-    $quantity=1;
-    $date=$_POST["date"];
-    $period=date("F-Y", strtotime($date));
+    $quantity = 1;
+    $date = $_POST["date"];
+    $period = date("F-Y", strtotime($date));
 
     $orders = new Orders();
-    $response = $orders->insertOrder($client_id, $act, "consultation", $unityp,$quantity,$date,$period);
+    $response = $orders->insertOrder($client_id, $act, "consultation", $unityp, $quantity, $date, $period);
 
     echo json_encode($response);
 }
-?>

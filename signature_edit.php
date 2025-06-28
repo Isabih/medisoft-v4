@@ -16,7 +16,7 @@ if(!$qrrun){ die('Sorry, couldn\'t INSERT data' . mysqli_error($link)); }
 
 
 <?php
-include('./link.php');
+include(__DIR__ . '/./link.php');
 $sig = file_get_contents("php://input");
 $id = $_POST['client'];
 $img = $_POST['image'];

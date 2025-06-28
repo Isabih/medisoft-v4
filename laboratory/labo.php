@@ -1,12 +1,12 @@
 <?php
 session_start();
-include('../link.php');
+include(__DIR__ . '/../link.php');
 $service = $_GET['service'];
 include("sections/manage_lab.php");
 include("php/manage_labo.php");
-include 'php/manage_identification.php';
+include __DIR__ . '/php/manage_identification.php';
 include("sections/navbar.php");
-// include('../php/elements.php');
+// include(__DIR__ . '/../php/elements.php');
 
 // $id = $_GET['id'];
 // $insu = $_GET['insu'];
@@ -194,7 +194,7 @@ $date = date('Y-m-d');
     }
   </script>
   <script src="..js/jquery-3.5.1.slim.min.js"></script>
-  
+
   <script src="../assets/libs/popper.js/dist/umd/popper.min.js"></script>
   <script src="../assets/libs/bootstrap/dist/js/bootstrap.min.js"></script>
 </body>

@@ -55,7 +55,7 @@
   ?>
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   //   session_start();
   if (!$_SESSION['name']) {
     header("Location: login.php");
@@ -162,13 +162,13 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
 {*/
     //$code=60668;
     $code = $_GET['client'];
-    $defper = "SELECT DISTINCT client_id, insurance, insurance_code, beneficiary FROM clients WHERE insurance_code='$code' OR client_id='$code' ";
+    $defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary FROM patients WHERE insurance_code='$code' OR patient_id='$code' ";
     $retvalper = mysqli_query($link, $defper);
     if (!$retvalper) {
       die('Could not get data: ' . mysqli_error($link));
     }
     while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-      $id = $defrowper['client_id'];
+      $id = $defrowper['patient_id'];
       echo '<b style="text-transform:uppercase;">' . $defrowper['beneficiary'] . '  -  ' . $defrowper['insurance_code'] . ' [' . $defrowper['insurance'] . '] -#' . $id
         . '</b>';
       echo '<hr>';
@@ -251,7 +251,7 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
         echo '<td>' . $defrowper1['date'] . '</td>';
         // -------------------Beneficiary------------------
         // echo '<td>';
-        $dob = "SELECT beneficiary,insurance,age, sex, famille FROM clients WHERE client_id=$id";
+        $dob = "SELECT beneficiary,insurance,age, sex, famille FROM patients WHERE patient_id=$id";
         $dobs = mysqli_query($link, $dob);
 
         if (!$dobs) {
@@ -264,10 +264,9 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
           $age = $dobse['age'];
           $famille = $dobse['sex'];
           $insu = $dobse['insurance'];
-
         }
         //  echo '<td>' .$ben. '</td>';
-    
+
         //--------------------------------------------------------SIGNES VITEAUX---------------------------------------------------------------------//								   
         echo '<td>';
         $defper = "SELECT indicator_id, value, comment FROM evaluations_old WHERE indicator_id IN(37, 38, 8, 7, 45) AND date='$dat' AND client_id=$id";
@@ -293,13 +292,13 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
         echo '</td>';
 
         //-------------------------------------- DOB AND SEX -------------------------
-    
+
 
         echo '<td>' . $age . '</td>';
         echo '<td>' . $sex . '</td>';
         echo '<td>' . $service1 . '</td>';
         // echo '<td>'.$insu.'</td>';
-    
+
         //--------------------------------------------------------CONSULTATION---------------------------------------------------------------------//								   
         echo '<td>';
         $defper = "SELECT * FROM orders,acts WHERE orders.date='$dat' AND orders.item=acts.act_id AND orders.client_id=$id AND orders.type='consultation' ORDER BY item ASC ";
@@ -336,7 +335,7 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
         echo '</td>';
 
         //
-    
+
         //--------------------------------------------------------PLAINT---------------------------------------------------------------------//								   
         echo '<td>';
         $defper = "SELECT DISTINCT comment FROM evaluations_old WHERE evaluations_old.indicator_id=9 AND evaluations_old.date='$dat' AND evaluations_old.client_id=$id ORDER BY evaluations_old.comment DESC ";
@@ -472,7 +471,7 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
 
         echo '</td>';
         //--------------------------------------------------------USER---------------------------------------------------------------------//										  
-    
+
         echo '<td>';
 
         $defper = "SELECT DISTINCT diag_client.user,  diags.english FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date  AND diag_client.date='$dat' AND orders.client_id=$id  ORDER BY diags.english DESC ";

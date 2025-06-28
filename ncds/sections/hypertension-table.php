@@ -1,80 +1,97 @@
+<?php
+session_start();
+include '../link.php';
+if ($client_id) {
+    $finalMonthlyTTT = [];
+
+    $stmt = mysqli_prepare($link, "
+          SELECT 
+            m19.mois,
+            m19.value,
+            CAST(m26.ttt AS UNSIGNED),
+            p.ncds
+          FROM ncds m19
+          LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
+          LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
+          WHERE m19.client_id = ?
+            AND m19.vitael_id = 19
+            AND m19.value = 4
+            AND m19.mois BETWEEN 0 AND 36
+          ORDER BY m19.mois
+      ");
+    mysqli_stmt_bind_param($stmt, 's', $client_id);
+    mysqli_stmt_execute($stmt);
+
+    mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
+
+    while (mysqli_stmt_fetch($stmt)) {
+        $m = (int)$mois;
+        if (!isset($finalMonthlyTTT[$m]['value_4'])) {
+            $finalMonthlyTTT[$m]['value_4'] = [];
+        }
+        if ($ncds) {
+            $finalMonthlyTTT[$m]['value_4'][] = $ncds;
+        }
+    }
+    mysqli_stmt_close($stmt);
+}
+?>
 <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
-	<tr>
-		<th colspan="18" style="text-align:center;">HYPERTANSION</th>
-	</tr>
-	<tr style="font-size: small;">
-		<td>Mois 0 <br> Month 0 </td>
-		<td>Mois 1 <br> Month 1 </td>
-		<td>Mois 2 <br> Month 2 </td>
-		<td>Mois 3 <br> Month 3 </td>
-		<td>Mois 4 <br> Month 4 </td>
-		<td>Mois 5 <br> Month 5 </td>
-		<td colspan="2" style="background: #EFEFEF;">Mois 6 <br> Month 6 </td>
-		<td>Mois 7 <br> Month 7 </td>
-		<td>Mois 8 <br> Month 8 </td>
-		<td>Mois 9 <br> Month 9 </td>
-		<td>Mois 10 <br> Month 10 </td>
-		<td>Mois 11 <br> Month 11 </td>
-		<td colspan="4" style="text-align: center; background: #EFEFEF;">Mois 12 <br> Month 12
-		</td>
-	</tr>
-	<tr style="font-size: small;">
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA/TTT</td>
-		<td>Proteinurie</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA <br> /TTT</td>
-		<td>TA/TTT</td>
-		<td>Creatinine</td>
-		<td>Proteinurie</td>
-		<td>Fond d'Oeil</td>
-	</tr>
-	<tr style="font-size: medium;">
-		<!-- <td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-		<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-		<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-		<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-		<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td>
-		<td><?= $vitals['systolic'].'/'.$vitals['diastolic'] ?? 'N/A'; ?></td> -->
-		<td>179/112</td>
-		<td>174/117</td>
-		<td>128/71</td>
-		<td>145/84</td>
-		<td>157/114</td>
-		<td></td>
-		<td rowspan="2"></td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td rowspan="2">&nbsp;</td>
-		<td rowspan="2">&nbsp;</td>
-		<td rowspan="2"></td>
-	</tr>
-	<tr style="font-size: medium;">
-		<td><?= '6A' ?? 'N/A'; ?> </td>
-		<td><?= '6A' ?? 'N/A'; ?> </td>
-		<td><?= '6A' ?? 'N/A'; ?> </td>
-		<td><?= '1A,6A' ?? 'N/A'; ?> </td>
-		<td><?= '1A,6A' ?? 'N/A'; ?> </td>
-		<td></td>								
-		<td></td>								
-		<td></td>								
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-		<td>&nbsp;</td>
-	</tr>
+
+    <tr>
+        <th colspan="37" style="text-align:center;">HYPERTANSION</th>
+    </tr>
+    <tr style="font-size: small;">
+        <?php for ($m = 0; $m <= 36; $m++): ?>
+        <td style="text-align: center; font-weight: bold;">
+            <?= $m === 0 ? 'Month 0' : "Month $m" ?>
+        </td>
+        <?php endfor; ?>
+    </tr>
+    <tr style="font-size: small;">
+        <?php for ($m = 0; $m <= 36; $m++): ?>
+        <td>TA / TTT</td>
+        <?php endfor; ?>
+    </tr>
+	<!-- Display systolic/diastolic -->
+<tr>
+    <?php 
+    for ($m = 0; $m <= 36; $m++):
+        $pressureData = $monthlyPressure[$m] ?? [];
+
+        if (
+            isset($pressureData['diagnosis_value']) && $pressureData['diagnosis_value'] == 4 &&
+            !empty($pressureData['systolic']) && !empty($pressureData['diastolic'])
+        ) {
+            $display = htmlspecialchars($pressureData['systolic'] . '/' . $pressureData['diastolic']);
+        } else {
+            $display = '<span style="color:#ccc;">-</span>';
+        }
+    ?>
+        <td><?= $display ?></td>
+    <?php endfor; ?>
+</tr>
+
+
+
+
+
+
+
+
+    <tr style="font-size: medium;">
+        <?php for ($m = 0; $m <= 36; $m++): ?>
+        <td>
+            <?php
+                if (!empty($finalMonthlyTTT[$m]['value_4'])) {
+                    $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_4']);
+                    echo htmlspecialchars(implode(', ', $uniqueNcds));
+                } else {
+                    echo '<span style="color:#ccc;">-</span>';
+                }
+                ?>
+        </td>
+        <?php endfor; ?>
+    </tr>
 
 </table>

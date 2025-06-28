@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateOutcomeSelection.php
  * 
@@ -28,7 +29,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust path if needed.
+include(__DIR__ . '/../../link.php'); // Adjust path if needed.
 session_start();
 
 // NOTE: Removed authentication check for public access/testing.
@@ -76,7 +77,7 @@ if (!$selectedValue) {
 }
 
 // Validate the selected value.
-if (!in_array($selectedValue, [21,22,23,24,25])) {
+if (!in_array($selectedValue, [21, 22, 23, 24, 25])) {
     echo json_encode(['status' => 'error', 'message' => 'Invalid selection for outcome']);
     exit;
 }
@@ -119,4 +120,3 @@ if (mysqli_num_rows($qry) > 0) {
     }
     echo json_encode(['status' => 'success', 'message' => 'Inserted new outcome selection with ' . $selectedValue]);
 }
-?>

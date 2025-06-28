@@ -1,4 +1,5 @@
 <?php
+
 /**
  * getConsultationData.php
  * 
@@ -12,7 +13,7 @@
  */
 
 header('Content-Type: application/json');
-include('../../../link.php');
+include(__DIR__ . '/../../../link.php');
 
 // Retrieve GET parameters
 $client_id = isset($_GET['client_id']) ? intval($_GET['client_id']) : null;
@@ -42,4 +43,3 @@ while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 }
 
 echo json_encode(['status' => 'success', 'consultations' => $consultations]);
-?>

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../../link2.php';
 
 class Hospitalized
 {
@@ -42,7 +42,7 @@ class Hospitalized
     }
   }
 
-  
+
   public function getHospital($client_id, $date = null)
   {
     $sql = "SELECT o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot,p.description

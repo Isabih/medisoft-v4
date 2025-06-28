@@ -1,6 +1,6 @@
 <?php
 
-require_once './service/ObservationHandler.php';
+require_once  __DIR__ . '/./service/ObservationHandler.php';
 
 $data = [
     'id' => '0031f62d-0b71-46d1-9961-224996689000',

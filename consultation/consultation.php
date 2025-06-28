@@ -2,11 +2,27 @@
 <html lang="en">
 <?php
 session_start();
+
+if (!$_SESSION['valid_user']) {
+  header("Location: login.php");
+  exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+  $session_life = time() - $_SESSION['timeout'];
+  if ($session_life > $idletime) {
+    header("Location: ../logout.php");
+  }
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $service = $_GET['service'];
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
-include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../link_base_url.php';
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White' && $client['service_id'] == 2) {
@@ -38,6 +54,7 @@ $service_name = htmlspecialchars($client['service']);
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
   <link rel="stylesheet" href="css/accordion.css">
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
@@ -52,8 +69,11 @@ $service_name = htmlspecialchars($client['service']);
       font-family: 'Arial', sans-serif;
     }
   </style>
+  <script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
-<?php include 'php/fun-consult.php'; ?>
+<?php include __DIR__ . '/php/fun-consult.php'; ?>
 
 <body>
   <div class="container-fluid">
@@ -90,7 +110,7 @@ $service_name = htmlspecialchars($client['service']);
                   // Function to update zone selection via API.
                   function updateZoneSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: base_url + "APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -109,7 +129,7 @@ $service_name = htmlspecialchars($client['service']);
                   // On page load, retrieve the existing zone selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
+                      url: base_url + "APIs/opd/updateZoneSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -142,7 +162,7 @@ $service_name = htmlspecialchars($client['service']);
                   // Function to update NAC selection via API.
                   function updateNACSelection(selectedValue, date, client, service) {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                      url: base_url + "APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "value=" + selectedValue +
                         "&date=" + date +
@@ -161,7 +181,7 @@ $service_name = htmlspecialchars($client['service']);
                   // On page load, retrieve the existing NAC selection and pre-check the radio button.
                   $(document).ready(function() {
                     $.ajax({
-                      url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
+                      url: base_url + "APIs/opd/updateNACSelection.php",
                       type: "GET",
                       data: "action=get" +
                         "&date=" + "<?= $date_opd ?>" +
@@ -196,10 +216,12 @@ $service_name = htmlspecialchars($client['service']);
                 <?= check_box($link, 1, '', $code, $date, $service); ?>
                 </form>
               </label>
-              <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
             </div>
-            <div class="m-2" style="width:85% !important;">
-              <?= plaintes($link, $date, $code, 9, $service); ?>
+            <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+              <?php include __DIR__ . '/plaintes.php' ?>
+              <div class="col-md-5 p-2 rounded text-center">
+                <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+              </div>
             </div>
           </div>
           <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"

@@ -1,6 +1,6 @@
 <?php
-include '../link.php';
-require 'php/insert_upids.php';
+include __DIR__ . '/../link.php';
+require __DIR__ . '/php/insert_upids.php';
 error_reporting(0);
 ?>
 
@@ -51,7 +51,7 @@ error_reporting(0);
 		function checkFileUpdated(callback) {
 			var xhr = new XMLHttpRequest();
 			xhr.open('GET', filePath, true);
-			xhr.onreadystatechange = function () {
+			xhr.onreadystatechange = function() {
 				if (xhr.readyState === 4 && xhr.status === 200) {
 					var modifiedTime = xhr.getResponseHeader('Last-Modified');
 					if (modifiedTime !== previousModifiedTime) {
@@ -100,15 +100,15 @@ error_reporting(0);
 				<div class="col-3 bg-light p-2">
 					<?php
 					if (file_exists($file)):
-						?>
-						<?php
+					?>
+					<?php
 						$id = $familyInfo[0]->id;
 						if (empty($id))
 							echo '<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
 						else
 							echo '<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="' . $id . '" type="text" size="50" name="insurance_code" onKeyup="getVote2(this.value)" required />';
 					else:
-						?>
+					?>
 						<input style="font-size:13px;" class="form-control m-1" autocomplete="off" value="" type="text"
 							size="50" name="insurance_code" onKeyup="getVote2(this.value)"
 							placeholder="ID number/ Application Number(if no ID)" required autofocus="autofocus" />
@@ -131,7 +131,7 @@ error_reporting(0);
 					<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;"></div>
 					<input id="benes_chef" type="text" class="form-control bg-light m-1" name="chef"
 						placeholder="NOM DU CHEF DE MENAGE" required>
-					<?php data_from_rhie_musa($link,$name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
+					<?php data_from_rhie_musa($link, $name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
 					<select name="disability" id="" class="form-control m-1" required>
 						<option value="">Select a Disability</option>
 						<option value="YES">YES</option>
@@ -159,7 +159,7 @@ error_reporting(0);
 		const insuranceForm = document.getElementById('insuranceForm');
 		const insuranceDropdown = document.getElementById('insuranceDropdown');
 
-		insuranceForm.addEventListener('submit', function (e) {
+		insuranceForm.addEventListener('submit', function(e) {
 			e.preventDefault();
 			const selectedLink = insuranceDropdown.value;
 
@@ -175,4 +175,4 @@ error_reporting(0);
 	</script>
 	<script src="location.js"></script>
 
-	<?php include('../foot.php'); ?>
+	<?php include(__DIR__ . '/../foot.php'); ?>
