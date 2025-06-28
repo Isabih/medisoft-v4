@@ -104,10 +104,10 @@
                     }
                 }
 
-                if ($typ == 'TM' && $itm == 'MUSA-TM') {
+                if ($typ == 'TM' && $itm == 'TM-MUSA') {
                     $produc = "SELECT o.item, o.qtty, o.unityp 
                          FROM orders o
-                         WHERE o.type='TM' AND o.item='MUSA-TM' AND o.order_id = " . $row['order_id'];
+                         WHERE o.type='TM' AND o.item='TM-MUSA' AND o.order_id = " . $row['order_id'];
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -117,7 +117,7 @@
                     }
                 }
 
-                if ($typ == 'TM' && $itm !== 'MUSA-TM') {
+                if ($typ == 'TM' && $itm !== 'TM-MUSA') {
                     $produc = "SELECT o.item, o.qtty, o.unityp, acts.act 
                          FROM orders o
                          JOIN acts ON o.item = acts.act_id
@@ -145,9 +145,9 @@
                 }
 
                 if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
-                    $produc = "SELECT acts.act, o.qtty, o.unityp 
+                    $produc = "SELECT a.act, o.qtty, o.unityp 
                          FROM orders o
-                         JOIN acts ON o.item = acts.act_id
+                         JOIN acts a ON o.item = a.act_id
                          WHERE o.item='$itm' AND o.order_id = " . $row['order_id'];
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
