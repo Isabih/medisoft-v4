@@ -3,8 +3,8 @@ session_start();
 include('link.php'); // Adjust this to match your DB connection file
 
 // Set your date range here
-$p1 = $_GET['from'] ?? date('Y-m-01');
-$p2 = $_GET['to'] ?? date('Y-m-d');
+$p1 = $_GET['p1'] ?? date('Y-m-01');
+$p2 = $_GET['p2'] ?? date('Y-m-d');
 
 $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
