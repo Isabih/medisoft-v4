@@ -60,25 +60,25 @@ class Complete
 				throw new Exception("Missing required TM or receipt fields.");
 			}
 
-			// 1. Insert or Update TM
-			$checkSql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
-			$checkStmt = $this->db->prepare($checkSql);
-			$checkStmt->execute([
-				':client_id' => $client_id,
-				':item' => $item,
-				':date' => $date
-			]);
+			// // 1. Insert or Update TM
+			// $checkSql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			// $checkStmt = $this->db->prepare($checkSql);
+			// $checkStmt->execute([
+			// 	':client_id' => $client_id,
+			// 	':item' => $item,
+			// 	':date' => $date
+			// ]);
 
-			$existingOrderId = $checkStmt->fetchColumn();
+			// $existingOrderId = $checkStmt->fetchColumn();
 
-			if ($existingOrderId) {
-				$updateSql = "UPDATE orders SET unityp = :unityp WHERE order_id = :order_id";
-				$updateStmt = $this->db->prepare($updateSql);
-				$updateStmt->execute([
-					':unityp' => $unityp,
-					':order_id' => $existingOrderId
-				]);
-			} else {
+			// if ($existingOrderId) {
+			// 	$updateSql = "UPDATE orders SET unityp = :unityp WHERE order_id = :order_id";
+			// 	$updateStmt = $this->db->prepare($updateSql);
+			// 	$updateStmt->execute([
+			// 		':unityp' => $unityp,
+			// 		':order_id' => $existingOrderId
+			// 	]);
+			// } else {
 				$insertSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user)
 						  VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 				$insertStmt = $this->db->prepare($insertSql);
@@ -96,7 +96,7 @@ class Complete
 					':insured' => $insured,
 					':user' => $user
 				]);
-			}
+			// }
 
 			// 2. Create Receipt for all finished orders
 			$stmt = $this->db->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
