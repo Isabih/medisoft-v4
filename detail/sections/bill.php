@@ -40,9 +40,9 @@ if (isset($_POST['paid'])) {
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
 	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
-	<button id="printBtn" class="button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
+	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
-	<button type="button" id="payerBtn" onclick="printDiv('printMe')" class="button" style="position: absolute; left: 267px; top: 3px;">
+	<button type="button" id="payerBtn" class="print-btn button" style="position: absolute; left: 267px; top: 3px;">
 		<span>PAYER</span>
 	</button>
 
@@ -90,9 +90,9 @@ if (isset($_POST['paid'])) {
 		const base_url = "<?= BASE_URL ?>";
 
 		document.addEventListener("DOMContentLoaded", () => {
-			const payerBtn = document.getElementById("payerBtn");
 			const printBtn = document.getElementById("printBtn");
 			const receiptBox = document.getElementById("printMe");
+			const payerBtn = document.getElementById("payerBtn");
 
 			if (!payerBtn) {
 				console.error("❌ payerBtn not found in DOM");
@@ -103,7 +103,6 @@ if (isset($_POST['paid'])) {
 				event.preventDefault();
 				console.log("✅ Payer button clicked");
 
-				// Collect all values
 				const client_id = document.getElementById("code")?.value?.trim();
 				const receipt_date = document.getElementById("date")?.value?.trim();
 				const insu = document.getElementById("insu")?.value?.trim();
@@ -120,7 +119,6 @@ if (isset($_POST['paid'])) {
 					return;
 				}
 
-				// Submit both TM + receipt in one request
 				const formData = new URLSearchParams({
 					client_id,
 					insu,
@@ -146,17 +144,10 @@ if (isset($_POST['paid'])) {
 					console.log("🧾 Combined API response:", result);
 
 					if (result.status === "success") {
-						alert("✅ Receipt and TM processed successfully.");
-
-						if (printBtn) printBtn.style.display = "inline-block";
-						payerBtn.textContent = "PRINT";
-						payerBtn.classList.remove("btn-primary");
-						payerBtn.classList.add("btn-success");
-
+						// Enable print UI
+						payerBtn.style.display = "none";
+						printBtn.style.display = "inline-block";
 						if (receiptBox) receiptBox.style.border = "3px solid green";
-
-						if (window.self !== window.top) location.reload();
-						if (typeof fetchOrders === "function") fetchOrders(client_id, receipt_date, insu, cat);
 					} else {
 						alert("❌ Failed: " + result.message);
 					}
@@ -165,10 +156,27 @@ if (isset($_POST['paid'])) {
 					alert("An unexpected error occurred while processing.");
 				}
 			});
+
+			// Only trigger print when user clicks "PRINT"
+			printBtn.addEventListener("click", () => {
+				printDiv("printMe");
+			});
 		});
+
+		function printDiv(divId) {
+			const printContents = document.getElementById(divId).innerHTML;
+			const originalContents = document.body.innerHTML;
+
+			document.body.innerHTML = printContents;
+
+			window.onafterprint = function() {
+				document.body.innerHTML = originalContents;
+				location.reload(); // Refresh page after print
+			};
+
+			window.print();
+		}
 	</script>
-
-
 
 	<script src="../../app/views/js/manage_orders_details.js"></script>
 </body>
