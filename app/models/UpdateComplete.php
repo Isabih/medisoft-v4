@@ -161,18 +161,18 @@ class Complete
 			$quantity = $_POST['quantity'] ?? 1;
 			$status = 'finished';
 
-			// $checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
-			// $checkStmt = $this->db->prepare($checkSql);
-			// $checkStmt->execute([
-			// 	':client_id' => $client_id,
-			// 	':item' => $item,
-			// 	':date' => $date,
-			// ]);
+			$checkSql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			$checkStmt = $this->db->prepare($checkSql);
+			$checkStmt->execute([
+				':client_id' => $client_id,
+				':item' => $item,
+				':date' => $date,
+			]);
 
-			// if ($checkStmt->fetchColumn() > 0) {
-			// 	$this->db->rollBack();
-			// 	return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
-			// }
+			if ($checkStmt->fetchColumn() > 0) {
+				$this->db->rollBack();
+				return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
+			}
 
 			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) 
 				VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
