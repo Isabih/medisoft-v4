@@ -1,143 +1,228 @@
-<?php
-// Assuming database connection in $link and session started
-?>
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
-    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Receipt Document</title>
 </head>
+
 <body>
-<?php
-$date = $_GET['date'] ?? date('Y-m-d');
-$med1 = "SELECT * FROM address";
-$retvalmed1 = mysqli_query($link, $med1);
-while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-    $ds = $rowmed1['district'];
-    $hc = $rowmed1['hc'];
-}
+    <?php
+    $med1 = "SELECT *  FROM address ";
+    $retvalmed1 = mysqli_query($link, $med1);
+    if (! $retvalmed1) {
+        die('Could not get data: ' . mysqli_error($link));
+    }
+    while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
+        $ds = $rowmed1['district'];
+        $hc = $rowmed1['hc'];
+    }
+    ?>
+    REPUBLIC OF RWANDA <br />
+    <img src="img/header.JPG" /><br />
+    MINISTRY OF HEALTH<br />
+    <?php echo strtoupper($ds); ?> DISTRICT<br />
+    <?php echo strtoupper($hc); ?> HC<br />
+    <h2> RELEVE DE CAISSE DU <?php echo $date   ?></h2>
+    <table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0" cellpadding="0">
+        <tr bgcolor="#CCCCCC">
+            <td><strong>No</strong></td>
+            <td><strong>CLIENT CODE</strong></td>
+            <td><strong>RECEIPT ID</strong></td>
+            <td><strong>ITEMS</strong></td>
+            <td><strong>TOTAL</strong></td>
+        </tr>
+        <?php
+        ini_set('memory_limit', '5000M');
+        ini_set('max_execution_time', 0);
+        $i = 0;
+        $gtot = 0;
+        $products = "SELECT DISTINCT receipt_id, client_id FROM receipts WHERE receipt_date='$date' AND active NOT IN(0,2)";
+        $retval = mysqli_query($link, $products);
+        if (! $retval) {
+            die('Could not get data: ' . mysqli_error($link));
+        }
+        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $i++;
+            echo '<tr>';
+            echo ' <td>' . $i . '</td>';
+            echo ' <td>' . $row['client_id'] . '</td>';
+            echo ' <td>' . $row['receipt_id'] . '</td>';
+            echo '  <td>';
+            $t = 0;
+            $tot = 0;
 
-echo "REPUBLIC OF RWANDA<br />";
-echo '<img src="img/header.JPG" /><br />';
-echo "MINISTRY OF HEALTH<br />";
-echo strtoupper($ds) . " DISTRICT<br />";
-echo strtoupper($hc) . " HC<br />";
-echo "<h2> RELEVE DE CAISSE DU $date</h2>";
+            // Updated products query with JOIN for receipts and orders
+            $products1 = "SELECT o.item, o.type, o.unityp, o.quantity FROM orders o
+                    JOIN receipts r ON r.order_id = o.order_id
+                    WHERE r.receipt_id = " . $row['receipt_id'] . " AND o.unityp > 0 AND r.active NOT IN (0,2) AND r.client_id = " . $row['client_id'];
+            $retval1 = mysqli_query($link, $products1);
+            if (! $retval1) {
+                die('Could not get data: ' . mysqli_error($link));
+            }
+            while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+                $typ = $row1['type'];
+                $itm = $row1['item'];
 
-echo '<table style="font-size:13px; border-collapse: collapse;" border="1" cellspacing="0" cellpadding="0">';
-echo '<tr bgcolor="#CCCCCC">
-    <td><strong>No</strong></td>
-    <td><strong>CLIENT CODE</strong></td>
-    <td><strong>RECEIPT ID</strong></td>
-    <td><strong>ITEMS</strong></td>
-    <td><strong>TOTAL</strong></td>
-</tr>';
+                if ($typ == 'consommable') {
+                    $produc = "SELECT consommables.name_consommable, o.quantity, o.unityp 
+                         FROM orders o
+                         JOIN consommables ON o.item = consommables.id
+                         WHERE o.item = '$itm' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo $rw['name_consommable'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['quantity'] . ')<br>';
+                    }
+                }
+                if ($typ == 'Remboursement') {
+                    $produc = "SELECT o.qtty, o.unityp, o.item 
+                         FROM orders o
+                         WHERE o.item='$itm' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo $rw['item'] . '(' . $rw['qtty'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['qtty'] . ')<br>';
+                    }
+                }
 
-$i = 0;
-$gtot = 0;
+                if ($typ == 'med') {
+                    $produc = "SELECT products.description, o.quantity, o.unityp 
+                         FROM orders o
+                         JOIN products ON o.item = products.prod_id
+                         WHERE o.item='$itm' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo $rw['description'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['quantity'] . ')<br>';
+                    }
+                }
 
-$products = "SELECT DISTINCT r.receipt_id, r.client_id, r.order_id, i.insurance 
-FROM receipts r
-JOIN orders o ON r.order_id = o.order_id
-JOIN patients p ON r.client_id = p.patient_id
-LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-LEFT JOIN insurances i ON ip.insu_id = i.id
-WHERE r.receipt_date='$date' AND r.active NOT IN(0,2) AND (
-    (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
-    (p.insurance_id !=62 AND o.insured = 0 AND o.type = 'TM')
-)
-";
-$retval = mysqli_query($link, $products);
-while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-    $i++;
-    $client_id = $row['client_id'];
-    $receipt_id = $row['receipt_id'];
-    $order_id = $row['order_id'];
-    $insurance = $row['insurance'];
-    $tot = 0;
+                if ($typ == 'TM' && $itm == 'TM-MUSA') {
+                    $produc = "SELECT o.item, o.qtty, o.unityp 
+                         FROM orders o
+                         WHERE o.type='TM' AND o.item='TM-MUSA' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo $rw['item'] . '(' . $rw['qtty'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['qtty'] . ')<br>';
+                    }
+                }
 
-    echo "<tr>
-        <td>$i</td>
-        <td>$client_id</td>
-        <td>$receipt_id</td>
-        <td>";
+                if ($typ == 'TM' && $itm !== 'TM-MUSA') {
+                    $produc = "SELECT o.item, o.qtty, o.unityp, acts.act 
+                         FROM orders o
+                         JOIN acts ON o.item = acts.act_id
+                         WHERE o.type='TM' AND o.item='$itm' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo 'TM-' . $rw['act'] . '(' . $rw['qtty'] . 'x' . $rw['unityp'] . ')x10%=' . $rw['unityp'] * $rw['qtty'] . '<br>';
+                    }
+                }
 
-    $items_query = "SELECT o.item, o.type, o.unityp, o.quantity, o.insured
-                    FROM orders o
-                    WHERE o.order_id = $order_id";
-    $items = mysqli_query($link, $items_query);
-    while ($item_row = mysqli_fetch_array($items, MYSQLI_ASSOC)) {
-        $item = $item_row['item'];
-        $type = $item_row['type'];
-        $unityp = $item_row['unityp'];
-        $qty = $item_row['quantity'];
-        $insured = $item_row['insured'];
+                if ($typ == 'TM' && strpos($itm, 'TM') !== false) {
+                    $produc = "SELECT o.item, o.qtty, o.unityp 
+                         FROM orders o
+                         WHERE o.type IN ('TM-AMB','TM') AND o.item LIKE '%TM-%' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo '-' . $rw['item'] . '(' . $rw['qtty'] . 'x' . $rw['unityp'] . ')=' . $rw['unityp'] * $rw['qtty'] . '<br>';
+                    }
+                }
 
-        // Apply filtering logic
-        if ($insurance === 'PRIVE') {
-            if ($type !== 'TM' && $insured != 0) continue;
-        } else {
-            if ($insured != 0) continue;
+                if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
+                    $produc = "SELECT a.act, o.qtty, o.unityp 
+                         FROM orders o
+                         JOIN acts a ON o.item = a.act_id
+                         WHERE o.item='$itm' AND o.order_id = " . $row['order_id'];
+                    $retv = mysqli_query($link, $produc);
+                    if (! $retv) {
+                        die('Could not get data: ' . mysqli_error($link));
+                    }
+                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                        echo $rw['act'] . '(' . $rw['qtty'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['qtty'] . ')<br>';
+                    }
+                }
+
+                $t = $row1['unityp'] * $row1['qtty'];
+                $tot += $t;
+            }
+
+            $gtot += $tot;
+            echo '</td>';
+            echo '  <td>' . $tot . '</td>';
+            echo ' </tr>';
         }
 
-        $amount = $qty * $unityp;
-        $label = '';
-
-        if ($type === 'med') {
-            $res = mysqli_query($link, "SELECT description FROM products WHERE prod_id = '$item' LIMIT 1");
-            if ($res && $row2 = mysqli_fetch_assoc($res)) {
-                $label = $row2['description'];
+        function dette($date1) //show cash in dettes
+        {
+            include(__DIR__ . '/link1.php');
+            $gtotal = 0;
+            $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1'";
+            $retval = mysqli_query($con, $products);
+            if (! $retval) {
+                die('Could not get data: ' . mysqli_error($con));
             }
-        } elseif ($type === 'consommable') {
-            $res = mysqli_query($link, "SELECT name_consommable FROM consommables WHERE id = '$item' LIMIT 1");
-            if ($res && $row2 = mysqli_fetch_assoc($res)) {
-                $label = $row2['name_consommable'];
+            while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                $total_dettes = $row['total_dette'];
             }
-        } elseif ($type === 'TM') {
-            $res = mysqli_query($link, "SELECT act FROM acts WHERE act_id = '$item' LIMIT 1");
-            if ($res && $row2 = mysqli_fetch_assoc($res)) {
-                $label = 'TM - ' . $row2['act'];
-            } else {
-                $label = $item;
-            }
-        } else {
-            $res = mysqli_query($link, "SELECT act FROM acts WHERE act_id = '$item' LIMIT 1");
-            if ($res && $row2 = mysqli_fetch_assoc($res)) {
-                $label = $row2['act'];
-            }
-        }
+            $_SESSION['tdette'] = $total_dettes;
+            return $total_dettes;
+        } //end of show cash in dettes                                                              
+        ?>
+        <tr>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>Total en Caisse</td>
+            <td><?php echo $gtot ?></td>
+            <td>&nbsp;</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>Dette</td>
+            <td><?php echo dette($date) ?></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td><strong>Total</strong> </td>
+            <td><strong><?php echo $gtot + dette($date) ?> FRW</strong></td>
+            <td>&nbsp;</td>
+        </tr>
+    </table>
 
-        echo "$label ($qty x $unityp = $amount)<br>";
-        $tot += $amount;
-    }
+    <h3>Nom, prenom et Signature du caissiere</h3>
+    ............................................................<br />
+    ............................................................
+    <h3>Nom, prenom et Signature du Comptable</h3>
+    ............................................................<br />
+    ............................................................
+    <h3>Nom, prenom et Signature du Titulaire</h3>
+    ............................................................<br />
+    ............................................................
 
-    $gtot += $tot;
-    echo "</td><td>$tot</td></tr>";
-}
-
-function dette($date1) {
-    include(__DIR__ . '/link1.php');
-    $total_dettes = 0;
-    $query = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE date = '$date1'";
-    $res = mysqli_query($con, $query);
-    if ($res && $row = mysqli_fetch_assoc($res)) {
-        $total_dettes = $row['total_dette'];
-    }
-    $_SESSION['tdette'] = $total_dettes;
-    return $total_dettes;
-}
-
-$dettes = dette($date);
-echo "<tr><td colspan='4'>Total en Caisse</td><td>$gtot</td></tr>";
-echo "<tr><td colspan='4'>Dette</td><td>$dettes</td></tr>";
-echo "<tr><td colspan='4'><strong>Total</strong></td><td><strong>" . ($gtot + $dettes) . " FRW</strong></td></tr>";
-echo "</table>";
-?>
-<h3>Nom, prenom et Signature du caissiere</h3>
-............................................................<br />
-<h3>Nom, prenom et Signature du Comptable</h3>
-............................................................<br />
-<h3>Nom, prenom et Signature du Titulaire</h3>
-............................................................<br />
 </body>
+
 </html>
