@@ -88,7 +88,7 @@
                         JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.item = '$itm' AND o.order_id = $oid AND (
                         (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
-                        (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
+                        (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -100,7 +100,7 @@
                 if ($typ == 'Remboursement') {
                     $produc = "SELECT o.quantity, o.unityp, o.item 
                          FROM orders o
-                         WHERE o.item='$itm' AND o.order_id = $oid AND o.deleted = 0 AND r.deleted = 0";
+                         WHERE o.item='$itm' AND o.order_id = $oid AND o.deleted = 0";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -117,7 +117,7 @@
                         JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.item='$itm' AND o.order_id = $oid AND (
                         (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
-                        (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
+                        (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 ";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -157,7 +157,7 @@
                 if ($typ == 'TM' && strpos($itm, 'TM') !== false) {
                     $produc = "SELECT o.item, o.quantity, o.unityp 
                          FROM orders o
-                         WHERE o.type IN ('TM-AMB','TM') AND o.item LIKE '%TM-%' AND o.order_id = $oid AND o.deleted = 0 AND r.deleted = 0";
+                         WHERE o.type IN ('TM-AMB','TM') AND o.item LIKE '%TM-%' AND o.order_id = $oid AND o.deleted = 0";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -174,7 +174,7 @@
                          JOIN patients p ON o.client_id = p.patient_id
                          WHERE o.item='$itm' AND o.order_id = $oid AND (
                         (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
-                        (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
+                        (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 ";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
