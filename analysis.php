@@ -332,7 +332,7 @@
           $produc = "SELECT DISTINCT a.act
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
-          JOIN acts ON o.item = acts.act_id
+          JOIN acts a ON o.item = acts.act_id
           WHERE o.type = 'TM'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
@@ -351,7 +351,7 @@
           $produc = "SELECT DISTINCT a.act
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
-          JOIN acts ON o.item = acts.act_id
+          JOIN acts a ON o.item = acts.act_id
           WHERE o.type = 'TM'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
