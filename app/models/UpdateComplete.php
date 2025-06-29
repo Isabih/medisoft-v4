@@ -38,6 +38,7 @@ class Complete
 			return ['status' => 'error', 'message' => 'Missing code or date'];
 		}
 	}
+
 	public function insertTmAndReceipt()
 	{
 		$this->db->beginTransaction();
@@ -60,27 +61,20 @@ class Complete
 				throw new Exception("Missing required TM or receipt fields.");
 			}
 
-			// // 1. Insert or Update TM
-			// $checkSql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
-			// $checkStmt = $this->db->prepare($checkSql);
-			// $checkStmt->execute([
-			// 	':client_id' => $client_id,
-			// 	':item' => $item,
-			// 	':date' => $date
-			// ]);
+			// Check if 'TM-MUSA' already exists for the client on this date
+			$checkSql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = 'TM-MUSA' AND date = :date";
+			$checkStmt = $this->db->prepare($checkSql);
+			$checkStmt->execute([
+				':client_id' => $client_id,
+				':date' => $date
+			]);
 
-			// $existingOrderId = $checkStmt->fetchColumn();
+			$existingOrderId = $checkStmt->fetchColumn();
 
-			// if ($existingOrderId) {
-			// 	$updateSql = "UPDATE orders SET unityp = :unityp WHERE order_id = :order_id";
-			// 	$updateStmt = $this->db->prepare($updateSql);
-			// 	$updateStmt->execute([
-			// 		':unityp' => $unityp,
-			// 		':order_id' => $existingOrderId
-			// 	]);
-			// } else {
+			if (!$existingOrderId) {
+				// Insert only if 'TM-MUSA' doesn't already exist
 				$insertSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user)
-						  VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
+					  VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 				$insertStmt = $this->db->prepare($insertSql);
 				$insertStmt->execute([
 					':client_id' => $client_id,
@@ -96,9 +90,9 @@ class Complete
 					':insured' => $insured,
 					':user' => $user
 				]);
-			// }
+			}
 
-			// 2. Create Receipt for all finished orders
+			// Generate receipt for all finished orders
 			$stmt = $this->db->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
 			$last = $stmt->fetch(PDO::FETCH_ASSOC);
 			$new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
@@ -128,7 +122,7 @@ class Complete
 
 			return [
 				"status" => "success",
-				"message" => "TM inserted/updated and receipt created.",
+				"message" => $existingOrderId ? "TM already existed, skipped insert. Receipt created." : "TM inserted and receipt created.",
 				"receipt_id" => $new_receipt_id,
 				"total_items" => count($orderList)
 			];
