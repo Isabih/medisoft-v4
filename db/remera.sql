@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 29, 2025 at 08:42 PM
+-- Generation Time: Jun 29, 2025 at 09:57 PM
 -- Server version: 8.0.20
 -- PHP Version: 8.1.5
 
@@ -8309,6 +8309,23 @@ CREATE TABLE `sugestion` (
   `service` int NOT NULL,
   `posologie` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `user` int DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `upids`
+--
+
+CREATE TABLE `upids` (
+  `upid_id` int NOT NULL,
+  `upid` varchar(50) NOT NULL,
+  `document_type` varchar(50) NOT NULL,
+  `document_number` varchar(100) NOT NULL,
+  `client_id` int NOT NULL,
+  `status` int DEFAULT '0' COMMENT '0.''Pending'',1.''Generated'',2.''Uploaded'',3.''Error''',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -23734,6 +23751,12 @@ ALTER TABLE `sugestion`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `upids`
+--
+ALTER TABLE `upids`
+  ADD PRIMARY KEY (`upid_id`);
+
+--
 -- Indexes for table `upid_patients`
 --
 ALTER TABLE `upid_patients`
@@ -24121,6 +24144,12 @@ ALTER TABLE `stock_consum`
 --
 ALTER TABLE `sugestion`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `upids`
+--
+ALTER TABLE `upids`
+  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `upid_patients`
