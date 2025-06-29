@@ -43,8 +43,8 @@ JOIN patients p ON r.client_id = p.patient_id
 LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
 LEFT JOIN insurances i ON ip.insu_id = i.id
 WHERE r.receipt_date='$date' AND r.active NOT IN(0,2) AND (
-    (i.insurance = 'PRIVE' AND o.insured = 1) OR
-    (i.insurance != 'PRIVE' AND o.insured = 0 AND o.type = 'TM')
+    (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
+    (p.insurance_id !=62 AND o.insured = 0 AND o.type = 'TM')
 )
 ";
 $retval = mysqli_query($link, $products);
