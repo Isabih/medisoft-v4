@@ -215,7 +215,7 @@
 
       $analy = "SELECT DISTINCT o.item, o.type
           FROM orders o
-          JOIN receipts ON o.order_id = r.order_id
+          JOIN receipts r ON o.order_id = r.order_id
           WHERE r.receipt_date BETWEEN '$p1' AND '$p2'
           ORDER BY o.item ASC";
 
