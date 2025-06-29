@@ -4,6 +4,11 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Receipt Document</title>
+    <style>
+        td{
+            padding: 3px;
+        }
+    </style>
 </head>
 
 <body>
@@ -28,6 +33,7 @@
         <tr bgcolor="#CCCCCC">
             <td><strong>No</strong></td>
             <td><strong>CLIENT CODE</strong></td>
+            <td><strong>CLIENT NAME</strong></td>
             <td><strong>RECEIPT ID</strong></td>
             <td><strong>INSURANCE</strong></td>
             <td><strong>ITEMS</strong></td>
@@ -38,7 +44,7 @@
         ini_set('max_execution_time', 0);
         $i = 0;
         $gtot = 0;
-        $products = "SELECT DISTINCT r.receipt_id, r.client_id,i.insurance
+        $products = "SELECT DISTINCT r.receipt_id, r.client_id,i.insurance,p.beneficiary
         FROM receipts r
         JOIN patients p ON r.client_id = p.patient_id
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
@@ -53,6 +59,7 @@
             echo '<tr>';
             echo ' <td>' . $i . '</td>';
             echo ' <td>' . $row['client_id'] . '</td>';
+            echo ' <td>' . $row['beneficiary'] . '</td>';
             echo ' <td>' . $row['receipt_id'] . '</td>';
             echo ' <td>';
             echo $row['insurance'];
@@ -114,32 +121,32 @@
                     }
                 }
 
-                if ($typ == 'TM' && $itm == 'TM-MUSA') {
-                    $produc = "SELECT o.item, o.quantity, o.unityp 
-                         FROM orders o
-                         WHERE o.type='TM' AND o.item='TM-MUSA' AND o.order_id = $oid";
-                    $retv = mysqli_query($link, $produc);
-                    if (! $retv) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-                        echo $rw['item'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['quantity'] . ')<br>';
-                    }
-                }
+                // if ($typ == 'TM' && $itm == 'TM-MUSA') {
+                //     $produc = "SELECT o.item, o.quantity, o.unityp 
+                //          FROM orders o
+                //          WHERE o.type='TM' AND o.item='TM-MUSA' AND o.order_id = $oid";
+                //     $retv = mysqli_query($link, $produc);
+                //     if (! $retv) {
+                //         die('Could not get data: ' . mysqli_error($link));
+                //     }
+                //     while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                //         echo $rw['item'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['quantity'] . ')<br>';
+                //     }
+                // }
 
-                if ($typ == 'TM' && $itm !== 'TM-MUSA') {
-                    $produc = "SELECT o.item, o.quantity, o.unityp, acts.act 
-                         FROM orders o
-                         JOIN acts ON o.item = acts.act_id
-                         WHERE o.type='TM' AND o.item='$itm' AND o.order_id = $oid";
-                    $retv = mysqli_query($link, $produc);
-                    if (! $retv) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-                        echo 'TM-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')x10%=' . $rw['unityp'] * $rw['quantity'] . '<br>';
-                    }
-                }
+                // if ($typ == 'TM' && $itm !== 'TM-MUSA') {
+                //     $produc = "SELECT o.item, o.quantity, o.unityp, acts.act 
+                //          FROM orders o
+                //          JOIN acts ON o.item = acts.act_id
+                //          WHERE o.type='TM' AND o.item='$itm' AND o.order_id = $oid";
+                //     $retv = mysqli_query($link, $produc);
+                //     if (! $retv) {
+                //         die('Could not get data: ' . mysqli_error($link));
+                //     }
+                //     while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+                //         echo '#TM-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')x10%=' . $rw['unityp'] * $rw['quantity'] . '<br>';
+                //     }
+                // }
 
                 if ($typ == 'TM' && strpos($itm, 'TM') !== false) {
                     $produc = "SELECT o.item, o.quantity, o.unityp 
@@ -198,32 +205,17 @@
             return $total_dettes;
         } //end of show cash in dettes                                                              
         ?>
-        <tr>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>Total en Caisse</td>
+        <tr bgcolor="#CCCCCC">
+            <td colspan="6">Total en Caisse</td>
             <td><?php echo $gtot ?></td>
-            <td>&nbsp;</td>
         </tr>
         <tr>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>Dette</td>
-            <td><?php echo dette($date) ?></td>
-            <td></td>
+            <td colspan="6">Dette</td>
+            <td><?php echo dette($date)??0 ?> FRW</td>
         </tr>
-        <tr>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td>&nbsp;</td>
-            <td><strong>Total</strong> </td>
+        <tr bgcolor="#CCCCCC">
+            <td colspan="6"><strong>Total</strong> </td>
             <td><strong><?php echo $gtot + dette($date) ?> FRW</strong></td>
-            <td>&nbsp;</td>
         </tr>
     </table>
 
