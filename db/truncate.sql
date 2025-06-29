@@ -55,4 +55,7 @@ ALTER TABLE recyclebin AUTO_INCREMENT = 1;
 DELETE FROM upid_patients;
 ALTER TABLE upid_patients AUTO_INCREMENT = 1;
 
+DELETE FROM eligible_families;
+ALTER TABLE eligible_families AUTO_INCREMENT = 1;
+
 DELETE FROM users WHERE username != 'admin';
