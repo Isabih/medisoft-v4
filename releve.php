@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Receipt Document</title>
     <style>
-        td{
+        td {
             padding: 3px;
         }
     </style>
@@ -83,9 +83,11 @@
 
                 if ($typ == 'consommable') {
                     $produc = "SELECT consommables.name_consommable, o.quantity, o.unityp 
-                         FROM orders o
-                         JOIN consommables ON o.item = consommables.id
-                         WHERE o.item = '$itm' AND o.order_id = $oid";
+                        FROM orders o
+                        JOIN consommables ON o.item = consommables.id
+                        WHERE o.item = '$itm' AND o.order_id = $oid AND (
+                        (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
+                        (p.insurance_id !=62 AND o.insured = 0))";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -109,9 +111,12 @@
 
                 if ($typ == 'med') {
                     $produc = "SELECT products.description, o.quantity, o.unityp 
-                         FROM orders o
-                         JOIN products ON o.item = products.prod_id
-                         WHERE o.item='$itm' AND o.order_id = $oid";
+                        FROM orders o
+                        JOIN products ON o.item = products.prod_id
+                        JOIN patients p ON o.client_id = p.patient_id
+                        WHERE o.item='$itm' AND o.order_id = $oid AND (
+                        (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
+                        (p.insurance_id !=62 AND o.insured = 0))";
                     $retv = mysqli_query($link, $produc);
                     if (! $retv) {
                         die('Could not get data: ' . mysqli_error($link));
@@ -210,7 +215,7 @@
         </tr>
         <tr>
             <td colspan="6">Dette</td>
-            <td><?php echo dette($date)??0 ?> FRW</td>
+            <td><?php echo dette($date) ?? 0 ?> FRW</td>
         </tr>
         <tr bgcolor="#CCCCCC">
             <td colspan="6"><strong>Total</strong> </td>
