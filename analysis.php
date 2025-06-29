@@ -216,7 +216,7 @@
       $analy = "SELECT DISTINCT o.item, o.type
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
-          WHERE r.receipt_date BETWEEN '$p1' AND '$p2'
+          WHERE r.receipt_date BETWEEN '$p1' AND '$p2' AND o.deleted = 0
           ORDER BY o.item ASC";
 
       $retvalanaly = mysqli_query($link, $analy);
@@ -246,7 +246,7 @@
           WHERE o.item = '$item'
             AND o.type = '$typ'
             AND o.date BETWEEN '$p1' AND '$p2'
-            AND r.active NOT IN (0, 2)
+            AND r.active NOT IN (0, 2) AND o.deleted = 0
           ";
         $retvalanaly1 = mysqli_query($link, $analy1);
         if (!$retvalanaly1) {
@@ -280,7 +280,7 @@
             AND o.date BETWEEN '$p1' AND '$p2'
             AND r.active NOT IN (0, 2) AND (
             (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
-            (p.insurance_id !=62 AND o.insured = 0))";
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -300,7 +300,7 @@
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
             AND r.active NOT IN (0, 2) AND (
             (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
-            (p.insurance_id !=62 AND o.insured = 0))";
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -318,7 +318,7 @@
           WHERE o.type = 'Remboursement'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
-            AND r.active NOT IN (0, 2)";
+            AND r.active NOT IN (0, 2) AND o.deleted = 0";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -336,7 +336,7 @@
           WHERE o.type = 'TM'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
-            AND r.active NOT IN (0, 2);
+            AND r.active NOT IN (0, 2) AND o.deleted = 0
           ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
@@ -355,7 +355,7 @@
           WHERE o.type = 'TM'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
-            AND r.active NOT IN (0, 2);
+            AND r.active NOT IN (0, 2) AND o.deleted = 0
           ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
@@ -373,7 +373,7 @@
           WHERE o.type = 'TM'
             AND o.item LIKE '%$item%'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
-            AND r.active NOT IN (0, 2);
+            AND r.active NOT IN (0, 2) AND o.deleted = 0
           ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
@@ -396,7 +396,7 @@
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
             AND r.active NOT IN (0, 2) AND (
             (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
-            (p.insurance_id !=62 AND o.insured = 0))";
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0";
 
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
