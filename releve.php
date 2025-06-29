@@ -85,6 +85,7 @@
                     $produc = "SELECT consommables.name_consommable, o.quantity, o.unityp 
                         FROM orders o
                         JOIN consommables ON o.item = consommables.id
+                        JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.item = '$itm' AND o.order_id = $oid AND (
                         (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
                         (p.insurance_id !=62 AND o.insured = 0))";
