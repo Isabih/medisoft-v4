@@ -294,7 +294,7 @@
           $produc = "SELECT DISTINCT pr.description
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
-          JOIN products ON o.item = pr.prod_id
+          JOIN products pr ON o.item = pr.prod_id
           JOIN patients p ON o.client_id = p.patient_id
           WHERE o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
@@ -329,14 +329,14 @@
         }
 
         if ($type == 'TM') {
-          $produc = "SELECT DISTINCT acts.act
-          FROM orders
-          JOIN receipts ON orders.order_id = receipts.order_id
-          JOIN acts ON orders.item = acts.act_id
-          WHERE orders.type = 'TM'
-            AND orders.item = '$item'
-            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
-            AND receipts.active NOT IN (0, 2);
+          $produc = "SELECT DISTINCT a.act
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN acts ON o.item = acts.act_id
+          WHERE o.type = 'TM'
+            AND o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2);
           ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
@@ -348,14 +348,14 @@
         }
 
         if ($type == 'TM' && $item == 'TM-MUSA') {
-          $produc = "SELECT DISTINCT acts.act
-          FROM orders
-          JOIN receipts ON orders.order_id = receipts.order_id
-          JOIN acts ON orders.item = acts.act_id
-          WHERE orders.type = 'TM'
-            AND orders.item = '$item'
-            AND receipts.receipt_date BETWEEN '$p1' AND '$p2'
-            AND receipts.active NOT IN (0, 2);
+          $produc = "SELECT DISTINCT a.act
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN acts ON o.item = acts.act_id
+          WHERE o.type = 'TM'
+            AND o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2);
           ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
@@ -369,7 +369,7 @@
         if ($type == 'TM' && strpos($item, 'TM') !== false && $item !== 'TM-MUSA') {
           $produc = "SELECT DISTINCT o.item
           FROM orders o
-          JOIN receipts ON o.order_id = r.order_id
+          JOIN receipts r ON o.order_id = r.order_id
           WHERE o.type = 'TM'
             AND o.item LIKE '%$item%'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
