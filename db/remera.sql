@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 29, 2025 at 09:57 PM
+-- Generation Time: Jun 29, 2025 at 10:05 PM
 -- Server version: 8.0.20
 -- PHP Version: 8.1.5
 
@@ -8328,6 +8328,14 @@ CREATE TABLE `upids` (
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Dumping data for table `upids`
+--
+
+INSERT INTO `upids` (`upid_id`, `upid`, `document_type`, `document_number`, `client_id`, `status`, `created_at`, `updated_at`) VALUES
+(1, '250630-0023-8416', 'TEMPID', 'TP25062921580001', 0, 1, '2025-06-29 19:58:39', '2025-06-29 19:58:39'),
+(2, '250630-0023-5548', 'TEMPID', 'TP25062922020001', 0, 1, '2025-06-29 20:02:36', '2025-06-29 20:02:36');
+
 -- --------------------------------------------------------
 
 --
@@ -8345,13 +8353,6 @@ CREATE TABLE `upid_patients` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
---
--- Dumping data for table `upid_patients`
---
-
-INSERT INTO `upid_patients` (`upid_id`, `upid`, `document_type`, `document_number`, `patient_id`, `client_id`, `status`, `created_at`, `updated_at`) VALUES
-(1, '250219-0022-3001', 'NID', '1196480065290044', 1, 1, 1, '2025-06-29 17:21:41', '2025-06-29 17:21:41');
 
 -- --------------------------------------------------------
 
@@ -24149,13 +24150,13 @@ ALTER TABLE `sugestion`
 -- AUTO_INCREMENT for table `upids`
 --
 ALTER TABLE `upids`
-  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `upid_patients`
 --
 ALTER TABLE `upid_patients`
-  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `users`
