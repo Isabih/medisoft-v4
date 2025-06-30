@@ -348,10 +348,9 @@
         }
 
         if ($type == 'TM' && $item == 'TM-MUSA') {
-          $produc = "SELECT DISTINCT a.act
+          $produc = "SELECT DISTINCT o.item
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
-          JOIN acts a ON o.item = a.act_id
           WHERE o.type = 'TM'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'

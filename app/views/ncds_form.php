@@ -19,7 +19,7 @@
       <input type="radio" name="case" id="case-ac" value="2" class="mx-1">
 
       <!-- Hidden Inputs -->
-      <input type="text" name="date" id="date" value="<?= $date ?>" required>
+      <input type="hidden" name="date" id="date" value="<?= $date ?>" required>
       <input type="hidden" name="client_id" id="client_id" value="<?= $code ?>" required>
     </div>
 

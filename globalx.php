@@ -222,7 +222,7 @@
             <tr>
               <?php
               include(__DIR__ . '/link1.php');
-              $products = "SELECT DISTINCT item  FROM receipt  ORDER BY item ASC  ";
+              $products = "SELECT DISTINCT item  FROM receipts,orders  ORDER BY item ASC  ";
               $retval = mysqli_query($con, $products);
               if (! $retval) {
                 die('Could not get data: ' . mysqli_error($con));
