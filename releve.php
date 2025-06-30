@@ -71,7 +71,10 @@
             $products1 = "SELECT o.item, o.type, o.unityp, o.quantity, o.order_id
             FROM orders o
             JOIN receipts r ON r.order_id = o.order_id
-            WHERE r.receipt_id = " . $row['receipt_id'] . " AND o.unityp > 0 AND r.active NOT IN (0,2) AND r.client_id = " . $row['client_id']. " AND o.deleted = 0 AND r.deleted = 0";
+            JOIN patients p ON o.client_id = p.patient_id
+            WHERE r.receipt_id = " . $row['receipt_id'] . " AND o.unityp > 0 AND r.active NOT IN (0,2) AND r.client_id = " . $row['client_id']. " AND (
+            (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
             $retval1 = mysqli_query($link, $products1);
             if (! $retval1) {
                 die('Could not get data: ' . mysqli_error($link));

@@ -246,7 +246,9 @@
           WHERE o.item = '$item'
             AND o.type = '$typ'
             AND o.date BETWEEN '$p1' AND '$p2'
-            AND r.active NOT IN (0, 2) AND o.deleted = 0 AND r.deleted = 0
+            AND r.active NOT IN (0, 2) AND (
+            (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0
           ";
         $retvalanaly1 = mysqli_query($link, $analy1);
         if (!$retvalanaly1) {
@@ -270,7 +272,7 @@
           }
         }
         $i++;
-        if ($type == 'consommable') {
+        if ($typ == 'consommable') {
           $produc = "SELECT DISTINCT c.name_consommable
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
@@ -290,7 +292,7 @@
           }
         }
 
-        if ($type == 'med') {
+        if ($typ == 'med') {
           $produc = "SELECT DISTINCT pr.description
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
@@ -310,7 +312,7 @@
           }
         }
 
-        if ($type == 'Remboursement' && $item == 'Remboursement-dette') {
+        if ($typ == 'Remboursement' && $item == 'Remboursement-dette') {
 
           $produc = "SELECT DISTINCT o.item
           FROM orders o
@@ -328,7 +330,7 @@
           }
         }
 
-        if ($type == 'TM') {
+        if ($typ == 'TM') {
           $produc = "SELECT DISTINCT a.act
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
@@ -347,7 +349,7 @@
           }
         }
 
-        if ($type == 'TM' && $item == 'TM-MUSA') {
+        if ($typ == 'TM' && $item == 'TM-MUSA') {
           $produc = "SELECT DISTINCT o.item
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
@@ -361,11 +363,11 @@
             die('Could not get data: ' . mysqli_error($link));
           }
           while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-            echo '<tr><td><center>' . $i . '</center></td><td>TM-' . $rw['act'] . '</td><td><center>' . $qtte2 . '</center></td><td><font color="#000000"><strong><center>' . $gtot . '</center></strong></font></td></tr>';
+            echo '<tr><td><center>' . $i . '</center></td><td>' . $rw['item'] . '</td><td><center>' . $qtte2 . '</center></td><td><font color="#000000"><strong><center>' . $gtot . '</center></strong></font></td></tr>';
           }
         }
 
-        if ($type == 'TM' && strpos($item, 'TM') !== false && $item !== 'TM-MUSA') {
+        if ($typ == 'TM' && strpos($item, 'TM') !== false && $item !== 'TM-MUSA') {
           $produc = "SELECT DISTINCT o.item
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
@@ -383,14 +385,14 @@
           }
         }
 
-        if ($type == 'soins' || $type == 'ambulance' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
+        if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
 
           $produc = "SELECT DISTINCT a.act
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
           JOIN acts a ON o.item = a.act_id
           JOIN patients p ON o.client_id = p.patient_id
-          WHERE o.type = '$type'
+          WHERE o.type = '$typ'
             AND o.item = '$item'
             AND r.receipt_date BETWEEN '$p1' AND '$p2'
             AND r.active NOT IN (0, 2) AND (
