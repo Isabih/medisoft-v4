@@ -96,9 +96,11 @@
   document.querySelectorAll('.live-input').forEach(input => {
     input.addEventListener('blur', function() {
       const client_id = document.getElementById('client_id').value;
+      const date = document.getElementById('date').value;
       if (!client_id || this.value.length < 1) return;
       const field = this.name;
       const value = this.value;
+      // alert('Saving: ' + field + ' = ' + value + ' for client ' + client_id + ' on date ' + date);
 
       fetch(base_url + 'app/api/insert_ncds.php', {
         method: 'POST',
@@ -109,11 +111,11 @@
           client_id,
           field,
           value,
-          date: document.getElementById('date').value
+          date
         })
       }).then(res => res.json()).then(data => {
         if (data.status === 'success') {
-          loadInsertedValues(client_id);
+          loadInsertedValues(client_id, date);
         }
       });
     });
@@ -123,6 +125,9 @@
     const target = event.target;
     if (target.matches('input[type="radio"], select')) {
       const client_id = document.getElementById('client_id').value;
+      const date = document.getElementById('date').value;
+      if (!client_id || !date) return;
+      // alert('Change detected: ' + target.name + ' = ' + target.value + ' for client ' + client_id + ' on date ' + date);
       const field = target.name;
       const value = target.value;
 
@@ -137,18 +142,23 @@
           client_id,
           field,
           value,
-          date: document.getElementById('date').value
+          date
         })
       }).then(res => res.json()).then(data => {
         if (data.status === 'success') {
-          loadInsertedValues(client_id);
+          loadInsertedValues(client_id, date);
         }
       });
     }
   });
 
-  function loadInsertedValues(client_id) {
-    fetch(base_url + `app/api/fetch_ncds.php?client_id=${client_id}`)
+  function loadInsertedValues(client_id, date = null) {
+    fetch(base_url + `app/api/fetch_ncds.php?client_id=${client_id}&date=${date || ''}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
       .then(res => res.json())
       .then(data => {
         const mappings = {

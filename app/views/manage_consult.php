@@ -122,7 +122,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
 
             <?php
             else:
-                echo '<div class="alert alert-danger">You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+                echo '<div class="alert alert-danger">'.$date.'You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
             endif;
             ?>
         </form>

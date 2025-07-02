@@ -14,7 +14,7 @@ class NcdsController
     $this->conn = $db->connect();
   }
 
-  public function upsertField($client_id, $field, $value)
+  public function upsertField($client_id, $field, $value, $date = null)
   {
     $vitael_map = [
       'bmi' => 1,
@@ -40,7 +40,7 @@ class NcdsController
     if (!isset($vitael_map[$field])) return;
 
     $vitael_id = $vitael_map[$field];
-    $date = $_POST['date'] ?? date('Y-m-d');
+    // $date = $_POST['date'] ?? date('Y-m-d');
 
     try {
       // Check if record exists

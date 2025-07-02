@@ -150,15 +150,25 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
     };
 
     function generateUPID(patientID, nida) {
-      alert(nida + " : " + patientID);
+      // alert(nida + " : " + patientID);
       if (!patientID || !nida) {
         alert("❌ Missing patient ID or NIDA");
         return;
       }
 
       fetch(`generate_upid.php?patientID=${patientID}&nida=${nida}`)
-        .then(res => res.json())
-        .then(data => {
+        .then(res => res.text()) // first treat it as plain text
+        .then(text => {
+          console.log('Raw response:', text); // inspect what was returned
+
+          let data;
+          try {
+            data = JSON.parse(text); // now try parsing
+          } catch (e) {
+            alert("❌ Failed to parse JSON: " + e.message);
+            return;
+          }
+          console.log('Parsed data:', data); // inspect parsed data
           if (data.error) {
             alert("❌ " + data.error);
           } else {
@@ -166,6 +176,7 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
           }
         })
         .catch(err => alert("❌ Request failed: " + err));
+
     }
 
     // Live search for both tables
