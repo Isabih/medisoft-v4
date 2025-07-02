@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   loadData(); // Load services and patients when the page loads
   injectUpdatePatientModal(); // Inject the update patient modal when the page loads
-
 });
 
 $(document).ready(function () {
@@ -32,7 +31,10 @@ $(document).ready(function () {
       success: function (responseText) {
         let data;
         try {
-          data = typeof responseText === "string" ? JSON.parse(responseText) : responseText;
+          data =
+            typeof responseText === "string"
+              ? JSON.parse(responseText)
+              : responseText;
         } catch (err) {
           alert("Could not parse response from server.");
           console.error("Parse error:", err, responseText);
@@ -188,14 +190,18 @@ function updatePatient(clientId) {
 // Fetch patient details by ID for update
 async function fetchPatientDetails(patientId) {
   try {
-    const response = await fetch(base_url + `app/api/get_patient_details.php?patient_id=${patientId}`);
+    const response = await fetch(
+      base_url + `app/api/get_patient_details.php?patient_id=${patientId}`
+    );
     const text = await response.text(); // Get raw response text
     const data = JSON.parse(text); // Try to parse the raw response into JSON
 
     if (data.status === "success") {
-      populateUpdateModal(data.data);  // Populate modal with data
-      const modal = new bootstrap.Modal(document.getElementById('patientUpdateModal'));
-      modal.show();  // Show the modal
+      populateUpdateModal(data.data); // Populate modal with data
+      const modal = new bootstrap.Modal(
+        document.getElementById("patientUpdateModal")
+      );
+      modal.show(); // Show the modal
     } else {
       alert("Failed to fetch patient details: " + data.message);
     }
@@ -206,26 +212,29 @@ async function fetchPatientDetails(patientId) {
 
 // Populate the modal with fetched patient data
 function populateUpdateModal(patient) {
-  document.getElementById("updatePatientId").value = patient.patient_id || '';
-  document.getElementById("updateBeneficiary").value = patient.beneficiary || '';
-  document.getElementById("updateChef").value = patient.chef || '';
-  document.getElementById("updateAge").value = patient.age || '';
-  document.getElementById("updateSex").value = patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : '';
-  document.getElementById("updateNida").value = patient.nida || '';
-  document.getElementById("updatePhone").value = patient.tel || '';
+  document.getElementById("updatePatientId").value = patient.patient_id || "";
+  document.getElementById("updateBeneficiary").value =
+    patient.beneficiary || "";
+  document.getElementById("updateChef").value = patient.chef || "";
+  document.getElementById("updateAge").value = patient.age || "";
+  document.getElementById("updateSex").value =
+    patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
+  document.getElementById("updateNida").value = patient.nida || "";
+  document.getElementById("updatePhone").value = patient.tel || "";
 }
-
 
 // Populate the modal with fetched patient data
 function populateUpdateModal(patient) {
   // Check and populate each field
-  document.getElementById("updatePatientId").value = patient.patient_id || '';
-  document.getElementById("updateBeneficiary").value = patient.beneficiary || '';
-  document.getElementById("updateChef").value = patient.chef || '';
-  document.getElementById("updateAge").value = patient.age || '';
-  document.getElementById("updateSex").value = patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : '';
-  document.getElementById("updateNida").value = patient.nida || '';
-  document.getElementById("updatePhone").value = patient.tel || '';
+  document.getElementById("updatePatientId").value = patient.patient_id || "";
+  document.getElementById("updateBeneficiary").value =
+    patient.beneficiary || "";
+  document.getElementById("updateChef").value = patient.chef || "";
+  document.getElementById("updateAge").value = patient.age || "";
+  document.getElementById("updateSex").value =
+    patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
+  document.getElementById("updateNida").value = patient.nida || "";
+  document.getElementById("updatePhone").value = patient.tel || "";
 }
 // Submit the update form
 document.getElementById("updatePatientForm").onsubmit = async function (e) {
@@ -235,27 +244,26 @@ document.getElementById("updatePatientForm").onsubmit = async function (e) {
   const patientId = formData.get("patient_id");
 
   try {
-  const response = await fetch(base_url + "app/api/update_patient.php", {
-    method: "POST",
-    body: formData,
-  });
+    const response = await fetch(base_url + "app/api/update_patient.php", {
+      method: "POST",
+      body: formData,
+    });
 
-  const text = await response.text(); // read as text
-  console.log("Raw response from server:", text);
+    const text = await response.text(); // read as text
+    console.log("Raw response from server:", text);
 
-  const data = JSON.parse(text); // then try to parse
-  if (data.status === "success") {
-    $('#patientUpdateModal').modal('hide');
-    fetchPatients();
-  } else {
-    alert("Failed to update patient: " + (data.message || 'Unknown error'));
+    const data = JSON.parse(text); // then try to parse
+    if (data.status === "success") {
+      $("#patientUpdateModal").modal("hide");
+      fetchPatients();
+    } else {
+      alert("Failed to update patient: " + (data.message || "Unknown error"));
+    }
+  } catch (error) {
+    console.error("Error updating patient:", error);
+    alert("Error updating patient.");
   }
-} catch (error) {
-  console.error("Error updating patient:", error);
-  alert("Error updating patient.");
-}
- 
-}
+};
 function confirmPatient(clientId) {
   alert("Confirmed patient with ID: " + clientId);
 }
@@ -276,7 +284,7 @@ document.addEventListener("DOMContentLoaded", function () {
 function injectUpdatePatientModal() {
   const modalHTML = `
     <div class="modal fade" id="patientUpdateModal" tabindex="-1" aria-labelledby="patientUpdateModalLabel" aria-hidden="true">
-      <div class="modal-dialog modal-lg" style="max-width: 800px; margin: auto;">
+      <div class="modal-dialog modal-lg" style="width: 80%; margin: auto;">
         <form id="updatePatientForm" class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title" id="patientUpdateModalLabel">Update Patient</h5>
@@ -298,7 +306,7 @@ function injectUpdatePatientModal() {
             </div>
             <div class="mb-3">
               <label for="updateSex" class="form-label">Sex</label>
-              <select class="form-select" id="updateSex" name="sex">
+              <select class="form-control" id="updateSex" name="sex">
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
               </select>
@@ -320,9 +328,9 @@ function injectUpdatePatientModal() {
       </div>
     </div>
   `;
-  
+
   // Append modal to the body of the document
-  document.body.insertAdjacentHTML('beforeend', modalHTML);
+  document.body.insertAdjacentHTML("beforeend", modalHTML);
   const updateForm = document.getElementById("updatePatientForm");
   updateForm.onsubmit = async function (e) {
     e.preventDefault();
@@ -333,34 +341,31 @@ function injectUpdatePatientModal() {
     else if (sexValue === "Female") formData.set("sex", 2);
 
     try {
-  const response = await fetch(base_url + "app/api/update_patient.php", {
-    method: "POST",
-    body: formData,
-  });
-  const msg = await response.text();
+      const response = await fetch(base_url + "app/api/update_patient.php", {
+        method: "POST",
+        body: formData,
+      });
+      const msg = await response.text();
       alert(msg);
       location.reload();
 
-  const text = await response.text(); // read as text
-  console.log("Raw response from server:", text);
+      const text = await response.text(); // read as text
+      console.log("Raw response from server:", text);
 
-  const data = JSON.parse(text); // then try to parse
-  if (data.status === "success") {
-    // alert("Patient updated successfully!");
-    $('#patientUpdateModal').modal('hide');
-    fetchPatients();
-  } else {
-    // alert("Failed to update patient: " + (data.message || 'Unknown error'));
-  }
-} catch (error) {
-  console.error("Error updating patient:", error);
-  alert("Error updating patient.");
-}
-
+      const data = JSON.parse(text); // then try to parse
+      if (data.status === "success") {
+        // alert("Patient updated successfully!");
+        $("#patientUpdateModal").modal("hide");
+        fetchPatients();
+      } else {
+        // alert("Failed to update patient: " + (data.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error("Error updating patient:", error);
+      alert("Error updating patient.");
+    }
   };
 }
-
-
 
 // unpaid / new service
 $(document).ready(function () {

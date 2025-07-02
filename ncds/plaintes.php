@@ -5,7 +5,7 @@ include('../link.php');
 $code    = $_REQUEST['client_id'] ?? null;
 $service = $_REQUEST['service']   ?? null;
 $ind_id  = 18; // Fixed index for plaintes
-$date_sql = date('Y-m-d');
+$date_sql = $_REQUEST['date'] ?? date('Y-m-d');
 
 
 // 1. Fetch autocomplete suggestions from plaintes table only
@@ -160,72 +160,73 @@ if (empty($initial)) {
 
 <!-- HTML Section -->
 <div class="col-md-7 p-3 rounded">
-    <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
-        <?php if (!empty($initial)): ?>
-        <?php foreach ($initial as $item): ?>
+  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
+    <?php if (!empty($initial)): ?>
+      <?php foreach ($initial as $item): ?>
         <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
-        <?php endforeach; ?>
-        <?php else: ?>
-        <option disabled>Aucune plainte trouvée</option>
-        <?php endif; ?>
-    </select>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <option disabled>Aucune plainte trouvée</option>
+    <?php endif; ?>
+  </select>
 </div>
 
 <!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script>
-(function() {
+  (function() {
     const baseParams = {
-        client_id: '<?= addslashes($code) ?>',
-        service: '<?= addslashes($service) ?>'
+      client_id: '<?= addslashes($code) ?>',
+      service: '<?= addslashes($service) ?>',
+      date: '<?= addslashes($date_sql)?>'
     };
-
+    // alert('Base params: ' + JSON.stringify(baseParams));
     async function send(mode, comment) {
-        const body = new URLSearchParams({
-            mode,
-            comment,
-            ...baseParams
-        });
-        const res = await fetch('plaintes.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body
-        });
-        const json = await res.json();
-        if (json.status !== 'success') {
-            console.error('Error:', json.message);
-        }
+      const body = new URLSearchParams({
+        mode,
+        comment,
+        ...baseParams
+      });
+      const res = await fetch('plaintes.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body
+      });
+      const json = await res.json();
+      if (json.status !== 'success') {
+        console.error('Error:', json.message);
+      }
     }
 
     const ts = new TomSelect('#plaintes-select', {
-        plugins: ['remove_button'],
-        create: true,
-        maxItems: null,
-        valueField: 'comment',
-        labelField: 'comment',
-        searchField: ['comment'],
-        sortField: [{
-            field: 'comment',
-            direction: 'asc'
-        }],
-        preload: true,
-        load: function(query, callback) {
-            const params = new URLSearchParams(baseParams);
-            params.set('mode', 'fetch');
-            if (query.length) params.set('q', query);
-            fetch('plaintes.php?' + params.toString())
-                .then(r => r.json())
-                .then(data => callback(data))
-                .catch(() => callback());
-        },
-        items: <?= json_encode($initial) ?>,
-        onItemAdd: value => send('insert', value),
-        onItemRemove: value => send('delete', value),
-        onFocus: function() {
-            this.load('');
-        }
+      plugins: ['remove_button'],
+      create: true,
+      maxItems: null,
+      valueField: 'comment',
+      labelField: 'comment',
+      searchField: ['comment'],
+      sortField: [{
+        field: 'comment',
+        direction: 'asc'
+      }],
+      preload: true,
+      load: function(query, callback) {
+        const params = new URLSearchParams(baseParams);
+        params.set('mode', 'fetch');
+        if (query.length) params.set('q', query);
+        fetch('plaintes.php?' + params.toString())
+          .then(r => r.json())
+          .then(data => callback(data))
+          .catch(() => callback());
+      },
+      items: <?= json_encode($initial) ?>,
+      onItemAdd: value => send('insert', value),
+      onItemRemove: value => send('delete', value),
+      onFocus: function() {
+        this.load('');
+      }
     });
-})();
+  })();
 </script>
