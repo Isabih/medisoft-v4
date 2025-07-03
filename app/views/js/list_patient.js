@@ -272,11 +272,11 @@ document.getElementById("updatePatientForm").onsubmit = async function (e) {
     }
   } catch (error) {
     console.error("Error updating patient:", error);
-    alert("Error updating patient.");
+    // alert("Error updating patient.");
   }
 };
 function confirmPatient(clientId) {
-  alert("Confirmed patient with ID: " + clientId);
+  // alert("Confirmed patient with ID: " + clientId);
 }
 
 // Modal HTML Injection
@@ -352,7 +352,7 @@ function injectUpdatePatientModal() {
         body: formData,
       });
       const msg = await response.text();
-      alert(msg);
+      // alert(msg);
       location.reload();
 
       const text = await response.text(); // read as text
