@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   loadData(); // Load services and patients when the page loads
   injectUpdatePatientModal(); // Inject the update patient modal when the page loads
@@ -272,11 +273,11 @@ document.getElementById("updatePatientForm").onsubmit = async function (e) {
     }
   } catch (error) {
     console.error("Error updating patient:", error);
-    // alert("Error updating patient.");
+    alert("Error updating patient.");
   }
 };
 function confirmPatient(clientId) {
-  // alert("Confirmed patient with ID: " + clientId);
+  alert("Confirmed patient with ID: " + clientId);
 }
 
 // Modal HTML Injection
@@ -320,7 +321,7 @@ function injectUpdatePatientModal() {
             </div>
             <div class="mb-3">
               <label for="updateInsurance" class="form-label">Insurance</label>
-              <select class="form-control" id="updateInsurance" name="insurance_id">
+              <select class="form-control" id="updateInsurance" name="insu_id">
                 <!-- Populate dynamically via JavaScript -->
               </select>
             </div>
@@ -352,7 +353,7 @@ function injectUpdatePatientModal() {
         body: formData,
       });
       const msg = await response.text();
-      // alert(msg);
+      alert(msg);
       location.reload();
 
       const text = await response.text(); // read as text
@@ -379,7 +380,12 @@ function injectUpdatePatientModal() {
     insurances.forEach((ins) => {
       const option = document.createElement("option");
       option.value = ins.id;
-      option.textContent = ins.insurance;
+      // option.textContent = ins.insurance;
+      // option.textContent =
+      // ins.insurance + "-" + ins.id + "-->" + ` (${ins.percentage}%)`;
+      option.textContent =
+        ins.insurance + "-" + "-->" + ` (${ins.percentage}%)`;
+
       insuranceSelect.appendChild(option);
     });
   }
