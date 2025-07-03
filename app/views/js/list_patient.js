@@ -2,7 +2,18 @@ document.addEventListener("DOMContentLoaded", () => {
   loadData(); // Load services and patients when the page loads
   injectUpdatePatientModal(); // Inject the update patient modal when the page loads
 });
-
+// Live search function
+document.addEventListener("DOMContentLoaded", function () {
+  fetchPatients(); // Load patients on page load
+  document.getElementById("searchInput").addEventListener("keyup", function () {
+    fetchPatients(this.value.trim());
+  });
+  document
+    .getElementById("searchInputCode")
+    .addEventListener("keyup", function () {
+      fetchPatientsCode(this.value.trim());
+    });
+});
 $(document).ready(function () {
   $(document).on("click", ".go-btn", function (e) {
     // alert("Go button clicked");
@@ -268,18 +279,6 @@ function confirmPatient(clientId) {
   alert("Confirmed patient with ID: " + clientId);
 }
 
-// Live search function
-document.addEventListener("DOMContentLoaded", function () {
-  fetchPatients(); // Load patients on page load
-  document.getElementById("searchInput").addEventListener("keyup", function () {
-    fetchPatients(this.value.trim());
-  });
-  document
-    .getElementById("searchInputCode")
-    .addEventListener("keyup", function () {
-      fetchPatientsCode(this.value.trim());
-    });
-});
 // Modal HTML Injection
 function injectUpdatePatientModal() {
   const modalHTML = `
@@ -319,7 +318,14 @@ function injectUpdatePatientModal() {
               <label for="updatePhone" class="form-label">Phone</label>
               <input type="text" class="form-control" id="updatePhone" name="tel">
             </div>
+            <div class="mb-3">
+              <label for="updateInsurance" class="form-label">Insurance</label>
+              <select class="form-control" id="updateInsurance" name="insurance_id">
+                <!-- Populate dynamically via JavaScript -->
+              </select>
+            </div>
           </div>
+          
           <div class="modal-footer">
             <button type="submit" class="btn btn-success">Save Changes</button>
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -362,9 +368,24 @@ function injectUpdatePatientModal() {
       }
     } catch (error) {
       console.error("Error updating patient:", error);
-      alert("Error updating patient.");
+      // alert("Error updating patient.");
     }
   };
+  async function loadInsuranceOptions() {
+    const response = await fetch(base_url + "app/api/get_insurances.php");
+    const insurances = await response.json();
+    const insuranceSelect = document.getElementById("updateInsurance");
+    insuranceSelect.innerHTML = "";
+    insurances.forEach((ins) => {
+      const option = document.createElement("option");
+      option.value = ins.id;
+      option.textContent = ins.insurance;
+      insuranceSelect.appendChild(option);
+    });
+  }
+
+  // Call the function to load insurance options
+  loadInsuranceOptions();
 }
 
 // unpaid / new service
