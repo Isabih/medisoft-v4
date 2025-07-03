@@ -320,7 +320,7 @@ function injectUpdatePatientModal() {
             </div>
             <div class="mb-3">
               <label for="updateInsurance" class="form-label">Insurance</label>
-              <select class="form-control" id="updateInsurance" name="insurance_id">
+              <select class="form-control" id="updateInsurance" name="insu_id">
                 <!-- Populate dynamically via JavaScript -->
               </select>
             </div>
@@ -379,7 +379,12 @@ function injectUpdatePatientModal() {
     insurances.forEach((ins) => {
       const option = document.createElement("option");
       option.value = ins.id;
-      option.textContent = ins.insurance;
+      // option.textContent = ins.insurance;
+      // option.textContent =
+      // ins.insurance + "-" + ins.id + "-->" + ` (${ins.percentage}%)`;
+      option.textContent =
+        ins.insurance + "-" + "-->" + ` (${ins.percentage}%)`;
+
       insuranceSelect.appendChild(option);
     });
   }
