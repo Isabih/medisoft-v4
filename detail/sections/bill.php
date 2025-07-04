@@ -49,41 +49,44 @@ if (isset($_POST['paid'])) {
 
 	<div class="printme" id="printMe" style="position: fixed; background-color:#FFF; overflow: auto; height: 220px; box-shadow:0px 0px 10px 0px; width: 230px; top: 1px; border:solid 3px <?php echo $borderColor; ?>; left:10px; font-size: 10px; padding: 10px;">
 		<div id="receipt">
-			<div class="center">
-				REPUBLIC OF RWANDA<br>
-				MINISTRY OF HEALTH<br>
-				<?php echo strtoupper($district); ?> DISTRICT<br>
-				<?php echo strtoupper($hc); ?> HC<br>
+			<font size="-2" face="Tahoma, Geneva, sans-serif">
+				<div class="center">
+
+					REPUBLIC OF RWANDA<br>
+					MINISTRY OF HEALTH<br>
+					<?php echo strtoupper($district); ?> DISTRICT<br>
+					<?php echo strtoupper($hc); ?> HC<br>
+					<hr>
+					RECEIPT #: <?php echo $no; ?><br>
+					CLIENT (#:<?php echo $client_id; ?>)<br>
+					INSURANCE (#:<?php echo $insu; ?>)<br>
+					<strong><?php echo $name; ?></strong><br>
+					<hr>
+				</div>
+
+				<table>
+					<tbody id="orders-body">
+						<!-- Orders inserted by JS -->
+					</tbody>
+				</table>
 				<hr>
-				RECEIPT #: <?php echo $no; ?><br>
-				CLIENT (#:<?php echo $client_id; ?>)<br>
-				INSURANCE (#:<?php echo $insu; ?>)<br>
-				<strong><?php echo $name; ?></strong><br>
+
+				<div>
+					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
+					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
+					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
+
+					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
+						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
+						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
+						<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
+					<?php endif; ?>
+				</div>
+
 				<hr>
-			</div>
-
-			<table>
-				<tbody id="orders-body">
-					<!-- Orders inserted by JS -->
-				</tbody>
-			</table>
-			<hr>
-
-			<div>
-				<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
-				<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
-				<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
-
-				<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
-					<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
-					<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
-					<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
-				<?php endif; ?>
-			</div>
-
-			<hr>
-			Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
-			By: <?php echo $_SESSION['name']; ?><br>
+				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
+				By: <?php echo $_SESSION['name']; ?><br>
+			</font>
 		</div>
 	</div>
 	<script>
