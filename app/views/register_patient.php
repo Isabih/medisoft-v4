@@ -107,15 +107,8 @@
 			</select>
 
 			<!-- insurance prive  -->
+			<input type="hidden" id="prive_percentages" name="prive_percentages" value="62" style="display: none;">
 
-			<?php $prive_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 3"); ?>
-			<select id="prive_percentages" name="prive_percentages" onchange="toggleInsurance()"
-				class="form-control border border-secondary my-2 insurance-percentage" style="display: none;">
-				<option value="">Select Insurance</option>
-				<?php foreach ($prive_percentages as $percentage): ?>
-					<option value="<?= $percentage['id']; ?>"><?= $percentage['percentage']; ?></option>
-				<?php endforeach; ?>
-			</select>
 			<!-- serie and affiliation MMI-->
 
 			<div class="d-flex">
