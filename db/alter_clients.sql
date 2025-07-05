@@ -36,13 +36,13 @@ SELECT client_id,cellule,village FROM `clients` WHERE cellule REGEXP '[^0-9]';
 --  Update village_id in clients table based on village name
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id WHERE c.village REGEXP '[^0-9]';
 --  Update village_id in patients table based on village name
-UPDATE clients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = '0';
+UPDATE clients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = 0;
 
 UPDATE patients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = 0;
 
 UPDATE patients c JOIN cells_client v ON c.cellule = v.cell_id SET c.sector = v.sector_id WHERE c.sector REGEXP '[^0-9]' OR c.sector = '' OR c.sector IS NOT NULL OR c.sector = 0;
 
-UPDATE clients c  SET c.village = 117302 WHERE c.village REGEXP '[^0-9]';
+UPDATE clients c  SET c.village = 1575011 WHERE c.village = 0;
 UPDATE `clients` SET `village` = '1110201' WHERE `clients`.`village` = '';
 
 ALTER TABLE clients MODIFY COLUMN sector VARCHAR(50);
