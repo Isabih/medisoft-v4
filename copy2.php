@@ -1,15 +1,22 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>Untitled Document</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Untitled Document</title>
 </head>
 
 <body>
-	<?php
+    <?php
 	$receipt = $row['receipt_id'];
-	$products3 = "SELECT * FROM receipt WHERE receipt_id=$receipt ";
+	$products3 = "SELECT r.receipt_id, r.client_id,r.active,r.receipt_date, p.beneficiary
+    FROM receipts r
+    LEFT JOIN patients p ON r.client_id = p.patient_id
+   WHERE r.receipt_id = $receipt AND p.beneficiary IS NOT NULL";
+
+
+
 	$retval3 = mysqli_query($link, $products3);
 	if (!$retval3) {
 		die('Could not get data: ' . mysqli_error($link));
@@ -17,18 +24,39 @@
 	while ($row3 = mysqli_fetch_array($retval3, MYSQLI_ASSOC)) {
 		$receipt = $row3['receipt_id'];
 		$client_id = $row3['client_id'];
-		$cname = $row3['client_name'];
+		$cname = $row3['beneficiary'];
 	}
 	?>
-	<font size="-1" face="Tahoma, Geneva, sans-serif">
-		<td> <?php echo $cname; ?></td>
-		<td> <?php echo $client_id; ?></td>
-		<td> <?php echo $receipt; ?></td>
-		<td>
-			<?php
+    <font size="-1" face="Tahoma, Geneva, sans-serif">
+        <td> <?php echo $cname; ?></td>
+        <td> <?php echo $client_id; ?></td>
+        <td> <?php echo $receipt; ?></td>
+        <td>
+            <?php
 			$med = 0;
 			$tot_not = 0;
-			$products2 = "SELECT item,unitp,qtty,type,insurance,receipt.user,receipt.date,receipt.active FROM receipt,patients WHERE receipt.client_id=patients.client_id AND receipt.receipt_id=$receipt ";
+
+			$products2 = "SELECT 
+			o.item, 
+			o.unityp, 
+			o.quantity, 
+			o.type, 
+			r.receipt_id,
+			r.receipt_date AS date,
+			r.active,
+			r.client_id,
+			u.fullname AS user_fullname,
+			i.insurance
+		FROM receipts r
+		INNER JOIN orders o ON r.order_id = o.order_id
+		LEFT JOIN users u ON o.user = u.id
+		LEFT JOIN patients p ON r.client_id = p.patient_id
+		LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+		LEFT JOIN insurances i ON ip.insu_id = i.id
+		WHERE r.receipt_id = $receipt AND r.active > 0 AND u.fullname IS NOT NULL";
+
+
+
 			$retval2 = mysqli_query($link, $products2);
 			if (!$retval2) {
 				die('Could not get data: ' . mysqli_error($link));
@@ -40,19 +68,31 @@
 				$oid = $row2['active'];
 
 				if ($type == 'consommable') {
-					$produc = "SELECT consommables.name_consommable, receipt.qtty, receipt.unitp FROM receipt,consommables WHERE receipt.item=consommables.id AND receipt.item='$item' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+					$produc = "SELECT DISTINCT c.name_consommable, o.quantity, o.unityp
+					FROM orders o
+					JOIN receipts r ON o.order_id = r.order_id
+					JOIN consommables c ON o.item = c.id
+					JOIN patients p ON o.client_id = p.patient_id
+					WHERE o.item = '$item' AND r.receipt_id = $receipt AND r.active = $oid";
+
 					$retv = mysqli_query($link, $produc);
 					if (!$retv) {
 						die('Could not get data: ' . mysqli_error($link));
 					}
 					while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-						echo '' . $rw['name_consommable'] . '(' . $rw['qtty'] . '*' . $rw['unitp'] . ')=' . $rw['unitp'] * $rw['qtty'] . '<br>';
+						echo '' . $rw['name_consommable'] . ' (' . $rw['quantity'] . '*' . $rw['unityp'] . ') = ' . ($rw['quantity'] * $rw['unityp']) . '<br>';
 					}
 				}
 
 
+
 				if ($type == 'med') {
-					$produc = "SELECT products.description, receipt.qtty, receipt.unitp FROM receipt,products WHERE receipt.item=products.prod_id AND receipt.item='$item' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+					$produc = "SELECT DISTINCT pr.description
+					FROM orders o
+					JOIN receipts r ON o.order_id = r.order_id
+					JOIN products pr ON o.item = pr.prod_id
+					JOIN patients p ON o.client_id = p.patient_id
+					WHERE o.item = '$item' AND r.receipt_id=$receipt AND r.active=$oid ";
 					$retv = mysqli_query($link, $produc);
 					if (!$retv) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -64,7 +104,11 @@
 
 
 				if ($type == 'TM') {
-					$produc = "SELECT receipt.item, receipt.qtty, receipt.unitp FROM receipt WHERE receipt.type='TM' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
+					$produc = "SELECT DISTINCT a.act
+					FROM orders o
+					JOIN receipts r ON o.order_id = r.order_id
+					JOIN acts a ON o.item = a.act_id
+					WHERE o.type = 'TM' AND r.receipt_id=$receipt AND r.active=$oid ";
 					$retv = mysqli_query($link, $produc);
 					if (!$retv) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -81,7 +125,13 @@
 
 
 				if ($type == 'soins' || $type == 'ambulance' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
-					$produc = "SELECT acts.act,receipt.qtty,receipt.unitp FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.item='$item' AND receipt.receipt_id=$receipt AND receipt.active=$oid";
+					$produc = "SELECT DISTINCT a.act
+					FROM orders o
+					JOIN receipts r ON o.order_id = r.order_id
+					JOIN acts a ON o.item = a.act_id
+					JOIN patients p ON o.client_id = p.patient_id
+					WHERE o.type = '$typ'
+          			AND o.item = '$item' AND r.receipt_id=$receipt AND r.active=$oid";
 					$retv = mysqli_query($link, $produc);
 					if (!$retv) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -101,24 +151,24 @@
 				}
 				$med += $tot;
 				$date = $row2['date'];
-				$user = $row2['user'];
+				$user = $row2['user_fullname'];
 			}
 			?>
-		</td>
-		<td>
-			<strong>
-				<?php
+        </td>
+        <td>
+            <strong>
+                <?php
 				$bt = $med + $tot_not;
 				echo $bt;
 				?>
-			</strong>
-		</td>
-		<td><?php echo $date; ?></td>
-		<td><?php echo $user; ?></td>
-		<?php
+            </strong>
+        </td>
+        <td><?php echo $date; ?></td>
+        <td><?php echo $user; ?></td>
+        <?php
 		$bigt += $bt;
 		?>
-	</font>
+    </font>
 </body>
 
 </html>
