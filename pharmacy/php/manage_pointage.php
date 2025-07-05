@@ -87,7 +87,7 @@ function medicaments($link, $id, $date, $insu)
       <td width="70%">' . $i . '-<input type="hidden" style="height:10px;" class="form-control" value="' . $row['item'] . '" name="item" placeholder="qtty">
       ' . $row['description'] . '<b>(<font color="red"> ' . $row['quantity'] . '</font>)</b>';
       echo '</label>';
-      $pos = "SELECT posologie FROM posologie WHERE item='$prid' AND client_id='$code' AND date='$date'";
+      $pos = "SELECT posologie FROM posologies WHERE item='$prid' AND client_id='$code' AND date='$date'";
       $retval1 = mysqli_query($link, $pos);
       if (!$retval1) {
         die('Could not get data: ' . mysqli_error($link));
