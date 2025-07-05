@@ -1592,17 +1592,19 @@ $service = $_GET['service'];
 					<u><b>N/A</b></u>
 				<?php endif; ?>
 			</th>
-			<?php
-			$nurse_names = $_POST['nurse_name'] ?? ''; // Make sure this is set
 
-			if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE fullname = ?")) {
-				$stmt->bind_param("s", $nurse_names);
+			<?php
+
+			if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE id = ?")) {
+				$stmt->bind_param("i", $nurse_id);
 				$stmt->execute();
 				$stmt->bind_result($nurse, $signature);
 				if ($stmt->fetch()) {
 					$nurse = strtoupper($nurse);
-					// Try using signature directly if it's a full data URI
-					$imageSrc = $signature;
+					$z = explode('=', $signature);
+					$y = $z[1] ?? '';
+					$w = explode('&', $y);
+					$imageSrc = $w[0] ?? '';
 				} else {
 					$nurse = 'Unknown';
 					$imageSrc = '';
@@ -1611,6 +1613,7 @@ $service = $_GET['service'];
 			} else {
 				die('Error preparing statement: ' . $link->error);
 			}
+
 			?>
 
 			<th colspan="3" width="449">
