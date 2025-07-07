@@ -46,7 +46,7 @@ include 'php/fun-opd.php';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
-    <title>Medisoft MATERNITY</title>
+    <title>Medisoft Maternity</title>
     <style>
         body {
             margin: 0;
@@ -58,6 +58,8 @@ include 'php/fun-opd.php';
         }
     </style>
 </head>
+<?php ?>
+
 <body>
     <div class="container-fluid">
         <div class="card-body" style="background-color: #EFEFEF;">
@@ -67,7 +69,6 @@ include 'php/fun-opd.php';
             <div class="row">
                 <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                     <div class="row h5 bg-light m-2 border border-light p-2 rounded">
-                        <!-- <div class="bg-white m-2 d-flex"> -->
                         <?php
                         require_once __DIR__ . '/sections/patient.php';
                         $date_opd = $date;
@@ -76,148 +77,34 @@ include 'php/fun-opd.php';
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            Zone:
-                            <input type="radio" name="zone_selection" id="pcm39"
-                                onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            HZ:
-                            <input type="radio" name="zone_selection" id="pcm40"
-                                onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            HD:
-                            <input type="radio" name="zone_selection" id="pcm41"
-                                onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            <script>
-                                // Function to update zone selection via API.
-                                function updateZoneSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("Zone selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating zone selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing zone selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateZoneSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='zone_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving zone selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                            </script>
-                            ,&nbsp;&nbsp;
-                            Poids:
-                            <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-                            NC:
-                            <input type="radio" name="nac_selection" id="pcm2"
-                                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            AC:
-                            <input type="radio" name="nac_selection" id="pcm3"
-                                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            <script>
-                                // Function to update NAC selection via API.
-                                function updateNACSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("NAC selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating NAC selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: "http://localhost/hie/medisoft/APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='nac_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving NAC selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                            </script>
-                            ,&nbsp;&nbsp;
-                            Taille:
-                            <?= input_box($link, 8, $code, $date, 45, $service); ?>,
-                            Temperature:
-                            <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-                            Tension:
-                            <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-                            ?>&nbsp;,
-                            Oxygen:
-                            <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-                            Transferée par CHW:
-                            Oui
-                            <?= check_box($link, 1, '', $code, $date, $service); ?>
-                            </form>
+                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php');
+                            ?>
                         </label>
-                        <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
                     </div>
-                    <div class="m-2" style="width:85% !important;">
+                    <div class="row m-2 d-flex justify-content-between align-items-center rounded">
                         <?php include './plaintes.php' ?>
+                        <div class="col-md-5 p-2 rounded text-center">
+                            <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+                        </div>
                     </div>
                 </div>
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
                     aria-hidden="true">
-                    <!-- doctor's note -->
                     <?php
                     require_once __DIR__ . '/sections/doctor-notes.php';
                     ?>
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
+                require_once __DIR__ . '/sections/followup.php';
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
                         <div class="col-md-2">
                             <?php
-                            echo '<span  class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                            if ($_GET['service'] == 2) {
-                                echo '<font size=2 color=white>CPN</font>';
+                            echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+                            if ($_GET['service'] == 10) {
+                                echo '';
                             } else {
                                 echo '<font size=2 color=white>Should be in </font>' . $service_name;
                             }
@@ -225,7 +112,10 @@ include 'php/fun-opd.php';
                             ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
+                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+                                (RHIE)</button>
+                            <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">
+                                Follow Up</button>
                             <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
@@ -234,7 +124,8 @@ include 'php/fun-opd.php';
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche du Patient
                             </a>
-                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
+                            <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
+                                data-bs-target="#drsNoteModal">Dr's Note</button>
                             <button class="btn btn-info position-relative m-2">Edit</button>
                             <button class="btn btn-warning position-relative m-2">Complete</button>
                         </div>
@@ -243,49 +134,51 @@ include 'php/fun-opd.php';
                 </div>
                 <div class="col-md-12 mt-1 mx-1 ">
                     <div class="d-flex align-items-start">
-                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
-                            role="tablist" aria-orientation="vertical" style="width: 20%;">
+                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
+                            aria-orientation="vertical" style="width: 20%;">
                             <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
-
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
-                                aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+                                aria-selected="true">
+                                Consultation (drugs,acts,diag,..)
+                            </button>
+                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mother" type="button" role="tab"
+                                aria-controls="v-mother" aria-selected="false">
+                                Mother Dashboard
+                            </button>
+                            <button class="nav-link mb-1" id="v-child-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-child" type="button" role="tab"
+                                aria-controls="v-child" aria-selected="false">
+                                Child Dashboard
+                            </button>
 
-                            <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName1Div" type="button" role="tab"
-                                aria-controls="v-GroupName1Div" aria-selected="false"> mother Dashboard </button>
 
-
-                            <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false"> baby Dashboard </button>
                         </div>
-                        <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent"
-                            style="width: 80%;">
+                        <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
                                 require_once __DIR__ . '/../app/views/manage_consult.php';
                                 ?>
+
+                                <div class="border border-danger mt-5 shadow rounded">
+                                    <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                                </div>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
+                            <div class="tab-pane fade" id="v-mother" role="tabpanel"
+                                aria-labelledby="v-mother-tab" style="height: auto;">
                                 <section class="questions">
-                                    <?php include 'mother_dashboard.php' ?>
+                                    <?php include './mother_dashboard.php' ?>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
+                            <div class="tab-pane fade" id="v-child" role="tabpanel"
+                                aria-labelledby="v-child-tab" style="height: auto;">
                                 <section class="questions">
-                                    <div class="row">
-                                        <?php include 'baby_dashboard.php' ?>
-                                    </div>
+                                    <?php include './baby_dashboard.php' ?>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                                aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
-                            <div class="border border-danger mt-5 shadow rounded">
-                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -297,5 +190,51 @@ include 'php/fun-opd.php';
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabButtons = document.querySelectorAll('#v-pills-tab button');
+        const tabContent = document.getElementById('v-pills-tabContent');
+
+        // Function to set active tab
+        function setActiveTab(tabId) {
+            const tabButton = document.getElementById(tabId + '-tab');
+            const tabPane = document.getElementById(tabId);
+
+            if (tabButton && tabPane) {
+                // Remove active from all buttons and panes
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+
+                // Add active to the selected button and pane
+                tabButton.classList.add('active');
+                tabButton.setAttribute('aria-selected', 'true');
+                tabPane.classList.add('show', 'active');
+            }
+        }
+
+        // On page load, check for a stored active tab
+        const storedActiveTabId = localStorage.getItem('activeTabId');
+        if (storedActiveTabId) {
+            setActiveTab(storedActiveTabId);
+        } else {
+            // If no tab is stored, ensure the default one is active
+            setActiveTab('v-pills-home');
+        }
+
+        // Add event listener for tab clicks
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+                localStorage.setItem('activeTabId', targetTabId);
+            });
+        });
+    });
+</script>
 
 </html>
