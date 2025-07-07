@@ -3,12 +3,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="refresh" content="">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link href="dist/css/style.min.css" rel="stylesheet">
-    <title>.::MEDICAMENTS</title>
-    <?php
+  <meta http-equiv="refresh" content="">
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <link href="dist/css/style.min.css" rel="stylesheet">
+  <title>.::MEDICAMENTS</title>
+  <?php
   error_reporting(E_ERROR | E_PARSE);
   session_start();
   if (!$_SESSION['valid_user']) {
@@ -16,66 +16,66 @@
     exit;
   }
   ?>
-    <?php
+  <?php
   include(__DIR__ . '/link.php');
   ?>
-    <style>
+  <style>
     .coment:hover {
-        box-shadow: 0px 0px 10px 0px #000;
-        background-color: #C5E2E2;
+      box-shadow: 0px 0px 10px 0px #000;
+      background-color: #C5E2E2;
     }
 
     .button {
-        border: hidden;
-        display: inline-block;
-        border-radius: 4px;
-        background-color: #069;
-        color: #FFF;
-        text-align: center;
-        font-size: 16px;
-        padding: 7px;
-        width: auto;
-        transition: all 0.5s;
-        cursor: pointer;
-        margin: 2px;
+      border: hidden;
+      display: inline-block;
+      border-radius: 4px;
+      background-color: #069;
+      color: #FFF;
+      text-align: center;
+      font-size: 16px;
+      padding: 7px;
+      width: auto;
+      transition: all 0.5s;
+      cursor: pointer;
+      margin: 2px;
     }
 
     .button span {
-        cursor: pointer;
-        display: inline-block;
-        position: relative;
-        transition: 0.5s;
+      cursor: pointer;
+      display: inline-block;
+      position: relative;
+      transition: 0.5s;
     }
 
     .button span:after {
-        content: 'OK';
-        position: absolute;
-        opacity: 0;
-        top: 0;
-        right: -20px;
-        transition: 0.5s;
+      content: 'OK';
+      position: absolute;
+      opacity: 0;
+      top: 0;
+      right: -20px;
+      transition: 0.5s;
     }
 
     .button:hover span:after {
-        opacity: 1;
-        right: 0;
+      opacity: 1;
+      right: 0;
     }
 
     input,
     select {
-        border: 1px solid #069;
-        height: 22px;
-        padding-left: 30px;
-        font-size: 16px;
+      border: 1px solid #069;
+      height: 22px;
+      padding-left: 30px;
+      font-size: 16px;
     }
-    </style>
+  </style>
 </head>
 
 <body>
-<<<<<<< HEAD
-    <div class="row">
-        <div class="col-md-5">
-            <h3> Find an invoice</h3>
+  <div class="row">
+    <div class="col-md-5">
+      <h3> Find an invoice</h3>
+      <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;"
         cellspacing="0" cellpadding="0">
         <form action="d.php" method="post">
           <tr>
@@ -117,7 +117,9 @@
             </tr>
             <?php
 
+
             // Pagination logic
+            $limit = 125; // Number of rows per page
             $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
             if (isset($_POST['finder']) || $_GET['finder']) {
               $today = $_POST['finder'];
@@ -148,10 +150,10 @@
             echo '</tr></table></center>';
             ?>
 
-                        <!-- Pagination links -->
-                        <div class="pagination my-4">
-                            <center>
-                                <?php
+            <!-- Pagination links -->
+            <div class="pagination my-4">
+              <center>
+                <?php
                 if (isset($_POST['finder']) || $_GET['finder']) {
                   $today = $_POST['finder'];
                   // Get total number of records for pagination
@@ -171,11 +173,11 @@
                   }
                 }
                 ?>
-                            </center>
-                        </div>
+              </center>
             </div>
-        </div>
+      </div>
     </div>
+  </div>
 </body>
 
 </html>
