@@ -160,13 +160,21 @@ public function getVitalSignsPressureOnlyByMois($clientId, $mois)
 
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
-		$query = "SELECT lr.pos_neg_result,  lr.comment, lr.exam_id, lr.client_id, lr.date,n.mois
+	   $query = "SELECT 
+				lr.pos_neg_result,  
+				lr.comment, 
+				lr.exam_id, 
+				a.act AS exam_name,
+				lr.client_id, 
+				lr.date,
+				n.mois
 			FROM lab_results lr
 			LEFT JOIN ncds n ON n.client_id = lr.client_id 
-			AND n.exam_id = lr.exam_id 
-			AND DATE(n.date) = DATE(lr.date)
-			WHERE n.vitael_id IN (22, 23, 24) AND lr.client_id = :client_id 
-    ";
+				AND n.exam_id = lr.exam_id 
+				AND DATE(n.date) = DATE(lr.date)
+			LEFT JOIN acts a ON a.act_id = lr.exam_id
+			WHERE n.vitael_id IN (22, 23, 24) 
+				AND lr.client_id = :client_id ";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 
