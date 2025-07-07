@@ -1,5 +1,5 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -17,67 +17,67 @@
 	}
 	$name = $_SESSION['name'];
 	?>
-    <?php
+	<?php
 	include(__DIR__ . '/link.php');
 	?>
-    <style>
-    .coment:hover {
-        box-shadow: 0px 0px 10px 0px #000;
-        background-color: #C5E2E2;
-    }
+	<style>
+		.coment:hover {
+			box-shadow: 0px 0px 10px 0px #000;
+			background-color: #C5E2E2;
+		}
 
-    .button {
-        border: hidden;
-        display: inline-block;
-        border-radius: 4px;
-        background-color: #069;
-        color: #FFFFFF;
-        text-align: center;
-        font-size: 16px;
-        padding: 7px;
-        width: auto;
-        transition: all 0.5s;
-        cursor: pointer;
-        margin: 2px;
-    }
+		.button {
+			border: hidden;
+			display: inline-block;
+			border-radius: 4px;
+			background-color: #069;
+			color: #FFFFFF;
+			text-align: center;
+			font-size: 16px;
+			padding: 7px;
+			width: auto;
+			transition: all 0.5s;
+			cursor: pointer;
+			margin: 2px;
+		}
 
-    .button span {
-        cursor: pointer;
-        display: inline-block;
-        position: relative;
-        transition: 0.5s;
-    }
+		.button span {
+			cursor: pointer;
+			display: inline-block;
+			position: relative;
+			transition: 0.5s;
+		}
 
-    .button span:after {
-        content: '»';
-        position: absolute;
-        opacity: 0;
-        top: 0;
-        right: -20px;
-        transition: 0.5s;
-    }
+		.button span:after {
+			content: '»';
+			position: absolute;
+			opacity: 0;
+			top: 0;
+			right: -20px;
+			transition: 0.5s;
+		}
 
-    .button:hover span {
-        padding-right: 25px;
-    }
+		.button:hover span {
+			padding-right: 25px;
+		}
 
-    .button:hover span:after {
-        opacity: 1;
-        right: 0;
-    }
+		.button:hover span:after {
+			opacity: 1;
+			right: 0;
+		}
 
-    input,
-    select {
-        border: 1px solid #069;
-        height: 22px;
-        padding-left: 30px;
-        font-size: 16px;
-    }
-    </style>
+		input,
+		select {
+			border: 1px solid #069;
+			height: 22px;
+			padding-left: 30px;
+			font-size: 16px;
+		}
+	</style>
 </head>
 
 <body bgcolor="">
-    <?php
+	<?php
 	if (isset($_POST['receipt'])) {
 		$receipt = (int) $_POST['receipt']; // Cast to integer for security
 		$i = 1;
@@ -126,8 +126,6 @@
 		}
 		return 'N/A';
 	}
-
-	if (isset($_POST['receipt'])):
 	?>
 	<?php if (isset($_POST['receipt'])): ?>
 		<br />
