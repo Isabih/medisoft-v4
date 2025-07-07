@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   loadData(); // Load services and patients when the page loads
   injectUpdatePatientModal(); // Inject the update patient modal when the page loads

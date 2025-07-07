@@ -67,7 +67,7 @@ class EncounterModel
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'diagnostic'
             INNER JOIN diag_client dc ON dc.id = ep.source_id AND dc.client_id = em.client_id AND dc.date = em.date
             LEFT JOIN diags d ON dc.diag_id = d.id 
-            WHERE ep.rhie_status = 2 
+            WHERE ep.rhie_status = 2 AND dc.deleted = 0
             AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
@@ -174,7 +174,7 @@ class EncounterModel
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'lab'
             INNER JOIN lab_results lr ON lr.test_id = ep.source_id AND lr.client_id = em.client_id AND lr.date = em.date
             LEFT JOIN acts a ON lr.exam_id = a.act_id
-            WHERE ep.rhie_status = 2
+            WHERE ep.rhie_status = 2 AND lr.deleted = 0
             AND em.type = 'encounterlabo' AND em.date = '$date' AND em.client_id = $client_id
 
         ";
