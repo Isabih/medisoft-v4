@@ -1,3 +1,4 @@
+
 <!-- <div id="historyPopup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 80%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);"> -->
 <div id="ncds_followup" class="modal"
 	style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
@@ -98,16 +99,16 @@
 											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $pressureVitals['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $pressureVitals['Height'] ?? 'N/A'; ?>
 										</div>
 
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?>
+												<?= $pressureVitals['Systolic'] . '/' . $pressureVitals['Diastolic'] ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -115,23 +116,25 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $flatLabResults[243] ?? 'Not Done'; ?>
-
+											<?= $flatLabResults['creatinine creatinine'] ?? 'Not Done'; ?><br>
 										</div>
+
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-											<?= $flatLabResults[23] ?? 'Not Done'; ?>
+											<?= $flatLabResults['proteinuries'] ?? 'Not Done'; ?>
 										</div>
+
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
 												&nbsp;<span style="border-bottom: 1px solid #000;">
-													<?= $flatLabResults[24] ?? 'Not Done'; ?>
+													<?= $flatLabResults['hiv'] ?? 'Not Done'; ?>
 												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
 									</div>
+
 
 								</div>
 							</fieldset>

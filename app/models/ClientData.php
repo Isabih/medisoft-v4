@@ -1,3 +1,4 @@
+
 <?php
 class ClientData
 {
@@ -11,9 +12,23 @@ class ClientData
 
 	public function getVitalSignsWithNames($clientId, $date)
 	{
-		$query = "SELECT cd.client_id, cd.value, cd.comment, cd.vitael_id, v.vitael, cd.date_admission, cd.date
-        FROM ncds cd 
-        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id WHERE cd.client_id = :client_id AND DATE(cd.date) = :date AND cd.vitael_id NOT IN (11, 12, 1, 2) ";
+		$query = "SELECT 
+			cd.client_id, 
+			cd.value, 
+			cd.comment, 
+			cd.vitael_id, 
+			v.vitael, 
+			cd.date_admission, 
+			cd.date
+		FROM ncds cd 
+		LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+		WHERE 
+			cd.client_id = :client_id 
+			AND DATE(cd.date) = :date 
+			AND cd.vitael_id NOT IN (11, 12, 1, 2)
+		";
+
+
 
 		error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
@@ -24,6 +39,35 @@ class ClientData
 
 		return $stmt;
 	}
+	// systolic, diastolic, BMI and height
+public function getVitalSignsPressureBmiHeight($clientId, $date)
+{
+    try {
+        $query = "SELECT 
+                    ncds.value,
+                    ncds.vitael_id,
+                    v.vitael AS name
+                FROM ncds
+                JOIN vitael_sign v ON ncds.vitael_id = v.id
+                WHERE ncds.client_id = :client_id
+                  AND DATE(ncds.date) = :date
+                  AND ncds.vitael_id IN (1, 2, 11, 12)
+        ";
+
+        error_log("🧪 Running vitals query for client_id=$clientId and date=$date");
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+        $stmt->bindParam(':date', $date);
+        $stmt->execute();
+
+        return $stmt;
+    } catch (PDOException $e) {
+        error_log("❌ SQL error in getVitalSignsPressureBmiHeight: " . $e->getMessage());
+        return null;
+    }
+}
+
 	public function getMonthlyVitalClassification($clientId)
 	{
 		$sql = "SELECT 
@@ -117,13 +161,21 @@ public function getVitalSignsPressureOnlyByMois($clientId, $mois)
 
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
-		$query = "SELECT lr.pos_neg_result,  lr.comment, lr.exam_id, lr.client_id, lr.date,n.mois
+	   $query = "SELECT 
+				lr.pos_neg_result,  
+				lr.comment, 
+				lr.exam_id, 
+				a.act AS exam_name,
+				lr.client_id, 
+				lr.date,
+				n.mois
 			FROM lab_results lr
 			LEFT JOIN ncds n ON n.client_id = lr.client_id 
-			AND n.exam_id = lr.exam_id 
-			AND DATE(n.date) = DATE(lr.date)
-			WHERE n.vitael_id IN (22, 23, 24) AND lr.client_id = :client_id 
-    ";
+				AND n.exam_id = lr.exam_id 
+				AND DATE(n.date) = DATE(lr.date)
+			LEFT JOIN acts a ON a.act_id = lr.exam_id
+			WHERE n.vitael_id IN (22, 23, 24) 
+				AND lr.client_id = :client_id ";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 
