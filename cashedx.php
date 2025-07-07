@@ -1,5 +1,5 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -72,52 +72,52 @@
 </head>
 
 <body>
+<<<<<<< HEAD
     <div class="row">
         <div class="col-md-5">
             <h3> Find an invoice</h3>
-            <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;"
-                cellspacing="0" cellpadding="0">
-                <form action="d.php" method="post">
-                    <tr>
-                        <th>RECEIPT#</th>
-                        <td><input type="text" value="" name="receipt"></td>
-                        <td><button class="button"><span>OK</span></button></td>
-                    </tr>
-                </form>
-            </table>
-        </div>
-        <div class="col-md-6">
-            <h3> Receipt printed </h3>
+        cellspacing="0" cellpadding="0">
+        <form action="d.php" method="post">
+          <tr>
+            <th>RECEIPT#</th>
+            <td><input type="text" value="" name="receipt"></td>
+            <td><button class="button"><span>OK</span></button></td>
+          </tr>
+        </form>
+      </table>
+    </div>
+    <div class="col-md-6">
+      <h3> Receipt printed </h3>
 
-            <table width="0" bgcolor="#CCCCCC" border="0"
-                style="font-size:15px; border-collapse: collapse;padding: 3px;" cellspacing="0" cellpadding="0">
-                <form action="" method="post">
-                    <tr>
-                        <th>Date :</th>
-                        <td><input type="date" value="<?= date('Y-m-d') ?>" name="finder"></td>
-                        <td><button class="button"><span>OK</span></button></td>
-                    </tr>
-                </form>
-            </table>
-            <div class="coment" style="padding: 5px; border-radius: 10px; box-shadow: 20px;">
-                <center>
-                    <table style="font-size:11px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999"
-                        cellspacing="0" cellpadding="0">
-                        <tr bgcolor="#CCCCCC">
-                            <td><strong>No</strong></td>
-                            <td><strong>NAMES</strong></td>
-                            <td><strong>CODE</strong></td>
-                            <td><strong>REC#</strong></td>
-                            <td><strong>ITEMS</strong></td>
-                            <td><strong>TOT</strong></td>
-                            <td><strong>DATE</strong></td>
-                            <td><strong>USER</strong></td>
-                        </tr>
-                        <?php
+      <table width="0" bgcolor="#CCCCCC" border="0"
+        style="font-size:15px; border-collapse: collapse;padding: 3px;" cellspacing="0" cellpadding="0">
+        <form action="" method="post">
+          <tr>
+            <th>Date :</th>
+            <td><input type="date" value="<?= date('Y-m-d') ?>" name="finder"></td>
+            <td><button class="button"><span>OK</span></button></td>
+          </tr>
+        </form>
+      </table>
+      <div class="coment" style="padding: 5px; border-radius: 10px; box-shadow: 20px;">
+        <center>
+          <table style="font-size:11px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999"
+            cellspacing="0" cellpadding="0">
+            <tr bgcolor="#CCCCCC">
+              <td><strong>No</strong></td>
+              <td><strong>NAMES</strong></td>
+              <td><strong>CODE</strong></td>
+              <td><strong>REC#</strong></td>
+              <td><strong>ITEMS</strong></td>
+              <td><strong>INSURANCE</strong></td>
 
+              <td><strong>TOT</strong></td>
+              <td><strong>DATE</strong></td>
+              <td><strong>USER</strong></td>
+            </tr>
+            <?php
 
             // Pagination logic
-            $limit = 125; // Number of rows per page
             $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
             if (isset($_POST['finder']) || $_GET['finder']) {
               $today = $_POST['finder'];

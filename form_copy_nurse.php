@@ -1584,16 +1584,16 @@ $service = $_GET['service'];
 
 			mysqli_stmt_close($stmt);
 			?>
-            <th colspan="3" width="449">
-                Treated By:
-                <?php if (!empty($nurse_names)): ?>
-                <u><b> <?php echo strtoupper(implode(', ', array_unique($nurse_names))); ?></b></u>
-                <?php else: ?>
-                <u><b>N/A</b></u>
-                <?php endif; ?>
-            </th>
+			<th colspan="3" width="449">
+				Treated By:
+				<?php if (!empty($nurse_names)): ?>
+					<u><b> <?php echo strtoupper(implode(', ', array_unique($nurse_names))); ?></b></u>
+				<?php else: ?>
+					<u><b>N/A</b></u>
+				<?php endif; ?>
+			</th>
 
-            <?php
+			<?php
 
 			if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE id = ?")) {
 				$stmt->bind_param("i", $nurse_id);

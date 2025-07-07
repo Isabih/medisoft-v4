@@ -79,6 +79,10 @@ async function fetchOrders(code, date, insu, cat) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
+    } else if (totalAmount > 0 && insu === "PRIVE") {
+      if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
+      if (printBtn) printBtn.style.display = "none";
+      if (payerBtn) payerBtn.style.display = "inline-block";
     } else {
       if (receiptBox) receiptBox.style.border = "solid 3px #000000";
       if (payerBtn) payerBtn.style.display = "none";
