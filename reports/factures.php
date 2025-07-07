@@ -1,7 +1,3 @@
-<?php
-// PDO Connection
-include '../link.php';
-?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 
@@ -65,7 +61,6 @@ include '../link.php';
               <th>UBF</th>
               <th>EDEN CARE</th>
             </tr>
-
             <?php
             $i = 0;
             $stmt = $dbh->query("SELECT DISTINCT period FROM orders ORDER BY period DESC");
