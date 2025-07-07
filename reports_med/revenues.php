@@ -31,6 +31,7 @@ ini_set('max_execution_time', 30000);
     }
   </style>
 </head>
+
 <body>
   <?php include "sections/sidenav.html"; ?>
   <div class="container-fluid">
@@ -275,4 +276,5 @@ ini_set('max_execution_time', 30000);
   }
   ?>
 </body>
+
 </html>

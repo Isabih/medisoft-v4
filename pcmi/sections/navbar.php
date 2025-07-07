@@ -6,12 +6,12 @@
 		<div class="col-md-2 col-sm-6 col-xs-12">
 			<p class="h6 pt-4">
 				&emsp;<?php
-							if (isset($_SESSION['name'])) {
-								echo substr($_SESSION['name'], 0, 28);
-							} else {
-								echo "login again please.";
-							}
-							?>
+						if (isset($_SESSION['name'])) {
+							echo substr($_SESSION['name'], 0, 28);
+						} else {
+							echo "login again please.";
+						}
+						?>
 			</p>
 			<!-- &emsp;&emsp;&emsp;<small class="font-weight-bold h6"><?= $sub_heading ?></small> -->
 		</div>
