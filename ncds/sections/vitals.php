@@ -1,3 +1,4 @@
+
 <?php
 
 //alert 
@@ -126,6 +127,18 @@ if (!is_array($dataDecoded)) {
 	die("Decoded data is not an array.");
 }
 $monthlyVitalsByMois = $dataDecoded['monthly_severity_17'] ?? array_fill(0, 37, '');
+$pressureVitals = [];
+
+$expectedKeys = ['BMI', 'Height', 'Systolic', 'Diastolic'];
+
+if (isset($dataDecoded['pressure_bmi_height']) && is_array($dataDecoded['pressure_bmi_height'])) {
+	foreach ($dataDecoded['pressure_bmi_height'] as $key => $value) {
+		if (in_array($key, $expectedKeys)) {
+			$pressureVitals[$key] = $value ?? null;
+		}
+	}
+}
+
 
 // Process vitals
 $vitals = [];
@@ -140,6 +153,7 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 
 		$vitaelId = $row['vitael_id'];
 		$vitaelKey = $row['vitael'];
+		
 
 		// if ($vitaelId == 10) {
 		// 	// Map conditions for vitael_id == 10
@@ -247,21 +261,20 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 	}
 }
 // trial
-$flatLabResults = []; // For simple display only
+$flatLabResults = [];
 
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
 	foreach ($dataDecoded['lab_results'] as $lab) {
-		$examId = (int)$lab['vitael_id'];
+		if (!isset($lab['exam_name'])) continue;
 
-		// Skip if not within window
-		if (isset($lab['within_window']) && !$lab['within_window']) {
-			continue;
-		}
+		$examName = strtolower(trim($lab['exam_name'])); // normalize
 
-		// Pick the first valid result
-		if (!isset($flatLabResults[$examId]) && isset($lab['pos_neg_result'])) {
+		// Optional: skip old results (you said not needed now)
+		// if (isset($lab['within_window']) && !$lab['within_window']) continue;
+
+		if (!isset($flatLabResults[$examName]) && isset($lab['pos_neg_result'])) {
 			if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-				$flatLabResults[$examId] = $lab['comment'];
+				$flatLabResults[$examName] = $lab['comment'];
 			} else {
 				$status = match ((int)$lab['pos_neg_result']) {
 					1 => 'Positive',
@@ -269,11 +282,9 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 					4 => 'Not Done',
 					default => 'Unknown'
 				};
-				$flatLabResults[$examId] = $status;
+				$flatLabResults[$examName] = $status;
 			}
 		}
 	}
 }
 
-// Debug print to verify structure - remove in production
-// echo '<pre>' . print_r($labResults, true) . '</pre>';
