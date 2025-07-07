@@ -3,12 +3,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>Untitled Document</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Untitled Document</title>
 </head>
 
 <body>
-	<?php
+    <?php
 	$receipt = $row['receipt_id'];
 	$products3 = "SELECT r.receipt_id, r.client_id,r.active,r.receipt_date, p.beneficiary
     FROM receipts r
@@ -27,12 +27,12 @@
 		$cname = $row3['beneficiary'];
 	}
 	?>
-	<font size="-1" face="Tahoma, Geneva, sans-serif">
-		<td> <?php echo $cname; ?></td>
-		<td> <?php echo $client_id; ?></td>
-		<td> <?php echo $receipt; ?></td>
-		<td>
-			<?php
+    <font size="-1" face="Tahoma, Geneva, sans-serif">
+        <td> <?php echo $cname; ?></td>
+        <td> <?php echo $client_id; ?></td>
+        <td> <?php echo $receipt; ?></td>
+        <td>
+            <?php
 			$med = 0;
 			$tot_not = 0;
 			$tm = 0;
@@ -166,14 +166,14 @@
 				$bt = $med + $tm + $consomable + $act;
 				echo $bt . ' RWF';
 				?>
-			</strong>
-		</td>
-		<td><?php echo $date; ?></td>
-		<td><?php echo $user; ?></td>
-		<?php
+            </strong>
+        </td>
+        <td><?php echo $date; ?></td>
+        <td><?php echo $user; ?></td>
+        <?php
 		$bigt += $bt;
 		?>
-	</font>
+    </font>
 </body>
 
 </html>
