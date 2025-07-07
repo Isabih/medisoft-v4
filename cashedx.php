@@ -109,6 +109,8 @@
               <td><strong>CODE</strong></td>
               <td><strong>REC#</strong></td>
               <td><strong>ITEMS</strong></td>
+              <td><strong>INSURANCE</strong></td>
+
               <td><strong>TOT</strong></td>
               <td><strong>DATE</strong></td>
               <td><strong>USER</strong></td>
