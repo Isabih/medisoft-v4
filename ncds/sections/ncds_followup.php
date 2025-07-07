@@ -98,7 +98,7 @@
 											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $pressureBmiHeight['BMI'] ?? 'N/A'; ?>
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $pressureVitals['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $pressureVitals['Height'] ?? 'N/A'; ?>
@@ -115,23 +115,25 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $flatLabResults[243] ?? 'Not Done'; ?>
-
+											<?= $flatLabResults['creatinine creatinine'] ?? 'Not Done'; ?><br>
 										</div>
+
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-											<?= $flatLabResults[23] ?? 'Not Done'; ?>
+											<?= $flatLabResults['proteinuries'] ?? 'Not Done'; ?>
 										</div>
+
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
 												&nbsp;<span style="border-bottom: 1px solid #000;">
-													<?= $flatLabResults[24] ?? 'Not Done'; ?>
+													<?= $flatLabResults['hiv'] ?? 'Not Done'; ?>
 												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
 									</div>
+
 
 								</div>
 							</fieldset>

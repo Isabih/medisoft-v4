@@ -173,7 +173,7 @@ function card_output_labo($title, $code)
       <?php
       $i = 0;
       $date = date('Y-m-d');
-      $products = "SELECT act,unityp,act_id,item_id FROM acts, orders WHERE  acts.act_id=orders.item_id AND act_id NOT IN (269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691) AND type='LABORATOIRE' AND client_id=$code AND orders.date='$date' AND orders.active=1 ORDER BY time ASC ";
+      $products = "SELECT act,unityp,act_id,item_id FROM acts, orders WHERE  acts.act_id=orders.item_id AND act_id NOT IN (269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691) AND type='LABORATOIRE' AND client_id=$code AND orders.date='$date' AND orders.active=1 AND orders.deleted = 0 ORDER BY time ASC ";
       $retval = mysqli_query($link, $products);
 
       if (!$retval) {
