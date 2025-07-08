@@ -9,35 +9,35 @@ class ClientData
 		$this->conn = $db;
 	}
 
-	public function getVitalSignsWithNames($clientId, $date)
-	{
-		$query = "SELECT 
-			cd.client_id, 
-			cd.value, 
-			cd.comment, 
-			cd.vitael_id, 
-			v.vitael, 
-			cd.date_admission, 
-			cd.date
-		FROM ncds cd 
-		LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-		WHERE 
-			cd.client_id = :client_id 
-			AND DATE(cd.date) = :date 
-			AND cd.vitael_id NOT IN (11, 12, 1, 2)
-		";
+public function getVitalSignsWithNames($clientId, $date)
+{
+	$query = "SELECT 
+		cd.client_id, 
+		cd.value, 
+		cd.comment, 
+		cd.vitael_id, 
+		v.vitael, 
+		cd.date_admission, 
+		cd.date
+	FROM ncds cd 
+	LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+	WHERE 
+		cd.client_id = :client_id 
+		AND DATE(cd.date) = :date 
+		AND cd.vitael_id NOT IN (11, 12, 1, 2)
+	";
 
 
 
-		error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
+	error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
-		$stmt = $this->conn->prepare($query);
-		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->bindParam(':date', $date);
-		$stmt->execute();
+	$stmt = $this->conn->prepare($query);
+	$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+	$stmt->bindParam(':date', $date);
+	$stmt->execute();
 
-		return $stmt;
-	}
+	return $stmt;
+}
 	// systolic, diastolic, BMI and height
 public function getVitalSignsPressureBmiHeight($clientId, $date)
 {
@@ -67,70 +67,71 @@ public function getVitalSignsPressureBmiHeight($clientId, $date)
     }
 }
 
-	public function getMonthlyVitalClassification($clientId)
-	{
-		$sql = "SELECT 
-			cd21.client_id,
-			cd21.mois,
-			cd17.value ,
-			v17.vitael 		
-		FROM ncds cd21
-		LEFT JOIN ncds cd17 
-			ON cd21.client_id = cd17.client_id
-			AND cd21.mois = cd17.mois
-			AND cd17.vitael_id = 17
-		LEFT JOIN vitael_sign v17 ON cd17.vitael_id = v17.id
-		WHERE cd21.client_id = :client_id
-			AND cd21.vitael_id = 21
-			AND cd21.mois != 99
-		ORDER BY cd21.mois;
-		";
+public function getMonthlyVitalClassification($clientId)
+{
+	$sql = "SELECT 
+		cd21.client_id,
+		cd21.mois,
+		cd17.value ,
+		v17.vitael 		
+	FROM ncds cd21
+	LEFT JOIN ncds cd17 
+		ON cd21.client_id = cd17.client_id
+		AND cd21.mois = cd17.mois
+		AND cd17.vitael_id = 17
+	LEFT JOIN vitael_sign v17 ON cd17.vitael_id = v17.id
+	WHERE cd21.client_id = :client_id
+		AND cd21.vitael_id = 21
+		AND cd21.mois != 99
+	ORDER BY cd21.mois;
+	";
 
-		$stmt = $this->conn->prepare($sql);
+	$stmt = $this->conn->prepare($sql);
+	$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+	$stmt->execute();
+
+	return $stmt;
+}
+
+public function getVitalSignsPressureOnlyAllMois($clientId)
+	{
+				$query = "SELECT 
+			cd.client_id,
+			cd.value,
+			cd.comment,
+			cd.vitael_id,
+			v.vitael,
+			cd.date_admission,
+			cd.date,
+			(
+				SELECT n.mois 
+				FROM ncds n
+				WHERE n.client_id = cd.client_id
+				AND n.vitael_id = 21
+				AND n.date <= cd.date
+				ORDER BY n.date DESC
+				LIMIT 1
+			) AS mois,
+			CASE 
+				WHEN cd.vitael_id = 19 AND cd.value = 1 THEN 'tight_1'
+				WHEN cd.vitael_id = 19 AND cd.value = 2 THEN 'tight_2'
+				WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
+				WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
+				ELSE 'normal'
+			END AS display_type
+		FROM ncds cd
+		LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
+		WHERE cd.client_id = :client_id
+		AND cd.vitael_id IN (11, 12, 19)
+		ORDER BY mois ASC, cd.date ASC
+			";
+
+		$stmt = $this->conn->prepare($query);
 		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
 		$stmt->execute();
 
 		return $stmt;
 	}
-
-public function getVitalSignsPressureOnlyAllMois($clientId)
-{
-    $query = "SELECT 
-    cd.client_id,
-    cd.value,
-    cd.comment,
-    cd.vitael_id,
-    v.vitael,
-    cd.date_admission,
-    cd.date,
-    (
-        SELECT mois FROM ncds 
-        WHERE client_id = cd.client_id 
-          AND vitael_id = 21 
-        ORDER BY date DESC 
-        LIMIT 1
-    ) AS mois,
-    CASE 
-        WHEN cd.vitael_id = 19 AND cd.value = 1 THEN 'tight_1'
-        WHEN cd.vitael_id = 19 AND cd.value = 2 THEN 'tight_2'
-        WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
-        WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
-        ELSE 'normal'
-    END AS display_type
-FROM ncds cd
-LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
-WHERE cd.client_id = :client_id
-  AND cd.vitael_id IN (11, 12, 19)
-ORDER BY mois ASC, cd.date ASC
-
-";
-
-    $stmt = $this->conn->prepare($query);
-    $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-    $stmt->execute();
-
-    return $stmt;
-}
 
 
 
@@ -177,9 +178,8 @@ ORDER BY mois ASC, cd.date ASC
 			LEFT JOIN ncds n ON n.client_id = lr.client_id 
 				AND n.exam_id = lr.exam_id 
 				AND DATE(n.date) = DATE(lr.date)
-			LEFT JOIN acts a ON a.act_id = lr.exam_id
-			WHERE n.vitael_id IN (22, 23, 24) 
-				AND lr.client_id = :client_id ";
+			LEFT JOIN acts a ON a.act_id = lr.exam_id WHERE
+			lr.client_id = :client_id";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 
