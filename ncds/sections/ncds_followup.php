@@ -115,7 +115,9 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $flatLabResults['creatinine creatinine'] ?? 'Not Done'; ?><br>
+								          
+
+											<?= $flatLabResults['creatinine'] ?? 'Not Done'; ?><br>
 										</div>
 
 										<div class="p-1 bd-highlight">
