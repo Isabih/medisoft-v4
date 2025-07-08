@@ -183,38 +183,13 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 	}
 }
 // Process pressure
-$monthlyPressure = [];
-
-if (!empty($pressureJson)) {
-    $pressureData = json_decode($pressureJson, true);
-
-    foreach ($pressureData['vitals'] as $row) {
-        if (!isset($row['date'], $row['vitael_id'], $row['value'])) continue;
-
-        $timestamp = strtotime($row['date']);
-        if (!$timestamp) continue;
-
-        // Calculate 'mois' directly if present, else derive relative month
-        $month = isset($row['mois']) ? (int)$row['mois']
-               : (int)floor(($timestamp - min(array_map(fn($r)=>strtotime($r['date']), $pressureData['vitals']))) / (30*24*60*60));
-
-        $vitaelId = (int)$row['vitael_id'];
-        $value = $row['value'];
-
-        $mp =& $monthlyPressure[$month];
-        if (!isset($mp)) $mp = [];
-
-        if ($vitaelId === 19) {
-            $mp['diagnosis_value'] = (int)$value;
-        }
-        if ($vitaelId === 11) {
-            $mp['systolic'] = $value;
-        }
-        if ($vitaelId === 12) {
-            $mp['diastolic'] = $value;
-        }
-    }
+// Get monthly pressure directly from API result
+$monthlyPressure = $dataDecoded['monthly_pressure'] ?? array_fill(0, 37, []);
+if (!is_array($monthlyPressure)) {
+    $monthlyPressure = array_fill(0, 37, []);
 }
+
+
 
 
 
@@ -227,9 +202,9 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 		$examId = (int)$lab['vitael_id'];
 
 		// Skip if not within window
-		if (isset($lab['within_window']) && !$lab['within_window']) {
-			continue;
-		}
+		// if (isset($lab['within_window']) && !$lab['within_window']) {
+		// 	continue;
+		// }
 
 		// Skip if mois not set
 		if (!isset($lab['mois'])) {
