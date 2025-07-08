@@ -239,27 +239,39 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 $flatLabResults = [];
 
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
-	foreach ($dataDecoded['lab_results'] as $lab) {
-		if (!isset($lab['exam_name'])) continue;
+    foreach ($dataDecoded['lab_results'] as $lab) {
+        // Debug: dump all labs with exam_id 141
+        if (isset($lab['exam_id']) && (string)$lab['exam_id'] === '141') {
+            // var_dump($lab);
+        }
 
-		$examName = strtolower(trim($lab['exam_name'])); // normalize
+        if (!isset($lab['pos_neg_result'])) {
+            continue;
+        }
+        if (!isset($lab['exam_id']) && !isset($lab['exam_name'])) {
+            continue;
+        }
 
-		// Optional: skip old results (you said not needed now)
-		// if (isset($lab['within_window']) && !$lab['within_window']) continue;
+        $examId = isset($lab['exam_id']) ? (string)$lab['exam_id'] : null;
+        $examName = isset($lab['exam_name']) ? strtolower(trim($lab['exam_name'])) : null;
 
-		if (!isset($flatLabResults[$examName]) && isset($lab['pos_neg_result'])) {
-			if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-				$flatLabResults[$examName] = $lab['comment'];
-			} else {
-				$status = match ((int)$lab['pos_neg_result']) {
-					1 => 'Positive',
-					3 => 'Negative',
-					4 => 'Not Done',
-					default => 'Unknown'
-				};
-				$flatLabResults[$examName] = $status;
-			}
-		}
-	}
+        if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
+            $result = is_array($lab['comment']) ? implode(', ', $lab['comment']) : $lab['comment'];
+        } else {
+            $result = match ((int)$lab['pos_neg_result']) {
+                1 => 'Positive',
+                3 => 'Negative',
+                4 => 'Not Done',
+                default => 'Unknown'
+            };
+        }
+
+        if ($examId !== null && $examId !== '') {
+            $flatLabResults[$examId] = $result;
+        }
+        if ($examName !== null && $examName !== '') {
+            $flatLabResults[$examName] = $result;
+        }
+    }
 }
 
