@@ -24,12 +24,14 @@ try {
     $result = $controller->getVitalSignsByMois($clientId, $mois, $date);
 
     echo json_encode([
-        'success' => true,
-        'vitals' => $result['vitals'],
-        'pressure_bmi_height' => $result['pressure_bmi_height'] ?? [],
-        'lab_results' => $result['lab_results'] ?? [],
-        'monthly_severity_17' => $result['monthly_severity_17']
-    ]);
+    'success' => true,
+    'vitals' => $result['vitals'],
+    'pressure_bmi_height' => $result['pressure_bmi_height'] ?? [],
+    'lab_results' => $result['lab_results'] ?? [],
+    'monthly_severity_17' => $result['monthly_severity_17'] ?? [],
+    'monthly_pressure' => $result['monthly_pressure'] ?? []  // ✅ New line
+]);
+
 } catch (Exception $e) {
     error_log("❌ Exception: " . $e->getMessage());
     http_response_code(500);
