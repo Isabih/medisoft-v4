@@ -93,40 +93,45 @@ public function getVitalSignsPressureBmiHeight($clientId, $date)
 		return $stmt;
 	}
 
-public function getVitalSignsPressureOnlyByMois($clientId, $mois)
+public function getVitalSignsPressureOnlyAllMois($clientId)
 {
-    $query = "
-        SELECT 
-            cd.client_id,
-            cd.value,
-            cd.comment,
-            cd.vitael_id,
-            v.vitael,
-            cd.date_admission,
-            cd.date,
-            cd.mois,
-            CASE 
-                WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
-                WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
-                ELSE 'normal'
-            END AS display_type
-        FROM ncds cd 
-        LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-        WHERE cd.client_id = :client_id 
-          AND cd.vitael_id IN (11, 12, 19)  -- systolic, diastolic, diagnosis only
-          AND cd.mois = :mois
-        ORDER BY cd.vitael_id ASC, cd.date ASC
-    ";
+    $query = "SELECT 
+    cd.client_id,
+    cd.value,
+    cd.comment,
+    cd.vitael_id,
+    v.vitael,
+    cd.date_admission,
+    cd.date,
+    (
+        SELECT mois FROM ncds 
+        WHERE client_id = cd.client_id 
+          AND vitael_id = 21 
+        ORDER BY date DESC 
+        LIMIT 1
+    ) AS mois,
+    CASE 
+        WHEN cd.vitael_id = 19 AND cd.value = 1 THEN 'tight_1'
+        WHEN cd.vitael_id = 19 AND cd.value = 2 THEN 'tight_2'
+        WHEN cd.vitael_id = 19 AND cd.value = 3 THEN 'tight_3'
+        WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'tight_4'
+        ELSE 'normal'
+    END AS display_type
+FROM ncds cd
+LEFT JOIN vitael_sign v ON cd.vitael_id = v.id
+WHERE cd.client_id = :client_id
+  AND cd.vitael_id IN (11, 12, 19)
+ORDER BY mois ASC, cd.date ASC
 
-    error_log("✅ Fetching pressure vitals for client_id=$clientId at mois=$mois");
+";
 
     $stmt = $this->conn->prepare($query);
     $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-    $stmt->bindParam(':mois', $mois, PDO::PARAM_INT);
     $stmt->execute();
 
     return $stmt;
 }
+
 
 
 
