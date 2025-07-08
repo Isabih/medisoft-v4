@@ -57,6 +57,7 @@ function getClientInfo($code)
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
 function getClientService($code, $date)
 {
   require_once  __DIR__ . '/../../link2.php';
@@ -94,6 +95,7 @@ function not_completed($link, $date, $service_id)
     return 0;
   }
 }
+
 // Function to get the number of patients with lab results
 function getLabResultsCount($link, $date, $service_id)
 {
@@ -175,3 +177,50 @@ function getGreatestMois($link, $client_id)
   return null;
 }
 
+function getNurseByDiagnostic($client_id){
+  require_once  __DIR__ . '/../../link2.php';
+
+  try {
+    $db = new Database();
+    $conn = $db->connect();
+
+    // a name of the nurse who has worked with this client
+    $sql = "SELECT DISTINCT user FROM diag_client WHERE client_id = :client_id AND user IS NOT NULL";
+    $stmt = $conn->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    $stmt->execute();
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($result) {
+      return $result['user'];
+    }
+    return null; // No nurse found
+  } catch (PDOException $e) {
+    return ["error" => "DB error: " . $e->getMessage()];
+  }
+}
+
+function getNurseByDiagnosticID($client_id){
+  require_once  __DIR__ . '/../../link2.php';
+
+  try {
+    $db = new Database();
+    $conn = $db->connect();
+
+    // a name of the nurse who has worked with this client
+    $sql = "SELECT id FROM diag_client dc
+    LEFT JOIN users u ON dc.user = u.fullname
+    WHERE client_id = :client_id AND user IS NOT NULL";
+    $stmt = $conn->prepare($sql);
+    $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
+    $stmt->execute();
+    $result = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($result) {
+      return $result['user'];
+    }
+    return null; // No nurse found
+  } catch (PDOException $e) {
+    return ["error" => "DB error: " . $e->getMessage()];
+  }
+}
