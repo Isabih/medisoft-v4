@@ -57,21 +57,25 @@ if ($client_id) {
         <?php endfor; ?>
     </tr>
     <tr>
-    <?php 
-    for ($m = 0; $m <= 36; $m++):
-        $pressureData = $monthlyPressure[$m] ?? [];
+   <tr>
+		<?php
+			for ($m = 0; $m <= 36; $m++) {
+				$data = $monthlyPressure[$m] ?? [];
 
-        if (
-            isset($pressureData['diagnosis_value']) && $pressureData['diagnosis_value'] == 2 &&
-            !empty($pressureData['systolic']) && !empty($pressureData['diastolic'])
-        ) {
-            $display = htmlspecialchars($pressureData['systolic'] . '/' . $pressureData['diastolic']);
-        } else {
-            $display = '<span style="color:#ccc;">-</span>';
-        }
-    ?>
-        <td><?= $display ?></td>
-    <?php endfor; ?>
+				if (
+					isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+					$data['diagnosis_value'] === 2 &&
+					is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+				) {
+					echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+				} else {
+					echo '<td><span style="color:#ccc;">-</span></td>';
+				}
+			}
+        ?>
+
+
+        <td></td>	
 </tr>
     <tr style="font-size: medium;">
         <?php for ($m = 0; $m <= 36; $m++): ?>

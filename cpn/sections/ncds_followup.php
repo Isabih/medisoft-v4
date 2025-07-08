@@ -113,7 +113,7 @@
 
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
+											&nbsp;<b>CREATININE</b>&nbsp;:&nbsp;
 											<?= $labResults[296] ?? 'Not Done'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
