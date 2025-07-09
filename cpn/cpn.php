@@ -223,14 +223,14 @@ include 'php/fun-opd.php';
                                 </script>
 
                             </div>
-                            <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName6Div" type="button" role="tab"
-                                aria-controls="v-GroupName6Div" aria-selected="false">
-                                HIV Testing</button>
-
                             <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName7Div" type="button" role="tab"
                                 aria-controls="v-GroupName7Div" aria-selected="false">
+                                HIV Testing</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName8Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName8Div" type="button" role="tab"
+                                aria-controls="v-GroupName8Div" aria-selected="false">
                                 Observation</button>
                         </div>
 
@@ -276,12 +276,12 @@ include 'php/fun-opd.php';
                                                             </div>
                                                         </div>
                                                         <div class="mr-8">
-                                                        
-                                                                yes
-                                                                <input type="radio" name="hiv_selection" id="">
-                                                                no
-                                                                <input type="radio" name="hiv_selection" id="">
-                                                            
+
+                                                            yes
+                                                            <input type="radio" name="hiv_selection" id="">
+                                                            no
+                                                            <input type="radio" name="hiv_selection" id="">
+
                                                         </div>
 
                                                     </div>
@@ -356,8 +356,8 @@ include 'php/fun-opd.php';
                                             <details>
                                                 <summary>
                                                     <br>
-                                                   <input type="text" class="form-control" id="age_gest" name="age_gest" placeholder="insert age gest" required>
-                                                     &nbsp;<input type="text" class="form-control" id="MUAC" name="MUAC" placeholder="insert MUAC" required><br>
+                                                    <input type="text" class="form-control" id="age_gest" name="age_gest" placeholder="insert age gest" required>
+                                                    &nbsp;<input type="text" class="form-control" id="MUAC" name="MUAC" placeholder="insert MUAC" required><br>
                                                 </summary>
                                             </details>
                                         </div>
@@ -365,14 +365,14 @@ include 'php/fun-opd.php';
                                         <div class="col-md-4">
                                             <details>
                                                 <summary>
-                                               <br>risk factors <br><textarea required></textarea>
+                                                    <br>risk factors <br><textarea required></textarea>
                                                 </summary>
                                             </details>
                                         </div>
                                         <div class="col-md-4">
                                             <details>
                                                 <summary>
-                                                urinary infection<br>
+                                                    urinary infection<br>
                                                     N
                                                     <input type="radio" name="hiv_selection" id="">
                                                     P
@@ -414,14 +414,44 @@ include 'php/fun-opd.php';
                                 <section class="questions">
                                     <div class="row">
                                         <div class="col-md-4">
-                                            <summary style="width:250%; height:180%">
-                                                <label>observation</label><br>
-                                                <textarea style="width:70%; height:70%"></textarea>
-                                            </summary>
+                                            <details>
+                                                <summary>
+                                                    PPFP Counselling<br>
+                                                    yes
+                                                    <input type="radio" name="yes" id="">
+                                                    no
+                                                    <input type="radio" name="no" id="">
+                                                    <br>
+                                                </summary>
+                                            </details>
                                         </div>
-                                    </div>
+                                        <div class="col-md-4">
+                                            <details>
+                                                <summary>
+                                                    <label> if, Yes</label>
+                                                    <select class="form-control " id="term" name="term" required>
+                                                        <option value="" selected>-- Select FP method --</option>
+                                                        <option id=ip value="ip">IP </option>
+                                                        <option id=pc value="pc">PC </option>
+                                                        <option id=s value="s">S </option>
+                                                        <option id=i value="i">I </option>
+                                                        <option id=cm value="cm">CM </option>
+                                                        <option id=cf value="cf">CF </option>
+                                                        <option id=b value="b">B </option>
+                                                        <option id=a value="a">A </option>
+                                                        <option id=lam value="lam">LAM </option>
+                                                        <option id=cl value="cl">CL </option>
+                                                        <option id=m value="m">M </option>
+                                                        <option id=t value="t">T </option>
+                                                        <option id=v value="v">V </option>
+
+                                                    </select>
+                                                </summary>
+                                            </details>
+                                        </div>
                                 </section>
                             </div>
+
                             <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
                                 aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
                                 <section class="questions">
@@ -447,6 +477,100 @@ include 'php/fun-opd.php';
                                             </summary>
                                         </div>
                                     </div>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
+                                aria-labelledby="v-GroupName7Div-tab" style="height: 220px;">
+                                <section class="questions">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <details>
+                                                <summary>
+                                                    Si positive,femme deja sous ARV<br>
+                                                    yes
+                                                    <input type="radio" name="arv" id="arv">
+                                                    no
+                                                    <input type="radio" name="arv" id="arv">
+                                                    <br>
+                                                </summary>
+                                            </details><br>
+                                            <details>
+                                                <summary>
+                                                    Test VIH du partenaire<br>
+                                                    N
+                                                    <input type="radio" name="hiv_selection" id="">
+                                                    P
+                                                    <input type="radio" name="hiv_selection" id="">
+                                                    <br>
+                                                    <input type="date" class="form-control" id="date" name="date" required>
+                                                </summary>
+                                            </details>
+
+                                        </div>
+                                        <div class="col-md-4 ">
+                                               <details>
+                                                <summary>
+                                                   Refere dans le service de PMTCT<br>
+                                                    yes
+                                                    <input type="radio" name="PMTCT" id="PMTCT">
+                                                    no
+                                                    <input type="radio" name="PMTCT" id="PMTCT">
+                                                    <br>
+                                                </summary>
+                                            </details>
+                                            <br>
+                                            <details>
+                                                <summary>
+                                                    Test Syphillis partenaire<br>
+                                                    N
+                                                    <input type="radio" name="Syphillis" id="Syphillis">
+                                                    P
+                                                    <input type="radio" name="Syphillis" id="Syphillis">
+                                                    <br>
+                                                    <input type="date" class="form-control" id="date" name="date" required>
+                                                </summary>
+                                            </details>
+                                         
+                                        </div>
+                                        <div class="col-md-4 ">
+                                            <details>
+                                                <summary>
+                                                    2 eme test HIV<br>
+                                                    N
+                                                    <input type="radio" name="Syphillis" id="Syphillis">
+                                                    P
+                                                    <input type="radio" name="Syphillis" id="Syphillis">
+                                                    <br>
+                                                    <input type="date" class="form-control" id="date" name="date" required>
+                                                </summary>
+                                            </details>
+                                            <details>
+                                                <summary>
+                                                    3 eme test HIV<br>
+                                                    N
+                                                    <input type="radio" name="Syphillis" id="Syphillis">
+                                                    P
+                                                    <input type="radio" name="Syphillis" id="Syphillis">
+                                                    <br>
+                                                    <input type="date" class="form-control" id="date" name="date" required>
+                                                </summary>
+                                            </details>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
+                                aria-labelledby="v-GroupName8Div-tab" style="height: 220px;">
+                                <section class="questions">
+                                    <div class="row">
+                                        <div class="row">
+                                            <div class="col-md-4" style="background-color: #F5F8F8FF;">
+                                                <summary style="width:300%; height:180%">
+                                                    <label>observation</label><br>
+                                                    <textarea style="width:300%; height:50%"></textarea>
+                                                </summary>
+                                            </div>
+                                        </div>
                                 </section>
                             </div>
 
