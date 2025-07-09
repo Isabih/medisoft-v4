@@ -267,26 +267,21 @@ include 'php/fun-opd.php';
                                         <div class="col-md-4 ">
                                             <summary>
                                                 <input type="text" class="form-control" id="martial" name="text" placeholder="martial status" required>
-                                                <fieldset class="col-md-5 border" style="font-size:16px; width: 90%;">
-                                                    <legend class="text-info" style="font-size:medium;">born</legend>
+                                                <fieldset class="col-md-12 border" style="font-size:16px; width: 150%;">
+                                                    <legend class="text-info" style="font-size:medium;width: 150%;">born</legend>
                                                     <div class="d-flex">
-                                                        <div class="mr-4" style="width: 50%;">
+                                                        <div class="mr-8">
                                                             <div class="p-1 bd-highlight">
-                                                                &nbsp;<nput type="text" class="form-control" id="gravity" name="text" placeholder="gravity" required>
+                                                                &nbsp;<input type="date" class="form-control" id="gravity" name="text" placeholder="gravity" required>
                                                             </div>
-                                                            <div class="p-1 bd-highlight">
-                                                                &nbsp;<nput type="text" class="form-control" id="gravity" name="text" placeholder="gravity" required>
-                                                            </div>
-
                                                         </div>
-                                                        <div class="ml-4" style="width: 50%;">
-                                                            <div class="p-1 bd-highlight">
-                                                                &nbsp;<nput type="text" class="form-control" id="gravity" name="text" placeholder="gravity" required>
-                                                            </div>
-                                                            <div class="p-1 bd-highlight">
-                                                                &nbsp;<nput type="text" class="form-control" id="gravity" name="text" placeholder="gravity" required>
-                                                            </div>
-
+                                                        <div class="mr-8">
+                                                        
+                                                                yes
+                                                                <input type="radio" name="hiv_selection" id="">
+                                                                no
+                                                                <input type="radio" name="hiv_selection" id="">
+                                                            
                                                         </div>
 
                                                     </div>
@@ -360,42 +355,33 @@ include 'php/fun-opd.php';
                                         <div class="col-md-4">
                                             <details>
                                                 <summary>
-                                                    accompagnment<br>
-                                                    yes
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    no
-                                                    <input type="radio" name="hiv_selection" id="">
                                                     <br>
-
-                                                    <labe>visit on conduct</labe>
-                                                    <select class="form-control " id="term" name="term" required>
-                                                        <option value="" selected>-- Select conduct --</option>
-                                                        <option id=1 value="1">1st conduct</option>
-                                                        <option id=2 value="2">2nd conduct </option>
-                                                        <option id=3 value="3">3rd conduct</option>
-
-                                                    </select>
+                                                   <input type="text" class="form-control" id="age_gest" name="age_gest" placeholder="insert age gest" required>
+                                                     &nbsp;<input type="text" class="form-control" id="MUAC" name="MUAC" placeholder="insert MUAC" required><br>
                                                 </summary>
                                             </details>
                                         </div>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
+
                                         <div class="col-md-4">
                                             <details>
                                                 <summary>
-                                                    HIV to accompagnment
-                                                    <select class="form-control " id="term" name="term" required>
-                                                        <option value="" selected>-- Select result --</option>
-                                                        <option id=1 value="1">Positif</option>
-                                                        <option id=2 value="2">Negatif </option>
-                                                        <option id=3 value="3">Pas fait</option>
-                                                    </select>
-                                                    <br>
-                                                    F
+                                               <br>risk factors <br><textarea required></textarea>
+                                                </summary>
+                                            </details>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <details>
+                                                <summary>
+                                                urinary infection<br>
+                                                    N
                                                     <input type="radio" name="hiv_selection" id="">
                                                     P
+                                                    <input type="radio" name="hiv_selection" id="">
+                                                    <br>
+                                                    Provision of folic acid<br>
+                                                    Y
+                                                    <input type="radio" name="hiv_selection" id="">
+                                                    N
                                                     <input type="radio" name="hiv_selection" id="">
                                                 </summary>
                                             </details>
