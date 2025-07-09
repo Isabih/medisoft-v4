@@ -41,54 +41,188 @@ if ($client_id) {
 ?>
 
 <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
-    <tr>
-        <th colspan="37" style="text-align:center;">DIABETES</th>
-    </tr>
-    <tr style="font-size: small;">
-        <?php for ($m = 0; $m <= 36; $m++): ?>
+  <tr>
+    <th colspan="37" style="text-align:center;">DIABETES</th>
+  </tr>
+  <tr style="font-size: small;">
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php if ($m === 0): ?>
+        <td style="text-align: center; font-weight: bold; background-color: #e0e0e0;">Month 0</td>
+      <?php elseif ($m % 12 === 0): ?>
+        <td colspan="5" style="text-align: center; font-weight: bold; background-color: #f0f0f0;">
+          Month <?= $m ?>
+        </td>
+      <?php elseif ($m % 6 === 0): ?>
+        <td colspan="3" style="text-align: center; font-weight: bold; background-color: #f0f0f0;">
+          Month <?= $m ?>
+        </td>
+      <?php elseif ($m % 3 === 0): ?>
+        <td colspan="2" style="text-align: center; font-weight: bold; background-color: #f0f0f0;">
+          Month <?= $m ?>
+        </td>
+      <?php else: ?>
         <td style="text-align: center; font-weight: bold;">
-            <?= $m === 0 ? 'Month 0' : "Month $m" ?>
+          Month <?= $m ?>
         </td>
-        <?php endfor; ?>
-    </tr>
-    <tr style="font-size: small;">
-        <?php for ($m = 0; $m <= 36; $m++): ?>
-        <td>Diabetes TTT</td>
-        <?php endfor; ?>
-    </tr>
-    <tr>
-   <tr>
-		<?php
-			for ($m = 0; $m <= 36; $m++) {
-				$data = $monthlyPressure[$m] ?? [];
+      <?php endif; ?>
+    <?php endfor; ?>
+  </tr>
 
-				if (
-					isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
-					$data['diagnosis_value'] === 2 &&
-					is_numeric($data['systolic']) && is_numeric($data['diastolic'])
-				) {
-					echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
-				} else {
-					echo '<td><span style="color:#ccc;">-</span></td>';
-				}
-			}
-        ?>
+  <tr style="font-size: small;">
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php if ($m === 0): ?>
+        <td>BG <br>/ TTT</td>
+      <?php elseif ($m % 12 === 0): ?>
+        <td>BG <br>/ TTT</td>
+        <td>HbA1C</td>
+        <td>Creatinine</td>
+        <td>Proteinurie</td>
+        <td>Fond d'Oeil </td>
+      <?php elseif ($m % 6 === 0): ?>
+        <td>HbA1C</td>
+        <td>BG <br>/ TTT</td>
+        <td>Proteinurie</td>
+      <?php elseif ($m % 3 === 0): ?>
+        <td>HbA1C</td>
+        <td>BG <br>/ TTT</td>
+      <?php else: ?>
+        <td>BG <br>/ TTT</td>
+      <?php endif; ?>
+    <?php endfor; ?>
+  </tr>
 
-
-        <td></td>	
-</tr>
-    <tr style="font-size: medium;">
-        <?php for ($m = 0; $m <= 36; $m++): ?>
-        <td>
-            <?php
-        if (!empty($finalMonthlyTTT[$m]['value_2'])) {
-          $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_2']);
-          echo htmlspecialchars(implode(', ', $uniqueNcds));
+  <tr>
+  <tr>
+    <?php
+    for ($m = 0; $m <= 36; $m++) {
+      $data = $monthlyPressure[$m] ?? [];
+      if ($m === 0) {
+        if (
+          isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+          $data['diagnosis_value'] === 2 &&
+          is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+        ) {
+          echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
         } else {
-          echo '<span style="color:#ccc;">-</span>';
+          echo '<td><span style="color:#ccc;">-</span></td>';
         }
-        ?>
+      } elseif ($m % 12 === 0) {
+        if (
+          isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+          $data['diagnosis_value'] === 2 &&
+          is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+        ) {
+          echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+        } else {
+          echo '<td><span style="color:#ccc;">-</span></td>';
+        }
+        echo '<td>' . htmlspecialchars($data['hba1c'] ?? '-') . '</td>';
+        echo '<td>' . htmlspecialchars($data['creatinine'] ?? '-') . '</td>';
+        echo '<td>' . htmlspecialchars($data['proteinurie'] ?? '-') . '</td>';
+        echo '<td>' . htmlspecialchars($data['fond_oeil'] ?? '-') . '</td>';
+      } elseif ($m % 6 === 0) {
+        echo '<td>' . htmlspecialchars($data['hba1c'] ?? '-') . '</td>';
+        if (
+          isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+          $data['diagnosis_value'] === 2 &&
+          is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+        ) {
+          echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+        } else {
+          echo '<td><span style="color:#ccc;">-</span></td>';
+        }
+        echo '<td>' . htmlspecialchars($data['proteinurie'] ?? '-') . '</td>';
+      } elseif ($m % 3 === 0) {
+        echo '<td>' . htmlspecialchars($data['hba1c'] ?? '-') . '</td>';
+        if (
+          isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+          $data['diagnosis_value'] === 2 &&
+          is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+        ) {
+          echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+        } else {
+          echo '<td><span style="color:#ccc;">-</span></td>';
+        }
+      } else {
+        if (
+          isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+          $data['diagnosis_value'] === 2 &&
+          is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+        ) {
+          echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+        } else {
+          echo '<td><span style="color:#ccc;">-</span></td>';
+        }
+      }
+    }
+    ?>
+  </tr>
+  <tr style="font-size: medium;">
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php if ($m === 0): ?>
+        <td>
+          <?php
+          if (!empty($finalMonthlyTTT[$m]['value_2'])) {
+            $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_2']);
+            echo htmlspecialchars(implode(', ', $uniqueNcds));
+          } else {
+            echo '<span style="color:#ccc;">-</span>';
+          }
+          ?>
         </td>
-        <?php endfor; ?>
-    </tr>
+      <?php elseif ($m % 12 === 0): ?>
+        <td>
+          <?php
+          if (!empty($finalMonthlyTTT[$m]['value_2'])) {
+            $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_2']);
+            echo htmlspecialchars(implode(', ', $uniqueNcds));
+          } else {
+            echo '<span style="color:#ccc;">-</span>';
+          }
+          ?>
+        </td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+      <?php elseif ($m % 6 === 0): ?>
+        <td>
+          <?php
+          if (!empty($finalMonthlyTTT[$m]['value_2'])) {
+            $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_2']);
+            echo htmlspecialchars(implode(', ', $uniqueNcds));
+          } else {
+            echo '<span style="color:#ccc;">-</span>';
+          }
+          ?>
+        </td>
+        <td></td>
+        <td></td>
+      <?php elseif ($m % 3 === 0): ?>
+        <td>
+          <?php
+          if (!empty($finalMonthlyTTT[$m]['value_2'])) {
+            $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_2']);
+            echo htmlspecialchars(implode(', ', $uniqueNcds));
+          } else {
+            echo '<span style="color:#ccc;">-</span>';
+          }
+          ?>
+        </td>
+        <td></td>
+      <?php else: ?>
+        <td>
+          <?php
+          if (!empty($finalMonthlyTTT[$m]['value_2'])) {
+            $uniqueNcds = array_unique($finalMonthlyTTT[$m]['value_2']);
+            echo htmlspecialchars(implode(', ', $uniqueNcds));
+          } else {
+            echo '<span style="color:#ccc;">-</span>';
+          }
+          ?>
+        </td>
+      <?php endif; ?>
+
+    <?php endfor; ?>
+  </tr>
 </table>
