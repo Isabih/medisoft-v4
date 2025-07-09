@@ -5,7 +5,7 @@
       <div class="row mb-3">
         <div class="col-md-4">
           <label for="cs_count">Gestite/Gestire</label>
-          <select id="bpm" name="bpm" required class="form-select">
+          <select id="bpm" name="bpm" required class="form-control">
             <option value="" disabled selected>-- Select Gestite --</option>
             <?php
             for ($k = 21; $k <= 42; $k++) {
@@ -16,7 +16,7 @@
         </div>
         <div class="col-md-4">
           <label for="parity">Parity/parite</label>
-          <select id="parity" name="parity" required class="form-select">
+          <select id="parity" name="parity" required class="form-control">
             <option value="" disabled selected>-- Select Number of parity --</option>
             <?php
             for ($b = 0; $b <= 50; $b++) {
