@@ -6,6 +6,8 @@ include __DIR__ . '/app/views/layouts/header.php';
 session_start();
 include __DIR__ . '/link.php';
 include __DIR__ . '/encounters/hie_credential.php';
+include_once __DIR__ .'/app/api/get_one_client_info.php';
+
 if (!$_SESSION['name']) {
   header("Location: login.php");
   exit;
@@ -25,7 +27,8 @@ $services = $link->query("SELECT id, service FROM services");
 $sections = $link->query("SELECT fosaid FROM address");
 $section = $sections->fetch_assoc();
 $users = $_SESSION['user_id'] ?? '';
-
+$offline = getOffline();
+$online = $offline['offline'];
 ?>
 
 <body>
@@ -60,6 +63,7 @@ $users = $_SESSION['user_id'] ?? '';
 						</form>
 					</div>
 					<div class="col-12 col-md-3 col-lg-3">
+					
 						<!-- <button id="addPatientBtn" class="btn btn-primary float-md-right float-lg-right h4">+ ADD New -->
 						<!-- Patient</button> -->
 					</div>

@@ -7,9 +7,13 @@
 				<label for="documentType">Identification Type <font color=red>*</font></label>
 				<select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
 					<option value="">Select Identification Type</option>
+					<?php if($offline == 0):?>
 					<option value="NID">NIDA</option>
 					<option value="UPI">UPID</option>
 					<option value="TEMPID">Unknown</option>
+					<?php else: ?>
+					<option value="TEMPID">Unknown</option>
+					<?php endif; ?>
 				</select>
 			</div>
 			<div id="documentNumberContainer" class="position-relative col-md-4">
