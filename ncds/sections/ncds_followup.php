@@ -116,7 +116,10 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-								          
+								          <?php
+											$flatLabResults = $dataDecoded['flat_lab_results'] ?? [];
+											?>
+
 
 											<?= $flatLabResults['creatinine'] ?? 'Not Done'; ?><br>
 										</div>

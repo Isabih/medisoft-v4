@@ -139,48 +139,51 @@ public function getVitalSignsPressureOnlyAllMois($clientId)
 
 	public function getTTTWithProductsByMois($clientId)
 	{
-		$query = "SELECT 
-		cd21.client_id,
-		cd21.mois,
-		cd26.value,
-		cd26.ttt,
-		p.ncds
-	FROM ncds cd21
-	LEFT JOIN ncds cd26 
-		ON cd21.client_id = cd26.client_id
-		AND cd21.mois = cd26.mois
-		AND cd26.vitael_id = 26
-	LEFT JOIN products p 
-		ON CAST(cd26.ttt AS UNSIGNED) = p.prod_id
-	WHERE cd21.client_id = :client_id
-		AND cd21.vitael_id = 21
-		AND cd21.mois BETWEEN 0 AND 36
-	ORDER BY cd21.mois ASC;";
+			$query = "SELECT 
+			cd21.client_id,
+			cd21.mois,
+			cd26.value,
+			cd26.ttt,
+			p.ncds
+		FROM ncds cd21
+		LEFT JOIN ncds cd26 
+			ON cd21.client_id = cd26.client_id
+			AND cd21.mois = cd26.mois
+			AND cd26.vitael_id = 26
+		LEFT JOIN products p 
+			ON CAST(cd26.ttt AS UNSIGNED) = p.prod_id
+		WHERE cd21.client_id = :client_id
+			AND cd21.vitael_id = 21
+			AND cd21.mois BETWEEN 0 AND 36
+		ORDER BY cd21.mois ASC;";
 
-		$stmt = $this->conn->prepare($query);
-		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-		$stmt->execute();
+			$stmt = $this->conn->prepare($query);
+			$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+			$stmt->execute();
 
-		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+			return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
 
 
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
 	   $query = "SELECT 
-				lr.pos_neg_result,  
-				lr.comment, 
-				lr.exam_id, 
-				a.act AS exam_name,
-				lr.client_id, 
-				lr.date,
-				n.mois
-			FROM lab_results lr
-			LEFT JOIN ncds n ON n.client_id = lr.client_id 
-				AND n.exam_id = lr.exam_id 
-				AND DATE(n.date) = DATE(lr.date)
-			LEFT JOIN acts a ON a.act_id = lr.exam_id WHERE
-			lr.client_id = :client_id";
+			lr.pos_neg_result,  
+			lr.comment, 
+			lr.exam_id, 
+			a.act AS exam_name,
+			lr.client_id, 
+			lr.date,
+			COALESCE(n21.mois, n.mois) AS mois  -- 🎯 Use mois from vitael_id = 21 if available
+		FROM lab_results lr
+		LEFT JOIN ncds n ON n.client_id = lr.client_id 
+			AND n.exam_id = lr.exam_id 
+			AND DATE(n.date) = DATE(lr.date)
+		LEFT JOIN ncds n21 ON n21.client_id = lr.client_id 
+			AND n21.vitael_id = 21 
+			AND DATE(n21.date) = DATE(lr.date)  -- 🎯 Use this mois for special exams
+		LEFT JOIN acts a ON a.act_id = lr.exam_id
+		WHERE lr.client_id = :client_id";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 

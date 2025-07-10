@@ -11,101 +11,143 @@ class VitalSignsController
 		$this->db = $db;
 	}
 
-	public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
-	{
-		try {
-			$model = new ClientData($this->db);
+public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
+{
+    try {
+        $model = new ClientData($this->db);
 
-			// fallback: derive mois if missing
-			if (!$mois && $fallbackDate) {
-				$dateObj = new DateTime($fallbackDate);
-				$now = new DateTime();
-				$mois = $now->diff($dateObj)->m + ($now->diff($dateObj)->y * 12);
-			}
+        // Derive mois if not provided
+        if (!$mois && $fallbackDate) {
+            $dateObj = new DateTime($fallbackDate);
+            $now = new DateTime();
+            $mois = $now->diff($dateObj)->m + ($now->diff($dateObj)->y * 12);
+        }
 
-			// 1. Pressure, BMI, height (flat values)
-			$pressureBmiHeightStmt = $model->getVitalSignsPressureBmiHeight($clientId, $fallbackDate);
-			$pressureBmiHeightRaw = $pressureBmiHeightStmt->fetchAll(PDO::FETCH_ASSOC);
+        // 1. Flat vitals: Pressure, BMI, Height
+        $pressureBmiHeightStmt = $model->getVitalSignsPressureBmiHeight($clientId, $fallbackDate);
+        $pressureBmiHeightRaw = $pressureBmiHeightStmt->fetchAll(PDO::FETCH_ASSOC);
+        $pressureBmiHeight = [];
+        foreach ($pressureBmiHeightRaw as $row) {
+            if (isset($row['name'], $row['value'])) {
+                $pressureBmiHeight[$row['name']] = $row['value'];
+            }
+        }
 
-			$pressureBmiHeight = [];
-			foreach ($pressureBmiHeightRaw as $row) {
-				if (isset($row['name'], $row['value'])) {
-					$pressureBmiHeight[$row['name']] = $row['value'];
-				}
-			}
+        // 2. General vitals
+        $vitalsStmt = $model->getVitalSignsWithNames($clientId, $fallbackDate);
+        $vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
 
-			// 2. General vitals (not pressure)
-			$vitalsStmt = $model->getVitalSignsWithNames($clientId, $fallbackDate);
-			$vitals = $vitalsStmt->fetchAll(PDO::FETCH_ASSOC);
+        // 3. Pressure readings per mois
+        $pressureStmt = $model->getVitalSignsPressureOnlyAllMois($clientId);
+        $pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
+        $monthlyPressure = array_fill(0, 37, []);
 
-			// ✅ 3. Pressure vitals for ALL mois (corrected)
-			$pressureStmt = $model->getVitalSignsPressureOnlyAllMois($clientId);  // <-- Corrected here
-			$pressureVitals = $pressureStmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($pressureVitals as $row) {
+            if (!isset($row['mois'], $row['vitael_id'], $row['value'])) continue;
+            $moisIndex = (int)$row['mois'];
+            $vitaelId = (int)$row['vitael_id'];
+            $value = $row['value'];
 
+            switch ($vitaelId) {
+                case 19:
+                    $monthlyPressure[$moisIndex]['diagnosis_value'] = (int)$value;
+                    break;
+                case 11:
+                    $monthlyPressure[$moisIndex]['systolic'] = (int)$value;
+                    break;
+                case 12:
+                    $monthlyPressure[$moisIndex]['diastolic'] = (int)$value;
+                    break;
+            }
+        }
 
-			// Inside getVitalSignsByMois()
-			$monthlyPressure = array_fill(0, 37, []);
+        // 4. Lab results: flat + per mois
+        $labsRaw = $model->getLabResultsForClientWithWindow($clientId, $fallbackDate);
+        $flatLabResults = [];
+        $monthlyLabResults = array_fill(0, 37, []);
 
-			foreach ($pressureVitals as $row) {
-				if (!isset($row['mois'], $row['vitael_id'], $row['value'])) continue;
+        foreach ($labsRaw as $lab) {
+            if (!isset($lab['pos_neg_result'])) continue;
+            if (!isset($lab['exam_id']) && !isset($lab['exam_name'])) continue;
 
-				$moisIndex = (int)$row['mois'];
-				$vitaelId = (int)$row['vitael_id'];
-				$value = $row['value'];
+            $examId = isset($lab['exam_id']) ? (string)$lab['exam_id'] : null;
+            $examName = isset($lab['exam_name']) ? strtolower(trim($lab['exam_name'])) : null;
+            $moisIndex = isset($lab['mois']) ? (int)$lab['mois'] : 0;
 
-				if (!isset($monthlyPressure[$moisIndex])) {
-					$monthlyPressure[$moisIndex] = [];
-				}
+            if ($moisIndex < 0 || $moisIndex > 36) continue;
 
-				if ($vitaelId === 19) {
-					$monthlyPressure[$moisIndex]['diagnosis_value'] = (int)$value;
-				} elseif ($vitaelId === 11) {
-					$monthlyPressure[$moisIndex]['systolic'] = (int)$value;
-				} elseif ($vitaelId === 12) {
-					$monthlyPressure[$moisIndex]['diastolic'] = (int)$value;
-				}
-			}
+            // Determine result
+            if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
+                $result = is_array($lab['comment']) ? implode(', ', $lab['comment']) : $lab['comment'];
+            } else {
+                $result = match ((int)$lab['pos_neg_result']) {
+                    1 => 'Positive',
+                    3 => 'Negative',
+                    4 => 'Not Done',
+                    default => 'Unknown'
+                };
+            }
 
+            // Store in flat results
+            if ($examId && !isset($flatLabResults[$examId])) {
+                $flatLabResults[$examId] = $result;
+            }
+            if ($examName && !isset($flatLabResults[$examName])) {
+                $flatLabResults[$examName] = $result;
+            }
 
-			// 4. Lab results
-			$labs = $model->getLabResultsForClientWithWindow($clientId, $fallbackDate);
+            // Store in monthly results with both keys
+            if (!isset($monthlyLabResults[$moisIndex])) {
+                $monthlyLabResults[$moisIndex] = [];
+            }
 
-			// 5. Monthly severity (vital ID 17)
-			$v17Stmt = $model->getMonthlyVitalClassification($clientId);
-			$v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
+            if ($examId && !isset($monthlyLabResults[$moisIndex][$examId])) {
+                $monthlyLabResults[$moisIndex][$examId] = $result;
+            }
+            if ($examName && !isset($monthlyLabResults[$moisIndex][$examName])) {
+                $monthlyLabResults[$moisIndex][$examName] = $result;
+            }
 
-			$severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
-			$monthlyVitalsByMois = array_fill(0, 37, '');
+            // Optional debug for mois 12
+            if ($moisIndex === 12) {
+                error_log("🧪 mois=12 storing lab result: id=$examId, name=$examName, result=$result");
+            }
+        }
 
-			foreach ($v17Data as $row) {
-				if (!isset($row['value'], $row['mois'])) continue;
+        // 5. Monthly severity classification (vital ID 17)
+        $v17Stmt = $model->getMonthlyVitalClassification($clientId);
+        $v17Data = $v17Stmt->fetchAll(PDO::FETCH_ASSOC);
+        $severityMap = [1 => 'Mild', 2 => 'Moderate', 3 => 'Severe'];
+        $monthlyVitalsByMois = array_fill(0, 37, '');
 
-				$moisIndex = (int)$row['mois'];
-				$monthlyVitalsByMois[$moisIndex] = $severityMap[$row['value']] ?? $row['value'];
-			}
+        foreach ($v17Data as $row) {
+            if (!isset($row['value'], $row['mois'])) continue;
+            $moisIndex = (int)$row['mois'];
+            $monthlyVitalsByMois[$moisIndex] = $severityMap[$row['value']] ?? $row['value'];
+        }
 
-			// Combine vitals and pressure (raw arrays, no deduplication)
-			$mergedVitals = array_merge($vitals, $pressureVitals);
+        // Merge raw vitals
+        $mergedVitals = array_merge($vitals, $pressureVitals);
 
-			return [
-				'success' => true,
-				'client_id' => $clientId,
-				'mois' => $mois,
-				'pressure_bmi_height' => $pressureBmiHeight,
-				'vitals' => $mergedVitals,
-				'lab_results' => $labs,
-				'monthly_severity_17' => $monthlyVitalsByMois,
-				'monthly_pressure' => $monthlyPressure  // ✅ Now correctly filled
-			];
-		} catch (Exception $e) {
-			error_log("❌ Exception in getVitalSignsByMois: " . $e->getMessage());
-			return [
-				'success' => false,
-				'message' => 'An error occurred while fetching data by mois.'
-			];
-		}
-	}
-
+        return [
+            'success' => true,
+            'client_id' => $clientId,
+            'mois' => $mois,
+            'pressure_bmi_height' => $pressureBmiHeight,
+            'vitals' => $mergedVitals,
+            'lab_results' => $monthlyLabResults,
+            'flat_lab_results' => $flatLabResults,
+            'monthly_severity_17' => $monthlyVitalsByMois,
+            'monthly_pressure' => $monthlyPressure
+        ];
+    } catch (Exception $e) {
+        error_log("❌ Exception in getVitalSignsByMois: " . $e->getMessage());
+        return [
+            'success' => false,
+            'message' => 'An error occurred while fetching data by mois.'
+        ];
+    }
+}
 
 
 

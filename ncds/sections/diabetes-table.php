@@ -50,6 +50,24 @@ if (!empty($client_id)) {
 }
 ?>
 
+<?php
+// ✅ Helper function to safely get lab values by exam name or ID
+function getLabValue(array $labs, array $keys): string {
+    foreach ($keys as $key) {
+        if (isset($labs[$key])) {
+            error_log("🧪 Found lab result for key '$key': " . print_r($labs[$key], true));
+            return htmlspecialchars($labs[$key]);
+        } else {
+            error_log("❌ Missing lab result for key '$key'");
+        }
+    }
+    error_log("⚠️ No matching lab keys found. Returning '-'");
+    return '-';
+}
+?>
+
+
+
 <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
   <tr><th colspan="37" style="text-align:center;">DIABETES</th></tr>
 
@@ -60,20 +78,18 @@ if (!empty($client_id)) {
         $colspan = 1;
         $label = "Month $m";
         $style = 'text-align: center; font-weight: bold;';
+        $bg = '';
+
         if ($m === 0) {
             $bg = '#e0e0e0';
         } elseif ($m % 12 === 0) {
-            $colspan = 5;
-            $bg = '#f0f0f0';
+            $colspan = 5; $bg = '#f0f0f0';
         } elseif ($m % 6 === 0) {
-            $colspan = 3;
-            $bg = '#f0f0f0';
+            $colspan = 3; $bg = '#f0f0f0';
         } elseif ($m % 3 === 0) {
-            $colspan = 2;
-            $bg = '#f0f0f0';
-        } else {
-            $bg = '';
+            $colspan = 2; $bg = '#f0f0f0';
         }
+
         echo "<td colspan=\"$colspan\" style=\"$style background-color: $bg;\">$label</td>";
       ?>
     <?php endfor; ?>
@@ -83,63 +99,75 @@ if (!empty($client_id)) {
   <tr style="font-size: small;">
     <?php for ($m = 0; $m <= 36; $m++): ?>
       <?php
-      if ($m === 0) {
-          echo "<td>BG <br>/ TTT</td>";
-      } elseif ($m % 12 === 0) {
-          echo "<td>BG <br>/ TTT</td><td>HbA1C</td><td>Creatinine</td><td>Proteinurie</td><td>Fond d'Oeil</td>";
-      } elseif ($m % 6 === 0) {
-          echo "<td>HbA1C</td><td>BG <br>/ TTT</td><td>Proteinurie</td>";
-      } elseif ($m % 3 === 0) {
-          echo "<td>HbA1C</td><td>BG <br>/ TTT</td>";
-      } else {
-          echo "<td>BG <br>/ TTT</td>";
-      }
-      ?>
-    <?php endfor; ?>
-  </tr>
-
-  <!-- Blood pressure and other data -->
-  <tr>
-    <?php for ($m = 0; $m <= 36; $m++): ?>
-      <?php
-        $data = $monthlyPressure[$m] ?? [];
         if ($m === 0) {
-            echo "<td>" . renderBP($data) . "</td>";
+            echo "<td>BG <br>/ TTT</td>";
         } elseif ($m % 12 === 0) {
-            echo "<td>" . renderBP($data) . "</td>";
-            echo "<td>" . htmlspecialchars($data['hba1c'] ?? '-') . "</td>";
-            echo "<td>" . htmlspecialchars($data['creatinine'] ?? '-') . "</td>";
-            echo "<td>" . htmlspecialchars($data['proteinurie'] ?? '-') . "</td>";
-            echo "<td>" . htmlspecialchars($data['fond_oeil'] ?? '-') . "</td>";
+            echo "<td>BG <br>/ TTT</td><td>HbA1C</td><td>Creatinine</td><td>Proteinurie</td><td>Fond d'Oeil</td>";
         } elseif ($m % 6 === 0) {
-            echo "<td>" . htmlspecialchars($data['hba1c'] ?? '-') . "</td>";
-            echo "<td>" . renderBP($data) . "</td>";
-            echo "<td>" . htmlspecialchars($data['proteinurie'] ?? '-') . "</td>";
+            echo "<td>HbA1C</td><td>BG <br>/ TTT</td><td>Proteinurie</td>";
         } elseif ($m % 3 === 0) {
-            echo "<td>" . htmlspecialchars($data['hba1c'] ?? '-') . "</td>";
-            echo "<td>" . renderBP($data) . "</td>";
+            echo "<td>HbA1C</td><td>BG <br>/ TTT</td>";
         } else {
-            echo "<td>" . renderBP($data) . "</td>";
+            echo "<td>BG <br>/ TTT</td>";
         }
       ?>
     <?php endfor; ?>
   </tr>
 
-  <!-- Final row: TTT display -->
+  <!-- Blood pressure and lab results -->
+  <tr>
+    <?php for ($m = 0; $m <= 36; $m++): ?>
+      <?php
+        $pressure = $monthlyPressure[$m] ?? [];
+        $labs     = $monthlyLabResults[$m] ?? [];
+
+        // One-time debug for mois = 3
+        // One-time debug for mois = 12
+        // if ($m === 12) {
+        //     echo '<pre>';
+        //     echo "🧪 DEBUG \$monthlyLabResults[12]:\n";
+        //     var_dump($labs);
+        //     echo '</pre>';
+        // }
+
+
+        $hba1c       = getLabValue($labs, ['hemoglobin', 151]);
+        $creatinine  = getLabValue($labs, ['creatinine', 141]);
+        $proteinurie = getLabValue($labs, ['proteinuries', 167]);
+        $fondOeil    = getLabValue($labs, ["fond d oeil", 168]);
+
+        $bp = renderBP($pressure);
+
+        if ($m === 0) {
+            echo "<td>$bp</td>";
+        } elseif ($m % 12 === 0) {
+            echo "<td>$bp</td><td>$hba1c</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
+        } elseif ($m % 6 === 0) {
+            echo "<td>$hba1c</td><td>$bp</td><td>$proteinurie</td>";
+        } elseif ($m % 3 === 0) {
+            echo "<td>$hba1c</td><td>$bp</td>";
+        } else {
+            echo "<td>$bp</td>";
+        }
+      ?>
+    <?php endfor; ?>
+  </tr>
+
+  <!-- Final row: TTT -->
   <tr style="font-size: medium;">
     <?php for ($m = 0; $m <= 36; $m++): ?>
       <?php
-      if ($m === 0) {
-          echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
-      } elseif ($m % 12 === 0) {
-          echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td><td></td>";
-      } elseif ($m % 6 === 0) {
-          echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td>";
-      } elseif ($m % 3 === 0) {
-          echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
-      } else {
-          echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
-      }
+        if ($m === 0) {
+            echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+        } elseif ($m % 12 === 0) {
+            echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td><td></td>";
+        } elseif ($m % 6 === 0) {
+            echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td>";
+        } elseif ($m % 3 === 0) {
+            echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+        } else {
+            echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+        }
       ?>
     <?php endfor; ?>
   </tr>

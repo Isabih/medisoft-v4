@@ -47,7 +47,7 @@
     $td = $_POST['td'];
     $te = $_POST['te'];
     $date = date('Y-m-d');
-    $z = mysqli_query($link, "INSERT INTO acts (act_old,act,category, type, ta, tb, tc, td, te, insured, date) VALUES ('$item','$item','$category', '$type', $ta, $tb, $tc, $td, $te, '$assure', '$date')");
+    $z = mysqli_query($link, "INSERT INTO acts (act_old,act,type, ta, tb, tc, td, te, insured, date) VALUES ('$item','$item', '$type', $ta, $tb, $tc, $td, $te, '$assure', '$date')");
     if (!$z) {
       die('Could not insert data :' . mysqli_error($link));
     }
