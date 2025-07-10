@@ -167,60 +167,9 @@ include 'php/fun-opd.php';
                                 aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
 
                             <div class="nav-link mb-1">
-                                <center> ITBN <br>
-                                    Yes
-                                    <input type="radio" name="fever_history" id="pcm35"
-                                        onclick="updateFeverHistorySelection(35, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /> &nbsp;&nbsp;&nbsp;
-                                    No
-                                    <input type="radio" name="fever_history" id="pcm36"
-                                        onclick="updateFeverHistorySelection(36, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>')" /><br>
-                                    <input type="date" class="form-control" id="date" name="date" required>
-                                </center>
+                                <?php include_once(__DIR__ . '/components/itbn.php'); ?>
 
-                                <script>
-                                    // Function to update fever history selection via API.
-                                    function updateFeverHistorySelection(selectedValue, date, client, service) {
-                                        $.ajax({
-                                            url: "http://localhost/hie/medisoft/APIs/opd/updateFeverHistorySelection.php",
-                                            type: "GET",
-                                            data: {
-                                                value: selectedValue,
-                                                date: date,
-                                                client: client,
-                                                service: service,
-                                                type: "radio"
-                                            },
-                                            success: function(response) {
-                                                console.log("Fever history updated: " + response.message);
-                                            },
-                                            error: function(jXHR, textStatus, errorThrown) {
-                                                alert("Error updating fever history: " + errorThrown);
-                                            }
-                                        });
-                                    }
-
-                                    // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-                                    $(document).ready(function() {
-                                        $.ajax({
-                                            url: "http://localhost/hie/medisoft/APIs/opd/updateFeverHistorySelection.php",
-                                            type: "GET",
-                                            data: {
-                                                action: "get",
-                                                date: "<?= $date_opd ?>",
-                                                client: "<?= $code ?>",
-                                                service: "<?= $service ?>"
-                                            },
-                                            success: function(response) {
-                                                if (response.status === 'success' && response.selected !== null) {
-                                                    $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
-                                                }
-                                            },
-                                            error: function(jXHR, textStatus, errorThrown) {
-                                                console.log("Error retrieving fever history selection: " + errorThrown);
-                                            }
-                                        });
-                                    });
-                                </script>
+                              
 
                             </div>
                             <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
@@ -243,342 +192,45 @@ include 'php/fun-opd.php';
                                 ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-3 p-2 rounded">
-
-                                            <summary>
-                                                <select class="form-control " id="martial_status" name="martial_status" required>
-                                                    <option value="" selected>-- Select martial status--</option>
-                                                    <option id=1 value="1">Single</option>
-                                                    <option id=2 value="2">married</option>
-                                                    <option id=3 value="3">devorced</option>
-                                                    <option id=4 value="4">widower</option>
-                                                    
-                                                </select>&nbsp;
-                                                <input type="text" class="form-control" id="gravidity" name="text" placeholder="gravidity" required>&nbsp;
-                                                <input type="text" class="form-control" id="parite" name="gravity" placeholder="parite" required>
-
-                                            </summary>
-
-                                        </div>
-                                        <div class="col-md-3 ">
-                                            <summary>
-                                                <input type="text" class="form-control" id="alive" name="alive" placeholder="child alive" required>&nbsp;
-                                                <input type="text" class="form-control" id="stillbirth" name="stillbirth" placeholder="stillbirth" required>&nbsp;
-                                                <input type="text" class="form-control" id="abortion" name="abortion" placeholder="abortion" required>
-                                               
-                                            </summary>
-                                        </div>
-                                        <div class="col-md-4 ">
-                                            <summary>
-                                                <input type="text" class="form-control" id="section" name="section" placeholder=" c section" required>&nbsp;
-                                                <fieldset class="col-md-12 border" style="font-size:16px; width: 150%;">
-                                                    <legend class="text-info" style="font-size:medium;width: 150%;">born</legend>
-                                                    <div class="d-flex">
-                                                        <div class="mr-8">
-                                                            <div class="p-1 bd-highlight">
-                                                                &nbsp;<input type="date" class="form-control" id="gravity" name="text" placeholder="gravity" required>
-                                                            </div>
-                                                        </div>
-                                                        <div class="mr-8">
-
-                                                            yes
-                                                            <input type="radio" name="hiv_selection" id="">
-                                                            no
-                                                            <input type="radio" name="hiv_selection" id="">
-
-                                                        </div>
-
-                                                    </div>
-                                                </fieldset>
-                                            </summary>
-                                        </div>
-                                        <div class="col-md-3 ">
-                                            <summary>
-                                                <input type="text" class="form-control" id="martial" name="text" placeholder="DDR" required>&nbsp;
-                                                <input type="text" class="form-control" id="gravity" name="text" placeholder="DPA" required>&nbsp;
-                                                <input type="text" class="form-control" id="parity" name="text" placeholder="Age gest./" required>
-                                            </summary>
-                                        </div>
-                                    </div>
-                                </section>
+                                aria-labelledby="v-GroupName1Div-tab" style="height: 220px;">
+                                <?php
+                                require_once __DIR__ . '/components/obstretic_history.php';     ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
                                 aria-labelledby="v-GroupName2Div-tab" style="height: 220px;"> <br>
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    accompagnment<br>
-                                                    yes
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    no
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    <br>
-
-                                                    <labe>visit on conduct</labe>
-                                                    <select class="form-control " id="term" name="term" required>
-                                                        <option value="" selected>-- Select conduct --</option>
-                                                        <option id=1 value="1">1st conduct</option>
-                                                        <option id=2 value="2">2nd conduct </option>
-                                                        <option id=3 value="3">3rd conduct</option>
-
-                                                    </select>
-                                                </summary>
-                                            </details>
-                                        </div>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        &nbsp;&nbsp;&nbsp;&nbsp;
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    HIV to accompagnment
-                                                    <select class="form-control " id="term" name="term" required>
-                                                        <option value="" selected>-- Select result --</option>
-                                                        <option id=1 value="1">Positif</option>
-                                                        <option id=2 value="2">Negatif </option>
-                                                        <option id=3 value="3">Pas fait</option>
-                                                    </select>
-                                                    <br>
-                                                    F
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    P
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                </summary>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
+                              <?php
+                                require_once __DIR__ . '/components/accompagnment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
                                 aria-labelledby="v-GroupName3Div-tab" style="height: 220px;"> <br>
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    <br>
-                                                    <input type="text" class="form-control" id="age_gest" name="age_gest" placeholder="insert age gest" required>
-                                                    &nbsp;<input type="text" class="form-control" id="MUAC" name="MUAC" placeholder="insert MUAC" required><br>
-                                                </summary>
-                                            </details>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    <br>risk factors <br><textarea required></textarea>
-                                                </summary>
-                                            </details>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    urinary infection<br>
-                                                    N
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    P
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    <br>
-                                                    Provision of folic acid<br>
-                                                    Y
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    N
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                </summary>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
+                                <?php
+                                require_once __DIR__ . '/components/1st_contact.php'; ?>    
                             </div>
                             <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
                                 aria-labelledby="v-GroupName4Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    <labe> Conduct</labe>
-                                                    <select class="form-control " id="term" name="term" required>
-                                                        <option value="" selected>-- Select conduct --</option>
-                                                        <option id=2 value="2">2nd conduct </option>
-                                                        <option id=3 value="3">3rd conduct</option>
-
-                                                    </select>
-                                                </summary>
-
-                                            </details>
-                                        </div>
-                                </section>
+                                <?php   
+                                require_once __DIR__ . '/components/other_contact.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
                                 aria-labelledby="v-GroupName5Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    PPFP Counselling<br>
-                                                    yes
-                                                    <input type="radio" name="yes" id="">
-                                                    no
-                                                    <input type="radio" name="no" id="">
-                                                    <br>
-                                                </summary>
-                                            </details>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    <label> if, Yes</label>
-                                                    <select class="form-control " id="term" name="term" required>
-                                                        <option value="" selected>-- Select FP method --</option>
-                                                        <option id=ip value="ip">IP </option>
-                                                        <option id=pc value="pc">PC </option>
-                                                        <option id=s value="s">S </option>
-                                                        <option id=i value="i">I </option>
-                                                        <option id=cm value="cm">CM </option>
-                                                        <option id=cf value="cf">CF </option>
-                                                        <option id=b value="b">B </option>
-                                                        <option id=a value="a">A </option>
-                                                        <option id=lam value="lam">LAM </option>
-                                                        <option id=cl value="cl">CL </option>
-                                                        <option id=m value="m">M </option>
-                                                        <option id=t value="t">T </option>
-                                                        <option id=v value="v">V </option>
-
-                                                    </select>
-                                                </summary>
-                                            </details>
-                                        </div>
-                                </section>
+                                <?php
+                                require_once __DIR__ . '/components/ppfp_counselling.php';  ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
                                 aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-
-                                            <summary>
-                                                TD1<input type="date" class="form-control" id="TD1" name="TD1" required>&nbsp;
-                                            </summary>
-
-                                        </div>
-                                        <div class="col-md-4 ">
-                                            <summary>
-                                                TD2 <input type="date" class="form-control" id="TD2" name="TD2" required>&nbsp;
-
-                                            </summary>
-                                        </div>
-
-                                        <div class="col-md-4 ">
-                                            <summary>
-                                                TD3<input type="date" class="form-control" id="TD3" name="TD3" required>&nbsp;
-
-                                            </summary>
-                                        </div>
-                                    </div>
-                                </section>
+                                <?php
+                                require_once __DIR__ . '/components/vaccination.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
                                 aria-labelledby="v-GroupName7Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <details>
-                                                <summary>
-                                                    Si positive,femme deja sous ARV<br>
-                                                    yes
-                                                    <input type="radio" name="arv" id="arv">
-                                                    no
-                                                    <input type="radio" name="arv" id="arv">
-                                                    <br>
-                                                </summary>
-                                            </details><br>
-                                            <details>
-                                                <summary>
-                                                    Test VIH du partenaire<br>
-                                                    N
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    P
-                                                    <input type="radio" name="hiv_selection" id="">
-                                                    <br>
-                                                    <input type="date" class="form-control" id="date" name="date" required>
-                                                </summary>
-                                            </details>
-
-                                        </div>
-                                        <div class="col-md-4 ">
-                                               <details>
-                                                <summary>
-                                                   Refere dans le service de PMTCT<br>
-                                                    yes
-                                                    <input type="radio" name="PMTCT" id="PMTCT">
-                                                    no
-                                                    <input type="radio" name="PMTCT" id="PMTCT">
-                                                    <br>
-                                                </summary>
-                                            </details>
-                                            <br>
-                                            <details>
-                                                <summary>
-                                                    Test Syphillis partenaire<br>
-                                                    N
-                                                    <input type="radio" name="Syphillis" id="Syphillis">
-                                                    P
-                                                    <input type="radio" name="Syphillis" id="Syphillis">
-                                                    <br>
-                                                    <input type="date" class="form-control" id="date" name="date" required>
-                                                </summary>
-                                            </details>
-                                         
-                                        </div>
-                                        <div class="col-md-4 ">
-                                            <details>
-                                                <summary>
-                                                    2 eme test HIV<br>
-                                                    N
-                                                    <input type="radio" name="Syphillis" id="Syphillis">
-                                                    P
-                                                    <input type="radio" name="Syphillis" id="Syphillis">
-                                                    <br>
-                                                    <input type="date" class="form-control" id="date" name="date" required>
-                                                </summary>
-                                            </details>
-                                            <details>
-                                                <summary>
-                                                    3 eme test HIV<br>
-                                                    N
-                                                    <input type="radio" name="Syphillis" id="Syphillis">
-                                                    P
-                                                    <input type="radio" name="Syphillis" id="Syphillis">
-                                                    <br>
-                                                    <input type="date" class="form-control" id="date" name="date" required>
-                                                </summary>
-                                            </details>
-                                        </div>
-                                    </div>
-                                </section>
+                            <?php
+                                require_once __DIR__ . '/components/hiv_testing.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
                                 aria-labelledby="v-GroupName8Div-tab" style="height: 220px;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="row">
-                                            <div class="col-md-4" style="background-color: #F5F8F8FF;">
-                                                <summary style="width:300%; height:180%">
-                                                    <label>observation</label><br>
-                                                    <textarea style="width:300%; height:50%"></textarea>
-                                                </summary>
-                                            </div>
-                                        </div>
-                                </section>
+                               <?php
+                                require_once __DIR__ . '/components/observation.php'; ?>    
                             </div>
 
                             <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
