@@ -36,9 +36,9 @@
   }
 
   if (isset($_POST['cat']) && ($_POST['ta'])) {
-    $item_old = $_POST['act_old'];
-    $item = $_POST['act'];
-    $category = $_POST['cat'];
+    $item_old = htmlspecialchars($_POST['act_old']);
+    $item = htmlspecialchars($_POST['act']);
+    $category = $_POST['cat']??'';
     $assure = $_POST['insured'];
     $type = $_POST['cat'];
     $ta = $_POST['ta'];
