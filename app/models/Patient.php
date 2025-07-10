@@ -53,6 +53,10 @@ class Patient
 
       $stmt->execute();
       $patient_id = $this->db->lastInsertId();
+      $fosaStmt = $this->db->prepare("SELECT offline FROM address WHERE address_id = 1");
+      $fosaStmt->execute(); // ✅ execute the statement first
+      $fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
+      $online = $fosaRow['offline'] ?? 0;
 
       // Insert into upids
       if (!empty($data['upid'])) {
@@ -63,7 +67,11 @@ class Patient
         $stmtUpid->bindParam(':doctype', $data['doctype'], PDO::PARAM_STR);
         $stmtUpid->bindParam(':nida', $data['nida'], PDO::PARAM_STR);
         $stmtUpid->bindParam(':patient_id', $patient_id, PDO::PARAM_INT);
-        $status = 1;
+        if ($online == 1) {
+          $status = 9; // Online status
+        } else {
+          $status = 1; // Offline status
+        }
         $stmtUpid->bindParam(':status', $status, PDO::PARAM_INT);
 
         $stmtUpid->execute();

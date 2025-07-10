@@ -32,7 +32,7 @@ $online = $fosaRow['offline'];
 if ($online == 1) {
   $upid = "UP-" . $datetimePart . $idPart; // 2 (UP) + 12 (datetime) + 2-4+ digits
   // Save to DB
-  $insert = $pdo->prepare("INSERT INTO upid_patients (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, 0, 9)");
+  $insert = $pdo->prepare("INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, 0, 9)");
   $docType = "TEMPID";
   $insert->execute([$upid, $docType, $temp]);
 
@@ -76,7 +76,7 @@ if ($online == 1) {
       $upid = htmlspecialchars($res['data']['upi']);
 
       // Save to DB
-      $insert = $pdo->prepare("INSERT INTO upid_patients (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, 0, 1)");
+      $insert = $pdo->prepare("INSERT INTO upids (upid, document_type, document_number, client_id, status) VALUES (?, ?, ?, 0, 1)");
       $docType = "TEMPID";
       $insert->execute([$upid, $docType, $temp]);
 

@@ -4,10 +4,10 @@
 		<div class="col-md-12 d-flex rounded mb-2">
 			<div id="documentNumberContainer" class="position-relative col-md-4">
 				<!-- Identification Type select option -->
-				<label for="documentType">Identification Type <font color=red>*</font></label>
+				<label for="documentType">Identification Type <font color=red>*</font><?=$online;?></label>
 				<select id="documentType" name="documentType" class="form-control mb-2" onchange="handleDocumentTypeChange()">
 					<option value="">Select Identification Type</option>
-					<?php if($offline == 0):?>
+					<?php if($online == 0):?>
 					<option value="NID">NIDA</option>
 					<option value="UPI">UPID</option>
 					<option value="TEMPID">Unknown</option>
