@@ -101,7 +101,7 @@
 
 			<!-- insurance rssb  -->
 
-			<?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2"); ?>
+			<?php $rssb_percentages = $link->query("SELECT id, categorie,percentage FROM insurance_patients WHERE insu_id = 2 AND percentage = 15"); ?>
 			<select id="rssb_percentages" name="rssb_percentages" onchange="toggleInsurance()"
 				class="form-control border border-secondary my-2 insurance-percentage" style="display: none;">
 				<option value="">Select Insurance</option>
