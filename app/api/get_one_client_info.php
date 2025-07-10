@@ -224,3 +224,21 @@ function getNurseByDiagnosticID($client_id){
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
+function getOffline(){
+  require_once  __DIR__ . '/../../link2.php';
+
+  try {
+    $db = new Database();
+    $conn = $db->connect();
+
+    $sql = "SELECT offline FROM address";
+    $stmt = $conn->prepare($sql);
+    $stmt->execute();
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+    
+  } catch (PDOException $e) {
+    return ["error" => "DB error: " . $e->getMessage()];
+  }
+}
