@@ -237,41 +237,43 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 }
 // trial
 $flatLabResults = [];
+$monthlyLabResults = array_fill(0, 37, []);  // Ensure all months are initialized
 
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
-    foreach ($dataDecoded['lab_results'] as $lab) {
-        // Debug: dump all labs with exam_id 141
-        if (isset($lab['exam_id']) && (string)$lab['exam_id'] === '141') {
-            // var_dump($lab);
-        }
+    error_log("Lab results count: " . count($dataDecoded['lab_results']));
 
-        if (!isset($lab['pos_neg_result'])) {
-            continue;
-        }
-        if (!isset($lab['exam_id']) && !isset($lab['exam_name'])) {
-            continue;
-        }
+    foreach ($dataDecoded['lab_results'] as $index => $monthLabs) {
+        if (!is_array($monthLabs)) continue;
 
-        $examId = isset($lab['exam_id']) ? (string)$lab['exam_id'] : null;
-        $examName = isset($lab['exam_name']) ? strtolower(trim($lab['exam_name'])) : null;
+        foreach ($monthLabs as $key => $result) {
+            $mois = $index;
 
-        if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-            $result = is_array($lab['comment']) ? implode(', ', $lab['comment']) : $lab['comment'];
-        } else {
-            $result = match ((int)$lab['pos_neg_result']) {
-                1 => 'Positive',
-                3 => 'Negative',
-                4 => 'Not Done',
-                default => 'Unknown'
-            };
-        }
+            if ($mois < 0 || $mois > 36) {
+                error_log("⚠️ Invalid mois index $mois");
+                continue;
+            }
 
-        if ($examId !== null && $examId !== '') {
-            $flatLabResults[$examId] = $result;
-        }
-        if ($examName !== null && $examName !== '') {
-            $flatLabResults[$examName] = $result;
+            // Because the data already comes in decoded format from the API, keys may be stringified
+            $examKey = (string)$key;
+            $value = $result;
+
+            // ✅ Store into monthlyLabResults
+            if (!isset($monthlyLabResults[$mois])) {
+                $monthlyLabResults[$mois] = [];
+            }
+            $monthlyLabResults[$mois][$examKey] = $value;
+
+            // ✅ Also update flatLabResults only once per key (for most recent/month priority)
+            if (!isset($flatLabResults[$examKey])) {
+                $flatLabResults[$examKey] = $value;
+            }
         }
     }
+} else {
+    error_log("Lab results missing or not array.");
 }
+
+
+
+
 
