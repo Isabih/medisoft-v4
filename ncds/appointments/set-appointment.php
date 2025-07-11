@@ -328,8 +328,8 @@ if (!$isAjax):
                   <option value="" style="color: #757575;">Select a condition...</option>
                   <option value="1">Asthma</option>
                   <option value="2">Diabetes</option>
-                  <option value="3">Hypertension</option>
-                  <option value="4">Heart Failure</option>
+                  <option value="3">Heart Failure</option>
+                  <option value="4">Hypertension</option>
                 </select>
               </div>
 
