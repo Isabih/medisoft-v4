@@ -74,7 +74,7 @@ function getLabValue(array $labs, array $keys): string {
   <!-- Header row -->
   <tr style="font-size: small;">
     <?php for ($m = 0; $m <= 36; $m++): ?>
-      <?php
+      <?php 
         $colspan = 1;
         $label = "Month $m";
         $style = 'text-align: center; font-weight: bold;';
@@ -119,17 +119,20 @@ function getLabValue(array $labs, array $keys): string {
     <?php for ($m = 0; $m <= 36; $m++): ?>
       <?php
         $pressure = $monthlyPressure[$m] ?? [];
-        $labs     = $monthlyLabResults[$m] ?? [];
 
-        // One-time debug for mois = 3
-        // One-time debug for mois = 12
-        // if ($m === 12) {
-        //     echo '<pre>';
-        //     echo "🧪 DEBUG \$monthlyLabResults[12]:\n";
+        // ✅ Get lab results specifically for 'diabetes' diagnosis
+        $allLabs = $monthlyLabResults[$m] ?? [];
+        $labs = isset($allLabs['diabetes']) && is_array($allLabs['diabetes'])
+            ? $allLabs['diabetes']
+            : $allLabs;
+        //      if ($m === 12) {
+        //     echo '<pre style="background:#ffe;">';
+        //     echo "🧪 DEBUG Month 12, monthlyLabResults[12]:\n";
+        //     var_dump($monthlyLabResults[12]);
+        //     echo "🧪 Labs in use for Month 12:\n";
         //     var_dump($labs);
         //     echo '</pre>';
         // }
-
 
         $hba1c       = getLabValue($labs, ['hemoglobin', 151]);
         $creatinine  = getLabValue($labs, ['creatinine', 141]);
@@ -172,3 +175,4 @@ function getLabValue(array $labs, array $keys): string {
     <?php endfor; ?>
   </tr>
 </table>
+
