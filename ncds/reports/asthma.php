@@ -41,7 +41,7 @@
       <div class="row">
         <div class="col-md-12">
           <div class="card">
-            <div class="card-body" style="overflow-x:scroll ;">
+            <div class="card-body" style="overflow-x:scroll ;height: 640px;">
               <h5 class="card-title">Asthma Report</h5>
               <p class="card-text">This report provides a detailed overview of asthma management and treatment
                 for the selected client over a period of 36 months.</p>
