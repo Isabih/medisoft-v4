@@ -61,7 +61,7 @@ public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
             }
         }
 
-        // 4. Lab results: flat + per mois
+        // 4. Lab results: flat + per mois (grouped by diagnosis_type if available)
         $labsRaw = $model->getLabResultsForClientWithWindow($clientId, $fallbackDate);
         $flatLabResults = [];
         $monthlyLabResults = array_fill(0, 37, []);
@@ -88,7 +88,7 @@ public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
                 };
             }
 
-            // Store in flat results
+            // Flat lab results (first seen wins)
             if ($examId && !isset($flatLabResults[$examId])) {
                 $flatLabResults[$examId] = $result;
             }
@@ -96,21 +96,32 @@ public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
                 $flatLabResults[$examName] = $result;
             }
 
-            // Store in monthly results with both keys
-            if (!isset($monthlyLabResults[$moisIndex])) {
-                $monthlyLabResults[$moisIndex] = [];
+            // Monthly grouped by diagnosis_type
+            $diagnosisType = $lab['diagnosis_type'] ?? null;
+
+            if ($diagnosisType) {
+                if (!isset($monthlyLabResults[$moisIndex][$diagnosisType])) {
+                    $monthlyLabResults[$moisIndex][$diagnosisType] = [];
+                }
+
+                if ($examId) {
+                    $monthlyLabResults[$moisIndex][$diagnosisType][$examId] = $result;
+                }
+                if ($examName) {
+                    $monthlyLabResults[$moisIndex][$diagnosisType][$examName] = $result;
+                }
+            } else {
+                if ($examId && !isset($monthlyLabResults[$moisIndex][$examId])) {
+                    $monthlyLabResults[$moisIndex][$examId] = $result;
+                }
+                if ($examName && !isset($monthlyLabResults[$moisIndex][$examName])) {
+                    $monthlyLabResults[$moisIndex][$examName] = $result;
+                }
             }
 
-            if ($examId && !isset($monthlyLabResults[$moisIndex][$examId])) {
-                $monthlyLabResults[$moisIndex][$examId] = $result;
-            }
-            if ($examName && !isset($monthlyLabResults[$moisIndex][$examName])) {
-                $monthlyLabResults[$moisIndex][$examName] = $result;
-            }
-
-            // Optional debug for mois 12
+            // Optional debug
             if ($moisIndex === 12) {
-                error_log("🧪 mois=12 storing lab result: id=$examId, name=$examName, result=$result");
+                error_log("🧪 mois=12 storing lab result: diagnosis=$diagnosisType, id=$examId, name=$examName, result=$result");
             }
         }
 
@@ -148,6 +159,7 @@ public function getVitalSignsByMois($clientId, $mois, $fallbackDate = null)
         ];
     }
 }
+
 
 
 

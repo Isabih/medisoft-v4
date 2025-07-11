@@ -167,23 +167,37 @@ public function getVitalSignsPressureOnlyAllMois($clientId)
 
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
-	   $query = "SELECT 
-			lr.pos_neg_result,  
-			lr.comment, 
-			lr.exam_id, 
-			a.act AS exam_name,
-			lr.client_id, 
-			lr.date,
-			COALESCE(n21.mois, n.mois) AS mois  -- 🎯 Use mois from vitael_id = 21 if available
-		FROM lab_results lr
-		LEFT JOIN ncds n ON n.client_id = lr.client_id 
-			AND n.exam_id = lr.exam_id 
-			AND DATE(n.date) = DATE(lr.date)
-		LEFT JOIN ncds n21 ON n21.client_id = lr.client_id 
-			AND n21.vitael_id = 21 
-			AND DATE(n21.date) = DATE(lr.date)  -- 🎯 Use this mois for special exams
-		LEFT JOIN acts a ON a.act_id = lr.exam_id
-		WHERE lr.client_id = :client_id";
+				$query = "SELECT lr.pos_neg_result,
+						lr.comment,
+						lr.exam_id,
+						a.act AS exam_name,
+						lr.client_id,
+						lr.date,
+						COALESCE(n21.mois, n.mois) AS mois,     -- use mois from vitael_id = 21 if exists
+						CASE
+							WHEN cd.vitael_id = 19 AND cd.value = 2 THEN 'diabetes'
+							WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'hypertension'
+							ELSE NULL
+						END AS diagnosis_type
+						FROM lab_results lr
+						-- default mois join
+						LEFT JOIN ncds n 
+						ON n.client_id = lr.client_id
+						AND n.exam_id = lr.exam_id
+						AND DATE(n.date) = DATE(lr.date)
+						-- override mois if we have vitael_id = 21
+						LEFT JOIN ncds n21 
+						ON n21.client_id = lr.client_id
+						AND n21.vitael_id = 21
+						AND DATE(n21.date) = DATE(lr.date)
+						-- fetch diagnosis type from ncds (vitael_id 19)
+						LEFT JOIN ncds cd
+						ON cd.client_id = lr.client_id
+						AND cd.vitael_id = 19
+						AND DATE(cd.date) = DATE(lr.date)
+						LEFT JOIN acts a 
+						ON a.act_id = lr.exam_id
+						WHERE lr.client_id = :client_id";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 
