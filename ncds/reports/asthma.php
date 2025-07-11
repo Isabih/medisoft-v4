@@ -85,6 +85,7 @@
                   <td>No</td>
                   <td>Code</td>
                   <td>Name</td>
+                  <td>Date</td>
                   <?php for ($m = 0; $m <= 36; $m++): ?>
                     <td style="text-align: center; font-weight: bold;">
                       <?php
@@ -95,68 +96,90 @@
                   <?php endfor; ?>
                 </tr>
                 <tr style="font-size: small;">
-                  <td rowspan="2"></td>
+                  <td></td>
+                  <td></td>
                   <td></td>
                   <td></td>
                   <?php for ($m = 0; $m <= 36; $m++): ?>
                     <td>Asthma classification <br> /TTT</td>
                   <?php endfor; ?>
                 </tr>
-                <tr style="font-size: medium;">
-                <tr>
-                  <?php
-                  for ($m = 0; $m <= 36; $m++) {
-                    $value = $monthlyVitalsByMois[$m] ?? '';
-                    echo "<td>" . (!empty($value) ? htmlspecialchars($value) : '&nbsp;') . "</td>";
-                  }
-                  ?>
-                </tr>
-                <tr>
-                  <?php
-                  for ($m = 0; $m <= 36; $m++) {
-                    $data = $monthlyPressure[$m] ?? [];
+                <?php
+                $i=0;
+                // Query to get distinct patient data with ncds info
+                $stmt = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
+                    FROM ncds n
+                    LEFT JOIN patients p ON n.client_id = p.patient_id
+                    WHERE n.vitael_id = 19 AND n.value = 1 AND n.mois BETWEEN 0 AND 36
+                    ORDER BY n.mois
+                ");
 
-                    if (
-                      isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
-                      $data['diagnosis_value'] === 1 &&
-                      is_numeric($data['systolic']) && is_numeric($data['diastolic'])
-                    ) {
-                      echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
-                    } else {
-                      echo '<td><span style="color:#ccc;">-</span></td>';
+                // Loop through results and display beneficiary details
+                while ($row = mysqli_fetch_assoc($stmt)) :
+                  $patientId   = $row['patient_id'];
+                  $beneficiary = htmlspecialchars($row['beneficiary']); // fixed typo
+                  $date        = htmlspecialchars($row['date']);
+                  $vitaelId    = (int)$row['vitael_id'];
+                  $mois        = (int)$row['mois'];
+                  $value       = (int)$row['value'];
+                  $i++;
+                ?>
+                  <tr style="font-size: medium;">
+                    <!-- <tr> -->
+                    <td rowspan="3" align="center"><?= $i; ?></td>
+                    <td rowspan="3" align="center"><?= $patientId; ?></td>
+                    <td rowspan="3" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
+                    <td rowspan="3" align="center"><?= $date ?></td>
+                    <?php
+                    for ($m = 0; $m <= 36; $m++) {
+                      $value = $monthlyVitalsByMois[$m] ?? '';
+                      echo "<td>" . (!empty($value) ? htmlspecialchars($value) : '&nbsp;') . "</td>";
                     }
-                  }
-                  ?>
-                </tr>
+                    ?>
+                  </tr>
+                  <tr>
+                    <?php
+                    for ($m = 0; $m <= 36; $m++) {
+                      $data = $monthlyPressure[$m] ?? [];
 
-                <tr style="font-size: medium;">
-                  <td rowspan="2">1</td>
-                  <td>19</td>
-                  <td>Asthma classification</td>
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <td>
-                      <?php
-                      $cellText = '';
+                      if (
+                        isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+                        $data['diagnosis_value'] === 1 &&
+                        is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+                      ) {
+                        echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+                      } else {
+                        echo '<td><span style="color:#ccc;">-</span></td>';
+                      }
+                    }
+                    ?>
+                  </tr>
+                  <tr style="font-size: medium;">
 
-                      // group_66_198 entries (prod_id => array of ncds)
-                      if (!empty($finalMonthlyTTT[$m]['value_1']['group_66_198'])) {
-                        foreach ($finalMonthlyTTT[$m]['value_1']['group_66_198'] as $prodId => $ncdsArr) {
-                          $uniqueNcds = array_unique($ncdsArr);
-                          $cellText .= implode(', ', $uniqueNcds) . ' ';
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <td>
+                        <?php
+                        $cellText = '';
+
+                        // group_66_198 entries (prod_id => array of ncds)
+                        if (!empty($finalMonthlyTTT[$m]['value_1']['group_66_198'])) {
+                          foreach ($finalMonthlyTTT[$m]['value_1']['group_66_198'] as $prodId => $ncdsArr) {
+                            $uniqueNcds = array_unique($ncdsArr);
+                            $cellText .= implode(', ', $uniqueNcds) . ' ';
+                          }
                         }
-                      }
 
-                      // Add +3 if flagged
-                      if (!empty($finalMonthlyTTT[$m]['value_1']['add_plus_3'])) {
-                        $cellText .= '+3';
-                      }
+                        // Add +3 if flagged
+                        if (!empty($finalMonthlyTTT[$m]['value_1']['add_plus_3'])) {
+                          $cellText .= '+3';
+                        }
 
-                      echo htmlspecialchars(trim($cellText)) ?: '<span style="color:#ccc;">-</span>';
-                      ?>
-                    </td>
-                  <?php endfor; ?>
-                </tr>
-
+                        echo htmlspecialchars(trim($cellText)) ?: '<span style="color:#ccc;">-</span>';
+                        ?>
+                      </td>
+                    <?php endfor; ?>
+                  </tr>
+                <?php endwhile; ?>
               </table>
             </div>
           </div>
