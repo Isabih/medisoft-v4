@@ -65,8 +65,7 @@
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
 								</div>
-								<?php require_once __DIR__ . '/vitals.php';
-								?>
+								<?php require_once __DIR__ . '/vitals.php';?>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
