@@ -288,7 +288,7 @@ try {
         pofa,
         alv,
         ppfp_counselling,
-        ppfp_counselling_method,
+        ppfp_counselling_method, 
         date_vac,
         itbn,
         itbn_date,
