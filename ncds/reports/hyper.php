@@ -125,8 +125,8 @@
                     ?>
                   <?php endfor; ?>
                 </tr>
-                  <?php
-                                  $i=0;
+                <?php
+                $i = 0;
                 // Query to get distinct patient data with ncds info
                 $stmt = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
                     FROM ncds n
@@ -144,53 +144,53 @@
                   $mois        = (int)$row['mois'];
                   $value       = (int)$row['value'];
                   $i++;
-                  ?>
-                <!-- Blood pressure and lab results -->
-                <tr>
-                  <td rowspan="2" align="center"><?= $i; ?></td>
-                  <td rowspan="2" align="center"><?= $patientId; ?></td>
-                  <td rowspan="2" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
-                  <td rowspan="2" align="center"><?= $date ?></td>
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <?php
-                    $pressure    = $monthlyPressure[$m] ?? [];
-                    $labs        = $monthlyLabResults[$m]['hypertension'] ?? [];
+                ?>
+                  <!-- Blood pressure and lab results -->
+                  <tr>
+                    <td rowspan="2" align="center"><?= $i; ?></td>
+                    <td rowspan="2" align="center"><?= $patientId; ?></td>
+                    <td rowspan="2" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
+                    <td rowspan="2" align="center"><?= $date ?></td>
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <?php
+                      $pressure    = $monthlyPressure[$m] ?? [];
+                      $labs        = $monthlyLabResults[$m]['hypertension'] ?? [];
 
-                    $bp          = renderHTABP($pressure);
-                    // $creatinine  = getLabValue($labs, ['creatinine', 141]);
-                    // $proteinurie = getLabValue($labs, ['proteinurie', 167]);
-                    // $fondOeil    = getLabValue($labs, ["fond d oeil", "fond d'oeil", 168]);
+                      $bp          = renderHTABP($pressure);
+                      // $creatinine  = getLabValue($labs, ['creatinine', 141]);
+                      // $proteinurie = getLabValue($labs, ['proteinurie', 167]);
+                      // $fondOeil    = getLabValue($labs, ["fond d oeil", "fond d'oeil", 168]);
 
-                    if ($m === 0) {
-                      echo "<td>$bp</td>";
-                    } elseif ($m % 12 === 0) {
-                      echo "<td>$bp</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
-                    } elseif ($m % 6 === 0) {
-                      echo "<td>$bp</td><td>$proteinurie</td>";
-                    } else {
-                      echo "<td>$bp</td>";
-                    }
-                    ?>
-                  <?php endfor; ?>
-                </tr>
+                      if ($m === 0) {
+                        echo "<td>$bp</td>";
+                      } elseif ($m % 12 === 0) {
+                        echo "<td>$bp</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
+                      } elseif ($m % 6 === 0) {
+                        echo "<td>$bp</td><td>$proteinurie</td>";
+                      } else {
+                        echo "<td>$bp</td>";
+                      }
+                      ?>
+                    <?php endfor; ?>
+                  </tr>
 
 
-                <!-- Final row: TTT -->
-                <tr style="font-size: medium;">
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <?php
-                    if ($m === 0) {
-                      echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
-                    } elseif ($m % 12 === 0) {
-                      echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td>";
-                    } elseif ($m % 6 === 0) {
-                      echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
-                    } else {
-                      echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
-                    }
-                    ?>
-                  <?php endfor; ?>
-                </tr>
+                  <!-- Final row: TTT -->
+                  <tr style="font-size: medium;">
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <?php
+                      if ($m === 0) {
+                        echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
+                      } elseif ($m % 12 === 0) {
+                        echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td>";
+                      } elseif ($m % 6 === 0) {
+                        echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
+                      } else {
+                        echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
+                      }
+                      ?>
+                    <?php endfor; ?>
+                  </tr>
                 <?php endwhile; ?>
               </table>
             </div>
