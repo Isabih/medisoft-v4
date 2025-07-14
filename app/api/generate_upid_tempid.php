@@ -25,12 +25,33 @@ $temp = "TP" . $datetimePart . $idPart; // 2 (TP) + 12 (datetime) + 2-4+ digits
 // FOSA
 $fosaStmt = $pdo->query("SELECT fosaid FROM address WHERE address_id = 1");
 $fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
+<<<<<<< HEAD
 $fosaid = formatNumber($fosaRow['fosaid'] ?? 0);
 
 // API setup
 $hie_url = "https://devhie.moh.gov.rw:5000";
 $username = "MRS_MEDISOFT";
 $password = "Medisoft@hie2025";
+=======
+$fosaid_raw = isset($fosaRow['fosaid']) ? $fosaRow['fosaid'] : '';
+$fosaid = formatNumber($fosaid_raw);
+
+// Check if FOSAID is missing or zero (invalid)
+if (empty($fosaid_raw) || $fosaid === "0000") {
+    echo json_encode([
+        "success" => false,
+        "message" => "FOSAID is missing or zero! Please check your address table."
+    ]);
+    exit;
+}
+
+$online = $fosaRow['offline'];
+
+
+// Step 4: Combine into TP format (ensure it's always 16 characters)
+$temp = "TP-$idPart-$fosaid-$tpRandom"; // e.g., TP-0012-4928
+// (length: 3 + 1 + 4 + 1 + 4 = 13 + dashes = 15 → optionally pad, or accept 15 if strict 16 not needed)
+>>>>>>> 6b82a81a (changes)
 
 $data = json_encode([
   "documentType" => "TEMPID",
