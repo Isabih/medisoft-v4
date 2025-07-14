@@ -1,22 +1,22 @@
 
 <?php
-include __DIR__ . '/../../link_base_url.php';
+// include __DIR__ . '/../../link_base_url.php';
 
 //alert 
-$clientId = $_GET['client_id'] ?? null;
-$date = $_GET['date'] ?? date('Y-m-d');
+$clientId = $client_id ?? null;
+$date = $date ?? date('Y-m-d');
 
 if (!$clientId || !$date) {
   return;
 }
-
+echo "Client ID: $clientId, Date: $date\n";
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = BASE_URL . "../app/api/vitals.php?client_id=$clientId&date=$date";
+$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
-$pressureApiUrl = BASE_URL . "../app/api/pressure.php?client_id=$clientId&year=$year";
-$tttApiUrl = BASE_URL . "../app/api/ttt.php?client_id=$clientId&mois=$mois";
+$pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&year=$year";
+$tttApiUrl = "http://localhost/hie/medisoft/app/api/ttt.php?client_id=$clientId&mois=$mois";
 
 $tttData = [];
 
