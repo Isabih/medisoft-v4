@@ -15,23 +15,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Database connection
-require_once '../../link.php'; // Assumes $dbh is defined in this file
+require_once '../../link.php'; // Ensure $dbh is your PDO instance
 $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// Read the raw input data and decode JSON
+// Read and decode the raw JSON input
 $input = file_get_contents('php://input');
 $postData = json_decode($input, true);
 
-// Validate JSON decoding
+// Validate if JSON decoding worked
 if (json_last_error() !== JSON_ERROR_NONE) {
     echo json_encode([
         'success' => false,
-        'message' => 'Invalid JSON input.'
+        'message' => 'Invalid JSON payload.'
     ]);
     exit;
 }
 
-// Prepare data with null coalescence to prevent undefined index
+// Collect data with null coalescing to avoid undefined indexes
 $data = [
     'martial_status'   => $postData['martial_status'] ?? null,
     'gestite'          => $postData['gestite'] ?? null,
@@ -47,10 +47,10 @@ $data = [
     'age_gestation'    => $postData['age_gestation'] ?? null
 ];
 
-// Optional validation: Ensure required fields are present
+// Optional: Basic validation for required fields
 $requiredFields = ['martial_status', 'gestite', 'parite', 'alive'];
 foreach ($requiredFields as $field) {
-    if ($data[$field] === null || $data[$field] === '') {
+    if (empty($data[$field]) && $data[$field] !== "0") {
         echo json_encode([
             'success' => false,
             'message' => "Missing required field: $field"

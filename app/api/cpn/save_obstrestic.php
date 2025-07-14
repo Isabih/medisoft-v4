@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Database connection
-require_once '../../link.php'; // Ensure $dbh is your PDO instance
+require_once '../../../link.php'; // Ensure $dbh is your PDO instance
 $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // Read and decode the raw JSON input
