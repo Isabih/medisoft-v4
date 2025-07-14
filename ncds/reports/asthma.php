@@ -99,7 +99,7 @@
                   $value       = (int)$row['value'];
                   $i++;
                   $client_id   = $patientId; // Assuming patient_id is the client_id
-                  include __DIR__ . '/sections/vitals.php';
+                  // include __DIR__ . '/sections/vitals.php';
 
                   if ($client_id) {
                     $stmt = mysqli_prepare($link, "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds

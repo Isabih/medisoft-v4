@@ -5,14 +5,15 @@
 //alert 
 $clientId = $client_id ?? null;
 $date = $date ?? date('Y-m-d');
+$mois = $mois ?? null;
 
 if (!$clientId || !$date) {
   return;
 }
-echo "Client ID: $clientId, Date: $date\n";
+echo "Client ID: $clientId, Date: $date, Mois:$mois \n ";
 error_log("client_id: $clientId, date: $date");
 
-$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date";
+$apiUrl = "http://localhost/hie/medisoft/app/api/vitals.php?client_id=$clientId&date=$date&mois=$mois";
 $month = date('m', strtotime($date));
 $year = date('Y', strtotime($date));
 $pressureApiUrl = "http://localhost/hie/medisoft/app/api/pressure.php?client_id=$clientId&year=$year";
@@ -189,10 +190,6 @@ $monthlyPressure = $dataDecoded['monthly_pressure'] ?? array_fill(0, 37, []);
 if (!is_array($monthlyPressure)) {
   $monthlyPressure = array_fill(0, 37, []);
 }
-
-
-
-
 
 
 // Process lab results
