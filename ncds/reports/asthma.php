@@ -32,9 +32,11 @@
     <div class="container">
       <!-- header section -->
       <?php
-      require "../../php/reports-ncds-header.php";
-      createHeaderDash('home', 'Asthma', 'Follow up');
+        require __DIR__."/../../php/reports-ncds-header.php";
+        createHeaderDash('home', 'Asthma', 'Follow up');
+        require_once __DIR__ . '/../sections/vitals.php';
       ?>
+
       <!-- header section end -->
 
       <!-- form content -->
@@ -80,7 +82,7 @@
                 <?php
                   $i = 0;
                   // Query to get distinct patient data with ncds info
-                  $stmt = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
+                  $stmt_res = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
                       FROM ncds n
                       LEFT JOIN patients p ON n.client_id = p.patient_id
                       WHERE n.vitael_id = 19 AND n.value = 1 AND n.mois BETWEEN 0 AND 36
@@ -88,7 +90,7 @@
                   ");
 
                   // Loop through results and display beneficiary details
-                  while ($row = mysqli_fetch_assoc($stmt)) :
+                  while ($row = mysqli_fetch_assoc($stmt_res)) :
                     $patientId   = $row['patient_id'];
                     $beneficiary = htmlspecialchars($row['beneficiary']); // fixed typo
                     $date        = htmlspecialchars($row['date']);
