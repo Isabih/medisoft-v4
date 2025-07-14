@@ -32,12 +32,14 @@
     <div class="container">
       <!-- header section -->
       <?php
-        require __DIR__."/../../php/reports-ncds-header.php";
-        createHeaderDash('home', 'Asthma', 'Follow up');
-        require_once __DIR__ . '/../sections/vitals.php';
+      include __DIR__ . '/../../link_base_url.php';
+
+      require __DIR__ . "/../../php/reports-ncds-header.php";
+      createHeaderDash('home', 'Asthma', 'Follow up');
+      require_once __DIR__ . '/sections/vitals.php';
       ?>
 
-      <!-- header section end -->
+      <!-- header section end --> 
 
       <!-- form content -->
       <div class="row">
@@ -80,52 +82,53 @@
                   <?php endfor; ?>
                 </tr>
                 <?php
-                  $i = 0;
-                  // Query to get distinct patient data with ncds info
-                  $stmt_res = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
-                      FROM ncds n
-                      LEFT JOIN patients p ON n.client_id = p.patient_id
-                      WHERE n.vitael_id = 19 AND n.value = 1 AND n.mois BETWEEN 0 AND 36
-                      ORDER BY n.mois
-                  ");
+                $i = 0;
+                // Query to get distinct patient data with ncds info
+                $stmt_res = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
+                  FROM ncds n
+                  LEFT JOIN patients p ON n.client_id = p.patient_id
+                  WHERE n.vitael_id = 19 AND n.value = 1 AND n.mois BETWEEN 0 AND 36
+                  ORDER BY n.mois
+                ");
 
-                  // Loop through results and display beneficiary details
-                  while ($row = mysqli_fetch_assoc($stmt_res)) :
-                    $patientId   = $row['patient_id'];
-                    $beneficiary = htmlspecialchars($row['beneficiary']); // fixed typo
-                    $date        = htmlspecialchars($row['date']);
-                    $vitaelId    = (int)$row['vitael_id'];
-                    $mois        = (int)$row['mois'];
-                    $value       = (int)$row['value'];
-                    $i++;
-                    $client_id   = $patientId; // Assuming patient_id is the client_id
-                    if ($client_id) {
-                      $stmt = mysqli_prepare($link, "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds
+                // Loop through results and display beneficiary details
+                while ($row = mysqli_fetch_assoc($stmt_res)) :
+                  $patientId   = $row['patient_id'];
+                  $beneficiary = htmlspecialchars($row['beneficiary']); // fixed typo
+                  $date        = htmlspecialchars($row['date']);
+                  $vitaelId    = (int)$row['vitael_id'];
+                  $mois        = (int)$row['mois'];
+                  $value       = (int)$row['value'];
+                  $i++;
+                  $client_id   = $patientId; // Assuming patient_id is the client_id
+                  if ($client_id) {
+                    $stmt = mysqli_prepare($link, "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds
                       FROM ncds m19
                       LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
                       LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
-                      WHERE m19.client_id = ? AND m19.vitael_id = 19 AND m19.value = 1 AND m19.mois BETWEEN 0 AND 36 ORDER BY m19.mois ");
-                      mysqli_stmt_bind_param($stmt, 's', $client_id);
-                      mysqli_stmt_execute($stmt);
-                      mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
+                      WHERE m19.client_id = ? AND m19.vitael_id = 19 AND m19.value = 1 AND m19.mois BETWEEN 0 AND 36 ORDER BY m19.mois "
+                    );
+                    mysqli_stmt_bind_param($stmt, 's', $client_id);
+                    mysqli_stmt_execute($stmt);
+                    mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
 
-                      while (mysqli_stmt_fetch($stmt)) {
-                        $m = (int)$mois;
-                        if (!isset($finalMonthlyTTT[$m]['value_1'])) {
-                          $finalMonthlyTTT[$m]['value_1'] = [
-                            'group_66_198' => [],
-                            'add_plus_3' => false
-                          ];
-                        }
-                        if (in_array($prodId, [66, 198])) {
-                          $finalMonthlyTTT[$m]['value_1']['group_66_198'][$prodId][] = $ncds;
-                        } else {
-                          $finalMonthlyTTT[$m]['value_1']['add_plus_3'] = true;
-                        }
+                    while (mysqli_stmt_fetch($stmt)) {
+                      $m = (int)$mois;
+                      if (!isset($finalMonthlyTTT[$m]['value_1'])) {
+                        $finalMonthlyTTT[$m]['value_1'] = [
+                          'group_66_198' => [],
+                          'add_plus_3' => false
+                        ];
                       }
-                      mysqli_stmt_close($stmt);
+                      if (in_array($prodId, [66, 198])) {
+                        $finalMonthlyTTT[$m]['value_1']['group_66_198'][$prodId][] = $ncds;
+                      } else {
+                        $finalMonthlyTTT[$m]['value_1']['add_plus_3'] = true;
+                      }
                     }
-                  ?>
+                    mysqli_stmt_close($stmt);
+                  }
+                ?>
                   <tr style="font-size: medium;">
                     <!-- <tr> -->
                     <td rowspan="3" align="center"><?= $i; ?></td>
