@@ -45,7 +45,7 @@ class Consult
   }
   public function getDiagnostics($search = '')
   {
-    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 5";
+    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 15";
 
     $stmt = $this->db->prepare($sql);
 
