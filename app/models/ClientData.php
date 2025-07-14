@@ -28,8 +28,6 @@ class ClientData
 			AND cd.vitael_id NOT IN (11, 12, 1, 2)
 		";
 
-
-
 		error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
 		$stmt = $this->conn->prepare($query);
@@ -134,9 +132,6 @@ class ClientData
 		return $stmt;
 	}
 
-
-
-
 	public function getTTTWithProductsByMois($clientId)
 	{
 		$query = "SELECT 
@@ -163,7 +158,6 @@ class ClientData
 
 		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
-
 
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
