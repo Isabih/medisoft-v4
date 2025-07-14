@@ -36,7 +36,6 @@
 
       require __DIR__ . "/../../php/reports-ncds-header.php";
       createHeaderDash('home', 'Asthma', 'Follow up');
-      require_once __DIR__ . '/sections/vitals.php';
       ?>
 
       <!-- header section end --> 
@@ -50,7 +49,6 @@
               <p class="card-text">This report provides a detailed overview of asthma management and treatment
                 for the selected client over a period of 36 months.</p>
               <?php
-              // asthma-table.php
               include '../../link.php';
               ?>
 
@@ -101,6 +99,8 @@
                   $value       = (int)$row['value'];
                   $i++;
                   $client_id   = $patientId; // Assuming patient_id is the client_id
+                  include __DIR__ . '/sections/vitals.php';
+
                   if ($client_id) {
                     $stmt = mysqli_prepare($link, "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds
                       FROM ncds m19
@@ -190,8 +190,6 @@
           </div>
         </div>
       </div>
-
-
     </div>
 
   </div>
