@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Only proceed if PPFP is selected
         if (ppfp === undefined) return;
 
-        fetch('api/save_ppfp.php', {
+        fetch('app/api/cpn/save_ppfp.php', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: new URLSearchParams({

@@ -26,18 +26,18 @@ try {
     }
 
     // Ensure $pdo is set
-    if (!isset($pdo)) {
-        throw new Exception("PDO not defined");
+    if (!isset($dbh)) {
+        throw new Exception("dbh not defined");
     }
 
     // Check if entry exists with client_id
-    $stmt = $pdo->prepare("SELECT id FROM cpns WHERE client_id = ?");
+    $stmt = $dbh->prepare("SELECT id FROM cpns WHERE client_id = ?");
     $stmt->execute([$client_id]);
     $exists = $stmt->fetch();
 
     if ($exists) {
         // UPDATE existing
-        $update = $pdo->prepare("UPDATE cpns SET ppfp_counselling = :ppfp, ppfp_counselling_method = :method WHERE client_id = :client_id");
+        $update = $dbh->prepare("UPDATE cpns SET ppfp_counselling = :ppfp, ppfp_counselling_method = :method WHERE client_id = :client_id");
         $update->execute([
             ':ppfp' => $ppfp,
             ':method' => $fp_method,
@@ -46,7 +46,7 @@ try {
         echo json_encode(["status" => "success", "message" => "PPFP data updated."]);
     } else {
         // INSERT with safe minimal defaults
-        $insert = $pdo->prepare("INSERT INTO cpns (client_id, ppfp_counselling, ppfp_counselling_method, marital_status, lmp, edd, age_gest, alv, arv, created_at)
+        $insert = $dbh->prepare("INSERT INTO cpns (client_id, ppfp_counselling, ppfp_counselling_method, marital_status, lmp, edd, age_gest, alv, arv, created_at)
         VALUES (:client_id, :ppfp, :method, 0, CURDATE(), CURDATE(), 0, 0, 0, CURDATE())");
         $insert->execute([
             ':client_id' => $client_id,
