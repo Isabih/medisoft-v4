@@ -5,12 +5,7 @@ include '../link.php';
 ?>
 <?php
 if ($client_id) {
-	$stmt = mysqli_prepare($link, "
-		SELECT 
-			m19.mois,
-			m19.value,
-			CAST(m26.ttt AS UNSIGNED),
-			p.ncds
+	$stmt = mysqli_prepare($link, "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds
 		FROM ncds m19
 		LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
 		LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
