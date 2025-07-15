@@ -1,65 +1,48 @@
 <?php
-header('Content-Type: application/json'); // Ensure response is JSON
+header('Access-Control-Allow-Origin: *');
+header('Content-Type: application/json');
 
-include("../../link.php"); // Use correct path to DB connection
+// Include database connection
+require_once '../../../link.php';  // Adjust path if necessary
+
+// Fetch POST data safely
+$ppfp = $_POST['ppfp'] ?? null;
+$fp_method = $_POST['fp_method'] ?? '';
+
+// Validate input
+if ($ppfp === null) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Missing required field: ppfp.'
+    ]);
+    exit;
+}
 
 try {
-    if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-        echo json_encode(["status" => "error", "message" => "Invalid request method."]);
-        exit;
-    }
-
-    // Clean inputs
-    $client_id = trim($_POST['client_id'] ?? '');
-    $ppfp = trim($_POST['ppfp'] ?? '');
-    $fp_method = trim($_POST['fp_method'] ?? '');
-
-    if ($client_id === '' || $ppfp === '') {
-        echo json_encode(["status" => "error", "message" => "Client ID and PPFP are required."]);
-        exit;
-    }
-
-    // If 'yes', method must be present
-    if ($ppfp === '1' && $fp_method === '') {
-        echo json_encode(["status" => "waiting", "message" => "Waiting for method."]);
-        exit;
-    }
-
-    // Ensure $pdo is set
-    if (!isset($dbh)) {
-        throw new Exception("dbh not defined");
-    }
-
-    // Check if entry exists with client_id
-    $stmt = $dbh->prepare("SELECT id FROM cpns WHERE client_id = ?");
-    $stmt->execute([$client_id]);
-    $exists = $stmt->fetch();
-
-    if ($exists) {
-        // UPDATE existing
-        $update = $dbh->prepare("UPDATE cpns SET ppfp_counselling = :ppfp, ppfp_counselling_method = :method WHERE client_id = :client_id");
-        $update->execute([
+    if ($ppfp == 1) {
+        // If PPFP is Yes, insert both ppfp and method
+        $stmt = $dbh->prepare("INSERT INTO cpns (ppfp, ppfp_method) VALUES (:ppfp, :ppfp_method)");
+        $stmt->execute([
             ':ppfp' => $ppfp,
-            ':method' => $fp_method,
-            ':client_id' => $client_id
+            ':ppfp_method' => $fp_method
         ]);
-        echo json_encode(["status" => "success", "message" => "PPFP data updated."]);
-    } else {
-        // INSERT with safe minimal defaults
-        $insert = $dbh->prepare("INSERT INTO cpns (client_id, ppfp_counselling, ppfp_counselling_method, marital_status, lmp, edd, age_gest, alv, arv, created_at)
-        VALUES (:client_id, :ppfp, :method, 0, CURDATE(), CURDATE(), 0, 0, 0, CURDATE())");
-        $insert->execute([
-            ':client_id' => $client_id,
+    } elseif ($ppfp == 0) {
+        // If PPFP is No, insert ppfp and an empty method
+        $stmt = $dbh->prepare("INSERT INTO cpns (ppfp, ppfp_method) VALUES (:ppfp, :ppfp_method)");
+        $stmt->execute([
             ':ppfp' => $ppfp,
-            ':method' => $fp_method
+            ':ppfp_method' => ''
         ]);
-        echo json_encode(["status" => "success", "message" => "PPFP data inserted."]);
     }
 
+    echo json_encode([
+        'success' => true,
+        'message' => 'PPFP data saved successfully.'
+    ]);
 } catch (PDOException $e) {
-    http_response_code(500);
-    echo json_encode(["status" => "error", "message" => "DB error: " . $e->getMessage()]);
-} catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(["status" => "error", "message" => "Fatal error: " . $e->getMessage()]);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Database error: ' . $e->getMessage()
+    ]);
 }
+?>
