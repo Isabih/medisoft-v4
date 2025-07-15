@@ -148,7 +148,7 @@ include 'php/fun-opd.php';
 
                             <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false">accompagnment</button>
+                                aria-controls="v-GroupName2Div" aria-selected="false">accompaniment</button>
 
                             <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName3Div" type="button" role="tab"
@@ -199,7 +199,7 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
                                 aria-labelledby="v-GroupName2Div-tab" style="height: 220px;"> <br>
                               <?php
-                                require_once __DIR__ . '/components/accompagnment.php';   ?>
+                                require_once __DIR__ . '/components/accompaniment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
                                 aria-labelledby="v-GroupName3Div-tab" style="height: 220px;"> <br>
