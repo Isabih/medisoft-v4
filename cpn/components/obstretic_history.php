@@ -13,7 +13,7 @@
 <body>
 
 <div class="container mt-4">
-  <h4 class="mb-4">Obstetric History</h4>
+  
 
   <form id="obstetricForm">
     <section class="form-section">
