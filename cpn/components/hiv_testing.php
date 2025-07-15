@@ -5,9 +5,9 @@
                     <summary>
                         Si positive,femme deja sous ARV<br>
                         yes
-                        <input type="radio" name="arv" id="arv">
+                        <input type="radio" name="arv" id="1">
                         no
-                        <input type="radio" name="arv" id="arv">
+                        <input type="radio" name="arv" id="0">
                         <br>
                     </summary>
                 </details><br>

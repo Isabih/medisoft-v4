@@ -20,7 +20,7 @@
             </div>
 
             <div class="col-md-4">
-                <details>
+                <details id="methodDetails" style="display:none;">
                     <summary>
                         <label>If Yes, select method:</label>
                         <select class="form-control" id="fp_method" name="fp_method">
@@ -48,43 +48,47 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const client_id = document.getElementById('client_id').value;
-    const radios = document.querySelectorAll('input[name="ppfp"]');
+    const clientId = document.getElementById('client_id').value;
     const methodSelect = document.getElementById('fp_method');
+    const methodDetails = document.getElementById('methodDetails');
+    const ppfpRadios = document.querySelectorAll('input[name="ppfp"]');
 
-    function saveData() {
-        const ppfp = document.querySelector('input[name="ppfp"]:checked')?.value;
-        const fp_method = methodSelect.value;
-
-        // Only proceed if PPFP is selected
-        if (ppfp === undefined) return;
-
+    function autoSave(ppfpValue, fpMethod = '') {
         fetch('app/api/cpn/save_ppfp.php', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: new URLSearchParams({
-                client_id,
-                ppfp,
-                fp_method
+                client_id: clientId,
+                ppfp: ppfpValue,
+                fp_method: fpMethod
             })
         })
-        .then(res => res.json())
+        .then(response => response.json())
         .then(data => {
-            console.log(data); // Optional: log or show success message
+            console.log('Saved:', data);
         })
-        .catch(err => console.error('Error saving PPFP:', err));
+        .catch(error => console.error('Auto-save error:', error));
     }
 
-    radios.forEach(radio => {
+    ppfpRadios.forEach(radio => {
         radio.addEventListener('change', () => {
-            // If "no", immediately save with blank method
-            if (radio.value === "0") {
+            const selectedPPFP = radio.value;
+
+            if (selectedPPFP === "1") {
+                methodDetails.style.display = 'block';
+            } else {
+                methodDetails.style.display = 'none';
                 methodSelect.value = "";
-                saveData();
+                autoSave(selectedPPFP, "");
             }
         });
     });
 
-    methodSelect.addEventListener('change', saveData);
+    methodSelect.addEventListener('change', () => {
+        const selectedPPFP = document.querySelector('input[name="ppfp"]:checked')?.value;
+        if (selectedPPFP === "1") {
+            autoSave(selectedPPFP, methodSelect.value);
+        }
+    });
 });
 </script>
