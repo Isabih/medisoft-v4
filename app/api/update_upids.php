@@ -1,86 +1,91 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
+// update_upids.php
 header('Content-Type: application/json');
-require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../link2.php'; 
 
 $database = new Database();
 $pdo = $database->connect();
 
-try {
-    // Get all real UPIDs (status = 1)
-    $stmt = $pdo->prepare("SELECT * FROM upids WHERE status = 1");
-    $stmt->execute();
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// HIE API credentials
+$hie_url = "https://devhie.moh.gov.rw:5000";
+$username = "MRS_MEDISOFT";
+$password = "Medisoft@hie2025";
 
-    $updateCount = 0;
-    $failCount = 0;
-    $details = [];
+// Get all offline UPIDs (status = 9)
+$stmt = $pdo->prepare("SELECT upid_id, document_number FROM upid_patients WHERE status = 9");
+$stmt->execute();
+$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    foreach ($rows as $row) {
-        $real_upid = $row['upid'];
-        $tempid = $row['document_number'];
+$successCount = 0;
+$failCount = 0;
+$results = [];
 
-        // --- CASE 1: document_number is TEMPID (document_type = TEMPID) ---
-        $fetch_tempid = $pdo->prepare("SELECT upid_id, upid FROM upid_patients WHERE document_number = ? AND document_type = 'TEMPID'");
-        $fetch_tempid->execute([$tempid]);
-        $patients_tempid = $fetch_tempid->fetchAll(PDO::FETCH_ASSOC);
+foreach ($rows as $row) {
+    $id = $row['id'];
+    $tempid = $row['document_number'];
 
-        foreach ($patients_tempid as $pat) {
-            $old_upid = $pat['upid'];
-            $upid_id = $pat['upid_id'];
-            $update = $pdo->prepare("UPDATE upid_patients SET upid = ?, updated_at = NOW() WHERE upid_id = ?");
-            if ($update->execute([$real_upid, $upid_id])) {
-                $updateCount += $update->rowCount();
-                $details[] = [
-                    "upid_id" => $upid_id,
-                    "old_upid" => $old_upid,
-                    "new_upid" => $real_upid,
-                    "match" => "TEMPID",
-                    "status" => "updated"
-                ];
-            } else {
-                $failCount++;
-            }
+    // Prepare API request data
+    $data = json_encode([
+        "documentType" => "TEMPID",
+        "documentNumber" => $tempid
+        // "fosaid"  . missing
+    ]);
+
+    $url = $hie_url . '/api/v1/citizens/getCitizen';
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+    curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'Content-Type: application/json',
+        'Content-Length: ' . strlen($data)
+    ]);
+
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($httpCode === 200) {
+        $res = json_decode($response, true);
+        if (isset($res['status']) && $res['status'] === 'ok' && isset($res['data']['upi'])) {
+            $realUpid = htmlspecialchars($res['data']['upi']);
+
+            // Update the upid and set status=1
+            $update = $pdo->prepare("UPDATE upid_patients SET upid = ?, status = 1 WHERE upid_id = ?");
+            $update->execute([$realUpid, $id]);
+
+            $successCount++;
+            $results[] = [
+                "id" => $id,
+                "old_upid" => $row['upid'] ?? null,
+                "new_upid" => $realUpid,
+                "tempid" => $tempid,
+                "status" => "updated"
+            ];
+        } else {
+            $failCount++;
+            $results[] = [
+                "id" => $id,
+                "tempid" => $tempid,
+                "error" => "Real UPID not found in API response"
+            ];
         }
-
-        // --- CASE 2: document_number is NIDA (document_type = NID) ---
-        // Check if this tempid (the one in upids) is actually a NIDA for any patient
-        $fetch_nid = $pdo->prepare("SELECT upid_id, upid FROM upid_patients WHERE document_number = ? AND document_type = 'NID'");
-        $fetch_nid->execute([$tempid]);
-        $patients_nid = $fetch_nid->fetchAll(PDO::FETCH_ASSOC);
-
-        foreach ($patients_nid as $pat) {
-            $old_upid = $pat['upid'];
-            $upid_id = $pat['upid_id'];
-            $update = $pdo->prepare("UPDATE upid_patients SET upid = ?, updated_at = NOW() WHERE upid_id = ?");
-            if ($update->execute([$real_upid, $upid_id])) {
-                $updateCount += $update->rowCount();
-                $details[] = [
-                    "upid_id" => $upid_id,
-                    "old_upid" => $old_upid,
-                    "new_upid" => $real_upid,
-                    "match" => "NID",
-                    "status" => "updated"
-                ];
-            } else {
-                $failCount++;
-            }
-        }
+    } else {
+        $failCount++;
+        $results[] = [
+            "id" => $id,
+            "tempid" => $tempid,
+            "error" => "API request failed (HTTP $httpCode)"
+        ];
     }
-
-    echo json_encode([
-        "success" => true,
-        "updated" => $updateCount,
-        "failed" => $failCount,
-        "details" => $details
-    ]);
-
-} catch (Exception $e) {
-    echo json_encode([
-        "success" => false,
-        "message" => "Fatal error: " . $e->getMessage()
-    ]);
 }
+
+// Output summary
+// echo json_encode([
+//     "success" => true,
+//     "total" => count($rows),
+//     "updated" => $successCount,
+//     "failed" => $failCount,
+//     "details" => $results
+// ]);
