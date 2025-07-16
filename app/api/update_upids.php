@@ -15,7 +15,7 @@ $username = "MRS_MEDISOFT";
 $password = "Medisoft@hie2025";
 
 // Fetch all patients with document_type = 'NID'
-$stmt = $pdo->prepare("SELECT upid_id, upid, document_number FROM upid_patients WHERE document_type = 'NID'");
+$stmt = $pdo->prepare("SELECT upid_id, upid, document_number FROM upid_patients WHERE document_type = 'NID' AND status = 9 ");
 $stmt->execute();
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -29,7 +29,9 @@ foreach ($rows as $row) {
     // Query the HIE/NIDA API
     $data = json_encode([
         "documentType" => "NID",
-        "documentNumber" => $nid
+        "documentNumber" => $nid,
+        "fosaid" => $fosaid
+
     ]);
     $url = $hie_url . '/api/v1/citizens/getCitizen';
     $ch = curl_init($url);
