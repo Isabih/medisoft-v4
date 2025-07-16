@@ -27,6 +27,7 @@ $count_generated = 0;
 foreach ($rows as $row) {
 	$upid_id = $row['upid_id'];
 	$old_upid = $row['upid'];
+	$doc_number = $row['document_number'];
 	$documentType = (substr($doc_number, 0, 2) === 'TP') ? 'TEMPID' : 'NID';
 
 	$data = json_encode([
@@ -55,8 +56,8 @@ foreach ($rows as $row) {
 		if ($res['status'] === 'ok') {
 			$upid = htmlspecialchars($res['data']['upi']);
 
-			$update = $pdo->prepare("UPDATE upid_patients SET upid = ?, status = 1, updated_at = NOW() WHERE upid_id = ?");
-			$update->execute([$upid, $upid_id]);
+			$update = $pdo->prepare("UPDATE upid_patients SET upid = ?, status = 1, updated_at = NOW(),document_type = ? WHERE upid_id = ?");
+			$update->execute([$upid, $documentType, $upid_id]);
 			$count_real++;
 		}
 	}
