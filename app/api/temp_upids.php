@@ -17,7 +17,7 @@ $fosaStmt = $pdo->query("SELECT fosaid FROM address WHERE address_id = 1");
 $fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
 $fosaid = str_pad((int)($fosaRow['fosaid'] ?? 0), 4, "0", STR_PAD_LEFT);
 
-$stmt = $pdo->prepare("SELECT upid_id, upid, document_number FROM upid_patients WHERE document_type = 'TEMPID'");
+$stmt = $pdo->prepare("SELECT upid_id, upid, document_number FROM upid_patients WHERE document_type = 'TEMPID' AND status = 9 ");
 $stmt->execute();
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
