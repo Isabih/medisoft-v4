@@ -96,7 +96,7 @@
             jsonData[key] = value;
         });
 
-        fetch('http://localhost/hie/medisoft/app/api/cpn/save_accompaniment.php', {
+        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(jsonData)
