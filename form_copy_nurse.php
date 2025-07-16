@@ -20,6 +20,7 @@ $service = $_GET['service'];
     <style>
     @page {
         size: 25cm 31.7cm;
+				color: #000;
         margin: 25mm 35mm 25mm 35mm;
     }
 
