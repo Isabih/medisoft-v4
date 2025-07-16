@@ -20,13 +20,14 @@ $service = $_GET['service'];
     <style>
     @page {
         size: 25cm 31.7cm;
-				color: #000;
         margin: 25mm 35mm 25mm 35mm;
     }
 
     body {
         font-family: verdana, sans-serif;
         font-size: 10px;
+				color: #000;
+
     }
 
     p {
