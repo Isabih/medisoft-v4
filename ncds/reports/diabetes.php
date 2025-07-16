@@ -58,8 +58,23 @@
                 return '<span style="color:#ccc;">-</span>';
               }
 
-              function renderBP($data)
+              function renderBP($link, $data, $patientId)
               {
+                // Fetch pressure values (only when vitael_id=19 = diagnosis == 1)
+                $res_pressure = mysqli_query($link, "SELECT m19.mois, m19.value as diagnosis_value, m11.value as systolic, m12.value as diastolic
+                    FROM ncds m19
+                    LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
+                    LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
+                    WHERE m19.vitael_id = 19 AND m19.value = 1 AND m19.client_id = '$patientId'
+                  ");
+                while ($row = mysqli_fetch_assoc($res_pressure)) {
+                  $m = (int)$row['mois'];
+                  $monthlyPressure[$m] = [
+                    'diagnosis_value' => (int)$row['diagnosis_value'],
+                    'systolic' => (int)$row['systolic'],
+                    'diastolic' => (int)$row['diastolic']
+                  ];
+                }
                 if (
                   isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
                   $data['diagnosis_value'] === 2 &&
@@ -72,29 +87,6 @@
 
               $finalMonthlyTTT = [];
 
-              if (!empty($client_id)) {
-                $stmt = mysqli_prepare($link, "SELECT m19.mois, m19.value, CAST(m26.ttt AS UNSIGNED), p.ncds
-                    FROM ncds m19
-                    LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
-                    LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
-                    WHERE m19.client_id = ?
-                      AND m19.vitael_id = 19
-                      AND m19.value = 2
-                      AND m19.mois BETWEEN 0 AND 36
-                    ORDER BY m19.mois
-                ");
-                mysqli_stmt_bind_param($stmt, 's', $client_id);
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
-
-                while (mysqli_stmt_fetch($stmt)) {
-                  $m = (int)$mois;
-                  if ($ncds) {
-                    $finalMonthlyTTT[$m]['value_2'][] = $ncds;
-                  }
-                }
-                mysqli_stmt_close($stmt);
-              }
               ?>
 
               <?php
@@ -176,18 +168,18 @@
                 </tr>
 
                 <!-- Blood pressure and lab results -->
-                  <?php
-                                  $i=0;
+                <?php
+                $i = 0;
                 // Query to get distinct patient data with ncds info
-                $stmt = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
-                    FROM ncds n
-                    LEFT JOIN patients p ON n.client_id = p.patient_id
-                    WHERE n.vitael_id = 19 AND n.value = 2 AND n.mois BETWEEN 0 AND 36
-                    ORDER BY n.mois
+                $stmtRes = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
+                  FROM ncds n
+                  LEFT JOIN patients p ON n.client_id = p.patient_id
+                  WHERE n.vitael_id = 19 AND n.value = 2 AND n.mois BETWEEN 0 AND 36
+                  ORDER BY n.mois
                 ");
 
                 // Loop through results and display beneficiary details
-                while ($row = mysqli_fetch_assoc($stmt)) :
+                while ($row = mysqli_fetch_assoc($stmtRes)) :
                   $patientId   = $row['patient_id'];
                   $beneficiary = htmlspecialchars($row['beneficiary']); // fixed typo
                   $date        = htmlspecialchars($row['date']);
@@ -195,70 +187,87 @@
                   $mois        = (int)$row['mois'];
                   $value       = (int)$row['value'];
                   $i++;
-                  ?>
-                <tr>
-                  <td rowspan="2" align="center"><?= $i; ?></td>
-                  <td rowspan="2" align="center"><?= $patientId; ?></td>
-                  <td rowspan="2" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
-                  <td rowspan="2" align="center"><?= $date ?></td>
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <?php
-                    $pressure = $monthlyPressure[$m] ?? [];
+                  $client_id = $patientId;
 
-                    // ✅ Get lab results specifically for 'diabetes' diagnosis
-                    $allLabs = $monthlyLabResults[$m] ?? [];
-                    $labs = isset($allLabs['diabetes']) && is_array($allLabs['diabetes'])
-                      ? $allLabs['diabetes']
-                      : $allLabs;
-                    //      if ($m === 12) {
-                    //     echo '<pre style="background:#ffe;">';
-                    //     echo "🧪 DEBUG Month 12, monthlyLabResults[12]:\n";
-                    //     var_dump($monthlyLabResults[12]);
-                    //     echo "🧪 Labs in use for Month 12:\n";
-                    //     var_dump($labs);
-                    //     echo '</pre>';
-                    // }
+                  if (!empty($client_id)) {
+                    $stmt = mysqli_prepare($link, "SELECT m19.mois, m19.value, CAST(m26.ttt AS UNSIGNED), p.ncds
+                    FROM ncds m19
+                    LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
+                    LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
+                    WHERE m19.client_id = ?
+                      AND m19.vitael_id = 19
+                      AND m19.value = 2
+                      AND m19.mois BETWEEN 0 AND 36
+                    ORDER BY m19.mois
+                ");
+                    mysqli_stmt_bind_param($stmt, 's', $client_id);
+                    mysqli_stmt_execute($stmt);
+                    mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
 
-                    $hba1c       = getLabValue($labs, ['hemoglobin', 151]);
-                    $creatinine  = getLabValue($labs, ['creatinine', 141]);
-                    $proteinurie = getLabValue($labs, ['proteinuries', 167]);
-                    $fondOeil    = getLabValue($labs, ["fond d oeil", 168]);
-
-                    $bp = renderBP($pressure);
-
-                    if ($m === 0) {
-                      echo "<td>$bp</td>";
-                    } elseif ($m % 12 === 0) {
-                      echo "<td>$bp</td><td>$hba1c</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
-                    } elseif ($m % 6 === 0) {
-                      echo "<td>$hba1c</td><td>$bp</td><td>$proteinurie</td>";
-                    } elseif ($m % 3 === 0) {
-                      echo "<td>$hba1c</td><td>$bp</td>";
-                    } else {
-                      echo "<td>$bp</td>";
+                    while (mysqli_stmt_fetch($stmt)) {
+                      $m = (int)$mois;
+                      if ($ncds) {
+                        $finalMonthlyTTT[$m]['value_2'][] = $ncds;
+                      }
                     }
-                    ?>
-                  <?php endfor; ?>
-                </tr>
+                    mysqli_stmt_close($stmt);
+                  }
+                ?>
+                  <tr>
+                    <td rowspan="2" align="center"><?= $i; ?></td>
+                    <td rowspan="2" align="center"><?= $patientId; ?></td>
+                    <td rowspan="2" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
+                    <td rowspan="2" align="center"><?= $date ?></td>
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <?php
+                      $pressure = $monthlyPressure[$m] ?? [];
 
-                <!-- Final row: TTT -->
-                <tr style="font-size: medium;">
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <?php
-                    if ($m === 0) {
-                      echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
-                    } elseif ($m % 12 === 0) {
-                      echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td><td></td>";
-                    } elseif ($m % 6 === 0) {
-                      echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td>";
-                    } elseif ($m % 3 === 0) {
-                      echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
-                    } else {
-                      echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
-                    }
-                    ?>
-                  <?php endfor; ?>
-                </tr>
+                      // ✅ Get lab results specifically for 'diabetes' diagnosis
+                      $allLabs = $monthlyLabResults[$m] ?? [];
+                      $labs = isset($allLabs['diabetes']) && is_array($allLabs['diabetes'])
+                        ? $allLabs['diabetes']
+                        : $allLabs;
+
+                      $hba1c       = getLabValue($labs, ['hemoglobin', 151]);
+                      $creatinine  = getLabValue($labs, ['creatinine', 141]);
+                      $proteinurie = getLabValue($labs, ['proteinuries', 167]);
+                      $fondOeil    = getLabValue($labs, ["fond d oeil", 168]);
+
+                      $bp = renderBP($link, $pressure, $patientId);
+
+                      if ($m === 0) {
+                        echo "<td>$bp</td>";
+                      } elseif ($m % 12 === 0) {
+                        echo "<td>$bp</td><td>$hba1c</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
+                      } elseif ($m % 6 === 0) {
+                        echo "<td>$hba1c</td><td>$bp</td><td>$proteinurie</td>";
+                      } elseif ($m % 3 === 0) {
+                        echo "<td>$hba1c</td><td>$bp</td>";
+                      } else {
+                        echo "<td>$bp</td>";
+                      }
+                      ?>
+                    <?php endfor; ?>
+                  </tr>
+
+                  <!-- Final row: TTT -->
+                  <tr style="font-size: medium;">
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <?php
+                      if ($m === 0) {
+                        echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+                      } elseif ($m % 12 === 0) {
+                        echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td><td></td>";
+                      } elseif ($m % 6 === 0) {
+                        echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td><td></td>";
+                      } elseif ($m % 3 === 0) {
+                        echo "<td></td><td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+                      } else {
+                        echo "<td>" . renderTTTCell($finalMonthlyTTT, $m) . "</td>";
+                      }
+                      ?>
+                    <?php endfor; ?>
+                  </tr>
                 <?php endwhile; ?>
               </table>
 
