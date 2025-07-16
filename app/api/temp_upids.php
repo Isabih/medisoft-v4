@@ -27,41 +27,39 @@ $count_generated = 0;
 foreach ($rows as $row) {
 	$upid_id = $row['upid_id'];
 	$old_upid = $row['upid'];
-	$doc_number = $row['document_number'];
+	$documentType = (substr($doc_number, 0, 2) === 'TP') ? 'TEMPID' : 'NID';
 
-	// 1. Try to get real UPID from getCitizen API
-  $data = json_encode([
-    "documentType" => "TEMPID",
-    "documentNumber" => $doc_number,
-    "fosaid" => $fosaid
-  ]);
+	$data = json_encode([
+		"documentType" => $documentType,
+		"documentNumber" => $doc_number,
+		"fosaid" => $fosaid
+	]);
 
-  $url = $hie_url . '/api/v1/citizens/getCitizen';
-  $ch = curl_init($url);
-  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-  curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-  curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
-  curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-  curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Content-Type: application/json',
-    'Content-Length: ' . strlen($data)
-  ]);
+	$url = $hie_url . '/api/v1/citizens/getCitizen';
+	$ch = curl_init($url);
+	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+	curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+	curl_setopt($ch, CURLOPT_USERPWD, "$username:$password");
+	curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+	curl_setopt($ch, CURLOPT_HTTPHEADER, [
+		'Content-Type: application/json',
+		'Content-Length: ' . strlen($data)
+	]);
 
-  $response = curl_exec($ch);
-  $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-  curl_close($ch);
+	$response = curl_exec($ch);
+	$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+	curl_close($ch);
 
-  if ($httpCode === 200) {
-    $res = json_decode($response, true);
-    if ($res['status'] === 'ok') {
-      $upid = htmlspecialchars($res['data']['upi']);
+	if ($httpCode === 200) {
+		$res = json_decode($response, true);
+		if ($res['status'] === 'ok') {
+			$upid = htmlspecialchars($res['data']['upi']);
 
 			$update = $pdo->prepare("UPDATE upid_patients SET upid = ?, status = 1, updated_at = NOW() WHERE upid_id = ?");
 			$update->execute([$upid, $upid_id]);
-			$count_real ++;
+			$count_real++;
 		}
 	}
-
 }
 
 echo "\nTotal with real UPID from API: $count_real\n";
