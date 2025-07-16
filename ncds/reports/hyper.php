@@ -70,6 +70,22 @@
                 }
                 return '<span style="color:#ccc;">-</span>';
               }
+
+              
+              // ✅ Helper function to safely get lab values by exam name or ID
+              function getLabValue(array $labs, array $keys): string
+              {
+                foreach ($keys as $key) {
+                  if (isset($labs[$key])) {
+                    error_log("🧪 Found lab result for key '$key': " . print_r($labs[$key], true));
+                    return htmlspecialchars($labs[$key]);
+                  } else {
+                    error_log("❌ Missing lab result for key '$key'");
+                  }
+                }
+                error_log("⚠️ No matching lab keys found. Returning '-'");
+                return '-';
+              }
               ?>
 
               <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
@@ -157,9 +173,9 @@
                       $labs        = $monthlyLabResults[$m]['hypertension'] ?? [];
 
                       $bp          = renderHTABP($pressure);
-                      // $creatinine  = getLabValue($labs, ['creatinine', 141]);
-                      // $proteinurie = getLabValue($labs, ['proteinurie', 167]);
-                      // $fondOeil    = getLabValue($labs, ["fond d oeil", "fond d'oeil", 168]);
+                      $creatinine  = getLabValue($labs, ['creatinine', 141]);
+                      $proteinurie = getLabValue($labs, ['proteinurie', 167]);
+                      $fondOeil    = getLabValue($labs, ["fond d oeil", "fond d'oeil", 168]);
 
                       if ($m === 0) {
                         echo "<td>$bp</td>";
