@@ -84,7 +84,7 @@
       const field = target.name;
       const value = target.value;
 
-      console.log('Change detected:', client_id, field, value);
+      // console.log('Change detected:', client_id, field, value);
 
       fetch('http://localhost/hie/medisoft/app/api/insert_ncds.php', {
         method: 'POST',

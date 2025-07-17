@@ -25,7 +25,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: 'apis/cpn/save_itbn.php',
+      url: 'http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php',
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify({ itbn: parseInt(itbnValue), date: date }),
