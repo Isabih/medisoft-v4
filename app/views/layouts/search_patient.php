@@ -1,13 +1,12 @@
 <?php
 error_reporting(0);
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
   $documentNumber = $_GET['documentNumber'];
   // $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
   // $fid = $result->fetch_assoc()['fosaid'];
 
-  $fosaid = formatNumber(513);
   // Determine document type dynamically
   if (preg_match("/^\d{6}-\d{4}-\d{4}$/", $documentNumber)) {
     $documentType = "UPI";
@@ -17,7 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
     echo json_encode(["error" => "Invalid document format"]);
     exit;
   }
+  $result = $link->query("SELECT fosaid FROM address WHERE address_id = 1");
+  $fid = $result->fetch_assoc()['fosaid'];
 
+  $fosaid = formatNumber($fid);
   $username = "MRS_MEDISOFT";
   $password = "Medisoft@hie2025";
   $hie_url = "https://devhie.moh.gov.rw:5000";
@@ -29,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
     $data = [
       "documentType" => $documentType,
       "documentNumber" => $documentNumber,
-      "fosaid" => "0513"
+      "fosaid" => $fosaid
     ];
     $data_string = json_encode($data);
   }
@@ -55,17 +57,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['documentNumber'])) {
 
 function formatNumber($num)
 {
-	$num = (int) $num;
-	$numStr = (string) $num;
-	if (strlen($numStr) == 1) {
-		return "000" . $numStr;
-	} elseif (strlen($numStr) == 2) {
-		return "00" . $numStr;
-	} elseif (strlen($numStr) == 3) {
-		return "0" . $numStr;
-	} else {
-		return $numStr;
-	}
+  $num = (int) $num;
+  $numStr = (string) $num;
+  if (strlen($numStr) == 1) {
+    return "000" . $numStr;
+  } elseif (strlen($numStr) == 2) {
+    return "00" . $numStr;
+  } elseif (strlen($numStr) == 3) {
+    return "0" . $numStr;
+  } else {
+    return $numStr;
+  }
 }
-
-?>

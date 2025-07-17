@@ -1,4 +1,4 @@
-<?php include('link.php'); //include('head.php');
+<?php include(__DIR__ . '/link.php'); //include(__DIR__ . '/head.php');
 error_reporting(E_ERROR | E_PARSE); ?>
 <!DOCTYPE html>
 <html dir="ltr" lang="en">
@@ -45,6 +45,8 @@ error_reporting(E_ERROR | E_PARSE); ?>
       <div class="section1">
 
         <?php
+        // require_once __DIR__ . '/sections/patient.php';
+
         $med1 = "SELECT *  FROM address ";
         $retvalmed1 = mysqli_query($link, $med1);
         if (!$retvalmed1) {
@@ -55,26 +57,18 @@ error_reporting(E_ERROR | E_PARSE); ?>
           $hc = $rowmed1['hc'];
         }
 
-        echo '<br /><br />
-                  <strong>
-                  REPUBLIC OF RWANDA <br />
-                  <img src="img/header.JPG" /><br />
-                  MINISTRY OF HEALTH<br />';
+        echo '<br /><br />  <strong> REPUBLIC OF RWANDA <br /> <img src="img/header.JPG" /><br /> MINISTRY OF HEALTH<br />';
         echo strtoupper($ds) . '&nbsp;DISTRICT<br />';
         echo strtoupper($hc) . '&nbsp;HC<br />';
-        // <font-size:>CLINIC DUTABARANE';
-        // echo'<br /><img src="img/bill2.PNG" width="100" height="73" />'; 
-        // echo'<br />GIKONDO SEJEM IRUHANDE'; 
-        // echo'<br />RWA ADEPR';
-        // echo'<br />Tel:0788 539 875 / 0781 838 110';
-        // echo'<br />TIN: 103438696<br />
-        echo '</strong>
-           </div>
-                  <div class="second">';
+        echo '</strong> </div> <div class="second">';
 
-        if (isset($_GET['client'])) {
-          $code = $_GET['client'];
-          $defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary,age FROM patients WHERE patient_id='$code' ";
+        if (isset($_GET['client_id'])) {
+          $code = $_GET['client_id'];
+          $defper = "SELECT DISTINCT patient_id, i.insurance, insurance_code, beneficiary,age 
+          FROM patients p
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+          WHERE patient_id='$code' ";
           $retvalper = mysqli_query($link, $defper);
           if (!$retvalper) {
             die('Could not get data: ' . mysqli_error($link));
@@ -113,21 +107,6 @@ error_reporting(E_ERROR | E_PARSE); ?>
                   }
                 }
 
-                // Fetch village name
-
-                /*
-                    $address2 = "SELECT village FROM villages WHERE village_id = ?";
-                    if ($stmt2 = mysqli_prepare($link, $address2)) {
-                        mysqli_stmt_bind_param($stmt2, "s", $village);
-                        mysqli_stmt_execute($stmt2);
-                        $result_village = mysqli_stmt_get_result($stmt2);
-                        if ($row_village = mysqli_fetch_assoc($result_village)) {
-                            $village_name = $row_village['village'];
-                        } else {
-                            $village_name = 'Unknown'; // Handle case where village is not found
-                        }
-                    }
-                    */
 
                 // Fetch cell name
                 $address3 = "SELECT cell FROM cells_client WHERE cell_id = ?";

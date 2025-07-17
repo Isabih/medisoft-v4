@@ -1,10 +1,10 @@
-<?php 
-  session_start();
-  include('../link.php');
-  if (!$_SESSION['valid_user']) {
-    header("Location: ../login.php");
-    exit;
-  }
+<?php
+session_start();
+include(__DIR__ . '/../link.php');
+if (!$_SESSION['valid_user']) {
+  header("Location: ../login.php");
+  exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">

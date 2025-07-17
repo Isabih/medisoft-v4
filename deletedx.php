@@ -1,14 +1,14 @@
 <!DOCTYPE html
-    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+	PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
-    <meta http-equiv="refresh" content="">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <link href="dist/css/style.min.css" rel="stylesheet">
-    <title>.::MEDICAMENTS</title>
-    <?php
+	<meta http-equiv="refresh" content="">
+	<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<link href="dist/css/style.min.css" rel="stylesheet">
+	<title>.::MEDICAMENTS</title>
+	<?php
 	error_reporting(E_ERROR | E_PARSE);
 	session_start();
 	if (!$_SESSION['valid_user']) {
@@ -16,8 +16,8 @@
 		exit;
 	}
 	?>
-    <?php
-	include('link.php');
+	<?php
+	include(__DIR__ . '/link.php');
 	if (isset($_POST["order"])) {
 		$user = $_SESSION['name'];
 		$prod = $_POST['pro'];
@@ -39,7 +39,7 @@
 	$tdue = 0;
 	function gaby($insu, $code, $date, $cat)
 	{
-		include('link1.php');
+		include(__DIR__ . '/link1.php');
 		$tottm = 0;
 		$tot_insured = 0;
 		$tot_not_insured = 0;
@@ -147,122 +147,122 @@
 		}
 	}
 	?>
-    <style>
-    .button {
-        border: hidden;
-        display: inline-block;
-        border-radius: 4px;
-        background-color: #069;
-        color: #FFF;
-        text-align: center;
-        font-size: 16px;
-        padding: 7px;
-        width: auto;
-        transition: all 0.5s;
-        cursor: pointer;
-        margin: 2px;
-    }
+	<style>
+		.button {
+			border: hidden;
+			display: inline-block;
+			border-radius: 4px;
+			background-color: #069;
+			color: #FFF;
+			text-align: center;
+			font-size: 16px;
+			padding: 7px;
+			width: auto;
+			transition: all 0.5s;
+			cursor: pointer;
+			margin: 2px;
+		}
 
-    .button span {
-        cursor: pointer;
-        display: inline-block;
-        position: relative;
-        transition: 0.5s;
-    }
+		.button span {
+			cursor: pointer;
+			display: inline-block;
+			position: relative;
+			transition: 0.5s;
+		}
 
-    .button span:after {
-        content: 'OK';
-        position: absolute;
-        opacity: 0;
-        top: 0;
-        right: -20px;
-        transition: 0.5s;
-    }
+		.button span:after {
+			content: 'OK';
+			position: absolute;
+			opacity: 0;
+			top: 0;
+			right: -20px;
+			transition: 0.5s;
+		}
 
-    /* .button:hover span {padding-right: 25px;} */
-    .button:hover span:after {
-        opacity: 1;
-        right: 0;
-    }
+		/* .button:hover span {padding-right: 25px;} */
+		.button:hover span:after {
+			opacity: 1;
+			right: 0;
+		}
 
-    input,
-    select {
-        border: 1px solid #069;
-        height: 22px;
-        padding-left: 30px;
-        font-size: 16px;
-    }
+		input,
+		select {
+			border: 1px solid #069;
+			height: 22px;
+			padding-left: 30px;
+			font-size: 16px;
+		}
 
-    .cl {
-        padding: 5px;
-        position: absolute;
-        left: 5px;
-        top: 100px;
-    }
+		.cl {
+			padding: 5px;
+			position: absolute;
+			left: 5px;
+			top: 100px;
+		}
 
-    .cl1 {
-        box-shadow: 0px 0px 10px 0px #000;
-        background-color: #C5E2E2;
-        padding: 5px;
-        border-radius: 10px;
-        box-shadow: 20px;
-        position: absolute;
-        left: 400px;
-        top: 120px;
-    }
+		.cl1 {
+			box-shadow: 0px 0px 10px 0px #000;
+			background-color: #C5E2E2;
+			padding: 5px;
+			border-radius: 10px;
+			box-shadow: 20px;
+			position: absolute;
+			left: 400px;
+			top: 120px;
+		}
 
-    .cl2 {
-        box-shadow: 0px 0px 10px 0px #000;
-        background-color: #C5E2E2;
-        padding: 5px;
-        border-radius: 10px;
-        box-shadow: 20px;
-        position: absolute;
-        left: 200px;
-        top: 120px;
-    }
+		.cl2 {
+			box-shadow: 0px 0px 10px 0px #000;
+			background-color: #C5E2E2;
+			padding: 5px;
+			border-radius: 10px;
+			box-shadow: 20px;
+			position: absolute;
+			left: 200px;
+			top: 120px;
+		}
 
-    .style1 {
-        font-size: 16px;
-        font-weight: bold;
-    }
-    </style>
+		.style1 {
+			font-size: 16px;
+			font-weight: bold;
+		}
+	</style>
 </head>
 
 <body>
-    <h3> By Date</h3>
-    <table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
-        cellpadding="0">
-        <form action="deletedx.php" method="post">
-            <tr>
-                <td>DATE:&nbsp;&nbsp;&nbsp; Du</td>
-                <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p1"></td>
-                <td><button class="button"><span>OK</span></button></td>
-            </tr>
-        </form>
-    </table><br>
+	<h3> By Date</h3>
+	<table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
+		cellpadding="0">
+		<form action="deletedx.php" method="post">
+			<tr>
+				<td>DATE:&nbsp;&nbsp;&nbsp; Du</td>
+				<td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p1"></td>
+				<td><button class="button"><span>OK</span></button></td>
+			</tr>
+		</form>
+	</table><br>
 
-    <div style="background-color:#E1F0F0; width: 100%; height: 273px; overflow: auto;">
-        <table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
-            <tr bgcolor="#FFFFFF">
-                <td colspan="9">
-                    <center>
-                        <font color="#FF0000"><strong>DELETED ITEMS</strong></font>
-                    </center>
-                </td>
-            </tr>
-            <tr bgcolor="#CCCCCC">
-                <td><strong>No</strong></td>
-                <td><strong>CODE</strong></td>
-                <td><strong>BENEFICIARY</strong></td>
-                <td><strong>INSURANCE</strong></td>
-                <td><strong>ITEMS</strong></td>
-                <td><strong>TYPE</strong></td>
-                <td><strong>TOTAL TO BE PAID<br />(TM+not insured items)</strong></td>
-                <td><strong>REASON</strong></td>
-                <td><strong>USER</strong></td>
-            </tr>
-            <?php
+	<div style="background-color:#E1F0F0; width: 100%; height: 273px; overflow: auto;">
+		<table width="100%" border="1" style="font-size:15px; border-collapse: collapse;">
+			<tr bgcolor="#FFFFFF">
+				<td colspan="9">
+					<center>
+						<font color="#FF0000"><strong>DELETED ITEMS</strong></font>
+					</center>
+				</td>
+			</tr>
+			<tr bgcolor="#CCCCCC">
+				<td><strong>No</strong></td>
+				<td><strong>CODE</strong></td>
+				<td><strong>BENEFICIARY</strong></td>
+				<td><strong>INSURANCE</strong></td>
+				<td><strong>ITEMS</strong></td>
+				<td><strong>TYPE</strong></td>
+				<td><strong>TOTAL TO BE PAID<br />(TM+not insured items)</strong></td>
+				<td><strong>REASON</strong></td>
+				<td><strong>USER</strong></td>
+			</tr>
+			<?php
 			if (isset($_POST['p1'])) {
 				$p1 = $_POST['p1'];
 			} else {
@@ -312,11 +312,11 @@ WHERE p.patient_id=rc.client_id AND rc.date='$p1'  ORDER BY rc.time DESC";
 				}
 			}
 			?>
-        </table>
-    </div><br /><br /><br /><br />
-    <?php if ($tdue >= 1) ?>
-    <h4>TOTAL:<font color="#FF0000"><?php echo $tdue; ?> FRW</font>
-    </h4>
+		</table>
+	</div><br /><br /><br /><br />
+	<?php if ($tdue >= 1) ?>
+	<h4>TOTAL:<font color="#FF0000"><?php echo $tdue; ?> FRW</font>
+	</h4>
 </body>
 
 </html>

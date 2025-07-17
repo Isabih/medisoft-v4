@@ -1,5 +1,5 @@
 <?php
-require_once '../../link2.php'; // Make sure the path is correct
+require_once  __DIR__ . '/../../link2.php'; // Make sure the path is correct
 header('Content-Type: application/json');
 ob_start(); // optional, to catch unexpected output
 

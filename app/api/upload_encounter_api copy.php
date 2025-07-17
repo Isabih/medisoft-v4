@@ -1,8 +1,8 @@
 <?php
-include '../../link2.php';
-include '../rhie/hie_credential.php';
-include '../models/UploadEncounterModel.php';
-include '../controllers/UploadEncounterController.php';
+include __DIR__ . '/../../link2.php';
+include __DIR__ . '/../rhie/hie_credential.php';
+include __DIR__ . '/../models/UploadEncounterModel.php';
+include __DIR__ . '/../controllers/UploadEncounterController.php';
 
 $client_id = $argv[1] ?? $_GET['client_id'] ?? null;
 $date = $argv[2] ?? $_GET['date'] ?? null;

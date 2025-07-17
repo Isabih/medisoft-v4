@@ -55,7 +55,7 @@
   ?>
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   //   session_start();
   if (!$_SESSION['name']) {
     header("Location: login.php");
@@ -114,24 +114,7 @@
         ?>
         </a>
       </div>-->
-      <?php
-      /*$noon=date('12:00:00');
-$evening=date('17:30:00');
-$now=date('H:i:s');
-if($now>$noon && $now<$evening)
-{
-echo'<br>Bon Apres-midi <a style="color:white;" href="userprofile.php?user='.$_SESSION['name'].'">'.ucwords($_SESSION['name']).'</a> !'; 
-}
-elseif($now>$evening)
-{
-echo'<br>Bonsoir <a style="color:white;" href="userprofile.php?user='.$_SESSION['name'].'">'.ucwords($_SESSION['name']).'</a> !'; 
-}
-else
-{
-echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION['name'].'">'.ucwords($_SESSION['name']).'</a> !'; 
- } 
-*/
-      ?>
+
 
     </div>
   </div>
@@ -162,7 +145,11 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
 {*/
     //$code=60668;
     $code = $_GET['client'];
-    $defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary FROM patients WHERE insurance_code='$code' OR patient_id='$code' ";
+    $defper = "SELECT DISTINCT p.patient_id, i.insurance, p.insurance_code, p.beneficiary 
+    FROM patients p
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id 
+    WHERE p.insurance_code='$code' OR p.patient_id='$code' ";
     $retvalper = mysqli_query($link, $defper);
     if (!$retvalper) {
       die('Could not get data: ' . mysqli_error($link));

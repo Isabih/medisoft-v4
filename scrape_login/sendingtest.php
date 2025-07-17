@@ -1,6 +1,6 @@
 <?php
-include('../link.php');
-if(isset($_REQUEST['age']) && isset($_REQUEST['name'])){
+include(__DIR__ . '/../link.php');
+if (isset($_REQUEST['age']) && isset($_REQUEST['name'])) {
     // $i = $_REQUEST['num'];
     $client_id = $_REQUEST['client_id'];
     $id = $_REQUEST['id'];
@@ -20,7 +20,7 @@ if(isset($_REQUEST['age']) && isset($_REQUEST['name'])){
     $vn = $_REQUEST['voucher'];
     // echo $client_id.'--'.$id.'--'.$age.'--'.$name.'--'.$date;
     // echo $id.'--'.$age.'--'.$name.'--'.$date.'--'.$nurse.'--'.$diag.'--'.$med.'--'.$lab.'--'.$act.'--'.$conso.'--'.$consu.'--'.$ref.'--'.$hosp.'--'.$amb;
-    
+
     $status = 1;
     $stmt = $dbh->prepare("UPDATE orders SET voucher_rssb = :voucher WHERE client_id = :client_id AND date = :date");
     $stmt->bindParam(':voucher', $vn, PDO::PARAM_INT);
@@ -49,7 +49,7 @@ if(isset($_REQUEST['age']) && isset($_REQUEST['name'])){
     //     REF=" . $ref . " 
     //     HOSP=" . $hosp . " 
     //     AMB=" . $amb . "";
-    
+
     //     $file = '.env_rssb'.$i;
     //     file_put_contents($file, $env);
 }
@@ -57,4 +57,3 @@ if(isset($_REQUEST['age']) && isset($_REQUEST['name'])){
 // if(isset($_REQUEST['data']) && isset($_REQUEST['error'])){
 //     echo $_REQUEST['data'];
 // }
-?>

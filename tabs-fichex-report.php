@@ -1,4 +1,4 @@
-<?php include('link.php'); ?>
+<?php include(__DIR__ . '/link.php'); ?>
 <html>
 
 <head>
@@ -27,7 +27,7 @@
     ?>
 
     <script type="text/javascript">
-        $(document).ready(function () {
+        $(document).ready(function() {
             $('#tab-container').easytabs();
         });
     </script>
@@ -37,7 +37,7 @@
     <div id="tab-container" class='tab-container'>
         <ul class='etabs'>
             <?php
-            include('sections/manage_tabs.php');
+            include(__DIR__ . '/sections/manage_tabs.php');
             tabline('#nurse', 'Nurse Reports');
             tabline('#clients_opd_service', 'Clients\' Services OPD');
             tabline('#clients_service', 'Clients\' Services PCIME');

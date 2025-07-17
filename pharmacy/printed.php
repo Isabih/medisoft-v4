@@ -24,7 +24,7 @@
 </head>
 <?php
 
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 $today = date("Y-m-d");
 
@@ -56,7 +56,7 @@ $result = $link->query($sql);
                 if ($result->num_rows > 0) {
                     $i = 0;
                     while ($row = $result->fetch_assoc()) {
-                        $printed= $row["printed"];
+                        $printed = $row["printed"];
                         $insu = $row["insurance"];
                         $date = $row["date"];
                         $code = $row["client_id"];
@@ -92,15 +92,18 @@ $result = $link->query($sql);
                             <td>" . $row["beneficiary"] . "</td>
                             <td>" . $row["client_id"] . "</td>
                             <td>" . $row["tel"] . "</td>";
-                           echo'<td><span class="m-1 text-center">';
-                            if($printed==0)
-                           {echo '<font style="background:salmon;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Not Printed</b></font>';}
-                           else{echo '<font style="background:#09F;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Printed</b></font>';} echo"</span></td>";
-                             
-                            echo"<td>" . substr($ser, 0, 5) . "</td>";
-                             echo '<td><span ><a href="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . 'target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a></span></td>';
-                             
-                          "</tr>";
+                        echo '<td><span class="m-1 text-center">';
+                        if ($printed == 0) {
+                            echo '<font style="background:salmon;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Not Printed</b></font>';
+                        } else {
+                            echo '<font style="background:#09F;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Printed</b></font>';
+                        }
+                        echo "</span></td>";
+
+                        echo "<td>" . substr($ser, 0, 5) . "</td>";
+                        echo '<td><span ><a href="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . 'target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a></span></td>';
+
+                        "</tr>";
                     }
                 } else {
                     echo "<tr><td colspan='4'>No results found</td></tr>";

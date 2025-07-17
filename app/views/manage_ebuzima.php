@@ -1,4 +1,4 @@
-<?php require 'manage_adress.php' ?>
+<?php require __DIR__ . '/manage_adress.php' ?>
 
 <form method="POST" action="app/controllers/EbuzimaController.php" class="row g-6 mx-1 rounded">
 

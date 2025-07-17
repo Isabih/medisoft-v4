@@ -1,4 +1,4 @@
-<?php include('../link.php') ?>
+<?php include(__DIR__ . '/../link.php') ?>
 <?php
 //  error_reporting(E_ERROR | E_PARSE);
 session_start();
@@ -90,76 +90,76 @@ $date = $_POST['date'];
       while ($res = mysqli_fetch_assoc($retval_last)) {
          $agedate = $res['age'];
          if ($agedate != '') {
-                // $age = new DateTime($agedate);
-                // $today = new DateTime($date);  // Date passed from the URL
-                // $interval = $today->diff($age);
-                if ($agedate instanceof DateTime) {
-                    $birthDate = $agedate;
-                } elseif (is_string($agedate)) {
-                    $birthDate = new DateTime($agedate);
-                } else {
-                    echo "Error: Age must be a valid date string or DateTime object.";
-                    exit;
-                }
-                $today = new DateTime();
-                $interval = $birthDate->diff($today);
+            // $age = new DateTime($agedate);
+            // $today = new DateTime($date);  // Date passed from the URL
+            // $interval = $today->diff($age);
+            if ($agedate instanceof DateTime) {
+               $birthDate = $agedate;
+            } elseif (is_string($agedate)) {
+               $birthDate = new DateTime($agedate);
+            } else {
+               echo "Error: Age must be a valid date string or DateTime object.";
+               exit;
+            }
+            $today = new DateTime();
+            $interval = $birthDate->diff($today);
 
-                $ageInDays = $interval->days;
+            $ageInDays = $interval->days;
 
-                if ($ageInDays <= 31) {
-                    $ageInDays . ' Days';
-                } else {
-                    $ageInMonths = ($interval->y * 12) + $interval->m;
-                    $ageInMonths . ' Months';
-                }
+            if ($ageInDays <= 31) {
+               $ageInDays . ' Days';
+            } else {
+               $ageInMonths = ($interval->y * 12) + $interval->m;
+               $ageInMonths . ' Months';
+            }
 
-                if ($ageInDays <= 7) {
-                    header("Location: ../pcmi/pcmi-yellow.php?service=7&code=" . $code . "&date=" . $date);
-                }
-
-
-                if ($ageInDays > 7 && $ageInMonths <= 2) {
-                    header("Location: ../pcmi/pcmi-red.php?service=7&code=" . $code . "&date=" . $date);
-                }
-
-                if ($ageInMonths > 2 && $ageInMonths <= 60) {
-                    header("Location: ../pcmi/pcmi.php?service=7&code=" . $code . "&date=" . $date);
-                }
+            if ($ageInDays <= 7) {
+               header("Location: ../pcmi/pcmi-yellow.php?service=7&code=" . $code . "&date=" . $date);
+            }
 
 
-                if ($ageInMonths >= 60 && $service == 1) {
-                    header("Location: ../opd/opd-adult.php?service=1&code=" . $code . "&date=" . $date . "");
-                }
-                // OPHTHALMOLOGY
-                if ($ageInMonths >= 60 && $service == 3) {
-                    header("Location: ../opd/opd-adult.php?service=3&code=" . $code . "&date=" . $date . "");
-                }
-                // DENTISTRY
-                if ($ageInMonths >= 60 && $service == 8) {
-                    header("Location: ../opd/opd-adult.php?service=9&code=" . $code . "&date=" . $date . "");
-                }
-                // DENTISTRY
-                if ($ageInMonths >= 60 && $service == 9) {
-                    header("Location: ../opd/opd-adult.php?service=9&code=" . $code . "&date=" . $date . "");
-                }
-                // NCDs
-                if ($ageInMonths >= 60 && $service == 10) {
-                    header("Location: ../opd/opd-adult.php?service=10&code=" . $code . "&date=" . $date . "");
-                }
-                // MENTAL HEALTH
-                if ($ageInMonths >= 60 && $service == 11) {
-                    header("Location: ../opd/opd-adult.php?service=11&code=" . $code . "&date=" . $date . "");
-                }
-                // BABYL
-                if ($ageInMonths >= 60 && $service == 12) {
-                    header("Location: ../opd/opd-adult.php?service=12&code=" . $code . "&date=" . $date . "");
-                }
-                if ($ageInMonths >= 60 && $service == 13) {
-                    header("Location: ../opd/opd-adult.php?service=13&code=" . $code . "&date=" . $date . "");
-                }
-                if ($ageInMonths >= 60 && $service == 15) {
-                    header("Location: ../opd/opd-adult.php?service=15&code=" . $code . "&date=" . $date . "");
-                }
+            if ($ageInDays > 7 && $ageInMonths <= 2) {
+               header("Location: ../pcmi/pcmi-red.php?service=7&code=" . $code . "&date=" . $date);
+            }
+
+            if ($ageInMonths > 2 && $ageInMonths <= 60) {
+               header("Location: ../pcmi/pcmi.php?service=7&code=" . $code . "&date=" . $date);
+            }
+
+
+            if ($ageInMonths >= 60 && $service == 1) {
+               header("Location: ../opd/opd-adult.php?service=1&code=" . $code . "&date=" . $date . "");
+            }
+            // OPHTHALMOLOGY
+            if ($ageInMonths >= 60 && $service == 3) {
+               header("Location: ../opd/opd-adult.php?service=3&code=" . $code . "&date=" . $date . "");
+            }
+            // DENTISTRY
+            if ($ageInMonths >= 60 && $service == 8) {
+               header("Location: ../opd/opd-adult.php?service=9&code=" . $code . "&date=" . $date . "");
+            }
+            // DENTISTRY
+            if ($ageInMonths >= 60 && $service == 9) {
+               header("Location: ../opd/opd-adult.php?service=9&code=" . $code . "&date=" . $date . "");
+            }
+            // NCDs
+            if ($ageInMonths >= 60 && $service == 10) {
+               header("Location: ../opd/opd-adult.php?service=10&code=" . $code . "&date=" . $date . "");
+            }
+            // MENTAL HEALTH
+            if ($ageInMonths >= 60 && $service == 11) {
+               header("Location: ../opd/opd-adult.php?service=11&code=" . $code . "&date=" . $date . "");
+            }
+            // BABYL
+            if ($ageInMonths >= 60 && $service == 12) {
+               header("Location: ../opd/opd-adult.php?service=12&code=" . $code . "&date=" . $date . "");
+            }
+            if ($ageInMonths >= 60 && $service == 13) {
+               header("Location: ../opd/opd-adult.php?service=13&code=" . $code . "&date=" . $date . "");
+            }
+            if ($ageInMonths >= 60 && $service == 15) {
+               header("Location: ../opd/opd-adult.php?service=15&code=" . $code . "&date=" . $date . "");
+            }
             // }
          } else { ?>
             <div class="card-body" style="background-color:#999;">
@@ -246,7 +246,7 @@ $date = $_POST['date'];
                   </div>
                </div>
             </div>
-         <?php }
+      <?php }
       } ?>
    </center>
 </body>

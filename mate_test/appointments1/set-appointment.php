@@ -1,5 +1,5 @@
 <?php
-require_once '../link2.php'; // Make sure this path is correct
+require_once  __DIR__ . '/../link2.php'; // Make sure this path is correct
 
 $database = new Database();
 $conn = $database->connect();
@@ -10,7 +10,7 @@ $year = date('Y', strtotime($date));
 
 function getAppointmentsByYear($client_id, $year)
 {
-  require_once '../link2.php';
+  require_once  __DIR__ . '/../link2.php';
   $database = new Database();
   $conn = $database->connect();
 
@@ -225,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="text-center p-5">
           <!-- Month Filter -->
           <div class="d-flex align-items-center mb-4">
-            <fieldset class="row col-md-4 border p-3 me-4 flex-grow-1 align-items-center" >
+            <fieldset class="row col-md-4 border p-3 me-4 flex-grow-1 align-items-center">
               <legend class="h5 mb-0">Set Appointment for <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></legend>
               <?php if ($success): ?>
                 <div class="alert alert-success"><?= $success ?></div>
@@ -235,12 +235,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <form method="post">
 
                 <input type="hidden" name="service" value="<?= $service ?>" class="form-control" required>
-                <input type="hidden" name="date" value="<?=$date?>" class="form-control" required>
-                <input type="hidden" name="client_id" value="<?=$code?>" class="form-control" required>
+                <input type="hidden" name="date" value="<?= $date ?>" class="form-control" required>
+                <input type="hidden" name="client_id" value="<?= $code ?>" class="form-control" required>
 
                 <div class="mb-3 d-flex flex-wrap">
                   <label class="form-label">Appointment Date :</label>
-                  <input type="date" name="app_date" value="<?= date('Y-m-d')?>"  class="form-control" required>
+                  <input type="date" name="app_date" value="<?= date('Y-m-d') ?>" class="form-control" required>
                 </div>
 
                 <div class="mb-3 d-flex flex-wrap">

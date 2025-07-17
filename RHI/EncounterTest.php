@@ -1,7 +1,7 @@
 <?php
 
-require_once './pojo/Encounter.php';
-require_once './service/EncounterHandler.php';
+require_once  __DIR__ . '/./pojo/Encounter.php';
+require_once  __DIR__ . '/./service/EncounterHandler.php';
 
 // Instantiate and populate POJO
 $encounter = new Encounter();

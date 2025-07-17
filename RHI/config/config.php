@@ -1,5 +1,5 @@
 <?php
-include '../../encounters/hie_credential.php';
+include __DIR__ . '/../../encounters/hie_credential.php';
 // API Credentials
 define('API_USERNAME', $hie_username);
 define('API_PASSWORD', $hie_password);

@@ -2,7 +2,7 @@
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 // Establish database connection
-include_once '../../link.php';
+include_once __DIR__.'/../../link.php';
 
 // Select eligible clients
 $query = "SELECT client_id, district, section, sector, cellule, village, nida, famille, insurance, insurance_code, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, categorie FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' AND transfered = 0 AND insurance='MUSA' AND nida IN ( SELECT nida FROM clients WHERE LENGTH(famille) = 16 AND nida REGEXP '^[0-9]{16}$' GROUP BY nida HAVING COUNT(nida) = 1 ) LIMIT 2000";

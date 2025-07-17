@@ -1,5 +1,5 @@
 <?php
-include 'functions.php'; 
+include __DIR__ . '/functions.php';
 $periods = getPeriods();
 $period = isset($_POST['period']) ? $_POST['period'] : '';
 
@@ -7,21 +7,22 @@ $period = isset($_POST['period']) ? $_POST['period'] : '';
 
 <!DOCTYPE html>
 <html>
+
 <head>
-<link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon"/>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
-<script src="../../bootstrap/js/jquery.min.js"></script>
-  <!-- <script src="../../bootstrap/js/bootstrap.min.js"></script> -->
-  <link href="../../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
-  <link href="../../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
-  <link href="../../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
-  <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="../../css/sidenav-home.css">
-  <link rel="stylesheet" href="../../css/home-sidenav.css">
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <link rel="stylesheet" href="../../bootstrap/css/bootstrap.min.css">
+    <script src="../../bootstrap/js/jquery.min.js"></script>
+    <!-- <script src="../../bootstrap/js/bootstrap.min.js"></script> -->
+    <link href="../../dist/css/icons/font-awesome/css/fontawesome-all.min.css" rel="stylesheet">
+    <link href="../../dist/css/icons/material-design-iconic-font/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="../../dist/css/icons/themify-icons/themify-icons.css" rel="stylesheet">
+    <link rel="shortcut icon" href="../../img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="../../css/sidenav-home.css">
+    <link rel="stylesheet" href="../../css/home-sidenav.css">
     <title>Monthly Report</title>
     <style>
-        .period{
+        .period {
             width: 200px;
             padding: 10px;
             border: 1px solid #ccc;
@@ -29,6 +30,7 @@ $period = isset($_POST['period']) ? $_POST['period'] : '';
             box-sizing: border-box;
             margin: 4px 2px;
         }
+
         .button {
             background-color: #4CAF50;
             border: none;
@@ -43,6 +45,7 @@ $period = isset($_POST['period']) ? $_POST['period'] : '';
         }
     </style>
 </head>
+
 <body>
     <form action="journal2.php" method="POST" target="_blank">
         <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
@@ -67,14 +70,16 @@ $period = isset($_POST['period']) ? $_POST['period'] : '';
 
     <?php if ($period) : ?>
         <?php
-        
+
         $da = date("t", strtotime($period));
         $col = $da + 3;
         ?>
 
         <table width="0" style="font-size:15px; border-collapse: collapse;" border="1" cellspacing="0" cellpadding="3">
             <tr bgcolor="#BDF">
-                <td colspan="<?php echo $col; ?>"><strong><center><?php echo 'MONTH: ' . strtoupper($period); ?></center></strong></td>
+                <td colspan="<?php echo $col; ?>"><strong>
+                        <center><?php echo 'MONTH: ' . strtoupper($period); ?></center>
+                    </strong></td>
             </tr>
             <tr bgcolor="#CCCCCC">
                 <td width="20"><strong>NO</strong></td>
@@ -116,5 +121,5 @@ $period = isset($_POST['period']) ? $_POST['period'] : '';
         </table>
     <?php endif; ?>
 </body>
-</html>
 
+</html>

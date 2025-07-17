@@ -1,5 +1,5 @@
 <?php
-require_once '../../link2.php'; // adjust path
+require_once  __DIR__ . '/../../link2.php'; // adjust path
 
 $database = new Database();
 $db = $database->connect();

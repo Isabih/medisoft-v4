@@ -11,7 +11,7 @@
 <body bgcolor="#BFDFFF">
 	<?php
 	error_reporting(E_ERROR | E_PARSE);
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	session_start();
 	if (isset($_POST["order"])) {
 		$user = $_SESSION['name'];

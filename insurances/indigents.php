@@ -1,6 +1,6 @@
 <?php
-include '../link.php';
-require 'php/insert_upids.php';
+include __DIR__ . '/../link.php';
+require __DIR__ . '/php/insert_upids.php';
 
 ?>
 
@@ -59,7 +59,7 @@ require 'php/insert_upids.php';
 					<input type="text" name="tel" id="" class="form-control m-1" placeholder="Telephone">
 				</div>
 				<div class="col-5">
-					<?php data_from_rhie($link,$name_rhie,$id_rhie,$dob_rhie,$sex_rhie);?>
+					<?php data_from_rhie($link, $name_rhie, $id_rhie, $dob_rhie, $sex_rhie); ?>
 				</div>
 				<div class="col-12">
 					<input type="hidden" name="categorie" value="100">
@@ -89,6 +89,6 @@ require 'php/insert_upids.php';
 			}
 		});
 	</script>
-		<script src="location.js"></script>
+	<script src="location.js"></script>
 
-	<?php include('../foot.php'); ?>
+	<?php include(__DIR__ . '/../foot.php'); ?>

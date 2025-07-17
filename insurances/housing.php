@@ -1,5 +1,5 @@
 <?php
-include '../encounters/hie_credential.php';
+include __DIR__ . '/../encounters/hie_credential.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['documentType'], $_POST['documentNumber'])) {
 		// Handle UPID generation
@@ -138,4 +138,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			}
 		});
 	</script>
-	<?php include('../foot.php'); ?>
+	<?php include(__DIR__ . '/../foot.php'); ?>

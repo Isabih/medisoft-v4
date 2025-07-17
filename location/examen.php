@@ -1,5 +1,5 @@
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 error_reporting(E_ERROR | E_PARSE);
 $id = $_GET['id'];
 $insu = $_GET['insu'];

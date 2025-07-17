@@ -1,4 +1,4 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::MUSA::.</title>
 <style>
   .loader {
@@ -21,7 +21,7 @@
   }
 </style>
 <?php
-include('navbar.php');
+include(__DIR__ . '/navbar.php');
 // if(isset($_POST['pswd'])){
 //   $username = $_POST['username'];
 //   $password = $_POST['pswd'];
@@ -327,7 +327,7 @@ include('navbar.php');
             {
               return htmlspecialchars(trim($data));
             }
-            
+
             $file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
 
             $musas = json_decode(file_get_contents('scrape_login/assets/familyMembers.json'));
@@ -605,4 +605,4 @@ include('navbar.php');
     </div>
   </div>
 </div>
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

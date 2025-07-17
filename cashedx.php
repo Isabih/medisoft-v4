@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -16,7 +17,7 @@
   }
   ?>
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   ?>
   <style>
     .coment:hover {
@@ -74,7 +75,8 @@
   <div class="row">
     <div class="col-md-5">
       <h3> Find an invoice</h3>
-      <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+      <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;"
+        cellspacing="0" cellpadding="0">
         <form action="d.php" method="post">
           <tr>
             <th>RECEIPT#</th>
@@ -87,7 +89,8 @@
     <div class="col-md-6">
       <h3> Receipt printed </h3>
 
-      <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;padding: 3px;" cellspacing="0" cellpadding="0">
+      <table width="0" bgcolor="#CCCCCC" border="0"
+        style="font-size:15px; border-collapse: collapse;padding: 3px;" cellspacing="0" cellpadding="0">
         <form action="" method="post">
           <tr>
             <th>Date :</th>
@@ -98,13 +101,16 @@
       </table>
       <div class="coment" style="padding: 5px; border-radius: 10px; box-shadow: 20px;">
         <center>
-          <table style="font-size:11px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0" cellpadding="0">
+          <table style="font-size:11px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999"
+            cellspacing="0" cellpadding="0">
             <tr bgcolor="#CCCCCC">
               <td><strong>No</strong></td>
               <td><strong>NAMES</strong></td>
               <td><strong>CODE</strong></td>
               <td><strong>REC#</strong></td>
               <td><strong>ITEMS</strong></td>
+              <td><strong>INSURANCE</strong></td>
+
               <td><strong>TOT</strong></td>
               <td><strong>DATE</strong></td>
               <td><strong>USER</strong></td>
@@ -118,13 +124,13 @@
             if (isset($_POST['finder']) || $_GET['finder']) {
               $today = $_POST['finder'];
               // Get the starting receipt_id for the current page
-              $start_receipt_id_query = "SELECT receipt_id FROM receipt WHERE date='$today' AND active>0 ORDER BY receipt_id DESC LIMIT 1 OFFSET " . (($page - 1) * $limit);
+              $start_receipt_id_query = "SELECT receipt_id FROM receipts WHERE receipt_date='$today' AND active>0 ORDER BY receipt_id DESC LIMIT 1 OFFSET " . (($page - 1) * $limit);
               $start_receipt_id_result = mysqli_query($link, $start_receipt_id_query);
               $start_receipt_id_row = mysqli_fetch_array($start_receipt_id_result, MYSQLI_ASSOC);
               $start_receipt_id = $start_receipt_id_row['receipt_id'] ?? 0;
 
               // Modified query for pagination
-              $products = "SELECT DISTINCT receipt_id FROM receipt WHERE date='$today' AND active>0 AND receipt_id <= $start_receipt_id ORDER BY receipt_id DESC LIMIT $limit";
+              $products = "SELECT DISTINCT receipt_id FROM receipts WHERE receipt_date='$today' AND active>0 AND receipt_id <= $start_receipt_id ORDER BY receipt_id DESC LIMIT $limit";
               $retval = mysqli_query($link, $products);
               if (!$retval) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -138,7 +144,7 @@
                   echo '<tr>';
                 }
                 echo '<td>' . $j++ . '</td>';
-                include('copy2.php');
+                include(__DIR__ . '/copy2.php');
               }
             }
             echo '</tr></table></center>';
@@ -151,7 +157,7 @@
                 if (isset($_POST['finder']) || $_GET['finder']) {
                   $today = $_POST['finder'];
                   // Get total number of records for pagination
-                  $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipt WHERE date='$today' AND active>0";
+                  $count_query = "SELECT COUNT(DISTINCT receipt_id) AS total FROM receipts WHERE receipt_date='$today' AND active>0";
                   $count_result = mysqli_query($link, $count_query);
                   $count_row = mysqli_fetch_array($count_result, MYSQLI_ASSOC);
                   $total_records = $count_row['total'];
@@ -163,7 +169,6 @@
                       echo "<strong>$i</strong> ";
                     } else {
                       echo "<a href='?page=$i'&finder=$today' class='btn btn-secondary' style='text-decoration:none'>$i</a> ";
-
                     }
                   }
                 }

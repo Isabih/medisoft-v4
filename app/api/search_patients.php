@@ -1,5 +1,5 @@
 <?php
-require_once '../../link2.php';
+require_once  __DIR__ . '/../../link2.php';
 
 header('Content-Type: application/json');
 
@@ -23,23 +23,18 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
     $conn = $db->connect();
 
     // Prepare and execute the SQL statement
-    $sql = "SELECT 
-        p.patient_id, 
-        p.nida, 
-        p.beneficiary, 
-        p.chef, 
-        p.age, 
-        CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, 
-        p.tel, 
-        i.insurance, 
-        u.upid
+    $sql = "SELECT DISTINCT p.patient_id, p.nida, p.beneficiary, p.chef, 
+       TIMESTAMPDIFF(YEAR, p.age, CURDATE()) AS age, 
+       CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, 
+       p.tel, i.insurance, u.upid
       FROM patients p
-      LEFT JOIN insurances i ON p.insurance_id = i.id
+      LEFT JOIN clientts c ON p.patient_id = c.client_id
+      LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+      LEFT JOIN insurances i ON ip.insu_id = i.id
       JOIN upid_patients u ON p.patient_id = u.patient_id
-      WHERE p.patient_id LIKE :code 
-      ORDER BY p.patient_id ASC
-      LIMIT :limit OFFSET :offset
-    ";
+      WHERE u.upid LIKE :code OR p.nida LIKE :code OR p.beneficiary LIKE :code 
+      ORDER BY p.patient_id DESC
+      LIMIT :limit OFFSET :offset";
 
     $stmt = $conn->prepare($sql);
     $stmt->bindValue(':code', $searchTerm, PDO::PARAM_STR);

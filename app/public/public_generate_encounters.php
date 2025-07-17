@@ -1,5 +1,5 @@
 <?php
-require_once '../controllers/EncounterController.php';
+require_once  __DIR__ . '/../controllers/EncounterController.php';
 
 $controller = new EncounterController();
 $response = $controller->generateEncounters('2025-01-01');

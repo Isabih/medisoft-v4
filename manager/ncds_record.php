@@ -106,7 +106,7 @@ if (!$_SESSION['valid_user']) {
               <tr bgcolor="#AAD5FF">
                 <?php
                 error_reporting(E_ERROR | E_PARSE);
-                include('link.php');
+                include(__DIR__ . '/link.php');
                 if (isset($_POST['p1']) && ($_POST['p2'])) {
                   $service = 7;
                   $color = $_POST['color'];

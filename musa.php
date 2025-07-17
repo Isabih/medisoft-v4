@@ -1,4 +1,4 @@
-<?php include('link.php') ?>
+<?php include(__DIR__ . '/link.php') ?>
 
 <!DOCTYPE html
   PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -141,7 +141,7 @@
   <link href="css.css" rel="stylesheet" type="text/css" media="screen" />
   <?php
   error_reporting(E_PARSE | E_ERROR);
-  // include('link.php');
+  // include(__DIR__ . '/link.php');
   session_start();
   if (!$_SESSION['name']) {
     header("Location: login.php");

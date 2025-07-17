@@ -1,7 +1,7 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::SERVICES::.</title>
-<?php include('navbar.php'); ?>
-<?php include('lib/library.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
+<?php include(__DIR__ . '/lib/library.php'); ?>
 
 <!-- <div class="home-inner"> -->
   <div class="container">
@@ -31,14 +31,15 @@
           <div style="position:absolute;border-radius:0px 200px 10px 10px;width:200px;border:0px solid #09F;height:38px;background-color:#BDF;left:0px;top:1px;padding-left:10px;color:#000;padding-top:8px;"><b>SERVICES</b></div>
         </div>
       </div>
-      <div class="col-lg-4">
-        <div class="card bg-primary text-left card-form">
-          <div class="card-body">
-          </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card bg-primary text-left card-form">
+        <div class="card-body">
         </div>
       </div>
     </div>
   </div>
 </div>
+</div>
 
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

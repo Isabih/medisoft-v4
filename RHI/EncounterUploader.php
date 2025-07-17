@@ -1,7 +1,7 @@
 <?php
 
-require_once './service/EncounterHandler.php';
-require_once '../link.php';
+require_once  __DIR__ . '/./service/EncounterHandler.php';
+require_once  __DIR__ . '/../link.php';
 
 class EncounterUploader
 {

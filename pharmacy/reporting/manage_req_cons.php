@@ -1,5 +1,5 @@
-<?php 
-  session_start();
+<?php
+session_start();
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -42,55 +42,54 @@
 
       <!-- form content -->
       <div class="row">
-      <?php include('../../link.php');	?>
-<div style="">
-<em>New Requisition</em>
-<hr />
-<table width="200" border="0">
-<form action="cons-req-rec.php" method="post">
-  <tr>
-    <td>CODE:</td>
-    <td bgcolor="#EEEEEE">    
-    <?php 
-	$code=0;
-	$confirmed=0;
-	 $per = "SELECT req_number,confirmed  FROM req_code_consum_rec ORDER BY time DESC LIMIT 1";
-        $retvalper = mysqli_query($link,$per);
-        if(! $retvalper )
-           { die('Could not get data: 59 ' . mysqli_error($link)); }                         
-         while($rowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
-                 {
-				 $confirmed=$rowper['confirmed'];
-                 $code=$rowper['req_number'];
-	             }								 
-				 if ($confirmed>0)
-				 $code=$code+1;				 				 	
-	?>     
-   <?php echo $code; ?> <input type="hidden" name= "code"  value="<?php echo $code; ?>" /></td>
-  </tr>
-  <tr>
-    <td>Date:</td>
-    <td><input type="date" name="date" value="<?php echo date('Y-m-d') ?>" /></td>
-  </tr>
-  <tr>
-    <td>Comment</td>
-    <td><textarea name="comment" rows="1" cols="29"></textarea></td>
-  </tr>
-   <tr>
-    <td></td>
-    <td><button class="button" ><span>Add</span></button></td>
-  </tr>  
-  </form>
-</table>
-</div>
-<iframe  src="cons-req_view_rec.php"  class="test" style="border:0px solid #CCC;width:100%;height:100%;"></iframe>
+        <?php include(__DIR__ . '/../../link.php');  ?>
+        <div style="">
+          <em>New Requisition</em>
+          <hr />
+          <table width="200" border="0">
+            <form action="cons-req-rec.php" method="post">
+              <tr>
+                <td>CODE:</td>
+                <td bgcolor="#EEEEEE">
+                  <?php
+                  $code = 0;
+                  $confirmed = 0;
+                  $per = "SELECT req_number,confirmed  FROM req_code_consum_rec ORDER BY time DESC LIMIT 1";
+                  $retvalper = mysqli_query($link, $per);
+                  if (! $retvalper) {
+                    die('Could not get data: 59 ' . mysqli_error($link));
+                  }
+                  while ($rowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+                    $confirmed = $rowper['confirmed'];
+                    $code = $rowper['req_number'];
+                  }
+                  if ($confirmed > 0)
+                    $code = $code + 1;
+                  ?>
+                  <?php echo $code; ?> <input type="hidden" name="code" value="<?php echo $code; ?>" /></td>
+              </tr>
+              <tr>
+                <td>Date:</td>
+                <td><input type="date" name="date" value="<?php echo date('Y-m-d') ?>" /></td>
+              </tr>
+              <tr>
+                <td>Comment</td>
+                <td><textarea name="comment" rows="1" cols="29"></textarea></td>
+              </tr>
+              <tr>
+                <td></td>
+                <td><button class="button"><span>Add</span></button></td>
+              </tr>
+            </form>
+          </table>
+        </div>
+        <iframe src="cons-req_view_rec.php" class="test" style="border:0px solid #CCC;width:100%;height:100%;"></iframe>
 </body>
-      <!-- &nbsp;&nbsp;&nbsp;UNDERCOSTRUCTION -->
-      </div>
+<!-- &nbsp;&nbsp;&nbsp;UNDERCOSTRUCTION -->
+</div>
 
-    </div>
-  </div>
+</div>
+</div>
 </body>
 
 </html>
-

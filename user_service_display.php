@@ -1,6 +1,6 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::SERVICE::.</title>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 
 <head>
     <style>
@@ -22,9 +22,9 @@
 
         .service-badges {
             display: grid;
-            grid-template-columns: repeat(3, 1fr); 
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
-            justify-items: center; 
+            justify-items: center;
         }
 
         .badge {
@@ -36,29 +36,105 @@
             font-size: 16px;
             text-align: center;
             cursor: pointer;
-            width: 100%; 
-            max-width: 180px; 
+            width: 100%;
+            max-width: 180px;
         }
 
         .badge:hover {
-            background-color: #0056b3; /* Darken on hover */
+            background-color: #0056b3;
+            /* Darken on hover */
         }
 
-        .badge.service-1 { background-color: rgb(111, 179, 247); color: #000; }   /* OPD ADULTS */
-        .badge.service-2 { background-color: rgb(111, 179, 247); color: #000; }   /* CPN */
-        .badge.service-3 { background-color: rgb(111, 179, 247); color: #000; }   /* OPTHALMOLOGY */
-        .badge.service-4 { background-color: rgb(111, 179, 247); color: #000; }   /* PF */
-        .badge.service-5 { background-color: rgb(111, 179, 247); color: #000; }   /* Maternity */
-        .badge.service-6 { background-color: rgb(111, 179, 247); color: #000; }   /* ARV */
-        .badge.service-7 { background-color:rgb(161, 181, 201); color: #000; } /* OPD KIDS */
-        .badge.service-8 { background-color: rgb(111, 179, 247); color: #000; }   /* SURGERY */
-        .badge.service-9 { background-color: rgb(111, 179, 247); color: #000; }   /* DENTISTRY */
-        .badge.service-10 { background-color: rgb(111, 179, 247); color: #000; } /* NCDs */
-        .badge.service-11 { background-color: rgb(111, 179, 247); color: #000; }  /* MENTAL HEALTH */
-        .badge.service-13 { background-color: rgb(111, 179, 247); color: #000; }  /* EMERGENCY */
-        .badge.service-14 { background-color: rgb(111, 179, 247); color: #000; }  /* ECHOGRAPHY */
-        .badge.service-15 { background-color: rgb(111, 179, 247); color: #000; }  /* PHYSIOTHERAPY */
-        .badge.service-0 { background-color: rgb(111, 179, 247); color: #000; }   /* NONE */
+        .badge.service-1 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* OPD ADULTS */
+        .badge.service-2 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* CPN */
+        .badge.service-3 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* OPTHALMOLOGY */
+        .badge.service-4 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* PF */
+        .badge.service-5 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* Maternity */
+        .badge.service-6 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* ARV */
+        .badge.service-7 {
+            background-color: rgb(161, 181, 201);
+            color: #000;
+        }
+
+        /* OPD KIDS */
+        .badge.service-8 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* SURGERY */
+        .badge.service-9 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* DENTISTRY */
+        .badge.service-10 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* NCDs */
+        .badge.service-11 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* MENTAL HEALTH */
+        .badge.service-13 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* EMERGENCY */
+        .badge.service-14 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* ECHOGRAPHY */
+        .badge.service-15 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* PHYSIOTHERAPY */
+        .badge.service-0 {
+            background-color: rgb(111, 179, 247);
+            color: #000;
+        }
+
+        /* NONE */
 
         /* .date-range-form {
             display: flex;
@@ -72,8 +148,10 @@
             align-items: center;
             margin-bottom: 20px;
         }
+
         .form-control {
-            width: 180px; /* Adjust width for better alignment */
+            width: 180px;
+            /* Adjust width for better alignment */
         }
 
         .btn {
@@ -90,10 +168,10 @@
         <form method="GET" action="" class="date-range-form">
             <label for="from_date" class="form-label">From </label>
             <input type="date" id="from_date" name="from_date" class="form-control" value="<?php echo isset($_GET['from_date']) ? $_GET['from_date'] : date('Y-m-d'); ?>" />
-            
+
             <label for="to_date" class="form-label">To </label>
             <input type="date" id="to_date" name="to_date" class="form-control" value="<?php echo isset($_GET['to_date']) ? $_GET['to_date'] : date('Y-m-d'); ?>" />
-            
+
             <button type="submit" class="btn btn-primary ml-2">OK</button>
         </form>
 
