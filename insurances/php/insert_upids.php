@@ -23,11 +23,11 @@ if (isset($_POST['insuranceOption'])) {
     // $clid =0;
   } else
     if (empty($client['client_id']))
-      $clid = 0;
-    elseif (!empty($code))
-      $clid = $code;
-    else
-      $clid = $client['client_id'];
+    $clid = 0;
+  elseif (!empty($code))
+    $clid = $code;
+  else
+    $clid = $client['client_id'];
   // echo $id;
   $result = mysqli_query($link, "SELECT COUNT(*) AS count FROM upids WHERE upid = '$upid'");
   $row = mysqli_fetch_assoc($result);
@@ -38,7 +38,7 @@ if (isset($_POST['insuranceOption'])) {
     }
   }
 
-  // require 'client_registry_uploader.php';
+  // require __DIR__ . '/client_registry_uploader.php';
 
 } else {
   echo "did not";
@@ -46,23 +46,23 @@ if (isset($_POST['insuranceOption'])) {
 
 function formatNumberTemp($num)
 {
-	$num = (int) $num;
-	$numStr = (string) $num;
-	if (strlen($numStr) == 1) {
-		return "0000000" . $numStr;
-	} elseif (strlen($numStr) == 2) {
-		return "000000" . $numStr;
-	} elseif (strlen($numStr) == 3) {
-		return "00000" . $numStr;
-	} elseif (strlen($numStr) == 4) {
-		return "0000" . $numStr;
-	} elseif (strlen($numStr) == 5) {
-		return "000" . $numStr;
-	} elseif (strlen($numStr) == 6) {
-		return "00" . $numStr;
-	} elseif (strlen($numStr) == 7) {
-		return "0" . $numStr;
-	} else {
-		return $numStr;
-	}
+  $num = (int) $num;
+  $numStr = (string) $num;
+  if (strlen($numStr) == 1) {
+    return "0000000" . $numStr;
+  } elseif (strlen($numStr) == 2) {
+    return "000000" . $numStr;
+  } elseif (strlen($numStr) == 3) {
+    return "00000" . $numStr;
+  } elseif (strlen($numStr) == 4) {
+    return "0000" . $numStr;
+  } elseif (strlen($numStr) == 5) {
+    return "000" . $numStr;
+  } elseif (strlen($numStr) == 6) {
+    return "00" . $numStr;
+  } elseif (strlen($numStr) == 7) {
+    return "0" . $numStr;
+  } else {
+    return $numStr;
+  }
 }

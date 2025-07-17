@@ -22,19 +22,19 @@ $_SESSION['timeout'] = time();
 if (isset($_POST['service'])) {
     $service = $_POST['service'];
     if ($service == 1) {
-        include('pcmi_report.php');
+        include(__DIR__ . '/pcmi_report.php');
         exit;
     }
     if ($service == 2) {
-        include('pcmi_red_report.php');
+        include(__DIR__ . '/pcmi_red_report.php');
         exit;
     }
     if ($service == 3) {
-        include('pcmi_yellow_report.php');
+        include(__DIR__ . '/pcmi_yellow_report.php');
         exit;
     }
     if ($service == 4) {
-        include('opd_report.php');
+        include(__DIR__ . '/opd_report.php');
         exit;
     }
 }
@@ -76,7 +76,7 @@ if (isset($_POST['service'])) {
     <center>
         <?php
         error_reporting(E_ERROR | E_PARSE);
-        include('link.php');
+        include(__DIR__ . '/link.php');
         if (isset($_POST['p1']) && ($_POST['p2'])) {
             $service = $_POST['service'];
             $p1 = $_POST['p1'];

@@ -95,7 +95,7 @@ ini_set('max_execution_time', 30000);
     <title>DATA COLLECTION TOOL ON UTMS-AUGUST 2019</title>
     <?php
     // error_reporting(1|0);
-    include('../link.php');
+    include(__DIR__ . '/../link.php');
     if (isset($_POST['period'])) {
         $period = $_POST['period'];
     }

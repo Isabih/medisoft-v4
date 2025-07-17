@@ -61,7 +61,7 @@ mysql_query ("DELETE FROM `facture` WHERE Perfac='$deletep'");
             </div>
 
             <div class="show">
-                <?php  //include('clock.php')  
+                <?php  //include(__DIR__ . '/clock.php')  
                 ?>
 
 

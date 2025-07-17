@@ -45,7 +45,7 @@ class Consult
   }
   public function getDiagnostics($search = '')
   {
-    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 5";
+    $sql = "SELECT id,english,french FROM diags WHERE english LIKE :search OR  french LIKE :search LIMIT 15";
 
     $stmt = $this->db->prepare($sql);
 
@@ -109,9 +109,30 @@ class Consult
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  private function getPriceColumn($insu)
+  // private function getPriceColumn($insu)
+  // {
+  //   $validColumns = ['ta', 'tb', 'tc', 'td', 'te'];
+  //   return $validColumns[$insu - 1] ?? 'te';  // Ensures valid column names
+  // }
+
+  private function getPriceColumn($insuranceName)
   {
-    $validColumns = ['ta', 'tb', 'tc', 'td', 'te'];
-    return $validColumns[$insu - 1] ?? 'te';  // Ensures valid column names
+    $map = [
+      1  => 'ta',
+      2  => 'tc',
+      3  => 'te',
+      4  => 'tb',
+      5  => 'te',
+      6  => 'td',
+      7  => 'td',
+      8  => 'td',
+      9  => 'td',
+      16 => 'td',
+      17 => 'td',
+      18 => 'td',
+      19 => 'td',
+    ];
+
+    return $map[strtoupper(trim($insuranceName))] ?? 'td'; // default to 'te' safely
   }
 }

@@ -32,7 +32,7 @@
     <div class="container">
       <!-- header section -->
       <?php
-      include '../link.php';
+      include __DIR__ . '/../link.php';
       require "../php/reports-header.php";
       createHeaderDash('home', 'Factures', 'All insurance bills');
       ?>

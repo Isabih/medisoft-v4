@@ -6,13 +6,13 @@
 # # Node artifact files
 # # node_modules/
 # # dist/
-
+cashier-2
 # # # Compiled Java class files
 # # *.class
 
 # # # Compiled Python bytecode
 # # *.py[cod]
-
+notes
 # # # Log files
 # # *.log
 notes
@@ -79,3 +79,6 @@ opd01/
 kwivuza01/
 
 app/api/debug_diagnostic.txt
+
+.tkb
+kanpilot.toml

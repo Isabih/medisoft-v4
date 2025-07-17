@@ -1,33 +1,27 @@
 <?php
-    include('../link.php');
-    if(isset($_POST['client2']))
-    {
-        include('find_musa_refresh_consult.php');
+include(__DIR__ . '/../link.php');
+if (isset($_POST['client2'])) {
+    include(__DIR__ . '/find_musa_refresh_consult.php');
+}
+
+if (isset($_REQUEST['client'])) {
+    $code = $_REQUEST['client'];
+    $service = $_REQUEST['service'];
+
+    if ($service == 7) {
+        $defper = "SELECT * FROM patients WHERE age > 2016 AND insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
+    } else {
+        $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
     }
-    
-    if(isset($_REQUEST['client']))
-    {					   
-        $code=$_REQUEST['client'];
-		$service=$_REQUEST['service'];
-        
-        if($service==7){
-            $defper = "SELECT * FROM patients WHERE age > 2016 AND insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
-        }else{
-            $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
-        }
-        $retvalper = mysqli_query($link,$defper);
-        if(! $retvalper )
-        {
-            die('Could not get data: ' . mysqli_error($link));
-        }    
-        while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
-        {
-            $id=$defrowper['patient_id'];
-        } 
-        if(!empty($id))
-        include('find_existing_consult.php');	
-        else
-        include('find_musa_consult.php');
+    $retvalper = mysqli_query($link, $defper);
+    if (! $retvalper) {
+        die('Could not get data: ' . mysqli_error($link));
     }
-?>
-    
+    while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+        $id = $defrowper['patient_id'];
+    }
+    if (!empty($id))
+        include(__DIR__ . '/find_existing_consult.php');
+    else
+        include(__DIR__ . '/find_musa_consult.php');
+}

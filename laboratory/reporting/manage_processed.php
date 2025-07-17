@@ -1,6 +1,6 @@
 <?php
 session_start();
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 if (!$_SESSION['valid_user']) {
   header("Location: ../../login.php");
   exit;
@@ -34,8 +34,8 @@ if (!$_SESSION['valid_user']) {
 </head>
 
 <body>
-<?php include "../sections/sidenav-reporting.html"; ?>
-<div class="container-fluid">
+  <?php include "../sections/sidenav-reporting.html"; ?>
+  <div class="container-fluid">
     <div class="container" style="height: 97vh; overflow: auto;">
       <!-- header section -->
       <?php

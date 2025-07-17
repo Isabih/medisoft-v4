@@ -36,7 +36,7 @@
 <body>
 	<?php
 	//error_reporting(E_ERROR | E_PARSE);
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	if (isset($_POST['user']) && ($_POST['date'])) {
 		$user = $_POST['user'];
 		$date = $_POST['date'];

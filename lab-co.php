@@ -1,4 +1,4 @@
-<?php include('link.php');
+<?php include(__DIR__ . '/link.php');
 error_reporting(E_ERROR | E_PARSE);
 session_start();
 if (!$_SESSION['valid_user']) {
@@ -60,7 +60,7 @@ switch ($insu1) {
     $insu = 16;
     break;
   default:
-  //echo "No Insurance";
+    //echo "No Insurance";
 }
 
 $period = $_GET['period'];
@@ -83,7 +83,7 @@ $today = date('Y-m-d');
       } else { // code for IE6, IE5
         xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
       }
-      xmlhttp.onreadystatechange = function () {
+      xmlhttp.onreadystatechange = function() {
         if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
           document.getElementById("poll").innerHTML = xmlhttp.responseText;
         }

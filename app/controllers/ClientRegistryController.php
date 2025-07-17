@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../link_base_url.php';
+
 class ClientRegistryController
 {
   private $model;
@@ -80,7 +82,7 @@ class ClientRegistryController
 
   private function getClientDataFromAPI($upid)
   {
-    $url = "http://localhost/hie/medisoft/app/api/view_upid_data.php?upid=" . urlencode($upid);
+    $url ="http://localhost/hie/medisoft/app/api/view_upid_data.php?upid=" . urlencode($upid);
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [

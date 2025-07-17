@@ -1,5 +1,5 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 try {

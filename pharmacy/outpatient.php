@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="../fontawesome-free-5.15.3-web/fontawesome-free-5.15.3-web/css/solid.min.css">
 <?php
 
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 if (isset($_GET['client_id'])) {
   $client_id = $_GET['client_id'];
@@ -53,9 +53,9 @@ $result = $link->query($sql); ?>
                 <td>" . $row["tel"] . "</td>
                 <td><form method='GET' action=''>
                     <input type='hidden' name='client_id' value='$client_id'>";
-                  echo'  <button class="btn btn text-white" style="background: blue; opacity: 0.6" type="submit">Confirm</button>
+            echo '  <button class="btn btn text-white" style="background: blue; opacity: 0.6" type="submit">Confirm</button>
                 </form></td>';
-              "</tr>";
+            "</tr>";
             '</tbody>';
           }
           echo "</table>";

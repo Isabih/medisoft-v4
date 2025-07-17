@@ -1,5 +1,5 @@
 <?php
-require_once '../../../link2.php';
+require_once  __DIR__ . '/../../../link2.php';
 
 class Fiche
 {

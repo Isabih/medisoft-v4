@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -7,20 +8,23 @@
     <link rel="stylesheet" href="report.css">
     <title>.::OPD::.</title>
 </head>
+
 <body>
-<?php
-ini_set('memory_limit', '500M');
-ini_set('max_execution_time', 0);
-?>
+    <?php
+    ini_set('memory_limit', '500M');
+    ini_set('max_execution_time', 0);
+    ?>
     <!-- Table Data -->
-    <center><h3>Registre des Consultations Externes(Register for out Patient Department)</h3></center>
+    <center>
+        <h3>Registre des Consultations Externes(Register for out Patient Department)</h3>
+    </center>
     <div style="background-color:whitesmoke; width:max-content;">
         <hr>
         <form action="export_opd.php" method="post">
-        <input type="text" class="search-btn" id="myInput" onkeyup='tableSearch()' placeholder="search client by code">
+            <input type="text" class="search-btn" id="myInput" onkeyup='tableSearch()' placeholder="search client by code">
             <button class="button" type="submit" name="export"><span>Export OPD</span></button>
         </form>
-        <table border="1" class="table" id="myTable" data-filter-control="true" data-show-search-clear-button="true" >
+        <table border="1" class="table" id="myTable" data-filter-control="true" data-show-search-clear-button="true">
             <tr bgcolor="#E5E5E5">
                 <th rowspan="2">N<sup><u>o</u> </sup> </th>
                 <th rowspan="2" style="text-align:center;width:35px;">
@@ -77,62 +81,62 @@ ini_set('max_execution_time', 0);
                 <th style="text-align:center;width:39px;" class="verticalTableHeader">50-70 ans </th>
                 <th style="text-align:center;width:39px;" class="verticalTableHeader">70+..ans </th>
             </tr>
-            <?php 
-                // include 'opd_script.php';
-                $clt = json_decode(file_get_contents('../cache/opd.json'));
-                $i=0;
-                foreach($clt as $client){
-                    $i++; 
-            ?> 
-            <tr>
-                <td><?= $client->no?></td>
-                <td><?= $client->mensuel?></td>
-                <td><?= $client->jour?></td>
-                <td><?= $client->date?></td>
-                <td><?= $client->code?></td>
-                <td><?= $client->bene?></td>
-                <td><?= $client->chef?></td>
-                <td><?= $client->district.'<hr>'.$client->sector?></td>
-                <td><?= $client->cellule.'<hr>'.$client->cellule?></td>
-                <td><?= $client->chw?></td>
-                <td><?= $client->hd?></td>
-                <td><?= $client->nc_ac?></td>
-                <td><?= $client->Statut?></td>
-                <td><?= $client->mois11?></td>
-                <td><?= $client->years1_4?></td>
-                <td><?= $client->years5_9?></td>
-                <td><?= $client->years10_14?></td>
-                <td><?= $client->years15_19?></td>
-                <td><?= $client->years20_24?></td>
-                <td><?= $client->years25_29?></td>
-                <td><?= $client->years30_34?></td>
-                <td><?= $client->years35_49?></td>
-                <td><?= $client->years50_70?></td>
-                <td><?= $client->years70?></td>
-                <td><?= $client->sex?></td>
-                <td><?= $client->kg?></td>
-                <td><?= $client->taille?></td>
-                <td><?= $client->plaintes?></td>
-                <td><?= $client->tb?></td>
-                <td><?= $client->vih?></td>
-                <td><?= $client->dep?></td>
-                <td><?= $client->dep_nutr?></td>
-                <td><?= $client->ncd?></td>
-                <td><?= $client->hours?></td>
-                <td><?= $client->Temperature?></td>
-                <td><?= $client->exam?></td>
-                <td><?= $client->resultt?></td>
-                <td><?= $client->etat?></td>
-                <td><?= $client->etat?></td>
-                <td><?= $client->diag?></td>
-                <td>&nbsp;</td>
-                <td><?= $client->diag2?></td>
-                <td>&nbsp;</td>
-                <td><?= $client->traitmnt?></td>
-                <td><?= $client->res?></td>
-                <td><?= $client->insur.'<br>'.$client->insur_code?></td>
-            </tr>   
-            <?php }?>
+            <?php
+            // include __DIR__ . '/opd_script.php';
+            $clt = json_decode(file_get_contents('../cache/opd.json'));
+            $i = 0;
+            foreach ($clt as $client) {
+                $i++;
+            ?>
+                <tr>
+                    <td><?= $client->no ?></td>
+                    <td><?= $client->mensuel ?></td>
+                    <td><?= $client->jour ?></td>
+                    <td><?= $client->date ?></td>
+                    <td><?= $client->code ?></td>
+                    <td><?= $client->bene ?></td>
+                    <td><?= $client->chef ?></td>
+                    <td><?= $client->district . '<hr>' . $client->sector ?></td>
+                    <td><?= $client->cellule . '<hr>' . $client->cellule ?></td>
+                    <td><?= $client->chw ?></td>
+                    <td><?= $client->hd ?></td>
+                    <td><?= $client->nc_ac ?></td>
+                    <td><?= $client->Statut ?></td>
+                    <td><?= $client->mois11 ?></td>
+                    <td><?= $client->years1_4 ?></td>
+                    <td><?= $client->years5_9 ?></td>
+                    <td><?= $client->years10_14 ?></td>
+                    <td><?= $client->years15_19 ?></td>
+                    <td><?= $client->years20_24 ?></td>
+                    <td><?= $client->years25_29 ?></td>
+                    <td><?= $client->years30_34 ?></td>
+                    <td><?= $client->years35_49 ?></td>
+                    <td><?= $client->years50_70 ?></td>
+                    <td><?= $client->years70 ?></td>
+                    <td><?= $client->sex ?></td>
+                    <td><?= $client->kg ?></td>
+                    <td><?= $client->taille ?></td>
+                    <td><?= $client->plaintes ?></td>
+                    <td><?= $client->tb ?></td>
+                    <td><?= $client->vih ?></td>
+                    <td><?= $client->dep ?></td>
+                    <td><?= $client->dep_nutr ?></td>
+                    <td><?= $client->ncd ?></td>
+                    <td><?= $client->hours ?></td>
+                    <td><?= $client->Temperature ?></td>
+                    <td><?= $client->exam ?></td>
+                    <td><?= $client->resultt ?></td>
+                    <td><?= $client->etat ?></td>
+                    <td><?= $client->etat ?></td>
+                    <td><?= $client->diag ?></td>
+                    <td>&nbsp;</td>
+                    <td><?= $client->diag2 ?></td>
+                    <td>&nbsp;</td>
+                    <td><?= $client->traitmnt ?></td>
+                    <td><?= $client->res ?></td>
+                    <td><?= $client->insur . '<br>' . $client->insur_code ?></td>
+                </tr>
+            <?php } ?>
         </table>
     </div>
     <script type="application/javascript">
@@ -160,4 +164,5 @@ ini_set('max_execution_time', 0);
         }
     </script>
 </body>
+
 </html>

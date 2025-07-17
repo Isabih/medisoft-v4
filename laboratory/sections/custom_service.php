@@ -1,7 +1,7 @@
 <?php
 
-include 'php/manage_identification.php';
-include 'php/manage_receiption.php';
+include __DIR__ . '/php/manage_identification.php';
+include __DIR__ . '/php/manage_receiption.php';
 
 function identification($code)
 {

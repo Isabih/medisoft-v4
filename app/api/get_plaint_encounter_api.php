@@ -1,5 +1,5 @@
 <?php
-require_once '../controllers/GetEncounterController.php';
+require_once  __DIR__ . '/../controllers/GetEncounterController.php';
 
 header('Content-Type: application/json');
 

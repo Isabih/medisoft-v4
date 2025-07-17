@@ -1,6 +1,6 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::MUSA::.</title>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 <script type="text/javascript" src="script.js"></script>
 
 <script>
@@ -241,22 +241,22 @@
           $districtid = $rowkskd['district'];
 
           if ($rowkk['insurance'] == "MUSA") {
-            include('update_musa.php');
+            include(__DIR__ . '/update_musa.php');
           } elseif ($rowkk['insurance'] == "RSSB") {
-            include('update_rssb.php');
+            include(__DIR__ . '/update_rssb.php');
           } elseif ($rowkk['insurance'] == "MMI") {
-            include('update_mmi.php');
+            include(__DIR__ . '/update_mmi.php');
           } elseif ($rowkk['insurance'] == "PRIME") {
-            include('update_prime.php');
+            include(__DIR__ . '/update_prime.php');
           } elseif ($rowkk['insurance'] == "RADIANT") {
-            include('update_radiant.php');
+            include(__DIR__ . '/update_radiant.php');
           } elseif ($rowkk['insurance'] == "SANLAM") {
-            include('update_sanlam.php');
+            include(__DIR__ . '/update_sanlam.php');
           } elseif ($rowkk['insurance'] == "INDIGENT") {
-            include('update_indigent.php');
+            include(__DIR__ . '/update_indigent.php');
           } else {
             // prive
-            include('update_prive.php');
+            include(__DIR__ . '/update_prive.php');
           }
         }
 
@@ -271,4 +271,4 @@
     </div>
   </div>
 </div>
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

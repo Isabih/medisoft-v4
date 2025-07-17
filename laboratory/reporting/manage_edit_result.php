@@ -1,6 +1,6 @@
 <?php
 session_start();
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 if (!$_SESSION['valid_user']) {
   header("Location: ../../login.php");
   exit;
@@ -35,8 +35,8 @@ if (!$_SESSION['valid_user']) {
 </head>
 
 <body>
-  <?php 
-  include "../sections/sidenav-reporting.html"; 
+  <?php
+  include "../sections/sidenav-reporting.html";
   include "php/manage_edit.php";
   ?>
   <div class="container-fluid">
@@ -45,7 +45,7 @@ if (!$_SESSION['valid_user']) {
       <?php
       require "../../php/header.php";
       createHeaderReporting('home', $_SESSION['name'], $_SESSION['post']);
-      
+
       ?>
       <!-- header section end -->
 
@@ -78,19 +78,19 @@ if (!$_SESSION['valid_user']) {
           <table class="table table-sm table-light border border-dark" border="1">
             <form action="" method="post">
               <?php
-              if(isset($_POST['date1'])){
+              if (isset($_POST['date1'])) {
                 $date1 = $_POST['date1'];
                 $date2 = $_POST['date2'];
-                echo'<tr class="table-primary"><th colspan="11">';
-                if(empty($date1))
-                echo'<font color=salmon size=+1>Select exam first...</font>';
+                echo '<tr class="table-primary"><th colspan="11">';
+                if (empty($date1))
+                  echo '<font color=salmon size=+1>Select exam first...</font>';
                 else
-                heading_edit($date1,$date2);
-                echo'</th></tr>';
-                echo'<tbody id="tableBody">';
+                  heading_edit($date1, $date2);
+                echo '</th></tr>';
+                echo '<tbody id="tableBody">';
               }
               title();
-              echo'<tbody id="tableBody">';
+              echo '<tbody id="tableBody">';
               if (isset($_POST['date1'])) {
                 editing($link, $date1, $date2);
               }

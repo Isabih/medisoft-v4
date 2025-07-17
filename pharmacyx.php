@@ -1,11 +1,11 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::PHARMACY::.</title>
 <script>
     function nodiag() {
         alert('No Diagnostics !');
     }
 </script>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 <?php
 if (isset($_POST['client'])) {
     $code = $_POST['client'];
@@ -41,7 +41,7 @@ if (isset($_POST['code'], $_POST['date'], $_POST['pharmacy'])) {
             <div id="overv2" style="width:725px; left:3px; top:2px; background-color:#FFF; background-image:none;">
                 <!-- <iframe src="find1.php" style="width:710px; height:440px; border:0px solid #aaa; top:0px;"></iframe> -->
                 <div style="width:710px; height:440px; border:0px solid #aaa; top:0px;">
-                    <?php include('find1.php'); ?>
+                    <?php include(__DIR__ . '/find1.php'); ?>
                 </div>
             </div>
             <div class="card-body " style="top:60px; background-color:#EFEFEF;"></div>
@@ -233,7 +233,7 @@ if (isset($_POST['code'], $_POST['date'], $_POST['pharmacy'])) {
         <div class="col-md-7" id="Div3" style="top:33px; display:none;">
             <div class="card-body"
                 style=" background-color:#FFF; box-shadow:#999 0px 2px 2px 0px; overflow:auto; height: 815px; width:1000px;">
-                <?php //include('find-served.php'); 
+                <?php //include(__DIR__ . '/find-served.php'); 
                 ?>
                 <iframe style="position:absolute; border: 0px solid #F00; width: 960px; height: 780px;"
                     src="find-served.php"></iframe>
@@ -295,4 +295,4 @@ if (isset($_POST['code'], $_POST['date'], $_POST['pharmacy'])) {
         }
     </script>
 
-    <?php include('foot.php'); ?>
+    <?php include(__DIR__ . '/foot.php'); ?>

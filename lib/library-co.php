@@ -1,5 +1,4 @@
-<?php 
-include('../lib/application.php'); 
-include('../lib/labelTitle.php'); 
-include('../lib/tabs.php'); 
-?>
+<?php
+include(__DIR__ . '/../lib/application.php');
+include(__DIR__ . '/../lib/labelTitle.php');
+include(__DIR__ . '/../lib/tabs.php');

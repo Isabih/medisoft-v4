@@ -20,7 +20,7 @@
   ?>
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
 
   ?>
 
@@ -136,7 +136,7 @@
         echo '<tr>';
       }
       echo '<td>' . $j++ . '</td>';
-      //include('copy2.php');
+      //include(__DIR__ . '/copy2.php');
 
       ///////////////////////////////////////////////////////////////////////////////////////////////					 
       $vn = $row['voucher_no'];

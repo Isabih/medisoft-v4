@@ -64,7 +64,7 @@
 <body>
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
 
   ?>
 
@@ -90,7 +90,7 @@
     <?php
 
     if (isset($_POST['client2'])) {
-      include('find_musa_refresh.php');
+      include(__DIR__ . '/find_musa_refresh.php');
     }
 
 
@@ -114,9 +114,9 @@
 
       if (!empty($id))
 
-        include('find_existing.php');
+        include(__DIR__ . '/find_existing.php');
       else
-        include('find_musa.php');
+        include(__DIR__ . '/find_musa.php');
     }
 
     ?>

@@ -1,14 +1,14 @@
 <?php
 // nurse-dashboard.php
-session_start();
-include '../link.php'; // mysqli connection
+// session_start();
+// include '../link.php'; // mysqli connection
 
 // Dates
 $today     = date('Y-m-d');
 $yesterday = date('Y-m-d', strtotime('-1 day'));
 $tomorrow  = date('Y-m-d', strtotime('+1 day'));
 
-// 1) Unique NCDs patients count
+// 1) Unique NCDs clients count
 $res = mysqli_query($link, "SELECT COUNT(DISTINCT client_id) AS cnt FROM ncds");
 $row = mysqli_fetch_assoc($res);
 $ncdsCount   = $row['cnt'] ?? 0;
@@ -43,7 +43,7 @@ mysqli_stmt_close($stmt);
 
 // 4) Tomorrow's Appointments List (by app_date)
 $stmt = mysqli_prepare($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, p.beneficiary
+    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
        FROM appointement a
        JOIN patients p ON a.client_id = p.patient_id
       WHERE a.app_date = ? 
@@ -58,7 +58,7 @@ $tomorrowList = [];
 while (mysqli_stmt_fetch($stmt)) {
     $tomorrowList[] = [
         'client'    => $tmClient,
-        'comorbidity'=> $tmComorb,
+        'diagnosis'=> $tmComorb,
         'date'      => $tmAppDate,
         'name'      => $tmName
     ];
@@ -67,7 +67,7 @@ mysqli_stmt_close($stmt);
 
 // 5) All upcoming appointments for JS (by app_date)
 $res = mysqli_query($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, p.beneficiary
+    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
        FROM appointement a
        JOIN patients p ON a.client_id = p.patient_id
       WHERE a.status = 1 

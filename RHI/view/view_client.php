@@ -1,7 +1,7 @@
 <?php
 $patient = null;
 $error = null;
-include '../../encounters/hie_credential.php';
+include __DIR__ . '/../../encounters/hie_credential.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['identifier'])) {
     $identifier = $_GET['identifier'];

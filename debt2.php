@@ -29,7 +29,7 @@
 
 
     <?php
-    include('link.php');
+    include(__DIR__ . '/link.php');
 
     if (isset($_POST['pay'])) {
       $dette = $_POST['dette_id'];

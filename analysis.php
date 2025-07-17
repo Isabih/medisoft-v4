@@ -7,7 +7,9 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <title>.::ALL-INCOMES</title>
   <?php
-  error_reporting(E_ERROR | E_PARSE);
+  error_reporting(E_ALL);
+  ini_set('display_errors', 1);
+  // error_reporting(E_ERROR | E_PARSE);
   session_start();
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
@@ -17,12 +19,12 @@
   <?php
   ini_set('memory_limit', '5000M');
   ini_set('max_execution_time', 0);
-  include('link.php');
+  include(__DIR__ . '/link.php');
   $p1 = $_GET['p1'];
   $p2 = $_GET['p2'];
   function should($pa, $pb)
   {
-    include('link1.php');
+    include(__DIR__ . '/link1.php');
     echo '<tr><td colspan="3"><strong><em>Pour les prives</em></strong></td></tr>';
     $p1 = $pa;
     $p2 = $pb;
@@ -210,8 +212,15 @@
       $tot = 0;
       $t = 0;
       $ggtot = 0;
-      $analy = "SELECT DISTINCT item,type  FROM receipt WHERE date BETWEEN '$p1' AND '$p2' ORDER BY item ASC";
+
+      $analy = "SELECT DISTINCT o.item, o.type
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          WHERE r.receipt_date BETWEEN '$p1' AND '$p2' AND o.deleted = 0 AND r.deleted = 0
+          ORDER BY o.item ASC";
+
       $retvalanaly = mysqli_query($link, $analy);
+
       if (!$retvalanaly) {
         die('Could not get data: ' . mysqli_error($link));
       }
@@ -222,7 +231,25 @@
         $typ = $rowanaly['type'];
         $j = 0;
         $qtte2 = 0;
-        $analy1 = "SELECT qtty,unitp,type  FROM receipt WHERE  item='$item' AND type='$typ' AND date BETWEEN '$p1' AND '$p2' AND active NOT IN(0,2)";
+        $analy1 = "SELECT 
+            o.quantity, 
+            o.client_id, 
+            o.unityp, 
+            o.type, 
+            i.insurance,
+            i.insurance AS insurance_name
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN patients p ON o.client_id = p.patient_id
+          LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+          LEFT JOIN insurances i ON ip.insu_id = i.id
+          WHERE o.item = '$item'
+            AND o.type = '$typ'
+            AND o.date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND (
+            (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0
+          ";
         $retvalanaly1 = mysqli_query($link, $analy1);
         if (!$retvalanaly1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -230,23 +257,32 @@
         while ($rowanaly1 = mysqli_fetch_array($retvalanaly1, MYSQLI_ASSOC)) {
           $j++;
           $cli = $rowanaly1['client_id'];
-          $insu = $rowanaly1['insurance'];
+          $insu = $rowanaly1['insurance_name'];
           $type = $rowanaly1['type'];
           if ($insu == 'MUSA' && $type == 'ambulance') {
-            $qtte = $rowanaly1['qtty'];
+            $qtte = $rowanaly1['quantity'];
             $qtte2 += $qtte;
-            $tot = ($rowanaly1['qtty'] * $rowanaly1['unitp']) / 10;
+            $tot = ($rowanaly1['quantity'] * $rowanaly1['unityp']) / 10;
             $gtot += $tot;
           } else {
-            $qtte = $rowanaly1['qtty'];
+            $qtte = $rowanaly1['quantity'];
             $qtte2 += $qtte;
-            $tot = $rowanaly1['qtty'] * $rowanaly1['unitp'];
+            $tot = $rowanaly1['quantity'] * $rowanaly1['unityp'];
             $gtot += $tot;
           }
         }
         $i++;
-        if ($type == 'consommable') {
-          $produc = "SELECT DISTINCT consommables.name_consommable FROM receipt,consommables WHERE receipt.item=consommables.id AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2' AND active NOT IN(0,2)  ";
+        if ($typ == 'consommable') {
+          $produc = "SELECT DISTINCT c.name_consommable
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN consommables c ON o.item = c.id
+          JOIN patients p ON o.client_id = p.patient_id
+          WHERE o.item = '$item'
+            AND o.date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND (
+            (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -256,8 +292,17 @@
           }
         }
 
-        if ($type == 'med') {
-          $produc = "SELECT DISTINCT products.description FROM receipt,products WHERE receipt.item=products.prod_id AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+        if ($typ == 'med') {
+          $produc = "SELECT DISTINCT pr.description
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN products pr ON o.item = pr.prod_id
+          JOIN patients p ON o.client_id = p.patient_id
+          WHERE o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND (
+            (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -267,8 +312,15 @@
           }
         }
 
-        if ($type == 'Remboursement' && $item == 'Remboursement-dette') {
-          $produc = "SELECT DISTINCT receipt.item FROM receipt WHERE receipt.type='Remboursement' AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+        if ($typ == 'Remboursement' && $item == 'Remboursement-dette') {
+
+          $produc = "SELECT DISTINCT o.item
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          WHERE o.type = 'Remboursement'
+            AND o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND o.deleted = 0 AND r.deleted = 0";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -278,8 +330,16 @@
           }
         }
 
-        if ($type == 'TM') {
-          $produc = "SELECT DISTINCT acts.act FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.type='TM' AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+        if ($typ == 'TM') {
+          $produc = "SELECT DISTINCT a.act
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN acts a ON o.item = a.act_id
+          WHERE o.type = 'TM'
+            AND o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND o.deleted = 0 AND r.deleted = 0
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -289,8 +349,15 @@
           }
         }
 
-        if ($type == 'TM' && $item == 'MUSA-TM') {
-          $produc = "SELECT DISTINCT receipt.item FROM receipt WHERE receipt.type='TM' AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+        if ($typ == 'TM' && $item == 'TM-MUSA') {
+          $produc = "SELECT DISTINCT o.item
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          WHERE o.type = 'TM'
+            AND o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND o.deleted = 0 AND r.deleted = 0
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -300,8 +367,15 @@
           }
         }
 
-        if ($type == 'TM' && strpos($item, 'TM') !== false && $item !== 'MUSA-TM') {
-          $produc = "SELECT DISTINCT receipt.item FROM receipt WHERE receipt.type='TM' AND receipt.item LIKE '%$item%' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+        if ($typ == 'TM' && strpos($item, 'TM') !== false && $item !== 'TM-MUSA') {
+          $produc = "SELECT DISTINCT o.item
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          WHERE o.type = 'TM'
+            AND o.item LIKE '%$item%'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND o.deleted = 0 AND r.deleted = 0
+          ";
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -311,8 +385,20 @@
           }
         }
 
-        if ($type == 'soins' || $type == 'ambulance' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
-          $produc = "SELECT DISTINCT acts.act FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.item='$item' AND receipt.date BETWEEN '$p1' AND '$p2'  AND active NOT IN(0,2) ";
+        if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
+
+          $produc = "SELECT DISTINCT a.act
+          FROM orders o
+          JOIN receipts r ON o.order_id = r.order_id
+          JOIN acts a ON o.item = a.act_id
+          JOIN patients p ON o.client_id = p.patient_id
+          WHERE o.type = '$typ'
+            AND o.item = '$item'
+            AND r.receipt_date BETWEEN '$p1' AND '$p2'
+            AND r.active NOT IN (0, 2) AND (
+            (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
+            (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 AND r.deleted = 0";
+
           $retv = mysqli_query($link, $produc);
           if (!$retv) {
             die('Could not get data: ' . mysqli_error($link));
@@ -328,11 +414,12 @@
         //$tot+=$analycost;
         echo '</tr>';
       }
-      echo '<tr bgcolor="#CCCCCC">
-    <th colspan="2">TOTAL</th>   
-    <td bgcolor="ccccc"><strong></strong></td>
-	<td bgcolor="ccccc"><strong><center>' . $ggtot . '</center></strong></td>
-  </tr>';
+
+      echo '<tr bgcolor="#CCCCCC">';
+      echo '<th colspan="2">TOTAL</th>';
+      echo '<td bgcolor="ccccc"><strong></strong></td>';
+      echo '<td bgcolor="ccccc"><strong><center>' . $ggtot . '</center></strong></td>';
+      echo '</tr>';
       $paid = $ggtot;
       ?>
     </table>

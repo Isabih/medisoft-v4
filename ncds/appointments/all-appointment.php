@@ -1,7 +1,7 @@
 <?php
 // appointments/all-appointment.php
-session_start();
-include '../../link.php';  // adjust path to your mysqli connection
+// session_start();
+// include '../../link.php';  // adjust path to your mysqli connection
 
 // Determine the date to filter by (today if none passed)
 $filterDate = $_GET['filter_date'] ?? date('Y-m-d');
@@ -9,7 +9,7 @@ $filterDate = $_GET['filter_date'] ?? date('Y-m-d');
 // Fetch all appointments for that date, joined to client name, collapsed to unique patients
 $stmt = mysqli_prepare($link,
   "SELECT DISTINCT a.client_id, c.beneficiary, a.app_date,
-          CASE a.comorbidity
+          CASE a.diagnosis
             WHEN 2 THEN 'Diabetes'
             WHEN 4 THEN 'Hypertension'
             WHEN 1 THEN 'Asthma'
@@ -27,6 +27,12 @@ $stmt = mysqli_prepare($link,
 mysqli_stmt_bind_param($stmt, 's', $filterDate);
 mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $cid, $name, $appDate, $type);
+
+// Check for errors
+if (mysqli_stmt_errno($stmt)) {
+  echo "<p class='text-danger'>Error fetching appointments: " . mysqli_stmt_error($stmt) . "</p>";
+  exit;  // Stop further execution if there's an error
+}
 
 $rows = [];
 while (mysqli_stmt_fetch($stmt)) {

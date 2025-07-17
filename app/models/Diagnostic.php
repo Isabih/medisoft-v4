@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../config/Database.php';
 session_start(); // Start the session
 class Diagnostic
 {
@@ -149,11 +149,13 @@ class Diagnostic
 
     public function getReferOrders($client_id, $date = null)
     {
-        $sql = "SELECT ref,id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted =0 LIMIT 15";
+        $sql = "SELECT ref, id FROM diag_client WHERE client_id = :client_id AND ref != 'none' AND deleted = 0";
 
         if ($date) {
             $sql .= " AND date = :date";
         }
+
+        $sql .= " LIMIT 15";
 
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -165,6 +167,7 @@ class Diagnostic
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
     // update ref
     public function updateRef($data)
     {

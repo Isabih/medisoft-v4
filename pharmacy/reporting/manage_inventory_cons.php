@@ -42,12 +42,13 @@ session_start();
 
 			<!-- form content -->
 			<div class="row">
-				<?php include('../../link.php'); ?>
+				<?php include(__DIR__ . '/../../link.php'); ?>
 				<!--<div style="position:absolute; border-radius: 0px 200px 10px 10px;  width:350px; border: 1px solid #09F; height:25px; background-color:#BDF; left: 1px; top: 7px;"><b>CONSOMMATIONS DES MEDICAMENTS</b></div>-->
 				<!--Remise et reprise<br />-->
 				<form action="inv_print_cons_rec.php" method="post" target="_blank">
-				<input type="hidden"  name="req_code" value="7">
-				<button class="btn btn-primary m-2 " ><span>Discount and recovery</span></button></form>
+					<input type="hidden" name="req_code" value="7">
+					<button class="btn btn-primary m-2 "><span>Discount and recovery</span></button>
+				</form>
 				<div class="m-2" style="width:99%; height:100%; box-shadow: 0px 0px 0px 0px #000; border: 1px solid #09F; overflow:auto; background-color:#FFF; left: 4px;">
 					<table width="100%" border="0" style="font-size:17px; border:1 solid #CCC; border-collapse: collapse;" cellspacing="5" cellpadding="5">
 						<tr bgcolor="#AAD5FF">
