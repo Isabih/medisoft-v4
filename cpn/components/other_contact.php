@@ -38,6 +38,7 @@
 <script>
   const form = document.getElementById('conductForm');
   const feedback = document.getElementById('feedback');
+  
 
   form.querySelectorAll('select').forEach(element => {
     element.addEventListener('change', submitForm);
@@ -51,7 +52,7 @@
       jsonData[key] = value;
     });
 
-    fetch('http://localhost/hie/medisoft/app/api/cpn/save_conduct.php', {  // replace endpoint as needed
+    fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {  // replace endpoint as needed
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

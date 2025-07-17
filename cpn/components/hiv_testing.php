@@ -108,7 +108,7 @@
                 };
 
                 $.ajax({
-                    url: 'save_obstrestic.php', //  API endpoint
+                    url: 'http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', //  API endpoint
                     type: 'POST',
                     data: formData,
                     dataType: 'json',

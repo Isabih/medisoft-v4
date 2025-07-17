@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pofa: document.querySelector('input[name="pofa"]:checked')?.value || '',
         };
 
-        fetch('save_obstrestic.php', {
+        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ppfpRadios = document.querySelectorAll('input[name="ppfp"]');
 
     function autoSave(ppfpValue, fpMethod = '') {
-        fetch('app/api/cpn/save_ppfp.php', {
+        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: new URLSearchParams({
