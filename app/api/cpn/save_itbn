@@ -1,0 +1,59 @@
+<?php
+// File: apis/cpn/save_itbn.php
+
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST');
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Only POST requests allowed.']);
+    exit;
+}
+
+require_once '../../../link.php'; // Assumes $dbh is your PDO instance
+
+try {
+    $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Database connection error: ' . $e->getMessage()]);
+    exit;
+}
+
+$input = file_get_contents('php://input');
+$data = json_decode($input, true);
+
+// Validate input
+if (!isset($data['itbn']) || !isset($data['date'])) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Missing itbn or date field.']);
+    exit;
+}
+
+$itbn = $data['itbn'];
+$date = $data['date'];
+
+// Optional: further validation (0 or 1 for itbn)
+if (!in_array($itbn, [0, 1], true)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Invalid itbn value. Must be 0 or 1.']);
+    exit;
+}
+
+try {
+    $stmt = $dbh->prepare("INSERT INTO itbn_table (itbn, date_recorded) VALUES (:itbn, :date)");
+    $stmt->execute([
+        ':itbn' => $itbn,
+        ':date' => $date
+    ]);
+
+    echo json_encode([
+        'success' => true,
+        'message' => 'ITBN record saved successfully.',
+        'data' => ['itbn' => $itbn, 'date' => $date]
+    ]);
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+}

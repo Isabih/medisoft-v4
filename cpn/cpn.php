@@ -46,7 +46,7 @@ include 'php/fun-opd.php';
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
     <script src="../app/views/js/manage_consult.js"></script>
     <script src="js/opd.js"></script>
-    <title>Medisoft OPD</title>
+    <title>Medisoft CPN</title>
     <style>
         body {
             margin: 0;
@@ -96,7 +96,7 @@ include 'php/fun-opd.php';
                 </div>
                 <?php
                 require_once __DIR__ . '/../app/rhie/history_popup.php';
-                require_once __DIR__ . '/sections/ncds_followup.php';
+                require_once __DIR__ . '/sections/CPN_followup.php';
                 ?>
                 <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
                     <div class="row">
@@ -104,7 +104,7 @@ include 'php/fun-opd.php';
                             <?php
                             echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
                             if ($_GET['service'] == 10) {
-                                echo 'NCDs';
+                                echo '';
                             } else {
                                 echo '<font size=2 color=white>Should be in </font>' . $service_name;
                             }
@@ -114,7 +114,7 @@ include 'php/fun-opd.php';
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
                             <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
                                 (RHIE)</button>
-                            <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">NCDs
+                            <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">CPN
                                 Follow Up</button>
                             <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
@@ -134,36 +134,109 @@ include 'php/fun-opd.php';
                 </div>
                 <div class="col-md-12 mt-1 mx-1 ">
                     <div class="d-flex align-items-start">
-                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
-                            aria-orientation="vertical" style="width: 20%;">
+                        <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
+                            role="tablist" aria-orientation="vertical" style="width: 20%;">
                             <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
+
                             <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
-                                aria-selected="true">
-                                Consultation (drugs,acts,diag,..)
-                            </button>
+                                aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+
                             <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName1Div" type="button" role="tab"
-                                aria-controls="v-GroupName1Div" aria-selected="false">
-                                Patient Dashboard
-                            </button>
+                                aria-controls="v-GroupName1Div" aria-selected="false">Obstetric History</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName2Div" type="button" role="tab"
+                                aria-controls="v-GroupName2Div" aria-selected="false">accompaniment</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName3Div" type="button" role="tab"
+                                aria-controls="v-GroupName3Div" aria-selected="false">1st contact</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
+                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName5Div" type="button" role="tab"
+                                aria-controls="v-GroupName5Div" aria-selected="false">PPFP Counselling</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName6Div" type="button" role="tab"
+                                aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
+
+                            <div class="nav-link mb-1">
+                                <?php include_once(__DIR__ . '/components/itbn.php'); ?>
+
+                              
+
+                            </div>
+                            <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName7Div" type="button" role="tab"
+                                aria-controls="v-GroupName7Div" aria-selected="false">
+                                HIV Testing</button>
+
+                            <button class="nav-link mb-1" id="v-GroupName8Div-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-GroupName8Div" type="button" role="tab"
+                                aria-controls="v-GroupName8Div" aria-selected="false">
+                                Observation</button>
                         </div>
-                        <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
-                            <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
+
+                        <div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent"
+                            style="width: 80%;">
+                            <div class="tab-pane fade show mr-5 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
                                 require_once __DIR__ . '/../app/views/manage_consult.php';
                                 ?>
-
-                                <div class="border border-danger mt-5 shadow rounded">
-                                    <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
-                                </div>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    Dashboard here
-                                </section>
+                                aria-labelledby="v-GroupName1Div-tab" style="height: 220px;">
+                                <?php
+                                require_once __DIR__ . '/components/obstretic_history.php';     ?>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
+                                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;"> <br>
+                              <?php
+                                require_once __DIR__ . '/components/accompaniment.php';   ?>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
+                                aria-labelledby="v-GroupName3Div-tab" style="height: 220px;"> <br>
+                                <?php
+                                require_once __DIR__ . '/components/1st_contact.php'; ?>    
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+                                aria-labelledby="v-GroupName4Div-tab" style="height: 220px;">
+                                <?php   
+                                require_once __DIR__ . '/components/other_contact.php'; ?>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
+                                aria-labelledby="v-GroupName5Div-tab" style="height: 220px;">
+                                <?php
+                                require_once __DIR__ . '/components/ppfp_counselling.php';  ?>
+                            </div>
+
+                            <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
+                                aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
+                                <?php
+                                require_once __DIR__ . '/components/vaccination.php'; ?>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
+                                aria-labelledby="v-GroupName7Div-tab" style="height: 220px;">
+                            <?php
+                                require_once __DIR__ . '/components/hiv_testing.php'; ?>
+                            </div>
+                            <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
+                                aria-labelledby="v-GroupName8Div-tab" style="height: 220px;">
+                               <?php
+                                require_once __DIR__ . '/components/observation.php'; ?>    
+                            </div>
+
+                            <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
+                                aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
+                            <div class="border border-danger mt-5 shadow rounded">
+                                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                             </div>
                         </div>
                     </div>
@@ -176,5 +249,52 @@ include 'php/fun-opd.php';
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabButtons = document.querySelectorAll('#v-pills-tab button');
+        const tabContent = document.getElementById('v-pills-tabContent');
+
+        // Function to set active tab
+        function setActiveTab(tabId) {
+            const tabButton = document.getElementById(tabId + '-tab');
+            const tabPane = document.getElementById(tabId);
+
+            if (tabButton && tabPane) {
+                // Remove active from all buttons and panes
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+
+                // Add active to the selected button and pane
+                tabButton.classList.add('active');
+                tabButton.setAttribute('aria-selected', 'true');
+                tabPane.classList.add('show', 'active');
+            }
+        }
+
+        // On page load, check for a stored active tab
+        const storedActiveTabId = localStorage.getItem('activeTabId');
+        if (storedActiveTabId) {
+            setActiveTab(storedActiveTabId);
+        } else {
+            // If no tab is stored, ensure the default one is active
+            setActiveTab('v-pills-home');
+        }
+
+        // Add event listener for tab clicks
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+                localStorage.setItem('activeTabId', targetTabId);
+            });
+        });
+    });
+</script>
+
+
 
 </html>
