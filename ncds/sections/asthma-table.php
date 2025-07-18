@@ -5,12 +5,7 @@ include '../link.php';
 ?>
 <?php
 if ($client_id) {
-	$stmt = mysqli_prepare($link, "
-		SELECT 
-			m19.mois,
-			m19.value,
-			CAST(m26.ttt AS UNSIGNED),
-			p.ncds
+	$stmt = mysqli_prepare($link, "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds
 		FROM ncds m19
 		LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
 		LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
@@ -42,58 +37,56 @@ if ($client_id) {
 }
 ?>
 <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
-    <tr>
-        <th colspan="37" style="text-align:center;">ASTHMA<?php $como = 1; ?></th>
-    </tr>
-    <tr style="font-size: small;">
-        <?php for ($m = 0; $m <= 36; $m++): ?>
-        <td style="text-align: center; font-weight: bold;">
-            <?php
+	<tr>
+		<th colspan="37" style="text-align:center;">ASTHMA<?php $como = 1; ?></th>
+	</tr>
+	<tr style="font-size: small;">
+		<?php for ($m = 0; $m <= 36; $m++): ?>
+			<td style="text-align: center; font-weight: bold;">
+				<?php
 				$monthLabel = $m == 0 ? 'Month 0' : "Month $m";
 				echo htmlspecialchars($monthLabel);
 				?>
-        </td>
-        <?php endfor; ?>
-    </tr>
-    <tr style="font-size: small;">
-        <?php for ($m = 0; $m <= 36; $m++): ?>
-        <td>Asthma classification <br> /TTT</td>
-        <?php endfor; ?>
-    </tr>
-    <tr style="font-size: medium;">
-    <tr>
-        <?php
+			</td>
+		<?php endfor; ?>
+	</tr>
+	<tr style="font-size: small;">
+		<?php for ($m = 0; $m <= 36; $m++): ?>
+			<td>Asthma classification <br> /TTT</td>
+		<?php endfor; ?>
+	</tr>
+	<tr style="font-size: medium;">
+	<tr>
+		<?php
 		for ($m = 0; $m <= 36; $m++) {
 			$value = $monthlyVitalsByMois[$m] ?? '';
 			echo "<td>" . (!empty($value) ? htmlspecialchars($value) : '&nbsp;') . "</td>";
 		}
 		?>
-    </tr>
+	</tr>
 	<tr>
 		<?php
-			for ($m = 0; $m <= 36; $m++) {
-				$data = $monthlyPressure[$m] ?? [];
+		for ($m = 0; $m <= 36; $m++) {
+			$data = $monthlyPressure[$m] ?? [];
 
-				if (
-					isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
-					$data['diagnosis_value'] === 1 &&
-					is_numeric($data['systolic']) && is_numeric($data['diastolic'])
-				) {
-					echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
-				} else {
-					echo '<td><span style="color:#ccc;">-</span></td>';
-				}
+			if (
+				isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
+				$data['diagnosis_value'] === 1 &&
+				is_numeric($data['systolic']) && is_numeric($data['diastolic'])
+			) {
+				echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+			} else {
+				echo '<td><span style="color:#ccc;">-</span></td>';
 			}
-        ?>
+		}
+		?>
 
+	</tr>
 
-        <td></td>	
-</tr>
-
-    <tr style="font-size: medium;">
-        <?php for ($m = 0; $m <= 36; $m++): ?>
-        <td>
-            <?php
+	<tr style="font-size: medium;">
+		<?php for ($m = 0; $m <= 36; $m++): ?>
+			<td>
+				<?php
 				$cellText = '';
 
 				// group_66_198 entries (prod_id => array of ncds)
@@ -111,8 +104,8 @@ if ($client_id) {
 
 				echo htmlspecialchars(trim($cellText)) ?: '<span style="color:#ccc;">-</span>';
 				?>
-        </td>
-        <?php endfor; ?>
-    </tr>
+			</td>
+		<?php endfor; ?>
+	</tr>
 
 </table>

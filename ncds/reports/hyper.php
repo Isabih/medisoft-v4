@@ -34,6 +34,8 @@
       <?php
       require "../../php/reports-ncds-header.php";
       createHeaderDash('home', 'Hypertension', 'Follow up');
+      include '../../link.php';
+
       ?>
       <!-- header section end -->
 
@@ -43,13 +45,13 @@
           <div class="card">
             <div class="card-body" style="overflow-x:scroll ;height: 640px;">
               <h5 class="card-title">Hypertension Report</h5>
-              <p class="card-text">This report provides a detailed overview of hypertension management and treatment
-                for the selected client over a period of 36 months.</p>
+              <p class="card-text">
+                This report provides a detailed overview of hypertension management and treatment
+                for the selected client over a period of 36 months.
+              </p>
               <?php
-              // asthma-table.php
               include '../../link.php';
-              ?>
-              <?php
+
               function renderHTATTTCell($data, $m)
               {
                 if (!empty($data[$m]['value_4'])) {
@@ -70,8 +72,22 @@
                 }
                 return '<span style="color:#ccc;">-</span>';
               }
-              ?>
 
+              // ✅ Helper function to safely get lab values by exam name or ID
+              function getLabValue(array $labs, array $keys): string
+              {
+                foreach ($keys as $key) {
+                  if (isset($labs[$key])) {
+                    error_log("🧪 Found lab result for key '$key': " . print_r($labs[$key], true));
+                    return htmlspecialchars($labs[$key]);
+                  } else {
+                    error_log("❌ Missing lab result for key '$key'");
+                  }
+                }
+                error_log("⚠️ No matching lab keys found. Returning '-'");
+                return '-';
+              }
+              ?>
               <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
                 <tr>
                   <th colspan="37" style="text-align:center;">HYPERTENSION</th>
@@ -125,73 +141,117 @@
                     ?>
                   <?php endfor; ?>
                 </tr>
-                  <?php
-                                  $i=0;
-                // Query to get distinct patient data with ncds info
-                $stmt = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary, n.date, n.vitael_id, n.mois, n.value 
+                <?php
+                $i = 0;
+                $stmt_patients = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary
                     FROM ncds n
                     LEFT JOIN patients p ON n.client_id = p.patient_id
-                    WHERE n.vitael_id = 19 AND n.value = 4 AND n.mois BETWEEN 0 AND 36
-                    ORDER BY n.mois
-                ");
+                    WHERE n.vitael_id = 19 AND n.value = 4
+                    ");
 
-                // Loop through results and display beneficiary details
-                while ($row = mysqli_fetch_assoc($stmt)) :
-                  $patientId   = $row['patient_id'];
-                  $beneficiary = htmlspecialchars($row['beneficiary']); // fixed typo
-                  $date        = htmlspecialchars($row['date']);
-                  $vitaelId    = (int)$row['vitael_id'];
-                  $mois        = (int)$row['mois'];
-                  $value       = (int)$row['value'];
+                while ($patientRow = mysqli_fetch_assoc($stmt_patients)) :
                   $i++;
-                  ?>
-                <!-- Blood pressure and lab results -->
-                <tr>
-                  <td rowspan="2" align="center"><?= $i; ?></td>
-                  <td rowspan="2" align="center"><?= $patientId; ?></td>
-                  <td rowspan="2" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
-                  <td rowspan="2" align="center"><?= $date ?></td>
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <?php
-                    $pressure    = $monthlyPressure[$m] ?? [];
-                    $labs        = $monthlyLabResults[$m]['hypertension'] ?? [];
+                  $patientId = $patientRow['patient_id'];
+                  $beneficiary = htmlspecialchars($patientRow['beneficiary']);
 
-                    $bp          = renderHTABP($pressure);
-                    // $creatinine  = getLabValue($labs, ['creatinine', 141]);
-                    // $proteinurie = getLabValue($labs, ['proteinurie', 167]);
-                    // $fondOeil    = getLabValue($labs, ["fond d oeil", "fond d'oeil", 168]);
+                  // Get latest diagnosis date
+                  $res_date = mysqli_query($link, "SELECT MAX(date) AS date 
+                      FROM ncds 
+                      WHERE client_id = '$patientId' AND vitael_id = 19 AND value = 4
+                      ");
+                  $dateRow = mysqli_fetch_assoc($res_date);
+                  $date = htmlspecialchars($dateRow['date'] ?? '-');
 
-                    if ($m === 0) {
-                      echo "<td>$bp</td>";
-                    } elseif ($m % 12 === 0) {
-                      echo "<td>$bp</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
-                    } elseif ($m % 6 === 0) {
-                      echo "<td>$bp</td><td>$proteinurie</td>";
-                    } else {
-                      echo "<td>$bp</td>";
+                  // Initialize data arrays
+                  $monthlyVitalsByMois = array_fill(0, 37, '');
+                  $monthlyPressure = array_fill(0, 37, []);
+                  $finalMonthlyTTT = [];
+
+                  // Fetch pressure values (only when vitael_id=19 = diagnosis == 1)
+                  $res_pressure = mysqli_query($link, "SELECT m19.mois, m19.value as diagnosis_value, m11.value as systolic, m12.value as diastolic
+                      FROM ncds m19
+                      LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
+                      LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
+                      WHERE m19.vitael_id = 19 AND m19.value = 4 AND m19.client_id = '$patientId'
+                    ");
+
+                  while ($row = mysqli_fetch_assoc($res_pressure)) {
+                    $m = (int)$row['mois'];
+                    $monthlyPressure[$m] = [
+                      'diagnosis_value' => (int)$row['diagnosis_value'],
+                      'systolic' => (int)$row['systolic'],
+                      'diastolic' => (int)$row['diastolic']
+                    ];
+                  }
+
+                  if (!empty($patientId)) {
+                    $stmt = mysqli_prepare($link, "SELECT m19.mois, m19.value, CAST(m26.ttt AS UNSIGNED), p.ncds
+                          FROM ncds m19
+                          LEFT JOIN ncds m26 ON m19.client_id = m26.client_id AND m26.vitael_id = 26
+                          LEFT JOIN products p ON CAST(m26.ttt AS UNSIGNED) = p.prod_id
+                          WHERE m19.client_id = ?
+                            AND m19.vitael_id = 19
+                            AND m19.value = 4
+                            AND m19.mois BETWEEN 0 AND 36
+                          ORDER BY m19.mois
+                      ");
+                    mysqli_stmt_bind_param($stmt, 's', $patientId);
+                    mysqli_stmt_execute($stmt);
+                    mysqli_stmt_bind_result($stmt, $mois, $value, $prodId, $ncds);
+
+                    while (mysqli_stmt_fetch($stmt)) {
+                      $m = (int)$mois;
+                      if ($ncds) {
+                        $finalMonthlyTTT[$m]['value_4'][] = $ncds;
+                      }
                     }
-                    ?>
-                  <?php endfor; ?>
-                </tr>
+                    mysqli_stmt_close($stmt);
+                  }
+                ?>
+                  <tr>
+                    <td rowspan="2" align="center"><?= $i; ?></td>
+                    <td rowspan="2" align="center"><?= $patientId; ?></td>
+                    <td rowspan="2" align="center" style="word-wrap:normal;"><?= $beneficiary ?></td>
+                    <td rowspan="2" align="center"><?= $date ?></td>
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <?php
+                      $pressure    = $monthlyPressure[$m] ?? [];
+                      $labs        = $monthlyLabResults[$m]['hypertension'] ?? [];
 
+                      $bp          = renderHTABP($pressure);
+                      $creatinine  = getLabValue($labs, ['creatinine', 141]);
+                      $proteinurie = getLabValue($labs, ['proteinurie', 167]);
+                      $fondOeil    = getLabValue($labs, ["fond d oeil", "fond d'oeil", 168]);
 
-                <!-- Final row: TTT -->
-                <tr style="font-size: medium;">
-                  <?php for ($m = 0; $m <= 36; $m++): ?>
-                    <?php
-                    if ($m === 0) {
-                      echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
-                    } elseif ($m % 12 === 0) {
-                      echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td>";
-                    } elseif ($m % 6 === 0) {
-                      echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
-                    } else {
-                      echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
-                    }
-                    ?>
-                  <?php endfor; ?>
-                </tr>
+                      if ($m === 0) {
+                        echo "<td>$bp</td>";
+                      } elseif ($m % 12 === 0) {
+                        echo "<td>$bp</td><td>$creatinine</td><td>$proteinurie</td><td>$fondOeil</td>";
+                      } elseif ($m % 6 === 0) {
+                        echo "<td>$bp</td><td>$proteinurie</td>";
+                      } else {
+                        echo "<td>$bp</td>";
+                      }
+                      ?>
+                    <?php endfor; ?>
+                  </tr>
+                  <tr style="font-size: medium;">
+                    <?php for ($m = 0; $m <= 36; $m++): ?>
+                      <?php
+                      if ($m === 0) {
+                        echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
+                      } elseif ($m % 12 === 0) {
+                        echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td><td></td><td></td>";
+                      } elseif ($m % 6 === 0) {
+                        echo "<td></td><td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
+                      } else {
+                        echo "<td>" . renderHTATTTCell($finalMonthlyTTT, $m) . "</td>";
+                      }
+                      ?>
+                    <?php endfor; ?>
+                  </tr>
                 <?php endwhile; ?>
+
               </table>
             </div>
           </div>

@@ -26,6 +26,8 @@ $service = $_GET['service'];
     body {
         font-family: verdana, sans-serif;
         font-size: 10px;
+				color: #000;
+
     }
 
     p {
