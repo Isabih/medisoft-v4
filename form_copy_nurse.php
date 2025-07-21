@@ -211,6 +211,20 @@ $service = $_GET['service'];
                     <!-- <th style="width:6%;"></th> -->
                     <th colspan="2">ID Number:</th>
                     <th style="width:6%;"></th>
+					<th style="width:1%;"></th>
+                    <th style="width:6%;color:#3e8e41;">Receptionist:</th>
+                    <th style="width:6%;color:#3e8e41;">
+						<?php
+            $q = "SELECT fullname FROM orders,users WHERE orders.user=users.id AND orders.insured=0 AND orders.client_id=$id AND orders.date='$date' LIMIT 1";
+            $retv = mysqli_query($link, $q);
+            if (!$retv) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+            while ($row = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+              $rec = $row['fullname'];
+              echo $rec;
+            }
+            ?>
                 </tr>
                 <tr>
                     <th scope="row" colspan="5">Type of health facility/Type de formation sanitaire:</th>
