@@ -77,86 +77,86 @@
     </form>
   </div>
 
-<script>
-  const form = document.getElementById('obstetricForm');
-  const feedback = document.getElementById('feedback');
+  <script>
+    const form = document.getElementById('obstetricForm');
+    const feedback = document.getElementById('feedback');
 
-  // Get client_id from URL
-  const urlParams = new URLSearchParams(window.location.search);
-  const clientId = urlParams.get('client_id');
+    // Get client_id from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const clientId = urlParams.get('client_id');
 
-  console.log('Client ID from URL:', clientId);
+    console.log('Client ID from URL:', clientId);
 
-  // Set client_id into the hidden input if it exists
-  const clientInput = document.getElementById('client_id');
-  if (clientInput && clientId) {
-    clientInput.value = clientId;
-  }
-
-  form.querySelectorAll('input, select').forEach(element => {
-    element.addEventListener('change', submitForm);
-  });
-
-  function submitForm() {
-    const formData = new FormData(form);
-    const jsonData = {};
-
-    formData.forEach((value, key) => {
-      jsonData[key] = value;
-    });
-
-    // Inject client_id from URL in case it's not in the formData
-    if (!jsonData.client_id && clientId) {
-      jsonData.client_id = clientId;
+    // Set client_id into the hidden input if it exists
+    const clientInput = document.getElementById('client_id');
+    if (clientInput && clientId) {
+      clientInput.value = clientId;
     }
 
-    if (!jsonData.client_id) {
-      showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
-      return;
+    form.querySelectorAll('input, select').forEach(element => {
+      element.addEventListener('change', submitForm);
+    });
+
+    function submitForm() {
+      const formData = new FormData(form);
+      const jsonData = {};
+
+      formData.forEach((value, key) => {
+        jsonData[key] = value;
+      });
+
+      // Inject client_id from URL in case it's not in the formData
+      if (!jsonData.client_id && clientId) {
+        jsonData.client_id = clientId;
+      }
+
+      if (!jsonData.client_id) {
+        showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
+        return;
+      }
+
+      console.log('Sending JSON:', jsonData);
+
+      fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(jsonData)
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.text();
+        })
+        .then(text => {
+          try {
+            const data = JSON.parse(text);
+            console.log('Response:', data);
+            if (data.success) {
+              showFeedback('✅ ' + data.message, 'success');
+            } else {
+              showFeedback('❌ ' + data.message, 'danger');
+            }
+          } catch (err) {
+            console.error('Invalid JSON response:', text);
+            showFeedback('❌ Server returned invalid JSON.', 'info');
+          }
+        })
+        .catch(error => {
+          console.error('Fetch error:', error);
+          showFeedback('❌ Error submitting data. Please try again.', 'info');
+        });
     }
 
-    console.log('Sending JSON:', jsonData);
-
-    fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(jsonData)
-    })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      return response.text();
-    })
-    .then(text => {
-      try {
-        const data = JSON.parse(text);
-        console.log('Response:', data);
-        if (data.success) {
-          showFeedback('✅ ' + data.message, 'success');
-        } else {
-          showFeedback('❌ ' + data.message, 'danger');
-        }
-      } catch (err) {
-        console.error('Invalid JSON response:', text);
-        showFeedback('❌ Server returned invalid JSON.', 'info');
-      }
-    })
-    .catch(error => {
-      console.error('Fetch error:', error);
-      showFeedback('❌ Error submitting data. Please try again.', 'info');
-    });
-  }
-
-  function showFeedback(message, type) {
-    feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-    setTimeout(() => {
-      feedback.innerHTML = '';
-    }, 3000);
-  }
-</script>
+    function showFeedback(message, type) {
+      feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+      setTimeout(() => {
+        feedback.innerHTML = '';
+      }, 3000);
+    }
+  </script>
 
 
 </body>
