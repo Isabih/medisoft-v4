@@ -172,10 +172,133 @@ $lowCount = count($lowProducts);
       ?>
       <!-- header section end -->
 
-      <!-- form content -->
-      <div class="row">
+      <!-- Summary Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card gradient-1 card-hover h-100">
+            <div class="card-body d-flex align-items-center">
+              <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
+              <div>
+                <h6>NCDs Patients</h6>
+                <h2 class="fw-bold"><?= $ncdsCount ?></h2>
+                <small>Year <?= $currentYear ?></small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card gradient-2 card-hover h-100">
+            <div class="card-body d-flex align-items-center">
+              <span class="iconify icon-xl me-3" data-icon="mdi:calendar-check"></span>
+              <div>
+                <h6>Appointments Today</h6>
+                <h2 class="fw-bold"><?= $appointmentsToday ?></h2>
+                <small><?= $today ?></small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card gradient-3 card-hover h-100">
+            <div class="card-body d-flex align-items-center">
+              <span class="iconify icon-xl me-3" data-icon="mdi:alert-circle-outline"></span>
+              <div>
+                <h6>Missed Yesterday</h6>
+                <h2 class="fw-bold"><?= $missedYesterday ?></h2>
+                <small><?= $yesterday ?></small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card gradient-4 card-hover h-100">
+            <div class="card-body d-flex align-items-center">
+              <span class="iconify icon-xl me-3" data-icon="mdi:pill-box"></span>
+              <div>
+                <h6>Drug Shortage</h6>
+                <h2 class="fw-bold"><?= $lowCount ?> Items</h2>
+                <small>Stock &lt; 300</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
+      <!-- Tomorrow's Appointments -->
+      <div class="row mb-4">
+        <div class="col">
+          <div class="card border-primary">
+            <div class="card-header bg-primary text-white d-flex align-items-center">
+              <span class="iconify me-2" data-icon="mdi:calendar-tomorrow"></span>
+              <h6 class="mb-0">Tomorrow's Appointments (<?= count($tomorrowList) ?>)</h6>
+            </div>
+            <ul class="list-group list-group-flush">
+              <?php if ($tomorrowList): foreach ($tomorrowList as $t): ?>
+                  <li class="list-group-item">
+                    <?= htmlspecialchars($t['date']) ?> –
+                    <strong><?= htmlspecialchars($t['name']) ?></strong>
+                  </li>
+                <?php endforeach;
+              else: ?>
+                <li class="list-group-item text-muted">No appointments tomorrow</li>
+              <?php endif; ?>
+            </ul>
+          </div>
+        </div>
+      </div>
 
+      <div class="row g-4">
+        <!-- Low Stock -->
+        <div class="col-lg-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><span class="iconify me-2" data-icon="mdi:medicine-box-outline"></span>Low Stock</span>
+              <nav>
+                <ul id="lowStockPagination" class="pagination pagination-sm mb-0"></ul>
+              </nav>
+            </div>
+            <ul id="lowStockList" class="list-group list-group-flush"></ul>
+          </div>
+        </div>
+
+        <!-- Appointments Table -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm">
+            <div class="card-header">
+              <span class="iconify me-2" data-icon="mdi:account-group-outline"></span>
+              Upcoming Appointments
+            </div>
+            <div class="card-body">
+              <div class="row g-2 mb-3">
+                <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_today">Today</button></div>
+                <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_tomorrow">Tomorrow</button></div>
+                <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_3d">Last 3 Days</button></div>
+                <div class="col-auto"><button class="btn btn-outline-secondary" id="apt_7d">Last 7 Days</button></div>
+                <div class="col-auto ms-auto">
+                  <input type="date" id="apt_from" class="form-control" value="<?= $today ?>">
+                </div>
+                <div class="col-auto">
+                  <input type="date" id="apt_to" class="form-control" value="<?= $today ?>">
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Name</th>
+                      <th>App Date</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="upcomingBody"></tbody>
+                </table>
+              </div>
+              <nav class="mt-3">
+                <ul id="upcomingPagination" class="pagination justify-content-center mb-0"></ul>
+              </nav>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>
