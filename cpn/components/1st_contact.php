@@ -5,7 +5,7 @@ include_once '../../link.php';
 $client_id = $_GET['client_id'] ?? null;
 $age_gestation = "";
 
-if ($client_id && $visit_date) {
+if ($client_id && $created_at) {
     $stmt = $conn->prepare("SELECT age_gestation FROM cpns WHERE client_id = ? LIMIT 1");
     $stmt->bind_param("s", $client_id);
     $stmt->execute();
@@ -31,8 +31,7 @@ if ($client_id && $visit_date) {
 <div class="container mt-4">
   <!-- Hidden for script usage -->
   <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
-  <!-- <input type="hidden" id="visit_date" value="<?= htmlspecialchars($visit_date) ?>"> -->
-
+  
   <form id="healthInfoForm">
     <section class="questions">
       <div class="row">
@@ -41,8 +40,7 @@ if ($client_id && $visit_date) {
             <summary>
               <br>
               <!-- Prefilled and readonly -->
-              <input type="text" class="form-control mb-2" id="age_gestation" name="age_gestation"
-                     placeholder="Age Gestation" readonly value="<?= htmlspecialchars($age_gestation) ?>">
+              <input type="text" class="form-control mb-2" id="age_gestation" name="age_gestation" placeholder="Age Gestation" readonly value="<?= htmlspecialchars($age_gestation) ?>">
 
               <input type="text" class="form-control" id="muac" name="muac" placeholder="Insert MUAC" required><br>
             </summary>
