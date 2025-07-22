@@ -1213,48 +1213,65 @@ $service = $_GET['service'];
             <tr>
                 <th>Medicines/Médicaments (Form/Forme & dosage)</th>
                 <th>
-                    <?php
+					<?php
 					$i = 0;
 					$tot = 0;
 					$med = 0;
-					$med_not = 0; //not insured medecines 
+					$med_not = 0; // not insured medicines
 					$total2 = 0;
-					$a = 0;
-					$b = 0;
+
 					if (!empty($id)) {
-						// use join to get the act name from acts table and products table
-						$products = "SELECT o.unityp, o.quantity, p.description, o.insured, o.service FROM orders o JOIN products p ON o.item=p.prod_id WHERE o.client_id=$id AND o.type='med' AND o.date='$date' AND o.deleted = 0 /*AND o.service = '$service'*/";
+						// Get order details including order_id to fetch posologie
+						$products = "SELECT o.order_id, o.unityp, o.quantity, p.description, o.insured, o.service 
+									FROM orders o 
+									JOIN products p ON o.item = p.prod_id 
+									WHERE o.client_id = $id 
+									AND o.type = 'med' 
+									AND o.date = '$date' 
+									AND o.deleted = 0 
+									AND o.service = '$service'";
+
 						$retval = mysqli_query($link, $products);
-						if (! $retval) {
+
+						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
 						}
+
 						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$order_id = $row['order_id'];
 							$unitpm = $row['unityp'];
 							$itm = $row['description'];
 							$qtty = $row['quantity'];
-							$tot = $row['quantity'] * $row['unityp'];
+							$tot = $qtty * $unitpm;
+
 							if ($row['insured'] == '1')
 								$med += $tot;
 							else
 								$med_not += $tot;
+
 							$i++;
-							echo '<b>&nbsp;' . $i . '-' . $row['description'] . '</b>';
-							$pos = "SELECT posologie, service FROM orders o	INNER JOIN posologies po ON o.order_id=po.order_id 
-								WHERE o.client_id=$id AND o.date='$date' /*AND o.service = '$service'*/";
+
+							// Get posologie for the specific order_id
+							$pos = "SELECT posologie FROM posologies WHERE order_id = $order_id LIMIT 1";
 							$retval1 = mysqli_query($link, $pos);
-							if (! $retval1) {
-								die('Could not get data: ' . mysqli_error($link));
-							}
-							while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+							$posol = '';
+
+							if ($retval1 && mysqli_num_rows($retval1) > 0) {
+								$rowp = mysqli_fetch_assoc($retval1);
 								$posol = $rowp['posologie'];
 							}
-							echo '<b>(<font color="green">' . $posol . '</font>)</b><br>';
-							// }				
+
+							// Output medicine and its posologie
+							echo '<b>&nbsp;' . $i . '-' . htmlspecialchars($itm) . '</b>';
+							echo '<b>(<font color="green">' . htmlspecialchars($posol) . '</font>)</b><br>';
 						}
+
 						$total2 += $med;
 					}
 					?>
-                </th>
+					</th>
+
+                <th>
                 <th>
                     <center>
                         <?php
