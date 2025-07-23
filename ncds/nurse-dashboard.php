@@ -281,6 +281,7 @@ function getRange() {
   const to   = new Date(document.getElementById('apt_to').value + 'T23:59:59');
   return {from, to};
 }
+
 function renderApts() {
   const {from,to} = getRange();
   const filtered = appointments.filter(a => {
