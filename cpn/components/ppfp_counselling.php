@@ -1,10 +1,3 @@
-<?php
-// Get client_id from URL
-$client_id = $_GET['client_id'] ?? '';
-if (!$client_id) {
-  exit('Missing client_id.');
-}
-?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +14,7 @@ if (!$client_id) {
 
 <div class="container mt-4">
   <form id="ppfpForm">
-    <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
+    <input type="text" id="client_id" value="<?= htmlspecialchars($_GET['client_id'??'']) ?>">
 
     <section class="form-section">
       <div class="row">
