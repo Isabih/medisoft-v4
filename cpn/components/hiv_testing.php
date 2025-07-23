@@ -1,133 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-</head>
 
 <body>
-
     <section class="questions">
         <div class="row">
             <div class="col-md-4">
                 <details>
                     <summary>
-                        Si positive,femme deja sous ARV<br>
+                        Si positive, femme deja sous ARV<br>
                         yes
                         <input type="radio" name="arv" id="1">
                         no
-                        <input type="radio" name="arv" id="0">
-                        <br>
+                        <input type="radio" name="arv" id="0"><br>
                     </summary>
                 </details><br>
+
                 <details>
                     <summary>
                         Test VIH du partenaire<br>
                         N
-                        <input type="radio" name="hiv_part" id="hiv_part">
+                        <input type="radio" name="hiv_part" id="0">
                         P
-                        <input type="radio" name="hiv_part" id="hiv_part">
-                        <br>
+                        <input type="radio" name="hiv_part" id="1"><br>
                         <input type="date" class="form-control" id="hiv_date" name="hiv_date" required>
                     </summary>
                 </details>
-
             </div>
-            <div class="col-md-4 ">
+
+            <div class="col-md-4">
                 <details>
                     <summary>
                         Refere dans le service de PMTCT<br>
                         yes
-                        <input type="radio" name="tmptct" id="tmptct">
+                        <input type="radio" name="tmptct" id="1">
                         no
-                        <input type="radio" name="tmptct" id="tmptct">
-                        <br>
+                        <input type="radio" name="tmptct" id="0"><br>
                     </summary>
-                </details>
-                <br>
+                </details><br>
+
                 <details>
                     <summary>
                         Test Syphillis partenaire<br>
                         N
-                        <input type="radio" name="syphillis" id="syphillis">
+                        <input type="radio" name="syphillis" id="0">
                         P
-                        <input type="radio" name="syphillis" id="syphillis">
-                        <br>
+                        <input type="radio" name="syphillis" id="1"><br>
                         <input type="date" class="form-control" id="syphillis_date" name="syphillis_date" required>
                     </summary>
                 </details>
-
             </div>
-            <div class="col-md-4 ">
+
+            <div class="col-md-4">
                 <details>
                     <summary>
                         2 eme test HIV<br>
                         N
-                        <input type="radio" name="2nd_test" id="2nd_test">
+                        <input type="radio" name="2nd_test" id="1">
                         P
-                        <input type="radio" name="2nd_test" id="2nd_test">
-                        <br>
-                        <input type="date" class="form-control" id="2nd_test_date" name="date" required>
+                        <input type="radio" name="2nd_test" id="0"><br>
+                        <input type="date" class="form-control" id="2nd_test_date" name="2nd_test_date" required>
                     </summary>
                 </details>
+
                 <details>
                     <summary>
                         3 eme test HIV<br>
                         N
-                        <input type="radio" name="3rd_test" id="3rd_test">
+                        <input type="radio" name="3rd_test" id="0">
                         P
-                        <input type="radio" name="3rd_test" id="3rd_test">
-                        <br>
+                        <input type="radio" name="3rd_test" id="1"><br>
                         <input type="date" class="form-control" id="3rd_test_date" name="3rd_test_date" required>
                     </summary>
                 </details>
             </div>
         </div>
     </section>
+</body>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const getClientIdFromUrl = () => {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("client_id");
+        };
 
-    <script>
-        $(document).ready(function() {
-            // client_id should be dynamically set or passed from the server
-            const client_id = 'CLIENT_ID_HERE';
+        const getRadioValue = (name) => {
+            const radios = document.querySelectorAll(`input[name="${name}"]`);
+            for (let radio of radios) {
+                if (radio.checked) return radio.id; // returns the ID like "1" or "0"
+            }
+            return null;
+        };
 
-            // Auto-submit on any input change
-            $('input').on('change', function() {
-                let formData = {
-                    client_id: client_id,
-                    arv: $('input[name="arv"]:checked').attr('id'),
-                    hiv_part: $('input[name="hiv_part"]:checked').attr('id'),
-                    hiv_date: $('#hiv_date').val(),
-                    tmptct: $('input[name="tmptct"]:checked').attr('id'),
-                    syphillis: $('input[name="syphillis"]:checked').attr('id'),
-                    syphillis_date: $('#syphillis_date').val(),
-                    second_test: $('input[name="2nd_test"]:checked').attr('id'),
-                    second_test_date: $('#2nd_test_date').val(),
-                    third_test: $('input[name="3rd_test"]:checked').attr('id'),
-                    third_test_date: $('#3rd_test_date').val()
-                };
+        const collectFormData = () => {
+            return {
+                client_id: getClientIdFromUrl(),
+                arv: getRadioValue("arv"),
+                hiv_part: getRadioValue("hiv_part"),
+                hiv_date: document.getElementById("hiv_date").value,
+                tmptct: getRadioValue("tmptct"),
+                syphillis: getRadioValue("syphillis"),
+                syphillis_date: document.getElementById("syphillis_date").value,
+                second_test: getRadioValue("2nd_test"),
+                second_test_date: document.getElementById("2nd_test_date").value,
+                third_test: getRadioValue("3rd_test"),
+                third_test_date: document.getElementById("3rd_test_date").value
+            };
+        };
 
-                $.ajax({
-                    url: 'http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', //  API endpoint
-                    type: 'POST',
-                    data: formData,
-                    dataType: 'json',
-                    success: function(response) {
-                        console.log('Auto-saved:', response);
-                        if (response.success) {
-                            console.log('Data saved successfully');
-                        } else {
-                            console.warn('Save failed:', response.message);
-                        }
+        const saveData = () => {
+            const data = collectFormData();
+
+            if (!data.client_id) {
+                alert("Client ID missing from URL!");
+                return;
+            }
+
+            fetch("obstrestic.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
                     },
-                    error: function(xhr, status, error) {
-                        console.error('Error saving data:', error);
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        alert("Data saved successfully!");
+                    } else {
+                        alert("Failed to save data!");
                     }
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                    alert("An error occurred while saving.");
                 });
+        };
+
+        // Save automatically when any input changes
+        document.querySelectorAll("input").forEach(input => {
+            input.addEventListener("change", () => {
+                saveData();
             });
         });
-    </script>
+    });
+</script>
 
-</body>
+</html>
+
 
 </html>

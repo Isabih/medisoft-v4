@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showFeedback('✅ Vaccination data saved successfully.', 'success');
         console.log('Saved data:', result.data);
       } else {
+        document.getElementById('vac_date1').disabled = true;
         showFeedback(`❌ Failed to save: ${result.message}`, 'danger');
       }
 
