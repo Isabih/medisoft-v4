@@ -1,75 +1,89 @@
-<!-- Bootstrap CSS (if not already included globally) -->
-<!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Observation Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
 
-<!-- Observation Section -->
-<section class="questions my-4">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <div class="card shadow-sm border-0">
-        <div class="card-body bg-light">
-          <h6 class="card-title mb-3">Observation</h6>
-          <!-- Hidden client_id (should be dynamic) -->
-          <input type="hidden" id="client_id" value="123">
-          <textarea id="observation" class="form-control" rows="4" placeholder="Enter your observation..."></textarea>
+  <section class="questions my-4">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-6">
+          <div class="card shadow-sm border-0">
+            <div class="card-body bg-light">
+              <h6 class="card-title mb-3">Observation</h6>
+              <textarea id="observation" class="form-control" rows="4" placeholder="Enter your observation..."></textarea>
+            </div>
+          </div>
+          <div id="obsFeedback" class="mt-3"></div>
         </div>
       </div>
-      <div id="obsFeedback" class="mt-3"></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- JavaScript with fetch API -->
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const observationField = document.getElementById('observation');
-  const clientIdField = document.getElementById('client_id');
-  const feedbackContainer = document.getElementById('obsFeedback');
 
-  observationField.addEventListener('blur', submitObservation);
-  observationField.addEventListener('change', submitObservation);
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const textarea = document.getElementById("observation");
+      const feedbackDiv = document.getElementById("obsFeedback");
+      const urlParams = new URLSearchParams(window.location.search);
+      const clientId = urlParams.get("client_id");
 
-  async function submitObservation() {
-    const observation = observationField.value.trim();
-    const clientId = clientIdField.value;
-
-    if (!observation || !clientId) return;
-
-    const data = {
-      client_id: clientId,
-      observation: observation
-    };
-
-    try {
-      const response = await fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        showFeedback('✅ Observation saved successfully.', 'success');
-        console.log('Saved:', result.data);
-      } else {
-        showFeedback(`❌ Failed to save: ${result.message}`, 'danger');
+      if (!clientId) {
+        feedbackDiv.innerHTML = `<div class="alert alert-danger">Missing client ID in URL.</div>`;
+        textarea.disabled = true;
+        return;
       }
-    } catch (error) {
-      console.error('Error saving observation:', error);
-      showFeedback('❌ Network error occurred. Please try again later.', 'danger');
-    }
-  }
 
-  function showFeedback(message, type) {
-    feedbackContainer.innerHTML = `
-      <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    `;
-    setTimeout(() => feedbackContainer.innerHTML = '', 4000);
-  }
-});
-</script>
+      let lastValue = "";
+
+      // Utility to debounce input activity
+      const debounce = (func, delay) => {
+        let timer;
+        return (...args) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => func.apply(this, args), delay);
+        };
+      };
+
+      const autoSave = debounce(() => {
+        const currentValue = textarea.value.trim();
+        if (currentValue === "" || currentValue === lastValue) return;
+
+        fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            client_id: clientId,
+            observation: currentValue
+          })
+        })
+          .then(response => {
+            if (!response.ok) throw new Error("HTTP error " + response.status);
+            return response.json();
+          })
+          .then(data => {
+            if (data.success) {
+              lastValue = currentValue;
+              feedbackDiv.innerHTML = `<div class="alert alert-success">observation saved successfully ✔️</div>`;
+            } else {
+              feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Saving failed."}</div>`;
+            }
+          })
+          .catch(error => {
+            console.error("Auto-save error:", error);
+            feedbackDiv.innerHTML = `<div class="alert alert-danger">Connection error. Please try again later.</div>`;
+          });
+      }, 1500);
+
+      // Trigger auto-save on input
+      textarea.addEventListener("input", autoSave);
+    });
+  </script>
+
+</body>
+</html>
