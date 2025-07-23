@@ -85,7 +85,7 @@ session_start();
 	$date = $_GET['date'];
 	$id = $_GET['client_id'];
 	$vn = $_GET['vn'];
-	$section = "SELECT date,voucher_rssb,service FROM orders WHERE client_id='$id' AND date='$date'  AND service = '$service'  ORDER BY time ASC LIMIT 1"; // get the location 
+	$section = "SELECT date,voucher_rssb,service FROM orders WHERE client_id='$id' AND date='$date'  /*AND service = '$service' */ ORDER BY time ASC LIMIT 1"; // get the location 
 	$retval = mysqli_query($link, $section);
 	if (! $retval) {
 		die('Could not get data: ' . mysqli_error($link));
@@ -211,6 +211,20 @@ session_start();
                     <!-- <th style="width:6%;"></th> -->
                     <th colspan="2">ID Number:</th>
                     <th style="width:6%;"></th>
+					<th style="width:1%;"></th>
+                    <th style="width:6%;color:#3e8e41;">Receptionist:</th>
+                    <th style="width:6%;color:#3e8e41;">
+						<?php
+            $q = "SELECT fullname FROM orders,users WHERE orders.user=users.id AND orders.insured=0 AND orders.client_id=$id AND orders.date='$date' LIMIT 1";
+            $retv = mysqli_query($link, $q);
+            if (!$retv) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+            while ($row = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+              $rec = $row['fullname'];
+              echo $rec;
+            }
+            ?>
                 </tr>
                 <tr>
                     <th scope="row" colspan="5">Type of health facility/Type de formation sanitaire:</th>
@@ -472,7 +486,7 @@ session_start();
                         <tr>
                             <?php
 							if (!empty($id)) {
-								$products = "SELECT client_id FROM orders WHERE client_id=$id AND type='hospitalisation' AND date='$date'";
+								$products = "SELECT client_id FROM orders WHERE client_id=$id AND type='hospitalisation' AND date='$date' AND deleted=0";
 								$retval = mysqli_query($link, $products);
 								if (! $retval) {
 									die('Could not get data: ' . mysqli_error($link));
@@ -693,7 +707,7 @@ session_start();
 					$tot = 0;
 					if (!empty($id)) {
 						// use join to get the act name from acts table and orders table
-						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='$date' AND o.deleted=0 AND o.service = '$service'";
+						$products = "SELECT o.user,o.unityp,a.act,o.service FROM orders o INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='consultation' AND o.date='$date' AND o.deleted=0 /*AND o.service = '$service'*/";
 						$retval = mysqli_query($link, $products);
 						if (! $retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -768,7 +782,7 @@ session_start();
 					if (!empty($id)) {
 						// use join to get the act name from acts table and orders table
 						$products = "SELECT o.unityp,o.item,a.act_id,o.insured,a.act, o.service FROM orders o
-							INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='laboratoire' AND o.date='$date' AND o.deleted=0 AND o.service = '$service'";
+							INNER JOIN acts a ON o.item=a.act_id WHERE client_id=$id AND o.type='laboratoire' AND o.date='$date' AND o.deleted=0 /*AND o.service = '$service'*/";
 						$retval = mysqli_query($link, $products);
 						if (! $retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -1126,7 +1140,7 @@ session_start();
                     <center>
                         <?php
 						if (!empty($id)) {
-							$products = "SELECT unityp,quantity,insured,service FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0 AND service = '$service'";
+							$products = "SELECT unityp,quantity,insured,service FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date' AND deleted=0 /*AND service = '$service'*/";
 							$retval = mysqli_query($link, $products);
 							if (! $retval) {
 								die('Could not get data: ' . mysqli_error($link));
@@ -1199,53 +1213,70 @@ session_start();
             <tr>
                 <th>Medicines/Médicaments (Form/Forme & dosage)</th>
                 <th>
-                    <?php
+					<?php
 					$i = 0;
 					$tot = 0;
 					$med = 0;
-					$med_not = 0; //not insured medecines 
+					$med_not = 0; // not insured medicines
 					$total2 = 0;
-					$a = 0;
-					$b = 0;
+
 					if (!empty($id)) {
-						// use join to get the act name from acts table and products table
-						$products = "SELECT o.unityp, o.quantity, p.description, o.insured, o.service FROM orders o JOIN products p ON o.item=p.prod_id WHERE o.client_id=$id AND o.type='med' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service'";
+						// Get order details including order_id to fetch posologie
+						$products = "SELECT o.order_id, o.unityp, o.quantity, p.description, o.insured, o.service 
+									FROM orders o 
+									JOIN products p ON o.item = p.prod_id 
+									WHERE o.client_id = $id 
+									AND o.type = 'med' 
+									AND o.date = '$date' 
+									AND o.deleted = 0 
+									AND o.service = '$service'";
+
 						$retval = mysqli_query($link, $products);
-						if (! $retval) {
+
+						if (!$retval) {
 							die('Could not get data: ' . mysqli_error($link));
 						}
+
 						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$order_id = $row['order_id'];
 							$unitpm = $row['unityp'];
 							$itm = $row['description'];
 							$qtty = $row['quantity'];
-							$tot = $row['quantity'] * $row['unityp'];
+							$tot = $qtty * $unitpm;
+
 							if ($row['insured'] == '1')
 								$med += $tot;
 							else
 								$med_not += $tot;
+
 							$i++;
-							echo '<b>&nbsp;' . $i . '-' . $row['description'] . '</b>';
-							$pos = "SELECT posologie, service FROM orders o	INNER JOIN posologies po ON o.order_id=po.order_id 
-								WHERE o.client_id=$id AND o.date='$date' AND o.service = '$service'";
+
+							// Get posologie for the specific order_id
+							$pos = "SELECT posologie FROM posologies WHERE order_id = $order_id LIMIT 1";
 							$retval1 = mysqli_query($link, $pos);
-							if (! $retval1) {
-								die('Could not get data: ' . mysqli_error($link));
-							}
-							while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+							$posol = '';
+
+							if ($retval1 && mysqli_num_rows($retval1) > 0) {
+								$rowp = mysqli_fetch_assoc($retval1);
 								$posol = $rowp['posologie'];
 							}
-							echo '<b>(<font color="green">' . $posol . '</font>)</b><br>';
-							// }				
+
+							// Output medicine and its posologie
+							echo '<b>&nbsp;' . $i . '-' . htmlspecialchars($itm) . '</b>';
+							echo '<b>(<font color="green">' . htmlspecialchars($posol) . '</font>)</b><br>';
 						}
+
 						$total2 += $med;
 					}
 					?>
-                </th>
+					</th>
+
+                <th>
                 <th>
                     <center>
                         <?php
 						if (!empty($id)) {
-							$products = "SELECT unityp,quantity,insured,service FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted=0 AND service = '$service'";
+							$products = "SELECT unityp,quantity,insured,service FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted=0 /*AND service = '$service'*/";
 							$retval = mysqli_query($link, $products);
 							if (! $retval) {
 								die('Could not get data: ' . mysqli_error($link));
@@ -1322,7 +1353,7 @@ session_start();
 					$amb_not = 0;
 					if (!empty($id)) {
 						// use join to get the act name from acts table and orders table
-						$products = "SELECT o.unityp, o.quantity, a.act, o.insured, o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service'";
+						$products = "SELECT o.unityp, o.quantity, a.act, o.insured, o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 /*AND o.service = '$service'*/";
 						$retval = mysqli_query($link, $products);
 						if (! $retval) {
 							die('Could not get data: ' . mysqli_error($link));
@@ -1348,7 +1379,7 @@ session_start();
                             <?php
 							if (!empty($id)) {
 								// use join to get the act name from acts table and orders table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured,o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service' ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured,o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 /*AND o.service = '$service'*/ ";
 								$retval = mysqli_query($link, $products);
 								if (! $retval) {
 									die('Could not get data: ' . mysqli_error($link));
@@ -1378,7 +1409,7 @@ session_start();
 								$qttya = 0;
 								$unitpa = 0;
 								// use join to get the act name from acts table and orders table
-								$products = "SELECT o.unityp, o.quantity, a.act, o.insured, o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 AND o.service = '$service' ";
+								$products = "SELECT o.unityp, o.quantity, a.act, o.insured, o.service FROM orders o JOIN acts a ON o.item=a.act_id WHERE o.client_id=$id AND o.type='ambulance' AND o.date='$date' AND o.deleted = 0 /*AND o.service = '$service' */";
 								$retval = mysqli_query($link, $products);
 								if (! $retval) {
 									die('Could not get data: ' . mysqli_error($link));
