@@ -2,7 +2,7 @@
 // This is the same file as the Health Info Form, with PHP prefetch
 include_once '../../link.php';
 
-$client_id = $_GET['client_id'] ?? null;
+$client_id = $_GET['client_id'] ?? '';
 $age_gestation = "";
 
 if ($client_id && $created_at) {
