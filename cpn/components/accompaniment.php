@@ -1,125 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Accompaniment Form</title>
 
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <style>
-        .form-section { background: #f9f9f9; border: 1px solid #ddd; padding: 10px; }
-        .feedback { margin-top: 10px; }
-        fieldset { border-radius: 5px; }
-    </style>
+<head>
+  <meta charset="UTF-8">
+  <title>Accompaniment Form</title>
+
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+    .form-section {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 10px;
+    }
+
+    .feedback {
+      margin-top: 10px;
+    }
+
+    fieldset {
+      border-radius: 5px;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container mt-4">
+  <div class="container mt-4">
     <form id="accompanimentForm">
-        <section class="form-section">
-            <div class="row">
-                <!-- Accompany and Visit on Conduct -->
-                <div class="col-md-6">
-                    <fieldset class="border p-3">
-                        <legend>Accompaniment</legend>
+      <!-- <input type="hidden" id="client_id" value="<?= $code ?>"> -->
+      <!-- <input type="hidden" id="visit_date" value="<?= $date ?>"> -->
 
-                        <label>Accompany:</label><br>
-                        <input type="radio" name="accompany" value="1" required> Yes
-                        <input type="radio" name="accompany" value="0"> No
+      <section class="form-section">
+        <div class="row">
+          <!-- Accompany and Visit on Conduct -->
+          <div class="col-md-6">
+            <fieldset class="border p-3">
+              <legend>Accompaniment</legend>
 
-                        <div class="form-group mt-3">
-                            <label for="accompany_on">Visit on Conduct:</label>
-                            <select class="form-control" id="accompany_on" name="accompany_on" required>
-                                <option value="">-- Select conduct --</option>
-                                <option value="1">1st conduct</option>
-                                <option value="2">2nd conduct</option>
-                                <option value="3">3rd conduct</option>
-                            </select>
-                        </div>
-                    </fieldset>
-                </div>
+              <label>Accompany:</label><br>
+              <input type="radio" name="accompany" value="0"> No
+              <input type="radio" name="accompany" value="1"> Yes
 
-                <!-- HIV Result and FP Selection -->
-                <div class="col-md-6">
-                    <fieldset class="border p-3">
-                        <legend>HIV & FP Information</legend>
+              <div class="form-group mt-3">
+                <label for="accompany_on">Visit on Conduct:</label>
+                <select class="form-control" id="accompany_on" name="accompany_on" required>
+                  <option value="">-- Select conduct --</option>
+                  <option value="0">1st conduct</option>
+                  <option value="1">2nd conduct</option>
+                  <option value="2">3rd conduct</option>
+                </select>
+              </div>
+            </fieldset>
+          </div>
 
-                        <div class="form-group">
-                            <label for="accompany_hiv">HIV Result:</label>
-                            <select class="form-control" id="accompany_hiv" name="accompany_hiv" required>
-                                <option value="">-- Select result --</option>
-                                <option value="1">Positive</option>
-                                <option value="2">Negative</option>
-                                <option value="3">Not done</option>
-                            </select>
-                        </div>
+          <!-- HIV Result and FP Selection -->
+          <div class="col-md-6">
+            <fieldset class="border p-3">
+              <legend>HIV & FP Information</legend>
 
-                        <label>FP Selection:</label><br>
-                        <input type="radio" name="accompany_fp" value="1" required> F
-                        <input type="radio" name="accompany_fp" value="0"> P
-                    </fieldset>
-                </div>
-            </div>
-        </section>
+              <div class="form-group">
+                <label for="accompany_hiv">HIV Result:</label>
+                <select class="form-control" id="accompany_hiv" name="accompany_hiv" required>
+                  <option value="">-- Select result --</option>
+                  <option value="0">Negative</option>
+                  <option value="1">Positive</option>
+                  <option value="2">Not done</option>
+                </select>
+              </div>
 
-        <div class="feedback" id="feedback"></div>
+              <label>FP Selection:</label><br>
+              <input type="radio" name="accompany_fp" value="0"> F
+              <input type="radio" name="accompany_fp" value="1"> P
+            </fieldset>
+          </div>
+        </div>
+      </section>
+
+      <div class="feedback" id="feedback"></div>
     </form>
-</div>
+  </div>
 
 <script>
-    const form = document.getElementById('accompanimentForm');
-    const feedback = document.getElementById('feedback');
+  // Collect data from the form and return a JSON object
+  function getAccompanimentData() {
+    const form = document.getElementById("accompanimentForm");
 
-    // Monitor all inputs/selects for changes
-    form.querySelectorAll('input, select').forEach(element => {
-        element.addEventListener('change', () => {
-            if (isFormComplete()) {
-                submitForm();
-            }
-        });
+    const accompany = form.querySelector('input[name="accompany"]:checked');
+    const accompany_fp = form.querySelector('input[name="accompany_fp"]:checked');
+
+    return {
+      client_id: document.getElementById("client_id")?.value || "",  // hidden field
+      //date: document.getElementById("visit_date")?.value || "",       hidden field
+      accompany: accompany ? accompany.value : "",
+      accompany_on: form.accompany_on.value,
+      accompany_hiv: form.accompany_hiv.value,
+      accompany_fp: accompany_fp ? accompany_fp.value : ""
+    };
+  }
+
+  // Submit the data to your API using fetch
+  function submitAccompanimentForm() {
+    const jsonData = getAccompanimentData();
+
+    // Optional validation
+    if (!jsonData.accompany || !jsonData.accompany_on || !jsonData.accompany_hiv || !jsonData.accompany_fp) {
+      showFeedback("❌ Please complete all fields.", "danger");
+      return;
+    }
+
+    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(jsonData)
+    })
+    .then(response => response.text())
+    .then(text => {
+      try {
+        const data = JSON.parse(text);
+        console.log("Response:", data);
+        if (data.success) {
+          showFeedback("✅ " + data.message, "success");
+        } else {
+          showFeedback("❌ " + data.message, "danger");
+        }
+      } catch (err) {
+        console.error("Invalid JSON response:", text);
+        showFeedback("❌ Server returned invalid JSON.", "info");
+      }
+    })
+    .catch(error => {
+      console.error("Fetch error:", error);
+      showFeedback("❌ Error submitting data. Please try again.", "info");
     });
+  }
 
-    function isFormComplete() {
-        const formData = new FormData(form);
-        return (
-            formData.get('accompany') !== null &&
-            formData.get('accompany_on') !== "" &&
-            formData.get('accompany_hiv') !== "" &&
-            formData.get('accompany_fp') !== null
-        );
-    }
+  // Display feedback to user
+  function showFeedback(message, type) {
+    const feedback = document.getElementById("feedback");
+    feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+    setTimeout(() => {
+      feedback.innerHTML = "";
+    }, 3000);
+  }
 
-    function submitForm() {
-        const formData = new FormData(form);
-        const jsonData = {};
-        formData.forEach((value, key) => {
-            jsonData[key] = value;
-        });
+  // Attach change event listeners on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("accompanimentForm");
+    const fields = form.querySelectorAll('input[name="accompany"], input[name="accompany_fp"], #accompany_on, #accompany_hiv');
 
-        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(jsonData)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showFeedback('✅ Accompaniment data saved successfully.', 'success');
-            } else {
-                showFeedback('❌ Failed to save data: ' + data.message, 'danger');
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            showFeedback('❌ Error submitting data.', 'danger');
-        });
-    }
-
-    function showFeedback(message, type) {
-        feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-        setTimeout(() => { feedback.innerHTML = ''; }, 3000);
-    }
+    fields.forEach(field => {
+      field.addEventListener("change", submitAccompanimentForm);
+    });
+  });
 </script>
 
+
+
 </body>
+
 </html>
