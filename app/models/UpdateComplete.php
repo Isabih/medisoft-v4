@@ -53,6 +53,7 @@ class Complete
 			$item = $_POST['tm_item'] ?? 'TM-' . ($_POST['insu'] ?? 'UNKNOWN');
 			$type = $_POST['type'] ?? 'TM';
 			$unityp = $_POST['unityp'] ?? 200;
+			$tmAmb = $_POST['ambulance'] ?? 0;
 			$insured = 0;
 			$quantity = $_POST['quantity'] ?? 1;
 			$status = 'finished';
