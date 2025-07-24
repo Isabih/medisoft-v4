@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+// error reporting script
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 session_start();
 
 if (!$_SESSION['valid_user']) {
@@ -239,7 +243,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 const date = '<?= $date ?>';
 
                 function updateTailleAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTaille.php", {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -250,7 +254,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchTaille() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTaille.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -272,7 +276,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
               <script>
                 function updateTemperatureAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTemperature.php", {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -283,7 +287,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchTemperature() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTemperature.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -306,7 +310,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
               <script>
                 function updateOxygenAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                  $.get(base_url+"/APIs/pcm/updateOxygen.php", {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -317,7 +321,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchOxygen() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                  $.get(base_url+ "/APIs/pcm/updateOxygen.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -340,7 +344,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
               <script>
                 function updateChwTransfer(checked) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                  $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
                     value: checked ? 1 : 0,
                     client: clientId,
                     service: serviceId,
@@ -351,7 +355,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchChwTransfer() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                  $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
