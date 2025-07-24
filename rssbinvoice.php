@@ -153,6 +153,7 @@ $period = $_GET['p'];
           echo '<td>' . $rowfac2['beneficiary'] . '</td>';
           echo '<td>' . $rowfac2['adherent'] . '</td>';
           echo '<td>' . $rowfac2['department_aff'] . '</td>';
+          $insu = $rowfac2['insurance_id'];
           $cons = 0;
           $lab = 0;
           $img = 0;
@@ -175,7 +176,11 @@ $period = $_GET['p'];
           $tmed = 0;
           $gt = 0;
           $ass = 0;
-          $facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND period='$period' AND date='$dat' AND insured=1";
+          $facture = "SELECT DISTINCT * FROM orders o
+          INNER JOIN patients p ON o.client_id = p.patient_id
+          INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
+          INNER JOIN insurances i ON ip.insu_id = i.id
+          WHERE o.client_id=$code AND o.period='$period' AND o.date='$dat' AND o.insured=1 AND i.insurance='RSSB'";
           $retvalfac = mysqli_query($link, $facture);
           if (!$retvalfac) {
             die('Could not get data: ' . mysqli_error($link));
