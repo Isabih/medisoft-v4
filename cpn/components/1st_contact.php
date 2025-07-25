@@ -1,5 +1,4 @@
 <?php
-// This is the same file as the Health Info Form, with PHP prefetch
 include_once '../../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
