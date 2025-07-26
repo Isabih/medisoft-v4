@@ -167,14 +167,14 @@ include 'php/fun-opd.php';
                                 aria-controls="v-born" aria-selected="false">
                                 New Born
                             </button>
-                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mode" type="button" role="tab"
-                                aria-controls="v-mode" aria-selected="false">
-                                Breast Feed
+                            <button class="nav-link mb-1" id="v-feeding-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-feeding" type="button" role="tab"
+                                aria-controls="v-feeding" aria-selected="false">
+                                Breast Feeding
                             </button>
-                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mode" type="button" role="tab"
-                                aria-controls="v-mode" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-syphilis-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-syphilis" type="button" role="tab"
+                                aria-controls="v-syphilis" aria-selected="false">
                                 Syphilis & HIV
                             </button>
                             <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
@@ -186,11 +186,6 @@ include 'php/fun-opd.php';
                                 data-bs-target="#v-mode" type="button" role="tab"
                                 aria-controls="v-mode" aria-selected="false">
                                 Alimentation
-                            </button>
-                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mode" type="button" role="tab"
-                                aria-controls="v-mode" aria-selected="false">
-                                Mdical Ensurance
                             </button>
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-mother" type="button" role="tab"
@@ -244,6 +239,18 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-born-tab" style="height: auto;">
                                 <section class="questions">
                                     <?php include './new_born.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-feeding" role="tabpanel"
+                                aria-labelledby="v-feeding-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './breast_feeding.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-syphilis" role="tabpanel"
+                                aria-labelledby="v-syphilis-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './syphilis.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
