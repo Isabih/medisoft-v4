@@ -142,9 +142,9 @@ include 'php/fun-opd.php';
                                 aria-selected="true">
                                 Consultation (drugs,acts,diag,..)
                             </button>
-                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mother" type="button" role="tab"
-                                aria-controls="v-mother" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-register-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-register" type="button" role="tab"
+                                aria-controls="v-register" aria-selected="false">
                                 Registration
                             </button>
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
@@ -192,9 +192,9 @@ include 'php/fun-opd.php';
                                 </div>
                             </div>
                              <div class="tab-pane fade" id="v-register" role="tabpanel"
-                                aria-labelledby="v-mother-tab" style="height: auto;">
+                                aria-labelledby="v-register-tab" style="height: auto;">
                                 <section class="questions">
-                                    <?php include './mother_dashboard.php' ?>
+                                    <?php include './mother_register.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
