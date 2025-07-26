@@ -191,6 +191,12 @@ include 'php/fun-opd.php';
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                                 </div>
                             </div>
+                             <div class="tab-pane fade" id="v-register" role="tabpanel"
+                                aria-labelledby="v-mother-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './mother_dashboard.php' ?>
+                                </section>
+                            </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
                                 aria-labelledby="v-mother-tab" style="height: auto;">
                                 <section class="questions">
