@@ -152,9 +152,9 @@ include 'php/fun-opd.php';
                                 aria-controls="v-pregnancy" aria-selected="false">
                                 Term Of Pregnancy
                             </button>
-                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mother" type="button" role="tab"
-                                aria-controls="v-mother" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-labor-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-labor" type="button" role="tab"
+                                aria-controls="v-labor" aria-selected="false">
                                 Labor & Delivery
                             </button>
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
@@ -201,6 +201,12 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-pregnancy-tab" style="height: auto;">
                                 <section class="questions">
                                     <?php include './term_pregnancy.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-labor" role="tabpanel"
+                                aria-labelledby="v-labor-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './labor_delivery.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
