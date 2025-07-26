@@ -93,7 +93,7 @@
         </div>
 
         <div class="submit-container">
-          <button type="submit" class="submit-btn">Proceed</button>
+          <button type="submit" class="submit-btn">.Proceed</button>
         </div>
       </form>
     </div>
