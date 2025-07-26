@@ -147,9 +147,9 @@ include 'php/fun-opd.php';
                                 aria-controls="v-register" aria-selected="false">
                                 Registration
                             </button>
-                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mother" type="button" role="tab"
-                                aria-controls="v-mother" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-pregnancy-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pregnancy" type="button" role="tab"
+                                aria-controls="v-pregnancy" aria-selected="false">
                                 Term Of Pregnancy
                             </button>
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
@@ -197,10 +197,10 @@ include 'php/fun-opd.php';
                                     <?php include './mother_register.php' ?>
                                 </section>
                             </div>
-                            <div class="tab-pane fade" id="v-register" role="tabpanel"
-                                aria-labelledby="v-register-tab" style="height: auto;">
+                            <div class="tab-pane fade" id="v-pregnancy" role="tabpanel"
+                                aria-labelledby="v-pregnancy-tab" style="height: auto;">
                                 <section class="questions">
-                                    <?php include './mother_register.php' ?>
+                                    <?php include './term_pregnancy.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
