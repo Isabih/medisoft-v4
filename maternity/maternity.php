@@ -162,9 +162,9 @@ include 'php/fun-opd.php';
                                 aria-controls="v-mode" aria-selected="false">
                                 Mode Of Delivery
                             </button>
-                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mode" type="button" role="tab"
-                                aria-controls="v-mode" aria-selected="false">
+                            <button class="nav-link mb-1" id="v-born-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-born" type="button" role="tab"
+                                aria-controls="v-born" aria-selected="false">
                                 New Born
                             </button>
                             <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
@@ -238,6 +238,12 @@ include 'php/fun-opd.php';
                                 aria-labelledby="v-mode-tab" style="height: auto;">
                                 <section class="questions">
                                     <?php include './mode_delivery.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-born" role="tabpanel"
+                                aria-labelledby="v-born-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './new_born.php' ?>
                                 </section>
                             </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
