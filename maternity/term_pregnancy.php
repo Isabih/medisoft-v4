@@ -1,71 +1,116 @@
-<div class="container-fluid">
-  <div class="card-body">
-    <form action="##" method="post">
-      <div class="row mb-3">
-        <div class="col-md-4">
-          <label for="gestite">Gestité/Gestity</label>
-          <select id="gestite" name="gestite" required class="form-control">
-            <option value="" disabled selected>-- Select Gestité --</option>
-            <?php for ($k = 0; $k <= 20; $k++) { echo "<option value=\"$k\">$k</option>"; } ?>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label for="parity">Parité/Parity</label>
-          <select id="parity" name="parity" required class="form-control">
-            <option value="" disabled selected>-- Select Parité --</option>
-            <?php for ($b = 0; $b <= 20; $b++) { echo "<option value=\"$b\">$b</option>"; } ?>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label for="DDR">DDR/LMP</label>
-          <input type="date" class="form-control" id="DDR" name="DDR" required>
-        </div>
-      </div>
+<link rel="stylesheet" type="text/css" href="styles.css">
 
-      <div class="row mb-3">
-        <div class="col-md-4">
-          <label for="DPA">DPA/EDD</label>
-          <input type="date" class="form-control" id="DPA" name="DPA" required>
-        </div>
-        <div class="col-md-4">
-          <label for="gest_age">Age gestationnel en semaines/Gestational age in weeks</label>
-          <input type="text" id="gest_age" name="gest_age" class="form-control" inputmode="numeric" pattern="^([7-9]|[1-8][0-9]|90)$" required placeholder="Enter weeks (7-90)">
-        </div>
-        <div class="col-md-4">
-          <label for="bpm">BCF/Fetal Heart Rate (bpm)</label>
-          <select id="bpm" name="bpm" required class="form-select">
-            <option value="">-- Select Heart Rate --</option>
-            <?php for ($i = 60; $i <= 200; $i++) { echo "<option value=\"$i\">$i</option>"; } ?>
-          </select>
-        </div>
-      </div>
+<div class="main-container">
+  <div class="form-wrapper">
+    <div class="header">
+      <h1> Pregnancy and Delivery Info</h1>
+      <p>Maternal History and Labor Details</p>
+    </div>
 
-      <div class="row mb-3">
-        <div class="col-md-4">
-          <label for="cs_count">Nombre de césarienne/Number of C/section</label>
-          <select id="cs_count" name="cs_count" required class="form-select">
-            <option value="" disabled selected>-- Select Number of C/Sections --</option>
-            <?php for ($j = 0; $j <= 10; $j++) { echo "<option value=\"$j\">$j</option>"; } ?>
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label for="last_birth_date">Date de naissance du dernier né/Date of birth for last born</label>
-          <input type="date" class="form-control" id="last_birth_date" name="last_birth_date" required>
-        </div>
-        <div class="col-md-4">
-          <label for="term">Terme de la grossesse / Term of Pregnancy</label>
-          <select class="form-select" id="term" name="term" required>
-            <option value="" disabled selected>-- Select Term --</option>
-            <option value="term">A terme (37-42 SA)/Term delivery (37-42 weeks)</option>
-            <option value="premature">Premature (<37 SA)/Premature (<37 weeks)</option>
-            <option value="post">Depassement de term (>42 SA)/Post term (>42 weeks)</option>
-          </select>
-        </div>
-      </div>
+    <div class="form-container">
+      <form action="##" method="post">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="gestite">Gestité/Gestity</label>
+            <select id="gestite" name="gestite" required>
+              <option value="" disabled selected>-- Select Gestité --</option>
+              <?php for ($k = 0; $k <= 20; $k++) { echo "<option value=\"$k\">$k</option>"; } ?>
+            </select>
+          </div>
 
-      <div class="text-end">
-        <button type="submit" class="btn btn-warning">Proceed</button>
-      </div>
-    </form>
+          <div class="form-group">
+            <label for="parity">Parité/Parity</label>
+            <select id="parity" name="parity" required>
+              <option value="" disabled selected>-- Select Parité --</option>
+              <?php for ($b = 0; $b <= 20; $b++) { echo "<option value=\"$b\">$b</option>"; } ?>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="DDR">DDR/LMP</label>
+            <input type="date" id="DDR" name="DDR" required>
+          </div>
+
+          <div class="form-group">
+            <label for="DPA">DPA/EDD</label>
+            <input type="date" id="DPA" name="DPA" required>
+          </div>
+
+          <div class="form-group">
+            <label for="gest_age">Gestational age in weeks</label>
+            <input type="text" id="gest_age" name="gest_age" inputmode="numeric" pattern="^([7-9]|[1-8][0-9]|90)$" required placeholder="Enter weeks (7-90)">
+          </div>
+
+          <div class="form-group">
+            <label for="bpm">Fetal Heart Rate (bpm)</label>
+            <select id="bpm" name="bpm" required>
+              <option value="">-- Select Heart Rate --</option>
+              <?php for ($i = 60; $i <= 200; $i++) { echo "<option value=\"$i\">$i</option>"; } ?>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cs_count">Number of C/section</label>
+            <select id="cs_count" name="cs_count" required>
+              <option value="" disabled selected>-- Select Number of C/Sections --</option>
+              <?php for ($j = 0; $j <= 10; $j++) { echo "<option value=\"$j\">$j</option>"; } ?>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="last_birth_date">Date of birth for last born</label>
+            <input type="date" id="last_birth_date" name="last_birth_date" required>
+          </div>
+
+          <div class="form-group">
+            <label for="term">Term of Pregnancy</label>
+            <select id="term" name="term" required>
+              <option value="" disabled selected>-- Select Term --</option>
+              <option value="term">Term delivery (37-42 weeks)</option>
+              <option value="premature">Premature (<37 weeks)</option>
+              <option value="post">Post term (>42 weeks)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="delivery_date">Date and time of delivery</label>
+            <input type="datetime-local" id="delivery_date" name="delivery_date" required>
+          </div>
+
+          <div class="form-group">
+            <label class="radio-group-label">Companion during labor (Y/N)</label>
+            <div class="radio-container">
+              <label class="radio-option"><input type="radio" name="accompany" value="Y" required> Yes</label>
+              <label class="radio-option"><input type="radio" name="accompany" value="N" required> No</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="onset_labour">Onset of labour</label>
+            <input type="text" name="onset_labour" required>
+          </div>
+
+          <div class="form-group">
+            <label class="radio-group-label">Prolonged labour (Y/N)</label>
+            <div class="radio-container">
+              <label class="radio-option"><input type="radio" name="prolonged_labour" value="Y" required> Yes</label>
+              <label class="radio-option"><input type="radio" name="prolonged_labour" value="N" required> No</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="radio-group-label">Use of Oxytocin (Y/N)</label>
+            <div class="radio-container">
+              <label class="radio-option"><input type="radio" name="oxytocin_use" value="Y" required> Yes</label>
+              <label class="radio-option"><input type="radio" name="oxytocin_use" value="N" required> No</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-container">
+          <button type="submit" class="submit-btn">Proceed</button>
+        </div>
+      </form>
+    </div>
   </div>
 </div>
