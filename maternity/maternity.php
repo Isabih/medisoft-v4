@@ -145,6 +145,31 @@ include 'php/fun-opd.php';
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-mother" type="button" role="tab"
                                 aria-controls="v-mother" aria-selected="false">
+                                Registration
+                            </button>
+                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mother" type="button" role="tab"
+                                aria-controls="v-mother" aria-selected="false">
+                                Term Of Pregnancy
+                            </button>
+                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mother" type="button" role="tab"
+                                aria-controls="v-mother" aria-selected="false">
+                                Labor & Delivery
+                            </button>
+                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mother" type="button" role="tab"
+                                aria-controls="v-mother" aria-selected="false">
+                                Mode Of Delivery
+                            </button>
+                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mother" type="button" role="tab"
+                                aria-controls="v-mother" aria-selected="false">
+                                Mother Dashboard
+                            </button>
+                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mother" type="button" role="tab"
+                                aria-controls="v-mother" aria-selected="false">
                                 Mother Dashboard
                             </button>
                             <button class="nav-link mb-1" id="v-child-tab" data-bs-toggle="pill"
