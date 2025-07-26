@@ -162,10 +162,35 @@ include 'php/fun-opd.php';
                                 aria-controls="v-mode" aria-selected="false">
                                 Mode Of Delivery
                             </button>
-                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mother" type="button" role="tab"
-                                aria-controls="v-mother" aria-selected="false">
-                                Mother Dashboard
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                New Born
+                            </button>
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                Breast Feed
+                            </button>
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                Syphilis & HIV
+                            </button>
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                Conselling
+                            </button>
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                Alimentation
+                            </button>
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                Mdical Ensurance
                             </button>
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-mother" type="button" role="tab"
