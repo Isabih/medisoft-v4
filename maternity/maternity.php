@@ -197,6 +197,12 @@ include 'php/fun-opd.php';
                                     <?php include './mother_register.php' ?>
                                 </section>
                             </div>
+                            <div class="tab-pane fade" id="v-register" role="tabpanel"
+                                aria-labelledby="v-register-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './mother_register.php' ?>
+                                </section>
+                            </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
                                 aria-labelledby="v-mother-tab" style="height: auto;">
                                 <section class="questions">
