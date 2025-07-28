@@ -32,7 +32,7 @@ if (isset($_POST['paid'])) {
 
 	<!-- Hidden Inputs for JS -->
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
-	<input type="hidden" id="date" value="<?php echo $date; ?>"  />
+	<input type="hidden" id="date" value="<?php echo $date; ?>" />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
 	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
 	<input type="text" id="service" value="17" hidden />
@@ -75,7 +75,7 @@ if (isset($_POST['paid'])) {
 					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
 					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
 					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
-					
+
 					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
