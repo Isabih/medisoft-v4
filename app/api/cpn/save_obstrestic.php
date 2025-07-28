@@ -28,6 +28,7 @@ try {
             if ($key === 'client_id') continue;
             $updateParts[] = "`$key` = :$key";
             $updateValues[":$key"] = ($value === '') ? null : $value;
+
         }
 
         if (!empty($updateParts)) {
@@ -36,8 +37,7 @@ try {
             $stmt->execute($updateValues);
         }
 
-        echo json_encode(['success' => true, 'message' => '✅ Obstetric data updated.', 'data' => $postData]);
-
+        echo json_encode(['success' => true, 'message' => '✅  data updated.', 'data' => $postData]);
     } else {
         // INSERT
         $columns = ['client_id', 'created_at'];
@@ -55,9 +55,8 @@ try {
         $stmt = $dbh->prepare($sql);
         $stmt->execute($insertValues);
 
-        echo json_encode(['success' => true, 'message' => '✅ Obstetric data inserted.', 'data' => $postData]);
+        echo json_encode(['success' => true, 'message' => '✅  data inserted.', 'data' => $postData]);
     }
-
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }

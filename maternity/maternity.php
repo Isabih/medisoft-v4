@@ -142,7 +142,73 @@ include 'php/fun-opd.php';
                                 aria-selected="true">
                                 Consultation (drugs,acts,diag,..)
                             </button>
-                            <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
+                            <button class="nav-link mb-1" id="v-register-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-register" type="button" role="tab"
+                                aria-controls="v-register" aria-selected="false">
+                                Registration
+                            </button>
+                            <button class="nav-link mb-1" id="v-pregnancy-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-pregnancy" type="button" role="tab"
+                                aria-controls="v-pregnancy" aria-selected="false">
+                                Term Of Pregnancy
+                            </button>
+                            <button class="nav-link mb-1" id="v-labor-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-labor" type="button" role="tab"
+                                aria-controls="v-labor" aria-selected="false">
+                                Labor & Delivery
+                            </button>
+                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-mode" type="button" role="tab"
+                                aria-controls="v-mode" aria-selected="false">
+                                Mode Of Delivery
+                            </button>
+                            <button class="nav-link mb-1" id="v-born-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-born" type="button" role="tab"
+                                aria-controls="v-born" aria-selected="false">
+                                New Born
+                            </button>
+                            <button class="nav-link mb-1" id="v-feeding-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-feeding" type="button" role="tab"
+                                aria-controls="v-feeding" aria-selected="false">
+                                Breast Feeding
+                            </button>
+                            <button class="nav-link mb-1" id="v-syphilis-tab" data-bs-toggle="pill"
+                                data-bs-target="#v-syphilis" type="button" role="tab"
+                                aria-controls="v-syphilis" aria-selected="false">
+                                Syphilis & HIV
+                            </button><br />
+                            <div class="form-group">
+                              <label class="radio-group-label">
+                                 Méthode de Planification familiale reçue /
+                                 Family planning method received (Y/N)
+                              </label>
+                            <div class="radio-container">
+                              <label class="radio-option">
+                                   <input type="radio" name="family_planning" value="Y" required> Yes
+                              </label>
+                              <label class="radio-option">
+                                   <input type="radio" name="family_planning" value="N" required> No
+                              </label>
+                               </div>
+                              </div>
+                              <br />
+
+                            <div class="form-group">
+                             <label class="radio-group-label">
+                                 Alimentation du bébé choisie (AM/AA) /
+                                 Infant feeding choice (Breastfeeding / Formula Feeding)
+                            </label>
+                          <div class="radio-container">
+                           <label class="radio-option">
+                            <input type="radio" name="infant_feeding" value="AM" required> Breastfeeding
+                        </label>
+                        <label class="radio-option">
+                          <input type="radio" name="infant_feeding" value="AA" required> Formula Feeding
+                        </label>
+                        </div>
+                        </div>
+
+                            <!-- <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-mother" type="button" role="tab"
                                 aria-controls="v-mother" aria-selected="false">
                                 Mother Dashboard
@@ -151,7 +217,7 @@ include 'php/fun-opd.php';
                                 data-bs-target="#v-child" type="button" role="tab"
                                 aria-controls="v-child" aria-selected="false">
                                 Child Dashboard
-                            </button>
+                            </button> -->
 
 
                         </div>
@@ -165,6 +231,48 @@ include 'php/fun-opd.php';
                                 <div class="border border-danger mt-5 shadow rounded">
                                     <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
                                 </div>
+                            </div>
+                             <div class="tab-pane fade" id="v-register" role="tabpanel"
+                                aria-labelledby="v-register-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './mother_register.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-pregnancy" role="tabpanel"
+                                aria-labelledby="v-pregnancy-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './term_pregnancy.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-labor" role="tabpanel"
+                                aria-labelledby="v-labor-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './labor_delivery.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-mode" role="tabpanel"
+                                aria-labelledby="v-mode-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './mode_delivery.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-born" role="tabpanel"
+                                aria-labelledby="v-born-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './new_born.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-feeding" role="tabpanel"
+                                aria-labelledby="v-feeding-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './breast_feeding.php' ?>
+                                </section>
+                            </div>
+                            <div class="tab-pane fade" id="v-syphilis" role="tabpanel"
+                                aria-labelledby="v-syphilis-tab" style="height: auto;">
+                                <section class="questions">
+                                    <?php include './syphilis.php' ?>
+                                </section>
                             </div>
                             <div class="tab-pane fade" id="v-mother" role="tabpanel"
                                 aria-labelledby="v-mother-tab" style="height: auto;">
