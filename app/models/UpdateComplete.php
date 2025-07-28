@@ -59,8 +59,15 @@ class Complete
 			$status = 'finished';
 
 			if (!$client_id || !$date || !$service || !$user) {
+				// file_put_contents("tm_debug.log", "Missing: " . json_encode([
+				// 	"client_id" => $client_id,
+				// 	"date" => $date,
+				// 	"service" => $service,
+				// 	"user" => $user
+				// ]));
 				throw new Exception("Missing required TM or receipt fields.");
 			}
+
 
 			// Check if 'TM-MUSA' already exists for the client on this date
 			$checkSql = "SELECT order_id FROM orders WHERE client_id = :client_id AND item = 'TM-MUSA' AND date = :date";
@@ -73,9 +80,8 @@ class Complete
 			$existingOrderId = $checkStmt->fetchColumn();
 
 			if (!$existingOrderId) {
-				// Insert only if 'TM-MUSA' doesn't already exist
-				$insertSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user)
-					  VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
+				// Insert TM item (e.g., TM-MUSA) only if it doesn't already exist
+				$insertSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 				$insertStmt = $this->db->prepare($insertSql);
 				$insertStmt->execute([
 					':client_id' => $client_id,
@@ -93,11 +99,38 @@ class Complete
 				]);
 			}
 
-			// Generate receipt for all finished orders
+			// Insert TM-AMB if ambulance fee is greater than 0
+			if ($tmAmb > 0) {
+				// Optional: check if TM-AMB already exists (uncomment if needed)
+				// $ambCheck = $this->db->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND item = 'TM-AMB' AND date = :date");
+				// $ambCheck->execute([':client_id' => $client_id, ':date' => $date]);
+				// if (!$ambCheck->fetchColumn()) {
+
+				$insertAmbulanceSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
+				$insertAmbulanceStmt = $this->db->prepare($insertAmbulanceSql);
+				$insertAmbulanceStmt->execute([
+					':client_id' => $client_id,
+					':voucher_no' => $voucher_no,
+					':item' => 'TM-AMB',
+					':type' => $type,
+					':unityp' => $tmAmb,
+					':quantity' => 1,
+					':service' => $service,
+					':period' => $period,
+					':date' => $date,
+					':status' => $status,
+					':insured' => $insured,
+					':user' => $user
+				]);
+				// }
+			}
+
+			// Generate new receipt ID
 			$stmt = $this->db->query("SELECT MAX(receipt_id) AS last_id FROM receipts");
 			$last = $stmt->fetch(PDO::FETCH_ASSOC);
 			$new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
 
+			// Get all finished orders for this client on this date
 			$orders = $this->db->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
 			$orders->execute([':client_id' => $client_id, ':date' => $date]);
 			$orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
@@ -106,6 +139,7 @@ class Complete
 				throw new Exception("No finished orders found for receipt.");
 			}
 
+			// Insert into receipts
 			$insert = $this->db->prepare("INSERT INTO receipts (receipt_id, client_id, order_id, receipt_date) VALUES (:receipt_id, :client_id, :order_id, :receipt_date)");
 			foreach ($orderList as $order_id) {
 				$insert->execute([
@@ -116,6 +150,7 @@ class Complete
 				]);
 			}
 
+			// Update orders status to 1 (processed)
 			$update = $this->db->prepare("UPDATE orders SET status = 1 WHERE client_id = :client_id AND date = :date AND status = 'finished'");
 			$update->execute([':client_id' => $client_id, ':date' => $date]);
 
@@ -132,6 +167,7 @@ class Complete
 			return ['status' => 'error', 'message' => $e->getMessage()];
 		}
 	}
+
 
 	public function insertTm()
 	{
