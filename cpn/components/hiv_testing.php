@@ -1,133 +1,135 @@
+<?php
+$client_id = $_GET['client_id'] ?? '';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <meta charset="UTF-8">
+  <title>Obstetric Info</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    .feedback {
+      margin-top: 15px;
+    }
+  </style>
 </head>
 
 <body>
+<div class="container mt-4">
+  <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
 
+  <form id="obstetricForm">
     <section class="questions">
-        <div class="row">
-            <div class="col-md-4">
-                <details>
-                    <summary>
-                        Si positive,femme deja sous ARV<br>
-                        yes
-                        <input type="radio" name="arv" id="1">
-                        no
-                        <input type="radio" name="arv" id="0">
-                        <br>
-                    </summary>
-                </details><br>
-                <details>
-                    <summary>
-                        Test VIH du partenaire<br>
-                        N
-                        <input type="radio" name="hiv_part" id="hiv_part">
-                        P
-                        <input type="radio" name="hiv_part" id="hiv_part">
-                        <br>
-                        <input type="date" class="form-control" id="hiv_date" name="hiv_date" required>
-                    </summary>
-                </details>
+      <div class="row">
 
-            </div>
-            <div class="col-md-4 ">
-                <details>
-                    <summary>
-                        Refere dans le service de PMTCT<br>
-                        yes
-                        <input type="radio" name="tmptct" id="tmptct">
-                        no
-                        <input type="radio" name="tmptct" id="tmptct">
-                        <br>
-                    </summary>
-                </details>
-                <br>
-                <details>
-                    <summary>
-                        Test Syphillis partenaire<br>
-                        N
-                        <input type="radio" name="syphillis" id="syphillis">
-                        P
-                        <input type="radio" name="syphillis" id="syphillis">
-                        <br>
-                        <input type="date" class="form-control" id="syphillis_date" name="syphillis_date" required>
-                    </summary>
-                </details>
+        <div class="col-md-4">
+          <details>
+            <summary>
+              Si positive, femme deja sous ARV<br>
+              yes <input type="radio" name="arv" value="1" required>
+              no <input type="radio" name="arv" value="0"><br>
+            </summary>
+          </details><br>
 
-            </div>
-            <div class="col-md-4 ">
-                <details>
-                    <summary>
-                        2 eme test HIV<br>
-                        N
-                        <input type="radio" name="2nd_test" id="2nd_test">
-                        P
-                        <input type="radio" name="2nd_test" id="2nd_test">
-                        <br>
-                        <input type="date" class="form-control" id="2nd_test_date" name="date" required>
-                    </summary>
-                </details>
-                <details>
-                    <summary>
-                        3 eme test HIV<br>
-                        N
-                        <input type="radio" name="3rd_test" id="3rd_test">
-                        P
-                        <input type="radio" name="3rd_test" id="3rd_test">
-                        <br>
-                        <input type="date" class="form-control" id="3rd_test_date" name="3rd_test_date" required>
-                    </summary>
-                </details>
-            </div>
+          <details>
+            <summary>
+              Test VIH du partenaire<br>
+              N <input type="radio" name="hiv_part" value="0" required>
+              P <input type="radio" name="hiv_part" value="1"><br>
+              <input type="date" class="form-control" id="hiv_date" name="hiv_date" required>
+            </summary>
+          </details>
         </div>
+
+        <div class="col-md-4">
+          <details>
+            <summary>
+              Refere dans le service de PMTCT<br>
+              yes <input type="radio" name="tmptct" value="1" required>
+              no <input type="radio" name="tmptct" value="0"><br>
+            </summary>
+          </details><br>
+
+          <details>
+            <summary>
+              Test Syphillis partenaire<br>
+              N <input type="radio" name="syphillis" value="0" required>
+              P <input type="radio" name="syphillis" value="1"><br>
+              <input type="date" class="form-control" id="syphillis_date" name="syphillis_date" required>
+            </summary>
+          </details>
+        </div>
+
+        <div class="col-md-4">
+          <details>
+            <summary>
+              2 eme test HIV<br>
+              N <input type="radio" name="2nd_test" value="1" required>
+              P <input type="radio" name="2nd_test" value="0"><br>
+              <input type="date" class="form-control" id="2nd_test_date" name="2nd_test_date" required>
+            </summary>
+          </details>
+
+          <details>
+            <summary>
+              3 eme test HIV<br>
+              N <input type="radio" name="3rd_test" value="0" required>
+              P <input type="radio" name="3rd_test" value="1"><br>
+              <input type="date" class="form-control" id="3rd_test_date" name="3rd_test_date" required>
+            </summary>
+          </details>
+        </div>
+
+      </div>
     </section>
+    <div id="feedback" class="feedback"></div>
+  </form>
+</div>
 
-    <script>
-        $(document).ready(function() {
-            // client_id should be dynamically set or passed from the server
-            const client_id = 'CLIENT_ID_HERE';
+<script>
+  document.addEventListener('change', function () {
+    const form = document.getElementById('obstetricForm');
+    const formData = new FormData(form);
+    const data = {};
 
-            // Auto-submit on any input change
-            $('input').on('change', function() {
-                let formData = {
-                    client_id: client_id,
-                    arv: $('input[name="arv"]:checked').attr('id'),
-                    hiv_part: $('input[name="hiv_part"]:checked').attr('id'),
-                    hiv_date: $('#hiv_date').val(),
-                    tmptct: $('input[name="tmptct"]:checked').attr('id'),
-                    syphillis: $('input[name="syphillis"]:checked').attr('id'),
-                    syphillis_date: $('#syphillis_date').val(),
-                    second_test: $('input[name="2nd_test"]:checked').attr('id'),
-                    second_test_date: $('#2nd_test_date').val(),
-                    third_test: $('input[name="3rd_test"]:checked').attr('id'),
-                    third_test_date: $('#3rd_test_date').val()
-                };
+    for (const [key, value] of formData.entries()) {
+      data[key] = value;
+    }
 
-                $.ajax({
-                    url: 'http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', //  API endpoint
-                    type: 'POST',
-                    data: formData,
-                    dataType: 'json',
-                    success: function(response) {
-                        console.log('Auto-saved:', response);
-                        if (response.success) {
-                            console.log('Data saved successfully');
-                        } else {
-                            console.warn('Save failed:', response.message);
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        console.error('Error saving data:', error);
-                    }
-                });
-            });
-        });
-    </script>
+    data.client_id = document.getElementById('client_id').value;
+
+    if (!data.client_id) {
+      showFeedback("❌ Client ID is missing from URL", "danger");
+      return;
+    }
+
+    fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(res => res.json())
+      .then(response => {
+        if (response.success) {
+          showFeedback('✅ ' + response.message, 'success');
+        } else {
+          showFeedback('❌ ' + response.message, 'danger');
+        }
+      })
+      .catch(error => {
+        console.error('Saving failed:', error);
+        showFeedback('❌ Error saving data.', 'danger');
+      });
+  });
+
+  function showFeedback(message, type) {
+    const el = document.getElementById('feedback');
+    el.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+  }
+</script>
 
 </body>
-
 </html>

@@ -14,7 +14,7 @@
 
 <div class="container mt-4">
   <form id="ppfpForm">
-    <input type="text" id="client_id" value="<?= htmlspecialchars($_GET['client_id'??'']) ?>">
+    <input type="hidden" id="client_id" value="<?= htmlspecialchars($_GET['client_id'??'']) ?>">
 
     <section class="form-section">
       <div class="row">
