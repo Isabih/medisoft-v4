@@ -41,8 +41,10 @@
             <details>
               <summary>
                 Refere dans le service de PMTCT<br>
-                yes <input type="radio" name="tmptct" value="1">
-                no <input type="radio" name="tmptct" value="0"><br>
+                 
+                <label for="tmptcp">Yes</label>
+                <input type="radio" name="tmptcp" id="tmptct" value="1">
+                no <input type="radio" name="tmptcp" value="0"><br>
               </summary>
             </details><br>
 
@@ -60,18 +62,18 @@
             <details>
               <summary>
                 2 eme test HIV<br>
-                N <input type="radio" name="2nd_test" value="1">
-                P <input type="radio" name="2nd_test" value="0"><br>
-                <input type="date" class="form-control" name="2nd_test_date">
+                N <input type="radio" name="second_test" value="1">
+                P <input type="radio" name="second_test" value="0"><br>
+                <input type="date" class="form-control" name="second_test_date">
               </summary>
             </details>
 
             <details>
               <summary>
                 3 eme test HIV<br>
-                N <input type="radio" name="3rd_test" value="0">
-                P <input type="radio" name="3rd_test" value="1"><br>
-                <input type="date" class="form-control" name="3rd_test_date">
+                N <input type="radio" name="third_test" value="0">
+                P <input type="radio" name="third_test" value="1"><br>
+                <input type="date" class="form-control" name="third_test_date">
               </summary>
             </details>
           </div>
@@ -90,6 +92,7 @@
     function sendFormData() {
       const client_id = getClientId();
       const feedback = document.getElementById('feedback');
+      alert("Sending data..." + client_id + feedback.innerHTML);
 
       if (!client_id) {
         feedback.innerHTML = '<span class="text-danger">⚠️ Please insert client</span>';
