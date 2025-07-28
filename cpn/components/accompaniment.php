@@ -27,7 +27,7 @@
 
   <div class="container mt-4">
     <form id="accompanimentForm">
-      <!-- <input type="hidden" id="client_id" value="<?= $code ?>"> -->
+<input type="hidden" id="client_id" value="<?= $_GET['client_id'] ?? '' ?>">
       <!-- <input type="hidden" id="visit_date" value="<?= $date ?>"> -->
 
       <section class="form-section">
@@ -89,8 +89,7 @@
     const accompany_fp = form.querySelector('input[name="accompany_fp"]:checked');
 
     return {
-      client_id: document.getElementById("client_id")?.value || "",  // hidden field
-      //date: document.getElementById("visit_date")?.value || "",       hidden field
+      client_id: document.getElementById("client_id")?.value || "",
       accompany: accompany ? accompany.value : "",
       accompany_on: form.accompany_on.value,
       accompany_hiv: form.accompany_hiv.value,
@@ -115,25 +114,48 @@
       },
       body: JSON.stringify(jsonData)
     })
-    .then(response => response.text())
-    .then(text => {
-      try {
-        const data = JSON.parse(text);
-        console.log("Response:", data);
-        if (data.success) {
-          showFeedback("✅ " + data.message, "success");
-        } else {
-          showFeedback("❌ " + data.message, "danger");
-        }
-      } catch (err) {
-        console.error("Invalid JSON response:", text);
-        showFeedback("❌ Server returned invalid JSON.", "info");
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        showFeedback("✅ " + data.message, "success");
+      } else {
+        showFeedback("❌ " + data.message, "danger");
       }
     })
     .catch(error => {
       console.error("Fetch error:", error);
       showFeedback("❌ Error submitting data. Please try again.", "info");
     });
+  }
+
+  // Fetch previously saved data and prefill the form
+  function fetchAndPopulateForm() {
+    const clientId = document.getElementById("client_id")?.value || "";
+    if (!clientId) return;
+
+    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+      .then(response => response.json())
+      .then(result => {
+        if (result.success && result.data) {
+          const data = result.data;
+
+          if (data.accompany !== undefined) {
+            const radio = document.querySelector(`input[name="accompany"][value="${data.accompany}"]`);
+            if (radio) radio.checked = true;
+          }
+
+          if (data.accompany_fp !== undefined) {
+            const radio = document.querySelector(`input[name="accompany_fp"][value="${data.accompany_fp}"]`);
+            if (radio) radio.checked = true;
+          }
+
+          document.getElementById("accompany_on").value = data.accompany_on ?? "";
+          document.getElementById("accompany_hiv").value = data.accompany_hiv ?? "";
+        }
+      })
+      .catch(error => {
+        console.error("Error fetching data:", error);
+      });
   }
 
   // Display feedback to user
@@ -145,7 +167,7 @@
     }, 3000);
   }
 
-  // Attach change event listeners on page load
+  // Attach event listeners on page load
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("accompanimentForm");
     const fields = form.querySelectorAll('input[name="accompany"], input[name="accompany_fp"], #accompany_on, #accompany_hiv');
@@ -153,8 +175,11 @@
     fields.forEach(field => {
       field.addEventListener("change", submitAccompanimentForm);
     });
+
+    fetchAndPopulateForm(); // ⬅️ Fetch existing data on load
   });
 </script>
+
 
 
 
