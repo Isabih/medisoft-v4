@@ -138,8 +138,8 @@ if (isset($_POST['paid'])) {
 					ambulance: tmAmbValue,
 					cat
 				}).toString();
-				alert("🧾 Sending data to API: " + formData);
-				console.log("🧾 Sending data to API:", formData);
+				// alert("🧾 Sending data to API: " + formData);
+				// console.log("🧾 Sending data to API:", formData);
 
 				try {
 					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
