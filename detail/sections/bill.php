@@ -38,7 +38,7 @@ if (isset($_POST['paid'])) {
 	<input type="text" id="service" value="17" hidden />
 	<input type="hidden" id="tm_type" value="TM" />
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
-	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
+	<input type="text" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
 	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
@@ -139,6 +139,7 @@ if (isset($_POST['paid'])) {
 					cat
 				}).toString();
 				alert("🧾 Sending data to API: " + formData);
+				console.log("🧾 Sending data to API:", formData);
 
 				try {
 					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
