@@ -185,6 +185,48 @@ function red_check_box($date, $code, $checked, $disabled)
               ,&nbsp;&nbsp;
               Poids:
               <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+              <!--  scripts to update Poids -->
+              <script>
+                function updatePoidsAPI(value, type, date, client, service) {
+                  $.ajax({
+                    url: base_url + "APIs/pcm/updatePoids.php",
+                    type: "GET",
+                    data: {
+                      value: value,
+                      type: type,
+                      date: date,
+                      client: clientId,
+                      service: service
+                    },
+                    success: function(response) {
+                      console.log("Poids updated: " + response.message + " client: " + clientId + ", service: " + service + ", date: " + date);
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      alert("Error updating Poids: " + errorThrown);
+                    }
+                  });
+                }
+                // On page load, retrieve the existing Poids and pre-fill the input box.
+                $(document).ready(function() {
+                  $.ajax({
+                    url: base_url + "APIs/pcm/updatePoids.php",
+                    type: "GET",
+                    data: "action=get" +
+                      "&date=" + "<?= $date ?>" +
+                      "&client=" + "<?= $code ?>" +
+                      "&service=" + "<?= $service ?>",
+                    success: function(response) {
+                      if (response.status === 'success' && response.poids !== null) {
+                        $("#pcm7").val(response.poids);
+                      }
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      console.log("Error retrieving Poids: " + errorThrown);
+                    }
+                  });
+                });
+              </script>
+
               NC:
               <input type="radio" name="nac_selection" id="pcm2"
                 onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
