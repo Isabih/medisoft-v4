@@ -3,82 +3,19 @@
 <div class="main-container">
   <div class="form-wrapper">
     <div class="header">
-      <h1> Pregnancy and Delivery Info</h1>
-      <p>Maternal History and Labor Details</p>
+      <h1>Pregnancy and Delivery Info</h1>
+      <p>Labor and Delivery Details</p>
     </div>
 
     <div class="form-container">
       <form action="##" method="post">
         <div class="form-grid">
-          <div class="form-group">
-            <label for="gestite">Gestité/Gestity</label>
-            <select id="gestite" name="gestite" required>
-              <option value="" disabled selected>-- Select Gestité --</option>
-              <?php for ($k = 0; $k <= 20; $k++) { echo "<option value=\"$k\">$k</option>"; } ?>
-            </select>
-          </div>
 
           <div class="form-group">
-            <label for="parity">Parité/Parity</label>
-            <select id="parity" name="parity" required>
-              <option value="" disabled selected>-- Select Parité --</option>
-              <?php for ($b = 0; $b <= 20; $b++) { echo "<option value=\"$b\">$b</option>"; } ?>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="DDR">DDR/LMP</label>
-            <input type="date" id="DDR" name="DDR" required>
-          </div>
-
-          <div class="form-group">
-            <label for="DPA">DPA/EDD</label>
-            <input type="date" id="DPA" name="DPA" required>
-          </div>
-
-          <div class="form-group">
-            <label for="gest_age">Gestational age in weeks</label>
-            <input type="text" id="gest_age" name="gest_age" inputmode="numeric" pattern="^([7-9]|[1-8][0-9]|90)$" required placeholder="Enter weeks (7-90)">
-          </div>
-
-          <div class="form-group">
-            <label for="bpm">Fetal Heart Rate (bpm)</label>
-            <select id="bpm" name="bpm" required>
-              <option value="">-- Select Heart Rate --</option>
-              <?php for ($i = 60; $i <= 200; $i++) { echo "<option value=\"$i\">$i</option>"; } ?>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="cs_count">Number of C/section</label>
-            <select id="cs_count" name="cs_count" required>
-              <option value="" disabled selected>-- Select Number of C/Sections --</option>
-              <?php for ($j = 0; $j <= 10; $j++) { echo "<option value=\"$j\">$j</option>"; } ?>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="last_birth_date">Date of birth for last born</label>
-            <input type="date" id="last_birth_date" name="last_birth_date" required>
-          </div>
-
-          <div class="form-group">
-            <label for="term">Term of Pregnancy</label>
-            <select id="term" name="term" required>
-              <option value="" disabled selected>-- Select Term --</option>
-              <option value="term">Term delivery (37-42 weeks)</option>
-              <option value="premature">Premature (<37 weeks)</option>
-              <option value="post">Post term (>42 weeks)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="delivery_date">Date and time of delivery</label>
-            <input type="datetime-local" id="delivery_date" name="delivery_date" required>
-          </div>
-
-          <div class="form-group">
-            <label class="radio-group-label">Companion during labor (Y/N)</label>
+            <label class="radio-group-label">
+              Un accompagnant au choix pendant le travail et d’accouchement (Y/N) /
+              Companion of choice during labor and delivery (Y/N)
+            </label>
             <div class="radio-container">
               <label class="radio-option"><input type="radio" name="accompany" value="Y" required> Yes</label>
               <label class="radio-option"><input type="radio" name="accompany" value="N" required> No</label>
@@ -86,12 +23,16 @@
           </div>
 
           <div class="form-group">
-            <label for="onset_labour">Onset of labour</label>
-            <input type="text" name="onset_labour" required>
+            <label for="onset_labour">
+              Description du début du travail d’accouchement / Onset of labour
+            </label>
+            <input type="text" id="onset_labour" name="onset_labour" required>
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">Prolonged labour (Y/N)</label>
+            <label class="radio-group-label">
+              Travail prolongé (O/N) / Prolonged or obstructed labour (Y/N)
+            </label>
             <div class="radio-container">
               <label class="radio-option"><input type="radio" name="prolonged_labour" value="Y" required> Yes</label>
               <label class="radio-option"><input type="radio" name="prolonged_labour" value="N" required> No</label>
@@ -99,12 +40,24 @@
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">Use of Oxytocin (Y/N)</label>
+            <label class="radio-group-label">
+              Utilisation de l’oxytocine pour l’augmentation des contractions utérines (Y/N) /
+              Use of Oxytocin for labour augmentation (Y/N)
+            </label>
             <div class="radio-container">
               <label class="radio-option"><input type="radio" name="oxytocin_use" value="Y" required> Yes</label>
               <label class="radio-option"><input type="radio" name="oxytocin_use" value="N" required> No</label>
             </div>
           </div>
+
+          <div class="form-group">
+            <label for="delivery_date">
+              Date et heure d’accouchement / Date and time of delivery
+              <br><small>En haut date, En bas heure</small>
+            </label>
+            <input type="datetime-local" id="delivery_date" name="delivery_date" required>
+          </div>
+
         </div>
 
         <div class="submit-container">

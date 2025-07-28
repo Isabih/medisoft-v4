@@ -177,16 +177,36 @@ include 'php/fun-opd.php';
                                 aria-controls="v-syphilis" aria-selected="false">
                                 Syphilis & HIV
                             </button>
-                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mode" type="button" role="tab"
-                                aria-controls="v-mode" aria-selected="false">
-                                Conselling
-                            </button>
-                            <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-mode" type="button" role="tab"
-                                aria-controls="v-mode" aria-selected="false">
-                                Alimentation
-                            </button>
+                            <div class="form-group">
+  <label class="radio-group-label">
+    Méthode de Planification familiale reçue /
+    Family planning method received (Y/N)
+  </label>
+  <div class="radio-container">
+    <label class="radio-option">
+      <input type="radio" name="family_planning" value="Y" required> Yes
+    </label>
+    <label class="radio-option">
+      <input type="radio" name="family_planning" value="N" required> No
+    </label>
+  </div>
+</div>
+
+                            <div class="form-group">
+  <label class="radio-group-label">
+    Alimentation du bébé choisie (AM/AA) /
+    Infant feeding choice (Breastfeeding / Formula Feeding)
+  </label>
+  <div class="radio-container">
+    <label class="radio-option">
+      <input type="radio" name="infant_feeding" value="AM" required> Breastfeeding
+    </label>
+    <label class="radio-option">
+      <input type="radio" name="infant_feeding" value="AA" required> Formula Feeding
+    </label>
+  </div>
+</div>
+
                             <button class="nav-link mb-1" id="v-mother-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-mother" type="button" role="tab"
                                 aria-controls="v-mother" aria-selected="false">
