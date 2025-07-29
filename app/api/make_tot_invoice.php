@@ -21,6 +21,15 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
+  //fecth percentage from address table
+  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  $stmtAddress->execute();
+  //assign percentage
+  $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
+  if (!$address) {
+    throw new Exception("Address not found");
+  }
+  $percentage = $address['percentage'];
   // --- Insured Orders ---
   $stmtInsured = $pdo->prepare("SELECT 
         o.order_id,
@@ -118,11 +127,17 @@ try {
   $TMStmt->execute(['item' => $insuType, 'client_id' => $client_id, 'date' => $date]);
   $tmRow = $TMStmt->fetch(PDO::FETCH_ASSOC);
 
-
+//on all the totals i need to check if percentage is 1 then calculate the total on 10% else it calculates normal
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_insured = 0;
   foreach ($ordersInsured as &$order) {
+
     $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
+    if ($percentage == 1 && $insu === 'MUSA' ) {
+      $order['line_total_insured'] = round($order['line_total_insured'] * 0.10, 2); // 10% of the total
+    } else {
+      $order['line_total_insured'] = round($order['line_total_insured'] * ($categorie / 100), 2);
+    }
     $total_insured += $order['line_total_insured'];
   }
 
@@ -130,6 +145,7 @@ try {
   $total_not_insured = 0;
   foreach ($ordersNotInsured as &$order) {
     $order['line_total_not_insured'] = $order['quantity'] * $order['unityp'];
+    
     $total_not_insured += $order['line_total_not_insured'];
   }
 
@@ -157,8 +173,10 @@ try {
 
   if ($insu == 'PRIVE') {
     $total_to_be_paid = $total_insured + $total_not_insured + $tm_ambulance_amount;
+  } elseif ($insu == 'MUSA' && $percentage == 1) {
+    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount + $total_insured;
   } else {
-    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount;
+    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount ;
   }
   $total_to_be_paid = number_format($total_to_be_paid, 2);
 
@@ -172,6 +190,7 @@ try {
     "insu" => $insu,
     "ambulance_count" => $ambulance_count,
     "categorie" => $categorie,
+    "percentage" => $percentage
   ]);
 } catch (Exception $e) {
   echo json_encode([
