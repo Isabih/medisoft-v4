@@ -1,7 +1,3 @@
-<?php
-echo "<pre>client_id: $client_id, service: $service, date: $date</pre>";
-?>
-
 
 <table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px;">
 	<thead>
