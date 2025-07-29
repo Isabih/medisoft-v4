@@ -7,7 +7,7 @@
 	<title>Untitled Document</title>
 </head>
 <?php
-$product = "SELECT act_id,act FROM acts WHERE act_old='$choice'";
+$product = "SELECT act_id,act FROM acts WHERE act_id='$choice'";
 $retvalx = mysqli_query($link, $product);
 if (! $retvalx) {
 	die('Could not get data: ' . mysqli_error($link));
@@ -69,6 +69,7 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 		</tr>
 
 		<?php
+		echo $choice;
 		$ja = 1;
 		$fe = 1;
 		$ma = 1;
@@ -153,7 +154,7 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 		$prod = "SELECT DISTINCT lr.date 
 		FROM lab_results lr
 		INNER JOIN patients p ON lr.client_id = p.patient_id
-		WHERE p.patient_id=lr.client_id AND lr.exam_id='$exam_id' AND lr.date BETWEEN '$date1' AND '$date2' 
+		WHERE p.patient_id=lr.client_id AND lr.exam_id=159 AND lr.date BETWEEN '$date1' AND '$date2' 
 		ORDER BY lr.date ASC";
 		$ret = mysqli_query($link, $prod);
 		if (! $ret) {
@@ -163,15 +164,16 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 			echo '<tr><td colspan="13" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
 			$i = 0;
 			$products = "SELECT lr.exam_id,lr.client_id,lr.date,beneficiary,sex,age,lab_tech,test_id 
-			FROM lab_results,patients 
-			WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id='$exam_id' AND lab_results.date ='$dat' 
+			FROM lab_results lr
+			INNER JOIN patients P ON lr.client_id = p.patient_id
+			WHERE lr.exam_id='$exam_id' AND lr.date ='$dat' 
 			ORDER BY lr.date ASC";
 			$retval = mysqli_query($link, $products);
 			if (! $retval) {
 				die('Could not get data: ' . mysqli_error($link));
 			}
 			while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-				$client_id = $row['patient_id'];
+				$client_id = $row['client_id'];
 				$date = $row['date'];
 				$agedate = $row['age'];
 				$age = strtotime($agedate);
@@ -188,8 +190,8 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 				$year = date('Y', strtotime($date));
 				$day = date('d', strtotime($date));
 
-				echo '<tr bgcolor="#FFF"> 
-			   		        <td>';
+				echo '<tr bgcolor="#FFF">'; 
+				echo'<td>';
 				if ($year == '2018')
 					echo $a++;
 				elseif ($year == '2019')
@@ -361,11 +363,11 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 				elseif ($period == 'December' && $year == 2024)
 					echo $dec5++;
 
-				echo '</td>
-							<td>' . $i . '</td>
-							   <td>' . $benef . '</td>
-							   <td style="text-align:center;">' . $client_id . '</td>
-							<td>' . $agedate . '</td>
+				echo '</td>';
+				echo '<td>' . $i . '</td>';
+				echo '<td>' . $benef . '</td>';
+				echo '<td style="text-align:center;">' . $client_id . '</td>';
+							echo'<td>' . $agedate . '</td>
 							<td style="text-align:center;">' . $years . '</td>
 							<td style="text-align:center;">' . $sex . '</td>
 							<td>';
