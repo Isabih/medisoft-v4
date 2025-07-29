@@ -1,5 +1,3 @@
-<link rel="stylesheet" type="text/css" href="styles.css">
-
 <div class="main-container">
   <div class="form-wrapper">
     <div class="header">
@@ -19,6 +17,9 @@
           </select>
         </div>
       </form>
+      
+        <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+      
     </div>
   </div>
 </div>
