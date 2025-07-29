@@ -150,7 +150,11 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 		$f = 1;
 		$g = 1;
 
-		$prod = "SELECT DISTINCT lab_results.date FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id='$exam_id' AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";
+		$prod = "SELECT DISTINCT lr.date 
+		FROM lab_results lr
+		INNER JOIN patients p ON lr.client_id = p.patient_id
+		WHERE p.patient_id=lr.client_id AND lr.exam_id='$exam_id' AND lr.date BETWEEN '$date1' AND '$date2' 
+		ORDER BY lr.date ASC";
 		$ret = mysqli_query($link, $prod);
 		if (! $ret) {
 			die('Could not get data: ' . mysqli_error($link));
@@ -158,7 +162,10 @@ while ($rowx = mysqli_fetch_array($retvalx, MYSQLI_ASSOC)) {
 		while ($ro = mysqli_fetch_array($ret, MYSQLI_ASSOC)) {
 			echo '<tr><td colspan="13" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
 			$i = 0;
-			$products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,beneficiary,sex,age,lab_tech,test_id FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id='$exam_id' AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
+			$products = "SELECT lr.exam_id,lr.client_id,lr.date,beneficiary,sex,age,lab_tech,test_id 
+			FROM lab_results,patients 
+			WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id='$exam_id' AND lab_results.date ='$dat' 
+			ORDER BY lr.date ASC";
 			$retval = mysqli_query($link, $products);
 			if (! $retval) {
 				die('Could not get data: ' . mysqli_error($link));
