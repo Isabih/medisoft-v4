@@ -132,9 +132,12 @@
       $i = 0;
       $tot = 0;
       $med = "SELECT DISTINCT (item),insurance,act  
-      FROM orders,patients,acts 
-      WHERE orders.item = acts.act_id AND orders.client_id = patients.patient_id 
-      AND orders.done=3 AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2' order by item";
+      FROM orders o
+      INNER JOIN patients p ON o.client_id = p.patient_id
+      INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
+      INNER JOIN insurances i ON ip.insu_id = i.id
+      INNER JOIN acts a ON o.item = a.act_id 
+      WHERE o.done=3 AND o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' order by item";
       $retvalmed = mysqli_query($link, $med);
       if (! $retvalmed) {
         die('Could not get data: ' . mysqli_error($link));
