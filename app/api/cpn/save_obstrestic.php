@@ -10,36 +10,51 @@ try {
     $postData = json_decode($rawData, true);
 
     if (!$postData || !isset($postData['client_id'])) {
-        throw new Exception("Invalid data or missing client_id");
+        throw new Exception("Invalid or missing client_id.");
     }
 
     $clientId = $postData['client_id'];
     $today = date('Y-m-d');
 
-    $stmt = $dbh->prepare("SELECT * FROM cpns WHERE client_id = :client_id AND created_at = :today LIMIT 1");
-    $stmt->execute([':client_id' => $clientId, ':today' => $today]);
+    // Check if client already exists for today
+    $checkStmt = $dbh->prepare("SELECT * FROM cpns WHERE client_id = :client_id AND created_at = :today LIMIT 1");
+    $checkStmt->execute([':client_id' => $clientId, ':today' => $today]);
+    $existing = $checkStmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($stmt->fetch()) {
-        // UPDATE
+    if ($existing) {
+        // Prepare update only for fields that are changed
         $updateParts = [];
         $updateValues = [':client_id' => $clientId, ':today' => $today];
+        $hasChanges = false;
 
         foreach ($postData as $key => $value) {
             if ($key === 'client_id') continue;
-            $updateParts[] = "`$key` = :$key";
-            $updateValues[":$key"] = ($value === '') ? null : $value;
 
+            $value = ($value === '') ? null : $value;
+
+            if (!array_key_exists($key, $existing) || $existing[$key] != $value) {
+                $updateParts[] = "`$key` = :$key";
+                $updateValues[":$key"] = $value;
+                $hasChanges = true;
+            }
         }
 
-        if (!empty($updateParts)) {
+        // If any field was changed, update within updated_at timestamp
+        if ($hasChanges) {
+            $updateParts[] = "`updated_at` = :updated_at";
+            $updateValues[':updated_at'] = $today;
+
             $sql = "UPDATE cpns SET " . implode(', ', $updateParts) . " WHERE client_id = :client_id AND created_at = :today";
             $stmt = $dbh->prepare($sql);
             $stmt->execute($updateValues);
+
+            echo json_encode(['success' => true, 'message' => '✅ Data updated.', 'data' => $postData]);
+        } else {
+            echo json_encode(['success' => true, 'message' => 'ℹ️ No changes detected.', 'data' => $postData]);
         }
 
-        echo json_encode(['success' => true, 'message' => '✅  data updated.', 'data' => $postData]);
     } else {
-        // INSERT
+        // New insert
         $columns = ['client_id', 'created_at'];
         $placeholders = [':client_id', ':created_at'];
         $insertValues = [':client_id' => $clientId, ':created_at' => $today];
@@ -55,8 +70,9 @@ try {
         $stmt = $dbh->prepare($sql);
         $stmt->execute($insertValues);
 
-        echo json_encode(['success' => true, 'message' => '✅  data inserted.', 'data' => $postData]);
+        echo json_encode(['success' => true, 'message' => '✅ Data inserted.', 'data' => $postData]);
     }
+
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }
