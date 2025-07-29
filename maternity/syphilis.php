@@ -91,10 +91,6 @@
           </div>
 
         </div>
-
-        <div class="submit-container">
-          <button type="submit" class="submit-btn">Save Info</button>
-        </div>
       </form>
     </div>
   </div>
