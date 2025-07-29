@@ -82,52 +82,89 @@
       <div id="feedback" class="feedback text-info"></div>
     </form>
   </div>
+  
+<script>
+  function getClientId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("client_id");
+  }
 
-  <script>
-    function getClientId() {
-      const params = new URLSearchParams(window.location.search);
-      return params.get("client_id");
-    }
+  function populateFormWithSavedData() {
+    const client_id = getClientId();
+    if (!client_id) return;
 
-    function sendFormData() {
-      const client_id = getClientId();
-      const feedback = document.getElementById('feedback');
-      alert("Sending data..." + client_id + feedback.innerHTML);
+    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${client_id}`)
+      .then(response => response.json())
+      .then(result => {
+        if (result.success && result.data) {
+          const data = result.data;
+          const form = document.getElementById('hivForm');
 
-      if (!client_id) {
-        feedback.innerHTML = '<span class="text-danger">⚠️ Please insert client</span>';
-        return;
-      }
+          for (const key in data) {
+            const value = data[key];
+            if (value === null || value === undefined) continue;
 
-      const form = document.getElementById('hivForm');
-      const data = Object.fromEntries(new FormData(form).entries());
-      data.client_id = client_id;
+            const field = form.elements.namedItem(key);
+            if (!field) continue;
 
-      fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      })
-        .then(res => res.json())
-        .then(response => {
-          if (response.success) {
-            feedback.innerHTML = '<span class="text-success">✅ ' + response.message + '</span>';
-          } else {
-            feedback.innerHTML = '<span class="text-danger">❌ ' + response.message + '</span>';
+            if (field.type === "radio") {
+              const radio = form.querySelector(`input[name="${key}"][value="${value}"]`);
+              if (radio) radio.checked = true;
+            } else {
+              field.value = value;
+            }
           }
-        })
-        .catch(() => {
-          feedback.innerHTML = '<span class="text-danger">❌ Network error occurred.</span>';
-        });
+        }
+      })
+      .catch(error => {
+        console.error("Error loading saved data:", error);
+      });
+  }
+
+  function sendFormData() {
+    const client_id = getClientId();
+    const feedback = document.getElementById('feedback');
+
+    if (!client_id) {
+      feedback.innerHTML = '<span class="text-danger">⚠️ Missing client ID in URL</span>';
+      return;
     }
 
-    // Trigger submit on any input change
-    document.querySelectorAll('#hivForm input').forEach(input => {
+    const form = document.getElementById('hivForm');
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.client_id = client_id;
+
+    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(response => {
+      if (response.success) {
+        feedback.innerHTML = '<span class="text-success">✅ ' + response.message + '</span>';
+      } else {
+        feedback.innerHTML = '<span class="text-danger">❌ ' + response.message + '</span>';
+      }
+    })
+    .catch(() => {
+      feedback.innerHTML = '<span class="text-danger">❌ Network error occurred.</span>';
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    populateFormWithSavedData();
+
+    // Attach change listeners after form loads
+    const formInputs = document.querySelectorAll('#hivForm input');
+    formInputs.forEach(input => {
       input.addEventListener('change', sendFormData);
     });
-  </script>
+  });
+</script>
+
 </body>
 
 </html>
