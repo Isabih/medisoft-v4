@@ -32,13 +32,13 @@ if (isset($_POST['paid'])) {
 
 	<!-- Hidden Inputs for JS -->
 	<input type="hidden" id="code" value="<?php echo $client_id; ?>" />
-	<input type="hidden" id="date" value="<?php echo $date; ?>"  />
+	<input type="hidden" id="date" value="<?php echo $date; ?>" />
 	<input type="text" id="insu" value="<?php echo $insu; ?>" hidden />
 	<input type="text" id="userId" value="<?php echo $user; ?>" hidden />
 	<input type="text" id="service" value="17" hidden />
 	<input type="hidden" id="tm_type" value="TM" />
 	<input type="hidden" id="tm_item" value="TM-<?php echo $insu; ?>" />
-	<input type="hidden" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
+	<input type="text" id="categorie" value="<?php echo $cat; ?>" tyle="display: none; position: absolute; left: 247px; top: -23px;" />
 
 	<button id="printBtn" class="payer-btn button" style="display: none; position: absolute; left: 267px; top: 3px;" onclick="printDiv('printMe')">Print</button>
 
@@ -75,7 +75,7 @@ if (isset($_POST['paid'])) {
 					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
 					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
 					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
-					
+
 					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
@@ -117,6 +117,10 @@ if (isset($_POST['paid'])) {
 				const tmAmount = document.getElementById("tm-amount").textContent.trim();
 				const tmValue = parseInt(tmAmount, 10) || 0;
 
+				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+
+
 				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
 					alert("Missing required information.");
 					return;
@@ -131,8 +135,11 @@ if (isset($_POST['paid'])) {
 					tm_type,
 					tm_item,
 					unityp: tmValue,
+					ambulance: tmAmbValue,
 					cat
 				}).toString();
+				// alert("🧾 Sending data to API: " + formData);
+				// console.log("🧾 Sending data to API:", formData);
 
 				try {
 					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {

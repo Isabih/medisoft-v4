@@ -1,17 +1,17 @@
 <?php
 include(__DIR__ . '/../link.php');
 
-$code      = $_REQUEST['client_id'] ?? null;
-$service   = $_REQUEST['service'] ?? null;
-$ind_id    = 215;
-$date_sql  = date('Y-m-d');
-$uid  = $_SESSION['user_id'] ?? null;
+$code = $_REQUEST['client_id'] ?? null;
+$service = $_REQUEST['service'] ?? null;
+$ind_id = 215;
+$date_sql = date('Y-m-d');
+$uid = $_SESSION['user_id'] ?? null;
 
 // 1. Fetch autocomplete suggestions from plaintes table only
 if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   header('Content-Type: application/json');
   $q_raw = $_GET['q'] ?? '';
-  $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
+  $like = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
   $sql = "SELECT DISTINCT plainte 
             FROM plaintes 
@@ -35,7 +35,7 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   header('Content-Type: application/json');
   $comment = trim($_POST['comment'] ?? '');
-  $mode    = $_POST['mode'];
+  $mode = $_POST['mode'];
 
   if ($comment === '') {
     echo json_encode(['status' => 'error', 'message' => 'Empty comment']);
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 
     if ($plainte_id !== null) {
       $stmt = mysqli_prepare($link, "DELETE FROM evaluations WHERE client_id = ? AND date = ? AND pcmid = ? AND value = ?");
-      mysqli_stmt_bind_param($stmt, "ssii", $code, $date_sql, $ind_id,  $plainte_id);
+      mysqli_stmt_bind_param($stmt, "ssii", $code, $date_sql, $ind_id, $plainte_id);
       $ok = mysqli_stmt_execute($stmt);
     } else {
       $ok = false;
@@ -127,17 +127,86 @@ if (empty($initial)) {
     $initial[] = $row['plainte'];
   }
 }
+function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
+{
+  $initial = [];
+
+  $sql = "SELECT DISTINCT p.plainte
+            FROM evaluations_old evo
+            LEFT JOIN plaintes p ON evo.value = p.id
+            WHERE evo.client_id = ? AND evo.date = ? AND evo.indicator_id = ?
+            ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  if ($stmt === false) {
+    // Handle preparation error
+    error_log("MySQLi prepare failed: " . mysqli_error($link));
+    return $initial;
+  }
+
+  mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+
+  mysqli_stmt_close($stmt);
+
+  return $initial;
+}
+
+// Attempt to fetch plaintes for today
+$initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
+
+// Fallback if no plaintes for today
+if (empty($initial)) {
+  $sql = "SELECT DISTINCT p.plainte
+            FROM evaluations evo
+            LEFT JOIN plaintes p ON evo.value = p.id
+            WHERE evo.client_id = ? AND evo.pcmid = ?
+            AND evo.date = (
+                SELECT MAX(date)
+                FROM evaluations
+                WHERE client_id = ? AND pcmid = ?
+            )
+            ORDER BY p.plainte ASC";
+
+  $stmt = mysqli_prepare($link, $sql);
+  mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+}
+
 ?>
 
-<!-- HTML -->
+
+
+
+<!-- HTML Section -->
 <div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
+  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…">
+    <?php if (!empty($initial)): ?>
+      <?php foreach ($initial as $item): ?>
+        <option value="<?= htmlspecialchars($item) ?>"><?= htmlspecialchars($item) ?></option>
+      <?php endforeach; ?>
+    <?php else: ?>
+      <option disabled>Aucune plainte trouvée</option>
+    <?php endif; ?>
+  </select>
 </div>
+
+
 
 <!-- JS -->
 <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
 <script>
-  (function() {
+  (function () {
     const baseParams = {
       client_id: '<?= addslashes($code) ?>',
       service: '<?= addslashes($service) ?>'
@@ -174,7 +243,7 @@ if (empty($initial)) {
         direction: 'asc'
       }],
       preload: true,
-      load: function(query, callback) {
+      load: function (query, callback) {
         const params = new URLSearchParams(baseParams);
         params.set('mode', 'fetch');
         if (query.length) params.set('q', query);
@@ -186,7 +255,7 @@ if (empty($initial)) {
       items: <?= json_encode($initial) ?>,
       onItemAdd: value => send('insert', value),
       onItemRemove: value => send('delete', value),
-      onFocus: function() {
+      onFocus: function () {
         this.load('');
       }
     });

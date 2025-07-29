@@ -55,7 +55,11 @@ error_reporting(E_ERROR | E_PARSE);
               <div class="row">
                 <div class="col-md-4">
                   <?php
-                  $products = mysqli_query($link, "SELECT DISTINCT act,act_id FROM acts,lab_results WHERE acts.act_id=lab_results.exam_id AND acts.type='laboratoire' ORDER BY act ASC  ");
+                  $products = mysqli_query($link, "SELECT DISTINCT act,act_id 
+                  FROM lab_results lr 
+                  INNER JOIN acts a ON lr.exam_id = a.act_id 
+                  WHERE a.type='laboratoire' ORDER BY act ASC");
+                  // WHERE acts.act_id=lab_results.exam_id AND acts.type='laboratoire' ORDER BY act ASC  ");
                   echo '<select class="form-control" name="item_id">';
                   echo '<option  value="" selected> Select the exam</option>';
                   if (!$products) {
@@ -101,7 +105,12 @@ error_reporting(E_ERROR | E_PARSE);
 
             echo '<tbody id="tableBody">';
             if (isset($_POST['item_id'])) {
+              $choice = $_POST['item_id'];
+              if (!empty($choice) && !empty($date1) && !empty($date2))
               exrep4($link, $choice, $date1, $date2);
+              else {
+                echo '<tr><td colspan="17" style="text-align:center;"><font color=salmon size=+1>Select exam first...</font></td></tr>';
+              }
             }
             ?>
             </tbody>

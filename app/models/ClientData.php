@@ -10,40 +10,38 @@ class ClientData
 		$this->conn = $db;
 	}
 
-public function getVitalSignsWithNames($clientId, $date)
-{
-	$query = "SELECT 
-		cd.client_id, 
-		cd.value, 
-		cd.comment, 
-		cd.vitael_id, 
-		v.vitael, 
-		cd.date_admission, 
-		cd.date
-	FROM ncds cd 
-	LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
-	WHERE 
-		cd.client_id = :client_id 
-		AND DATE(cd.date) = :date 
-		AND cd.vitael_id NOT IN (11, 12, 1, 2)
-	";
+	public function getVitalSignsWithNames($clientId, $date)
+	{
+		$query = "SELECT 
+			cd.client_id, 
+			cd.value, 
+			cd.comment, 
+			cd.vitael_id, 
+			v.vitael, 
+			cd.date_admission, 
+			cd.date
+		FROM ncds cd 
+		LEFT JOIN vitael_sign v ON cd.vitael_id = v.id 
+		WHERE 
+			cd.client_id = :client_id 
+			AND DATE(cd.date) = :date 
+			AND cd.vitael_id NOT IN (11, 12, 1, 2)
+		";
 
+		error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
 
+		$stmt = $this->conn->prepare($query);
+		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+		$stmt->bindParam(':date', $date);
+		$stmt->execute();
 
-	error_log("Fetching non-pressure vitals for client_id=$clientId on $date");
-
-	$stmt = $this->conn->prepare($query);
-	$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-	$stmt->bindParam(':date', $date);
-	$stmt->execute();
-
-	return $stmt;
-}
+		return $stmt;
+	}
 	// systolic, diastolic, BMI and height
-public function getVitalSignsPressureBmiHeight($clientId, $date)
-{
-    try {
-        $query = "SELECT 
+	public function getVitalSignsPressureBmiHeight($clientId, $date)
+	{
+		try {
+			$query = "SELECT 
                     ncds.value,
                     ncds.vitael_id,
                     v.vitael AS name
@@ -54,49 +52,49 @@ public function getVitalSignsPressureBmiHeight($clientId, $date)
                   AND ncds.vitael_id IN (1, 2, 11, 12)
         ";
 
-        error_log("🧪 Running vitals query for client_id=$clientId and date=$date");
+			error_log("🧪 Running vitals query for client_id=$clientId and date=$date");
 
-        $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-        $stmt->bindParam(':date', $date);
-        $stmt->execute();
+			$stmt = $this->conn->prepare($query);
+			$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+			$stmt->bindParam(':date', $date);
+			$stmt->execute();
 
-        return $stmt;
-    } catch (PDOException $e) {
-        error_log("❌ SQL error in getVitalSignsPressureBmiHeight: " . $e->getMessage());
-        return null;
-    }
-}
+			return $stmt;
+		} catch (PDOException $e) {
+			error_log("❌ SQL error in getVitalSignsPressureBmiHeight: " . $e->getMessage());
+			return null;
+		}
+	}
 
-public function getMonthlyVitalClassification($clientId)
-{
-	$sql = "SELECT 
-		cd21.client_id,
-		cd21.mois,
-		cd17.value ,
-		v17.vitael 		
-	FROM ncds cd21
-	LEFT JOIN ncds cd17 
-		ON cd21.client_id = cd17.client_id
-		AND cd21.mois = cd17.mois
-		AND cd17.vitael_id = 17
-	LEFT JOIN vitael_sign v17 ON cd17.vitael_id = v17.id
-	WHERE cd21.client_id = :client_id
-		AND cd21.vitael_id = 21
-		AND cd21.mois != 99
-	ORDER BY cd21.mois;
-	";
-
-	$stmt = $this->conn->prepare($sql);
-	$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-	$stmt->execute();
-
-	return $stmt;
-}
-
-public function getVitalSignsPressureOnlyAllMois($clientId)
+	public function getMonthlyVitalClassification($clientId)
 	{
-				$query = "SELECT 
+		$sql = "SELECT 
+			cd21.client_id,
+			cd21.mois,
+			cd17.value ,
+			v17.vitael 		
+		FROM ncds cd21
+		LEFT JOIN ncds cd17 
+			ON cd21.client_id = cd17.client_id
+			AND cd21.mois = cd17.mois
+			AND cd17.vitael_id = 17
+		LEFT JOIN vitael_sign v17 ON cd17.vitael_id = v17.id
+		WHERE cd21.client_id = :client_id
+			AND cd21.vitael_id = 21
+			AND cd21.mois != 99
+		ORDER BY cd21.mois;
+		";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+		$stmt->execute();
+
+		return $stmt;
+	}
+
+	public function getVitalSignsPressureOnlyAllMois($clientId)
+	{
+		$query = "SELECT 
 			cd.client_id,
 			cd.value,
 			cd.comment,
@@ -134,12 +132,9 @@ public function getVitalSignsPressureOnlyAllMois($clientId)
 		return $stmt;
 	}
 
-
-
-
 	public function getTTTWithProductsByMois($clientId)
 	{
-			$query = "SELECT 
+		$query = "SELECT 
 			cd21.client_id,
 			cd21.mois,
 			cd26.value,
@@ -157,47 +152,47 @@ public function getVitalSignsPressureOnlyAllMois($clientId)
 			AND cd21.mois BETWEEN 0 AND 36
 		ORDER BY cd21.mois ASC;";
 
-			$stmt = $this->conn->prepare($query);
-			$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
-			$stmt->execute();
+		$stmt = $this->conn->prepare($query);
+		$stmt->bindParam(':client_id', $clientId, PDO::PARAM_INT);
+		$stmt->execute();
 
-			return $stmt->fetchAll(PDO::FETCH_ASSOC);
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
 	}
-
 
 	public function getLabResultsForClientWithWindow($clientId, $referenceDate)
 	{
-				$query = "SELECT lr.pos_neg_result,
-						lr.comment,
-						lr.exam_id,
-						a.act AS exam_name,
-						lr.client_id,
-						lr.date,
-						COALESCE(n21.mois, n.mois) AS mois,     -- use mois from vitael_id = 21 if exists
-						CASE
-							WHEN cd.vitael_id = 19 AND cd.value = 2 THEN 'diabetes'
-							WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'hypertension'
-							ELSE NULL
-						END AS diagnosis_type
-						FROM lab_results lr
-						-- default mois join
-						LEFT JOIN ncds n 
-						ON n.client_id = lr.client_id
-						AND n.exam_id = lr.exam_id
-						AND DATE(n.date) = DATE(lr.date)
-						-- override mois if we have vitael_id = 21
-						LEFT JOIN ncds n21 
-						ON n21.client_id = lr.client_id
-						AND n21.vitael_id = 21
-						AND DATE(n21.date) = DATE(lr.date)
-						-- fetch diagnosis type from ncds (vitael_id 19)
-						LEFT JOIN ncds cd
-						ON cd.client_id = lr.client_id
-						AND cd.vitael_id = 19
-						AND DATE(cd.date) = DATE(lr.date)
-						LEFT JOIN acts a 
-						ON a.act_id = lr.exam_id
-						WHERE lr.client_id = :client_id";
+		$query = "SELECT lr.pos_neg_result,
+			lr.comment,
+			lr.exam_id,
+			a.act AS exam_name,
+			lr.client_id,
+			lr.date,
+			COALESCE(n21.mois, n.mois) AS mois,     -- use mois from vitael_id = 21 if exists
+			CASE
+				WHEN cd.vitael_id = 19 AND cd.value = 2 THEN 'diabetes'
+				WHEN cd.vitael_id = 19 AND cd.value = 4 THEN 'hypertension'
+				ELSE NULL
+			END AS diagnosis_type
+			FROM lab_results lr
+			-- default mois join
+			LEFT JOIN ncds n 
+			ON n.client_id = lr.client_id
+			AND n.exam_id = lr.exam_id
+			AND DATE(n.date) = DATE(lr.date)
+			-- override mois if we have vitael_id = 21
+			LEFT JOIN ncds n21 
+			ON n21.client_id = lr.client_id
+			AND n21.vitael_id = 21
+			AND DATE(n21.date) = DATE(lr.date)
+			-- fetch diagnosis type from ncds (vitael_id 19)
+			LEFT JOIN ncds cd
+			ON cd.client_id = lr.client_id
+			AND cd.vitael_id = 19
+			AND DATE(cd.date) = DATE(lr.date)
+			LEFT JOIN acts a 
+			ON a.act_id = lr.exam_id
+			WHERE lr.client_id = :client_id
+			";
 
 		error_log("Fetching lab results with mois for client_id=$clientId before reference_date=$referenceDate");
 
