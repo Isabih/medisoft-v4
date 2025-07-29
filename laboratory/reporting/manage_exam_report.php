@@ -76,7 +76,7 @@ if (!$_SESSION['valid_user']) {
 								<option value="GE">G.E</option>
 								<option value="hepatitis">Hepatitis</option>
 								<option value="hiv">H.I.V</option>
-								<option value="Selles/Stool">Selles/Stool</option>
+								<option value="159">Selles/Stool</option>
 								<option value="rpr">RPR</option>
 							</select>
 						</div>
