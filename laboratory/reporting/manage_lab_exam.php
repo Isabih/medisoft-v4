@@ -92,7 +92,7 @@ if (!$_SESSION['valid_user']) {
               if (isset($_POST['p1']) && ($_POST['p2'])) {
                 $p1 = $_POST['p1'];
                 $p2 = $_POST['p2'];
-                echo '<th colspan="5">Du ' . $p1 . '&nbsp; Au &nbsp;' . $p2 . '</th>';
+                echo '<th colspan="5"><center>Du ' . $p1 . '&nbsp; Au &nbsp;' . $p2 . '</center></th>';
               }
               ?>
               </tr>
@@ -106,14 +106,13 @@ if (!$_SESSION['valid_user']) {
               <?php
               $i = 0;
               $tot = 0;
-              $med = "SELECT DISTINCT (item),insurance,act  
-        FROM orders o
-        LEFT JOIN patients p ON o.client_id = p.patient_id
-        LEFT JOIN acts a ON o.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE p.patient_id=o.client_id 
-        AND o.client_id = p.patient_id AND a.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' order by act";
+              $med = "SELECT DISTINCT (item),insurance,act,insurance_id  
+              FROM orders o
+              INNER JOIN patients p ON o.client_id = p.patient_id
+              INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
+              INNER JOIN insurances i ON ip.insu_id = i.id
+              INNER JOIN acts a ON o.item = a.act_id 
+              WHERE o.type='laboratoire' AND o.date BETWEEN '$p1' AND '$p2' order by item";
               $retvalmed = mysqli_query($link, $med);
               if (! $retvalmed) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -122,16 +121,13 @@ if (!$_SESSION['valid_user']) {
                 $i++;
                 $itm = $rowmed['act'];
                 $med = $rowmed['item'];
+                $insurance_id = $rowmed['insurance_id'];
                 $insurance = $rowmed['insurance'];
-                echo '<tr>
-        <td>' . $i . '</td>';
+                echo '<tr>';
+                echo '<td>' . $i . '</td>';
                 echo '<td>' . $itm . '</td>';
                 echo '<td>' . $insurance . '</td>';
-                $med1 = "SELECT SUM(quantity), unityp 
-                FROM orders o,patients p
-                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-                LEFT JOIN insurances i ON ip.insu_id = i.id
-                WHERE o.client_id = p.patient_id AND o.done=3 AND type='laboratoire' AND item='$med' AND o.date BETWEEN '$p1' AND '$p2' AND insurance='$insurance'";
+                $med1 = "SELECT SUM(quantity), unityp FROM orders WHERE item='$med' AND type='laboratoire' AND date BETWEEN '$p1' AND '$p2'";
                 $retvalmed1 = mysqli_query($link, $med1);
                 if (! $retvalmed1) {
                   die('Could not get data: ' . mysqli_error($link));
@@ -141,13 +137,13 @@ if (!$_SESSION['valid_user']) {
                   echo '<td><center>' . $rowmed1['SUM(quantity)'] . '</center></td>';
                   echo '<td><center>' . $medcost . '</center></td>';
                 }
-                $tot += $medcost;
                 echo '</tr>';
               }
+              $tot += $medcost;
               ?>
               <tr bgcolor="#CCCCCC">
                 <th colspan="4">TOTAL</th>
-                <th><?php echo $tot ?></th>
+                <th><center><?php echo $tot ?></center></th>
               </tr>
           </table>
           </center>

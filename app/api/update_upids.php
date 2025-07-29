@@ -41,7 +41,6 @@ foreach ($rows as $row) {
         'Content-Type: application/json',
         'Content-Length: ' . strlen($data)
     ]);
-
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
@@ -49,43 +48,20 @@ foreach ($rows as $row) {
     if ($httpCode === 200) {
         $res = json_decode($response, true);
         if (isset($res['status']) && $res['status'] === 'ok' && isset($res['data']['upi'])) {
-            $realUpid = htmlspecialchars($res['data']['upi']);
-
-            // Update the upid and set status=1
-            $update = $pdo->prepare("UPDATE upid_patients SET upid = ?, status = 1 WHERE upid_id = ?");
-            $update->execute([$realUpid, $id]);
-
-            $successCount++;
-            $results[] = [
-                "id" => $id,
-                "old_upid" => $row['upid'] ?? null,
-                "new_upid" => $realUpid,
-                "tempid" => $tempid,
-                "status" => "updated"
-            ];
+            $real_upid = htmlspecialchars($res['data']['upi']);
+            // Only update if changed
+            if ($old_upid !== $real_upid) {
+                $update = $pdo->prepare("UPDATE upid_patients SET upid = ?, status = 1, updated_at = NOW() WHERE upid_id = ?");
+                $update->execute([$real_upid, $upid_id]);
+                $updated++;
+                echo "Updated upid_id $upid_id: $old_upid → $real_upid (NID: $nid)\n";
+            }
         } else {
-            $failCount++;
-            $results[] = [
-                "id" => $id,
-                "tempid" => $tempid,
-                "error" => "Real UPID not found in API response"
-            ];
+            echo "No UPID found for upid_id $upid_id (NID: $nid)\n";
         }
     } else {
-        $failCount++;
-        $results[] = [
-            "id" => $id,
-            "tempid" => $tempid,
-            "error" => "API request failed (HTTP $httpCode)"
-        ];
+        echo "API ERROR for upid_id $upid_id (NID: $nid): HTTP $httpCode\n";
     }
 }
 
-// Output summary
-// echo json_encode([
-//     "success" => true,
-//     "total" => count($rows),
-//     "updated" => $successCount,
-//     "failed" => $failCount,
-//     "details" => $results
-// ]);
+echo "\nTotal updated: $updated\n";

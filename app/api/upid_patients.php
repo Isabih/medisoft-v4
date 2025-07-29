@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../link2.php';
 $database = new Database();
 $pdo = $database->connect();
 
-// Set your facility FOSAID (use the correct value for your facility, e.g. '0023')
+// Set your facility FOSAID (use the correct value for your facility, e.g. '0023') 
 $fosaid = '0023';
 
 try {
