@@ -127,19 +127,22 @@ try {
   $TMStmt->execute(['item' => $insuType, 'client_id' => $client_id, 'date' => $date]);
   $tmRow = $TMStmt->fetch(PDO::FETCH_ASSOC);
 
-//on all the totals i need to check if percentage is 1 then calculate the total on 10% else it calculates normal
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_insured = 0;
   foreach ($ordersInsured as &$order) {
+    $lineTotal = $order['quantity'] * $order['unityp'];
 
-    $order['line_total_insured'] = $order['quantity'] * $order['unityp'];
-    if ($percentage == 1 && $insu === 'MUSA' ) {
-      $order['line_total_insured'] = round($order['line_total_insured'] * 0.10, 2); // 10% of the total
+    if ($insu === 'MUSA' && $percentage == 1) {
+        $order['line_total_insured'] = round($lineTotal * 0.10, 2);
+    } elseif ($insu === 'PRIVE') {
+        $order['line_total_insured'] = round($lineTotal, 2); // PRIVE pays 100%
     } else {
-      $order['line_total_insured'] = round($order['line_total_insured'] * ($categorie / 100), 2);
+        $order['line_total_insured'] = round($lineTotal * ($categorie / 100), 2);
     }
+
     $total_insured += $order['line_total_insured'];
-  }
+}
+
 
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_not_insured = 0;
