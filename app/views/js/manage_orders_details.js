@@ -152,8 +152,12 @@ $(document).ready(function () {
         const totalInsured = parseFloat(data.total_insured) || 0;
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
         const totalAmbulance = parseFloat(data.total_ambulance) || 0;
-        const tm = parseFloat(data.tm) || 0;
-
+        const percentage = parseFloat(data.percentage) || 1;
+        if(1 == 1){
+          const tm = parseFloat(data.total_to_be_paid) || 0;
+        } else {
+          const tm = parseFloat(data.tm) || 0;
+        }
         setText("not_insured", totalNotInsured.toFixed(2));
         setText("ambulance", totalAmbulance.toFixed(2));
         setText("total_insured", totalInsured.toFixed(2));
@@ -184,7 +188,7 @@ $(document).ready(function () {
         }
 
         const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
-
+        alert(`Total to be paid: ${toBePaid.toFixed(2)} RWF`);
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {
         const msgEl = document.getElementById("responseMsg");

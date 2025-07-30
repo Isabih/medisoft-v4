@@ -113,6 +113,15 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
+  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  $stmtAddress->execute();
+  //assign percentage
+  $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
+  if (!$address) {
+    throw new Exception("Address not found");
+  }
+  $per = $address['percentage'];
+  // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
   $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
@@ -124,11 +133,11 @@ try {
   $total_insured_line = 0;
   $total_not_insured_line = 0;
 
-  if ($insu === 'MUSA' && $percentage == 0) {
+  if ($insu === 'MUSA' && $percentage == 0 && $per == 1) {
     foreach ($ordersNotInsured as &$order) {
       $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_not_insured += $order['line_total_not_insured'];
-    }
+    } 
     if ($ambulance) {
       $ordersInsured = $ambulance;
     }
@@ -203,7 +212,8 @@ try {
     "total_tm" => round($tm_amount, 2),
     "total_global" => round($gr_total, 2),
     "insu" => $insu,
-    "categorie" => $categorie
+    "categorie" => $categorie,
+    "percentage" => $percentage
   ]);
 } catch (Exception $e) {
   echo json_encode([
