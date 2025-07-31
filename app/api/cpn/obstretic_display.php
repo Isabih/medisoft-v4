@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../../link2.php';
 
 $database = new Database();
 $dbh = $database->connect();
@@ -28,7 +28,6 @@ try {
         'success' => true,
         'data' => $data ?: null
     ]);
-
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }

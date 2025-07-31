@@ -40,7 +40,7 @@
               <label>Accompany:</label><br>
               <input type="radio" name="accompany" value="0"> No
               <input type="radio" name="accompany" value="1"> Yes
-
+<!-- 
               <div class="form-group mt-3">
                 <label for="accompany_on">Visit on Conduct:</label>
                 <select class="form-control" id="accompany_on" name="accompany_on" required>
@@ -49,7 +49,7 @@
                   <option value="1">2nd conduct</option>
                   <option value="2">3rd conduct</option>
                 </select>
-              </div>
+              </div> -->
             </fieldset>
           </div>
 

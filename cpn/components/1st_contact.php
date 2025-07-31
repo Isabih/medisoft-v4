@@ -39,7 +39,7 @@ if ($client_id && $created_at) {
             <summary>
               <br>
               <!-- Prefilled and readonly -->
-              <input type="text" class="form-control mb-2" id="age_gestation" name="age_gestation" placeholder="Age Gestation" readonly value="<?= htmlspecialchars($age_gestation) ?>">
+              <!-- <input type="text" class="form-control mb-2" id="age_gestation" name="age_gestation" placeholder="Age Gestation" readonly value="<?= htmlspecialchars($age_gestation) ?>"> -->
 
               <input type="text" class="form-control" id="muac" name="muac" placeholder="Insert MUAC" required><br>
             </summary>
