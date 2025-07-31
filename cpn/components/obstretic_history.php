@@ -35,10 +35,10 @@
 
             <select class="form-control mb-2" id="martial_status" name="martial_status" required>
               <option value="" selected>-- Select marital status--</option>
-              <option value="1">Single</option>
-              <option value="2">Married</option>
-              <option value="3">Divorced</option>
-              <option value="4">Widower</option>
+              <option value="0">Single</option>
+              <option value="1">Married</option>
+              <option value="2">Divorced</option>
+              <option value="3">Widower</option>
             </select>
 
             <input type="null" class="form-control mb-2" id="gestite" name="gestite" placeholder="Gestite" required>

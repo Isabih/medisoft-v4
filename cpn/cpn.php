@@ -192,43 +192,43 @@ include 'php/fun-opd.php';
                                 ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName1Div-tab" style="height: 300px;">
+                                aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/obstretic_history.php';     ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: 300px;"> <br>
+                                aria-labelledby="v-GroupName2Div-tab" style="height: 320px;"> <br>
                               <?php
                                 require_once __DIR__ . '/components/accompaniment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: 300px;"> <br>
+                                aria-labelledby="v-GroupName3Div-tab" style="height: 320px;"> <br>
                                 <?php
                                 require_once __DIR__ . '/components/1st_contact.php'; ?>    
                             </div>
                             <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 300px;">
+                                aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
                                 <?php   
                                 require_once __DIR__ . '/components/other_contact.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
-                                aria-labelledby="v-GroupName5Div-tab" style="height: 300px;">
+                                aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/ppfp_counselling.php';  ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
-                                aria-labelledby="v-GroupName6Div-tab" style="height: 300px;">
+                                aria-labelledby="v-GroupName6Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/vaccination.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
-                                aria-labelledby="v-GroupName7Div-tab" style="height: 300px;">
+                                aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
                             <?php
                                 require_once __DIR__ . '/components/hiv_testing.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
-                                aria-labelledby="v-GroupName8Div-tab" style="height: 300px;">
+                                aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
                                <?php
                                 require_once __DIR__ . '/components/observation.php'; ?>    
                             </div>
