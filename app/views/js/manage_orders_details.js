@@ -24,7 +24,7 @@ async function fetchOrders(code, date, insu, cat) {
     if (tableBody) tableBody.innerHTML = "";
 
     const response = await fetch(
-      base_url +`app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
+      base_url + `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
     );
 
     const result = await response.json();
@@ -112,7 +112,7 @@ $(document).ready(function () {
     // alert(cat);
     // var percentage = $("#percentage").val(); // Retrieve percentage from hidden input
     // Load orders when the page loads
-    loadConsultOrders(code, date, service,base_url);
+    loadConsultOrders(code, date, service, base_url);
     loadExamOrders(code, date, service);
     loadDrugOrders(code, date, service);
     loadConsumOrders(code, date, service);
@@ -136,7 +136,7 @@ $(document).ready(function () {
       return;
     }
     const catPercent = parseFloat(cat) || 0;
-    const apiUrl = base_url +`app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+    const apiUrl = base_url + `app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
       clientId
     )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
       insurance
@@ -153,14 +153,21 @@ $(document).ready(function () {
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
         const totalAmbulance = parseFloat(data.total_ambulance) || 0;
         const percentage = parseFloat(data.percentage) || 1;
-        if(1 == 1){
-          const tm = parseFloat(data.total_to_be_paid) || 0;
-        } else {
+        // if (1 === 1) {
+          // const tm = parseFloat(data.total_to_be_paid) || 0;
+        // } else {
           const tm = parseFloat(data.tm) || 0;
-        }
+        // }
         setText("not_insured", totalNotInsured.toFixed(2));
         setText("ambulance", totalAmbulance.toFixed(2));
+         if(insurance === "MUSA" && percentage ===1 ) {
+          const tot = totalInsured / 0.10;
+        setText("total_insured", tot.toFixed(2));
+
+         } else{
+
         setText("total_insured", totalInsured.toFixed(2));
+         }
 
         if (insurance === "PRIVE") {
           const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
@@ -172,6 +179,8 @@ $(document).ready(function () {
         if (insurance === "PRIVE") {
           const tmSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("tm", tmSum.toFixed(2));
+        } else if(insurance === "MUSA" && percentage ===1 ) {
+          setText("tm",totalInsured.toFixed(2) )
         } else {
           setText("tm", tm.toFixed(2));
         }
@@ -182,13 +191,31 @@ $(document).ready(function () {
         if (insurance === "PRIVE") {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
-        } else {
+        } else if (insurance === "MUSA" && percentage ===1 ){
+          const assurance = totalInsured * 9;
+
+          setText("assurance", assurance.toFixed(2));
+        }
+        else {
           const assurance = totalInsured - tm;
           setText("assurance", assurance.toFixed(2));
         }
 
-        const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
-        alert(`Total to be paid: ${toBePaid.toFixed(2)} RWF`);
+        // const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
+        if (insurance === "PRIVE") {
+          toBePaid = totalInsured + totalNotInsured + totalAmbulance;
+        } else if (insurance === "MUSA") {
+          if (percentage === 1) {
+            toBePaid = totalNotInsured + totalAmbulance + totalInsured;
+          } else {
+            toBePaid = totalNotInsured + (percentage * totalInsured) + totalAmbulance;
+          }
+        } else {
+          toBePaid = totalNotInsured + tm + totalAmbulance;
+        }
+
+
+        alert(`Total to be paidsss: ${toBePaid.toFixed(2)} RWF ${percentage} TM ${tm} `);
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {
         const msgEl = document.getElementById("responseMsg");
@@ -236,10 +263,10 @@ $(document).ready(function () {
 
       try {
         const response = await fetch(
-          base_url +"app/api/insert_receipt.php",
+          base_url + "app/api/insert_receipt.php",
           {
             method: "POST",
-            headers: {"Content-Type": "application/json",},
+            headers: { "Content-Type": "application/json", },
             body: JSON.stringify(payload),
           }
         );
@@ -284,14 +311,14 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_consults.php",
+      url: base_url + "app/api/order_consults.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
       success: function (response) {
         // alert(response.message);
         $("#orderConsultForm")[0].reset();
-        loadConsultOrders(code, date, service,base_url);
+        loadConsultOrders(code, date, service, base_url);
         fetchOrders(code, date, insu, cat);
       },
       error: function () {
@@ -311,7 +338,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: base_url +`app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -382,7 +409,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_consums.php",
+      url: base_url + "app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -419,7 +446,7 @@ $(document).ready(function () {
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: base_url +`app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -475,7 +502,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_drugs.php",
+      url: base_url + "app/api/order_drugs.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -498,12 +525,12 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = base_url +`app/api/order_drugs.php?client_id=${encodeURIComponent(
+    const encodedUrl = base_url + `app/api/order_drugs.php?client_id=${encodeURIComponent(
       code
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: base_url +`app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDrugTable = $("#ordersDrugTable #medicines-data");
@@ -586,7 +613,7 @@ $(document).ready(function () {
     const formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_consums.php",
+      url: base_url + "app/api/order_consums.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -620,7 +647,7 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: base_url +`app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       contentType: "application/json",
       success: function (response) {
@@ -682,7 +709,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: base_url +"app/api/order_consums.php",
+              url: base_url + "app/api/order_consums.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -720,7 +747,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_act_medicals.php",
+      url: base_url + "app/api/order_act_medicals.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -739,7 +766,7 @@ $(document).ready(function () {
   });
   function loadActsOrders(code, date, service) {
     $.ajax({
-      url: base_url +`app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -788,7 +815,7 @@ $(document).ready(function () {
             };
 
             $.ajax({
-              url: base_url +"app/api/order_act_medicals.php",
+              url: base_url + "app/api/order_act_medicals.php",
               type: "PUT",
               contentType: "application/json",
               data: JSON.stringify(deletePayload),
@@ -832,7 +859,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_hospitalized.php",
+      url: base_url + "app/api/order_hospitalized.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -854,11 +881,11 @@ $(document).ready(function () {
       return;
     }
 
-    const url = base_url +`app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
+    const url = base_url + `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
     // console.log("Fetching hospitalized orders from:");
 
     $.ajax({
-      url: base_url +`app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         console.log("Hospitalized order response:", response);
@@ -929,7 +956,7 @@ $(document).ready(function () {
     var formData = JSON.stringify(Object.fromEntries(new FormData(this)));
 
     $.ajax({
-      url: base_url +"app/api/order_ambulance.php",
+      url: base_url + "app/api/order_ambulance.php",
       type: "POST",
       contentType: "application/json",
       data: formData,
@@ -948,7 +975,7 @@ $(document).ready(function () {
   });
   function loadAmbOrders(code, date, service) {
     $.ajax({
-      url: base_url +`app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      url: base_url + `app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -1002,7 +1029,7 @@ $(document).ready(function () {
     };
 
     $.ajax({
-      url: base_url +"app/api/order_ambulance.php",
+      url: base_url + "app/api/order_ambulance.php",
       type: "PUT",
       contentType: "application/json",
       data: JSON.stringify(deletePayload),
@@ -1140,7 +1167,7 @@ $(document).ready(function () {
 
             try {
               const response = await fetch(
-                base_url +"app/api/insert_receipt.php",
+                base_url + "app/api/insert_receipt.php",
                 {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -1198,7 +1225,7 @@ $(document).ready(function () {
 
             try {
               const tmResponse = await fetch(
-                base_url +`app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
+                base_url + `app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
               );
               const tmData = await tmResponse.json();
 
@@ -1222,7 +1249,7 @@ $(document).ready(function () {
                   };
 
                   const insertResp = await fetch(
-                    base_url +"app/api/insert_tm_other_insurance.php",
+                    base_url + "app/api/insert_tm_other_insurance.php",
                     {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
@@ -1302,7 +1329,7 @@ $(document).ready(function () {
       const formData = new URLSearchParams(data).toString();
 
       const response = await fetch(
-        base_url +"app/api/insert_tm.php",
+        base_url + "app/api/insert_tm.php",
         {
           method: "POST",
           headers: {
