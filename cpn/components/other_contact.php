@@ -2,17 +2,6 @@
 include_once '../../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
-$age_gestation = "";
-
-if ($client_id && $created_at) {
-  $stmt = $conn->prepare("SELECT age_gestation FROM cpns WHERE client_id = ? LIMIT 1");
-  $stmt->bind_param("s", $client_id);
-  $stmt->execute();
-  $result = $stmt->get_result();
-  if ($row = $result->fetch_assoc()) {
-    $age_gestation = $row['age_gestation'];
-  }
-}
 ?>
 
 <!DOCTYPE html>
@@ -99,10 +88,16 @@ if ($client_id && $created_at) {
             <td><b>Urinary infection</b> </td>
           </tr>
           <tr style="font-size: small;">
-            <td>first contact</td>
-            <td>nothing</td>
-            <td>yes</td>
-            <td>no</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr style="font-size: small;">
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
           </tr>
         </table>
       </section>
@@ -111,124 +106,125 @@ if ($client_id && $created_at) {
   </div>
 
   <script>
-  function getHealthInfoData() {
+  document.addEventListener("DOMContentLoaded", () => {
+    const clientId = new URLSearchParams(window.location.search).get('client_id');
     const form = document.getElementById("healthInfoForm");
-
-    return {
-      client_id: document.getElementById("client_id")?.value || "",
-      contact: document.getElementById("contact")?.value || "",
-      risk: document.getElementById("risk")?.value || "",
-      urinary: form.querySelector('input[name="urinary"]:checked')?.value || "",
-      pofa: form.querySelector('input[name="pofa"]:checked')?.value || ""
-    };
-  }
-
-  function showFeedback(message, type) {
     const feedback = document.getElementById("feedback");
-    feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-    setTimeout(() => {
-      feedback.innerHTML = "";
-    }, 3000);
-  }
 
-  function submitHealthInfo() {
-    const jsonData = getHealthInfoData();
-
-    if (!jsonData.contact || !jsonData.risk || jsonData.urinary === "" || jsonData.pofa === "") {
-      showFeedback("❌ Please complete all fields.", "danger");
+    if (!clientId) {
+      feedback.innerHTML = `<div class="alert alert-danger">Missing client_id in URL</div>`;
       return;
     }
 
-    fetch("obstrestic.php", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(jsonData)
-    })
-      .then(res => res.json())
-      .then(response => {
-        if (response.success) {
-          showFeedback("✅ " + response.message, "success");
-          loadHealthInfoTable(); // Refresh table with latest data
-        } else {
-          showFeedback("❌ " + response.message, "danger");
-        }
+    // Get form data
+    function collectFormData() {
+      return {
+        client_id: clientId,
+        contact: document.getElementById("contact").value,
+        risk: document.getElementById("risk").value,
+        urinary: form.querySelector('input[name="urinary"]:checked')?.value || "",
+        pofa: form.querySelector('input[name="pofa"]:checked')?.value || ""
+      };
+    }
+
+    // Submit data to PHP
+    function submitFormData() {
+      const data = collectFormData();
+
+      if (!data.contact || !data.risk || data.urinary === "" || data.pofa === "") {
+        showFeedback("❌ Please complete all fields.", "danger");
+        return;
+      }
+
+      fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
       })
-      .catch(err => {
-        console.error("Fetch Error:", err);
-        showFeedback("❌ Submission failed. Please try again.", "danger");
-      });
-  }
+        .then(res => res.json())
+        .then(response => {
+          if (response.success) {
+            showFeedback("✅ " + response.message, "success");
+            loadTableData(); // Refresh table
+          } else {
+            showFeedback("❌ " + response.message, "danger");
+          }
+        })
+        .catch(error => {
+          console.error("Error submitting:", error);
+          showFeedback("❌ Submission failed.", "danger");
+        });
+    }
 
-  function populateHealthInfo() {
-    const clientId = document.getElementById("client_id")?.value || "";
-    if (!clientId) return;
+    // Load saved data
+    function fetchFormData() {
+      fetch(`http://localhost/hie/medisoft/app/api/cpn/obstretic_display.php?client_id=${clientId}`)
+        .then(res => res.json())
+        .then(response => {
+          if (response.success && response.data) {
+            const d = response.data;
+            document.getElementById("contact").value = d.contact ?? "";
+            document.getElementById("risk").value = d.risk ?? "";
 
-    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
-      .then(res => res.json())
-      .then(response => {
-        if (response.success && response.data) {
-          const data = response.data;
+            const urinary = form.querySelector(`input[name="urinary"][value="${d.urinary}"]`);
+            if (urinary) urinary.checked = true;
 
-          document.getElementById("contact").value = data.contact ?? "";
-          document.getElementById("risk").value = data.risk ?? "";
+            const pofa = form.querySelector(`input[name="pofa"][value="${d.pofa}"]`);
+            if (pofa) pofa.checked = true;
+          }
+        })
+        .catch(err => console.error("Fetch form data error:", err));
+    }
 
-          const urinary = document.querySelector(`input[name="urinary"][value="${data.urinary}"]`);
-          if (urinary) urinary.checked = true;
+    // Load table records
+    function loadTableData() {
+      fetch(`obstrestic.php?client_id=${clientId}&load=table`)
+        .then(res => res.json())
+        .then(response => {
+          if (response.success && Array.isArray(response.tableData)) {
+            const rows = response.tableData.map(row => `
+              <tr style="font-size: small;">
+                <td>${row.contact}</td>
+                <td>${row.risk}</td>
+                <td>${row.pofa == 1 ? "Yes" : "No"}</td>
+                <td>${row.urinary == 1 ? "Yes" : "No"}</td>
+              </tr>
+            `).join("");
 
-          const pofa = document.querySelector(`input[name="pofa"][value="${data.pofa}"]`);
-          if (pofa) pofa.checked = true;
-        }
-      })
-      .catch(err => console.error("Fetch error:", err));
-  }
+            const header = `
+              <tr style="font-size: small;">
+                <td><b>Contact number</b></td>
+                <td><b>risk factor</b></td>
+                <td><b>Provision of folic acid</b></td>
+                <td><b>Urinary infection</b></td>
+              </tr>
+            `;
 
-  function loadHealthInfoTable() {
-    const clientId = document.getElementById("client_id")?.value || "";
-    if (!clientId) return;
+            const table = document.querySelector("section.form-section table");
+            table.innerHTML = header + rows;
+          }
+        })
+        .catch(err => console.error("Table load error:", err));
+    }
 
-    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}&load=table`)
-      .then(res => res.json())
-      .then(response => {
-        if (response.success && response.tableData && Array.isArray(response.tableData)) {
-          const tableHTML = response.tableData.map(row => `
-            <tr style="font-size: small;">
-              <td>${row.contact}</td>
-              <td>${row.risk}</td>
-              <td>${row.pofa == "1" ? "Yes" : "No"}</td>
-              <td>${row.urinary == "1" ? "Yes" : "No"}</td>
-            </tr>
-          `).join("");
+    // Show feedback
+    function showFeedback(message, type) {
+      feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+      setTimeout(() => feedback.innerHTML = "", 3000);
+    }
 
-          const tableBody = `
-            <tr style="font-size: small;">
-              <td><b>Contact number</b></td>
-              <td><b>risk factor</b></td>
-              <td><b>Provision of folic acid</b></td>
-              <td><b>Urinary infection</b></td>
-            </tr>
-            ${tableHTML}
-          `;
-
-          document.querySelector("section.form-section table").innerHTML = tableBody;
-        }
-      })
-      .catch(err => console.error("Table fetch error:", err));
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("healthInfoForm");
-    const fields = form.querySelectorAll('select, textarea, input[type=radio]');
-
-    fields.forEach(field => {
-      field.addEventListener("change", submitHealthInfo);
+    // Attach change event
+    const inputs = form.querySelectorAll("select, textarea, input[type=radio]");
+    inputs.forEach(input => {
+      input.addEventListener("change", submitFormData);
     });
 
-    populateHealthInfo(); // Prefill saved data
-    loadHealthInfoTable(); // Load saved table
+    fetchFormData();    // Load existing form values
+    loadTableData();    // Load table history
   });
 </script>
 
+
 </body>
+
 </html>
