@@ -77,86 +77,97 @@
     </form>
   </div>
 
-  <script>
-    const form = document.getElementById('obstetricForm');
-    const feedback = document.getElementById('feedback');
+<script>
+  const form = document.getElementById('obstetricForm');
+  const feedback = document.getElementById('feedback');
 
-    // Get client_id from URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const clientId = urlParams.get('client_id');
+  const urlParams = new URLSearchParams(window.location.search);
+  const clientId = urlParams.get('client_id');
 
-    console.log('Client ID from URL:', clientId);
+  // Set hidden input (if exists)
+  const clientInput = document.getElementById('client_id');
+  if (clientInput && clientId) {
+    clientInput.value = clientId;
+  }
 
-    // Set client_id into the hidden input if it exists
-    const clientInput = document.getElementById('client_id');
-    if (clientInput && clientId) {
-      clientInput.value = clientId;
-    }
+  // Auto-fetch and populate saved data
+  if (clientId) {
+    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) {
+          const savedData = data.data;
+          Object.entries(savedData).forEach(([key, value]) => {
+            const input = form.querySelector(`[name="${key}"]`);
+            if (input) {
+              if (input.type === 'radio' || input.type === 'checkbox') {
+                const match = form.querySelector(`[name="${key}"][value="${value}"]`);
+                if (match) match.checked = true;
+              } else {
+                input.value = value;
+              }
+            }
+          });
+        }
+      });
+  }
 
-    form.querySelectorAll('input, select').forEach(element => {
-      element.addEventListener('change', submitForm);
+  // Submit on input change
+  form.querySelectorAll('input, select').forEach(element => {
+    element.addEventListener('change', submitForm);
+  });
+
+  function submitForm() {
+    const formData = new FormData(form);
+    const jsonData = {};
+
+    formData.forEach((value, key) => {
+      jsonData[key] = value;
     });
 
-    function submitForm() {
-      const formData = new FormData(form);
-      const jsonData = {};
+    if (!jsonData.client_id && clientId) {
+      jsonData.client_id = clientId;
+    }
 
-      formData.forEach((value, key) => {
-        jsonData[key] = value;
+    if (!jsonData.client_id) {
+      showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
+      return;
+    }
+
+    fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(jsonData)
+      })
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.text();
+      })
+      .then(text => {
+        try {
+          const data = JSON.parse(text);
+          if (data.success) {
+            showFeedback('✅ ' + data.message, 'success');
+          } else {
+            showFeedback('❌ ' + data.message, 'danger');
+          }
+        } catch (err) {
+          showFeedback('❌ Invalid server response.', 'info');
+        }
+      })
+      .catch(error => {
+        showFeedback('❌ Error submitting data.', 'info');
       });
+  }
 
-      // Inject client_id from URL in case it's not in the formData
-      if (!jsonData.client_id && clientId) {
-        jsonData.client_id = clientId;
-      }
+  function showFeedback(message, type) {
+    feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+    setTimeout(() => {
+      feedback.innerHTML = '';
+    }, 3000);
+  }
+</script>
 
-      if (!jsonData.client_id) {
-        showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
-        return;
-      }
-
-      console.log('Sending JSON:', jsonData);
-
-      fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(jsonData)
-        })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          return response.text();
-        })
-        .then(text => {
-          try {
-            const data = JSON.parse(text);
-            console.log('Response:', data);
-            if (data.success) {
-              showFeedback('✅ ' + data.message, 'success');
-            } else {
-              showFeedback('❌ ' + data.message, 'danger');
-            }
-          } catch (err) {
-            console.error('Invalid JSON response:', text);
-            showFeedback('❌ Server returned invalid JSON.', 'info');
-          }
-        })
-        .catch(error => {
-          console.error('Fetch error:', error);
-          showFeedback('❌ Error submitting data. Please try again.', 'info');
-        });
-    }
-
-    function showFeedback(message, type) {
-      feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-      setTimeout(() => {
-        feedback.innerHTML = '';
-      }, 3000);
-    }
-  </script>
 
 
 </body>
