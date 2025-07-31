@@ -168,7 +168,10 @@ try {
 
   if ($insu == 'PRIVE') {
     $tm = 0;
-  } elseif ($insu == 'MUSA') {
+  } elseif ($insu== 'MUSA' && $percentage ==1){
+    $tm = $total_insured;
+  }
+  elseif ($insu == 'MUSA') {
     $tm = $tmRow ? floatval($tmRow['unityp']) : 0;
   } else {
     $tm = round($total_insured * ($categorie / 100), 2);
@@ -177,7 +180,7 @@ try {
   if ($insu == 'PRIVE') {
     $total_to_be_paid = $total_insured + $total_not_insured + $tm_ambulance_amount;
   } elseif ($insu == 'MUSA' && $percentage == 1) {
-    $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount + $total_insured;
+    $total_to_be_paid = $total_not_insured  + $tm_ambulance_amount + $total_insured;
   } else {
     $total_to_be_paid = $total_not_insured + $tm + $tm_ambulance_amount ;
   }

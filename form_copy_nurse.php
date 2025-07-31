@@ -1487,12 +1487,32 @@ $service = $_GET['service'];
                 <th></th>
                 <th></th>
             </tr>
-
+					<!-- fetching percentage -->
+					 <?php
+					 // fetch percentage from address
+					 $stmt = $link->prepare("SELECT percentage FROM address WHERE address_id = 1");
+						if (!$stmt) {
+							die("Prepare failed: " . $link->error);
+						}
+						$stmt->execute();
+						$result = $stmt->get_result();
+						$address = $result->fetch_assoc();
+						if (!$address) {
+							throw new Exception("Address not found");
+						}
+						$percentage = $address['percentage'];
+					 ?>
             <tr>
                 <th colspan="2" style="margin-top:2%">
                     <table cellspacing="0" style="border-collapse:collapse; width:90%;" border="1" cellpadding="0">
                         <tr>
-                            <th colspan="16">Total amount billed/Montant total facture (100%)</th>
+							<?php
+							if($percentage == 1){
+								echo' <th colspan="16">Total amount billed/Montant total facture (10%)'. $percentage.'</th>';
+							} else echo'<th colspan="16">Total amount billed/Montant total facture (100%)</th>';
+
+
+							?>
                             <th>
                                 <center><b>
                                         <?php
