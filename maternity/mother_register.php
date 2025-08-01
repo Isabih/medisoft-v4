@@ -91,11 +91,23 @@
             </select>
           </div>
         </div>
-
-        <div class="submit-container">
-          <button type="submit" class="submit-btn">.Proceed</button>
-        </div>
       </form>
     </div>
+ <?php
+// Ensure these are set
+$client_id = $_GET['client_id'] ?? null;
+$service = $_GET['service'] ?? 5;
+$date = $_GET['date'] ?? date('Y-m-d');
+?>
+
+<!-- Then include the invoice -->
+<div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
+    
+    <?php
+    require __DIR__ . '/../app/views/manage_invoice.php';
+    ?>
+</div>
+
+
   </div>
 </div>
