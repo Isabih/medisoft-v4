@@ -83,20 +83,30 @@
           </div>
 
           <div class="form-group">
-            <label for="height">Taille / Height (cm)</label>
+            <label for="height">Height (cm)</label>
             <input type="number" id="height" name="height" min="20" max="70" required>
           </div>
 
           <div class="form-group">
-            <label for="weight">Poids à la naissance / Weight at birth (kg)</label>
+            <label for="weight">Weight at birth (kg)</label>
             <input type="number" step="0.01" id="weight" name="weight" min="0.5" max="6" required>
           </div>
         </div>
-
-        <div class="submit-container">
-          <button type="submit" class="submit-btn">Submit Newborn Info</button>
-        </div>
       </form>
     </div>
+     <?php
+// Ensure these are set
+$client_id = $_GET['client_id'] ?? null;
+$service = $_GET['service'] ?? 5;
+$date = $_GET['date'] ?? date('Y-m-d');
+?>
+
+<!-- Then include the invoice -->
+<div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
+    
+    <?php
+    require __DIR__ . '/../app/views/manage_invoice.php';
+    ?>
+</div>
   </div>
 </div>

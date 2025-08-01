@@ -13,7 +13,7 @@
           
           <div class="form-group">
             <label for="delivery_mode">
-              Mode d’accouchement / Mode of delivery:<br>
+              Mode of delivery:<br>
               <small>en haut 1er né, en bas 2ème né</small>
             </label>
             <input type="text" id="delivery_mode" name="delivery_mode" required>
@@ -21,7 +21,7 @@
 
           <div class="form-group">
             <label class="radio-group-label">
-              Lieu d’accouchement / Delivery location
+               Delivery location
               <br><small>H: Home; F: Fosa/Facility</small>
             </label>
             <div class="radio-container">
@@ -32,7 +32,7 @@
 
           <div class="form-group">
             <label for="complications">
-              Complications pendant le travail, l’accouchement ou 24 après l’accouchement /
+            
               Complications to mother or to newborn during labor, delivery or 24 hours after delivery
             </label>
             <input type="text" id="complications" name="complications" required>
@@ -50,7 +50,7 @@
 
           <div class="form-group">
             <label class="radio-group-label">
-              Qualification du soignant qui a dirigé l’accouchement /
+            
               Qualification of provider who conducted delivery
               <br><small>(D = Doctor, M = Midwife, N = Nurse)</small>
             </label>
@@ -63,7 +63,7 @@
 
           <div class="form-group">
             <label class="radio-group-label">
-              L’oxytocin administré après l’accouchement (Y/N) /
+          
               Oxytocin immediately after birth
             </label>
             <div class="radio-container">
@@ -74,10 +74,22 @@
 
         </div>
 
-        <div class="submit-container">
-          <button type="submit" class="submit-btn">Proceed</button>
-        </div>
+       
       </form>
     </div>
+     <?php
+// Ensure these are set
+$client_id = $_GET['client_id'] ?? null;
+$service = $_GET['service'] ?? 5;
+$date = $_GET['date'] ?? date('Y-m-d');
+?>
+
+<!-- Then include the invoice -->
+<div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
+    
+    <?php
+    require __DIR__ . '/../app/views/manage_invoice.php';
+    ?>
+</div>
   </div>
 </div>
