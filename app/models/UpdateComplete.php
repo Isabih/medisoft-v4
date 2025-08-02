@@ -169,8 +169,7 @@ class Complete
 				return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
 			}
 
-			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) 
-				VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
+			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 
 			$stmt = $this->db->prepare($sql);
 
@@ -235,7 +234,7 @@ class Complete
 	public function checkTmExists($client_id, $item, $date)
 	{
 		try {
-			$sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			$sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date AND deleted = 0";
 			$stmt = $this->db->prepare($sql);
 			$stmt->execute([
 				':client_id' => $client_id,
