@@ -53,6 +53,18 @@
     ini_set('memory_limit', '5000M');
     ini_set('max_execution_time', 0);
     error_reporting(1 | 0);
+  $service = isset($_POST['service']) ? intval($_POST['service']) :
+           (isset($_GET['service']) ? intval($_GET['service']) : 10);
+$os = $service;
+
+$today = date('Y-m-d');
+$p1 = $_POST['p1'] ?? $today;
+$p2 = $_POST['p2'] ?? $today;
+
+
+// Only run report if submitted
+$show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
+
     ?>
     <h3 class="text-center">Registre des Consultations Externes(Register for out Patient Department)</h3>
     <!-- Table Data -->
@@ -63,6 +75,43 @@
             id="myInput" onkeyup='tableSearch()' placeholder="search client by code">
         <button class="button" style="background-color: green; "><span><a href="export.php"
                     style="text-decoration:none; color: #fff;">Report Excel</a></span></button>
+                    <!--  -->
+                    <h2>choose</h2>
+       <?php
+
+?>
+
+<form method="POST" action="" style=" width: 10%; padding: 15px; border: 1px solid #ccc; border-radius: 8px; background-color: #f9f9f9;">
+    <table style="width:45%;">
+        <tr>
+            <td>
+                <label><strong>From Date:</strong></label><br />
+                <input type="date" name="p1" value="<?= htmlspecialchars($p1) ?>" required />
+            </td>
+            <td>
+                <label><strong>To Date:</strong></label><br />
+                <input type="date" name="p2" value="<?= htmlspecialchars($p2) ?>" required />
+            </td>
+            <td style="vertical-align: bottom; padding-bottom: 5px;">
+                <button type="submit" style="margin-top: 2px; padding: 8px 16px; background-color: #007BFF; color: white; border: none; border-radius: 4px;">Generate</button>
+            </td>
+        </tr>
+    </table>
+</form>
+
+
+<?php if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($p1) && !empty($p2)): ?>
+  
+
+    <div style=" margin-top: 20px;">
+        <strong>Showing report from:</strong>
+        <?php echo htmlspecialchars($p1); ?> <strong>to</strong> <?php echo htmlspecialchars($p2) ; ?>
+    </div>
+<?php endif; ?>
+
+
+       
+        
         <table border="1" class="table" id="myTable" data-filter-control="true" data-show-search-clear-button="true"
             cellspacing="0" cellpadding="0">
             <tr>
@@ -154,13 +203,14 @@
             <?php
             include(__DIR__ . '/link.php');
             
+            
             $i = 0;
             $k = 0;
             $a = 0;
-            $p1 = $_POST['p1'];
-            $p2 = $_POST['p2'];
+            $p1 = $_POST['p1'] ?? date('Y-m-d');
+            $p2 = $_POST['p2'] ?? date('Y-m-d');
            
-            $service = $_POST['service'];
+            $service = $_POST['service'] ?? $_GET['service'] ?? 10;
             if ($service == 1) {
                 $os = 1; //PCME
             } elseif ($service == 2) {

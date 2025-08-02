@@ -72,8 +72,8 @@ class Complete
 			]);
 			$existingOrderId = $checkStmt->fetchColumn();
 
-			// Only insert TM item if not already exists and unityp > 0
-			if (!$existingOrderId && strpos($item, 'TM-') === 0 && $unityp > 0) {
+			if (!$existingOrderId) {
+				// Insert only if 'TM-MUSA' doesn't already exist
 				$insertSql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 				$insertStmt = $this->db->prepare($insertSql);
 				$insertStmt->execute([
@@ -117,8 +117,7 @@ class Complete
 			$last = $stmt->fetch(PDO::FETCH_ASSOC);
 			$new_receipt_id = $last['last_id'] ? $last['last_id'] + 1 : 1;
 
-			// Get all finished orders for this client on this date
-			$orders = $this->db->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished'");
+			$orders = $this->db->prepare("SELECT order_id FROM orders WHERE client_id = :client_id AND date = :date AND status = 'finished' AND deleted = 0");
 			$orders->execute([':client_id' => $client_id, ':date' => $date]);
 			$orderList = $orders->fetchAll(PDO::FETCH_COLUMN);
 
@@ -192,8 +191,7 @@ class Complete
 				return ['status' => 'error', 'message' => 'Duplicate entry: already submitted for TM this date.'];
 			}
 
-			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) 
-				VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
+			$sql = "INSERT INTO orders (client_id, voucher_no, item, type, unityp, quantity, service, period, date, status, insured, user) VALUES (:client_id, :voucher_no, :item, :type, :unityp, :quantity, :service, :period, :date, :status, :insured, :user)";
 
 			$stmt = $this->db->prepare($sql);
 
@@ -258,7 +256,7 @@ class Complete
 	public function checkTmExists($client_id, $item, $date)
 	{
 		try {
-			$sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date";
+			$sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date AND deleted = 0";
 			$stmt = $this->db->prepare($sql);
 			$stmt->execute([
 				':client_id' => $client_id,
