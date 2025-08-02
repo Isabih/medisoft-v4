@@ -23,7 +23,7 @@ function input_box($link, $pcmid, $code, $date)
     if (isset($code)) {
         // include(__DIR__ . '/../link.php');
         echo ' <input type="text" style="width:45px;padding:6px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $pcmid . '" name="' . $pcmid . '" 
-                    onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
+                    onchange="updatePoidsAPI(this.value,this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false)"';
         $select = "SELECT * FROM evaluations WHERE client_id='$code' AND date='$date' AND pcmid=$pcmid";
         $retval_select = mysqli_query($link, $select);
         if ($qry_ret = mysqli_num_rows($retval_select) > 0) {

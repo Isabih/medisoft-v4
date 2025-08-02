@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+// error reporting script
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 session_start();
 
 if (!$_SESSION['valid_user']) {
@@ -181,6 +185,48 @@ function red_check_box($date, $code, $checked, $disabled)
               ,&nbsp;&nbsp;
               Poids:
               <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+              <!--  scripts to update Poids -->
+              <script>
+                function updatePoidsAPI(value, type, date, client, service) {
+                  $.ajax({
+                    url: base_url + "APIs/pcm/updatePoids.php",
+                    type: "GET",
+                    data: {
+                      value: value,
+                      type: type,
+                      date: date,
+                      client: clientId,
+                      service: service
+                    },
+                    success: function(response) {
+                      console.log("Poids updated: " + response.message + " client: " + clientId + ", service: " + service + ", date: " + date);
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      alert("Error updating Poids: " + errorThrown);
+                    }
+                  });
+                }
+                // On page load, retrieve the existing Poids and pre-fill the input box.
+                $(document).ready(function() {
+                  $.ajax({
+                    url: base_url + "APIs/pcm/updatePoids.php",
+                    type: "GET",
+                    data: "action=get" +
+                      "&date=" + "<?= $date ?>" +
+                      "&client=" + "<?= $code ?>" +
+                      "&service=" + "<?= $service ?>",
+                    success: function(response) {
+                      if (response.status === 'success' && response.poids !== null) {
+                        $("#pcm7").val(response.poids);
+                      }
+                    },
+                    error: function(jXHR, textStatus, errorThrown) {
+                      console.log("Error retrieving Poids: " + errorThrown);
+                    }
+                  });
+                });
+              </script>
+
               NC:
               <input type="radio" name="nac_selection" id="pcm2"
                 onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -239,7 +285,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 const date = '<?= $date ?>';
 
                 function updateTailleAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTaille.php", {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -250,7 +296,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchTaille() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTaille.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTaille.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -272,7 +318,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="number" id="temperatureInput" value="" onchange="updateTemperatureAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;"> &deg;C
               <script>
                 function updateTemperatureAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTemperature.php", {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -283,7 +329,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchTemperature() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateTemperature.php`, {
+                  $.get(base_url + "/APIs/pcm/updateTemperature.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -306,7 +352,7 @@ function red_check_box($date, $code, $checked, $disabled)
               <input type="number" id="oxygenInput" value="" onchange="updateOxygenAPI(this.value)" style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
               <script>
                 function updateOxygenAPI(val) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                  $.get(base_url+"/APIs/pcm/updateOxygen.php", {
                     value: val,
                     client: clientId,
                     service: serviceId,
@@ -317,7 +363,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchOxygen() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateOxygen.php`, {
+                  $.get(base_url+ "/APIs/pcm/updateOxygen.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
@@ -340,7 +386,7 @@ function red_check_box($date, $code, $checked, $disabled)
 
               <script>
                 function updateChwTransfer(checked) {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                  $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
                     value: checked ? 1 : 0,
                     client: clientId,
                     service: serviceId,
@@ -351,7 +397,7 @@ function red_check_box($date, $code, $checked, $disabled)
                 }
 
                 function fetchChwTransfer() {
-                  $.get(`http://localhost/medisoft/APIs/pcm/updateChwTransfer.php`, {
+                  $.get(base_url + "/APIs/pcm/updateChwTransfer.php", {
                     action: 'get',
                     client: clientId,
                     service: serviceId,
