@@ -75,11 +75,11 @@ if (isset($_POST['paid'])) {
 					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
 					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
 					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
+					<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
 					
 					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
-						<div><strong>TOTAL DUE:</strong> <span id="tot-due-amount">0 RWF</span></div>
 					<?php endif; ?>
 				</div>
 
@@ -117,6 +117,10 @@ if (isset($_POST['paid'])) {
 				const tmAmount = document.getElementById("tm-amount").textContent.trim();
 				const tmValue = parseInt(tmAmount, 10) || 0;
 
+				const tmAmb = document.getElementById("tm-ambulance-amount").textContent.trim();
+				const tmAmbValue = parseInt(tmAmb, 10) || 0;
+
+
 				if (!client_id || !receipt_date || !service || !user || !insu || cat === undefined) {
 					alert("Missing required information.");
 					return;
@@ -131,8 +135,10 @@ if (isset($_POST['paid'])) {
 					tm_type,
 					tm_item,
 					unityp: tmValue,
+					ambulance: tmAmbValue,
 					cat
 				}).toString();
+				alert("🧾 Sending data to API: " + formData);
 
 				try {
 					const response = await fetch(`${base_url}app/api/insert_tm_and_receipt.php`, {
