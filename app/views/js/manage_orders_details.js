@@ -155,11 +155,20 @@ $(document).ready(function () {
         const totalInsured = parseFloat(data.total_insured) || 0;
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
         const totalAmbulance = parseFloat(data.total_ambulance) || 0;
+        const percentage = parseFloat(data.percentage) || 1;
+        // if (1 === 1) {
+        // const tm = parseFloat(data.total_to_be_paid) || 0;
+        // } else {
         const tm = parseFloat(data.tm) || 0;
-
+        // }
         setText("not_insured", totalNotInsured.toFixed(2));
         setText("ambulance", totalAmbulance.toFixed(2));
-        setText("total_insured", totalInsured.toFixed(2));
+        if (insurance === "MUSA" && percentage === 1) {
+          const tot = totalInsured / 0.1;
+          setText("total_insured", tot.toFixed(2));
+        } else {
+          setText("total_insured", totalInsured.toFixed(2));
+        }
 
         if (insurance === "PRIVE") {
           const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
@@ -171,6 +180,8 @@ $(document).ready(function () {
         if (insurance === "PRIVE") {
           const tmSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("tm", tmSum.toFixed(2));
+        } else if (insurance === "MUSA" && percentage === 1) {
+          setText("tm", totalInsured.toFixed(2));
         } else {
           setText("tm", tm.toFixed(2));
         }
@@ -181,16 +192,34 @@ $(document).ready(function () {
         if (insurance === "PRIVE") {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
+        } else if (insurance === "MUSA" && percentage === 1) {
+          const assurance = totalInsured * 9;
+
+          setText("assurance", assurance.toFixed(2));
         } else {
           const assurance = totalInsured - tm;
           setText("assurance", assurance.toFixed(2));
         }
 
-        const toBePaid =
-          insurance === "PRIVE"
-            ? totalInsured + totalNotInsured + totalAmbulance
-            : totalNotInsured + tm + totalAmbulance;
+        // const toBePaid = insurance === "PRIVE" ? totalInsured + totalNotInsured + totalAmbulance : totalNotInsured + tm + totalAmbulance;
+        if (insurance === "PRIVE") {
+          toBePaid = totalInsured + totalNotInsured + totalAmbulance;
+        } else if (insurance === "MUSA") {
+          if (percentage === 1) {
+            toBePaid = totalNotInsured + totalAmbulance + totalInsured;
+          } else {
+            toBePaid =
+              totalNotInsured + percentage * totalInsured + totalAmbulance;
+          }
+        } else {
+          toBePaid = totalNotInsured + tm + totalAmbulance;
+        }
 
+        alert(
+          `Total to be paidsss: ${toBePaid.toFixed(
+            2
+          )} RWF ${percentage} TM ${tm} `
+        );
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {
         const msgEl = document.getElementById("responseMsg");
