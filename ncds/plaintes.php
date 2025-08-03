@@ -127,7 +127,7 @@ if (empty($initial)) {
   $sql = "SELECT DISTINCT p.plainte FROM ncds nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.vitael_id = ? AND nc.date = (SELECT MAX(date) FROM ncds WHERE client_id = ? AND vitael_id = ? AND nc.date = ?) ORDER BY p.plainte ASC";
 
   $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id, $date_sql);
+  mysqli_stmt_bind_param($stmt, "sisis", $code, $ind_id, $code, $ind_id, $date_sql);
   mysqli_stmt_execute($stmt);
   $res = mysqli_stmt_get_result($stmt);
 
