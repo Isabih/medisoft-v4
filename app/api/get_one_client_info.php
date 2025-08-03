@@ -111,15 +111,19 @@ function getLabResultsCount($link, $date, $service_id)
 
 function getClientsWithDiagnosis($link, $client_id)
 {
-  $client_id = intval($client_id); // basic sanitization to prevent SQL injection
+  $client_id = intval($client_id); // Prevent SQL injection
 
-  $sql = "SELECT DISTINCT CASE value 
-  WHEN 1 THEN 'Asthma' 
-  WHEN 2 THEN 'Diabetes' 
-  WHEN 3 THEN 'Heart Failure' 
-  WHEN 4 THEN 'Hypertension' ELSE 'Other' END AS diagnosis 
-  FROM ncds 
-  WHERE client_id = $client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4)";
+  $sql = "SELECT DISTINCT 
+            CASE value 
+              WHEN 1 THEN 'Asthma' 
+              WHEN 2 THEN 'Diabetes' 
+              WHEN 3 THEN 'Heart Failure' 
+              WHEN 4 THEN 'Hypertension' 
+              ELSE 'Other' 
+            END AS diagnosis 
+          FROM ncds 
+          WHERE client_id = $client_id 
+            AND vitael_id = 19";
 
   $result = mysqli_query($link, $sql);
 
@@ -132,7 +136,6 @@ function getClientsWithDiagnosis($link, $client_id)
 
   return $diagnoses;
 }
-
 
 function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null)
 {
