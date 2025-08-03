@@ -51,6 +51,7 @@
               include '../../link.php';
               ?>
 
+              <!-- ... HTML table setup ... -->
               <table style="width:99%" border="1" class="table table-bordered table-sm bg-white">
                 <tr>
                   <th colspan="40" style="text-align:center;">ASTHMA</th>
@@ -77,34 +78,29 @@
                 <?php
                 $i = 0;
                 $stmt_patients = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary
-                FROM ncds n
-                LEFT JOIN patients p ON n.client_id = p.patient_id
-                WHERE n.vitael_id = 19 AND n.value = 1
-                ");
+    FROM ncds n
+    LEFT JOIN patients p ON n.client_id = p.patient_id
+    WHERE n.vitael_id = 19 AND n.value = 1");
 
                 while ($patientRow = mysqli_fetch_assoc($stmt_patients)) :
                   $i++;
                   $patientId = $patientRow['patient_id'];
                   $beneficiary = htmlspecialchars($patientRow['beneficiary']);
 
-                  // Get latest diagnosis date
                   $res_date = mysqli_query($link, "SELECT MAX(date) AS date 
-                  FROM ncds 
-                  WHERE client_id = '$patientId' AND vitael_id = 19 AND value = 1
-                  ");
+      FROM ncds 
+      WHERE client_id = '$patientId' AND vitael_id = 19 AND value = 1");
                   $dateRow = mysqli_fetch_assoc($res_date);
                   $date = htmlspecialchars($dateRow['date'] ?? '-');
 
-                  // Initialize data arrays
                   $monthlyVitalsByMois = array_fill(0, 37, '');
                   $monthlyPressure = array_fill(0, 37, []);
                   $finalMonthlyTTT = [];
 
-                  // Fetch classification
+                  // Classifications
                   $res_class = mysqli_query($link, "SELECT mois, value 
-                    FROM ncds 
-                    WHERE client_id = '$patientId' AND vitael_id = 17 
-                  ");
+      FROM ncds 
+      WHERE client_id = '$patientId' AND vitael_id = 17");
                   while ($row = mysqli_fetch_assoc($res_class)) {
                     $m = (int)$row['mois'];
                     $val = (int)$row['value'];
@@ -116,23 +112,23 @@
                     };
                   }
 
-                  // Fetch pressure values (only when vitael_id=19 = diagnosis == 1)
+                  // Blood pressure (systolic + diastolic)
                   $res_pressure = mysqli_query($link, "SELECT m19.mois, m19.value as diagnosis_value, m11.value as systolic, m12.value as diastolic
-                    FROM ncds m19
-                    LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
-                    LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
-                    WHERE m19.vitael_id = 19 AND m19.value = 1 AND m19.client_id = '$patientId'
-                  ");
+                  FROM ncds m19
+                  LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
+                  LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
+                  WHERE m19.vitael_id = 19 AND m19.value = 1 AND m19.client_id = '$patientId'");
+
                   while ($row = mysqli_fetch_assoc($res_pressure)) {
                     $m = (int)$row['mois'];
                     $monthlyPressure[$m] = [
                       'diagnosis_value' => (int)$row['diagnosis_value'],
-                      'systolic' => (int)$row['systolic'],
-                      'diastolic' => (int)$row['diastolic']
+                      'systolic' => isset($row['systolic']) ? (int)$row['systolic'] : null,
+                      'diastolic' => isset($row['diastolic']) ? (int)$row['diastolic'] : null
                     ];
                   }
 
-                  // Fetch TTT data
+                  // TTT
                   $stmt = mysqli_prepare(
                     $link,
                     "SELECT m19.mois,m19.value,CAST(m26.ttt AS UNSIGNED),p.ncds
@@ -162,7 +158,7 @@
                   mysqli_stmt_close($stmt);
                 ?>
 
-                  <!-- Row 1: Patient Info + Classification -->
+                  <!-- Row 1: Classification -->
                   <tr style="font-size: medium;">
                     <td rowspan="3" align="center"><?= $i ?></td>
                     <td rowspan="3" align="center"><?= $patientId ?></td>
@@ -173,16 +169,14 @@
                     <?php endfor; ?>
                   </tr>
 
-                  <!-- Row 2: Pressure -->
+                  <!-- Row 2: Blood Pressure -->
                   <tr>
                     <?php for ($m = 0; $m <= 36; $m++):
                       $data = $monthlyPressure[$m] ?? [];
-                      if (
-                        isset($data['diagnosis_value'], $data['systolic'], $data['diastolic']) &&
-                        $data['diagnosis_value'] === 1 &&
-                        is_numeric($data['systolic']) && is_numeric($data['diastolic'])
-                      ) {
-                        echo '<td>' . htmlspecialchars($data['systolic'] . '/' . $data['diastolic']) . '</td>';
+                      if (isset($data['diagnosis_value']) && $data['diagnosis_value'] === 1) {
+                        $s = $data['systolic'] ?? '-';
+                        $d = $data['diastolic'] ?? '-';
+                        echo '<td>' . htmlspecialchars("$s/$d") . '</td>';
                       } else {
                         echo '<td><span style="color:#ccc;">-</span></td>';
                       }
