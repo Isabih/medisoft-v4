@@ -77,19 +77,14 @@
 
                 <?php
                 $i = 0;
-                $stmt_patients = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary
-    FROM ncds n
-    LEFT JOIN patients p ON n.client_id = p.patient_id
-    WHERE n.vitael_id = 19 AND n.value = 1");
+                $stmt_patients = mysqli_query($link, "SELECT DISTINCT p.patient_id, p.beneficiary FROM ncds n LEFT JOIN patients p ON n.client_id = p.patient_id WHERE n.vitael_id = 19 AND n.value = 1");
 
                 while ($patientRow = mysqli_fetch_assoc($stmt_patients)) :
                   $i++;
                   $patientId = $patientRow['patient_id'];
                   $beneficiary = htmlspecialchars($patientRow['beneficiary']);
 
-                  $res_date = mysqli_query($link, "SELECT MAX(date) AS date 
-      FROM ncds 
-      WHERE client_id = '$patientId' AND vitael_id = 19 AND value = 1");
+                  $res_date = mysqli_query($link, "SELECT MAX(date) AS date FROM ncds WHERE client_id = '$patientId' AND vitael_id = 19 AND value = 1");
                   $dateRow = mysqli_fetch_assoc($res_date);
                   $date = htmlspecialchars($dateRow['date'] ?? '-');
 
@@ -98,9 +93,7 @@
                   $finalMonthlyTTT = [];
 
                   // Classifications
-                  $res_class = mysqli_query($link, "SELECT mois, value 
-      FROM ncds 
-      WHERE client_id = '$patientId' AND vitael_id = 17");
+                  $res_class = mysqli_query($link, "SELECT mois, value FROM ncds WHERE client_id = '$patientId' AND vitael_id = 17");
                   while ($row = mysqli_fetch_assoc($res_class)) {
                     $m = (int)$row['mois'];
                     $val = (int)$row['value'];
@@ -115,8 +108,8 @@
                   // Blood pressure (systolic + diastolic)
                   $res_pressure = mysqli_query($link, "SELECT m19.mois, m19.value as diagnosis_value, m11.value as systolic, m12.value as diastolic
                   FROM ncds m19
-                  LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
-                  LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
+                  LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.date = m11.date
+                  LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.date = m12.date
                   WHERE m19.vitael_id = 19 AND m19.value = 1 AND m19.client_id = '$patientId'");
 
                   while ($row = mysqli_fetch_assoc($res_pressure)) {
