@@ -1089,10 +1089,6 @@ $(document).ready(function () {
     if (el) el.textContent = value ?? "-";
   }
 
-  // const factureTab = document.getElementById("nav-facture-tab");
-  // const factureContainer = document.getElementById("nav-facture");
-  // const src = document.querySelector("#nav-facture iframe").getAttribute("src");
-
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (tab) {
       tab.addEventListener("shown.bs.tab", function (event) {
@@ -1371,9 +1367,6 @@ $(document).ready(function () {
         musaBtn.classList.remove("btn-warning");
         musaBtn.classList.add("btn-success");
         musaBtn.disabled = true;
-        // categorie
-        // Optional: Refresh orders and invoice
-        // fetchOrders(data.client_id, data.date, data.insu, data.cat);
         fetchAndDisplayInvoiceData(
           data.client_id,
           data.date,
