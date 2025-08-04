@@ -215,11 +215,11 @@ $(document).ready(function () {
           toBePaid = totalNotInsured + tm + totalAmbulance;
         }
 
-        alert(
-          `Total to be paidsss: ${toBePaid.toFixed(
-            2
-          )} RWF ${percentage} TM ${tm} `
-        );
+        // alert(
+        //   `Total to be paidsss: ${toBePaid.toFixed(
+        //     2
+        //   )} RWF ${percentage} TM ${tm} `
+        // );
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {
         const msgEl = document.getElementById("responseMsg");
