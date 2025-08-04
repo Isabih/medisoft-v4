@@ -27,7 +27,6 @@ try {
         } else {
             echo json_encode(['success' => false, 'message' => 'No data found for client_id on this date.']);
         }
-
     } elseif ($method === 'POST') {
         // ----- POST INSERT/UPDATE -----
         $rawData = file_get_contents("php://input");
@@ -74,7 +73,6 @@ try {
             } else {
                 echo json_encode(['success' => true, 'message' => 'ℹ️ No changes detected.', 'data' => $postData]);
             }
-
         } else {
             // New insert
             $columns = ['client_id', 'created_at'];
@@ -94,11 +92,9 @@ try {
 
             echo json_encode(['success' => true, 'message' => '✅ Data inserted.', 'data' => $postData]);
         }
-
     } else {
         throw new Exception("Unsupported request method.");
     }
-
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }
