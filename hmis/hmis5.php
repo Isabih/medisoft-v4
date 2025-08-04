@@ -79,7 +79,7 @@ while ($row = mysqli_fetch_array($rt, MYSQLI_ASSOC)) {
   $id = $row['id'];
   $d = $row['french'];
   echo '<tr>';
-  echo '<td>' . $i . 'hamoo --'.  $id.'</td>';
+  echo '<td>' . $i .'</td>';
   echo '<td>' . $d . '</td>';
 
   $ra = "SELECT count(diag_id) AS c FROM diags,diag_client,patients WHERE patients.patient_id=diag_client.client_id AND diag_client.diag_id=diags.id AND diag_id=$id AND sex=2 AND datediff(diag_client.date,age) >= 1770 AND datediff(diag_client.date,age) <= 6939 AND diag_client.date BETWEEN '$d1' AND '$d2'";
