@@ -168,9 +168,6 @@ include 'php/fun-opd.php';
 
                             <div class="nav-link mb-1">
                                 <?php include_once(__DIR__ . '/components/itbn.php'); ?>
-
-                              
-
                             </div>
                             <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName7Div" type="button" role="tab"
@@ -198,17 +195,17 @@ include 'php/fun-opd.php';
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
                                 aria-labelledby="v-GroupName2Div-tab" style="height: 320px;"> <br>
-                              <?php
+                                <?php
                                 require_once __DIR__ . '/components/accompaniment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
                                 aria-labelledby="v-GroupName3Div-tab" style="height: 320px;"> <br>
                                 <?php
-                                require_once __DIR__ . '/components/1st_contact.php'; ?>    
+                                require_once __DIR__ . '/components/1st_contact.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
                                 aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
-                                <?php   
+                                <?php
                                 require_once __DIR__ . '/components/other_contact.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
@@ -224,13 +221,13 @@ include 'php/fun-opd.php';
                             </div>
                             <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
                                 aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
-                            <?php
+                                <?php
                                 require_once __DIR__ . '/components/hiv_testing.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
                                 aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
-                               <?php
-                                require_once __DIR__ . '/components/observation.php'; ?>    
+                                <?php
+                                require_once __DIR__ . '/components/observation.php'; ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
@@ -250,9 +247,20 @@ include 'php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const tabButtons = document.querySelectorAll('#v-pills-tab button');
         const tabContent = document.getElementById('v-pills-tabContent');
+        const urlParams = new URLSearchParams(window.location.search);
+        const clientId = urlParams.get('client_id');
+
+        // Store current client_id to compare changes
+        const storedClientId = localStorage.getItem('activeClientId');
+
+        // If client_id changed, reset the active tab
+        if (storedClientId !== clientId) {
+            localStorage.removeItem('activeTabId');
+            localStorage.setItem('activeClientId', clientId);
+        }
 
         // Function to set active tab
         function setActiveTab(tabId) {
@@ -265,6 +273,7 @@ include 'php/fun-opd.php';
                     btn.classList.remove('active');
                     btn.setAttribute('aria-selected', 'false');
                 });
+
                 document.querySelectorAll('.tab-pane').forEach(pane => {
                     pane.classList.remove('show', 'active');
                 });
@@ -280,20 +289,25 @@ include 'php/fun-opd.php';
         const storedActiveTabId = localStorage.getItem('activeTabId');
         if (storedActiveTabId) {
             setActiveTab(storedActiveTabId);
+        } else if (clientId) {
+            // Default to Consultation tab if client_id is present
+            setActiveTab('v-pills-home');
+            localStorage.setItem('activeTabId', 'v-pills-home');
         } else {
-            // If no tab is stored, ensure the default one is active
+            // Default fallback if no tab or client_id
             setActiveTab('v-pills-home');
         }
 
         // Add event listener for tab clicks
         tabButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+            button.addEventListener('click', function () {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
                 localStorage.setItem('activeTabId', targetTabId);
             });
         });
     });
 </script>
+
 
 
 
