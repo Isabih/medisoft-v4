@@ -244,7 +244,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
 
 
 
-            $query1 = "SELECT DISTINCT client_id,date FROM ncds WHERE date BETWEEN '$p1' AND '$p2' ORDER BY date ASC LIMIT 5";
+            $query1 = "SELECT DISTINCT client_id,date FROM ncds WHERE date BETWEEN '$p1' AND '$p2' ORDER BY date ASC";
             $result1 = mysqli_query($link, $query1);
             while ($row1 = mysqli_fetch_array($result1)) {
                 $code = $row1['client_id'];
