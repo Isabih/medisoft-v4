@@ -494,7 +494,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                     if (!empty($code)) {
                         $formattedDate = date('Y-m-d', strtotime($date));
                         $exam = '';
-                        $products = "SELECT act,act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$formattedDate'";
+                        $products = "SELECT act,act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$formattedDate' AND orders.deleted=0";
                         $retval = mysqli_query($link, $products);
                         if (! $retval) {
                             die('Could not get data: ' . mysqli_error($link));
@@ -515,7 +515,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                         $formattedDate = date('Y-m-d', strtotime($date));
 
                         $resultt = '';
-                        $products = "SELECT act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$formattedDate'";
+                        $products = "SELECT act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$formattedDate' AND orders.deleted=0";
                         $retval = mysqli_query($link, $products);
                         if (! $retval) {
                             die('Could not get data: ' . mysqli_error($link));
@@ -625,7 +625,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                                 WHERE orders.client_id = $code 
                                 AND orders.item = products.prod_id 
                                 AND orders.type = 'med' 
-                                AND orders.date = DATE('$formattedDate')";
+                                AND orders.date = DATE('$formattedDate') AND orders.deleted=0";
 
                         $retval = mysqli_query($link, $products);
                         if (! $retval) {
@@ -636,7 +636,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                                 // $traitmnt .= 'KKKKKK';
                                 $itm = $row['description'];
                                 $ii++;
-                                $pos = "SELECT posologie FROM posologies WHERE item='$itm' AND client_id='$code' AND date='$formattedDate'";
+                                $pos = "SELECT posologie FROM posologies WHERE item='$itm' AND client_id='$code' AND date='$formattedDate' ";
                                 $retval1 = mysqli_query($link, $pos);
                                 if (! $retval1) {
                                     die('Could not get data: ' . mysqli_error($link));
