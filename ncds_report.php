@@ -647,7 +647,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                                 }
                             }
                         } else {
-                            $traitmnt = 'mmmmm';
+                            $traitmnt = '';
                         }
                     }
 
