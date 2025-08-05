@@ -274,7 +274,7 @@
 
         //--------------------------------------------------------SIGNES VITEAUX---------------------------------------------------------------------//								   
         echo '<td>';
-        $defper = "SELECT indicator_id, value, comment FROM evaluations_old WHERE indicator_id IN(37, 38, 8, 7, 45) AND date='2025-08-05' AND client_id=4";
+        $defper = "SELECT indicator_id, value, comment FROM evaluations_old WHERE indicator_id IN(37, 38, 8, 7, 45) AND date='$dat' AND client_id=$id";
         $retvalper = mysqli_query($link, $defper);
 
         if (!$retvalper) {
