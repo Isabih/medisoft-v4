@@ -258,6 +258,13 @@ $date = $_GET['date'];
           $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
           $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
           $sexe = $rowmed['sex'];
+          // if sexe is 1 then it's Male, if 2 then it's Female
+          if ($sexe == 1) {
+            $sexe = 'M';
+          } elseif ($sexe == 2) {
+            $sexe = 'F';
+          }
+
           if ($insu !== 'MUSA') {
             $department = 'Z';
           } else {
@@ -473,29 +480,35 @@ $date = $_GET['date'];
 
             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-            $pos = "SELECT pos_neg_result,comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
-            $retval1 = mysqli_query($link, $pos);
-            if (!$retval1) {
-              die('Could not get data: ' . mysqli_error($link));
-            }
-            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-              $azm = $rowp['pos_neg_result'];
-              $azc = $rowp['comment'];
-              $clt = $rowp['client_id'];
-            }
-            if ($azm == 1 && $clt == $clts) {
-              echo '<b>(<font color="red">Positive </font>)</b></div>';
-              '</b><br>';
-            } elseif ($azm == 3 && $clt == $clts) {
-              echo '<b>(<font color="green">Negative</font>)</b></div>';
-              '</b><br>';
-            } elseif ($azc != '' && $clt == $clts) {
-              echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
-              '</b><br>';
-            } else {
+            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
+              $retval1 = mysqli_query($link, $pos);
 
-              echo '<b>(<font color="red">No results</font>)</b>';
-            }
+              if (!$retval1) {
+                die('Could not get data: ' . mysqli_error($link));
+              }
+
+              $found = false; // Add this flag
+
+              while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+                $azm = $rowp['pos_neg_result'];
+                $azc = $rowp['comment'];
+                $clt = $rowp['client_id'];
+                $found = true;
+
+                if ($azm == 1 && $clt == $clts) {
+                  echo '<b>(<font color="red">Positive</font>)</b></div><br>';
+                } elseif ($azm == 3 && $clt == $clts) {
+                  echo '<b>(<font color="green">Negative</font>)</b></div><br>';
+                } elseif ($azc != '' && $clt == $clts) {
+                  echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
+                }
+              }
+
+              if (!$found) {
+                // No rows were returned
+                echo '<b>(<font color="red">No results</font>)</b>';
+              }
+
 
             // echo'<br>';			 				  
           }
@@ -575,8 +588,8 @@ $date = $_GET['date'];
         <th colspan="7">&nbsp;</th>
         <th colspan="0">
           <?php
-          $m = counting_sex($link, 'client_id', 'M', $service, $p1, $p2);
-          $f = counting_sex($link, 'client_id', 'F', $service, $p1, $p2);
+          $m = counting_sex($link, 'client_id', '1', $service, $p1, $p2);
+          $f = counting_sex($link, 'client_id', '2', $service, $p1, $p2);
           $nsex = counting_sex($link, 'client_id', '', $service, $p1, $p2);
           $z = counting_zone($link, 'client_id', 'Z', $service, $p1, $p2);
           $oz = counting_zone($link, 'client_id', '', $service, $p1, $p2);
