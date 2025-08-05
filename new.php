@@ -358,7 +358,7 @@
         //--------------------------------------------------------LABORATOIRE---------------------------------------------------------------------//								   								   
         echo '<td>';
 
-          $defper = "SELECT DISTINCT acts.act, acts.act_id 
+          $defper = "SELECT DISTINCT acts.act, acts.act_id , orders.item
                     FROM orders 
                     JOIN acts ON orders.item = acts.act_id 
                     WHERE orders.client_id = $id 
