@@ -244,7 +244,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
 
 
 
-            $query1 = "SELECT DISTINCT client_id,date FROM ncds WHERE date BETWEEN '$p1' AND '$p2' ORDER BY date ASC";
+            $query1 = "SELECT DISTINCT client_id,date FROM ncds WHERE date BETWEEN '$p1' AND '$p2' ORDER BY date ASC LIMIT 5";
             $result1 = mysqli_query($link, $query1);
             while ($row1 = mysqli_fetch_array($result1)) {
                 $code = $row1['client_id'];
@@ -253,7 +253,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                 // $date = $row1['date'];
                 // $jour = $row1['journalier'];
                 // $mensuel = $row1['mensuel'];
-                $query2 = "SELECT * FROM patients WHERE patient_id=$code";
+                $query2 = "SELECT * FROM patients WHERE patient_id=$code  ";
                 $result2 = mysqli_query($link, $query2);
                 $diagnostic = "SELECT vitael_id, value FROM ncds 
                WHERE client_id = $code 
@@ -492,8 +492,9 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                     //===================================================
                     $il = 0;
                     if (!empty($code)) {
+                        $formattedDate = date('Y-m-d', strtotime($date));
                         $exam = '';
-                        $products = "SELECT act,act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$date'";
+                        $products = "SELECT act,act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$formattedDate'";
                         $retval = mysqli_query($link, $products);
                         if (! $retval) {
                             die('Could not get data: ' . mysqli_error($link));
@@ -511,8 +512,10 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                     //====================Resultat d'Examens========================
                     $il = 0;
                     if (!empty($code)) {
+                        $formattedDate = date('Y-m-d', strtotime($date));
+
                         $resultt = '';
-                        $products = "SELECT act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$date'";
+                        $products = "SELECT act_id FROM orders,acts WHERE orders.client_id=$code AND orders.item=acts.act_id AND orders.type='laboratoire' AND orders.date='$formattedDate'";
                         $retval = mysqli_query($link, $products);
                         if (! $retval) {
                             die('Could not get data: ' . mysqli_error($link));
@@ -525,7 +528,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                                 $datex = date('Y-m-d');
                                 $com = "SELECT pos_neg_result,comment 
                                         FROM acts,lab_results 
-                                        WHERE acts.act_id=lab_results.exam_id AND lab_results.client_id=$code AND lab_results.date='$date' AND lab_results.exam_id=$actid";
+                                        WHERE acts.act_id=lab_results.exam_id AND lab_results.client_id=$code AND lab_results.date='$formattedDate' AND lab_results.exam_id=$actid";
                                 $com_run = mysqli_query($link, $com);
                                 if (!$com_run) {
                                     die('Could not get data:' . mysqli_error($link));
@@ -615,17 +618,25 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                     //=====================products==============================
                     $ii = 0;
                     if (!empty($code)) {
+                        // echo $date ;
                         $traitmnt = '';
-                        $products = "SELECT description FROM orders,products WHERE orders.client_id=$code AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$date'";
+                     $formattedDate = date('Y-m-d', strtotime($date));
+                    $products = "SELECT description FROM orders, products 
+                                WHERE orders.client_id = $code 
+                                AND orders.item = products.prod_id 
+                                AND orders.type = 'med' 
+                                AND orders.date = DATE('$formattedDate')";
+
                         $retval = mysqli_query($link, $products);
                         if (! $retval) {
                             die('Could not get data: ' . mysqli_error($link));
                         }
                         if ($qry_ret = mysqli_num_rows($retval) > 0) {
                             while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                                // $traitmnt .= 'KKKKKK';
                                 $itm = $row['description'];
                                 $ii++;
-                                $pos = "SELECT posologie FROM posologies WHERE item='$itm' AND client_id='$code' AND date='$date'";
+                                $pos = "SELECT posologie FROM posologies WHERE item='$itm' AND client_id='$code' AND date='$formattedDate'";
                                 $retval1 = mysqli_query($link, $pos);
                                 if (! $retval1) {
                                     die('Could not get data: ' . mysqli_error($link));
@@ -636,7 +647,7 @@ $show_report = $_SERVER['REQUEST_METHOD'] === 'POST';
                                 }
                             }
                         } else {
-                            $traitmnt = '';
+                            $traitmnt = 'mmmmm';
                         }
                     }
 
