@@ -53,6 +53,7 @@
                 <th>Height</th>
                 <th>Diagnosis</th>
                 <th>CREATOR</th>
+                <th>BG Test Test Results</th>
                 <th>SYSTOLIC_BLOOD_PRESSURE</th>
                 <th>DIASTOLIC_BLOOD_PRESSURE</th>
                 <th>Medication Prescribed</th>
@@ -68,6 +69,7 @@
                 <th>Height</th>
                 <th>Diagnosis</th>
                 <th>CREATOR</th>
+                <th>BG Test Test Results</th>
                 <th>SYSTOLIC_BLOOD_PRESSURE</th>
                 <th>DIASTOLIC_BLOOD_PRESSURE</th>
                 <th>Medication Prescribed</th>
@@ -113,6 +115,7 @@
                   <td>{$row['height']}</td>
                   <td>Diabete</td>
                   <td>{$row['fullname']}</td>
+                  <td>{$row['bg_type']}</td>
                   <td>{$row['systolic_bp']}</td>
                   <td>{$row['diastolic_bp']}</td>
                   <td>{$row['prescription']}</td>
