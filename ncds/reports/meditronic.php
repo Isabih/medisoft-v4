@@ -48,6 +48,7 @@
               <tr>
                 <th>Patients National ID</th>
                 <th>AGE</th>
+                <th>Gender</th>
                 <th>Systolic BP</th>
                 <th>Diastolic BP</th>
                 <th>Date</th>
@@ -57,6 +58,7 @@
               <tr>
                 <th>Patients National ID</th>
                 <th>AGE</th>
+                <th>Gender</th>
                 <th>Systolic BP</th>
                 <th>Diastolic BP</th>
                 <th>Date</th>
@@ -67,7 +69,7 @@
               require_once __DIR__ . '/../../link2.php'; // your DB connection file
               $pdo = (new Database())->connect();
 
-              $query = "SELECT p.nida,p.age, s.value AS systolic_bp, d.value AS diastolic_bp, s.date
+              $query = "SELECT p.nida,p.age,p.sex, s.value AS systolic_bp, d.value AS diastolic_bp, s.date
               FROM patients p
               JOIN ncds nc ON p.client_id = nc.client_id AND nc.vitael_id = 19 AND nc.value = 2
               JOIN ncds AS s ON p.client_id = s.client_id AND s.vitael_id = 11
@@ -80,6 +82,7 @@
                 echo "<tr>
                   <td>{$row['nida']}</td>
                   <td>{$row['age']}</td>
+                  <td>{$row['sex']}</td>
                   <td>{$row['systolic_bp']}</td>
                   <td>{$row['diastolic_bp']}</td>
                   <td>{$row['date']}</td>
