@@ -52,8 +52,8 @@
                 <th>Weight</th>
                 <th>Height</th>
                 <th>Diagnosis</th>
-                <th>Systolic BP</th>
-                <th>Diastolic BP</th>
+                <th>SYSTOLIC_BLOOD_PRESSURE</th>
+                <th>DIASTOLIC_BLOOD_PRESSURE</th>
                 <th>Medication Prescribed</th>
                 <th>Date</th>
               </tr>
@@ -66,8 +66,8 @@
                 <th>Weight</th>
                 <th>Height</th>
                 <th>Diagnosis</th>
-                <th>Systolic BP</th>
-                <th>Diastolic BP</th>
+                <th>SYSTOLIC_BLOOD_PRESSURE</th>
+                <th>DIASTOLIC_BLOOD_PRESSURE</th>
                 <th>Medication Prescribed</th>
                 <th>Date</th>
               </tr>
