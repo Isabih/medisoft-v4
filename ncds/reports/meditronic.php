@@ -89,7 +89,10 @@ FROM (
         w.value AS weight,
         h.value AS height,
         pr.description AS prescription,
-        ROW_NUMBER() OVER (PARTITION BY p.nida ORDER BY s.date DESC) AS rn
+        ROW_NUMBER() OVER (
+            PARTITION BY p.nida, YEAR(s.date), MONTH(s.date)
+            ORDER BY s.date DESC
+        ) AS rn
     FROM patients p
     JOIN ncds nc ON p.client_id = nc.client_id AND nc.vitael_id = 19 AND nc.value = 2
     JOIN ncds AS s ON p.client_id = s.client_id AND s.vitael_id = 11
@@ -101,6 +104,7 @@ FROM (
 ) AS ranked
 WHERE rn = 1
 ORDER BY date DESC;
+
 
               ";
               $stmt = $pdo->prepare($query);
