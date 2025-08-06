@@ -65,19 +65,18 @@
               require_once __DIR__ . '/../../link2.php'; // your DB connection file
               $pdo = (new Database())->connect();
 
-              $query = "SELECT systolic.client_id,
-                             systolic.value AS systolic_bp,
-                             diastolic.value AS diastolic_bp,
-                             systolic.date
-                      FROM ncds AS systolic
-                      JOIN ncds AS diastolic ON systolic.client_id = diastolic.client_id AND systolic.date = diastolic.date
-                      WHERE systolic.vitael_id = 11 AND diastolic.vitael_id = 12
-                      ORDER BY systolic.date DESC";
+              $query = "SELECT p.nida, s.value AS systolic_bp, d.value AS diastolic_bp, s.date
+              FROM patients p
+              JOIN ncds nc ON p.client_id = nc.client_id AND nc.vitael_id = 19 AND nc.value = 2
+              JOIN ncds AS s ON p.client_id = s.client_id AND s.vitael_id = 11
+              JOIN ncds AS d ON p.client_id = d.client_id AND d.vitael_id = 12
+              ORDER BY s.date DESC
+              ";
               $stmt = $pdo->prepare($query);
               $stmt->execute();
               while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 echo "<tr>
-                  <td>{$row['client_id']}</td>
+                  <td>{$row['nida']}</td>
                   <td>{$row['systolic_bp']}</td>
                   <td>{$row['diastolic_bp']}</td>
                   <td>{$row['date']}</td>
