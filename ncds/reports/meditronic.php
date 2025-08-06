@@ -92,7 +92,7 @@
                   JOIN ncds AS h ON p.client_id = h.client_id AND h.vitael_id = 2
                   JOIN orders o ON p.client_id = o.client_id AND o.type = 'med'
                   JOIN products pr ON o.item = pr.prod_id
-                  JOIN users u ON o.user = u.user_id
+                  JOIN users u ON o.user = u.id
                 ) AS ranked
                 WHERE rn = 1
                 ORDER BY date DESC
