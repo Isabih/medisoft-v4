@@ -41,7 +41,7 @@
 
       <!-- form content -->
       <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-12" style="overflow-x:scroll ;">
           <h4 class="mb-4">&nbsp;</h4>
           <table id="ncdsTable" class="table table-bordered table-striped">
             <thead class="thead-dark">
@@ -110,10 +110,17 @@ ORDER BY date DESC;
               $stmt = $pdo->prepare($query);
               $stmt->execute();
               while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $sex = $row['sex'];
+                //if sex is 1 then Male, if 2 then Female
+                if ($sex == 1) {
+                  $gender = 'M';
+                } else {
+                  $gender ='F';
+                }
                 echo "<tr>
                   <td>{$row['nida']}</td>
                   <td>{$row['age']}</td>
-                  <td>{$row['sex']}</td>
+                  <td>{$gender}</td>
                   <td>{$row['weight']}</td>
                   <td>{$row['height']}</td>
                   <td>Diabete</td>
