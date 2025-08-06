@@ -54,6 +54,7 @@
                 <th>Diagnosis</th>
                 <th>Systolic BP</th>
                 <th>Diastolic BP</th>
+                <th>Medication Prescribed</th>
                 <th>Date</th>
               </tr>
             </thead>
@@ -67,6 +68,7 @@
                 <th>Diagnosis</th>
                 <th>Systolic BP</th>
                 <th>Diastolic BP</th>
+                <th>Medication Prescribed</th>
                 <th>Date</th>
               </tr>
             </tfoot>
