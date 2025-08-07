@@ -56,12 +56,11 @@ class PatientController
         }
       }
 
-      // zone and departement_rssb all are inserted into department_aff
-      if (isset($_POST["zone"]) && !empty($_POST["zone"])) {
-        $zone = htmlspecialchars($_POST["zone"]);
-      } else {
-        $zone = htmlspecialchars($_POST["departement_rssb"] ?? '');
-      }
+      $zone = htmlspecialchars($_POST["zone"] ?? '');
+
+      $famille = $insurance_id === 6        
+        ? htmlspecialchars($_POST["departement_rssb"] ?? '')
+        : htmlspecialchars($_POST["famille"] ?? '');
 
       $data = [
         'district' => (int) $_POST["district"],
@@ -70,7 +69,7 @@ class PatientController
         'cellule' => (int) $_POST["cellule"],
         'village' => (int) $_POST["village"],
         'nida' => htmlspecialchars($_POST["nida"]),
-        'famille' => htmlspecialchars($_POST["famille"] ?? ''),
+        'famille' => $famille,
         'insurance_code' => $insurance_code,
         'insurance_id' => $insurance_id,
         'department_aff' => $zone,
@@ -84,7 +83,7 @@ class PatientController
         'adherent' => htmlspecialchars($_POST["adherent"] ?? ''),
         'disability' => (int) ($_POST["disability"] ?? 0),
         'prisoner' => (int) ($_POST["prisoner"] ?? 0),
-        'user_id' => isset($_SESSION["user_id"]) ? (int)$_SESSION["user_id"] : (int) $_POST["user_id"],
+        'user_id' => isset($_SESSION["user_id"]) ? (int) $_SESSION["user_id"] : (int) $_POST["user_id"],
         'doctype' => htmlspecialchars($_POST["documentType"] ?? ''),
         'upid' => htmlspecialchars($_POST["upid"]),
         'service_id' => (int) $_POST["service_id"],
