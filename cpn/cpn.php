@@ -148,15 +148,15 @@ include 'php/fun-opd.php';
 
                             <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false">accompaniment</button>
+                                aria-controls="v-GroupName2Div" aria-selected="false">Accompaniment</button>
 
                             <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-GroupName3Div" aria-selected="false">1st contact</button>
+                                aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
 
-                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+                            <!-- <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button>
+                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button> -->
 
                             <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName5Div" type="button" role="tab"
@@ -199,15 +199,15 @@ include 'php/fun-opd.php';
                                 require_once __DIR__ . '/components/accompaniment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: 320px;"> <br>
+                                aria-labelledby="v-GroupName3Div-tab" style="height: 500px;"> <br>
                                 <?php
                                 require_once __DIR__ . '/components/1st_contact.php'; ?>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+                            <!-- <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
                                 aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/other_contact.php'; ?>
-                            </div>
+                            </div> -->
                             <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
                                 aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
                                 <?php
