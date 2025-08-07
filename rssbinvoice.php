@@ -153,7 +153,7 @@ $period = $_GET['p'];
 
           echo '<td>' . $rowfac2['beneficiary'] . '</td>';
           echo '<td>' . $rowfac2['adherent'] . '</td>';
-          echo '<td>' . $rowfac2['department_aff'] . '</td>';
+          echo '<td>' . $rowfac2['famille'] . '</td>';
           $insu = $rowfac2['insurance_id'];
           $cons = 0;
           $lab = 0;
