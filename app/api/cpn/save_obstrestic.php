@@ -10,7 +10,6 @@ try {
     $today = date('Y-m-d');
 
     if ($method === 'GET') {
-        // ----- GET HOLDER -----
         $clientId = $_GET['client_id'] ?? null;
         $date = $_GET['date'] ?? $today;
 
@@ -28,7 +27,6 @@ try {
             echo json_encode(['success' => false, 'message' => 'No data found for client_id on this date.']);
         }
     } elseif ($method === 'POST') {
-        // ----- POST INSERT/UPDATE -----
         $rawData = file_get_contents("php://input");
         $postData = json_decode($rawData, true);
 
@@ -38,26 +36,30 @@ try {
 
         $clientId = $postData['client_id'];
 
-        // Check if client already exists for today
         $checkStmt = $dbh->prepare("SELECT * FROM cpns WHERE client_id = :client_id AND created_at = :today LIMIT 1");
         $checkStmt->execute([':client_id' => $clientId, ':today' => $today]);
         $existing = $checkStmt->fetch(PDO::FETCH_ASSOC);
 
         if ($existing) {
-            // Update if any changes detected
+            // UPDATE
             $updateParts = [];
             $updateValues = [':client_id' => $clientId, ':today' => $today];
             $hasChanges = false;
+            $cpns2Changes = [];
 
             foreach ($postData as $key => $value) {
                 if ($key === 'client_id') continue;
-
                 $value = ($value === '') ? null : $value;
 
                 if (!array_key_exists($key, $existing) || $existing[$key] != $value) {
                     $updateParts[] = "`$key` = :$key";
                     $updateValues[":$key"] = $value;
                     $hasChanges = true;
+
+                    // Track if the key is relevant to cpns_2
+                    if (in_array($key, ['contact', 'pofa', 'risk', 'urinary'])) {
+                        $cpns2Changes[$key] = $value;
+                    }
                 }
             }
 
@@ -69,12 +71,27 @@ try {
                 $stmt = $dbh->prepare($sql);
                 $stmt->execute($updateValues);
 
-                echo json_encode(['success' => true, 'message' => '✅ Data updated.', 'data' => $postData]);
+                // ✅ Update cpns_2 only if relevant fields changed
+                if (!empty($cpns2Changes)) {
+                    $setParts = [];
+                    $params = [':client_id' => $clientId, ':created_at' => $today];
+                    foreach ($cpns2Changes as $key => $val) {
+                        $setParts[] = "`$key` = :$key";
+                        $params[":$key"] = $val;
+                    }
+
+                    $sql2 = "UPDATE cpns_2 SET " . implode(', ', $setParts) . " WHERE client_id = :client_id AND created_at = :created_at";
+                    $stmt2 = $dbh->prepare($sql2);
+                    $stmt2->execute($params);
+                }
+
+                echo json_encode(['success' => true, 'message' => ' Data updated.', 'data' => $postData]);
             } else {
                 echo json_encode(['success' => true, 'message' => 'ℹ️ No changes detected.', 'data' => $postData]);
             }
+
         } else {
-            // New insert
+            // INSERT into cpns
             $columns = ['client_id', 'created_at'];
             $placeholders = [':client_id', ':created_at'];
             $insertValues = [':client_id' => $clientId, ':created_at' => $today];
@@ -90,11 +107,25 @@ try {
             $stmt = $dbh->prepare($sql);
             $stmt->execute($insertValues);
 
-            echo json_encode(['success' => true, 'message' => '✅ Data inserted.', 'data' => $postData]);
+            // ✅ Also insert into cpns_2
+            $stmt2 = $dbh->prepare("INSERT INTO cpns_2 (client_id, contact, pofa, risk, urinary, created_at)
+                VALUES (:client_id, :contact, :pofa, :risk, :urinary, :created_at)");
+
+            $stmt2->execute([
+                ':client_id' => $clientId,
+                ':contact' => $postData['contact'] ?? null,
+                ':pofa' => $postData['pofa'] ?? null,
+                ':risk' => $postData['risk'] ?? null,
+                ':urinary' => $postData['urinary'] ?? null,
+                ':created_at' => $today
+            ]);
+
+            echo json_encode(['success' => true, 'message' => 'Data inserted.', 'data' => $postData]);
         }
     } else {
         throw new Exception("Unsupported request method.");
     }
+
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }
