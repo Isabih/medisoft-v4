@@ -307,7 +307,7 @@ function injectUpdatePatientModal() {
                 <input type="text" class="form-control" id="updateBeneficiary" name="beneficiary">
               </div>
               <div class="col-md-6 mb-3">
-                <label for="updateFamille" class="form-label">Famille</label>
+                <label for="updateFamille" class="form-label">Beneficiary ID</label>
                 <input type="text" class="form-control" id="updateFamille" name="famille">
               </div>
               
