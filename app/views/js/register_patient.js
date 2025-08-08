@@ -113,14 +113,16 @@ function toggleInsurance() {
   });
 
   // Show and enable fields depending on insurance selected
+// Disable musa inputs by default
+  setInputsEnabled("musa", false);
+
+  // Show and enable relevant fields
   if (selectValue === 1) {
     musa.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
+    setInputsEnabled("musa", true);
   } else if (selectValue === 2) {
     rssb.forEach((id) => {
       const el = document.getElementById(id);
