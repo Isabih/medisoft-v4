@@ -1,8 +1,28 @@
 <?php
+require_once __DIR__ . '/../../link2.php'; // adjust path as needed
+
+$database = new Database();
+$dbh = $database->connect();
+
+$clientId = $_GET['client_id'] ?? null;
+$today = date('Y-m-d');
+$savedContacts = [];
+
+if ($clientId) {
+  $stmt = $dbh->prepare("SELECT contact, DATE(created_at) as date_saved FROM cpns_2 WHERE client_id = ?");
+  $stmt->execute([$clientId]);
+  $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+  foreach ($results as $row) {
+    $savedContacts[$row['contact']] = $row['date_saved'];
+  }
+}
+?>
+<?php
 include_once '../../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
-$age_gestation = "";
+// $age_gestation = "";
 ?>
 
 <!DOCTYPE html>
@@ -31,16 +51,19 @@ $age_gestation = "";
               <summary>
                 <div class="col-md-8">
                   <label for="contact" style="font-size: medium;font-weight:bold">Conduct</label>
-                  <select class="form-control" id="contact" name="contact" required>
-                    <option value="">-- Select conduct --</option>
-                    <option value="1">1ere conduct</option>
-                    <option value="2">2eme conduct</option>
-                    <option value="3">3eme conduct</option>
-                    <option value="4">4eme conduct</option>
-                    <option value="5">5eme conduct</option>
-                    <option value="6">6eme conduct</option>
-                    <option value="7">7eme conduct</option>
-                    <option value="8">8eme conduct</option>
+                  <select name="contact" id="contact" class="form-control">
+                    <option value="">-- Select Contact --</option>
+                    <?php
+                    $contacts = ['1ere conduct', '2eme conduct', '3eme conduct', '4eme conduct', '5eme conduct', '6eme conduct', '7eme conduct', '8eme conduct'];
+
+                    foreach ($contacts as $contact) {
+                      $isDisabled = '';
+                      if (isset($savedContacts[$contact]) && $savedContacts[$contact] !== $today) {
+                        $isDisabled = 'disabled';
+                      }
+                      echo "<option value=\"$contact\" $isDisabled>$contact</option>";
+                    }
+                    ?>
                   </select>
                 </div>
                 <br>
@@ -114,7 +137,7 @@ $age_gestation = "";
     document.addEventListener('DOMContentLoaded', function() {
       const clientId = document.getElementById('client_id').value;
       if (clientId) {
-        // fetchSavedData(clientId); // From save_obstrestic.php
+        fetchSavedData(clientId); // From save_obstrestic.php
         fetchPatientHistory(clientId); // From cpns_2_handler.php
       }
     });
@@ -202,7 +225,7 @@ $age_gestation = "";
       });
     }
 
-    // ✅ NEW: Fetch history from cpns_2
+    // Fetch history from cpns_2
     function fetchPatientHistory(clientId) {
       fetch(`http://localhost/hie/medisoft/app/api/cpn/cpn_2_handler.php?client_id=${clientId}`)
         .then(res => res.json())
@@ -216,7 +239,7 @@ $age_gestation = "";
         });
     }
 
-    // ✅ NEW: Populate history from cpns_2 (uses created_at)
+    // Populate history from cpns_2 (uses created_at)
     function populatePatientHistory(history) {
       const tbody = document.querySelector('#historyTable tbody');
       tbody.innerHTML = '';

@@ -11,20 +11,20 @@ try {
 
     if ($method === 'GET') {
         $clientId = $_GET['client_id'] ?? null;
-        $date = $_GET['date'] ?? $today;
 
         if (!$clientId) {
-            throw new Exception("Missing client_id in GET.");
+            echo json_encode(['success' => false, 'message' => 'Missing client_id']);
+            exit;
         }
 
-        $stmt = $dbh->prepare("SELECT * FROM cpns WHERE client_id = :client_id AND created_at = :date LIMIT 1");
-        $stmt->execute([':client_id' => $clientId, ':date' => $date]);
+        $stmt = $dbh->prepare("SELECT * FROM cpns WHERE client_id = :client_id ORDER BY created_at DESC LIMIT 1");
+        $stmt->execute([':client_id' => $clientId]);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($data) {
             echo json_encode(['success' => true, 'data' => $data]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'No data found for client_id on this date.']);
+            echo json_encode(['success' => false, 'message' => 'No data found']);
         }
     } elseif ($method === 'POST') {
         $rawData = file_get_contents("php://input");
@@ -35,7 +35,6 @@ try {
         }
 
         $clientId = $postData['client_id'];
-
         $checkStmt = $dbh->prepare("SELECT * FROM cpns WHERE client_id = :client_id AND created_at = :today LIMIT 1");
         $checkStmt->execute([':client_id' => $clientId, ':today' => $today]);
         $existing = $checkStmt->fetch(PDO::FETCH_ASSOC);
@@ -89,7 +88,6 @@ try {
             } else {
                 echo json_encode(['success' => true, 'message' => 'ℹ️ No changes detected.', 'data' => $postData]);
             }
-
         } else {
             // INSERT into cpns
             $columns = ['client_id', 'created_at'];
@@ -125,7 +123,6 @@ try {
     } else {
         throw new Exception("Unsupported request method.");
     }
-
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }
