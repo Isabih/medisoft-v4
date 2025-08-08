@@ -254,6 +254,7 @@ function populateUpdateModal(patient) {
     patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
   document.getElementById("updateNida").value = patient.nida || "";
   document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
+  document.getElementById("updateInsurance").value = patient.insurance_id || "";
   document.getElementById("updatePhone").value = patient.tel || "";
 }
 // Submit the update form
@@ -418,19 +419,28 @@ function injectUpdatePatientModal() {
   const insuranceSelect = document.getElementById("updateInsurance");
   insuranceSelect.innerHTML = ""; // Clear any old options
 
+  // 🔹 Add placeholder
+  const placeholder = document.createElement("option");
+  placeholder.textContent = "Select insurance";
+  placeholder.disabled = true;
+  placeholder.selected = !selectedId; // Only selected if nothing is pre-selected
+  insuranceSelect.appendChild(placeholder);
+
+  // 🔹 Add real options
   insurances.forEach((ins) => {
     const option = document.createElement("option");
     option.value = ins.id;
     option.textContent = `${ins.insurance} --> (${ins.percentage}%)`;
 
-    // ✅ Pre-select the current insurance
-    if (ins.id == selectedId) {
+    if (String(ins.id) === String(selectedId)) {
       option.selected = true;
+      placeholder.selected = false; // Override placeholder selection
     }
 
     insuranceSelect.appendChild(option);
   });
 }
+
 
 
 
