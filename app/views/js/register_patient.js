@@ -40,7 +40,7 @@ function compareInputs() {
 function toggleInsurance() {
   let selectValue = parseInt(document.getElementById("insurance_id").value, 10);
 
-  // Define all insurance elements arrays (as you already have)
+  // Define all insurance elements
   let musa = [
     "musa",
     "bene",
@@ -103,17 +103,14 @@ function toggleInsurance() {
     ...save,
   ];
 
-  // Hide and disable all fields initially
+  // Hide all fields initially
   allElements.forEach((id) => {
     let el = document.getElementById(id);
-    if (el) {
-      el.style.display = "none";
-      el.disabled = true; // Disable input/select/textarea to prevent submission
-    }
+    if (el) el.style.display = "none";
   });
 
   // Disable musa inputs by default
-  // setInputsEnabled("musa", false);
+  setInputsEnabled("musa", false);
 
   // Show and enable relevant fields
   if (selectValue === 1) {
@@ -125,102 +122,65 @@ function toggleInsurance() {
   } else if (selectValue === 2) {
     rssb.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 3) {
     prive.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 4) {
     mmi.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 5) {
     indigent.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 6) {
     prime.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 7) {
     ubf.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 8) {
     eden.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 9) {
     ur.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 16) {
     sanlam.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 17) {
     radiant.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 18) {
     prisoner.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   } else if (selectValue === 19) {
     save.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) {
-        el.style.display = "block";
-        el.disabled = false;
-      }
+      if (el) el.style.display = "block";
     });
   }
 }
-
 
 // Helper function to enable/disable inputs inside a container
 function setInputsEnabled(containerId, enabled) {
