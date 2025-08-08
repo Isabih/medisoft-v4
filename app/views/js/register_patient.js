@@ -112,9 +112,8 @@ function toggleInsurance() {
     }
   });
 
-  // Show and enable fields depending on insurance selected
-// Disable musa inputs by default
-  setInputsEnabled("musa", false);
+  // Disable musa inputs by default
+  // setInputsEnabled("musa", false);
 
   // Show and enable relevant fields
   if (selectValue === 1) {
