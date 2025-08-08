@@ -115,7 +115,7 @@ class PatientController
       // echo '<pre>';
       // print_r($data);
       // echo '</pre>';
-      exit;
+      // exit;
 
       if ($patient_id) {
         $this->patientModel->insertService($patient_id, $data['service_id'], $data['date']);
