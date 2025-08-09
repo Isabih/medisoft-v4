@@ -38,6 +38,7 @@
 			<td><strong>INSURANCE</strong></td>
 			<td><strong>ITEMS</strong></td>
 			<td><strong>TOTAL</strong></td>
+			<td><strong>Receptionist</strong></td>
 		</tr>
 		<?php
 		ini_set('memory_limit', '5000M');
@@ -200,6 +201,17 @@
 			$gtot += $tot;
 			echo '</td>';
 			echo '  <td>' . $tot . '</td>';
+			// fullname of receiptionist
+			echo ' <td>';
+			$recep = "SELECT DISTINCT u.fullname FROM orders o JOIN users u ON o.user = u.id WHERE o.type = 'TM' AND o.date = '$date' AND o.client_id = " . $row['client_id'] ;
+			$retval2 = mysqli_query($link, $recep);
+			if (! $retval2) {
+				die('Could not get data: ' . mysqli_error($link));
+			}
+			while ($row2 = mysqli_fetch_array($retval2, MYSQLI_ASSOC)) {
+				echo $row2['fullname'];
+			}
+			echo ' </td>';
 			echo ' </tr>';
 		}
 
@@ -217,7 +229,8 @@
 			}
 			$_SESSION['tdette'] = $total_dettes;
 			return $total_dettes;
-		} //end of show cash in dettes                                                              
+		} //end of show cash in dettes    
+		                                                          
 		function dette($date1) //show cash in dettes
 		{
 			include(__DIR__ . '/link1.php');
@@ -237,14 +250,17 @@
 		<tr bgcolor="#CCCCCC">
 			<td colspan="6">Total en Caisse</td>
 			<td><?php echo $gtot ?></td>
+			<td></td>
 		</tr>
 		<tr>
 			<td colspan="6">Dette</td>
 			<td><?php echo dette($date) ?? 0 ?> FRW</td>
+			<td></td>
 		</tr>
 		<tr bgcolor="#CCCCCC">
 			<td colspan="6"><strong>Total</strong> </td>
 			<td><strong><?php echo $gtot + dette($date) ?> FRW</strong></td>
+			<td></td>
 		</tr>
 	</table>
 
