@@ -155,7 +155,7 @@ $(document).ready(function () {
         const totalInsured = parseFloat(data.total_insured) || 0;
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
         const totalAmbulance = parseFloat(data.total_ambulance) || 0;
-        const percentage = parseFloat(data.percentage) || 1;
+        const percentage = parseFloat(data.percentage) || 0;
         // if (1 === 1) {
         // const tm = parseFloat(data.total_to_be_paid) || 0;
         // } else {
@@ -209,7 +209,7 @@ $(document).ready(function () {
             toBePaid = totalNotInsured + totalAmbulance + totalInsured;
           } else {
             toBePaid =
-              totalNotInsured + percentage * totalInsured + totalAmbulance;
+              totalNotInsured + percentage * totalInsured + totalAmbulance + tm;
           }
         } else {
           toBePaid = totalNotInsured + tm + totalAmbulance;
