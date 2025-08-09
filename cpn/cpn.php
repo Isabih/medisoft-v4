@@ -260,15 +260,15 @@ include __DIR__ . '/php/fun-opd.php';
 
                             <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false">accompaniment</button>
+                                aria-controls="v-GroupName2Div" aria-selected="false">Accompaniment</button>
 
                             <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-GroupName3Div" aria-selected="false">1st contact</button>
+                                aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
 
-                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+                            <!-- <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button>
+                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button> -->
 
                             <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName5Div" type="button" role="tab"
@@ -280,9 +280,6 @@ include __DIR__ . '/php/fun-opd.php';
 
                             <div class="nav-link mb-1">
                                 <?php include_once(__DIR__ . '/components/itbn.php'); ?>
-
-                              
-
                             </div>
                             <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName7Div" type="button" role="tab"
@@ -304,59 +301,45 @@ include __DIR__ . '/php/fun-opd.php';
                                 ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <?php include __DIR__ . '/patient-dashboard.php' ?>
-                                </section>
+                                aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
+                                <?php
+                                require_once __DIR__ . '/components/obstretic_history.php';     ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <?php include __DIR__ . '/nurse-dashboard.php' ?>
-                                    </div>
-                                </section>
+                                aria-labelledby="v-GroupName2Div-tab" style="height: 320px;"> <br>
+                                <?php
+                                require_once __DIR__ . '/components/accompaniment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include __DIR__ . '/./appoitment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
+                                aria-labelledby="v-GroupName3Div-tab" style="height: 500px;"> <br>
+                                <?php
+                                require_once __DIR__ . '/components/1st_contact.php'; ?>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 680px;overflow-x: hidden;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include __DIR__ . '/appointments/set-appointment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
+                            <!-- <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+                                aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
+                                <?php
+                                require_once __DIR__ . '/components/other_contact.php'; ?>
+                            </div> -->
                             <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
-                                aria-labelledby="v-GroupName5Div-tab" style="height: 220px;">
+                                aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/ppfp_counselling.php';  ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
-                                aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
+                                aria-labelledby="v-GroupName6Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/vaccination.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
-                                aria-labelledby="v-GroupName7Div-tab" style="height: 220px;">
-                            <?php
+                                aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
+                                <?php
                                 require_once __DIR__ . '/components/hiv_testing.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
-                                aria-labelledby="v-GroupName8Div-tab" style="height: 220px;">
-                               <?php
-                                require_once __DIR__ . '/components/observation.php'; ?>    
+                                aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
+                                <?php
+                                require_once __DIR__ . '/components/observation.php'; ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
@@ -376,9 +359,20 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const tabButtons = document.querySelectorAll('#v-pills-tab button');
         const tabContent = document.getElementById('v-pills-tabContent');
+        const urlParams = new URLSearchParams(window.location.search);
+        const clientId = urlParams.get('client_id');
+
+        // Store current client_id to compare changes
+        const storedClientId = localStorage.getItem('activeClientId');
+
+        // If client_id changed, reset the active tab
+        if (storedClientId !== clientId) {
+            localStorage.removeItem('activeTabId');
+            localStorage.setItem('activeClientId', clientId);
+        }
 
         // Function to set active tab
         function setActiveTab(tabId) {
@@ -391,6 +385,7 @@ include __DIR__ . '/php/fun-opd.php';
                     btn.classList.remove('active');
                     btn.setAttribute('aria-selected', 'false');
                 });
+
                 document.querySelectorAll('.tab-pane').forEach(pane => {
                     pane.classList.remove('show', 'active');
                 });
@@ -406,20 +401,25 @@ include __DIR__ . '/php/fun-opd.php';
         const storedActiveTabId = localStorage.getItem('activeTabId');
         if (storedActiveTabId) {
             setActiveTab(storedActiveTabId);
+        } else if (clientId) {
+            // Default to Consultation tab if client_id is present
+            setActiveTab('v-pills-home');
+            localStorage.setItem('activeTabId', 'v-pills-home');
         } else {
-            // If no tab is stored, ensure the default one is active
+            // Default fallback if no tab or client_id
             setActiveTab('v-pills-home');
         }
 
         // Add event listener for tab clicks
         tabButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+            button.addEventListener('click', function () {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
                 localStorage.setItem('activeTabId', targetTabId);
             });
         });
     });
 </script>
+
 
 
 
