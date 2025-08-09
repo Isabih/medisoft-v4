@@ -212,8 +212,8 @@
       $tot = 0;
       $t = 0;
       $ggtot = 0;
-
-      $analy = "SELECT DISTINCT o.item, o.type
+      $dette = 0;
+      $analy = "SELECT DISTINCT o.item, o.type,o.client_id
           FROM orders o
           JOIN receipts r ON o.order_id = r.order_id
           WHERE r.receipt_date BETWEEN '$p1' AND '$p2' AND o.deleted = 0 AND r.deleted = 0
@@ -410,9 +410,17 @@
             }
           }
         }
-        $ggtot += $gtot;
+				$dette =  patient_dette($p1,$p2,$rowanaly);
+        if ($dette > 0) {
+          $ggtot += $gtot - $dette;
+          echo '<tr><td><center>' . $i . '</center></td><td>(<font color="#FF0000"><strong>Dettes</strong></font>)</td><td><center><font color="#FF0000">' . $qtte2 . '</font></center></td><td><font color="#FF0000"><strong><center>' . ($gtot - $dette) . '</center></strong></font></td></tr>';
+        } else {
+          $ggtot += $gtot;
+          echo '<tr><td><center>' . $i . '</center></td><td>' . $item . '(<font color="#FF0000"><strong>' . $qtte2 . '</strong></font>)</td><td><center>' . $qtte2 . '</center></td><td><font color="#000000"><strong><center>' . $gtot . '</center></strong></font></td></tr>';
+        }
+
         //$tot+=$analycost;
-        echo '</tr>';
+        // echo '</tr>';
       }
 
       echo '<tr bgcolor="#CCCCCC">';
@@ -421,6 +429,22 @@
       echo '<td bgcolor="ccccc"><strong><center>' . $ggtot . '</center></strong></td>';
       echo '</tr>';
       $paid = $ggtot;
+
+      function patient_dette($p1,$p2, $row) //show cash in dettes
+      {
+        include(__DIR__ . '/link1.php');
+        $gtotal = 0;
+        $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date  BETWEEN '$p1' AND '$p2' AND client_id = " . $row['client_id'];
+        $retval = mysqli_query($con, $products);
+        if (! $retval) {
+          die('Could not get data: ' . mysqli_error($con));
+        }
+        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+          $total_dettes = $row['total_dette'];
+        }
+        $_SESSION['tdette'] = $total_dettes;
+        return $total_dettes;
+      } //end of show cash in dettes  
       ?>
     </table>
     <h3>Nom, prenom et Signature du caissiere</h3>
