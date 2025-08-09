@@ -17,17 +17,10 @@
   }
 
   ?>
-
-
 </head>
-
 <body>
-
-
   <div
     style=" width:920PX; box-shadow: 0px 0px 5px 0px #000; border: 1px solid #09F; overflow:auto; position:absolute; background-color:#FFF; left: 4px; top: 35px;">
-
-
     <?php
     include(__DIR__ . '/link.php');
 
@@ -35,22 +28,15 @@
       $dette = $_POST['dette_id'];
       $reste = $_POST['reste'];
       $paid = $_POST['paid'];
-
       $receipt_id = $_POST['receipt_id'];
-
       $patient_id = $_POST['patient_id'];
       $cname = $_POST['cname'];
       $pay = $_POST['pay'];
       $rem = $reste - $pay;
       $date = date('Y-m-d');
       $name = $_SESSION['name'];
-
       $tpaid = $paid + $pay;
-
       mysqli_query($link, "UPDATE dettes2 SET reste=$rem, paid=$tpaid WHERE dette_id =$dette");
-
-
-
       //get the number
       $number = "SELECT receipt_id  FROM receipt ORDER BY receipt_id DESC LIMIT 1";
       $retvalmed1 = mysqli_query($link, $number);
@@ -58,32 +44,20 @@
         die('Could not get data: ' . mysqli_error($link));
       }
 
-
       while ($row = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
         $no = $row['receipt_id'];
       }
 
       $no = $no + 1;
 
-
-
-
-
       mysqli_query($link, "INSERT INTO receipt (receipt_id, client_id, client_name, item,type, unitp, qtty, date, user) 
                                VALUES ('$no', '$client_id', '$cname', 'Remboursement-dette','Remboursement', '$pay', '1', '$date', '$name')");
     }
 
-
-
-
-
     if (isset($_POST['mid'])) {
-
       $mid = $_POST['mid'];
-
       mysqli_query($link, "DELETE FROM products WHERE prod_id='$mid'");
     }
-
 
     if (isset($_POST['item']) && ($_POST['unityp'])) {
 
@@ -96,38 +70,13 @@
       mysqli_query($link, "INSERT INTO products (description, type, unit_price, date, insured) 
                                VALUES ('$item', '$type', '$unityp', '$date', '$assure')");
     }
-
-
-
-
-
-
-
     ?>
-
-
     </head>
-
     <body>
-
-
-
-
-
-
-
-
-
-
-
-
       <table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" bordercolor="#999999"
         cellspacing="0" cellpadding="0">
-
-
         <tr bgcolor="#AAD5FF">
           <th colspan="15">INFORMATION</th>
-
         </tr>
         <tr bgcolor="#CCCCCC">
           <td><b>No</b></td>
@@ -147,10 +96,6 @@
 
         </tr>
 
-
-
-
-
         <?php
         $i = 0;
 
@@ -165,15 +110,12 @@
 
         while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
           $d = date('Y-m-d');
-
           $i++;
 
           if ($i % 2 == 0)
             echo '<tr height="15" bgcolor="#D8D8D8">';
-
           else
             echo '<tr>';
-
           echo '<form  action="debt2.php" method="post">';
           echo '<td width="35">' . $i . '</td>';
           echo '<td >' . $rowmed['patient_id'] . '</td>';
@@ -190,14 +132,11 @@
           echo '<td>' . $rowmed['pdate'] . '</td>';
           echo '<td><input type="text" size="10" name="pay" required ></td>';
           echo '<input type="hidden" name="dette_id" value="' . $rowmed['dette_id'] . '">';
-
           echo '<input type="hidden" name="receipt_id" value="' . $rowmed['receipt_id'] . '">';
           echo '<input type="hidden" name="patient_id" value="' . $rowmed['patient_id'] . '">';
           echo '<input type="hidden" name="cname" value="' . $rowmed['beneficiary'] . '">';
           echo '<input type="hidden" name="reste" value="' . $rowmed['reste'] . '">';
           echo '<input type="hidden" name="paid" value="' . $rowmed['paid'] . '">';
-
-
           echo '<td><input type="submit" value="" style="background-image:url(img/upd.jpg); background-repeat:no-repeat;" /></td>';
 
           echo '</form>';
@@ -206,22 +145,14 @@
 
           echo '</tr>';
         }
-
         ?>
-
-
       </table>
       <br />
   </div>
-
-
   <br />
   </div>
   </div>
   </div>
-
-
-
 
 </body>
 
