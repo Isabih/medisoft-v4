@@ -180,7 +180,8 @@ function getGreatestMois($link, $client_id)
   return null;
 }
 
-function getNurseByDiagnostic($client_id){
+function getNurseByDiagnostic($client_id)
+{
   require_once  __DIR__ . '/../../link2.php';
 
   try {
@@ -203,7 +204,8 @@ function getNurseByDiagnostic($client_id){
   }
 }
 
-function getNurseByDiagnosticID($client_id){
+function getNurseByDiagnosticID($client_id)
+{
   require_once  __DIR__ . '/../../link2.php';
 
   try {
@@ -228,7 +230,8 @@ function getNurseByDiagnosticID($client_id){
   }
 }
 
-function getOffline(){
+function getOffline()
+{
   require_once  __DIR__ . '/../../link2.php';
 
   try {
@@ -240,8 +243,23 @@ function getOffline(){
     $stmt->execute();
 
     return $stmt->fetch(PDO::FETCH_ASSOC);
-    
   } catch (PDOException $e) {
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
+function patient_dette($date1, $code) //show cash in dettes
+{
+  include(__DIR__ . '/../../link1.php');
+  $gtotal = 0;
+  $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1' AND client_id =  $code";
+  $retval = mysqli_query($con, $products);
+  if (! $retval) {
+    die('Could not get data: ' . mysqli_error($con));
+  }
+  while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+    $total_dettes = $row['total_dette'];
+  }
+  $_SESSION['tdette'] = $total_dettes;
+  return $total_dettes;
+} //end of show cash in dettes  

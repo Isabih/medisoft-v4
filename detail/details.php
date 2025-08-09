@@ -76,15 +76,26 @@ $service = $service1 ? $service1 : $service2;
 		<div class="card-body" style="background-color: #EFEFEF;">
 			<?php
 			require_once __DIR__ . '/sections/navbar.php';
+
+			$dette = patient_dette($date, $code);
+			if ($dette > 0) {
+				$dette_color = '#ff0000';
+			} else {
+				$dette_color = '#6be3e9';
+			}
 			?>
 			<div class="row">
-				<div class="col-md-12 rounded" style="background-color: #6be3e9;">
+				<div class="col-md-12 rounded" style="background-color:<?= $dette_color?> ;">
 					<div class="row h6 bg-light m-2 border border-light p-2 rounded">
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
 						include_once(__DIR__ . '/../app/logics/check_if_paid.php');
-
+						if ($dette > 0) {
+							echo '<span class="text-danger h2">This patient has debt not paid: <strong>' . $dette . ' Frw</strong></span>';
+						} else {
+							echo '';
+						}
 						?>
 					</div>
 				</div>
