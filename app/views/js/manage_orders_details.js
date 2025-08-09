@@ -32,20 +32,20 @@ async function fetchOrders(code, date, insu, cat) {
 
     const renderOrders = (orders, key) => {
       if (!Array.isArray(orders)) return;
-      orders.forEach((order) => {
-        const itemRow = document.createElement("tr");
-        itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-        tableBody.appendChild(itemRow);
 
-        const detailRow = document.createElement("tr");
+      orders.forEach((order) => {
+        const row = document.createElement("tr");
+
         const amount = Number(order[`line_total_${key}`]) || 0;
         const unit = Number(order.unityp) || 0;
 
-        detailRow.innerHTML = `
-            <td>${order.quantity} x ${unit.toFixed(0)}</td>
-            <td class="text-end">${amount.toFixed(0)} RWF</td>
-          `;
-        tableBody.appendChild(detailRow);
+        // All details in one cell
+        row.innerHTML = `
+      <td colspan="2">
+        ${order.item_name} — ${order.quantity} × ${unit.toFixed(0)} RWF = ${amount.toFixed(0)} RWF
+      </td>`;
+
+        tableBody.appendChild(row);
       });
     };
 

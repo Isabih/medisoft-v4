@@ -83,7 +83,7 @@ if (isset($_POST['paid'])) {
 				</div>
 
 				<hr>
-				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
+				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?>&nbsp;&nbsp;
 				By: <?php echo $_SESSION['name']; ?><br>
 			</font>
 		</div>
