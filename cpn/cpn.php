@@ -266,10 +266,6 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-GroupName3Div" type="button" role="tab"
 								aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
 
-							<!-- <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button> -->
-
 							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName5Div" type="button" role="tab"
 								aria-controls="v-GroupName5Div" aria-selected="false">PPFP Counselling</button>
@@ -315,11 +311,7 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/1st_contact.php'; ?>
 							</div>
-							<!-- <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
-                                <?php
-																require_once __DIR__ . '/components/other_contact.php'; ?>
-                            </div> -->
+			
 							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
 								aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
 								<?php
