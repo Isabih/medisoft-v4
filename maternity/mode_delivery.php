@@ -93,3 +93,89 @@ $date = $_GET['date'] ?? date('Y-m-d');
 </div>
   </div>
 </div>
+
+<script>
+  // Function to collect data from Antenatal Form
+  // Function to collect data from Labor and Delivery Form
+function getDeliveryInfoFormData() {
+  const form = document.querySelector(".form-container form");
+
+  const delivery_place = form.querySelector('input[name="delivery_place"]:checked');
+  const episiotomy = form.querySelector('input[name="episiotomy"]:checked');
+  const provider = form.querySelector('input[name="provider"]:checked');
+  const oxytocin_post = form.querySelector('input[name="oxytocin_post"]:checked');
+
+  return {
+    client_id: document.getElementById("client_id")?.value || "",
+    delivery_mode: form.delivery_mode.value || null,
+    delivery_place: delivery_place ? delivery_place.value : null,
+    complications: form.complications.value || null,
+    episiotomy: episiotomy ? episiotomy.value : null,
+    provider: provider ? provider.value : null,
+    oxytocin_post: oxytocin_post ? oxytocin_post.value : null
+  };
+}
+
+// Submit form data
+function submitDeliveryInfoForm() {
+  const jsonData = getDeliveryInfoFormData();
+  console.log("Form field changed. Submitting data...", jsonData);
+
+  if (!jsonData.client_id) {
+    showInlineAlert("❌ Please provide a valid Client ID.");
+    return;
+  }
+
+  fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(jsonData)
+  })
+    .then(response => response.text())
+    .then(text => {
+      try {
+        const data = JSON.parse(text);
+        console.log("Response:", data);
+        if (data.success) {
+          showInlineAlert("✅ " + data.message, "success");
+        } else {
+          showInlineAlert("❌ " + data.message, "danger");
+        }
+      } catch (err) {
+        console.error("Invalid JSON response:", text);
+        showInlineAlert("❌ Server returned invalid JSON.", "info");
+      }
+    })
+    .catch(error => {
+      console.error("Fetch error:", error);
+      showInlineAlert("❌ Error submitting data. Please try again.", "info");
+    });
+}
+
+// Feedback message handler (always visible under the form)
+function showInlineAlert(message, type = "danger") {
+  let feedback = document.getElementById("feedback");
+
+  if (!feedback) {
+    feedback = document.createElement("div");
+    feedback.id = "feedback";
+    feedback.className = "mt-3";
+
+    const form = document.querySelector(".form-container form");
+    form.parentNode.insertBefore(feedback, form.nextSibling);
+  }
+
+  feedback.innerHTML = `<div class="alert alert-${type} text-danger bg-red-100 border border-red-400 text-sm px-4 py-2 rounded">${message}</div>`;
+}
+
+// Auto-submit on field change
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector(".form-container form");
+  const fields = form.querySelectorAll('input, select');
+
+  fields.forEach(field => {
+    field.addEventListener("change", submitDeliveryInfoForm);
+  });
+});
+
+</script>

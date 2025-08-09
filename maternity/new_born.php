@@ -110,3 +110,90 @@ $date = $_GET['date'] ?? date('Y-m-d');
 </div>
   </div>
 </div>
+
+
+<script>
+  // Function to collect data from Antenatal Form
+// Function to collect data from Newborn Information Form
+function getNewbornFormData() {
+  const form = document.querySelector(".form-container form");
+
+  const skinContact = form.querySelector('input[name="skin_contact"]:checked');
+  const cryAtBirth = form.querySelector('input[name="cry_at_birth"]:checked');
+  const resuscitated = form.querySelector('input[name="resuscitated"]:checked');
+  const cry5min = form.querySelector('input[name="cry_5min"]:checked');
+
+  return {
+    client_id: document.getElementById("client_id")?.value || "",
+    newborn_name: form.newborn_name.value || null,
+    sex: form.sex.value || null,
+    status: form.status.value || null,
+    apgar1: form.apgar1.value || null,
+    apgar5: form.apgar5.value || null,
+    apgar10: form.apgar10.value || null,
+    live_outcome: form.live_outcome.value || null,
+    skin_contact: skinContact ? skinContact.value : null,
+    cry_at_birth: cryAtBirth ? cryAtBirth.value : null,
+    resuscitated: resuscitated ? resuscitated.value : null,
+    cry_5min: cry5min ? cry5min.value : null,
+    head_circumference: form.head_circumference.value || null,
+    height: form.height.value || null,
+    weight: form.weight.value || null
+  };
+}
+
+// Submit form data
+function submitNewbornForm() {
+  const jsonData = getNewbornFormData();
+
+  if (!jsonData.client_id) {
+    showFeedback("❌ Client ID is required.", "danger");
+    return;
+  }
+
+  fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(jsonData)
+  })
+    .then(response => response.text())
+    .then(text => {
+      try {
+        const data = JSON.parse(text);
+        console.log("Response:", data);
+        if (data.success) {
+          showFeedback("✅ " + data.message, "success");
+        } else {
+          showFeedback("❌ " + data.message, "danger");
+        }
+      } catch (err) {
+        console.error("Invalid JSON response:", text);
+        showFeedback("❌ Server returned invalid JSON.", "info");
+      }
+    })
+    .catch(error => {
+      console.error("Fetch error:", error);
+      showFeedback("❌ Error submitting data. Please try again.", "info");
+    });
+}
+
+// Feedback message handler
+function showFeedback(message, type) {
+  const feedback = document.getElementById("feedback");
+  feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+  setTimeout(() => {
+    feedback.innerHTML = "";
+  }, 3000);
+}
+
+// Auto-submit on field change
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector(".form-container form");
+  const fields = form.querySelectorAll('input, select');
+
+  fields.forEach(field => {
+    field.addEventListener("change", submitNewbornForm);
+  });
+});
+
+</script>
