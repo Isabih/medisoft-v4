@@ -68,7 +68,7 @@
 			$tot = 0;
 			$dette = 0;
 			// Updated products query with JOIN for receipts and orders
-			$products1 = "SELECT o.item, o.type, o.unityp, o.quantity, o.order_id
+			$products1 = "SELECT o.item, o.type, o.unityp, o.quantity, o.order_id,r.receipt_id
             FROM orders o
             JOIN receipts r ON r.order_id = o.order_id
             JOIN patients p ON o.client_id = p.patient_id
@@ -207,7 +207,7 @@
 		{
 			include(__DIR__ . '/link1.php');
 			$gtotal = 0;
-			$products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1' AND client_id = " . $row['client_id'];
+			$products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1' AND client_id = " . $row['client_id'] . " AND receipt_id = " . $row['receipt_id'];
 			$retval = mysqli_query($con, $products);
 			if (! $retval) {
 				die('Could not get data: ' . mysqli_error($con));
