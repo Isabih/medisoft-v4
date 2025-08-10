@@ -73,6 +73,13 @@ class EncounterModel
     $stmt = $this->db->prepare($sql);
     return $stmt->execute([$client_id,$date]);
   }
+  
+  public function markDiagnosticNCDsAsUploaded($client_id,$date)
+  {
+    $sql = "UPDATE ncds SET rhie_status = 1 WHERE client_id = ? AND date = ?";
+    $stmt = $this->db->prepare($sql);
+    return $stmt->execute([$client_id,$date]);
+  }
 
   public function checkMainEncounterExists($upid, $client_id, $date, $type)
   {
