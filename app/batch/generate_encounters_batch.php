@@ -45,4 +45,9 @@ echo "🔸 Generating NCDs Plaints encounters..." . PHP_EOL;
 $NCDsplaintResult = $controller->generatePlaintesNCDsEncounters();
 echo "✅ NCDs Plaints: {$NCDsplaintResult['message']}" . PHP_EOL;
 
+// --- NCDs Diagnostic ENCOUNTERS ---
+echo "🔸 Generating NCDs Diagnostic encounters..." . PHP_EOL;
+$NCDsDiagnosticResult = $controller->generateDiagnosticNCDsEncounters();
+echo "✅ NCDs Diagnostic: {$NCDsDiagnosticResult['message']}" . PHP_EOL;
+
 echo "🎉 All batch encounter generations complete." . PHP_EOL;
