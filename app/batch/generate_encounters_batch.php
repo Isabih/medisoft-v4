@@ -35,9 +35,10 @@ echo "🔸 Generating Vital encounters..." . PHP_EOL;
 $vitalResult = $controller->generateVitalEvalOldEncounters();
 echo "✅ Vital Eval Old: {$vitalResult['message']}" . PHP_EOL;
 
-// --- OPTIONAL: More types like radiology, vitals etc.
-// echo "🔸 Generating radiology encounters..." . PHP_EOL;
-// $radResult = $controller->generateEncounters('2025-01-01', 'radiology');
-// echo "✅ Radiology: {$radResult['message']}" . PHP_EOL;
+// --- NCDs Vital ENCOUNTERS ---
+echo "🔸 Generating NCDs Vital encounters..." . PHP_EOL;
+$NCDsvitalResult = $controller->generateVitalNCDsEncounters();
+echo "✅ NCDs Vital: {$NCDsvitalResult['message']}" . PHP_EOL;
+
 
 echo "🎉 All batch encounter generations complete." . PHP_EOL;
