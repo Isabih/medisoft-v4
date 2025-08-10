@@ -397,4 +397,61 @@ class EncounterController
       echo "✔️ Inserted encounter for Vital Sign NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
     }
   }
+
+  public function generatePlaintesNCDsEncounters($startDate = '2025-04-18')
+  {
+    $sql = "SELECT u.upid, nc.client_id, nc.id AS source_id, DATE(nc.date) AS source_date
+    FROM ncds nc 
+    JOIN upid_patients u ON nc.client_id = u.client_id 
+    WHERE nc.vitael_id =18 AND nc.rhie_status = 0 AND DATE(nc.date) BETWEEN ? AND CURRENT_DATE() 
+    ";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([$startDate]);
+    $vital_signs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $grouped = [];
+    foreach ($vital_signs as $vital_sign) {
+      $key = $vital_sign['client_id'] . '_' . $vital_sign['source_date'];
+      $grouped[$key][] = $vital_sign;
+    }
+
+    foreach ($grouped as $group) {
+      $first = $group[0];
+      $client_id = $first['client_id'];
+      $upid = $first['upid'];
+      $date = $first['source_date'];
+      $time = date('Y-m-d H:i:s');
+
+      if (!$this->model->checkMainEncounterExists($upid, $client_id, $date, 'encounterNCDsPlaintes')) {
+        $this->model->insertMainEncounter([
+          $this->generateUuid(),
+          'encounterNCDsPlaintes',
+          $upid,
+          $client_id,
+          $date,
+          $time,
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+      }
+
+      foreach ($group as $vital_sign) {
+        $this->model->insertEncounter([
+          $this->generateUuid(),
+          'plainte_ncds',
+          $upid,
+          $client_id,
+          $vital_sign['source_id'],
+          'ncds',
+          $vital_sign['source_date'],
+          date('Y-m-d H:i:s'),
+          2,
+          date('Y-m-d H:i:s')
+        ]);
+        $this->model->markPlainteNCDsAsUploaded($client_id,$date);
+      }
+
+      echo "✔️ Inserted encounter for Plaintes NCDs ID {$vital_sign['source_id']}" . PHP_EOL;
+    }
+  }
 }
