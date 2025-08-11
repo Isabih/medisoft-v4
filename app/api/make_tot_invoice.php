@@ -141,7 +141,7 @@ try {
     } elseif ($insu === 'PRIVE') {
         $order['line_total_insured'] = round($lineTotal, 2);
     } else {
-        $order['line_total_insured'] = round($lineTotal * ($categorie / 100), 2);
+        $order['line_total_insured'] = round($lineTotal,2);//= round($lineTotal * ($categorie / 100), 2);
     }
 
     $total_insured += $order['line_total_insured'];
