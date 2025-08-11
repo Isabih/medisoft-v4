@@ -129,19 +129,24 @@ try {
 
   $ordersInsured = $stmtInsured->fetchAll(PDO::FETCH_ASSOC);
   $total_insured = 0;
-  foreach ($ordersInsured as &$order) {
+ foreach ($ordersInsured as &$order) {
     $lineTotal = $order['quantity'] * $order['unityp'];
 
-    if ($insu === 'MUSA' && $percentage == 1) {
-        $order['line_total_insured'] = round($lineTotal * 0.10, 2);
+    if ($insu === 'MUSA') {
+        if ($percentage == 1) {
+            $order['line_total_insured'] = round($lineTotal * 0.10, 2);
+        } else {
+            $order['line_total_insured'] = round($lineTotal, 2);
+        }
     } elseif ($insu === 'PRIVE') {
-        $order['line_total_insured'] = round($lineTotal, 2); // PRIVE pays 100%
+        $order['line_total_insured'] = round($lineTotal, 2);
     } else {
         $order['line_total_insured'] = round($lineTotal * ($categorie / 100), 2);
     }
 
     $total_insured += $order['line_total_insured'];
 }
+
 
 
   $ordersNotInsured = $stmtNotInsured->fetchAll(PDO::FETCH_ASSOC);
@@ -168,7 +173,7 @@ try {
 
   if ($insu == 'PRIVE') {
     $tm = 0;
-  } elseif ($insu== 'MUSA' && $percentage ==1){
+  } elseif ($insu== 'MUSA' && $percentage == 1){
     $tm = $total_insured;
   }
   elseif ($insu == 'MUSA') {

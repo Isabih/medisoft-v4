@@ -103,7 +103,7 @@ if (!$pdo) {
 $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
-$percentage = $_GET['percentage'] ?? 0;
+// $percentage = $_GET['percentage'] ?? 0;
 // $categorie = $_GET['categorie'] ?? 0;
 $categorie = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
 
@@ -120,7 +120,7 @@ try {
   if (!$address) {
     throw new Exception("Address not found");
   }
-  $per = $address['percentage'];
+  $percentage = $address['percentage'];
   // Fetch insured orders
   $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
@@ -133,7 +133,7 @@ try {
   $total_insured_line = 0;
   $total_not_insured_line = 0;
 
-  if ($insu === 'MUSA' && $percentage == 0 && $per == 1) {
+  if ($insu === 'MUSA'  && $percentage == 0) {
     foreach ($ordersNotInsured as &$order) {
       $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_not_insured += $order['line_total_not_insured'];
@@ -213,7 +213,7 @@ try {
     "total_global" => round($gr_total, 2),
     "insu" => $insu,
     "categorie" => $categorie,
-    "percentage" => $percentage
+    "percentage" => $percentage,
   ]);
 } catch (Exception $e) {
   echo json_encode([
