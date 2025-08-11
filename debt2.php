@@ -38,7 +38,7 @@
       $tpaid = $paid + $pay;
       mysqli_query($link, "UPDATE dettes2 SET reste=$rem, paid=$tpaid WHERE dette_id =$dette");
       //get the number
-      $number = "SELECT receipt_id  FROM receipt ORDER BY receipt_id DESC LIMIT 1";
+      $number = "SELECT receipt_id  FROM receipts ORDER BY receipt_id DESC LIMIT 1";
       $retvalmed1 = mysqli_query($link, $number);
       if (! $retvalmed1) {
         die('Could not get data: ' . mysqli_error($link));

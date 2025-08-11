@@ -1,7 +1,8 @@
 <script>
 	window.print();
 </script>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -13,13 +14,15 @@
 	<?php
 	include('link.php');
 	session_start();
-	error_reporting(E_ERROR | E_PARSE);
+	// error_reporting(E_ERROR | E_PARSE);
+	error_reporting(E_ALL);
+	ini_set('display_errors', 1);
 	$receipt = $_GET['receipt'];
 	$client_id = $_GET['client_id'];
 	$cname = $_GET['cname'];
 	$med1 = "SELECT*  FROM address ";
 	$retvalmed1 = mysqli_query($link, $med1);
-	if (! $retvalmed1) {
+	if (!$retvalmed1) {
 		die('Could not get data: ' . mysqli_error($link));
 	}
 	while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
@@ -43,80 +46,134 @@
 			<?php echo $cname; ?><br />
 			-------------------------------------<br />
 			<?php
-			$products = "SELECT * FROM receipt WHERE receipt_id=$receipt ";
+			$products = "
+				SELECT 
+					r.*, 
+					o.type, 
+					o.item, 
+					o.user, 
+					o.insured,
+					u.fullname 
+				FROM 
+					receipts r
+				LEFT JOIN 
+					orders o ON r.order_id = o.order_id
+				LEFT JOIN 
+					users u ON o.user = u.id
+				WHERE 
+					r.receipt_id = $receipt
+			";
+
+
 			$retval = mysqli_query($link, $products);
-			if (! $retval) {
+			if (!$retval) {
 				die('Could not get data: ' . mysqli_error($link));
 			}
+
+			$tot_insured = 0;
+			$tot_not_insured = 0;
+			$tm = 0;
+			$cons = 0;
+			$med = 0;
+			$act = 0;
+
 			while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
 				$type = $row['type'];
 				$item = $row['item'];
 				$oid = $row['active'];
+				$insured = $row['insured'] ?? 0;
 
-				//echo ''.$row['item'].'('.$row['qtty'].'*'.$row['unitp'].')='.$row['unitp']*$row['qtty'].'<br>';
-				if ($type == 'consommable') {
-					$produc = "SELECT consommables.name_consommable, receipt.qtty, receipt.unitp FROM receipt,consommables WHERE receipt.item=consommables.id AND receipt.item='$item' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-					$retv = mysqli_query($link, $produc);
-					if (! $retv) {
-						die('Could not get data: ' . mysqli_error($link));
-					}
-					while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-						echo '' . $rw['name_consommable'] . '(' . $rw['qtty'] . '*' . $rw['unitp'] . ')=' . $rw['unitp'] * $rw['qtty'] . '<br>';
-					}
+				if ($type === 'consommable') {
+					$produc = "
+			SELECT c.name_consommable, o.quantity AS qtty, o.unityp, o.insured
+			FROM receipts r
+			JOIN orders o ON r.order_id = o.order_id
+			JOIN consommables c ON o.item = c.id
+			WHERE r.receipt_id = $receipt AND r.active = $oid AND o.item = '$item'
+		";
+				} elseif ($type === 'med') {
+					$produc = "
+			SELECT p.description, o.quantity AS qtty, o.unityp, o.insured
+			FROM receipts r
+			JOIN orders o ON r.order_id = o.order_id
+			JOIN products p ON o.item = p.prod_id
+			WHERE r.receipt_id = $receipt AND r.active = $oid AND o.item = '$item'
+		";
+				} elseif ($type === 'TM') {
+					$produc = "
+			SELECT o.item, o.quantity AS qtty, o.unityp
+			FROM receipts r
+			JOIN orders o ON r.order_id = o.order_id
+			WHERE o.type = 'TM' AND r.receipt_id = $receipt AND r.active = $oid
+		";
+				} elseif (in_array($type, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation'])) {
+					$produc = "
+			SELECT a.act, o.quantity AS qtty, o.unityp, o.item, o.insured
+			FROM receipts r
+			JOIN orders o ON r.order_id = o.order_id
+			JOIN acts a ON o.item = a.act_id
+			WHERE r.receipt_id = $receipt AND r.active = $oid AND o.item = '$item'
+		";
+				} else {
+					continue;
 				}
-				if ($type == 'med') {
-					$produc = "SELECT products.description, receipt.qtty, receipt.unitp FROM receipt,products WHERE receipt.item=products.prod_id AND receipt.item='$item' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-					$retv = mysqli_query($link, $produc);
-					if (! $retv) {
-						die('Could not get data: ' . mysqli_error($link));
-					}
-					while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-						echo '' . $rw['description'] . '(' . $rw['qtty'] . '*' . $rw['unitp'] . ')=' . $rw['unitp'] * $rw['qtty'] . '<br>';
-					}
+
+				$retv = mysqli_query($link, $produc);
+				if (!$retv) {
+					die('Could not get data: ' . mysqli_error($link));
 				}
-				if ($type == 'TM') {
-					$produc = "SELECT receipt.item, receipt.qtty, receipt.unitp FROM receipt WHERE receipt.type='TM' AND receipt.receipt_id=$receipt AND receipt.active=$oid ";
-					$retv = mysqli_query($link, $produc);
-					if (! $retv) {
-						die('Could not get data: ' . mysqli_error($link));
-					}
-					while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+
+				while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+					$qtty = $rw['qtty'] ?? 0;
+					$unitp = $rw['unityp'] ?? 0;
+					$line_total = $qtty * $unitp;
+
+					// Display output depending on type
+					if ($type === 'med') {
+						echo $rw['description'] . "($qtty*$unitp) = $line_total<br>";
+						$med += $line_total;
+					} elseif ($type === 'consommable') {
+						echo $rw['name_consommable'] . "($qtty*$unitp) = $line_total<br>";
+						$cons += $line_total;
+					} elseif ($type === 'TM') {
 						$itmz = $rw['item'];
-						if ($itmz == 'MUSA-TM') {
-							echo '' . $rw['item'] . '(' . $rw['qtty'] . '*' . $rw['unitp'] . ')=' . $rw['unitp'] * $rw['qtty'] . '<br>';
+						echo ($itmz === 'MUSA-TM' ? 'MUSA-TM' : 'TM') . " ($qtty*$unitp) = $line_total<br>";
+						$tm += $line_total;
+					} elseif (in_array($type, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation'])) {
+						if (!in_array($item, [10, 11, 12, 113, 114, 115, 110, 111, 112, 127, 125, 124, 126, 133, 130, 131, 132])) {
+							echo $rw['act'] . "($qtty*$unitp) = $line_total<br>";
+						}
+						$act += $line_total;
+					}
+
+					// Update insured / not insured totals
+					$is_insured = $rw['insured'] ?? $insured;
+					if ($type !== 'TM') {
+						if ($is_insured == 1) {
+							$tot_insured += $line_total;
 						} else {
-							echo 'TM-Ambulance(' . $rw['qtty'] . '*' . $rw['unitp'] . ')=' . $rw['unitp'] * $rw['qtty'] . '<br>';
+							$tot_not_insured += $line_total;
 						}
 					}
 				}
 
-				if ($type == 'soins' || $type == 'ambulance' || $type == 'consultation' || $type == 'laboratoire' || $type == 'hospitalisation') {
-					$produc = "SELECT acts.act,receipt.qtty,receipt.unitp FROM receipt,acts WHERE receipt.item=acts.act_id AND receipt.item='$item' AND receipt.receipt_id=$receipt AND receipt.active=$oid";
-					$retv = mysqli_query($link, $produc);
-					if (! $retv) {
-						die('Could not get data: ' . mysqli_error($link));
-					}
-					while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
-						if ($item == 10 || $item == 11 || $item == 12 || $item == 113 || $item == 114 || $item == 115 || $item == 110 || $item == 111 || $item == 112 || $item == 127 || $item == 125 || $item == 124 || $item == 126 || $item == 133 || $item == 130 || $item == 131 || $item == 132) {
-						} else {
-							echo '' . $rw['act'] . '(' . $rw['qtty'] . '*' . $rw['unitp'] . ')=' . $rw['unitp'] * $rw['qtty'] . '<br>';
-						}
-					}
-				}
-
-				$tot = $row['qtty'] * $row['unitp'];
-				$med += $tot;
-				$date = $row['date'];
-				$user = $row['user'];
+				$date = $row['receipt_date'] ?? 'Unknown';
+				$user = $row['fullname'] ?? 'Unknown';
 			}
 			?>
 
-			<strong>TOTAL: <?php echo $med + $tot_not; ?> FRW</strong><br />
-			-------------------------------------<br />
-			Date: <?php echo $date;
-						?><br />
-			-------------------------------------<br />
-			By:<?php echo $user; ?><br />
+
+			<?php
+			$total_due = $tot_not_insured + $tm;
+			$grand_total = $tot_insured + $tot_not_insured;
+			?>
+
+			<strong>INSURED TOTAL: <?php echo number_format($tot_insured, 2); ?> FRW</strong><br />
+			<strong>NOT INSURED TOTAL: <?php echo number_format($tot_not_insured, 2); ?> FRW</strong><br />
+			<strong>TM: <?php echo number_format($tm, 2); ?> FRW</strong><br />
+			<strong>AMOUNT DUE: <?php echo number_format($total_due, 2); ?> FRW</strong><br />
+			<strong>GRAND TOTAL: <?php echo number_format($grand_total, 2); ?> FRW</strong><br />
+
 
 		</font>
 	</center>
