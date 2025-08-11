@@ -218,7 +218,7 @@ $(document).ready(function () {
         // alert(
         //   `Total to be paidsss: ${toBePaid.toFixed(
         //     2
-        //   )} RWF ${percentage} TM ${tm} `
+        //   )} RWF ${cat} TM ${tm} `
         // );
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {

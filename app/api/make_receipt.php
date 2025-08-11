@@ -152,9 +152,9 @@ try {
       $total_not_insured_line += $order['line_total_not_insured'];
     }
     $total_not_insured = $total_not_insured_line;
-    $total_insured = $total_insured_line * ($categorie / 100);
+    $total_insured = $total_insured_line ;//* ($categorie / 100);
     $total_insured_not_printed = $total_insured_line_not_printed * ($categorie / 100);
-    $total_insurance = $total_insured_line * ((100 - $categorie) / 100);
+    $total_insurance = $total_insured_line ;//* ((100 - $categorie) / 100);
   }
 
   $tm_ambulance_amount = 0;
@@ -181,8 +181,8 @@ try {
       $tmData = $tmOrder;
     }
   } else {
-    $tm_amount = $total_insured;
-    // $tm_amount = round($total_insured * ($categorie / 100), 2);
+    // $tm_amount = $total_insured;
+    $tm_amount = round($total_insured * ($categorie / 100), 2);
     $tm_amount_not_printed = $total_insured_not_printed;
   }
 
