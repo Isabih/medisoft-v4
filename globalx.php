@@ -175,7 +175,7 @@
 </head>
 
 <body>
-  <h3> Filter by date</h3>
+  <h3> Filter by dates</h3>
   <table bgcolor="#CCC">
     <form action="globalx.php" method="post">
       <tr>
@@ -222,7 +222,7 @@
             <tr>
               <?php
               include(__DIR__ . '/link1.php');
-              $products = "SELECT DISTINCT item  FROM receipts,orders  ORDER BY item ASC  ";
+              $products = "SELECT DISTINCT item  FROM receipts,orders WHERE receipts.order_id = orders.order_id ORDER BY item ASC  ";
               $retval = mysqli_query($con, $products);
               if (! $retval) {
                 die('Could not get data: ' . mysqli_error($con));
