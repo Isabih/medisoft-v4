@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Load saved values
   try {
-    const response = await fetch(`http://localhost/hie/medisoft/app/api/cpn/get_vaccination.php?client_id=${clientId}`);
+    const response = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
     const result = await response.json();
 
     if (result.success && result.data) {

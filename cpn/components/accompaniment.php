@@ -69,97 +69,81 @@
     </form>
   </div>
 
-  <script>
-    function getAccompanimentData() {
-      const form = document.getElementById("accompanimentForm");
+ <script>
+window.addEventListener("DOMContentLoaded", async () => {
+  const textarea = document.getElementById("observation");
+  const feedbackDiv = document.getElementById("obsFeedback");
+  const urlParams = new URLSearchParams(window.location.search);
+  const clientId = urlParams.get("client_id");
 
-      const accompany = form.querySelector('input[name="accompany"]:checked');
-      const accompany_fp = form.querySelector('input[name="accompany_fp"]:checked');
+  if (!clientId) {
+    feedbackDiv.innerHTML = `<div class="alert alert-danger">Missing client ID in URL.</div>`;
+    textarea.disabled = true;
+    return;
+  }
 
-      return {
-        client_id: document.getElementById("client_id")?.value || "",
-        accompany: accompany ? accompany.value : "",
-        accompany_hiv: form.accompany_hiv.value,
-        accompany_fp: accompany_fp ? accompany_fp.value : ""
-      };
+  let lastValue = "";
+
+  // 1️⃣ Prefill saved observation on page load
+  try {
+    const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}&action=get`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data = await res.json();
+
+    if (data && data.success && data.observation) {
+      textarea.value = data.observation;
+      lastValue = data.observation.trim();
     }
+  } catch (err) {
+    console.error("Error loading observation:", err);
+  }
 
-    function submitAccompanimentForm() {
-      const jsonData = getAccompanimentData();
+  // Utility: debounce
+  const debounce = (func, delay) => {
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => func.apply(this, args), delay);
+    };
+  };
 
-      if (!jsonData.accompany || !jsonData.accompany_hiv || !jsonData.accompany_fp) {
-        showFeedback("❌ Please complete all fields.", "danger");
-        return;
-      }
+  // 2️⃣ Auto-save on change
+  const autoSave = debounce(() => {
+    const currentValue = textarea.value.trim();
+    if (currentValue === "" || currentValue === lastValue) return;
 
-      fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify(jsonData)
+        body: JSON.stringify({
+          client_id: clientId,
+          observation: currentValue
+        })
       })
-        .then(response => response.json())
-        .then(data => {
-          if (data.success) {
-            showFeedback("✅ " + data.message, "success");
-          } else {
-            showFeedback("❌ " + data.message, "danger");
-          }
-        })
-        .catch(error => {
-          console.error("Fetch error:", error);
-          showFeedback("❌ Error submitting data. Please try again.", "info");
-        });
-    }
-
-    function fetchAndPopulateForm() {
-      const clientId = document.getElementById("client_id")?.value || "";
-      if (!clientId) return;
-
-      fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
-        .then(response => response.json())
-        .then(result => {
-          if (result.success && result.data) {
-            const data = result.data;
-
-            if (data.accompany !== undefined) {
-              const radio = document.querySelector(`input[name="accompany"][value="${data.accompany}"]`);
-              if (radio) radio.checked = true;
-            }
-
-            if (data.accompany_fp !== undefined) {
-              const radio = document.querySelector(`input[name="accompany_fp"][value="${data.accompany_fp}"]`);
-              if (radio) radio.checked = true;
-            }
-
-            document.getElementById("accompany_hiv").value = data.accompany_hiv ?? "";
-          }
-        })
-        .catch(error => {
-          console.error("Error fetching data:", error);
-        });
-    }
-
-    function showFeedback(message, type) {
-      const feedback = document.getElementById("feedback");
-      feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-      setTimeout(() => {
-        feedback.innerHTML = "";
-      }, 3000);
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-      const form = document.getElementById("accompanimentForm");
-      const fields = form.querySelectorAll('input[name="accompany"], input[name="accompany_fp"], #accompany_hiv');
-
-      fields.forEach(field => {
-        field.addEventListener("change", submitAccompanimentForm);
+      .then(response => {
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+        return response.json();
+      })
+      .then(data => {
+        if (data.success) {
+          lastValue = currentValue;
+          feedbackDiv.innerHTML = `<div class="alert alert-success">Observation saved successfully ✔️</div>`;
+        } else {
+          feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Saving failed."}</div>`;
+        }
+      })
+      .catch(error => {
+        console.error("Auto-save error:", error);
+        feedbackDiv.innerHTML = `<div class="alert alert-danger">Connection error. Please try again later.</div>`;
       });
+  }, 1500);
 
-      fetchAndPopulateForm();
-    });
-  </script>
+  textarea.addEventListener("input", autoSave);
+});
+</script>
+
 
 </body>
 
