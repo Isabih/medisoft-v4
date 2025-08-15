@@ -23,13 +23,15 @@
     </div>
   </section>
 
-
   <script>
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       const textarea = document.getElementById("observation");
       const feedbackDiv = document.getElementById("obsFeedback");
       const urlParams = new URLSearchParams(window.location.search);
       const clientId = urlParams.get("client_id");
+
+      // Format today's date as YYYY-MM-DD
+      // const today = new Date().toISOString().split("T")[0];
 
       if (!clientId) {
         feedbackDiv.innerHTML = `<div class="alert alert-danger">Missing client ID in URL.</div>`;
@@ -39,7 +41,21 @@
 
       let lastValue = "";
 
-      // Utility to debounce input activity
+      // 1️⃣ Prefill saved observation on page load
+      try {
+        const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const data = await res.json();
+
+        if (data && data.observation) {
+          textarea.value = data.observation;
+          lastValue = data.observation.trim();
+        }
+      } catch (err) {
+        console.error("Error loading observation:", err);
+      }
+
+      // Utility: debounce
       const debounce = (func, delay) => {
         let timer;
         return (...args) => {
@@ -48,15 +64,14 @@
         };
       };
 
+      // 2️⃣ Auto-save on change
       const autoSave = debounce(() => {
         const currentValue = textarea.value.trim();
         if (currentValue === "" || currentValue === lastValue) return;
 
         fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             client_id: clientId,
             observation: currentValue
@@ -69,7 +84,7 @@
           .then(data => {
             if (data.success) {
               lastValue = currentValue;
-              feedbackDiv.innerHTML = `<div class="alert alert-success">observation saved successfully ✔️</div>`;
+              feedbackDiv.innerHTML = `<div class="alert alert-success">Observation saved successfully ✔️</div>`;
             } else {
               feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Saving failed."}</div>`;
             }
@@ -80,7 +95,6 @@
           });
       }, 1500);
 
-      // Trigger auto-save on input
       textarea.addEventListener("input", autoSave);
     });
   </script>
