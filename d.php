@@ -584,6 +584,7 @@ function validateDispo() {
     }
 }
 
+
 dispoInput.addEventListener('input', validateDispo);
 dispoInput.addEventListener('blur', validateDispo);
 
