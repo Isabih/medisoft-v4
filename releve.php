@@ -86,8 +86,9 @@
 				$oid = $row1['order_id'];
 
 				if ($typ == 'consommable') {
-					$produc = "SELECT consommables.name_consommable, o.quantity, o.unityp 
+					$produc = "SELECT consommables.name_consommable, o.quantity, o.unityp, r.active
                         FROM orders o
+						JOIN receipts r ON r.order_id = o.order_id AND r.active NOT IN (3)
                         JOIN consommables ON o.item = consommables.id
                         JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.item = '$itm' AND o.order_id = $oid AND (
@@ -115,8 +116,9 @@
 				}
 
 				if ($typ == 'med') {
-					$produc = "SELECT products.description, o.quantity, o.unityp 
+					$produc = "SELECT products.description, o.quantity, o.unityp,  r.active
                         FROM orders o
+						JOIN receipts r ON r.order_id = o.order_id AND r.active NOT IN (3)
                         JOIN products ON o.item = products.prod_id
                         JOIN patients p ON o.client_id = p.patient_id
                         WHERE o.item='$itm' AND o.order_id = $oid AND (
@@ -172,10 +174,11 @@
 				}
 
 				if ($typ == 'soins' || $typ == 'ambulance' || $typ == 'consultation' || $typ == 'laboratoire' || $typ == 'hospitalisation') {
-					$produc = "SELECT a.act, o.quantity, o.unityp 
+					$produc = "SELECT a.act, o.quantity, o.unityp, r.active
                          FROM orders o
                          JOIN acts a ON o.item = a.act_id
                          JOIN patients p ON o.client_id = p.patient_id
+                         JOIN receipts r ON r.order_id = o.order_id AND r.active NOT IN (3)
                          WHERE o.item='$itm' AND o.order_id = $oid AND (
                         (p.insurance_id =62 AND o.insured = 1 OR o.insured = 0) OR
                         (p.insurance_id !=62 AND o.insured = 0)) AND o.deleted = 0 ";
