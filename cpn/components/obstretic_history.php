@@ -189,6 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             // Apr - Dec: Subtract 3 months, add 7 days
             dpaDate.setMonth(dpaDate.getMonth() - 3);
+            dpaDate.setFullYear(dpaDate.getFullYear() + 1); // once months are over 12, increment year
             dpaDate.setDate(dpaDate.getDate() + 7);
         }
 
