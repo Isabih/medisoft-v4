@@ -165,7 +165,7 @@
 						LEFT JOIN users u ON u.id = o.user
 						LEFT JOIN consommables co ON co.id = o.item AND o.type = 'consommable'
 						LEFT JOIN products pr ON pr.prod_id = o.item AND o.type = 'med'
-						LEFT JOIN acts a ON a.act_id = o.item AND o.type IN ('soins','ambulance','consultation','laboratoire','hospitalisation') WHERE r.receipt_id = $receipt AND o.deleted = 0 AND o.insured = 0";
+						LEFT JOIN acts a ON a.act_id = o.item AND o.type IN ('soins','ambulance','consultation','laboratoire','hospitalisation') WHERE r.receipt_id = $receipt AND o.deleted = 0 ";
 
 					$retval = mysqli_query($link, $products);
 					if (!$retval) {
@@ -431,7 +431,7 @@
 			$village_name = getLocationName($link, 'villages', 'village', $prev['village'] ?? '');
 
 		    ?>
-			<form action="d.php" method="post" class="mb-3">
+			<form action="d.php" method="post" id="paymentForm" class="mb-3">
 				<table class="table table-borderless">
 					<tr>
 						<td>No.ID</td>
@@ -478,11 +478,14 @@
 					<tr>
 						<td>Montant total à payer</td>
 						<td><input type="text" size="15" value="<?= htmlspecialchars($gt) ?>" name="amount"
-								class="form-control" /></td>
+								id="amount" class="form-control" /></td>
 					</tr>
 					<tr>
 						<td>Montant disponible</td>
-						<td><input type="text" size="15" name="dispo" required class="form-control" /></td>
+						<td><input type="text" size="15" name="dispo" id="dispo" required class="form-control" /></td>
+						<div id="dispo-error" style="color: red; display: none; margin-top: 4px; font-size: 0.9em;">
+							Montant disponible ne peut pas être supérieur au Montant total à payer.
+						</div>
 					</tr>
 					<tr>
 						<td>Date</td>
@@ -553,3 +556,44 @@
 </body>
 
 </html>
+<script>
+// document.getElementById('paymentForm').addEventListener('submit', function(e) {
+//     const total = parseFloat(document.getElementById('amount').value);
+//     const dispo = parseFloat(document.getElementById('dispo').value);
+
+//     if (dispo > total) {
+//         e.preventDefault(); // prevent form submission
+//         alert('Montant disponible ne peut pas être supérieur au Montant total à payer.');
+//         document.getElementById('dispo').focus();
+//     }
+// });
+const totalInput = document.getElementById('amount');
+const dispoInput = document.getElementById('dispo');
+const errorDiv = document.getElementById('dispo-error');
+
+function validateDispo() {
+    const total = parseFloat(totalInput.value);
+    const dispo = parseFloat(dispoInput.value);
+
+    if (!isNaN(dispo) && dispo > total) {
+        errorDiv.style.display = 'block';
+        dispoInput.setCustomValidity('Montant disponible ne peut pas être supérieur au Montant total à payer.');
+    } else {
+        errorDiv.style.display = 'none';
+        dispoInput.setCustomValidity('');
+    }
+}
+
+dispoInput.addEventListener('input', validateDispo);
+dispoInput.addEventListener('blur', validateDispo);
+
+// Also prevent form submission if invalid
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    validateDispo();
+    if (!this.checkValidity()) {
+        e.preventDefault();
+        dispoInput.focus();
+    }
+});
+
+</script>
