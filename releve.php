@@ -1,10 +1,3 @@
-<?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-?>
-
-
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -52,27 +45,22 @@ error_reporting(E_ALL);
 		ini_set('max_execution_time', 0);
 		$i = 0;
 		$gtot = 0;
-
-		$products = "SELECT DISTINCT r.receipt_id, r.client_id, i.insurance, p.beneficiary, o.date
-             FROM receipts r
-			 JOIN orders o ON r.order_id = o.order_id
-             JOIN patients p ON r.client_id = p.patient_id
-             LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-             LEFT JOIN insurances i ON ip.insu_id = i.id
-             WHERE DATE(r.receipt_date) = o.date AND r.active NOT IN (0,2)";
-
+		$products = "SELECT DISTINCT r.receipt_id, r.client_id,i.insurance,p.beneficiary
+        FROM receipts r
+        JOIN patients p ON r.client_id = p.patient_id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE r.receipt_date='$date' AND r.active NOT IN(0,2)";
 		$retval = mysqli_query($link, $products);
 		if (! $retval) {
 			die('Could not get data: ' . mysqli_error($link));
 		}
 		while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-			$date = $row['date'];
 			$i++;
-			// 3
 			echo '<tr>';
 			echo ' <td>' . $i . '</td>';
 			echo ' <td>' . $row['client_id'] . '</td>';
-			echo ' <td>' . $row['beneficiary'] . '---'. $date . '</td>';
+			echo ' <td>' . $row['beneficiary'] . '</td>';
 			echo ' <td>' . $row['receipt_id'] . '</td>';
 			echo ' <td>';
 			echo $row['insurance'];
@@ -143,7 +131,33 @@ error_reporting(E_ALL);
 					}
 				}
 
-				
+				// if ($typ == 'TM' && $itm == 'TM-MUSA') {
+				//     $produc = "SELECT o.item, o.quantity, o.unityp 
+				//          FROM orders o
+				//          WHERE o.type='TM' AND o.item='TM-MUSA' AND o.order_id = $oid";
+				//     $retv = mysqli_query($link, $produc);
+				//     if (! $retv) {
+				//         die('Could not get data: ' . mysqli_error($link));
+				//     }
+				//     while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+				//         echo $rw['item'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . '=' . $rw['unityp'] * $rw['quantity'] . ')<br>';
+				//     }
+				// }
+
+				// if ($typ == 'TM' && $itm !== 'TM-MUSA') {
+				//     $produc = "SELECT o.item, o.quantity, o.unityp, acts.act 
+				//          FROM orders o
+				//          JOIN acts ON o.item = acts.act_id
+				//          WHERE o.type='TM' AND o.item='$itm' AND o.order_id = $oid";
+				//     $retv = mysqli_query($link, $produc);
+				//     if (! $retv) {
+				//         die('Could not get data: ' . mysqli_error($link));
+				//     }
+				//     while ($rw = mysqli_fetch_array($retv, MYSQLI_ASSOC)) {
+				//         echo '#TM-' . $rw['act'] . '(' . $rw['quantity'] . 'x' . $rw['unityp'] . ')x10%=' . $rw['unityp'] * $rw['quantity'] . '<br>';
+				//     }
+				// }
+
 				if ($typ == 'TM' && strpos($itm, 'TM') !== false) {
 					$produc = "SELECT o.item, o.quantity, o.unityp 
                          FROM orders o
@@ -175,19 +189,12 @@ error_reporting(E_ALL);
 				}
 
 				$t = $row1['unityp'] * $row1['quantity'];
-				$dette = patient_dette($date, $row); // once per receipt
-				$tot = 0;
-
-				while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-					// calculate $t = unityp * quantity
-					$t = $row1['unityp'] * $row1['quantity'];
-					$tot += $t;
-					// ... your echo statements ...
-				}
-
+				$dette =  patient_dette($date,$row);
 				if ($dette > 0) {
-					$tot -= $dette;
-					// echo '-Dette: ' . $tot . '--' . $row['client_id'] . ' FRW<br>';
+					$tot += $t - $dette;
+					echo '-Dette: ' . $dette . ' FRW<br>';
+				} else {
+					$tot += $t;
 				}
 			}
 
@@ -208,43 +215,37 @@ error_reporting(E_ALL);
 			echo ' </tr>';
 		}
 
-		// 1. Use $link connection inside patient_dette
-		function patient_dette($date1, $row) {
-			global $link; // use the existing DB connection instead of include
-			$total_dettes = 0;
-			$products = "SELECT SUM(reste) AS total_dette 
-						FROM dettes2 
-						WHERE date ='$date1' 
-						AND client_id = " . intval($row['client_id']) . " 
-						AND receipt_id = " . intval($row['receipt_id']);
-			$retval = mysqli_query($link, $products);
-			if (!$retval) {
-				die('Could not get data: ' . mysqli_error($link));
+		function patient_dette($date1, $row) //show cash in dettes
+		{
+			include(__DIR__ . '/link1.php');
+			$gtotal = 0;
+			$products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1' AND client_id = " . $row['client_id'] . " AND receipt_id = " . $row['receipt_id'];
+			$retval = mysqli_query($con, $products);
+			if (! $retval) {
+				die('Could not get data: ' . mysqli_error($con));
 			}
-			if ($res = mysqli_fetch_assoc($retval)) {
-				$total_dettes = $res['total_dette'] ?? 0;
+			while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+				$total_dettes = $row['total_dette'];
 			}
 			$_SESSION['tdette'] = $total_dettes;
 			return $total_dettes;
-		}
-		//end of show cash in dettes    
+		} //end of show cash in dettes    
 		                                                          
-		function dette($date1) {
-			$date1 = date('Y-m-d', strtotime($date1));
-			global $link; // Use your existing connection variable
-			$total_dettes = 0;
-			$products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE date = '$date1'";
-			$retval = mysqli_query($link, $products);
-			if (!$retval) {
-			die('Could not get data: ' . mysqli_error($link));
-		}
-		$row = mysqli_fetch_assoc($retval);
-		if ($row) {
-			$total_dettes = $row['total_dette'] ?? 0;
-		}
-		return $total_dettes;
-	}
-                                                           
+		function dette($date1) //show cash in dettes
+		{
+			include(__DIR__ . '/link1.php');
+			$gtotal = 0;
+			$products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1'";
+			$retval = mysqli_query($con, $products);
+			if (! $retval) {
+				die('Could not get data: ' . mysqli_error($con));
+			}
+			while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+				$total_dettes = $row['total_dette'];
+			}
+			$_SESSION['tdette'] = $total_dettes;
+			return $total_dettes;
+		} //end of show cash in dettes                                                              
 		?>
 		<tr bgcolor="#CCCCCC">
 			<td colspan="6">Total en Caisse</td>
@@ -252,7 +253,6 @@ error_reporting(E_ALL);
 			<td></td>
 		</tr>
 		<tr>
-			
 			<td colspan="6">Dette</td>
 			<td><?php echo dette($date) ?? 0 ?> FRW</td>
 			<td></td>
