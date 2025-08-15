@@ -192,7 +192,7 @@
 				$dette =  patient_dette($date,$row);
 				if ($dette > 0) {
 					$tot += $t - $dette;
-					echo '-Dette: ' . $dette . ' FRW<br>';
+					// echo '-Dette: ' . $dette . ' FRW<br>';
 				} else {
 					$tot += $t;
 				}
