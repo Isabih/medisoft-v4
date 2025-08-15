@@ -70,92 +70,77 @@ $online = $offline['offline'];
 				</div>
 			</div>
 
-			<div class="card border-primary">
-				<div class="card-header bg-white">
-					<ul class="nav nav-tabs card-header-tabs" id="patientTabs" role="tablist">
-						<li class="nav-item">
-							<a class="nav-link active text-primary" id="existing-tab" data-bs-toggle="tab"
-								href="#existing" role="tab" aria-controls="existing" aria-selected="true">
-								Existing
-							</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link text-primary" id="add-patient-tab" data-bs-toggle="tab"
-								href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
-								Add New Patient
-							</a>
-						</li>
-						<li class="nav-item">
-							<!-- <a class="nav-link text-primary" id="eligibility-tab" data-bs-toggle="tab"
-								href="#eligibility" role="tab" aria-controls="eligibility" aria-selected="false">
-								Eligibility
-							</a> -->
-						</li>
-						<li class="nav-item">
-							<a class="nav-link text-primary" id="new-service-tab" data-bs-toggle="tab"
-								href="#newService" role="tab" aria-controls="newService" aria-selected="false">
-								Get New Service
-							</a>
-						</li>
-					</ul>
-				</div>
+		<div class="card border-primary">
+    <div class="card-header bg-white">
+        <ul class="nav nav-tabs card-header-tabs" id="patientTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active text-primary" id="existing-tab" data-bs-toggle="tab"
+                    href="#existing" role="tab" aria-controls="existing" aria-selected="true">
+                    Existing
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-primary" id="add-patient-tab" data-bs-toggle="tab"
+                    href="#addPatient" role="tab" aria-controls="addPatient" aria-selected="false">
+                    Add New Patient
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-primary" id="new-service-tab" data-bs-toggle="tab"
+                    href="#newService" role="tab" aria-controls="newService" aria-selected="false">
+                    Get New Service
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-primary" id="ncds-tab" data-bs-toggle="tab"
+                    href="#ncds" role="tab" aria-controls="ncds" aria-selected="false">
+                    NCDS Patients
+                </a>
+            </li>
+        </ul>
+    </div>
 
-				<div class="card-body border border-primary" style="height:600px; overflow-y:auto; background:#daf0f0;">
-					<div class="tab-content" id="patientTabContent">
+    <div class="card-body border border-primary" style="height:600px; overflow-y:auto; background:#daf0f0;">
+        <div class="tab-content" id="patientTabContent">
 
-						<!-- Existing Patients -->
-						<div class="tab-pane fade show active" id="existing" role="tabpanel"
-							aria-labelledby="existing-tab">
-							<div class="row mt-3" id="patientList">
-								<?php include __DIR__ . '/app/views/list_patients.php'; ?>
-							</div>
-						</div>
+            <!-- Existing Patients -->
+            <div class="tab-pane fade show active" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                <div class="row mt-3" id="existingPatientList">
+                    <?php include __DIR__ . '/app/views/list_patients.php'; ?>
+                </div>
+            </div>
 
-						<!-- Add New Patient -->
-						<div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
-							<div id="addPatientForm" onmousemove="compareInputs()">
-								<?php include __DIR__ . '/app/views/register_patient.php'; ?>
-							</div>
-						</div>
+            <!-- Add New Patient -->
+            <div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
+                <div id="addPatientForm" onmousemove="compareInputs()">
+                    <?php include __DIR__ . '/app/views/register_patient.php'; ?>
+                </div>
+            </div>
 
-						<!-- Eligibility -->
-						<div class="tab-pane fade" id="eligibility" role="tabpanel" aria-labelledby="eligibility-tab">
-							<div class="row mt-3" id="patientList">
-								<?php include __DIR__ . '/app/views/list_patients.php'; ?>
-							</div>
-						</div>
+            <!-- New Service -->
+            <div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
+                <div class="p-3">
+                    <h5>New Service</h5>
+                    <div class="row mt-3" id="newServicePatientList">
+                        <?php include __DIR__ . '/app/views/new_service.php'; ?>
+                    </div>
+                </div>
+            </div>
 
-						<!-- New Service -->
-						<div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
-							<div class="p-3">
-								<h5> New Service</h5>
-								<div class="row mt-3" id="patientList">
-									<?php include __DIR__ . '/app/views/new_service.php'; ?>
-								</div>
-							</div>
-						</div>
+            <!-- NCDS Patients -->
+            <div class="tab-pane fade" id="ncds" role="tabpanel" aria-labelledby="ncds-tab">
+                <div class="p-3">
+                    <h5>NCDS Patients</h5>
+                    <div class="row mt-3" id="ncdsPatientList">
+                        <?php include __DIR__ . '/app/views/ncds_patients.php'; ?>
+                    </div>
+                </div>
+            </div>
 
-					</div>
-				</div>
+        </div>
+    </div>
+</div>
 
-			</div>
-
-
-
-		</div>
-
-
-		<!-- Get New Service -->
-		<div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
-			<div class="p-3">
-				<h5> New Service</h5>
-				<div class="row mt-3" id="patientList">
-					<?php include __DIR__ . '/app/views/list_patients.php'; ?>
-				</div>
-
-			</div>
-
-		</div>
 
 	</div>
 	</div>
