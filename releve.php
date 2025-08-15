@@ -85,7 +85,7 @@
 				$itm = $row1['item'];
 				$oid = $row1['order_id'];
 
-				if ($typ == 'consommable') {
+				if ($typ == 'consommable' && $typ !== 'debt') {
 					$produc = "SELECT consommables.name_consommable, o.quantity, o.unityp, r.active
                         FROM orders o
 						JOIN receipts r ON r.order_id = o.order_id AND r.active NOT IN (3)
