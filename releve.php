@@ -187,7 +187,7 @@ error_reporting(E_ALL);
 
 				if ($dette > 0) {
 					$tot -= $dette;
-					echo '-Dette: ' . $tot . '--' . $row['client_id'] . ' FRW<br>';
+					// echo '-Dette: ' . $tot . '--' . $row['client_id'] . ' FRW<br>';
 				}
 			}
 
