@@ -201,11 +201,12 @@ if ($dette_res && $dette_row = mysqli_fetch_array($dette_res, MYSQLI_ASSOC)) {
 }
 
 $grand_total = $total_paid + $total_reste;
+$dt = $gtot-dette($date);
 ?>
 
 <tr bgcolor="#CCCCCC">
     <td colspan="6"><strong>Total en Caisse</strong></td>
-    <td><strong><?php echo number_format($total_paid_all, 0); ?> FRW</strong></td>
+    <td><strong><?php echo number_format($total_paid + $dt, 0); ?> FRW</strong></td>
     <td></td>
 </tr>
 <tr>
@@ -215,7 +216,7 @@ $grand_total = $total_paid + $total_reste;
 </tr>
 <tr bgcolor="#CCCCCC">
     <td colspan="6"><strong>Total Général</strong></td>
-    <td><strong><?php echo number_format($grand_total, 0); ?> FRW</strong></td>
+    <td><strong><?php echo number_format($grand_total + $dt, 0); ?> FRW</strong></td>
     <td></td>
 </tr>
 
