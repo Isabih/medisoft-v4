@@ -54,7 +54,7 @@ class Client
       LEFT JOIN insurances i ON ip.insu_id = i.id
       LEFT JOIN services s ON c.service_id = s.id
       JOIN upid_patients u ON p.patient_id = u.patient_id
-      WHERE s.id = :service AND c.date = :date
+      WHERE s.id = :service AND c.date = :date AND c.token_end IS NULL
     ";
 
     if (!empty($search)) {
@@ -94,12 +94,13 @@ class Client
     p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
     i.insurance, u.upid, s.service,c.date
     FROM lab_results c
+    INNER JOIN clientts c ON c.client_id = p.patient_id
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id
     LEFT JOIN services s ON c.service = s.id
     JOIN upid_patients u ON p.patient_id = u.patient_id
-    WHERE s.id = :service  AND c.date = :date";
+    WHERE s.id = :service  AND c.date = :date AND c.token_end IS NULL";
 
     if (!empty($search)) {
       $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
