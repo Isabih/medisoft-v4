@@ -205,7 +205,7 @@ $grand_total = $total_paid + $total_reste;
 
 <tr bgcolor="#CCCCCC">
     <td colspan="6"><strong>Total en Caisse</strong></td>
-    <td><strong><?php echo number_format($total_paid, 0); ?> FRW</strong></td>
+    <td><strong><?php echo number_format($total_paid_all, 0); ?> FRW</strong></td>
     <td></td>
 </tr>
 <tr>

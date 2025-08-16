@@ -156,27 +156,27 @@
 						$receipt = $_POST['receipt'];
 
 						$products = "SELECT 
-		o.item AS item_code, 
-		o.unityp, 
-		o.quantity, 
-		o.type, 
-		o.insured, 
-		r.active,
-		co.name_consommable, 
-		pr.description, 
-		a.act, 
-		i.id AS insurance_id, 
-		i.insurance AS insurance_name
-	FROM orders o
-	LEFT JOIN receipts r ON o.order_id = r.order_id
-	LEFT JOIN patients p ON o.client_id = p.patient_id
-	LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-	LEFT JOIN insurances i ON i.id = ip.insu_id
-	LEFT JOIN users u ON u.id = o.user
-	LEFT JOIN consommables co ON co.id = o.item AND o.type = 'consommable'
-	LEFT JOIN products pr ON pr.prod_id = o.item AND o.type = 'med'
-	LEFT JOIN acts a ON a.act_id = o.item AND o.type IN ('soins','ambulance','consultation','laboratoire','hospitalisation')
-	WHERE r.receipt_id = $receipt AND o.deleted = 0";
+							o.item AS item_code, 
+							o.unityp, 
+							o.quantity, 
+							o.type, 
+							o.insured, 
+							r.active,
+							co.name_consommable, 
+							pr.description, 
+							a.act, 
+							i.id AS insurance_id, 
+							i.insurance AS insurance_name
+						FROM orders o
+						LEFT JOIN receipts r ON o.order_id = r.order_id
+						LEFT JOIN patients p ON o.client_id = p.patient_id
+						LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+						LEFT JOIN insurances i ON i.id = ip.insu_id
+						LEFT JOIN users u ON u.id = o.user
+						LEFT JOIN consommables co ON co.id = o.item AND o.type = 'consommable'
+						LEFT JOIN products pr ON pr.prod_id = o.item AND o.type = 'med'
+						LEFT JOIN acts a ON a.act_id = o.item AND o.type IN ('soins','ambulance','consultation','laboratoire','hospitalisation')
+						WHERE r.receipt_id = $receipt AND o.deleted = 0";
 
 						$retval = mysqli_query($link, $products);
 						if (!$retval) {
@@ -602,6 +602,12 @@
 
 			if (!$b) {
 				die('Could not insert into receipts: ' . mysqli_error($link));
+			}
+			// Insert paid amount into orders as "Remboursement"
+			$d = mysqli_query($link, "INSERT INTO orders (client_id, item, type, quantity, unityp, date, period)
+				VALUES ($client_id, 'remboursement-dette', 'Remboursement', 1, $dispo, '$date', '$period')");
+			if (!$d) {
+				die('Could not insert remboursement into orders: ' . mysqli_error($link));
 			}
 
 			echo '<div class="alert alert-success" style="font-size:20px;">Une dette de:<b>' . htmlspecialchars($reste) . '</b> a été éffectué avec succés!</div>';
