@@ -87,8 +87,7 @@
         FROM receipts 
         LEFT JOIN patients ON receipts.client_id = patients.patient_id 
         WHERE receipts.receipt_id = $receipt 
-        LIMIT 1
-    ";
+        LIMIT 1 ";
 
 		$result = mysqli_query($link, $query);
 
@@ -97,11 +96,11 @@
 		}
 
 		if ($row = mysqli_fetch_assoc($result)) {
-			$id     = $row['patient_id'];
-			$date   = $row['receipt_date'];
-			$cname  = $row['beneficiary'];
+			$id = $row['patient_id'];
+			$date = $row['receipt_date'];
+			$cname = $row['beneficiary'];
 			$active = $row['active'];
-			$tm2    = mb_substr($row['item'], 0, 2);
+			$tm2 = mb_substr($row['item'], 0, 2);
 
 			if ($tm2 === 'TM' && $tm == 0) {
 				$tm = $row['unitp'];
@@ -133,128 +132,185 @@
 
 	<br />
 	<?php
-	if (isset($_POST['receipt'])) :
+	if (isset($_POST['receipt'])):
 		$receipt = $_POST['receipt'];
 		$i = 1;
 		$gt = 0;
-	?>
+		?>
 	<?php endif ?>
 	<?php if (isset($_POST['receipt'])): ?>
 		<div class="col-lg-6">
-          <div class="row">
-			<table class="table table-bordered table-striped table-sm">
-				<thead class="table-secondary">
-					<tr>
-						<th>NO.</th>
-						<th>Item description - 1</th>
-						<th>Quantity</th>
-						<th>U. Price</th>
-						<th>Total</th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php
-					$receipt = $_POST['receipt'];
-					$products = "SELECT o.item AS item_code, o.unityp, o.quantity, o.type, r.active,
-								co.name_consommable, pr.description, a.act
-						FROM orders o
-						LEFT JOIN receipts r ON o.order_id = r.order_id
-						LEFT JOIN patients p ON o.client_id = p.patient_id
-						LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-						LEFT JOIN insurances i ON i.id = ip.insu_id
-						LEFT JOIN users u ON u.id = o.user
-						LEFT JOIN consommables co ON co.id = o.item AND o.type = 'consommable'
-						LEFT JOIN products pr ON pr.prod_id = o.item AND o.type = 'med'
-						LEFT JOIN acts a ON a.act_id = o.item AND o.type IN ('soins','ambulance','consultation','laboratoire','hospitalisation') WHERE r.receipt_id = $receipt AND o.deleted = 0 ";
+			<div class="row">
+				<table class="table table-bordered table-striped table-sm">
+					<thead class="table-secondary">
+						<tr>
+							<th>NO.</th>
+							<th>Item description - 1</th>
+							<th>Quantity</th>
+							<th>U. Price</th>
+							<th>Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php
+						$receipt = $_POST['receipt'];
 
-					$retval = mysqli_query($link, $products);
-					if (!$retval) {
-						die('Could not get data: ' . mysqli_error($link));
-					}
+						$products = "SELECT 
+		o.item AS item_code, 
+		o.unityp, 
+		o.quantity, 
+		o.type, 
+		o.insured, 
+		r.active,
+		co.name_consommable, 
+		pr.description, 
+		a.act, 
+		i.id AS insurance_id, 
+		i.insurance AS insurance_name
+	FROM orders o
+	LEFT JOIN receipts r ON o.order_id = r.order_id
+	LEFT JOIN patients p ON o.client_id = p.patient_id
+	LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+	LEFT JOIN insurances i ON i.id = ip.insu_id
+	LEFT JOIN users u ON u.id = o.user
+	LEFT JOIN consommables co ON co.id = o.item AND o.type = 'consommable'
+	LEFT JOIN products pr ON pr.prod_id = o.item AND o.type = 'med'
+	LEFT JOIN acts a ON a.act_id = o.item AND o.type IN ('soins','ambulance','consultation','laboratoire','hospitalisation')
+	WHERE r.receipt_id = $receipt AND o.deleted = 0";
 
-
-					$i = 1;
-					$gt = 0;
-					$excluded = [10, 11, 12, 113, 114, 115, 110, 111, 112, 127, 125, 124, 126, 133, 130, 131, 132];
-
-					while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-						$desc = '';
-						$qty = $row['quantity'];
-						$unit = $row['unityp'];
-						$typ = $row['type'];
-						$itmz = $row['item_code'];
-
-						if ($typ == 'consommable') {
-							$desc = $row['name_consommable'];
-						} elseif ($typ == 'med') {
-							$desc = $row['description'];
-						} elseif ($typ == 'TM') {
-							$desc = ($itmz == 'MUSA-TM') ? 'MUSA-TM' : 'TM';
-						} elseif (in_array($typ, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation'])) {
-							if (in_array($itmz, $excluded)) continue;
-							$desc = $row['act'];
+						$retval = mysqli_query($link, $products);
+						if (!$retval) {
+							die('Could not get data: ' . mysqli_error($link));
 						}
 
-						if ($desc != '') {
-							$total = $qty * $unit;
-							echo "<tr>
-							<td>{$i}</td>
-							<td>{$desc}</td>
-							<td>{$qty}</td>
-							<td>{$unit}</td>
-							<td>{$total}</td>
-						</tr>";
-							$i++;
-							$gt += $total;
+						$i = 1;
+						$gt = 0;
+						$excluded = [10, 11, 12, 113, 114, 115, 110, 111, 112, 127, 125, 124, 126, 133, 130, 131, 132];
+
+						// Fetch first row for insurance info
+						$firstRow = mysqli_fetch_array($retval, MYSQLI_ASSOC);
+						if (!$firstRow) {
+							echo "<tr><td colspan='5'>No data found.</td></tr>";
+							return;
 						}
-					}
+
+						$insurance_name = strtolower(trim($firstRow['insurance_name']));
+						$is_musa = $insurance_name === 'musa';
+						$is_prive = $insurance_name === 'prive';
+
+						// Reset pointer
+						mysqli_data_seek($retval, 0);
+
+						// Loop again
+						while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+							$desc = '';
+							$qty = $row['quantity'];
+							$unit = $row['unityp'];
+							$typ = $row['type'];
+							$itmz = $row['item_code'];
+							$insured = $row['insured'];
+
+							// Display logic:
+							if ($is_musa) {
+								if ($insured == 1)
+									continue; // MUSA: only uninsured
+							} elseif (!$is_prive) {
+								if ($insured == 1 && $typ != 'TM')
+									continue; // Others: only uninsured + TM
+							}
+							// Prive: show all (no filter)
+					
+							// Skip excluded items
+							if (in_array($typ, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation']) && in_array($itmz, $excluded)) {
+								continue;
+							}
+
+							// Set description
+							if ($typ == 'consommable') {
+								$desc = $row['name_consommable'];
+							} elseif ($typ == 'med') {
+								$desc = $row['description'];
+							} elseif ($typ == 'TM') {
+								$desc = ($itmz == 'MUSA-TM') ? 'MUSA-TM' : 'TM';
+							} elseif (in_array($typ, ['soins', 'ambulance', 'consultation', 'laboratoire', 'hospitalisation'])) {
+								$desc = $row['act'];
+							}
+
+							if ($desc != '') {
+								// MUSA ambulance = 10% only
+								if ($is_musa && $typ == 'ambulance') {
+									$unit *= 0.10;
+								}
+
+								$total = $qty * $unit;
+
+								echo "<tr>
+								<td>{$i}</td>
+								<td>{$desc}</td>
+								<td>{$qty}</td>
+								<td>{$unit}</td>
+								<td>{$total}</td>
+							</tr>";
+
+								$i++;
+								$gt += $total;
+							}
+						}
+
+						// Optionally, show grand total
+						echo "<tr>
+						<td colspan='4'><strong>Grand Total</strong></td>
+						<td><strong>" . number_format($gt, 2) . "</strong></td>
+					</tr>";
 					?>
-				</tbody>
-				<tfoot class="table-light">
-					<tr>
-						<td colspan="4"><strong>Total</strong></td>
-						<td><strong><?= number_format($gt, 2) ?></strong></td>
-					</tr>
-				</tfoot>
-			</table>
-	     </div>
-  </div>
 
-  <!-- <div class="col-lg-6">
-    <div class="row">
-      <div class="col-md-6">
-        <label class="form-label">Tel</label>
-        <input type="text" name="tel" class="form-control">
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">District</label>
-        <input type="text" name="district" class="form-control">
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Secteur</label>
-        <input type="text" name="sec" class="form-control">
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Cellule</label>
-        <input type="text" name="cell" class="form-control">
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Village</label>
-        <input type="text" name="village" class="form-control">
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Montant total à payer</label>
-        <input type="text" name="amount" class="form-control" value="<?= $gt ?>" readonly>
-      </div>
-      <div class="col-md-6">
-        <label class="form-label">Montant disponible</label>
-        <input type="text" name="dispo" class="form-control" required>
-      </div>
-      <div class="col-md-3">
-        <label class="form-label">Date</label>
-        <input type="text" name="date" class="form-control" value="<?= date('Y-m-d') ?>">
-      </div>
-    </div>
+
+					</tbody>
+					<tfoot class="table-light">
+						<tr>
+							<td colspan="4"><strong>Total</strong></td>
+							<td><strong><?= number_format($gt, 2) ?></strong></td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+		</div>
+
+		<!-- <div class="col-lg-6">
+	<div class="row">
+	  <div class="col-md-6">
+		<label class="form-label">Tel</label>
+		<input type="text" name="tel" class="form-control">
+	  </div>
+	  <div class="col-md-6">
+		<label class="form-label">District</label>
+		<input type="text" name="district" class="form-control">
+	  </div>
+	  <div class="col-md-6">
+		<label class="form-label">Secteur</label>
+		<input type="text" name="sec" class="form-control">
+	  </div>
+	  <div class="col-md-6">
+		<label class="form-label">Cellule</label>
+		<input type="text" name="cell" class="form-control">
+	  </div>
+	  <div class="col-md-6">
+		<label class="form-label">Village</label>
+		<input type="text" name="village" class="form-control">
+	  </div>
+	  <div class="col-md-6">
+		<label class="form-label">Montant total à payer</label>
+		<input type="text" name="amount" class="form-control" value="<?= $gt ?>" readonly>
+	  </div>
+	  <div class="col-md-6">
+		<label class="form-label">Montant disponible</label>
+		<input type="text" name="dispo" class="form-control" required>
+	  </div>
+	  <div class="col-md-3">
+		<label class="form-label">Date</label>
+		<input type="text" name="date" class="form-control" value="<?= date('Y-m-d') ?>">
+	  </div>
+	</div>
   </div> -->
 
 	<?php endif; ?>
@@ -265,20 +321,20 @@
 	// 	echo 'NB: CANCELED due: ' . htmlspecialchars($reason);
 	// 	echo '</div>';
 	// }
-
+	
 	// if (isset($_POST['receipt'])) {
 	// 	$_SESSION['cname'] = $cname;
 	// 	$_SESSION['name'] = $name;
 	// 	$_SESSION['tm'] = $tm;
 	// 	$_SESSION['gt'] = $gt;
-
+	
 	// 	echo '<div class="d-flex align-items-center gap-3 mb-3">';
-
+	
 	// 	$printUrl = "receipt_copy.php?receipt=" . urlencode($receipt) . "&client_id=" . urlencode($id) . "&cname=" . urlencode($cname);
 	// 	echo '<a href="' . $printUrl . '" onclick="return hs.htmlExpand(this, { objectType: \'iframe\' })" title="Print Receipt">';
 	// 	echo '<img src="img/print-button.png" width="24" height="24" alt="Print">';
 	// 	echo '</a>';
-
+	
 	// 	if (in_array($_SESSION['acc'], ['accountant']) || in_array($_SESSION['titu'], ['titulaire']) || in_array($_SESSION['adm'], ['admin'])) {
 	// 		echo '<form action="d.php" method="POST" class="m-0">';
 	// 		echo '<input type="hidden" name="creceipt" value="' . htmlspecialchars($receipt) . '">';
@@ -286,7 +342,7 @@
 	// 		echo '<input type="hidden" name="cancel" value="1">';
 	// 		echo '<button type="submit" class="btn btn-danger btn-sm">Cancel</button>';
 	// 		echo '</form>';
-
+	
 	// 		echo '<form action="d.php" method="POST" class="m-0">';
 	// 		echo '<input type="hidden" name="creceipt" value="' . htmlspecialchars($receipt) . '">';
 	// 		echo '<input type="hidden" name="client_id" value="' . htmlspecialchars($id) . '">';
@@ -300,7 +356,7 @@
 	// 		echo 'To Cancel a Receipt or to Register a Debt, Ask permission from The Accountant or Titulaire!';
 	// 		echo '</span>';
 	// 	}
-
+	
 	// 	echo '</div>';
 	// }
 	?>
@@ -352,7 +408,7 @@
 		if (isset($_POST['cancel'])) {
 			$creceipt = $_POST['creceipt'];
 			$gt = $_POST['gt'];
-		?>
+			?>
 			<form action="d.php" method="post" class="mb-3">
 				<strong>REASON TO CANCEL (#<?= htmlspecialchars($creceipt) ?>, Amount: <?= htmlspecialchars($gt) ?>
 					FRW)</strong>
@@ -361,7 +417,7 @@
 				<textarea name="why" rows="5" class="form-control mb-2" required></textarea>
 				<button type="submit" class="btn btn-danger">Cancel Receipt</button>
 			</form>
-		<?php
+			<?php
 		}
 
 		if (isset($_POST['why'])) {
@@ -430,7 +486,7 @@
 			$cell_name = getLocationName($link, 'cells_client', 'cell', $prev['cellule'] ?? '');
 			$village_name = getLocationName($link, 'villages', 'village', $prev['village'] ?? '');
 
-		    ?>
+			?>
 			<form action="d.php" method="post" id="paymentForm" class="mb-3">
 				<table class="table table-borderless">
 					<tr>
@@ -477,8 +533,8 @@
 					</tr>
 					<tr>
 						<td>Montant total à payer</td>
-						<td><input type="text" size="15" value="<?= htmlspecialchars($gt) ?>" name="amount"
-								id="amount" class="form-control" /></td>
+						<td><input type="text" size="15" value="<?= htmlspecialchars($gt) ?>" name="amount" id="amount"
+								class="form-control" /></td>
 					</tr>
 					<tr>
 						<td>Montant disponible</td>
@@ -503,7 +559,7 @@
 					</tr>
 				</table>
 			</form>
-		<?php
+			<?php
 		} elseif (isset($_POST['dispo'])) {
 			$client_id = intval($_POST['client_id']);
 			$receipt = intval($_POST['receipt']);
@@ -557,44 +613,44 @@
 
 </html>
 <script>
-// document.getElementById('paymentForm').addEventListener('submit', function(e) {
-//     const total = parseFloat(document.getElementById('amount').value);
-//     const dispo = parseFloat(document.getElementById('dispo').value);
+	// document.getElementById('paymentForm').addEventListener('submit', function(e) {
+	//     const total = parseFloat(document.getElementById('amount').value);
+	//     const dispo = parseFloat(document.getElementById('dispo').value);
 
-//     if (dispo > total) {
-//         e.preventDefault(); // prevent form submission
-//         alert('Montant disponible ne peut pas être supérieur au Montant total à payer.');
-//         document.getElementById('dispo').focus();
-//     }
-// });
-const totalInput = document.getElementById('amount');
-const dispoInput = document.getElementById('dispo');
-const errorDiv = document.getElementById('dispo-error');
+	//     if (dispo > total) {
+	//         e.preventDefault(); // prevent form submission
+	//         alert('Montant disponible ne peut pas être supérieur au Montant total à payer.');
+	//         document.getElementById('dispo').focus();
+	//     }
+	// });
+	const totalInput = document.getElementById('amount');
+	const dispoInput = document.getElementById('dispo');
+	const errorDiv = document.getElementById('dispo-error');
 
-function validateDispo() {
-    const total = parseFloat(totalInput.value);
-    const dispo = parseFloat(dispoInput.value);
+	function validateDispo() {
+		const total = parseFloat(totalInput.value);
+		const dispo = parseFloat(dispoInput.value);
 
-    if (!isNaN(dispo) && dispo > total) {
-        errorDiv.style.display = 'block';
-        dispoInput.setCustomValidity('Montant disponible ne peut pas être supérieur au Montant total à payer.');
-    } else {
-        errorDiv.style.display = 'none';
-        dispoInput.setCustomValidity('');
-    }
-}
+		if (!isNaN(dispo) && dispo > total) {
+			errorDiv.style.display = 'block';
+			dispoInput.setCustomValidity('Montant disponible ne peut pas être supérieur au Montant total à payer.');
+		} else {
+			errorDiv.style.display = 'none';
+			dispoInput.setCustomValidity('');
+		}
+	}
 
 
-dispoInput.addEventListener('input', validateDispo);
-dispoInput.addEventListener('blur', validateDispo);
+	dispoInput.addEventListener('input', validateDispo);
+	dispoInput.addEventListener('blur', validateDispo);
 
-// Also prevent form submission if invalid
-document.getElementById('paymentForm').addEventListener('submit', function(e) {
-    validateDispo();
-    if (!this.checkValidity()) {
-        e.preventDefault();
-        dispoInput.focus();
-    }
-});
+	// Also prevent form submission if invalid
+	document.getElementById('paymentForm').addEventListener('submit', function (e) {
+		validateDispo();
+		if (!this.checkValidity()) {
+			e.preventDefault();
+			dispoInput.focus();
+		}
+	});
 
 </script>
