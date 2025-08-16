@@ -86,7 +86,7 @@ function getClientService($code, $date)
 
 function not_completed($link, $date, $service_id)
 {
-  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date'";
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date' AND token_end IS NULL";
   $result = mysqli_query($link, $sql);
   if ($result) {
     $row = mysqli_fetch_assoc($result);
@@ -99,7 +99,10 @@ function not_completed($link, $date, $service_id)
 // Function to get the number of patients with lab results
 function getLabResultsCount($link, $date, $service_id)
 {
-  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM lab_results WHERE date = '$date' AND service = $service_id";
+  $sql = "SELECT COUNT(DISTINCT lr.client_id) as count 
+  FROM lab_results lr 
+  INNER JOIN clientts c ON lr.client_id = c.client_id
+  WHERE lr.date = '$date' AND c.service_id = $service_id AND c.token_end IS NULL";
   $result = mysqli_query($link, $sql);
   if ($result) {
     $row = mysqli_fetch_assoc($result);
