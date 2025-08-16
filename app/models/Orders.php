@@ -197,7 +197,7 @@ class Orders
       $sql .= " AND o.service = :service";
     }
 
-    $sql .= " LIMIT 15";
+    $sql .= " LIMIT 20";
 
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);

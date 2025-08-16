@@ -115,7 +115,7 @@ $period = $_GET['p'];
     $gtmed = 0;
     $ggt = 0;
     $gass = 0;
-    $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC"; // get the date 
+    $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC "; // get the date 
     $retvalmed = mysqli_query($link, $med);
     if (!$retvalmed) {
       die('Could not get data: ' . mysqli_error($link));
@@ -149,10 +149,11 @@ $period = $_GET['p'];
           echo '<td>' . $rowfac2['serie'] . '&nbsp</td>';
           echo '<td>' . $rowfac2['insurance_code'] . '&nbsp</td>';
           echo '<td>' . $rowfac2['age'] . '</td>';
-          echo '<td>' . $rowfac2['sex'] . '</td>';
+          echo '<td>' . ($rowfac2['sex'] == 1 ? 'M' : 'F') . '</td>';
+
           echo '<td>' . $rowfac2['beneficiary'] . '</td>';
           echo '<td>' . $rowfac2['adherent'] . '</td>';
-          echo '<td>' . $rowfac2['department_aff'] . '</td>';
+          echo '<td>' . $rowfac2['famille'] . '</td>';
           $insu = $rowfac2['insurance_id'];
           $cons = 0;
           $lab = 0;

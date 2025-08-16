@@ -111,15 +111,19 @@ function getLabResultsCount($link, $date, $service_id)
 
 function getClientsWithDiagnosis($link, $client_id)
 {
-  $client_id = intval($client_id); // basic sanitization to prevent SQL injection
+  $client_id = intval($client_id); // Prevent SQL injection
 
-  $sql = "SELECT DISTINCT CASE value 
-  WHEN 1 THEN 'Asthma' 
-  WHEN 2 THEN 'Diabetes' 
-  WHEN 3 THEN 'Heart Failure' 
-  WHEN 4 THEN 'Hypertension' ELSE 'Other' END AS diagnosis 
-  FROM ncds 
-  WHERE client_id = $client_id AND vitael_id = 19 AND value IN (1, 2, 3, 4)";
+  $sql = "SELECT DISTINCT 
+            CASE value 
+              WHEN 1 THEN 'Asthma' 
+              WHEN 2 THEN 'Diabetes' 
+              WHEN 3 THEN 'Heart Failure' 
+              WHEN 4 THEN 'Hypertension' 
+              ELSE 'Other' 
+            END AS diagnosis 
+          FROM ncds 
+          WHERE client_id = $client_id 
+            AND vitael_id = 19";
 
   $result = mysqli_query($link, $sql);
 
@@ -132,7 +136,6 @@ function getClientsWithDiagnosis($link, $client_id)
 
   return $diagnoses;
 }
-
 
 function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null)
 {
@@ -177,7 +180,8 @@ function getGreatestMois($link, $client_id)
   return null;
 }
 
-function getNurseByDiagnostic($client_id){
+function getNurseByDiagnostic($client_id)
+{
   require_once  __DIR__ . '/../../link2.php';
 
   try {
@@ -200,7 +204,8 @@ function getNurseByDiagnostic($client_id){
   }
 }
 
-function getNurseByDiagnosticID($client_id){
+function getNurseByDiagnosticID($client_id)
+{
   require_once  __DIR__ . '/../../link2.php';
 
   try {
@@ -225,7 +230,8 @@ function getNurseByDiagnosticID($client_id){
   }
 }
 
-function getOffline(){
+function getOffline()
+{
   require_once  __DIR__ . '/../../link2.php';
 
   try {
@@ -237,8 +243,23 @@ function getOffline(){
     $stmt->execute();
 
     return $stmt->fetch(PDO::FETCH_ASSOC);
-    
   } catch (PDOException $e) {
     return ["error" => "DB error: " . $e->getMessage()];
   }
 }
+
+function patient_dette($date1, $code) //show cash in dettes
+{
+  include(__DIR__ . '/../../link1.php');
+  $gtotal = 0;
+  $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date ='$date1' AND client_id =  $code";
+  $retval = mysqli_query($con, $products);
+  if (! $retval) {
+    die('Could not get data: ' . mysqli_error($con));
+  }
+  while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+    $total_dettes = $row['total_dette'];
+  }
+  $_SESSION['tdette'] = $total_dettes;
+  return $total_dettes;
+} //end of show cash in dettes  
