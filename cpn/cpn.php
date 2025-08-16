@@ -248,65 +248,136 @@ include 'php/fun-opd.php';
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const tabButtons = document.querySelectorAll('#v-pills-tab button');
-        const tabContent = document.getElementById('v-pills-tabContent');
+        const form = document.getElementById('obstetricForm');
+        const feedback = document.getElementById('feedback');
+
         const urlParams = new URLSearchParams(window.location.search);
         const clientId = urlParams.get('client_id');
 
-        // Store current client_id to compare changes
-        const storedClientId = localStorage.getItem('activeClientId');
+        // Set hidden input (if exists)
+    const clientInput = document.getElementById('client_id');
+    if (clientInput && clientId) {
+        clientInput.value = clientId;
+    }
 
-        // If client_id changed, reset the active tab
-        if (storedClientId !== clientId) {
-            localStorage.removeItem('activeTabId');
-            localStorage.setItem('activeClientId', clientId);
-        }
-
-        // Function to set active tab
-        function setActiveTab(tabId) {
-            const tabButton = document.getElementById(tabId + '-tab');
-            const tabPane = document.getElementById(tabId);
-
-            if (tabButton && tabPane) {
-                // Remove active from all buttons and panes
-                tabButtons.forEach(btn => {
-                    btn.classList.remove('active');
-                    btn.setAttribute('aria-selected', 'false');
-                });
-
-                document.querySelectorAll('.tab-pane').forEach(pane => {
-                    pane.classList.remove('show', 'active');
-                });
-
-                // Add active to the selected button and pane
-                tabButton.classList.add('active');
-                tabButton.setAttribute('aria-selected', 'true');
-                tabPane.classList.add('show', 'active');
-            }
-        }
-
-        // On page load, check for a stored active tab
-        const storedActiveTabId = localStorage.getItem('activeTabId');
-        if (storedActiveTabId) {
-            setActiveTab(storedActiveTabId);
-        } else if (clientId) {
-            // Default to Consultation tab if client_id is present
-            setActiveTab('v-pills-home');
-            localStorage.setItem('activeTabId', 'v-pills-home');
-        } else {
-            // Default fallback if no tab or client_id
-            setActiveTab('v-pills-home');
-        }
-
-        // Add event listener for tab clicks
-        tabButtons.forEach(button => {
-            button.addEventListener('click', function () {
-                const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
-                localStorage.setItem('activeTabId', targetTabId);
+    // Auto-fetch and populate saved data
+    if (clientId) {
+        fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    const savedData = data.data;
+                    Object.entries(savedData).forEach(([key, value]) => {
+            const input = form.querySelector(`[name="${key}"]`);
+                        if (input) {
+                            if (input.type === 'radio' || input.type === 'checkbox') {
+                                const match = form.querySelector(`[name="${key}"][value="${value}"]`);
+                                if (match) match.checked = true;
+                            } else {
+                                input.value = value;
+                            }
+                        }
+                    });
+                }
             });
+    }
+
+    // Submit on input change
+    form.querySelectorAll('input, select').forEach(element => {
+        element.addEventListener('change', submitForm);
+                });
+
+                function submitForm() {
+        const formData = new FormData(form);
+        const jsonData = {};
+
+        formData.forEach((value, key) => {
+            jsonData[key] = value;
         });
+
+        if (!jsonData.client_id && clientId) {
+            jsonData.client_id = clientId;
+        }
+
+        if (!jsonData.client_id) {
+            showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
+            return;
+        }
+
+        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(jsonData)
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return response.text();
+        })
+        .then(text => {
+            try {
+                const data = JSON.parse(text);
+                if (data.success) {
+                    showFeedback('✅ ' + data.message, 'success');
+                } else {
+                    showFeedback('❌ ' + data.message, 'danger');
+            }
+        } catch (err) {
+                showFeedback('❌ Invalid server response.', 'info');
+            }
+        })
+        .catch(error => {
+            showFeedback('❌ Error submitting data.', 'info');
+        });
+    }
+
+    function showFeedback(message, type) {
+        feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        setTimeout(() => {
+            feedback.innerHTML = '';
+        }, 3000);
+    }
+
+    // -----------------------------
+    // DPA & AGE GESTATION Calculation (with auto-save)
+    // -----------------------------
+    const ddrInput = document.getElementById('ddr'); // Date of last menstruation
+    const dpaInput = document.getElementById('dpa'); // Due date
+    const ageGestationInput = document.getElementById('age_gestation'); // Gestational age in weeks
+
+    function calculateDates() {
+        const ddrDate = new Date(ddrInput.value);
+        if (isNaN(ddrDate)) return; // Invalid date
+
+        let dpaDate = new Date(ddrDate);
+        const month = ddrDate.getMonth(); // 0 = January
+
+        if (month >= 0 && month <= 2) {
+            // Jan - Mar: Add 9 months, 7 days
+            dpaDate.setMonth(dpaDate.getMonth() + 9);
+            dpaDate.setDate(dpaDate.getDate() + 7);
+        } else {
+            // Apr - Dec: Subtract 3 months, add 7 days
+            dpaDate.setMonth(dpaDate.getMonth() - 3);
+            dpaDate.setDate(dpaDate.getDate() + 7);
+        }
+
+        dpaInput.value = dpaDate.toISOString().split('T')[0];
+
+        const today = new Date();
+        const diffWeeks = Math.floor((today - ddrDate) / (1000 * 60 * 60 * 24 * 7));
+        ageGestationInput.value = diffWeeks;
+
+        // Auto-save after calculating
+        submitForm();
+    }
+
+    ddrInput.addEventListener('change', calculateDates);
+
+    // Auto-trigger if pre-filled (e.g., editing existing record)
+    if (ddrInput.value) calculateDates();
     });
 </script>
+
 
 
 
