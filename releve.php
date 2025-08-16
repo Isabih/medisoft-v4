@@ -79,6 +79,7 @@ while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
     }
 
     $isRemboursement = $paid > 0;
+    $isNotPaid = $paid = 0;
 
     echo '<tr>';
     echo '<td>' . $i . '</td>';
@@ -95,6 +96,8 @@ while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
         $tot = $paid;
         $total_paid_all += $paid;
         $gtot += $reste;
+	} elseif ($isNotPaid) {
+		echo '';
     } else {
         // Fetch items normally
         $products1 = "SELECT o.item, o.type, o.unityp, o.quantity, o.order_id, r.receipt_id
