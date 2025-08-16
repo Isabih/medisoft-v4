@@ -24,27 +24,28 @@ async function fetchOrders(code, date, insu, cat) {
     if (tableBody) tableBody.innerHTML = "";
 
     const response = await fetch(
-      base_url + `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
+      base_url +
+        `app/api/make_receipt.php?client_id=${code}&date=${date}&insu=${insu}&cat=${cat}`
     );
 
     const result = await response.json();
 
     const renderOrders = (orders, key) => {
       if (!Array.isArray(orders)) return;
-      orders.forEach((order) => {
-        const itemRow = document.createElement("tr");
-        itemRow.innerHTML = `<td colspan="2">${order.item_name}</td>`;
-        tableBody.appendChild(itemRow);
 
-        const detailRow = document.createElement("tr");
+      orders.forEach((order) => {
+        const row = document.createElement("tr");
+
         const amount = Number(order[`line_total_${key}`]) || 0;
         const unit = Number(order.unityp) || 0;
 
-        detailRow.innerHTML = `
-            <td>${order.quantity} x ${unit.toFixed(0)}</td>
-            <td class="text-end">${amount.toFixed(0)} RWF</td>
-          `;
-        tableBody.appendChild(detailRow);
+        // All details in one cell
+        row.innerHTML = `
+      <td colspan="2">
+        ${order.item_name} — ${order.quantity} × ${unit.toFixed(0)} RWF = ${amount.toFixed(0)} RWF
+      </td>`;
+
+        tableBody.appendChild(row);
       });
     };
 
@@ -75,7 +76,7 @@ async function fetchOrders(code, date, insu, cat) {
     const printBtn = document.getElementById("printBtn");
     const payerBtn = document.getElementById("payerBtn");
 
-    if (totalDue > 0) {
+    if (totalDue > 0 || tmAmbulance > 0) {
       if (receiptBox) receiptBox.style.border = "solid 3px #00CC00";
       if (printBtn) printBtn.style.display = "none";
       if (payerBtn) payerBtn.style.display = "inline-block";
@@ -86,7 +87,7 @@ async function fetchOrders(code, date, insu, cat) {
     } else {
       if (receiptBox) receiptBox.style.border = "solid 3px #000000";
       if (payerBtn) payerBtn.style.display = "none";
-      if (printBtn) printBtn.style.display = "none"; // ✅ Hide print if no payment due
+      if (printBtn) printBtn.style.display = "none";
     }
 
     if (msgEl) msgEl.innerHTML = "";
@@ -136,11 +137,13 @@ $(document).ready(function () {
       return;
     }
     const catPercent = parseFloat(cat) || 0;
-    const apiUrl = base_url + `app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
-      clientId
-    )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
-      insurance
-    )}&cat=${encodeURIComponent(cat)}`;
+    const apiUrl =
+      base_url +
+      `app/api/make_tot_invoice.php?client_id=${encodeURIComponent(
+        clientId
+      )}&date=${encodeURIComponent(date)}&insu=${encodeURIComponent(
+        insurance
+      )}&cat=${encodeURIComponent(cat)}`;
 
     try {
       const response = await fetch(apiUrl);
@@ -152,22 +155,20 @@ $(document).ready(function () {
         const totalInsured = parseFloat(data.total_insured) || 0;
         const totalNotInsured = parseFloat(data.total_not_insured) || 0;
         const totalAmbulance = parseFloat(data.total_ambulance) || 0;
-        const percentage = parseFloat(data.percentage) || 1;
+        const percentage = parseFloat(data.percentage) || 0;
         // if (1 === 1) {
-          // const tm = parseFloat(data.total_to_be_paid) || 0;
+        // const tm = parseFloat(data.total_to_be_paid) || 0;
         // } else {
-          const tm = parseFloat(data.tm) || 0;
+        const tm = parseFloat(data.tm) || 0;
         // }
         setText("not_insured", totalNotInsured.toFixed(2));
         setText("ambulance", totalAmbulance.toFixed(2));
-         if(insurance === "MUSA" && percentage ===1 ) {
-          const tot = totalInsured / 0.10;
-        setText("total_insured", tot.toFixed(2));
-
-         } else{
-
-        setText("total_insured", totalInsured.toFixed(2));
-         }
+        if (insurance === "MUSA" && percentage === 1) {
+          const tot = totalInsured / 0.1;
+          setText("total_insured", tot.toFixed(2));
+        } else {
+          setText("total_insured", totalInsured.toFixed(2));
+        }
 
         if (insurance === "PRIVE") {
           const insuredSum = totalInsured + totalAmbulance + totalNotInsured;
@@ -179,8 +180,8 @@ $(document).ready(function () {
         if (insurance === "PRIVE") {
           const tmSum = totalInsured + totalAmbulance + totalNotInsured;
           setText("tm", tmSum.toFixed(2));
-        } else if(insurance === "MUSA" && percentage ===1 ) {
-          setText("tm",totalInsured.toFixed(2) )
+        } else if (insurance === "MUSA" && percentage === 1) {
+          setText("tm", totalInsured.toFixed(2));
         } else {
           setText("tm", tm.toFixed(2));
         }
@@ -191,12 +192,11 @@ $(document).ready(function () {
         if (insurance === "PRIVE") {
           const assurance = totalInsured + totalAmbulance + totalNotInsured;
           setText("assurance", assurance.toFixed(2));
-        } else if (insurance === "MUSA" && percentage ===1 ){
+        } else if (insurance === "MUSA" && percentage === 1) {
           const assurance = totalInsured * 9;
 
           setText("assurance", assurance.toFixed(2));
-        }
-        else {
+        } else {
           const assurance = totalInsured - tm;
           setText("assurance", assurance.toFixed(2));
         }
@@ -208,14 +208,18 @@ $(document).ready(function () {
           if (percentage === 1) {
             toBePaid = totalNotInsured + totalAmbulance + totalInsured;
           } else {
-            toBePaid = totalNotInsured + (percentage * totalInsured) + totalAmbulance;
+            toBePaid =
+              totalNotInsured + percentage * totalInsured + totalAmbulance + tm;
           }
         } else {
           toBePaid = totalNotInsured + tm + totalAmbulance;
         }
 
-
-        alert(`Total to be paidsss: ${toBePaid.toFixed(2)} RWF ${percentage} TM ${tm} `);
+        // alert(
+        //   `Total to be paidsss: ${toBePaid.toFixed(
+        //     2
+        //   )} RWF ${cat} TM ${tm} `
+        // );
         setText("to_be_paid", toBePaid.toFixed(2));
       } else {
         const msgEl = document.getElementById("responseMsg");
@@ -262,14 +266,11 @@ $(document).ready(function () {
       };
 
       try {
-        const response = await fetch(
-          base_url + "app/api/insert_receipt.php",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", },
-            body: JSON.stringify(payload),
-          }
-        );
+        const response = await fetch(base_url + "app/api/insert_receipt.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
 
         const result = await response.json();
         console.log("📦 Response from insert_receipt.php:", result);
@@ -338,7 +339,9 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: base_url + `app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_consults.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersConsultTable = $("#ordersConsultTable #consultation-data");
@@ -446,7 +449,9 @@ $(document).ready(function () {
     )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
 
     $.ajax({
-      url: base_url + `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_exams.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersExamTable = $("#ordersExamTable #exam-data");
@@ -525,12 +530,18 @@ $(document).ready(function () {
       return;
     }
 
-    const encodedUrl = base_url + `app/api/order_drugs.php?client_id=${encodeURIComponent(
-      code
-    )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(service)}`;
+    const encodedUrl =
+      base_url +
+      `app/api/order_drugs.php?client_id=${encodeURIComponent(
+        code
+      )}&date=${encodeURIComponent(date)}&service=${encodeURIComponent(
+        service
+      )}`;
 
     $.ajax({
-      url: base_url + `app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_drugs.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersDrugTable = $("#ordersDrugTable #medicines-data");
@@ -647,7 +658,9 @@ $(document).ready(function () {
     }
 
     $.ajax({
-      url: base_url + `app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_consums.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       contentType: "application/json",
       success: function (response) {
@@ -766,7 +779,9 @@ $(document).ready(function () {
   });
   function loadActsOrders(code, date, service) {
     $.ajax({
-      url: base_url + `app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_act_medicals.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         var ordersActMedicalTable = $(
@@ -881,11 +896,15 @@ $(document).ready(function () {
       return;
     }
 
-    const url = base_url + `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
+    const url =
+      base_url +
+      `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`;
     // console.log("Fetching hospitalized orders from:");
 
     $.ajax({
-      url: base_url + `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_hospitalized.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         console.log("Hospitalized order response:", response);
@@ -975,7 +994,9 @@ $(document).ready(function () {
   });
   function loadAmbOrders(code, date, service) {
     $.ajax({
-      url: base_url + `app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
+      url:
+        base_url +
+        `app/api/order_ambulance.php?client_id=${code}&date=${date}&service=${service}`,
       type: "GET",
       success: function (response) {
         const ordersAmbTable = $("#ordersAmbTable #amb-data");
@@ -1067,10 +1088,6 @@ $(document).ready(function () {
     const el = document.getElementById(id);
     if (el) el.textContent = value ?? "-";
   }
-
-  // const factureTab = document.getElementById("nav-facture-tab");
-  // const factureContainer = document.getElementById("nav-facture");
-  // const src = document.querySelector("#nav-facture iframe").getAttribute("src");
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll('[data-bs-toggle="tab"]').forEach(function (tab) {
@@ -1225,7 +1242,8 @@ $(document).ready(function () {
 
             try {
               const tmResponse = await fetch(
-                base_url + `app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
+                base_url +
+                  `app/api/make_receipt.php?client_id=${client_id}&date=${receipt_date}&insu=${insu}&cat=${cat}`
               );
               const tmData = await tmResponse.json();
 
@@ -1285,7 +1303,6 @@ $(document).ready(function () {
         }
       });
     }
-
   });
 
   // });
@@ -1328,16 +1345,13 @@ $(document).ready(function () {
       // Convert to x-www-form-urlencoded format
       const formData = new URLSearchParams(data).toString();
 
-      const response = await fetch(
-        base_url + "app/api/insert_tm.php",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-          },
-          body: formData,
-        }
-      );
+      const response = await fetch(base_url + "app/api/insert_tm.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: formData,
+      });
 
       const result = await response.json();
       // alert(result);
@@ -1353,10 +1367,12 @@ $(document).ready(function () {
         musaBtn.classList.remove("btn-warning");
         musaBtn.classList.add("btn-success");
         musaBtn.disabled = true;
-        // categorie
-        // Optional: Refresh orders and invoice
-        // fetchOrders(data.client_id, data.date, data.insu, data.cat);
-        fetchAndDisplayInvoiceData(data.client_id, data.date, data.insu, data.cat);
+        fetchAndDisplayInvoiceData(
+          data.client_id,
+          data.date,
+          data.insu,
+          data.cat
+        );
       } else {
         musaBtn.disabled = false;
         musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
