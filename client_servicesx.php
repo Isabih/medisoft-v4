@@ -114,8 +114,8 @@ $date = $_GET['date'];
         <input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
 
         <td>&nbsp;Period:&nbsp;&nbsp;From</td>
-        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input
-            type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
+        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input type="date"
+            size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
         <td><button class="button"><span>OK</span></button></td>
       </tr>
     </table>
@@ -244,7 +244,7 @@ $date = $_GET['date'];
             //   $service1 = 'OPTHALMOLOGY';
             //   break;
             default:
-              //echo "No Insurance";
+            //echo "No Insurance";
           }
           $dob = $rowmed['age'];
 
@@ -390,22 +390,20 @@ $date = $_GET['date'];
           }
 
           '</td>';
-          if ($color == 'white') {
+          // if ($color == 'opd') {
             echo '<td>';
-            $medd = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = '$client' AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
-            $retvalp = mysqli_query($link, $medd);
-            if (!$retvalp) {
-              die('Could not get data5: ' . mysqli_error($link));
+            $defper = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' ORDER BY plaintes.plainte DESC ";
+
+            $retvalper = mysqli_query($link, $defper);
+            if (!$retvalper) {
+              die('Could not get data: ' . mysqli_error($link));
             }
-            if (mysqli_num_rows($retvalp) > 0) {
-              while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                echo ' - ' . $defrowpr['comment'] . '<br>';
-              }
-            } else {
-              echo '<span style="background-color:#f80;">NO PLAINT</span>';
+            while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+              echo ' - ' . $defrowper['plainte'] . '<br>';
+              // echo $datex;
             }
             echo '</td>';
-          }
+          // }
           echo '<td width="75">';
           $medd = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = '$client' AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
           $retvalp = mysqli_query($link, $medd);
@@ -417,7 +415,7 @@ $date = $_GET['date'];
               echo ' - ' . $defrowpr['comment'] . '<br>';
             }
           } else {
-            echo '<span style="background-color:#f80;">NO MUAC</span>';
+            echo '<span style="background-color:#f80;">NO MUACssss</span>' . $datex;
           }
           echo '</td>';
 
@@ -481,39 +479,39 @@ $date = $_GET['date'];
             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
             $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
-              $retval1 = mysqli_query($link, $pos);
+            $retval1 = mysqli_query($link, $pos);
 
-              if (!$retval1) {
-                die('Could not get data: ' . mysqli_error($link));
+            if (!$retval1) {
+              die('Could not get data: ' . mysqli_error($link));
+            }
+
+            $found = false; // Add this flag
+        
+            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+              $azm = $rowp['pos_neg_result'];
+              $azc = $rowp['comment'];
+              $clt = $rowp['client_id'];
+              $found = true;
+
+              if ($azm == 1 && $clt == $clts) {
+                echo '<b>(<font color="red">Positive</font>)</b></div><br>';
+              } elseif ($azm == 3 && $clt == $clts) {
+                echo '<b>(<font color="green">Negative</font>)</b></div><br>';
+              } elseif ($azc != '' && $clt == $clts) {
+                echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
               }
+            }
 
-              $found = false; // Add this flag
-
-              while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-                $azm = $rowp['pos_neg_result'];
-                $azc = $rowp['comment'];
-                $clt = $rowp['client_id'];
-                $found = true;
-
-                if ($azm == 1 && $clt == $clts) {
-                  echo '<b>(<font color="red">Positive</font>)</b></div><br>';
-                } elseif ($azm == 3 && $clt == $clts) {
-                  echo '<b>(<font color="green">Negative</font>)</b></div><br>';
-                } elseif ($azc != '' && $clt == $clts) {
-                  echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
-                }
-              }
-
-              if (!$found) {
-                // No rows were returned
-                echo '<b>(<font color="red">No results</font>)</b>';
-              }
+            if (!$found) {
+              // No rows were returned
+              echo '<b>(<font color="red">No results</font>)</b>';
+            }
 
 
             // echo'<br>';			 				  
           }
           //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
-
+        
 
           echo '<td width="75">';
           $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
@@ -629,7 +627,7 @@ $date = $_GET['date'];
   <link href="bootstrap/css/jquery.dataTables.min.css">
 
   <script>
-    $(document).ready(function() {
+    $(document).ready(function () {
       $('#serviceTable').DataTable();
     });
   </script>
