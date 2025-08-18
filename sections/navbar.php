@@ -20,13 +20,13 @@
 			<button id="popupTrigger" class="btn btn-secondary position-relative m-2" style="opacity: 0.8;" role="button" onclick="showPatientNotcomplete()">
 				Not Completed
 				<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark h4">
-					17
+					10
 				</span>
 			</button>
 			<button id="popupLaboTrigger" type="button" style="opacity: 0.8;" class="btn btn-secondary position-relative m-2" onclick="showPatientLabresult()">
 				Lab Results
 				<span class="position-absolute top-0 text-dark start-100 translate-middle badge rounded-pill bg-warning h4">
-					4
+					1
 					<!-- <span class="visually-hidden">unread messages</span> -->
 				</span>
 			</button>

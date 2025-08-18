@@ -247,14 +247,14 @@ include 'php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('obstetricForm');
-        const feedback = document.getElementById('feedback');
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('obstetricForm');
+    const feedback = document.getElementById('feedback');
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const clientId = urlParams.get('client_id');
+    const urlParams = new URLSearchParams(window.location.search);
+    const clientId = urlParams.get('client_id');
 
-        // Set hidden input (if exists)
+    // Set hidden input (if exists)
     const clientInput = document.getElementById('client_id');
     if (clientInput && clientId) {
         clientInput.value = clientId;
@@ -268,7 +268,7 @@ include 'php/fun-opd.php';
                 if (data.success && data.data) {
                     const savedData = data.data;
                     Object.entries(savedData).forEach(([key, value]) => {
-            const input = form.querySelector(`[name="${key}"]`);
+                        const input = form.querySelector(`[name="${key}"]`);
                         if (input) {
                             if (input.type === 'radio' || input.type === 'checkbox') {
                                 const match = form.querySelector(`[name="${key}"][value="${value}"]`);
@@ -285,9 +285,9 @@ include 'php/fun-opd.php';
     // Submit on input change
     form.querySelectorAll('input, select').forEach(element => {
         element.addEventListener('change', submitForm);
-                });
+    });
 
-                function submitForm() {
+    function submitForm() {
         const formData = new FormData(form);
         const jsonData = {};
 
@@ -320,8 +320,8 @@ include 'php/fun-opd.php';
                     showFeedback('✅ ' + data.message, 'success');
                 } else {
                     showFeedback('❌ ' + data.message, 'danger');
-            }
-        } catch (err) {
+                }
+            } catch (err) {
                 showFeedback('❌ Invalid server response.', 'info');
             }
         })
@@ -375,7 +375,7 @@ include 'php/fun-opd.php';
 
     // Auto-trigger if pre-filled (e.g., editing existing record)
     if (ddrInput.value) calculateDates();
-    });
+});
 </script>
 
 
