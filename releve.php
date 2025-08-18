@@ -205,36 +205,43 @@
 
 		<?php
 		// Get total paid and reste (from dettes2) for the given date
-		$dette_query = "SELECT SUM(paid) AS total_paid, SUM(reste) AS total_reste FROM dettes2 WHERE date = '$date'";
-		$dette_res = mysqli_query($link, $dette_query);
+		// Get correct total from dettes2
+$dette_query = "SELECT SUM(paid) AS total_paid, SUM(reste) AS total_reste FROM dettes2 WHERE date = '$date'";
+$dette_res = mysqli_query($link, $dette_query);
 
-		$total_paid = 0;
-		$total_reste = 0;
+$total_paid = 0;
+$total_reste = 0;
 
-		if ($dette_res && $dette_row = mysqli_fetch_array($dette_res, MYSQLI_ASSOC)) {
-			$total_paid = (float) ($dette_row['total_paid'] ?? 0);
-			$total_reste = (float) ($dette_row['total_reste'] ?? 0);
-		}
+if ($dette_res && $dette_row = mysqli_fetch_array($dette_res, MYSQLI_ASSOC)) {
+    $total_paid = (float) ($dette_row['total_paid'] ?? 0);
+    $total_reste = (float) ($dette_row['total_reste'] ?? 0);
+}
 
-		$grand_total = $total_paid + $total_reste;
-		$dt = $gtot - dette($date);
+// ✅ $gtot contains all full-paid items (i.e., who paid immediately)
+// So Total en caisse = full payments + partial payments (from dettes2)
+$total_en_caisse = $gtot + $total_paid;
+
+// ✅ Total général = total_en_caisse + dette
+$total_general = $total_en_caisse + $total_reste;
+
 		?>
 
 		<tr bgcolor="#CCCCCC">
-			<td colspan="6"><strong>Total en Caisse</strong></td>
-			<td><strong><?php echo number_format($total_paid + $dt, 0); ?> FRW</strong></td>
-			<td></td>
-		</tr>
-		<tr>
-			<td colspan="6">Dette</td>
-			<td><?php echo number_format($total_reste, 0); ?> FRW</td>
-			<td></td>
-		</tr>
-		<tr bgcolor="#CCCCCC">
-			<td colspan="6"><strong>Total Général</strong></td>
-			<td><strong><?php echo number_format($grand_total + $dt, 0); ?> FRW</strong></td>
-			<td></td>
-		</tr>
+    <td colspan="6"><strong>Total en Caisse</strong></td>
+    <td><strong><?php echo number_format($total_en_caisse, 0); ?> FRW</strong></td>
+    <td></td>
+</tr>
+<tr>
+    <td colspan="6">Dette</td>
+    <td><?php echo number_format($total_reste, 0); ?> FRW</td>
+    <td></td>
+</tr>
+<tr bgcolor="#CCCCCC">
+    <td colspan="6"><strong>Total Général</strong></td>
+    <td><strong><?php echo number_format($total_general, 0); ?> FRW</strong></td>
+    <td></td>
+</tr>
+
 
 	</table>
 
