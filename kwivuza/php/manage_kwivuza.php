@@ -39,6 +39,17 @@ if (isset($_GET['action']) && $_GET['action'] == "searchdatecode") {
   echo '</select>';
 }
 
+if (isset($_POST['reset_rssb_code'])) {
+  require "./../link1.php";
+  $ident = $_POST['code'];
+  $tod_date = $_POST['dat'];
+
+    $query = "UPDATE orders SET voucher_rssb = 0 WHERE client_id = '$ident' AND date ='$tod_date'";
+    $result = mysqli_query($con, $query);
+    // echo ($result) ? "cache updated" : "failed to update cache";
+    // header('location:../show.php');/
+  }
+
 function searchPatient($date, $column)
 {
   require "../../link1.php";
@@ -766,7 +777,7 @@ function showButtons($id, $date)
         <form action="" method="post" style="margin: 8px;">
           <input type="hidden" name="code" value="<?= $id ?>">
           <input type="hidden" name="dat" value="<?= $date ?>">
-          <input type="submit" name="reset_rssb_code" value="reset" style="padding: 5px;">
+          <input type="submit" name="reset_rssb_code" value="Reset" style="padding: 5px;">
         </form>
       </div>
     </td>
@@ -987,7 +998,7 @@ function showButtons2($id, $date, $column)
         <form action="" method="post" style="margin: 8px;">
           <input type="hidden" name="code" value="<?= $id ?>">
           <input type="hidden" name="dat" value="<?= $date ?>">
-          <input type="submit" name="reset_rssb_code" value="reset" style="padding: 5px;">
+          <input type="submit" name="reset_rssb_code" value="Reset" style="padding: 5px;">
         </form>
       </div>
     </td>
