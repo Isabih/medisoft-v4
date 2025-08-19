@@ -136,8 +136,11 @@ $service = $service1 ? $service1 : $service2;
 								<?php
 								if ($cat == 1) {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
+
+
 								} else {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo'<button id="deleteTmBtn" type="button" name= "del-tm-musa" class="btn btn-danger m-2">Delete TM</button>';
 								}
 								?>
 
