@@ -239,7 +239,14 @@ include __DIR__ . '/php/fun-opd.php';
                             </a>
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
                             <button class="btn btn-info position-relative m-2">Edit</button>
-                            <button class="btn btn-warning position-relative m-2">Complete</button>
+                          <form action="../app/views/complete_token.php" method="post">
+								<input type="hidden" name="client_id" value="<?= $code ?>">
+								<input type="hidden" name="date" value="<?= $date ?>">
+								<input type="hidden" name="service" value="<?= $service ?>">
+								<button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+									Complete
+								</button>
+							</form>
                         </div>
 
                     </div>
