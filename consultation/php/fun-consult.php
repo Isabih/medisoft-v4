@@ -1,7 +1,7 @@
 <?php
 function was_here()
 {
-    echo 'Was here 2 days ago';
+    echo 'Was here 2222 days ago';
 }
 function check_box($link, $checked, $disabled, $code, $date, $service)
 {
