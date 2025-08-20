@@ -17,7 +17,7 @@ class TriageStatusModel
                 c.date,
                 s.service,
                 p.beneficiary,
-                p.age,
+                p.age AS birth_date,
                 up.upid
             FROM clientts c
             INNER JOIN patients p ON p.patient_id = c.client_id
@@ -33,7 +33,7 @@ class TriageStatusModel
 
         // Add status: Pending / Completed
         foreach ($clients as &$client) {
-            // $client['age'] = $this->calculateAge($client['birth_date']);
+            $client['age'] = $this->calculateAge($client['birth_date']);
             $client['triage_status'] = $this->hasTriage($client['client_id'], $client['age']) ? "Completed" : "Pending";
         }
 

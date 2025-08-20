@@ -101,7 +101,7 @@
                         <td>${client.date}</td>
                         <td class="triage-status">${statusBadge}</td>
                         <td>
-                            <button class="btn btn-sm btn-primary start-triage-btn">Start Triage</button>
+                            <button class="btn btn-sm btn-primary start-triage-btn">Start </button>
                         </td>
                     </tr>
                 `;
@@ -113,41 +113,41 @@
         }
         // submit triage form
         $(document).on("click", "#submitTriage", function () {
-    const client_id = $(this).data("client");
-    const date = $(this).data("date");
-    const age = $(this).data("age");
+            const client_id = $(this).data("client");
+            const date = $(this).data("date");
+            const age = $(this).data("age");
 
-    const payload = {
-        client_id,
-        date,
-        age,
-        poids: $("#poids").val(),
-        taille: $("#taille").val(),
-        temperature: $("#temperature").val(),
-        tension: $("#tension").val(),
-        oxygen: $("#oxygen").val()
-    };
+            const payload = {
+                client_id,
+                date,
+                age,
+                poids: $("#poids").val(),
+                taille: $("#taille").val(),
+                temperature: $("#temperature").val(),
+                tension: $("#tension").val(),
+                oxygen: $("#oxygen").val()
+            };
 
-    console.log("Submitting vitals:", payload); // ✅ Debug
+            console.log("Submitting vitals:", payload); // ✅ Debug
 
-    $.post("http://localhost/hie/medisoft/app/api/save_vitals.php", payload)
-        .done(function (response) {
-            console.log("Insert response:", response);
-            alert("Vitals saved successfully.");
-        })
-        .fail(function (xhr, status, error) {
-            console.error("Insert failed:", {
-                status,
-                error,
-                responseText: xhr.responseText
-            });
+            $.post("http://localhost/hie/medisoft/app/api/save_vitals.php", payload)
+                .done(function (response) {
+                    console.log("Insert response:", response);
+                    alert("Vitals saved successfully.");
+                })
+                .fail(function (xhr, status, error) {
+                    console.error("Insert failed:", {
+                        status,
+                        error,
+                        responseText: xhr.responseText
+                    });
 
-            alert(`Failed to save vitals.
+                    alert(`Failed to save vitals.
             Status: ${status}
             Error: ${error}
             Details: ${xhr.responseText}`);
+                });
         });
-});
 
         // end submit triage form
         $(document).on("click", ".start-triage-btn", function () {
@@ -206,18 +206,13 @@
                             <label class="form-label small mb-1">Oxygen (%)</label>
                             <input id="oxygen" class="form-control form-control-sm" type="number" value="${oxygen}" placeholder="%">
                         </div>
-                        <div>
-                            <button type="button" class="btn btn-success btn-sm" id="submitTriage"
-                                data-client="${client_id}" data-date="${date}" data-age="${age}" style="height:32px;">
-                                Submit
-                            </button>
-                        </div>
+                        
                     </form>
                     <div class="my-3 p-2 border bg-light small">
                         <strong>Live Preview:</strong><br>
                         Poids: <span id="p-poids">${poids || "-"}</span> kg,
                         Taille: <span id="p-taille">${taille || "-"}</span> cm,
-                        Temp: <span id="p-temp">${temperature || "-"}</span> °C,
+                        Temp: <span id="p-temperature">${temperature || "-"}</span> °C,
                         Tension: <span id="p-tension">${tension || "-"}</span>,
                         Oxygen: <span id="p-oxygen">${oxygen || "-"}</span>%
                     </div>
@@ -228,9 +223,87 @@
                     $("#triage-form-container").html(formHTML);
 
                     // Live preview input listeners
+                    // ["poids", "taille", "temperature", "tension", "oxygen"].forEach(field => {
+                    //     $(`#${field}`).on("input", e => $(`#p-${field}`).text(e.target.value || '-'));
+                    // });
+                    // Debounce timer
+                    let saveTimer = null;
+
+                    function validateVitals(payload) {
+                        let valid = true;
+
+                        const validators = {
+                            poids: val => val >= 1 && val <= 250,
+                            taille: val => val >= 30 && val <= 250,
+                            temperature: val => val >= 34 && val <= 42,
+                            tension: val => /^\d{2,3}\/\d{2,3}$/.test(val),
+                            oxygen: val => val >= 50 && val <= 100
+                        };
+
+                        Object.keys(validators).forEach(field => {
+                            const val = payload[field];
+                            const isValid = validators[field](val);
+
+                            const input = $(`#${field}`);
+                            if (!isValid && val !== "") {
+                                input.addClass("is-invalid");
+                                valid = false;
+                            } else {
+                                input.removeClass("is-invalid");
+                            }
+                        });
+
+                        return valid;
+                    }
+
+                    function autoSaveField() {
+                        clearTimeout(saveTimer);
+                        $("#autosave-status").text("Saving...").removeClass("text-success").addClass("text-muted");
+
+                        saveTimer = setTimeout(() => {
+                            const payload = {
+                                client_id,
+                                date,
+                                age,
+                                poids: $("#poids").val(),
+                                taille: $("#taille").val(),
+                                temperature: $("#temperature").val(),
+                                tension: $("#tension").val(),
+                                oxygen: $("#oxygen").val()
+                            };
+
+                            if (!validateVitals(payload)) {
+                                $("#autosave-status").text("Fix invalid values").removeClass("text-success").addClass("text-danger");
+                                return;
+                            }
+
+                            $.post("http://localhost/hie/medisoft/app/api/save_vitals.php", payload)
+                                .done(function (response) {
+                                    console.log("Auto-save response:", response);
+                                    $("#autosave-status").text("All changes saved.").removeClass("text-muted text-danger").addClass("text-success");
+                                    updateTriageStatusBadge(client_id, "Completed");
+                                })
+                                .fail(function (xhr, status, error) {
+                                    console.error("Auto-save failed:", {
+                                        status,
+                                        error,
+                                        responseText: xhr.responseText
+                                    });
+
+                                    $("#autosave-status").text("Error saving!").removeClass("text-success").addClass("text-danger");
+                                });
+                        }, 1000); // Delay save by 1s
+                    }
+
+                    // Attach listeners to all inputs
                     ["poids", "taille", "temperature", "tension", "oxygen"].forEach(field => {
-                        $(`#${field}`).on("input", e => $(`#p-${field}`).text(e.target.value || '-'));
+                        $(`#${field}`).on("input", e => {
+                            const val = e.target.value;
+                            $(`#p-${field}`).text(val || '-');
+                            autoSaveField();
+                        });
                     });
+
                 })
                 .fail(function (xhr, status, error) {
                     console.error("Error fetching vitals:", {
@@ -243,11 +316,8 @@
                         Status: ${status}
                         Error: ${error}
                         Details: ${xhr.responseText}`);
-                                        });
-                                });
-
-
-
+                });
+        });
 
 
     });
