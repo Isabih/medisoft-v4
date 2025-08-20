@@ -171,7 +171,6 @@ $online = $offline['offline'];
                         </div>
     </div>
 
-
     </div>
     <?php if (!empty($error)): ?>
         <div class="alert alert-danger"><?= $error ?></div>
