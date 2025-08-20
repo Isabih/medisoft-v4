@@ -29,7 +29,7 @@ $temperature = isset($_POST['temperature']) ? floatval($_POST['temperature']) : 
 $oxygen      = isset($_POST['oxygen']) ? intval($_POST['oxygen']) : null;
 $tension     = isset($_POST['tension']) ? trim($_POST['tension']) : null;
 
-$table = $age < 5 ? 'evaluations_old' : 'evaluations';
+$table = $age < 5 ? 'evaluations' : 'evaluations_old';
 
 $errors = [];
 
