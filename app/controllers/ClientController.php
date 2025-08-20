@@ -91,16 +91,16 @@ class Client
   }
 
   $sql = "SELECT DISTINCT p.nida, p.patient_id AS client_id, p.beneficiary, p.insurance_code, 
-          p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
-          i.insurance, u.upid, s.service, lr.date
-          FROM lab_results lr
-          LEFT JOIN patients p ON lr.client_id = p.patient_id
-          LEFT JOIN clientts cl ON cl.client_id = p.patient_id
-          LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-          LEFT JOIN insurances i ON ip.insu_id = i.id
-          LEFT JOIN services s ON lr.service = s.id
-          JOIN upid_patients u ON p.patient_id = u.patient_id
-          WHERE s.id = :service AND lr.date = :date AND cl.token_end IS NULL";
+    p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
+    i.insurance, u.upid, s.service, lr.date
+    FROM lab_results lr
+    LEFT JOIN patients p ON lr.client_id = p.patient_id
+    LEFT JOIN clientts cl ON cl.client_id = p.patient_id
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id
+    LEFT JOIN services s ON lr.service = s.id
+    JOIN upid_patients u ON p.patient_id = u.patient_id
+    WHERE s.id = :service AND lr.date = :date AND cl.token_end IS NULL";
 
   if (!empty($search)) {
     $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
@@ -191,9 +191,9 @@ class Client
     LEFT JOIN insurances i ON ip.insu_id = i.id    
     LEFT JOIN upid_patients u ON p.patient_id = u.patient_id
     LEFT JOIN services s ON c.service_id = s.id
-    WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? LIMIT 10";
+    WHERE beneficiary LIKE ? OR tel LIKE ? OR nida LIKE ? OR insurance_code LIKE ? OR p.patient_id LIKE ? LIMIT 10";
     $stmt = $this->link->prepare($sql);
-    $stmt->execute([$search, $search, $search, $search]);
+    $stmt->execute([$search, $search, $search, $search, $search]);
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
