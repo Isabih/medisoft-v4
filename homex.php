@@ -104,6 +104,11 @@ $online = $offline['offline'];
                                 Triage
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-primary" id="tp-nida-tab" data-bs-toggle="tab" href="#tpNida"
+                                role="tab" aria-controls="tpNida" aria-selected="false">
+                                Update UPID
+                            </a>
                     </ul>
                 </div>
 
@@ -154,15 +159,16 @@ $online = $offline['offline'];
                                 </div>
                             </div>
                         </div>
+                        <!-- Update UPID for TP-NIDA Patients -->
+                        <div class="tab-pane fade" id="tpNida" role="tabpanel" aria-labelledby="tp-nida-tab">
+                            <div class="p-3">
+                                <h5>Update UPID for TP-NIDA Patients</h5>
+                                <div class="row mt-3" id="tpNidaContent">
+                                    <?php include __DIR__ . '/kosora/update-existing_patient.php'; ?>
+                                </div>
 
-                    </div>
-                </div>
-            </div>
-
-
-
-        </div>
-    </div>
+                            </div>
+                        </div>
     </div>
 
 
