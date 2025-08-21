@@ -28,21 +28,31 @@ include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-if ($client['age_group'] == 'White' && $service == 7) {
+if ($client['age_group'] == 'White') {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+  header("Location: ../pcmi/pcmi.php?service=7&client_id=$code&date=$date");
   exit;
-} elseif ($client['age_group'] == 'Yellow' && $service == 7) {
+} elseif ($client['age_group'] == 'Yellow') {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+  header("Location: ../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date");
   exit;
-} elseif ($client['age_group'] == 'Red' && $service == 7) {
+} elseif ($client['age_group'] == 'Red') {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+  header("Location: ../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date");
   exit;
+}else{
+  $service = $client['service_id'];
+  $date = $client['date'] ?? date('Y-m-d');
+  if ($service == 1) {
+    header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
+    exit;
+  }elseif ($service ==10) {
+    header("Location: ../ncds/ncds.php?service=$service&client_id=$code&date=$date");
+    exit;
+  }
 }
 
 $service_name = htmlspecialchars($client['service']);
