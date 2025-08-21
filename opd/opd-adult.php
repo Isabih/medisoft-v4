@@ -19,7 +19,7 @@ $_SESSION['timeout'] = time();
 /////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
-$service = $_GET['service'];
+$service = $_GET['service'] ?? 1; // Default to service 1 if not set
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
@@ -43,15 +43,61 @@ if ($client['age_group'] == 'White') {
   $date = $client['date'] ?? date('Y-m-d');
   header("Location: ../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date");
   exit;
-}else{
+} else {
   $service = $client['service_id'];
   $date = $client['date'] ?? date('Y-m-d');
-  if ($service == 1) {
-    header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
-    exit;
-  }elseif ($service ==10) {
-    header("Location: ../ncds/ncds.php?service=$service&client_id=$code&date=$date");
-    exit;
+  if (1==1) {
+    if ($service == 1) {
+      header("Location: ../opd/opd-adult.php?service=1&client_id=$code&date=$date");
+      exit;
+    } elseif ($service == 3) {
+      header("Location: ../opd/opd-adult.php?service=3&client_id=$code&date=$date");
+      exit;
+    } elseif ($service == 9) {
+      header("Location: ../opd/opd-adult.php?service=9&client_id=$code&date=$date");
+      exit;
+    } elseif ($service == 10) {
+      header("Location: ../ncds/ncds.php?service=10&client_id=$code&date=$date");
+      exit;
+    } elseif ($service == 11) {
+      header("Location: ../opd/opd-adult.php?service=11&client_id=$code&date=$date");
+      exit;
+    } elseif ($service == 13) {
+      header("Location: ../opd/opd-adult.php?service=13&client_id=$code&date=$date");
+      exit;
+    } elseif ($service == 15) {
+      header("Location: ../opd/opd-adult.php?service=15&client_id=$code&date=$date");
+      exit;
+    } else {
+      header("Location: ../consultation/consultation.php?service=$service&client_id=$code&date=$date");
+      exit;
+    }
+  } else {
+    if ($service == 1) {
+      header("Location: ../opd/opd-adult.php?service=1");
+      exit;
+    } elseif ($service == 3) {
+      header("Location: ../opd/opd-adult.php?service=3");
+      exit;
+    } elseif ($service == 9) {
+      header("Location: ../opd/opd-adult.php?service=9");
+      exit;
+    } elseif ($service == 10) {
+      header("Location: ../ncds/ncds.php?service=10");
+      exit;
+    } elseif ($service == 11) {
+      header("Location: ../opd/opd-adult.php?service=11");
+      exit;
+    } elseif ($service == 13) {
+      header("Location: ../opd/opd-adult.php?service=13");
+      exit;
+    } elseif ($service == 15) {
+      header("Location: ../opd/opd-adult.php?service=15");
+      exit;
+    } else {
+      header("Location: ../consultation/consultation.php?service=$service&client_id=$code&date=$date");
+      exit;
+    }
   }
 }
 
@@ -267,14 +313,14 @@ include __DIR__ . '/php/fun-opd.php';
               </a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
-             <form action="../app/views/complete_token.php" method="post">
-								<input type="hidden" name="client_id" value="<?= $code ?>">
-								<input type="hidden" name="date" value="<?= $date ?>">
-								<input type="hidden" name="service" value="<?= $service ?>">
-								<button type="submit" name="completed" class="btn btn-warning position-relative m-2">
-									Complete
-								</button>
-							</form>
+              <form action="../app/views/complete_token.php" method="post">
+                <input type="hidden" name="client_id" value="<?= $code ?>">
+                <input type="hidden" name="date" value="<?= $date ?>">
+                <input type="hidden" name="service" value="<?= $service ?>">
+                <button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+                  Complete
+                </button>
+              </form>
             </div>
 
           </div>
