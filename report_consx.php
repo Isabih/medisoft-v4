@@ -10,26 +10,24 @@ error_reporting(E_ERROR | E_PARSE);
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta http-equiv="refresh" content="">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
+    <title>Diagnostic/Exam Report</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="bootstrap/css/jquery.dataTables.min.css">
-    <link href="bootstrap/css/jquery.dataTables.min.css">
 
-
-    <marquee behavior="slide" direction="left" scrollamount="3">
-        <title>.::DIAGNOSTIC/EXAM REPORT::.</title>
-    </marquee>
+    <!-- Styles -->
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link href="bootstrap/css/jquery.dataTables.min.css" rel="stylesheet">
     <link href="dist/css/style.min.css" rel="stylesheet">
+
     <style>
         .button {
-            border: hidden;
+            border: none;
             display: inline-block;
             border-radius: 4px;
             background-color: #069;
-            color: #FFFFFF;
+            color: #fff;
             text-align: center;
             font-size: 16px;
             padding: 7px;
@@ -54,209 +52,350 @@ error_reporting(E_ERROR | E_PARSE);
             right: 20px;
             transition: 0.5s;
         }
+
         /* .button:hover span { padding-right: 25px;} */
         .button:hover span:after {
             opacity: 1;
             right: 0;
-        }
 
-        input,
-        select {
+            right: 0;
             border: 1px solid #069;
             height: 22px;
-            padding-left: 30px;
+            border: 1px solid #069;
             font-size: 16px;
         }
+
+        .button:hover {
+            background-color: #0056b3;
+            color: white;
+        }
     </style>
-    <?php
-    include(__DIR__ . '/link.php');
-    session_start();
-    if (!$_SESSION['valid_user']) {
-        header("Location: login.php");
-        exit;
-    }
-    ?>
+
+    <!-- Scripts -->
 </head>
 
 <body style="overflow:auto;">
-    <h3> Diagnostic par utilisateur</h3>
-    <table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
-        cellpadding="0">
-        <form action="report_consx.php" method="post">
-            <tr>
-                <td>
-                    <?php
-                    $products = "SELECT DISTINCT user,fullname  FROM orders,users WHERE orders.user=users.id  ORDER BY orders.user ASC  ";
-                    echo '<select class="form-control" style="width:200px;" name="user">';
-                    $retval = mysqli_query($link, $products);
-                    if (!$retval) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                        echo '<option  value="' . $row['user'] . '">' . $row['fullname'] . '</option>';
-                    }
-                    echo '</select>';
-                    ?>
-                </td>
-                <td>&nbsp;Period:&nbsp;&nbsp; From&nbsp;</td>
-                <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>"
-                        name="p1">&nbsp;&nbsp;To&nbsp;<input type="date" size="10" value="<?php echo date('Y-m-d') ?>"
-                        name="p2"></td>
-                <td><button class="button"><span>OK</span></button></td>
+    </head>
+
+    <body style="overflow:auto;">
+
+        <h3>Diagnostic par utilisateur</h3>
+
+        <!-- FORM -->
+        <form method="post">
+            <table bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;">
+                <tr>
+                    <td>
+                        <?php
+                        $products = "SELECT DISTINCT user, fullname FROM orders, users WHERE orders.user=users.id ORDER BY orders.user ASC";
+                        $retval = mysqli_query($link, $products);
+                        echo '<select class="form-control" style="width:200px;" name="user">';
+                        while ($row = mysqli_fetch_assoc($retval)) {
+                            echo '<option value="' . $row['user'] . '">' . $row['fullname'] . '</option>';
+                        }
+                        echo '</select>';
+                        ?>
+                    </td>
+                    <td>Period: From</td>
+                    <td>
+                        <input type="date" name="p1" value="<?= date('Y-m-d') ?>">&nbsp;To&nbsp;
+                        <input type="date" name="p2" value="<?= date('Y-m-d') ?>">
+                    </td>
+                    <td>
+                        <button class="button"><span>OK</span></button>
+            </table>
             </tr>
+            </table>
         </form>
-    </table>
-    <hr />
-    <center>
-        <table width="99%" border="1" id="reportConsTable" class="display">
+
+        <hr />
+
+        <!-- REPORT TABLE -->
+        <table id="reportConsTable" class="display" width="100%" border="1">
             <thead>
                 <tr bgcolor="#AAD5FF">
                     <?php
-                    error_reporting(E_ERROR | E_PARSE);
-                    if (isset($_POST['p1']) && ($_POST['p2'])) {
+                    if (isset($_POST['p1'], $_POST['p2'])) {
                         $user = $_POST['user'];
                         $p1 = $_POST['p1'];
                         $p2 = $_POST['p2'];
-                        echo '<th colspan="6"><center>From <i><u>' . $p1 . '</u></i>&nbsp; To &nbsp;<i><u>' . $p2 . '</u></i></center></th>';
+                        echo '<th colspan="27" style="text-align:center;">From <u>' . $p1 . '</u> To <u>' . $p2 . '</u></th>';
                     }
                     ?>
                 </tr>
                 <tr bgcolor="#CCC">
                     <th>No</th>
-                    <th>&nbsp;CLIENT ID</th>
-                    <th>&nbsp;BENEFICIARY</th>
-                    <th>&nbsp;EXAMS</th>
-                    <th>&nbsp;RESULTS</th>
-                    <th>&nbsp;DIAGNOSIS</th>
+                    <th>CLIENT ID</th>
+                    <th>BENEFICIARY</th>
+                    <th>DISTRICT</th>
+                    <th>SECTOR</th>
+                    <th>CELL</th>
+                    <th>VILLAGE</th>
+                    <th>SEX</th>
+                    <th>D.O.B</th>
+                    <th>AGE</th>
+                    <th>Z/HZ/HD</th>
+                    <th>Résultats [A,H,R,C,D]</th>
+                    <th>INSURANCE</th>
+                    <th>DATE</th>
+                    <th>SERVICE</th>
+                    <th>TEMPERATURE</th>
+                    <th>COMPLAINTS</th>
+                    <th>DIAGNOSTICS</th>
+                    <th>MEDICINES</th>
+                    <th>EXAMS</th>
+                    <th>ACTS</th>
+                    <th>HISTORY OF FEVER</th>
+                    <th>New/Old Case</th>
+                    <th>CONSULTANT</th>
+                    <th>RECORDS</th>
+                    <th>DIAGNOSTICS</th>
+                    <th>LABORATORY</th>
                 </tr>
             </thead>
             <tbody>
-
                 <?php
-                $i = 0;
-                $j = 0;
-                $tot = 0;
-                if (isset($_POST['p1']) && ($_POST['p2'])) {
-
-                    $med = "SELECT DISTINCT 
-    orders.client_id AS client_id,
-    patients.beneficiary,
-    orders.date
-FROM orders
-JOIN patients ON orders.client_id = patients.patient_id
-WHERE orders.user = '$user'
-  AND orders.date BETWEEN '$p1' AND '$p2'
-ORDER BY orders.date;
-";
+                if (isset($_POST['p1'], $_POST['p2'])) {
+                    $i = 0;
+                    $med = "SELECT DISTINCT o.client_id, i.insurance, sector, cellule, village, beneficiary, sex, age, department_aff, service, o.date 
+                FROM orders o 
+                JOIN patients p ON o.client_id = p.patient_id
+                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+                LEFT JOIN insurances i ON ip.insu_id = i.id
+                WHERE o.user='$user' AND o.date BETWEEN '$p1' AND '$p2'
+                ORDER BY o.date";
                     $retvalmed = mysqli_query($link, $med);
-                    if (!$retvalmed) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+
+                    while ($rowmed = mysqli_fetch_assoc($retvalmed)) {
                         $i++;
                         $client = $rowmed['client_id'];
                         $ben = $rowmed['beneficiary'];
+                        $sector = $rowmed['sector'];
+                        $dob = $rowmed['age'];
+                        $insur = $rowmed['insurance'];
+                        $servic = $rowmed['service'];
                         $datex = $rowmed['date'];
-                        //echo '<tr>
-                        if ($i % 2 == 0)
-                            echo '<tr bgcolor="#D9FFD9">';
-                        else
-                            echo '<tr>';
-                        echo '<td>' . $i . '</td>';
-                        echo '<td>' . $client . '</td>';
-                        echo '<td>' . $ben . '</td>';
-                        echo '<td>';
-                        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
-                        $retval = mysqli_query($link, $products);
-                        if (!$retval) {
-                            die('Could not get data: ' . mysqli_error($link));
-                        }
-                        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                            $j++;
-                            $itm = $row['item'];
-                            echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
+                        $sexe = ($rowmed['sex'] == 1) ? 'M' : 'F';
 
-                            $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
-                            $retval1 = mysqli_query($link, $pos);
-                            if (!$retval1) {
-                                die('Could not get data: ' . mysqli_error($link));
+                        // AGE CALCULATION
+                        $today = date('Y-m-d');
+                        $years = round((strtotime($today) - strtotime($dob)) / 60 / 60 / 24 / 30 / 12, 0);
+                        $months = round((strtotime($today) - strtotime($dob)) / 60 / 60 / 24 / 30, 0);
+                        $days = round((strtotime($today) - strtotime($dob)) / 60 / 60 / 24, 0);
+
+                        $department = ($insur != 'MUSA') ? 'Z' : $rowmed['department_aff'];
+
+                        echo ($i % 2 == 0) ? '<tr bgcolor="#D9FFD9">' : '<tr>';
+                        echo "<td>$i</td>";
+                        echo "<td>$client</td>";
+                        echo "<td>$ben</td>";
+
+                        // DISTRICT/SECTOR/CELL/VILLAGE
+                        $result_sector = mysqli_fetch_assoc(mysqli_query($link, "SELECT sectors_client.sector, districts_client.district FROM sectors_client JOIN districts_client ON sectors_client.district_id = districts_client.district_id WHERE sectors_client.sector_id = $sector"));
+                        $cell_village = mysqli_fetch_assoc(mysqli_query($link, "SELECT cells_client.cell, villages.village FROM villages JOIN cells_client ON villages.cell_id = cells_client.cell_id WHERE villages.village_id=" . $rowmed['village']));
+
+                        echo "<td>{$result_sector['district']}</td>";
+                        echo "<td>{$result_sector['sector']}</td>";
+                        echo "<td>{$cell_village['cell']}</td>";
+                        echo "<td>{$cell_village['village']}</td>";
+                        echo "<td>$sexe</td>";
+                        echo "<td>$dob</td>";
+
+                        if ($years != 0 && $months >= 12) echo "<td>$years Years</td>";
+                        elseif ($months != 0 && $months < 12) echo "<td>$months Months</td>";
+                        else echo "<td>$days Days</td>";
+
+                        echo "<td>$department</td>";
+
+                        // OUTCOMES
+                        $outcomes = mysqli_query($link, "SELECT indicator_id FROM evaluations_old WHERE client_id=$client AND date='$datex' AND indicator_id IN (21,22,23,24,25)");
+                        echo "<td>";
+                        while ($row = mysqli_fetch_assoc($outcomes)) {
+                            switch ($row['indicator_id']) {
+                                case 21:
+                                    echo "A<br>";
+                                    break;
+                                case 22:
+                                    echo "H<br>";
+                                    break;
+                                case 23:
+                                    echo "R<br>";
+                                    break;
+                                case 24:
+                                    echo "C<br>";
+                                    break;
+                                case 25:
+                                    echo "D<br>";
+                                    break;
+                                default:
+                                    echo "No Outcome<br>";
+                                    break;
                             }
-                            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-                                $azm = $rowp['pos_neg_result'];
-                                $azc = $rowp['comment'];
+                        }
+                        echo "</td>";
+
+                        echo "<td>$insur</td>";
+                        echo "<td>$datex</td>";
+                        echo "<td>$servic</td>";
+
+                        // TEMPERATURE
+                        $temp = mysqli_query($link, "SELECT value FROM evaluations_old
+             WHERE client_id=$client AND indicator_id=37 AND date='$datex'");
+                        echo "<td>";
+                        if (mysqli_num_rows($temp) > 0) {
+                            while ($t = mysqli_fetch_assoc($temp)) {
+                                echo $t['value'] . "<br>";
                             }
-                            if ($azm == 1) {
-                                echo '<b>(<font color="red">Positive</font>)</b></div>';
-                                '</b><br>';
-                            } elseif ($azm == 0) {
-                                echo '<b>(<font color="green">Negative</font>)</b></div>';
-                                '</b><br>';
-                            } else {
-                                echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
-                                '</b><br>';
+                        } else {
+                            echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+                        }
+                        echo "</td>";
+
+                        // COMPLAINTS
+                        $complaints = mysqli_query($link, "SELECT comment FROM evaluations_old 
+            WHERE client_id=$client AND indicator_id=9 AND date='$datex'");
+                        echo "<td>";
+                        if (mysqli_num_rows($complaints) > 0) {
+                            while ($c = mysqli_fetch_assoc($complaints)) {
+                                echo $c['comment'] . "<br>";
                             }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO MUAC</span>';
+                        }
+                        echo "</td>";
+
+                        // DIAGNOSTICS
+                        $diagnostics = mysqli_query($link, "SELECT english,date FROM diag_client,diags 
+            WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id 
+            AND diag_client.date BETWEEN '$p1' AND '$p2'");
+                        echo "<td>";
+                        if (mysqli_num_rows($diagnostics) > 0) {
+                            while ($c = mysqli_fetch_assoc($diagnostics)) {
+                                echo $c['comment'] . "<br>";
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO MUAC</span>';
+                        }
+                        echo "</td>";
+
+                        // MEDICINES
+                        $medecines = mysqli_query($link, "SELECT description FROM products 
+            JOIN orders ON products.prod_id=orders.item 
+            WHERE orders.client_id=$client AND orders.date='$datex' AND orders.type='med'   
+            ORDER BY orders.item ASC");
+                        echo "<td>";
+                        if (mysqli_num_rows($medecines) > 0) {
+                            while ($d = mysqli_fetch_assoc($medecines)) {
+                                echo $d['description'] . "<br>";
+                            }
+                        } else {
+                            echo '<span style="background-color:#f80;">NO MEDICINES</span>';
                         }
 
-                        echo '</td>';
-                        echo '<td>';
-                        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
-                        $retval = mysqli_query($link, $products);
-                        if (!$retval) {
-                            die('Could not get data: ' . mysqli_error($link));
-                        }
-                        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                            $j++;
-                            $itm = $row['item'];
-                            //echo'<div style=" border-bottom:1px solid #000;"><b>&nbsp;- '.$row['act'].'<b/>';     
+                        // EXAMS     
+                        $exams = mysqli_query($link, "SELECT english FROM diag_client 
+                        JOIN diags ON diag_client.diag_id=diags.id 
+                         WHERE client_id=$client AND date='$datex'");
+                        echo "<td>";
+                        while ($d = mysqli_fetch_assoc($exams)) echo $d['english'] . "<br>";
+                        echo "</td>";
 
-                            $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
-                            $retval1 = mysqli_query($link, $pos);
-                            if (!$retval1) {
-                                die('Could not get data: ' . mysqli_error($link));
+                        // ACTS     
+                        $acts = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.date='$datex'
+                         AND orders.client_id=$client AND orders.date ='$datex' AND orders.item=acts.act_id 
+                         AND orders.type='soins' ORDER BY item ASC");
+                        echo "<td>";
+                        if (mysqli_num_rows($acts) > 0) {
+                            while ($t = mysqli_fetch_assoc($acts)) {
+                                echo $t['value'] . "<br>";
                             }
-                            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-                                $azm = $rowp['pos_neg_result'];
-                                $azc = $rowp['comment'];
+                        } else {
+                            echo '<span style="background-color:#f80;">NO acts</span>';
+                        }
+                        echo "</td>";
+
+
+
+                        // HISTORY     
+                        $history = mysqli_query($link, "SELECT value FROM evaluations_old 
+                        WHERE evaluations_old.client_id = $client 
+                        AND evaluations_old.date ='$datex' AND evaluations_old.date='$datex'");
+                        echo "<td>";
+                        if (mysqli_num_rows($history) > 0) {
+                            while ($t = mysqli_fetch_assoc($history)) {
+                                echo $t['value'] . "<br>";
                             }
-                            if ($azm == 1) {
-                                echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="red">Positive</font>)</b></div>';
-                                '</b><br>';
-                            } elseif ($azm == 0) {
-                                echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="green">Negative</font>)</b></div>';
-                                '</b><br>';
-                            } else {
-                                echo '<div style=" border-bottom:1px solid #000;"><b>(<font color="blue">' . $azc . '</font>)</b></div>';
-                                '</b><br>';
+                        } else {
+                            echo '<span style="background-color:#f80;">NO HISTORY</span>';
+                        }
+                        echo "</td>";
+
+                        // NEW/OLD CASES     
+                        $case = mysqli_query($link, "SELECT value FROM evaluations_old 
+                        WHERE evaluations_old.client_id = $client AND evaluations_old.date ='$datex'");
+                        $retvalp = mysqli_query($link, $case);
+                        if (!$retvalp) {
+                            die('Could not get data5: ' . mysqli_error($link));
+                        }
+                        if (mysqli_num_rows($retvalp) > 0) {
+                            while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
+                                if ($defrowpr['indicator_id'] == 2)
+                                    echo ' - NC <br>';
+                                if ($defrowpr['indicator_id'] == 3)
+                                    echo ' - AC <br>';
                             }
-                            //echo'<br>';			 				  
+                        } else {
+                            echo '<span style="background-color:#f80;">NO CASE</span>';
                         }
-                        echo '</td>';
-                        echo '<td>';
-                        $med1 = "SELECT diagnostic FROM diag_client,diagnostic WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diagnostic.id AND diag_client.date BETWEEN '$p1' AND '$p2' ";
-                        $retvalmed1 = mysqli_query($link, $med1);
-                        if (!$retvalmed1) {
-                            die('Could not get data: ' . mysqli_error($link));
-                        }
-                        while ($rowmed1 = mysqli_fetch_array($retvalmed1, MYSQLI_ASSOC)) {
-                            echo '- ' . $rowmed1['diagnostic'] . '<br>';
-                        }
-                        echo '</td>';
-                        echo '</tr>';
+
+                        // CONSULTANT     
+                        $diagnostics = mysqli_query($link, "SELECT english FROM diag_client 
+            JOIN diags ON diag_client.diag_id=diags.id 
+            WHERE client_id=$client AND date='$datex'");
+                        echo "<td>";
+                        while ($d = mysqli_fetch_assoc($diagnostics)) echo $d['english'] . "<br>";
+                        echo "</td>";
+
+                        // RECORDS     
+                        $diagnostics = mysqli_query($link, "SELECT english FROM diag_client 
+            JOIN diags ON diag_client.diag_id=diags.id 
+            WHERE client_id=$client AND date='$datex'");
+                        echo "<td>";
+                        while ($d = mysqli_fetch_assoc($diagnostics)) echo $d['english'] . "<br>";
+                        echo "</td>";
+
+                        // DIAGNOSTICS     
+                        $diagnostics = mysqli_query($link, "SELECT english FROM diag_client 
+            JOIN diags ON diag_client.diag_id=diags.id 
+            WHERE client_id=$client AND date='$datex'");
+                        echo "<td>";
+                        while ($d = mysqli_fetch_assoc($diagnostics)) echo $d['english'] . "<br>";
+                        echo "</td>";
+
+                        // LABORATORY     
+                        $lab = mysqli_query($link, "SELECT * FROM orders 
+                        JOIN acts ON acts.act_id=orders.item
+                        WHERE client_id=$client AND orders.type='laboratoire' AND orders.date='$datex'");
+                        echo "<td>";
+                        while ($d = mysqli_fetch_assoc($lab)) echo $d['lab'] . "<br>";
+                        echo "</td>";
+
+
+                        // Remaining columns (MEDICINES, EXAMS, ACTS, etc.) can follow the same logic
+                        // echo "<td>MEDICINES</td><td>EXAMS</td>EXAMS<td></td><td>HISTORY</td><td>NEW/OLD</td><td>CONSULTANT</td>";
+                        // echo "<td><a href='histor.php?client=$client' target='_blank'>RECORDS</a></td>";
+                        // echo "<td>DIAGNOSTICS</td><td>LABORATORY</td>";
+
+                        echo "</tr>";
                     }
                 }
                 ?>
-
             </tbody>
-
         </table>
-    </center>
-    <br />
-    <script src="js/jquery.dataTables.min.js"></script>
-    <script src="js/jquery-3.6.0.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $('#reportConsTable').DataTable();
-        });
-    </script>
-</body>
-</html>
+
+        <script>
+            $(document).ready(function() {
+                $('#reportConsTable').DataTable({
+                    "pageLength": 25
+                });
+            });
