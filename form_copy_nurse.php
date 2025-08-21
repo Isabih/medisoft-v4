@@ -1,6 +1,6 @@
 <?php
 session_start();
-$service = $_GET['service'];
+// $service = $_GET['service'];
 ?>
 <!DOCTYPE html
     PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
