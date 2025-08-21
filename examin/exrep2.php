@@ -14,12 +14,12 @@
 	ini_set('memory_limit', '5000M');
 	ini_set('max_execution_time', 0);
 	error_reporting(1 | 0);
-	include('../link.php');
+	include(__DIR__ . '/../link.php');
 	$choice = $_POST['item_id'];
 	$date1 = $_POST['date1'];
 	$date2 = $_POST['date2'];
 
-	include('exrep3.php');
+	include(__DIR__ . '/exrep3.php');
 	?>
 </body>
 

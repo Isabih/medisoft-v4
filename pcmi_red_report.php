@@ -101,7 +101,7 @@ ini_set('max_execution_time', 0);
             while ($row1 = mysqli_fetch_array($result1)) {
                 $code=$row1['client_id'];
                 $date=$row1['date'];
-                $query2 = "SELECT beneficiary,chef,age,sex FROM clients WHERE client_id=$code";
+                $query2 = "SELECT beneficiary,chef,age,sex FROM patients WHERE patient_id=$code";
                 $result2 = mysqli_query($link,$query2);
                 while ($row2 = mysqli_fetch_array($result2)) {
                     $i++;

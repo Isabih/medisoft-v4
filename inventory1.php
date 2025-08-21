@@ -1,18 +1,19 @@
-<?php 
+<?php
 error_reporting(E_ERROR | E_PARSE);
-include('link.php');
+include(__DIR__ . '/link.php');
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Untitled Document</title>
-    <style>
-      .button {
-      border:hidden;
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Untitled Document</title>
+  <style>
+    .button {
+      border: hidden;
       display: inline-block;
       border-radius: 4px;
-      background-color:#069;
+      background-color: #069;
       color: #FFFFFF;
       text-align: center;
       font-size: 16px;
@@ -21,59 +22,68 @@ include('link.php');
       transition: all 0.5s;
       cursor: pointer;
       margin: 2px;
-      }
+    }
 
-      .button span {
+    .button span {
       cursor: pointer;
       display: inline-block;
       position: relative;
       transition: 0.5s;
-      }
+    }
 
-      .button span:after {
+    .button span:after {
       content: '»';
       position: absolute;
       opacity: 0;
       top: 0;
       right: -20px;
       transition: 0.5s;
-      }
+    }
 
-      .button:hover span {
+    .button:hover span {
       padding-right: 25px;
-      }
+    }
 
-      .button:hover span:after {
+    .button:hover span:after {
       opacity: 1;
       right: 0;
-      }
+    }
 
-      input, select{border: 1px solid #069;  height:22px; padding-left:30px;  font-size:16px;}
-    </style>
-  </head>  
+    input,
+    select {
+      border: 1px solid #069;
+      height: 22px;
+      padding-left: 30px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+
 <body>
-<table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
-      <form action="inventory.php" method="post" target="_blank">
+  <table width="0" bgcolor="#CCCCCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
+    <form action="inventory.php" method="post" target="_blank">
       <tr>
-      <td> Period:     
-<?php
-    // $products = "SELECT DISTINCT period FROM orders  ORDER BY period ASC  ";
-    $products = "SELECT DISTINCT DATE_FORMAT(date,'%Y-%m') AS d,DATE_FORMAT(date,'%Y-%M') AS q FROM stock";
-    echo '<select style="width:200px;" name="period">
+        <td> Period:
+          <?php
+          // $products = "SELECT DISTINCT period FROM orders  ORDER BY period ASC  ";
+          $products = "SELECT DISTINCT DATE_FORMAT(date,'%Y-%m') AS d,DATE_FORMAT(date,'%Y-%M') AS q FROM stock";
+          echo '<select style="width:200px;" name="period">
 			<option  value=""></option>';
-        $retval = mysqli_query($link,$products);
-        if(! $retval ){ die('Could not get data: ' . mysqli_error($link)); }                         
-         while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
-                 {					 
-					echo'<option  value="'.$row['d'].'">'.$row['q'].'</option>';		                    
-				 }        
-   echo '</select>';   
-   ?>     
-      
-      </td>      
-      <td><button class="button" ><span>OK</span></button></td>
+          $retval = mysqli_query($link, $products);
+          if (! $retval) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
+          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            echo '<option  value="' . $row['d'] . '">' . $row['q'] . '</option>';
+          }
+          echo '</select>';
+          ?>
+
+        </td>
+        <td><button class="button"><span>OK</span></button></td>
       </tr>
-      </form>
-    </table>
+    </form>
+  </table>
 </body>
+
 </html>

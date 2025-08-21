@@ -1,7 +1,7 @@
 <?php
 header("Content-Type: application/json");
 
-require_once '../config/Database.php'; // Ensure the correct path
+require_once  __DIR__ . '/../../link2.php'; // Ensure the correct path
 
 // Initialize database connection
 $database = new Database();

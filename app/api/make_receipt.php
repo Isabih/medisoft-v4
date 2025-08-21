@@ -1,6 +1,6 @@
 <?php
 header('Content-Type: application/json');
-require_once '../config/Database.php';
+require_once  __DIR__ . '/../../link2.php';
 
 function calculateLineTotal($quantity, $price)
 {
@@ -35,7 +35,8 @@ function fetchOrders($pdo, $client_id, $date, $insured, $status)
   $stmt->execute([
     ':insured' => $insured,
     ':client_id' => $client_id,
-    ':date' => $date
+    ':date' => $date,
+    ':status' => $status
   ]);
   return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -102,9 +103,9 @@ if (!$pdo) {
 $client_id = $_GET['client_id'] ?? '';
 $date = $_GET['date'] ?? '';
 $insu = $_GET['insu'] ?? '';
-$percentage = $_GET['percentage'] ?? 0;
-$categorie = $_GET['categorie'] ?? 0;
-$catt = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
+// $percentage = $_GET['percentage'] ?? 0;
+// $categorie = $_GET['categorie'] ?? 0;
+$categorie = isset($_GET['cat']) ? floatval($_GET['cat']) : 0;
 
 if (!$client_id || !$date || !$insu) {
   echo json_encode(["status" => "error", "message" => "Client ID, date and Insurance are required"]);
@@ -112,7 +113,16 @@ if (!$client_id || !$date || !$insu) {
 }
 
 try {
-  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0,1);
+  $stmtAddress = $pdo->prepare("SELECT percentage FROM address WHERE address_id = 1");
+  $stmtAddress->execute();
+  //assign percentage
+  $address = $stmtAddress->fetch(PDO::FETCH_ASSOC);
+  if (!$address) {
+    throw new Exception("Address not found");
+  }
+  $percentage = $address['percentage'];
+  // Fetch insured orders
+  $ordersNotInsured = fetchOrders($pdo, $client_id, $date, 0, 'finished');
   $ambulance = fetchAmbulance($pdo, $client_id, $date);
   $tmOrder = fetchTM($pdo, $client_id, $date, $insu);
 
@@ -123,13 +133,16 @@ try {
   $total_insured_line = 0;
   $total_not_insured_line = 0;
 
-  if ($insu === 'MUSA' && $percentage == 0) {
+  if ($insu === 'MUSA'  && $percentage == 0) {
     foreach ($ordersNotInsured as &$order) {
       $order['line_total_not_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_not_insured += $order['line_total_not_insured'];
+    } 
+    if ($ambulance) {
+      $ordersInsured = $ambulance;
     }
   } else {
-    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1,1);
+    $ordersInsured = fetchOrders($pdo, $client_id, $date, 1, 'finished');
     foreach ($ordersInsured as &$order) {
       $order['line_total_insured'] = calculateLineTotal($order['quantity'], $order['unityp']);
       $total_insured_line += $order['line_total_insured'];
@@ -139,10 +152,9 @@ try {
       $total_not_insured_line += $order['line_total_not_insured'];
     }
     $total_not_insured = $total_not_insured_line;
-    $total_insured = $total_insured_line * ($catt / 100);
-    $total_insured_not_printed = $total_insured_line_not_printed * ($catt / 100);
-
-    $total_insurance = $total_insured_line * ((100-$catt) /100 );
+    $total_insured = $total_insured_line ;//* ($categorie / 100);
+    $total_insured_not_printed = $total_insured_line_not_printed * ($categorie / 100);
+    $total_insurance = $total_insured_line ;//* ((100 - $categorie) / 100);
   }
 
   $tm_ambulance_amount = 0;
@@ -158,7 +170,7 @@ try {
     if ($insu === 'MUSA') {
       $tm_ambulance_amount = ($categorie == 1) ? $ambulance['line_total_ambulance'] * 1 : $ambulance['line_total_ambulance'] * 0.10;
     } else {
-      $tm_ambulance_amount = $ambulance['line_total_ambulance'] * ($catt / 100);
+      $tm_ambulance_amount = $ambulance['line_total_ambulance'] * ($categorie / 100);
     }
   }
 
@@ -169,12 +181,22 @@ try {
       $tmData = $tmOrder;
     }
   } else {
-    $tm_amount = $total_insured;
-    // $tm_amount = round($total_insured * ($catt / 100), 2);
+    // $tm_amount = $total_insured;
+    $tm_amount = round($total_insured * ($categorie / 100), 2);
     $tm_amount_not_printed = $total_insured_not_printed;
   }
 
-  $gr_total = $total_insurance + $total_not_insured;
+
+  if ($insu == 'MUSA' && $categorie == 1) {
+    $gr_total = $total_insurance + $total_not_insured;
+  } elseif ($insu == 'MUSA' && $categorie > 1) {
+    $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
+  } elseif ($insu == 'PRIVE') {
+    $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
+  } else {
+    $gr_total = $total_insurance + $total_not_insured + $tm_ambulance_amount;
+  }
+  $gr_total = round($gr_total, 2);
 
 
 
@@ -190,7 +212,8 @@ try {
     "total_tm" => round($tm_amount, 2),
     "total_global" => round($gr_total, 2),
     "insu" => $insu,
-    "categorie" => $categorie
+    "categorie" => $categorie,
+    "percentage" => $percentage,
   ]);
 } catch (Exception $e) {
   echo json_encode([

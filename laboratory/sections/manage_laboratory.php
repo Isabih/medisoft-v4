@@ -398,7 +398,7 @@ function sending_sms($link,$id, $date){
     } else {
       echo "Error updating record: " . $link->error;
     }
-    $defper = "SELECT * FROM clients where client_id = '$code'";
+    $defper = "SELECT * FROM patients where patient_id = '$code'";
     $retvalper = mysqli_query($link,$defper);
     if(! $retvalper ){ die('Could not get data: ' . mysqli_error($link)); }                     
     $data = mysqli_fetch_array($retvalper, MYSQLI_ASSOC);
@@ -413,7 +413,7 @@ function sending_sms($link,$id, $date){
   }
   echo'<input type="hidden" name="sms">';
   echo'<input type="hidden" value="'.$id.'" name="code">';
-  $defpera = "SELECT * FROM lab_results,clients where lab_results.client_id=clients.client_id AND lab_results.client_id = '$id' AND lab_results.date='$date'";
+  $defpera = "SELECT * FROM lab_results,patients where lab_results.client_id=patients.patient_id AND lab_results.client_id = '$id' AND lab_results.date='$date'";
   $retvalpera = mysqli_query($link,$defpera);
   if(! $retvalpera ){ die('Could not get data: ' . mysqli_error($link)); }  
   $dat = mysqli_fetch_array($retvalpera, MYSQLI_ASSOC);

@@ -10,13 +10,13 @@ if (isset($_POST['code'])) {
   $date = $_POST['date'];
   $period = date("F-Y", strtotime($date));
   $_SESSION['period'] = $period;
-  $last = "SELECT DISTINCT *  FROM clients WHERE client_id='$code'";
+  $last = "SELECT DISTINCT *  FROM patients WHERE patient_id='$code'";
   $retval_last = mysqli_query($link, $last);
   if (!$retval_last) {
     die('Could not get data: ' . mysqli_error($link));
   }
   while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-    $code = $rowlast['client_id'];
+    $code = $rowlast['patient_id'];
     $percentage = ($rowlast['percentage'] * 100);
     $file_number = $rowlast['file_number'];
     $cname = $rowlast['beneficiary'];

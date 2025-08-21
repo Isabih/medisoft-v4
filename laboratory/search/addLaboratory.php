@@ -57,14 +57,14 @@ if (isset($_POST['labo'])) {
     die('Could not get data: ' . mysqli_error($link));
   }
   if (mysqli_num_rows($retvalprices) > 0) {
-    
+
     echo 'This Exam is already Added !!!';
-    
+
     $rowpd = mysqli_fetch_array($retvalprices, MYSQLI_ASSOC);
     $typ = $rowpd['type'];
 
     if ($typ == 'consultation') {
-      include('cons.php');
+      include(__DIR__ . '/cons.php');
     } elseif ($typ == 'laboratoire') {
       $date = date('Ymd', strtotime($date));
       switch ($insu) {
@@ -110,14 +110,14 @@ if (isset($_POST['labo'])) {
         case "PRISONER":
           $insu = 14;
           break;
-          case "EDEN CARE":
-            $insu = 15;
-            break;
+        case "EDEN CARE":
+          $insu = 15;
+          break;
         default:
           //echo "No Insurance";
       }
 
-      include('lab-co1.php');
+      include(__DIR__ . '/lab-co1.php');
     }
   } else {
     #####################################PREVENTION-OF-DUPLICATION############################################
@@ -180,9 +180,9 @@ if (isset($_POST['labo'])) {
       case "PRISONER":
         $tarif = $te;
         break;
-        case "EDEN CARE":
-          $tarif = $td;
-          break;
+      case "EDEN CARE":
+        $tarif = $td;
+        break;
       default:
         //echo "No Insurance";
     }
@@ -200,7 +200,7 @@ if (isset($_POST['labo'])) {
       }
     }
     // echo 'addlaboratory in line 194' . $tarif . '--' . $prod .  '--' . $insu .  '--' . $date . '--' . $service . '';
-	
+
 
     mysqli_query($link, "INSERT INTO orders (client_id,item, type, unityp, period, date, status, insured, user) 
               VALUES ($id,'$prod', '$type', $tarif, '$period', '$date', '$status', '$insured', '$uid')");

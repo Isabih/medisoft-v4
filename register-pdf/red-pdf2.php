@@ -72,7 +72,7 @@ function LoadRecto()
     $result14 = mysqli_query($connect, $query14);
     while ($row14 = mysqli_fetch_array($result14)) {
         $date = $row14['date'];
-        $query22 = "SELECT DISTINCT evaluations_red.client_id,beneficiary,chef,age,sex,sector,cellule,village,datediff(evaluations_red.date,age) AS old FROM clients,evaluations_red WHERE evaluations_red.client_id=clients.client_id AND evaluations_red.date='$date' ORDER BY evaluations_red.id ASC";
+        $query22 = "SELECT DISTINCT evaluations_red.client_id,beneficiary,chef,age,sex,sector,cellule,village,datediff(evaluations_red.date,age) AS old FROM patients,evaluations_red WHERE evaluations_red.client_id=patients.patient_id AND evaluations_red.date='$date' ORDER BY evaluations_red.id ASC";
         $result22 = mysqli_query($connect, $query22);
         while ($row2 = mysqli_fetch_array($result22)) {
             $i++;
@@ -81,7 +81,7 @@ function LoadRecto()
             $age = $row2['old'];
             $sex = $row2['sex'];
             $sect = $row2['sector'];
-            $code = $row2['client_id'];
+            $code = $row2['patient_id'];
             $year = strtotime(date('Y-m-d'));
             $que22 = "SELECT section FROM sector WHERE sector_code=$sect";
             $res22 = mysqli_query($connect, $que22);

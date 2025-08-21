@@ -21,14 +21,33 @@ UPDATE `clients` SET `nida` = '0' WHERE `clients`.`nida` = '';
 
 
 -- update District name with it's code
-SELECT client_id, village, district FROM clients LIMIT 10;
+SELECT client_id, village, district, cellule FROM clients WHERE cellule = '';
+
+UPDATE clients c JOIN cells_client v ON c.cellule = v.cell_id SET c.sector = v.cell_id;
+
+
+UPDATE clients c JOIN villages v ON c.village = v.village SET c.cellule = v.cell_id WHERE c.cellule = '';
+UPDATE patients c JOIN clients v ON c.client_id = v.client_id SET c.village = v.village WHERE c.cellule = 0 OR c.cellule = '' OR c.cellule IS NULL;
+
 
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id;
+SELECT village FROM `clients` WHERE village REGEXP '[^0-9]';
+SELECT client_id,cellule,village FROM `clients` WHERE cellule REGEXP '[^0-9]';
+--  Update village_id in clients table based on village name
+UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id WHERE c.village REGEXP '[^0-9]';
+--  Update village_id in patients table based on village name
+UPDATE clients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = 0;
 
+UPDATE patients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = 0;
+
+UPDATE patients c JOIN cells_client v ON c.cellule = v.cell_id SET c.sector = v.sector_id WHERE c.sector REGEXP '[^0-9]' OR c.sector = '' OR c.sector IS NOT NULL OR c.sector = 0;
+
+UPDATE clients c  SET c.village = 1575011 WHERE c.village = 0;
 UPDATE `clients` SET `village` = '1110201' WHERE `clients`.`village` = '';
 
 ALTER TABLE clients MODIFY COLUMN sector VARCHAR(50);
 ALTER TABLE clients MODIFY COLUMN sector INTEGER;
+117302
 
 UPDATE clients 
 SET sector = CASE 
@@ -54,17 +73,13 @@ SET cellule = CASE
 END;
 
 UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
+UPDATE patients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code 
 UPDATE clients SET section = 440;
-UPDATE patients SET section = 552;
+UPDATE patients SET section = 440;
 UPDATE patients SET status = 0;
 UPDATE clients SET transfered = 0;
-<<<<<<< HEAD
-UPDATE posologie SET transfered = 0;
-UPDATE receipts SET deleted = 1,deleted_at = now() WHERE order_id = 2;
-=======
->>>>>>> bec75eb8cb2ac37bf3eecdcdd91722c34a3ccff6
 
 UPDATE clients JOIN cells_client ON clients.cellule = cells_client.cell SET clients.cellule = cells_client.cell_id;
 
@@ -82,6 +97,7 @@ UPDATE `clients` SET `insurance` = 'SAVE THE CHILDREN' WHERE insurance ='Save th
 ALTER TABLE clients
 ADD COLUMN rhie_status INT NOT NULL DEFAULT 2 COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error';
 
+-- Transfer unique family IDs to nida in patients table
 UPDATE patients c
 JOIN (
     SELECT famille
@@ -91,6 +107,20 @@ JOIN (
     HAVING COUNT(*) = 1
       AND famille NOT IN (
           SELECT nida FROM patients WHERE LENGTH(nida) = 16
+      )
+) AS sub ON c.famille = sub.famille
+SET c.nida = c.famille;
+
+-- Transfer unique family IDs to nida in clients table
+UPDATE clients c
+JOIN (
+    SELECT famille
+    FROM clients
+    WHERE LENGTH(famille) = 16
+    GROUP BY famille
+    HAVING COUNT(*) = 1
+      AND famille NOT IN (
+          SELECT nida FROM clients WHERE LENGTH(nida) = 16
       )
 ) AS sub ON c.famille = sub.famille
 SET c.nida = c.famille;

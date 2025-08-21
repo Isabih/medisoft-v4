@@ -35,14 +35,14 @@ class Orders
 
       // Proceed with insert
       $sql = "INSERT INTO orders (client_id, item, type, quantity, unityp, service, period, time, date, status, insured, user) 
-              VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
+        VALUES (:client_id, :item, :type, :quantity, :unityp, :service, :period, :time, :date, :status, :insured, :user)";
       $stmt = $this->db->prepare($sql);
 
       $now = date('Y-m-d H:i:s');
       $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
       $stmt->bindParam(':item', $data['item'], PDO::PARAM_INT);
       $stmt->bindParam(':type', $data['type'], PDO::PARAM_STR);
-      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT); // Recommended
+      $stmt->bindParam(':quantity', $data['quantity'], PDO::PARAM_INT);
       $stmt->bindParam(':unityp', $data['unityp'], PDO::PARAM_STR);
       $stmt->bindParam(':service', $data['service'], PDO::PARAM_STR);
       $stmt->bindParam(':period', $data['period'], PDO::PARAM_STR);
@@ -54,6 +54,24 @@ class Orders
 
       $stmt->execute();
       $order_id = $this->db->lastInsertId();
+
+      if ($data['service'] == 10 && $data['type'] === 'med') {
+        $vitael_id = 26;
+        $ncds = "INSERT INTO ncds (client_id, vitael_id, ttt, date) VALUES (:client_id, :vitael_id, :ttt, :date)";
+
+        $stmt = $this->db->prepare($ncds);
+        $stmt->bindParam(':client_id', $data['client_id'], PDO::PARAM_INT);
+        $stmt->bindParam(':vitael_id', $vitael_id, PDO::PARAM_INT);
+        $stmt->bindParam(':ttt', $data['item'], PDO::PARAM_STR);
+        $stmt->bindParam(':date', $data['date'], PDO::PARAM_STR);
+
+        if (!$stmt->execute()) {
+          $errorInfo = $stmt->errorInfo();
+          echo "Error inserting into ncds: " . $errorInfo[2];
+        }
+      }
+
+
 
       // Handle stock update only for 'med' or 'consommable'
       if ($data['type'] === 'med' || $data['type'] === 'consommable') {
@@ -166,8 +184,11 @@ class Orders
 
   public function getDrugOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie
-          FROM orders o JOIN products p ON o.item = p.prod_id  LEFT JOIN posologies pos ON o.order_id = pos.order_id  WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT o.order_id, o.item, o.quantity, o.unityp, (o.quantity * o.unityp) AS tot, o.service, p.description, pos.posologie,pos.duration, pos.date AS pos_date
+    FROM orders o 
+    LEFT JOIN products p ON o.item = p.prod_id  
+    LEFT JOIN posologies pos ON o.order_id = pos.order_id  
+    WHERE o.type = 'med' AND o.client_id = :client_id AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
@@ -176,7 +197,7 @@ class Orders
       $sql .= " AND o.service = :service";
     }
 
-    $sql .= " LIMIT 15";
+    $sql .= " LIMIT 20";
 
     $stmt = $this->db->prepare($sql);
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
@@ -191,7 +212,6 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
 
   // update drugs
   public function updateMed($data)
@@ -241,7 +261,6 @@ class Orders
       return;
     }
   }
-
 
   public function getConsultOrders($client_id, $date = null, $service = null)
   {
@@ -303,8 +322,30 @@ class Orders
 
   public function getExamOrders($client_id, $date = null, $service = null)
   {
-    $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act  FROM orders o
-            JOIN acts a ON o.item = a.act_id WHERE o.type = 'laboratoire' AND o.client_id = :client_id AND o.deleted = 0";
+    $sql = "SELECT 
+    o.item,
+    o.quantity,
+    o.order_id,
+    o.unityp,
+    (o.quantity * o.unityp) AS tot,
+    a.act,
+    r.pos_neg_result,
+    r.comment,
+    CASE 
+    WHEN r.pos_neg_result = 1 THEN 'positive'
+    WHEN r.pos_neg_result = 3 THEN 'negative'
+    WHEN r.pos_neg_result = 2 THEN r.comment
+    WHEN r.pos_neg_result IN ('O+', 'O-','A+','A-','AB-','AB+','B-','B+') THEN r.pos_neg_result
+    ELSE NULL
+    END AS result_interpretation
+    FROM orders o
+    LEFT JOIN lab_results r 
+    ON o.item = r.exam_id 
+    AND o.client_id = r.client_id " . ($date ? "AND DATE(r.date) = DATE(:date)" : "") . "
+    LEFT JOIN acts a ON o.item = a.act_id 
+    WHERE o.type = 'laboratoire' 
+    AND o.client_id = :client_id 
+    AND o.deleted = 0";
 
     if ($date) {
       $sql .= " AND o.date = :date";
@@ -328,9 +369,17 @@ class Orders
     }
 
     $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-  }
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // Hide null interpretations
+    foreach ($results as &$row) {
+      if (is_null($row['result_interpretation'])) {
+        $row['result_interpretation'] = '';
+      }
+    }
+
+    return $results;
+  }
 
   // update exams/ orders 
   public function updateExam($data)
@@ -390,7 +439,6 @@ class Orders
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-
   // update consum
   public function updateConsums($data)
   {
@@ -440,7 +488,6 @@ class Orders
     }
   }
 
-
   public function getActsMedOrders($client_id, $date = null, $service = null)
   {
     $sql = "SELECT o.item, o.quantity, o.order_id, o.unityp, (o.quantity * o.unityp) AS tot, a.act
@@ -471,7 +518,6 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
 
   // update acts
   public function updateActs($data)
@@ -580,7 +626,6 @@ class Orders
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
 
   // update hosp
   public function updateHosp($data)

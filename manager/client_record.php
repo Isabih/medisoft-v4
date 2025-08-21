@@ -96,16 +96,16 @@ if (!$_SESSION['valid_user']) {
           <fieldset>
             <legend>File Download</legend>
             <!-- <form action="" method="post"> -->
-              <div class="d-flex">
-                <div class="mx-4">
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
-                </div>
-                <div class="mx-4">
-                  <label for="btn">&nbsp;</label>
-                  <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
-                </div>
+            <div class="d-flex">
+              <div class="mx-4">
+                <label for="btn">&nbsp;</label>
+                <button id="btn" class="form-control mx-4 btn btn-info">Download PDF</button>
               </div>
+              <div class="mx-4">
+                <label for="btn">&nbsp;</label>
+                <button id="btn" class="form-control mx-4 btn btn-info">Download Excel</button>
+              </div>
+            </div>
             <!-- </form> -->
           </fieldset>
         </div>
@@ -115,7 +115,7 @@ if (!$_SESSION['valid_user']) {
           <center>
             <?php
             error_reporting(E_ERROR | E_PARSE);
-            include('link.php');
+            include(__DIR__ . '/link.php');
             if (isset($_POST['p1']) && ($_POST['p2'])) {
               $service = $_POST['service'];
               $p1 = $_POST['p1'];
@@ -156,7 +156,7 @@ if (!$_SESSION['valid_user']) {
               $i = 0;
               $j = 0;
               $tot = 0;
-              $med = "SELECT DISTINCT orders.client_id,insurance,cellule,village,beneficiary,sex,age,department_aff,service,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+              $med = "SELECT DISTINCT orders.client_id,insurance,cellule,village,beneficiary,sex,age,department_aff,service,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
               $retvalmed = mysqli_query($link, $med);
               if (!$retvalmed) {
                 die('Could not get data: ' . mysqli_error($link));
@@ -479,13 +479,13 @@ if (!$_SESSION['valid_user']) {
           <?php
           function counting_sex($link, $column, $sex, $service, $p1, $p2)
           {
-            $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
+            $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
             $counted = mysqli_num_rows($compte);
             return $counted;
           }
           function counting_zone($link, $column, $zone, $service, $p1, $p2)
           {
-            $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
+            $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
             $counted_zone = mysqli_num_rows($zone);
             return $counted_zone;
           }

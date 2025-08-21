@@ -18,7 +18,7 @@
   }
   ?>
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   if (isset($_POST['tarif'])) {
     $id = $_POST['pid'];
     $new = $_POST['tarif'];
@@ -100,45 +100,45 @@
         <td colspan="2"><b>ACTIONS</b></td>
       </tr>
       <tbody id="tableBody">
-      <?php
-      $i = 0;
-      //find the month
-      $tot = 0;
-      $med = "SELECT* FROM consommables ORDER BY name_consommable ASC";
-      $retvalmed = mysqli_query($link, $med);
-      if (!$retvalmed) {
-        die('Could not get data: ' . mysqli_error($link));
-      }
-      while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
-        $d = date('Y-m-d');
-        $i++;
-        if ($d == $rowmed['date'])
-          echo '<tr bgcolor="#D9FFD9">';
-        elseif ($i % 2 == 0)
-          echo '<tr height="15" bgcolor="#D8D8D8">';
-        else
-          echo '<tr>';
-        echo '<form  action="tarif-consox.php" method="post">';
-        echo '<td width="35">' . $i . '</td>';
-        echo '<td width="400">' . $rowmed['name_consommable'] . '</td>';
-        echo '<td width="400">' . $rowmed['type'] . '</td>';
-        echo '<td width="100">';
-        if ($rowmed['insured'] == '1')
-          echo 'Yes';
-        else
-          echo 'No';
-        echo '</td>';
-        echo '<td width="130" bgcolor="">' . $rowmed['unit_price'] . '</td>';
-        echo '<td><input type="text" name="tarif" size="5"></td>';
-        echo '<input type="hidden" name="pid" value="' . $rowmed['id'] . '">';
-        echo '<td><button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-checkbox-marked-circle h3"></i></button></td>';
-        echo '</form>';
-        echo '<td><form action="tarif-consox.php" method="post">';
-        echo '<input type="hidden" name="mid" value="' . $rowmed['id'] . '">';
-        echo '<button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-close-circle-outline h3"></i></button></form></td>';
-        echo '</tr>';
-      }
-      ?>
+        <?php
+        $i = 0;
+        //find the month
+        $tot = 0;
+        $med = "SELECT* FROM consommables ORDER BY name_consommable ASC";
+        $retvalmed = mysqli_query($link, $med);
+        if (!$retvalmed) {
+          die('Could not get data: ' . mysqli_error($link));
+        }
+        while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+          $d = date('Y-m-d');
+          $i++;
+          if ($d == $rowmed['date'])
+            echo '<tr bgcolor="#D9FFD9">';
+          elseif ($i % 2 == 0)
+            echo '<tr height="15" bgcolor="#D8D8D8">';
+          else
+            echo '<tr>';
+          echo '<form  action="tarif-consox.php" method="post">';
+          echo '<td width="35">' . $i . '</td>';
+          echo '<td width="400">' . $rowmed['name_consommable'] . '</td>';
+          echo '<td width="400">' . $rowmed['type'] . '</td>';
+          echo '<td width="100">';
+          if ($rowmed['insured'] == '1')
+            echo 'Yes';
+          else
+            echo 'No';
+          echo '</td>';
+          echo '<td width="130" bgcolor="">' . $rowmed['unit_price'] . '</td>';
+          echo '<td><input type="text" name="tarif" size="5"></td>';
+          echo '<input type="hidden" name="pid" value="' . $rowmed['id'] . '">';
+          echo '<td><button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-checkbox-marked-circle h3"></i></button></td>';
+          echo '</form>';
+          echo '<td><form action="tarif-consox.php" method="post">';
+          echo '<input type="hidden" name="mid" value="' . $rowmed['id'] . '">';
+          echo '<button style="background:transparent;border:0;height:20px;"><i class="mdi mdi-close-circle-outline h3"></i></button></form></td>';
+          echo '</tr>';
+        }
+        ?>
       </tbody>
     </table>
   </div>

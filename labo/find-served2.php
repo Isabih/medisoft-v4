@@ -88,13 +88,13 @@
 				{
 					$k=$defrowper1['client_id'];
 					$itm=$defrowper1['item'];
-					$defper = "SELECT * FROM clients WHERE client_id='$k'";
+					$defper = "SELECT * FROM patients WHERE patient_id='$k'";
 					$retvalper = mysqli_query($link,$defper);
 					if(! $retvalper )
 					{ die('Could not get data: ' . mysqli_error($link)); }                         
 					while($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
 					{
-						$id=$defrowper['client_id'];
+						$id=$defrowper['patient_id'];
 						$i++;				   
 						if ($i%2==0)
 						echo'<tr bgcolor="#D9FFD9">';					 

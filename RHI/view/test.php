@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<?php include '../../encounters/hie_credential.php'; ?>
+<?php include __DIR__ . '/../../encounters/hie_credential.php'; ?>
 
 <head>
     <title>Fetch Data with cURL</title>

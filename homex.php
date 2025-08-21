@@ -2,17 +2,33 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 $title = "Register Patient";
-include 'app/views/layouts/header.php';
+include __DIR__ . '/app/views/layouts/header.php';
 session_start();
-include 'link.php';
-include 'encounters/hie_credential.php';
+include __DIR__ . '/link.php';
+include __DIR__ . '/encounters/hie_credential.php';
+include_once __DIR__ . '/app/api/get_one_client_info.php';
 
+if (!$_SESSION['name']) {
+    header("Location: login.php");
+    exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+    $session_life = time() - $_SESSION['timeout'];
+    if ($session_life > $idletime) {
+        header("Location: logout.php");
+    }
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $insurances = $link->query("SELECT id, insurance FROM insurances");
 $services = $link->query("SELECT id, service FROM services");
 $sections = $link->query("SELECT fosaid FROM address");
 $section = $sections->fetch_assoc();
 $users = $_SESSION['user_id'] ?? '';
-
+$offline = getOffline();
+$online = $offline['offline'];
 ?>
 
 <body>
@@ -20,11 +36,11 @@ $users = $_SESSION['user_id'] ?? '';
         <div class="container pb-3">
             <!-- header section -->
             <?php
-			require "php/header.php";
-			createHeaderHome('home', 'Home', 'Insurance & UPID generate');
-			$file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
-			$familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
-			?>
+            require "php/header.php";
+            createHeaderHome('home', 'Home', 'Insurance & UPID generate');
+            $file = 'scrape_login/assets/' . DIRECTORY_SEPARATOR . 'familyInfo.json';
+            $familyInfo = json_decode(file_get_contents('scrape_login/assets/familyInfo.json'));
+            ?>
             <!-- header section end -->
             <div class="card-header border border-primary">
                 <div class="row">
@@ -47,8 +63,9 @@ $users = $_SESSION['user_id'] ?? '';
                         </form>
                     </div>
                     <div class="col-12 col-md-3 col-lg-3">
-                        <button id="addPatientBtn" class="btn btn-primary float-md-right float-lg-right h4">+ ADD New
-                            Patient</button>
+
+                        <!-- <button id="addPatientBtn" class="btn btn-primary float-md-right float-lg-right h4">+ ADD New -->
+                        <!-- Patient</button> -->
                     </div>
                 </div>
             </div>
@@ -69,16 +86,24 @@ $users = $_SESSION['user_id'] ?? '';
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-primary" id="eligibility-tab" data-bs-toggle="tab"
-                                href="#eligibility" role="tab" aria-controls="eligibility" aria-selected="false">
-                                Eligibility
-                            </a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link text-primary" id="new-service-tab" data-bs-toggle="tab"
                                 href="#newService" role="tab" aria-controls="newService" aria-selected="false">
                                 Get New Service
                             </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-primary" id="ncds-tab" data-bs-toggle="tab"
+                                href="#ncds" role="tab" aria-controls="ncds" aria-selected="false">
+                                NCDS Patients
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="../app/views/nursing.php"
+                                class="btn btn-info position-relative m-2">
+                                nursing section
+                            </a>
+
+
                         </li>
                     </ul>
                 </div>
@@ -87,58 +112,45 @@ $users = $_SESSION['user_id'] ?? '';
                     <div class="tab-content" id="patientTabContent">
 
                         <!-- Existing Patients -->
-                        <div class="tab-pane fade show active" id="existing" role="tabpanel"
-                            aria-labelledby="existing-tab">
-                            <div class="row mt-3" id="patientList">
-                                <?php include 'app/views/list_patients.php'; ?>
+                        <div class="tab-pane fade show active" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                            <div class="row mt-3" id="existingPatientList">
+                                <?php include __DIR__ . '/app/views/list_patients.php'; ?>
                             </div>
                         </div>
 
                         <!-- Add New Patient -->
                         <div class="tab-pane fade" id="addPatient" role="tabpanel" aria-labelledby="add-patient-tab">
                             <div id="addPatientForm" onmousemove="compareInputs()">
-                                <?php include 'app/views/register_patient.php'; ?>
-                            </div>
-                        </div>
-
-                        <!-- Eligibility -->
-                        <div class="tab-pane fade" id="eligibility" role="tabpanel" aria-labelledby="eligibility-tab">
-                            <div class="row mt-3" id="patientList">
-                                <?php include 'app/views/list_patients.php'; ?>
+                                <?php include __DIR__ . '/app/views/register_patient.php'; ?>
                             </div>
                         </div>
 
                         <!-- New Service -->
                         <div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
                             <div class="p-3">
-                                <h5> New Service</h5>
-                                <div class="row mt-3" id="patientList">
-                                    <?php include 'app/views/new_service.php'; ?>
+                                <h5>New Service</h5>
+                                <div class="row mt-3" id="newServicePatientList">
+                                    <?php include __DIR__ . '/app/views/new_service.php'; ?>
                                 </div>
                             </div>
                         </div>
 
-					</div>
-				</div>
+                        <!-- NCDS Patients -->
+                        <div class="tab-pane fade" id="ncds" role="tabpanel" aria-labelledby="ncds-tab">
+                            <div class="p-3">
+                                <h5>NCDS Patients</h5>
+                                <div class="row mt-3" id="ncdsPatientList">
+                                    <?php include __DIR__ . '/app/views/ncds_patients.php'; ?>
+                                </div>
+                            </div>
+                        </div>
 
-			</div>
 
 
-
-            </div>
-
-
-            <!-- Get New Service -->
-            <div class="tab-pane fade" id="newService" role="tabpanel" aria-labelledby="new-service-tab">
-                <div class="p-3">
-                    <h5> New Service</h5>
-                    <div class="row mt-3" id="patientList">
-                        <?php include 'app/views/list_patients.php'; ?>
                     </div>
-
                 </div>
-
             </div>
+
 
         </div>
     </div>
@@ -147,9 +159,9 @@ $users = $_SESSION['user_id'] ?? '';
 
     </div>
     <?php if (!empty($error)) : ?>
-    <div class="alert alert-danger"><?= $error ?></div>
+        <div class="alert alert-danger"><?= $error ?></div>
     <?php endif; ?>
 
     </div>
     </div>
-    <?php include 'app/views/layouts/footer.php'; ?>
+    <?php include __DIR__ . '/app/views/layouts/footer.php'; ?>

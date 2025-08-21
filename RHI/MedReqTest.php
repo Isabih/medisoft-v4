@@ -1,6 +1,6 @@
 <?php
 
-require_once './service/MedicationRequestHandler.php';
+require_once  __DIR__ . '/./service/MedicationRequestHandler.php';
 
 // Example dynamic data
 $data = [

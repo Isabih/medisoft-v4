@@ -1,4 +1,4 @@
-  <?php include('link.php'); ?>
+  <?php include(__DIR__ . '/link.php'); ?>
   <html>
 
   <head>
@@ -98,7 +98,7 @@
      <div id="tab-container" class='tab-container'>
         <ul class='etabs'>
            <?php
-            include('sections/manage_tabs.php');
+            include(__DIR__ . '/sections/manage_tabs.php');
             tabline('#reports', 'Reports');
             tabline('#finder', 'Invoice finder');
             tabline('#souches', 'Souches');

@@ -1,5 +1,5 @@
 <?php
-require '../../encounters/hie_credential.php';
+require __DIR__ . '/../../encounters/hie_credential.php';
 
 if (!isset($_GET['encounter_id']) || empty($_GET['encounter_id'])) {
 	echo "<p class='text-danger'>Invalid Encounter ID</p>";

@@ -6,7 +6,7 @@ function heading($link, $choice, $date1, $date2)
 {
   $acts = mysqli_query($link, "SELECT act FROM acts WHERE act_id=$choice");
   $header = mysqli_fetch_array($acts, MYSQLI_ASSOC);
-  echo '<font size=+2 class="mx-4">' . substr(strtoupper($header['act']), 0, 40) . '</font>(' . $date1 . ')&nbsp;To&nbsp;(' . $date2.')';
+  echo '<font size=+2 class="mx-4">' . substr(strtoupper($header['act']), 0, 40) . '</font>(' . $date1 . ')&nbsp;To&nbsp;(' . $date2 . ')';
 }
 
 function title()
@@ -36,17 +36,22 @@ function title()
 function exrep4($link, $choice, $date1, $date2)
 {
   $i = 0;
-  
+
   $exrep = mysqli_query($link, "SELECT DISTINCT date FROM lab_results WHERE exam_id=$choice AND date BETWEEN '$date1' AND '$date2' ORDER BY date ASC");
   while ($rowdate = mysqli_fetch_array($exrep, MYSQLI_ASSOC)) {
     echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $rowdate['date'] . '</font></i></b></td></tr>';
-    $products=mysqli_query($link, "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,district,section,cellule,village,police FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC");
+    $products = mysqli_query($link, "SELECT lr.exam_id,lr.client_id,lr.date,lr.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,district,section,cellule,village,tel 
+    FROM lab_results lr
+    INNER JOIN patients p ON lr.client_id = p.patient_id
+    INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
+    INNER JOIN insurances i ON ip.insu_id = i.id
+    INNER JOIN acts a ON lr.exam_id = a.act_id
+    WHERE p.patient_id=lr.client_id AND lr.exam_id=$choice AND lr.date ='$dat' ORDER BY lr.date ASC");
     while ($row = mysqli_fetch_array($products, MYSQLI_ASSOC)) {
       echo '<tr bgcolor="#FFF"> ';
-      client_identite($row,$i,$link);
-      exam_result($link,$row,$dat,$choice);
+      client_identite($row, $i, $link);
+      exam_result($link, $row, $dat, $choice);
       echo '</tr>';
-
     }
   }
 }
@@ -99,7 +104,7 @@ function periodics($date1)
   }
 }
 
-function client_identite($row,$i,$link)
+function client_identite($row, $i, $link)
 {
   $client_id = $row['client_id'];
   $date = $row['date'];
@@ -132,53 +137,65 @@ function client_identite($row,$i,$link)
   // echo '<td>' . $village . '</td>';
   echo '<td>' . $agedate . '</td>';
   echo '<td>' . $years . '</td>';
-//  echo' <td>';
+  //  echo' <td>';
 
-  
-  
-  echo'<td>'. $distr. ' / '.$sector.'</td>';
-  
 
-  
-      echo '<td>'.$cell . ' / '. $village. '</td>';
-  echo '<td>' .' &nbsp;'. $pol . '</td>';
+
+  echo '<td>' . $distr . ' / ' . $sector . '</td>';
+
+
+
+  echo '<td>' . $cell . ' / ' . $village . '</td>';
+  echo '<td>' . ' &nbsp;' . $pol . '</td>';
   echo '<td>';
-        $defper = "SELECT DISTINCT diagnostic FROM orders,diag_client,diagnostic WHERE diagnostic.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date='$date' AND orders.client_id=$client_id ORDER BY diagnostic.diagnostic DESC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['diagnostic'] . '<br>';
-        }
-        echo '</td>';
-        echo '<td>';
-        $defper = "SELECT DISTINCT comment FROM evaluations_old WHERE evaluations_old.indicator_id=9 AND evaluations_old.date='$date' AND evaluations_old.client_id=$client_id ORDER BY evaluations_old.comment DESC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['comment'] . '<br>';
-        }
-        echo '</td>';
+  $defper = "SELECT DISTINCT diagnostic 
+  FROM orders,diag_client,diagnostic 
+  WHERE diagnostic.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date='$date' AND orders.client_id=$client_id 
+  ORDER BY diagnostic.diagnostic DESC ";
+  $retvalper = mysqli_query($link, $defper);
+  if (!$retvalper) {
+    die('Could not get data: ' . mysqli_error($link));
+  }
+  while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+    echo ' - ' . $defrowper['diagnostic'] . '<br>';
+  }
+  echo '</td>';
+  echo '<td>';
+  $defper = "SELECT DISTINCT comment 
+  FROM evaluations_old 
+  WHERE evaluations_old.indicator_id=9 AND evaluations_old.date='$date' AND evaluations_old.client_id=$client_id 
+  ORDER BY evaluations_old.comment DESC ";
+  $retvalper = mysqli_query($link, $defper);
+  if (!$retvalper) {
+    die('Could not get data: ' . mysqli_error($link));
+  }
+  while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+    echo ' - ' . $defrowper['comment'] . '<br>';
+  }
+  echo '</td>';
   echo '<td>' . $sex . '</td>';
 }
 
-function exam_result($link,$row,$dat,$choice){
+function exam_result($link, $row, $dat, $choice)
+{
   $client_id = $row['client_id'];
   $lab_tech = $row['lab_tech'];
   $test_id = $row['test_id'];
   $date = $row['date'];
 
-  echo'<td width="180px;" style="text-align:right;padding-right:5px;">&nbsp;';
-  $order_time = mysqli_query($link, "SELECT orders.time FROM orders,lab_results WHERE orders.client_id='$client_id' AND orders.item=lab_results.exam_id AND orders.client_id=lab_results.client_id AND orders.date='$dat' AND lab_results.test_id=$test_id");
+  echo '<td width="180px;" style="text-align:right;padding-right:5px;">&nbsp;';
+  $order_time = mysqli_query($link, "SELECT orders.time 
+  FROM orders,lab_results 
+  WHERE orders.client_id='$client_id' AND orders.item=lab_results.exam_id AND orders.client_id=lab_results.client_id AND orders.date='$dat' AND lab_results.test_id=$test_id");
   while ($rod = mysqli_fetch_array($order_time, MYSQLI_ASSOC)) {
     echo $rod['time'];
   }
   echo '</td>';
   echo '<td style="text-align:center;">';
-  $retal = mysqli_query($link, "SELECT pos_neg_result,comment FROM lab_results WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' ORDER BY lab_results.date ASC");
+  $retal = mysqli_query($link, "SELECT pos_neg_result,comment 
+  FROM lab_results 
+  WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' 
+  ORDER BY lab_results.date ASC");
   while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
     $result = $rod['pos_neg_result'];
     $comment = $rod['comment'];
@@ -195,7 +212,9 @@ function exam_result($link,$row,$dat,$choice){
   }
   echo '</td>';
   echo '<td width="180px;" style="text-align:center;padding-right:5px;">';
-  $time_result = mysqli_query($link, "SELECT time FROM lab_results WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' ORDER BY lab_results.date ASC");
+  $time_result = mysqli_query($link, "SELECT time FROM lab_results 
+  WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' 
+  ORDER BY lab_results.date ASC");
   while ($rod = mysqli_fetch_array($time_result, MYSQLI_ASSOC)) {
     $labtime = $rod['time'];
     echo '<font color="">&nbsp;' . $labtime . '</font>';
@@ -204,7 +223,12 @@ function exam_result($link,$row,$dat,$choice){
   echo '<td>';
   user($link, $lab_tech);
   echo '</td>';
-  $prod = "SELECT DISTINCT * FROM lab_results,orders WHERE lab_results.client_id=orders.client_id AND lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' AND orders.type='laboratoire' ORDER BY lab_results.date ASC";
+  $prod = "SELECT DISTINCT * 
+  FROM lab_results,orders 
+  WHERE lab_results.client_id=orders.client_id AND lab_results.client_id='$client_id' 
+  AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' 
+  AND orders.type='laboratoire' 
+  ORDER BY lab_results.date ASC";
   $retal = mysqli_query($link, $prod);
   if (!$retal) {
     die('Could not get data: ' . mysqli_error($link));
@@ -213,15 +237,15 @@ function exam_result($link,$row,$dat,$choice){
     $user = $rod['user'];
   }
   echo '<td>';
-  if(empty($user))
-  echo '<font color="salmon">None</font>';
+  if (empty($user))
+    echo '<font color="salmon">None</font>';
   else
-  user($link, $user);
+    user($link, $user);
   echo '</td>';
-
 }
 
-function user($link, $user){
+function user($link, $user)
+{
 
   $prod = "SELECT * FROM users WHERE id='$user'";
   $retal = mysqli_query($link, $prod);
