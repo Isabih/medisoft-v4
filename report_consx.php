@@ -62,7 +62,7 @@
         }
     </style>
     <?php
-    include('link.php');
+    include(__DIR__ . '/link.php');
     session_start();
     if (!$_SESSION['valid_user']) {
         header("Location: login.php");
@@ -131,7 +131,16 @@
                 $tot = 0;
                 if (isset($_POST['p1']) && ($_POST['p2'])) {
 
-                    $med = "SELECT DISTINCT orders.client_id,beneficiary,orders.date FROM orders,clients WHERE orders.done=1 AND orders.client_id = clients.client_id AND orders.user='$user' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+                    $med = "SELECT DISTINCT 
+    orders.client_id AS client_id,
+    patients.beneficiary,
+    orders.date
+FROM orders
+JOIN patients ON orders.client_id = patients.patient_id
+WHERE orders.user = '$user'
+  AND orders.date BETWEEN '$p1' AND '$p2'
+ORDER BY orders.date;
+";
                     $retvalmed = mysqli_query($link, $med);
                     if (!$retvalmed) {
                         die('Could not get data: ' . mysqli_error($link));

@@ -1,5 +1,5 @@
 <?php
-require_once '../config/Database.php';
+require_once  __DIR__ . '/../../link2.php';
 
 header('Content-Type: application/json');
 

@@ -1,6 +1,6 @@
-<?php include('head.php'); ?>
+<?php include(__DIR__ . '/head.php'); ?>
 <title>.::MUSA::.</title>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 <script type="text/javascript" src="script.js"></script>
 
 <script>
@@ -147,15 +147,15 @@
     }
   }
 
-  function wipe(int){
+  function wipe(int) {
     var sector = document.getElementById("update_sector");
     var cell = document.getElementById("update_cell");
     var village = document.getElementById("update_village");
     // alert(sector.value);
     getVotep(int)
-    sector.style.display="none";
-    cell.style.display="none";
-    village.style.display="none";
+    sector.style.display = "none";
+    cell.style.display = "none";
+    village.style.display = "none";
     // alert(sector.value);
   }
 </script>
@@ -167,7 +167,7 @@
       <div class="row mob">
         <?php
         if (isset($_POST['update_client'])) {
-          $sel = "SELECT * FROM clients WHERE client_id = " . $_GET['client_id2'] . " ";
+          $sel = "SELECT * FROM patients WHERE patient_id = " . $_GET['client_id2'] . " ";
           $qry = mysqli_query($link, $sel);
           $rowkk = mysqli_fetch_array($qry);
           $code = $_GET['client_id2'];
@@ -199,9 +199,9 @@
           $disability = $_POST['disability'];
           $ageyear = $_POST['age'];
 
-          $query = "UPDATE clients SET beneficiary='$beneficiary',famille='$famille',categorie='$categorie',
+          $query = "UPDATE patients SET beneficiary='$beneficiary',famille='$famille',categorie='$categorie',
            insurance_code='$insurance_code',insurance='$insurance',cellule='$cellule',district='$district',age='$ageyear',
-           serie='$serie',user='$user',village='$village',police='$police',sex='$sex',chef='$chef',section='$section',sector='$sector',prisoner='$prison',disability='$disability',adherent='$adherent',department_aff='$department_aff' WHERE client_id=$code";
+           serie='$serie',user='$user',village='$village',police='$police',sex='$sex',chef='$chef',section='$section',sector='$sector',prisoner='$prison',disability='$disability',adherent='$adherent',department_aff='$department_aff' WHERE patient_id=$code";
           $query_run = mysqli_query($link, $query);
           if (!$query_run) {
 
@@ -213,7 +213,7 @@
         }
         if (isset($_GET['client_id2'])) {
 
-          $sel = "SELECT * FROM clients WHERE client_id = " . $_GET['client_id2'] . " ";
+          $sel = "SELECT * FROM patients WHERE patient_id = " . $_GET['client_id2'] . " ";
           $qry = mysqli_query($link, $sel);
           $rowkk = mysqli_fetch_array($qry);
 
@@ -241,22 +241,22 @@
           $districtid = $rowkskd['district'];
 
           if ($rowkk['insurance'] == "MUSA") {
-            include('update_musa.php');
+            include(__DIR__ . '/update_musa.php');
           } elseif ($rowkk['insurance'] == "RSSB") {
-            include('update_rssb.php');
+            include(__DIR__ . '/update_rssb.php');
           } elseif ($rowkk['insurance'] == "MMI") {
-            include('update_mmi.php');
+            include(__DIR__ . '/update_mmi.php');
           } elseif ($rowkk['insurance'] == "PRIME") {
-            include('update_prime.php');
+            include(__DIR__ . '/update_prime.php');
           } elseif ($rowkk['insurance'] == "RADIANT") {
-            include('update_radiant.php');
+            include(__DIR__ . '/update_radiant.php');
           } elseif ($rowkk['insurance'] == "SANLAM") {
-            include('update_sanlam.php');
+            include(__DIR__ . '/update_sanlam.php');
           } elseif ($rowkk['insurance'] == "INDIGENT") {
-            include('update_indigent.php');
+            include(__DIR__ . '/update_indigent.php');
           } else {
             // prive
-            include('update_prive.php');
+            include(__DIR__ . '/update_prive.php');
           }
         }
 
@@ -265,8 +265,10 @@
       </div>
     </div>
     <div class="col-lg-5">
-      <div id="poll2" style="border:0px solid #069;height:92vh;width:715px;margin-top:60px;font-size:4px;color:#000;overflow:auto;"></div>
+      <div id="poll2"
+        style="border:0px solid #069;height:92vh;width:715px;margin-top:60px;font-size:4px;color:#000;overflow:auto;">
+      </div>
     </div>
   </div>
 </div>
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

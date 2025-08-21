@@ -1,6 +1,6 @@
 <?php
-include '../link.php';
-include '../encounters/hie_credential.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../encounters/hie_credential.php';
 ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 

@@ -1,8 +1,8 @@
-
 <?php
 error_reporting(E_ERROR | E_PARSE);
 ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -42,24 +42,35 @@ error_reporting(E_ERROR | E_PARSE);
 				echo strtoupper($ex);
 			}
 			?>
-			REPORT OF THE <u><i><?php echo date('dS-m-Y', strtotime($date1)) ?></i></u> TO THE <u><i><?php echo date('dS-m-Y', strtotime($date2)) ?></i></u></h2>
-		<table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0" cellpadding="0">
-				<tr bgcolor="#CCCCCC">
-					<td colspan=""><strong><center>N<sup><u>o</u></sup></center></strong></td>
-					<td><strong><center>Names</center></strong></td>
-					<td><strong><center>Client ID</center></strong></td>
-					<td><strong>D.O.B</strong></td>
-					<td><strong>Age</strong></td>
-					<td><strong>Sex</strong></td>
-					<td><strong>Order Time</strong></td>
-					<td colspan=""><center><strong>Results</strong></center></td>
-					<td><strong>Result Time</strong></td>
-					<td><strong>Lab Tech.</strong></td>
-					<td><strong>Clinician (consultant)</strong></td>
-				</tr>
-				<!-- <td><strong><center>Insurance</center></strong></td> -->
-				<!-- <td><strong><center>CAT</center></strong></td> -->
-				<!-- <td><strong><center>Cellule</center></strong></td> -->
+			REPORT OF THE <u><i><?php echo date('dS-m-Y', strtotime($date1)) ?></i></u> TO THE
+			<u><i><?php echo date('dS-m-Y', strtotime($date2)) ?></i></u>
+		</h2>
+		<table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999"
+			cellspacing="0" cellpadding="0">
+			<tr bgcolor="#CCCCCC">
+				<td colspan=""><strong>
+						<center>N<sup><u>o</u></sup></center>
+					</strong></td>
+				<td><strong>
+						<center>Names</center>
+					</strong></td>
+				<td><strong>
+						<center>Client ID</center>
+					</strong></td>
+				<td><strong>D.O.B</strong></td>
+				<td><strong>Age</strong></td>
+				<td><strong>Sex</strong></td>
+				<td><strong>Order Time</strong></td>
+				<td colspan="">
+					<center><strong>Results</strong></center>
+				</td>
+				<td><strong>Result Time</strong></td>
+				<td><strong>Lab Tech.</strong></td>
+				<td><strong>Clinician (consultant)</strong></td>
+			</tr>
+			<!-- <td><strong><center>Insurance</center></strong></td> -->
+			<!-- <td><strong><center>CAT</center></strong></td> -->
+			<!-- <td><strong><center>Cellule</center></strong></td> -->
 			<!-- <td><strong>District</strong></td> -->
 			<!-- <td ><strong>Sector</strong></td> -->
 			<!-- <td ><strong>Reg N<sup><u>o</u></sup></strong></td> -->
@@ -129,7 +140,7 @@ error_reporting(E_ERROR | E_PARSE);
 			$d = 1;
 			$e = 1;
 			$i = 0;
-			$prod = "SELECT DISTINCT lab_results.date FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";
+			$prod = "SELECT DISTINCT lab_results.date FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";
 			$ret = mysqli_query($link, $prod);
 			if (!$ret) {
 				die('Could not get data: ' . mysqli_error($link));
@@ -137,13 +148,13 @@ error_reporting(E_ERROR | E_PARSE);
 			while ($ro = mysqli_fetch_array($ret, MYSQLI_ASSOC)) {
 				echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $ro['date'] . '</font></i></b></td></tr>';
 				// $i=0;	
-				$products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,cellule,village FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
+				$products = "SELECT lab_results.exam_id,lab_results.client_id,lab_results.date,lab_results.time,beneficiary,sex,age,lab_tech,test_id,insurance,categorie,cellule,village FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id=$choice AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";
 				$retval = mysqli_query($link, $products);
 				if (!$retval) {
 					die('Could not get data: ' . mysqli_error($link));
 				}
 				while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-					$client_id = $row['client_id'];
+					$client_id = $row['patient_id'];
 					$date = $row['date'];
 					$time = $row['time'];
 					$agedate = $row['age'];
@@ -189,7 +200,7 @@ error_reporting(E_ERROR | E_PARSE);
 
 					echo '</td>
 							<!--<td>';
-					$prod = "SELECT DISTINCT sector.district FROM clients,sector WHERE clients.client_id='$client_id' AND clients.district=sector.distrcode";
+					$prod = "SELECT DISTINCT sector.district FROM patients,sector WHERE patients.patient_id='$client_id' AND patients.district=sector.distrcode";
 					$retal = mysqli_query($link, $prod);
 					if (!$retal) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -200,7 +211,7 @@ error_reporting(E_ERROR | E_PARSE);
 					echo '</td>-->
 							
 							<!--<td>';
-					$prod = "SELECT DISTINCT * FROM clients,sector WHERE clients.client_id='$client_id' AND clients.sector=sector.sector_code";
+					$prod = "SELECT DISTINCT * FROM patients,sector WHERE patients.patient_id='$client_id' AND patients.sector=sector.sector_code";
 					$retal = mysqli_query($link, $prod);
 					if (!$retal) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -208,9 +219,9 @@ error_reporting(E_ERROR | E_PARSE);
 					while ($rod = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
 						echo $section = $rod['section'];
 					}
-					echo '</td>-->					';																							
-							
-							echo '<td style="text-align:center;">';
+					echo '</td>-->					';
+
+					echo '<td style="text-align:center;">';
 
 					$prod = "SELECT DISTINCT * FROM lab_results WHERE lab_results.client_id='$client_id' AND lab_results.test_id='$test_id' AND lab_results.exam_id=$choice AND lab_results.date = '$date' ORDER BY lab_results.date ASC";
 					$retal = mysqli_query($link, $prod);
@@ -294,4 +305,3 @@ error_reporting(E_ERROR | E_PARSE);
 </body>
 
 </html>
-

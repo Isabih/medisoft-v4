@@ -1,6 +1,6 @@
 <?php
-require_once '../config/database.php';
-require_once '../models/ClientData.php';
+require_once  __DIR__ . '/../../link2.php';
+require_once  __DIR__ . '/../models/ClientData.php';
 
 $database = new Database();
 $db = $database->connect(); // $db is now the PDO object

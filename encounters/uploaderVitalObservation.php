@@ -2,8 +2,8 @@
 // Start output buffering at the top of the script
 ob_start();
 
-include '../link.php';
-include 'hie_credential.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/hie_credential.php';
 
 if ($argc < 2) {
   die("Client ID is required!\n");
@@ -106,7 +106,7 @@ try {
 
 function uploadToApi($data)
 {
-  include 'hie_credential.php';
+  include __DIR__ . '/hie_credential.php';
   $url = "$hie_url/shr/Observation";
   $ch = curl_init($url);
   curl_setopt_array($ch, [

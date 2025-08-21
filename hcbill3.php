@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+﻿<!DOCTYPE html
+	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -13,7 +14,7 @@ ini_set('max_execution_time', 0);
 ?>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 $facyear = date("Y", strtotime($period));
 $facmonth = mb_substr($period, 0, 3);
@@ -64,7 +65,8 @@ switch ($facmonth) {
 <body>
 	<table style="font-size:13px; border-collapse: collapse;" widtd="0" border="1" cellspacing="0" cellpadding="0">
 		<tr>
-			<th bgcolor="#CCCCCC" style="text-transform:uppercase;" colspan="17">RELEVE DES FACTURES MUTUELLE DE SANTE/ <?php echo '' . $facmonth . '-' . $facyear ?></th>
+			<th bgcolor="#CCCCCC" style="text-transform:uppercase;" colspan="17">RELEVE DES FACTURES MUTUELLE DE SANTE/
+				<?php echo '' . $facmonth . '-' . $facyear ?></th>
 		</tr>
 		<tr bgcolor="#E5E5E5">
 			<td scope="col">No</td>
@@ -105,7 +107,7 @@ switch ($facmonth) {
 		}
 		while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
 			$dat = $rowmed['date'];
-			$facture1 = "SELECT DISTINCT client_id,date FROM orders WHERE period='$period' AND date='$dat'AND (orders.insured=1 OR orders.item='MUSA-TM')";
+			$facture1 = "SELECT DISTINCT client_id,date FROM orders WHERE period='$period' AND date='$dat'AND (orders.insured=1 OR orders.item='MUSA-TM') and deleted=0 ";
 			$retvalfac1 = mysqli_query($link, $facture1);
 			if (!$retvalfac1) {
 				die('Could not get data: ' . mysqli_error($link));
@@ -113,11 +115,14 @@ switch ($facmonth) {
 			while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
 				$cid = $rowfac1['client_id'];
 				$odate = $rowfac1['date'];
-				$facture2 = "SELECT * FROM clients WHERE client_id=$cid AND insurance='MUSA'";
+				$facture2 = "SELECT * FROM patients 
+				INNER JOIN insurance_patients ON patients.insurance_id = insurance_patients.id
+				INNER JOIN insurances ON insurance_patients.insu_id = insurances.id
+				WHERE patient_id=$cid AND insurance_id IN (1,2,3)";
 				$retvalfac2 = mysqli_query($link, $facture2);
-				if (!$retvalfac2) {
-					die('Could not get data: ' . mysql_error($link));
-				}
+				// if (!$retvalfac2) {
+				// 	die('Could not get data: ' . mysql_error($link));
+				// }
 				while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
 					$i++;
 					$code = $rowfac2['client_id'];
@@ -151,7 +156,7 @@ switch ($facmonth) {
 					$a = 0;
 					$b = 0;
 
-					$facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND date='$dat' AND period='$period' AND (orders.insured=1 OR orders.item='MUSA-TM')";
+					$facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND date='$dat' AND period='$period' AND (orders.insured=1 OR orders.item='MUSA-TM') AND orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -255,7 +260,7 @@ switch ($facmonth) {
 					//$ggt1+=$gt1;
 
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='consultation' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='consultation' AND orders.date='$dat' AND orders.insured=1 AND orders.deleted=0"; 
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -267,7 +272,7 @@ switch ($facmonth) {
 						echo '<b>Total:' . $tcons;
 					echo '</td>';
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='laboratoire' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='laboratoire' AND orders.date='$dat' AND orders.insured=1 and orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -280,7 +285,7 @@ switch ($facmonth) {
 					echo '</td>';
 					echo '<td></td>';
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='hospitalisation' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='hospitalisation' AND orders.date='$dat' AND orders.insured=1 and orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -292,7 +297,7 @@ switch ($facmonth) {
 						echo '<b>Total:' . $thosp;
 					echo '</td>';
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='soins' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='soins' AND orders.date='$dat' AND orders.insured=1 and orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -304,7 +309,7 @@ switch ($facmonth) {
 						echo '<b>Total:' . $tacts;
 					echo '</td>';
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='ambulance' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,acts WHERE acts.act_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='ambulance' AND orders.date='$dat' AND orders.insured=1 and orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -316,7 +321,7 @@ switch ($facmonth) {
 						echo '<b>Total:' . $tamb;
 					echo '</td>';
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,consommables WHERE consommables.id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='consommable' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,consommables WHERE consommables.id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='consommable' AND orders.date='$dat' AND orders.insured=1 and orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));
@@ -328,7 +333,7 @@ switch ($facmonth) {
 						echo '<b>Total:' . $tconso;
 					echo '</td>';
 					echo '<td>';
-					$facture = "SELECT DISTINCT * FROM orders,products WHERE products.prod_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='med' AND orders.date='$dat' AND orders.insured=1";
+					$facture = "SELECT DISTINCT * FROM orders,products WHERE products.prod_id=orders.item AND orders.client_id=$code AND orders.period='$period' AND orders.type='med' AND orders.date='$dat' AND orders.insured=1 and orders.deleted=0";
 					$retvalfac = mysqli_query($link, $facture);
 					if (!$retvalfac) {
 						die('Could not get data: ' . mysqli_error($link));

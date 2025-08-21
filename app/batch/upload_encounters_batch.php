@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/UploadEncounterModel.php';
 require_once __DIR__ . '/../controllers/UploadEncounterController.php';
-require_once __DIR__ . '/../config/Database.php'; // DB connection
+require_once __DIR__ . '/../../link2.php'; // DB connection
 
 // Setup RHIE credentials
 $creds = [

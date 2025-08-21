@@ -1,6 +1,6 @@
-<?php 
+<?php
 session_start();
-include 'functions.php'; // Include functions file
+include __DIR__ . '/functions.php'; // Include functions file
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -43,12 +43,12 @@ include 'functions.php'; // Include functions file
 
       <!-- form content -->
       <div class="row">
-      <?php
-      echo generateForm(); 
-      $products = getProducts($link); 
-      displayProductTable($products); 
-      ?>
-      <!-- &nbsp;&nbsp;&nbsp;UNDERCOSTRUCTION -->
+        <?php
+        echo generateForm();
+        $products = getProducts($link);
+        displayProductTable($products);
+        ?>
+        <!-- &nbsp;&nbsp;&nbsp;UNDERCOSTRUCTION -->
       </div>
 
     </div>
@@ -56,4 +56,3 @@ include 'functions.php'; // Include functions file
 </body>
 
 </html>
-

@@ -1,7 +1,7 @@
 <?php
-include '../../link.php';
-include 'manage_laboratory.php';
-include '../sections/manage_laboratory.php';
+include __DIR__ . '/../../link.php';
+include __DIR__ . '/manage_laboratory.php';
+include __DIR__ . '/../sections/manage_laboratory.php';
 
 if (isset($_POST['type']) && $_POST['type'] == 'consum') {
 
@@ -33,21 +33,20 @@ if (isset($_POST['type']) && $_POST['type'] == 'comment_result') {
   $date = $_POST['date'];
   $result = mysqli_query($link, "SELECT comment,pos_neg_result,exam_id FROM lab_results WHERE client_id='$code' AND date='$date' AND exam_id=$item");
   while ($rowres = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
-    if($rowres['pos_neg_result']==3 || $rowres['pos_neg_result']==1){
-      if($rowres['pos_neg_result'] == 3)
-      echo '<font size=+1 color=#006600>Negatif</font>';
-      elseif($rowres['pos_neg_result'] == 1)
-      echo '<font size=+1 color=#FF0000>Positif</font>';
-    }else{
-      if($rowres['exam_id'] == 14 || $rowres['exam_id'] == 241)
-      echo '<font size=+1 color=#FF00FF>'.$rowres['comment'].'</font>';
-      elseif($rowres['pos_neg_result'] == 4)
-      echo '<font size=+1 color=#0033FF>Not Done</font>';
+    if ($rowres['pos_neg_result'] == 3 || $rowres['pos_neg_result'] == 1) {
+      if ($rowres['pos_neg_result'] == 3)
+        echo '<font size=+1 color=#006600>Negatif</font>';
+      elseif ($rowres['pos_neg_result'] == 1)
+        echo '<font size=+1 color=#FF0000>Positif</font>';
+    } else {
+      if ($rowres['exam_id'] == 14 || $rowres['exam_id'] == 241)
+        echo '<font size=+1 color=#FF00FF>' . $rowres['comment'] . '</font>';
+      elseif ($rowres['pos_neg_result'] == 4)
+        echo '<font size=+1 color=#0033FF>Not Done</font>';
       else
-      echo '<font size=+1 color=#0033FF>'.$rowres['comment'].'</font>';
+        echo '<font size=+1 color=#0033FF>' . $rowres['comment'] . '</font>';
     }
   }
-
 }
 
 if (isset($_POST['type']) && $_POST['type'] == 'msg_result') {

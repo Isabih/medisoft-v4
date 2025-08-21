@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateFaitLe.php
  * 
@@ -7,7 +8,7 @@
  */
 
 header('Content-Type: application/json');
-include('../../link.php');
+include(__DIR__ . '/../../link.php');
 session_start();
 
 $user_id = $_SESSION['user_id'] ?? 0;
@@ -31,7 +32,7 @@ if ($action === 'get') {
               AND date = '$date' 
               AND user_id = $user_id 
               AND pcmid IN (" . implode(',', $valid_pcmids) . ")";
-    
+
     $result = mysqli_query($link, $query);
     $selected = [];
 
@@ -83,4 +84,3 @@ if ($isChecked) {
         echo json_encode(['status' => 'error', 'message' => 'Delete failed: ' . mysqli_error($link)]);
     }
 }
-?>

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * addConsultationService.php
  * 
@@ -19,7 +20,7 @@ header('Content-Type: application/json');
 ini_set('display_errors', 1); // Enable displaying of errors
 ini_set('display_startup_errors', 1); // Display startup errors
 error_reporting(E_ALL); // Report all errors
-include('../../../link.php'); // Adjust the link to your database connection
+include(__DIR__ . '/../../../link.php'); // Adjust the link to your database connection
 
 // Start the session
 session_start();
@@ -104,7 +105,7 @@ if (mysqli_num_rows($retval) > 0) {
     $period = date("F-Y", strtotime($date));
     $status = 'finished';
     $user_id = $_SESSION['user_id']; // Now we ensure user_id is available
-    
+
     $insertQuery = "INSERT INTO orders(client_id, item, quantity, unityp, period, date, service, insured, status, type, user)
                     VALUES($client_id, $item_id, $qtty, $tarif, '$period', '$date', $service, $insured, '$status', '$type', $user_id)";
     $insertResult = mysqli_query($link, $insertQuery);
@@ -121,4 +122,3 @@ if (mysqli_num_rows($retval) > 0) {
 
     echo json_encode(['status' => 'success', 'message' => 'Service added successfully']);
 }
-?>

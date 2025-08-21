@@ -8,16 +8,18 @@
     <script src="../bootstrap/js/bootstrap.min.js"></script>
     <script src="js/manage_products.js"></script>
     <?php
-        require '../link.php';
+    require __DIR__ . '/../link.php';
 
-        if(isset($_POST['reset'])){
-            $qtty=$_POST['qtty'];
-            $query = mysqli_query($link,"UPDATE consommables SET qtty = $qtty ");
-            if($query){ echo '<center><font color="green"><b>Quantity consommables Successfully Reset !!!</b></font></center>'; }else{
-                die('Error: ' . mysqli_error($link));
-            }
+    if (isset($_POST['reset'])) {
+        $qtty = $_POST['qtty'];
+        $query = mysqli_query($link, "UPDATE consommables SET qtty = $qtty ");
+        if ($query) {
+            echo '<center><font color="green"><b>Quantity consommables Successfully Reset !!!</b></font></center>';
+        } else {
+            die('Error: ' . mysqli_error($link));
         }
-    
+    }
+
     ?>
 </head>
 
@@ -46,7 +48,7 @@
                                     <tr>
                                         <td>&nbsp;Consommables</td>
                                         <td>&nbsp;qtty</td>
-                                        
+
                                         <td>
                                             <div class="row">
                                                 <div class="col col-md-4" style="display:flex;background:none;">

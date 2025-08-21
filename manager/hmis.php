@@ -82,7 +82,7 @@
           ?>
         </div>
         <div class="col-md-12">
-          <?php include('../hmis/hmis.php'); ?>
+          <?php include(__DIR__ . '/../hmis/hmis.php'); ?>
         </div>
       </div>
 

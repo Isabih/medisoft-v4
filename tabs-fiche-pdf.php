@@ -1,5 +1,5 @@
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
 
   ?>
   <html>
@@ -29,7 +29,7 @@
     <div id="tab-container" class='tab-container'>
       <ul class='etabs'>
         <?php
-        include('sections/manage_tabs.php');
+        include(__DIR__ . '/sections/manage_tabs.php');
         tabline('#form', 'FORM');
         tabline('#pcmirecto', 'PCMI RECTO');
         tabline('#pcmiverso', 'PCMI VERSO');

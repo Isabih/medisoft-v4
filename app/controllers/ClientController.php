@@ -31,7 +31,7 @@ class Client
 
   public function readNotComplete($service, $date, $search = '')
   {
-    if( empty($date)) {
+    if (empty($date)) {
       $date = date('Y-m-d');
     }
     $sql = "SELECT 
@@ -54,55 +54,69 @@ class Client
       LEFT JOIN insurances i ON ip.insu_id = i.id
       LEFT JOIN services s ON c.service_id = s.id
       JOIN upid_patients u ON p.patient_id = u.patient_id
-      WHERE s.id = :service AND c.date = :date
+      WHERE s.id = :service AND c.date = :date AND c.token_end IS NULL
     ";
-  
+
     if (!empty($search)) {
-      $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
+      $sql .= " AND (p.beneficiary LIKE :search1 OR p.nida LIKE :search2 OR p.patient_id LIKE :search3)";
     }
-  
+
     $sql .= " ORDER BY c.token_start DESC LIMIT 50";
-  
+
     $stmt = $this->link->prepare($sql);
     $stmt->bindParam(':service', $service, PDO::PARAM_INT);
     $stmt->bindParam(':date', $date, PDO::PARAM_STR);
-  
+
+    // if (!empty($search)) {
+    //   $searchTerm = "%$search%";
+    //   $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+    // }
     if (!empty($search)) {
       $searchTerm = "%$search%";
-      $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search1', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search2', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search3', $searchTerm, PDO::PARAM_INT);
     }
-  
+
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-  
+
 
   // Read all clients waiting
-  public function readLabo($service, $search = '')
+  public function readLabo($service, $date, $search = '')
   {
+    if (empty($date)) {
+      $date = date('Y-m-d');
+    }
+
     $sql = "SELECT p.nida, p.patient_id AS client_id, p.beneficiary, p.insurance_code, 
     p.age, CASE WHEN p.sex = 1 THEN 'M' ELSE 'F' END AS sex, p.tel, 
-    i.insurance, u.upid, s.service,c.token_start
-    FROM clientts c
+    i.insurance, u.upid, s.service,c.date
+    FROM lab_results c
+    INNER JOIN clientts c ON c.client_id = p.patient_id
     LEFT JOIN patients p ON c.client_id = p.patient_id
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id
-    LEFT JOIN services s ON c.service_id = s.id
+    LEFT JOIN services s ON c.service = s.id
     JOIN upid_patients u ON p.patient_id = u.patient_id
-    WHERE s.id = :service";
+    WHERE s.id = :service  AND c.date = :date AND c.token_end IS NULL";
 
     if (!empty($search)) {
       $sql .= " AND (p.beneficiary LIKE :search OR p.nida LIKE :search OR p.patient_id LIKE :search)";
     }
 
-    $sql .= " ORDER BY c.token_start DESC LIMIT 50";
-
+    $sql .= " ORDER BY c.date DESC LIMIT 50";
     $stmt = $this->link->prepare($sql);
     $stmt->bindParam(':service', $service, PDO::PARAM_INT);
+    $stmt->bindParam(':date', $date, PDO::PARAM_STR);
+
 
     if (!empty($search)) {
       $searchTerm = "%$search%";
-      $stmt->bindParam(':search', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search1', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search2', $searchTerm, PDO::PARAM_STR);
+      $stmt->bindValue(':search3', $searchTerm, PDO::PARAM_INT);
     }
 
     $stmt->execute();
@@ -165,6 +179,7 @@ class Client
     return $stmt->fetch(PDO::FETCH_ASSOC);
   }
 
+  // JOIN clientts c ON p.patient_id = c.client_id
   // Search for clients
   public function search($query)
   {
@@ -174,7 +189,6 @@ class Client
     CASE WHEN p.prisoner = 1 THEN 'Yes' ELSE 'NO' END AS prisoner, 
     CASE WHEN p.disability = 1 THEN 'Yes' ELSE 'No' END AS disability,s.service
     FROM patients p
-    JOIN clientts c ON p.patient_id = c.client_id
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
     LEFT JOIN insurances i ON ip.insu_id = i.id    
     LEFT JOIN upid_patients u ON p.patient_id = u.patient_id

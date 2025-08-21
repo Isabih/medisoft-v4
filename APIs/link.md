@@ -1,6 +1,6 @@
 ## these are link if you may face issue with connection
 
-<!-- 
+<!--
 ===========================link ============================
 -->
 
@@ -69,12 +69,11 @@ mysqli_select_db($con, 'gihogwe')
 date_default_timezone_set('Africa/Kigali');
 ?>
 
-
 <!-- ================================= link2 =================== =======-->
 
 <?php
 error_reporting(1 | 0);
-require_once 'vendor/autoload.php';
+require_once  __DIR__ . '/vendor/autoload.php';
 define("DB_HOST", "127.0.0.1"); // set database host 
 define("DB_USER", "root"); // set database user
 define("DB_PASS", "raymond1"); // set database password

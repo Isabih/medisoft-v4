@@ -1,170 +1,242 @@
 <?php
 // appointment.php
+// session_start();
+// include '../link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+
+// 1) Fetch all upcoming (status=1, not deleted) appointments for JS filtering
+$res = mysqli_query($link, "SELECT 
+      client_id, 
+      diagnosis, 
+      app_date             -- no more `date`, use `app_date`
+    FROM appointement
+    WHERE status = 1
+      AND deleted = 0
+");
+$allApts = [];
+while ($row = mysqli_fetch_assoc($res)) {
+    $allApts[] = $row;
+}
 ?>
-
-<!-- Bootstrap & Iconify -->
+<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 <script src="https://code.iconify.design/2/2.2.1/iconify.min.js"></script>
-
 <style>
-  .card-hover {
-    transition: transform .3s ease, box-shadow .3s ease;
-  }
-  .card-hover:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.15);
-  }
-  .gradient-1 { background: linear-gradient(135deg, #4e73df, #224abe); color: #fff; }
-  .gradient-2 { background: linear-gradient(135deg, #EA5E22FF, #EA5E22FF); color: #fff; }
-  .gradient-3 { background: linear-gradient(135deg, #7D8586FF, #7D8586FF); color: #fff; }
-  .gradient-4 { background: linear-gradient(135deg, #E80707FF, #E80707FF); color: #fff; }
-  .icon-xl { font-size: 2.25rem; }
+    .card-hover {
+        transition: transform .3s, box-shadow .3s;
+        cursor: pointer;
+    }
+
+    .card-hover:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
+    }
+
+    .card-active {
+        box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .5) !important;
+    }
+
+    .gradient-0 {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        color: #fff;
+    }
+
+    .gradient-1 {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        color: #fff;
+    }
+
+    .gradient-2 {
+        background: linear-gradient(135deg, #EA5E22, #EA5E22);
+        color: #fff;
+    }
+
+    .gradient-3 {
+        background: linear-gradient(135deg, #7D8586, #7D8586);
+        color: #fff;
+    }
+
+    .gradient-4 {
+        background: linear-gradient(135deg, #E80707, #E80707);
+        color: #fff;
+    }
+
+    .icon-xl {
+        font-size: 2.25rem;
+    }
+
+    .w-20 {
+        width: 20%;
+    }
+
+    .table-section {
+        display: none;
+        margin-top: 20px;
+    }
 </style>
 
 <div class="container-fluid py-4">
-  <!-- Top Summary Cards -->
-  <div class="row g-4 mb-5">
-    <div class="col-lg-3 col-md-6">
-      <div class="card gradient-1 card-hover h-100">
-        <div class="card-body d-flex align-items-center">
-          <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse" data-inline="false"></span>
-          <div>
-            <h6 class="mb-1">diabetes</h6>
-            <h2 class="fw-bold mb-0">24</h2>
-            <h5>people</h5>
-            <!-- <small>Year 2025</small> -->
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-lg-3 col-md-6">
-      <div class="card gradient-2 card-hover h-100">
-        <div class="card-body d-flex align-items-center">
-          <span class='fas fa-chart-area' style='font-size:48px'></span>&nbsp;
-          <div>
-            <h6 class="mb-1">hypertansion</h6>
-            <h2 class="fw-bold mb-0">32</h2>
-            <h5>people</h5>
-            <!-- <small><?= date('Y-m-d') ?></small> -->
-          </div>
-        </div>
-      </div>
-    </div>
+    <fieldset class="border p-3 me-4 flex-grow-1 justify-content-end align-items-center">
+        <legend class="h5 mb-0">Filter by Month:</legend>
+        <p class="text-muted mb-0">Select a month to view appointments </p><br>
+        <input type="month" id="monthFilter" class="form-control w-auto" value="<?= date('Y-m') ?>">
+    </fieldset>
 
-    <div class="col-lg-3 col-md-6">
-      <div class="card gradient-3 card-hover h-100">
-        <div class="card-body d-flex align-items-center">
-          <span class="fa fa-stethoscope" data-icon="mdi:pill" data-inline="false" style="font-size:45px;"></span>&nbsp;
-          <div>
-            <h6 class="mb-1">asthma</h6>
-            <h2 class="fw-bold mb-0">5 people</h2>
-            <h5>people</h5>
-            <!-- <small>Appointments</small> -->
-          </div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="col-lg-3 col-md-6">
-      <div class="card gradient-4 card-hover h-100">
-        <div class="card-body d-flex align-items-center">
-        <span class="fa fa-heartbeat" data-icon="mdi:heart-pulse" data-inline="false" style="font-size:45px;"></span>
-          <div>
-            <h7 class="mb-1">heart failure</h7>
-            <h2 class="fw-bold mb-0">20</h2>
-            <h5>people</h5>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Content (Initially Hidden) -->
-<div id="mainContent" class="row" style="display:none; margin-top: 20px;">
-
-    <!-- Left Side: Form -->
-    <div class="col-md-5">
-        <form class="d-flex" action="ncds/appointment.php" method="post" onsubmit="setTodayDate()">
-            <!-- Hidden Inputs -->
-            <input type="hidden" name="client_id" value="<?= isset($_GET['client_id']) ? htmlspecialchars($_GET['client_id']) : '' ?>">
-            <input type="hidden" name="date" value="<?= isset($_GET['date']) ? htmlspecialchars($_GET['date']) : '' ?>">
-            <input type="hidden" name="service" value="10">
-            <input type="hidden" name="today_date" id="today_date">
-
-            <!-- Visible Inputs -->
-            <div class="mx-2">
-                <label for="cormobidity" class="form-label"><b>Comorbidity</b></label>
-                <select name="cormobidity" id="cormobidity" class="form-control" required>
-                    <option value="" disabled selected>Select Comorbidity</option>
-                    <option value="diabetes">Diabetes</option>
-                    <option value="hypertension">Hypertension</option>
-                    <option value="asthma">Asthma</option>
-                </select>
+    <!-- Top Summary Cards (5 cards) -->
+    <div class="d-flex mb-5">
+        <!-- All Appointments -->
+        <div class="w-20 p-2">
+            <div id="card-all" class="card gradient-0 card-hover card-active h-100">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:calendar-multiple"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">All Appointments</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-all">0</span></h2>
+                        <small id="label-all">--</small>
+                    </div>
+                </div>
             </div>
-
-            <div class="mx-2">
-                <label for="app_date" class="form-label"><b>Appointment Date</b></label>
-                <input type="date" name="app_date" id="app_date" class="form-control" required>
+        </div>
+        <!-- Diabetes -->
+        <div class="w-20 p-2">
+            <div id="card-diab" class="card gradient-1 card-hover h-100" data-diagnosis="2">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Diabetes</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-diab">0</span></h2>
+                        <small id="label-diab">--</small>
+                    </div>
+                </div>
             </div>
-
-            <!-- Buttons -->
-            <div class="btn-group-vertical mx-3">
-                <button type="submit" class="btn btn-success my-2">45 SMS</button>
-                <button type="submit" class="btn btn-success my-2">6 last missed SMS</button>
-                <button type="submit" class="btn btn-success my-2">2 more missed</button>
+        </div>
+        <!-- Hypertension -->
+        <div class="w-20 p-2">
+            <div id="card-hyp" class="card gradient-2 card-hover h-100" data-diagnosis="4">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Hypertension</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-hyp">0</span></h2>
+                        <small id="label-hyp">--</small>
+                    </div>
+                </div>
             </div>
-        </form>
+        </div>
+        <!-- Asthma -->
+        <div class="w-20 p-2">
+            <div id="card-asma" class="card gradient-3 card-hover h-100" data-diagnosis="1">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Asthma</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-asma">0</span></h2>
+                        <small id="label-asma">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Heart Failure -->
+        <div class="w-20 p-2">
+            <div id="card-hf" class="card gradient-4 card-hover h-100" data-diagnosis="3">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Heart Failure</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-hf">0</span></h2>
+                        <small id="label-hf">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Right Side: Table -->
-    <div class="col-md-7" style="overflow-y: auto; height: 380px;">
-        <h5 class="text-center mb-3"><b>Appointment List</b></h5>
-        <table class="table table-striped table-bordered">
-            <thead style="background-color: aliceblue;">
-                <tr>
-                    <th>Clients</th>
-                    <th>Checkup</th>
-                    <th>Last Time</th>
-                    <th>Disease</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Example Data (Can be dynamic from PHP) -->
-                <tr>
-                    <td>John</td>
-                    <td>1 month</td>
-                    <td>2025-04-22</td>
-                    <td>Hypertension</td>
-                    <td>
-                        <form action="send_sms.php" method="post">
-                            <input type="hidden" name="client_name" value="John">
-                            <input type="hidden" name="phone_number" value="+1234567892">
-                            <button type="submit" class="btn btn-danger">SMS</button>
-                        </form>
-                    </td>
-                </tr>
-                <!-- Repeat rows as needed -->
-            </tbody>
-        </table>
+    <!-- Tables -->
+    <!-- All -->
+    <div id="table-all" class="table-section">
+        <?php include './appointments/all-appointment.php'; ?>
     </div>
-</div>
+    <!-- Diabetes -->
+    <div id="table-diab" class="table-section">
+        <?php include './appointments/diabetes-appointment.php'; ?>
+    </div>
+    <!-- Hypertension -->
+    <div id="table-hyp" class="table-section">
+        <?php include './appointments/hypertension-appointment.php'; ?>
+    </div>
+    <!-- Asthma -->
+    <div id="table-asma" class="table-section">
+        <?php include './appointments/asthma-appointment.php'; ?>
+    </div>
+    <!-- Heart Failure -->
+    <div id="table-hf" class="table-section">
+        <?php include './appointments/hf-appointment.php'; ?>
+    </div>
+</div><!-- /.container -->
+
 <script>
-  function showMainContent(comorbidity) {
-    document.getElementById('mainContent').style.display = 'flex';
-    document.getElementById('cormobidity').value = comorbidity;
-    setTodayDate(); // update hidden input
-  }
+    // initialize counts & labels
+    const allApts = <?= json_encode($allApts) ?>;
 
-  // Attach event listeners
-  document.querySelector('.gradient-1').addEventListener('click', () => showMainContent('diabetes'));
-  document.querySelector('.gradient-2').addEventListener('click', () => showMainContent('hypertension'));
-  document.querySelector('.gradient-3').addEventListener('click', () => showMainContent('asthma'));
-  document.querySelector('.gradient-4').addEventListener('click', () => showMainContent('heart failure'));
-</script>
+    // get the YYYY-MM string from the <input type="month">
+    function getYM() {
+        return document.getElementById('monthFilter').value;
+    }
 
+    // count unique client_ids by diagnosis for the selected month
+    function countFor(code) {
+        const [y, m] = getYM().split('-').map(x => +x);
+        const s = new Set();
+        allApts.forEach(a => {
+            // NOTE: we changed a.date → a.app_date
+            const d = new Date(a.app_date);
+            if (
+                d.getFullYear() === y &&
+                d.getMonth() + 1 === m &&
+                (code === 'all' || a.diagnosis == code)
+            ) {
+                s.add(a.client_id);
+            }
+        });
+        return s.size;
+    }
 
+    function updateCards() {
+        const mapping = [
+            ['all', 'all', 'count-all', 'label-all', 'All'],
+            ['diab', 2, 'count-diab', 'label-diab', 'Diabetes'],
+            ['hyp', 4, 'count-hyp', 'label-hyp', 'Hypertension'],
+            ['asma', 1, 'count-asma', 'label-asma', 'Asthma'],
+            ['hf', 3, 'count-hf', 'label-hf', 'Heart Failure'],
+        ];
+        const [y, m] = getYM().split('-').map(x => +x);
+        // Display “Month Year” in the small label
+        const ymText = new Date(y, m - 1, 1).toLocaleString('default', {
+            month: 'long',
+            year: 'numeric'
+        });
+        mapping.forEach(([_, code, cntId, lblId, title]) => {
+            document.getElementById(cntId).textContent = countFor(code);
+            document.getElementById(lblId).textContent = ymText;
+        });
+    }
 
-<!-- Optional JS for hover effects etc. -->
-<script>
-  // Future: fetch live data via AJAX and update counts/tables
+    document.getElementById('monthFilter').addEventListener('change', updateCards);
+    updateCards();
+
+    // card click & show tables
+    const cards = ['all', 'diab', 'hyp', 'asma', 'hf'];
+    cards.forEach(key => {
+        document.getElementById(`card-${key}`).addEventListener('click', () => {
+            cards.forEach(k => {
+                document.getElementById(`card-${k}`).classList.toggle('card-active', k === key);
+                document.getElementById(`table-${k}`).style.display = (k === key ? 'block' : 'none');
+            });
+        });
+    });
+    // show “all” by default
+    cards.forEach(k => {
+        document.getElementById(`table-${k}`).style.display = (k === 'all' ? 'block' : 'none');
+    });
 </script>

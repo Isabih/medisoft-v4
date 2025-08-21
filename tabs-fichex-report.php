@@ -1,4 +1,4 @@
-<?php include('link.php'); ?>
+<?php include(__DIR__ . '/link.php'); ?>
 <html>
 
 <head>
@@ -27,7 +27,7 @@
     ?>
 
     <script type="text/javascript">
-        $(document).ready(function () {
+        $(document).ready(function() {
             $('#tab-container').easytabs();
         });
     </script>
@@ -37,11 +37,11 @@
     <div id="tab-container" class='tab-container'>
         <ul class='etabs'>
             <?php
-            include('sections/manage_tabs.php');
+            include(__DIR__ . '/sections/manage_tabs.php');
             tabline('#nurse', 'Nurse Reports');
             tabline('#clients_opd_service', 'Clients\' Services OPD');
             tabline('#clients_service', 'Clients\' Services PCIME');
-            tabline('#update_diag', 'Diagnostics\' Update');
+            // tabline('#update_diag', 'Diagnostics\' Update');
             tabline('#pcme_opd', 'PCME & OPD Display');
             // tabline('#diag_plaint', 'Diagnostics & Plaintes');
             tabline('#hmis', 'HMIS Report');
@@ -58,7 +58,7 @@
             register_iframe('nurse', 'report_consx.php');
             register_iframe('clients_opd_service', 'client_servicesx.php');
             register_iframe('clients_service', 'client_services_pcmi.php');
-            register_iframe('update_diag', 'hmis/diag_display.php');
+            // register_iframe('update_diag', 'hmis/diag_display.php');
             register_iframe('pcme_opd', 'global_reports.php');
             // register_iframe('diag_plaint', 'client_services_diag2.php');
             register_iframe('hmis', 'hmis/hmis_period.php');

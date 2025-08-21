@@ -61,7 +61,7 @@
 
 <body>
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   ?>
   <!--<div style="position:absolute; border-radius: 0px 200px 10px 10px;  width:350px; border: 1px solid #09F; height:25px; background-color:#BDF; left: 1px; top: 7px;"><b>CONSOMMATIONS DES MEDICAMENTS</b></div>-->
   <div style="width:685px; height:660px; box-shadow: 0px 0px 0px 0px #000; border: 1px solid #09F; overflow:auto; position:absolute; background-color:#FFF; left: 4px; top: 15px;">

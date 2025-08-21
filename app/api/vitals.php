@@ -1,23 +1,34 @@
 <?php
 
-require_once '../config/database.php';
-require_once '../controllers/VitalSignsController.php';
+require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../controllers/VitalSignsController.php';
 
-// Sanitize and validate input
+header('Content-Type: application/json');
+
 $clientId = isset($_GET['client_id']) ? (int) $_GET['client_id'] : null;
-$date = $_GET['date'] ?? null;
+$date     = $_GET['date'] ?? null;
+$mois     = isset($_GET['mois']) ? (int) $_GET['mois'] : null;
 
-if (!$clientId || !$date || !strtotime($date)) {
-    echo json_encode(['success' => false, 'message' => 'Missing or invalid client_id or date']);
+if (!$clientId || (!$mois && !$date)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Missing client_id or mois/date']);
     exit;
 }
 
-error_log("📥 Received in API: client_id=$clientId, date=$date");
+error_log("📥 Received in API: client_id=$clientId, date=$date, mois=$mois");
 
-// Create DB connection
-$database = new Database();
-$dbh = $database->connect();
+try {
+    $database = new Database();
+    $dbh = $database->connect();
 
-// Call controller
-$controller = new VitalSignsController($dbh);
-$controller->getVitalSigns($clientId, $date);
+    $controller = new VitalSignsController($dbh);
+    $result = $controller->getVitalSignsByMois($clientId, $mois, $date);
+
+    $result['success'] = true;
+    echo json_encode($result);
+
+} catch (Exception $e) {
+    error_log("❌ Exception: " . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Server error']);
+}

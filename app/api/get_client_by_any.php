@@ -1,8 +1,8 @@
 <?php
-require_once '../config/Database.php';
-require_once '../models/Patient.php';
-// require_once '../models/InsurancePatient.php';
-// require_once '../models/Client.php';
+require_once  __DIR__ . '/../../link2.php';
+require_once  __DIR__ . '/../models/Patient.php';
+// require_once  __DIR__ . '/../models/InsurancePatient.php';
+// require_once  __DIR__ . '/../models/Client.php';
 
 header('Content-Type: application/json');
 
@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
 
   // Get pagination parameters
   $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 1000;
+  $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 30;
   $offset = ($page - 1) * $limit; // Calculate offset for pagination
 
   try {

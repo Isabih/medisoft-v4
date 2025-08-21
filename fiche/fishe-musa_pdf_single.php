@@ -4,7 +4,7 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 ?>
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 error_reporting(1 | 0);
 // Include the main TCPDF library (search for installation path).
 require_once('../register-pdf/config/tcpdf_config_fiche.php');
@@ -58,8 +58,8 @@ $pdf->AddPage();
 $pdf->SetFont('helvetica', '', 6);
 
 // -----------------------------------------------------------------------------
-require '../link.php';
-require 'php/manage_form_single.php';
+require __DIR__ . '/../link.php';
+require __DIR__ . '/php/manage_form_single.php';
 $i = 1;
 $max = 3;
 $date = $_GET['date'];
@@ -119,7 +119,7 @@ function LoadCodeHeader($vrssb, $c1)
 
 function LoadFacility($district, $hc)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -170,7 +170,7 @@ function LoadFacility($district, $hc)
 function LoadPatient($chef, $insurance_code, $beneficiary, $famille, $department_aff, $police, $sex, $cate, $age, $prisoner)
 {
 
-  require '../link.php';
+  require __DIR__ . '/../link.php';
   $output = '';
 
   $output = '
@@ -327,7 +327,7 @@ function LoadPatient($chef, $insurance_code, $beneficiary, $famille, $department
 
 function LoadSoinRecus($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
   $output = '';
   $output = '
         <table border="1" class="mt-3 ml-4" style="border:0px solid #000; width:98%">
@@ -480,7 +480,7 @@ function LoadSoinRecus($id, $date)
 
 function LoadDiagnosis($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -517,7 +517,7 @@ function LoadDiagnosis($id, $date)
 
 function LoadConsumTitle()
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -533,7 +533,7 @@ function LoadConsumTitle()
 
 function LoadConsultation($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -608,7 +608,7 @@ function LoadConsultation($id, $date)
 
 function LoadLaboratory($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -799,7 +799,7 @@ function LoadLaboratory($id, $date)
 
 function LoadHospitalisation($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -932,7 +932,7 @@ function LoadHospitalisation($id, $date)
 
 function LoadMedicalProcedures($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -1067,7 +1067,7 @@ function LoadMedicalProcedures($id, $date)
 
 function LoadMedicines($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -1190,7 +1190,7 @@ function LoadMedicines($id, $date)
 
 function LoadAmbulance($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -1303,7 +1303,7 @@ function LoadAmbulance($id, $date)
 
 function LoadOther($id, $date)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
   $output = '
@@ -1334,7 +1334,7 @@ function LoadOther($id, $date)
 
 function LoadPercentage($id, $date, $cons, $total, $total3, $total1, $total2, $total4)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
   $gt = $cons + $total + $total3 + $total1 + $total2 + $total4;
   $output = '';
   $output = '
@@ -1399,7 +1399,7 @@ function LoadPercentage($id, $date, $cons, $total, $total3, $total1, $total2, $t
 
 function LoadFooter($id, $date, $beneficiary)
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
   if (!empty($id)) {
     $products = "SELECT * FROM diag_client,diagnostic WHERE diag_client.diag_id=diagnostic.id 
         AND diag_client.client_id=$id AND diag_client.date='$date'";
@@ -1480,7 +1480,7 @@ function LoadFooter($id, $date, $beneficiary)
 
 function LoadForm()
 {
-  require '../link.php';
+  require __DIR__ . '/../link.php';
 
   $output = '';
 

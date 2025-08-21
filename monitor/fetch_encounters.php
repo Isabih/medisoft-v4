@@ -1,5 +1,5 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 $types = [
     'consultation' => 'Consultation',
@@ -34,28 +34,31 @@ foreach ($types as $key => $label) {
 
 echo json_encode($data);
 
-function tot($link, $ty) {
+function tot($link, $ty)
+{
     $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty'";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
-function uploaded($link, $ty) {
+function uploaded($link, $ty)
+{
     $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty' AND rhie_status = 1";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
-function notuploaded($link, $ty) {
+function notuploaded($link, $ty)
+{
     $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty' AND rhie_status = 2";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
-function processing($link, $ty) {
+function processing($link, $ty)
+{
     $query = "SELECT COUNT(*) as count FROM encounter_patients WHERE type ='$ty' AND rhie_status = 3";
     $result = mysqli_query($link, $query);
     $row = mysqli_fetch_assoc($result);
     return $row['count'] ?? 0;
 }
-?>

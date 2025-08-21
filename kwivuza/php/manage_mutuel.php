@@ -50,7 +50,7 @@
         $id=$row['client_id'];
         $mutuel=$row['mutuel'];
         showDateRow($row,$cnt,$cnta,$mutuel,$mon,$mona);         
-        $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$id ");
+        $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$id ");
         while($row11 = mysqli_fetch_array($res)) {
           showIdentifRow($row11); 
         }
@@ -101,7 +101,7 @@
           $mona=$rowqa['num'];
         }
         showDateRow($row,$cnt,$cnta,$mutuel,$mon,$mona);         
-        $res = mysqli_query($con, "SELECT client_id,insurance_code,beneficiary FROM clients WHERE client_id =$idd ");
+        $res = mysqli_query($con, "SELECT patient_id,insurance_code,beneficiary FROM patients WHERE patient_id =$idd ");
         while($row11 = mysqli_fetch_array($res)) {
           showIdentifRow($row11); 
         }
@@ -367,7 +367,7 @@
             while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
             {
               $vn=$row['voucher'];            
-              echo '&nbsp;<a href="../form_copy.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+              echo '&nbsp;<a href="../form_copy_nurse.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
             }
           ?>
         </button>
@@ -415,7 +415,7 @@
             while($row = mysqli_fetch_array($retval, MYSQLI_ASSOC))
             {
               $vn=$row['voucher'];            
-              echo '&nbsp;<a href="../form_copy.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+              echo '&nbsp;<a href="../form_copy_nurse.php?client_id='.$id.'&date='.$date.'&vn='.$vn.'" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
             }
           ?>
         </button>

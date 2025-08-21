@@ -1,3 +1,4 @@
+
 $(document).ready(function () {
   $("#addPatientBtn").click(function () {
     $("#patientList").addClass("d-none"); // Hide existing patients
@@ -50,6 +51,7 @@ function toggleInsurance() {
     "prisoner",
     "benes_chef",
     "insurance_code",
+    "famille",
   ];
   let rssb = [
     "leg_rssb",
@@ -80,20 +82,8 @@ function toggleInsurance() {
   let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
   let eden = ["eden", "bene", "eden_percentages", "card_eden"];
   let ur = ["ur", "bene", "ur_percentages", "card_ur"];
-  let sanlam = [
-    "sanlam",
-    "bene",
-    "san_percentages",
-    "serie_san",
-    "affiliation_san",
-  ];
-  let radiant = [
-    "radiant",
-    "bene",
-    "rad_percentages",
-    "serie_rad",
-    "affiliation_rad",
-  ];
+  let sanlam = ["sanlam", "bene", "san_percentages", "serie_san", "affiliation_san"];
+  let radiant = ["radiant", "bene", "rad_percentages", "serie_rad", "affiliation_rad"];
   let prisoner = ["prisoners", "bene"];
   let save = ["save", "bene"];
 
@@ -119,97 +109,172 @@ function toggleInsurance() {
     if (el) el.style.display = "none";
   });
 
-  if (selectValue === 1)
-    musa.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 2)
-    rssb.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 3)
-    prive.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 4)
-    mmi.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 5)
-    indigent.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 6)
-    prime.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 7)
-    ubf.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 8)
-    eden.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 9)
-    ur.forEach((id) => (document.getElementById(id).style.display = "block"));
-  else if (selectValue === 16)
-    sanlam.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 17)
-    radiant.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 18)
-    prisoner.forEach(
-      (id) => (document.getElementById(id).style.display = "block")
-    );
-  else if (selectValue === 19)
-    save.forEach((id) => (document.getElementById(id).style.display = "block"));
+  // Disable musa inputs by default
+  setInputsEnabled("musa", false);
+
+  // Show and enable relevant fields
+  if (selectValue === 1) {
+    musa.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+    setInputsEnabled("musa", true);
+  } else if (selectValue === 2) {
+    rssb.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 3) {
+    prive.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 4) {
+    mmi.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 5) {
+    indigent.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 6) {
+    prime.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 7) {
+    ubf.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 8) {
+    eden.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 9) {
+    ur.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 16) {
+    sanlam.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 17) {
+    radiant.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 18) {
+    prisoner.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  } else if (selectValue === 19) {
+    save.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "block";
+    });
+  }
 }
 
+// Helper function to enable/disable inputs inside a container
+function setInputsEnabled(containerId, enabled) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const inputs = container.querySelectorAll('input, select, textarea, button');
+  inputs.forEach((input) => {
+    input.disabled = !enabled;
+  });
+}
+
+
+document.getElementById("telephone").addEventListener("input", function () {
+	const telInput = this.value.trim();
+	const regex = /^07[2-9][0-9]{7}$/;
+
+	if (telInput === "00" || !regex.test(telInput)) {
+		this.setCustomValidity("Please enter a valid Rwandan phone number like 078xxxxxxx");
+	} else {
+		this.setCustomValidity("");
+	}
+});
+
 function handleDocumentTypeChange() {
-  const type = document.getElementById("documentType").value.toLowerCase();
-  const documentNumberInput = document.getElementById("documentNumber");
-  const documentUPIDInput = document.getElementById("documentUPID");
-  const nidaInput = document.getElementById("nida");
-  const upidInput = document.getElementById("upid");
+	const type = document.getElementById("documentType").value.toLowerCase();
+	const documentNumberInput = document.getElementById("documentNumber");
+	const documentUPIDInput = document.getElementById("documentUPID");
+	const nidaInput = document.getElementById("nida");
+	const upidInput = document.getElementById("upid");
+	const insuranceSelect = document.getElementById("insurance_id");
 
-  // Reset visibility
-  documentNumberInput.style.display = "none";
-  documentUPIDInput.style.display = "none";
+	// Reset
+	documentNumberInput.style.display = "none";
+	documentUPIDInput.style.display = "none";
+	documentNumberInput.value = "";
+	documentUPIDInput.value = "";
+	nidaInput.value = "";
+	upidInput.value = "";
+	insuranceSelect.disabled = true;
 
-  if (type === "nid") {
-    documentNumberInput.style.display = "block";
-    documentNumberInput.oninput = () => {
-      nidaInput.value = documentNumberInput.value;
-    };
-    nidaInput.value = documentNumberInput.value;
-    upidInput.value = "";
-  } else if (type === "upi") {
-    documentUPIDInput.style.display = "block";
-    documentUPIDInput.oninput = () => {
-      nidaInput.value = documentUPIDInput.value;
-    };
-    nidaInput.value = documentUPIDInput.value;
-    upidInput.value = "";
-  } else if (type === "tempid") {
-    // Show loading state (optional)
-    nidaInput.value = "Generating...";
-    upidInput.value = "Fetching...";
+	if (type === "nid") {
+		documentNumberInput.style.display = "block";
+		documentNumberInput.oninput = () => {
+			nidaInput.value = documentNumberInput.value;
+			upidInput.value = "";
+			checkInsuranceEnable();
+		};
+	} else if (type === "upi") {
+		documentUPIDInput.style.display = "block";
+		documentUPIDInput.oninput = () => {
+			nidaInput.value = documentUPIDInput.value;
+			upidInput.value = "";
+			checkInsuranceEnable();
+		};
+	} else if (type === "tempid") {
+		// Enable insurance immediately
+		insuranceSelect.disabled = false;
 
-    fetch("http://localhost/hie/medisoft/app/api/generate_upid_tempid.php")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          nidaInput.value = data.tempid;
-          upidInput.value = data.upid;
-        } else {
-          alert(data.message || "Failed to generate UPID.");
-          nidaInput.value = "";
-          upidInput.value = "";
-        }
-      })
-      .catch((err) => {
-        alert("Something went wrong. Try again.");
-        nidaInput.value = "";
-        upidInput.value = "";
-      });
-  } else {
-    nidaInput.value = "";
-    upidInput.value = "";
-  }
+		nidaInput.value = "Generating...";
+		upidInput.value = "Fetching...";
+
+		fetch(base_url + "app/api/generate_upid_tempid.php")
+			.then((res) => res.json())
+			.then((data) => {
+				if (data.success) {
+					nidaInput.value = data.tempid;
+					upidInput.value = data.upid;
+				} else {
+					alert(data.message || "Failed to generate UPID.");
+					nidaInput.value = "";
+					upidInput.value = "";
+					insuranceSelect.disabled = true;
+				}
+			})
+			.catch(() => {
+				alert("Something went wrong. Try again.");
+				nidaInput.value = "";
+				upidInput.value = "";
+				insuranceSelect.disabled = true;
+			});
+	}
+}
+
+function checkInsuranceEnable() {
+	const documentNumber = document.getElementById("documentNumber").value.trim();
+	const documentUPID = document.getElementById("documentUPID").value.trim();
+	const insuranceSelect = document.getElementById("insurance_id");
+
+	if (documentNumber !== "" || documentUPID !== "") {
+		insuranceSelect.disabled = false;
+	} else {
+		insuranceSelect.disabled = true;
+	}
 }
 
 // Fetch suggestions as the user types in the document number field
@@ -223,7 +288,7 @@ function fetchClientByAny(query) {
   // Only fetch suggestions if input length is 3 or more
   if (query.length >= 1) {
     $.ajax({
-      url: "http://localhost/hie/medisoft/app/api/get_client_by_any.php",
+      url: base_url +"app/api/get_client_by_any.php",
       method: "GET",
       data: { any: query },
       dataType: "json",

@@ -2,19 +2,34 @@
 <html lang="en">
 <?php
 session_start();
-$service = $_GET['service'];
+if (!$_SESSION['name']) {
+	header("Location: ../login.php");
+	exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+  $session_life = time() - $_SESSION['timeout'];
+  if ($session_life > $idletime) {
+    header("Location: ../logout.php");
+  }
+}
+$_SESSION['timeout'] = time();
+/////////////////////
+$service1 = $_GET['service'] ?? $_GET['service_id'] ?? 1;
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : 1;
 $cat = isset($_GET['categorie']) ? trim($_GET['categorie']) : 1;
-include '../link.php';
-include_once('../app/api/get_one_client_info.php');
+include __DIR__ . '/../link.php';
+include __DIR__ . '/../link_base_url.php';
+include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 $service_name = htmlspecialchars($client['service']);
-$service = $client['service_id'];
+$service2 = $client['service'] ?? $client['service_id'];
 
 $services = getClientService($code, $date);
-
+$service = $service1 ? $service1 : $service2;
 ?>
 
 <head>
@@ -30,7 +45,7 @@ $services = getClientService($code, $date);
 	<link href="css/bill.css" rel="stylesheet" type="text/css" />
 	<script src="../docs/js/signature_pad.umd.js"></script>
 	<script src="../app/views/js/manage_consult.js"></script>
-	<title>Medisoft OPD</title>
+	<title>Medisoft Reception</title>
 	<style>
 		body {
 			margin: 0;
@@ -51,7 +66,9 @@ $services = getClientService($code, $date);
 			}
 		}
 	</style>
-
+	<script>
+		const base_url = "<?= BASE_URL ?>";
+	</script>
 </head>
 
 <body>
@@ -59,15 +76,26 @@ $services = getClientService($code, $date);
 		<div class="card-body" style="background-color: #EFEFEF;">
 			<?php
 			require_once __DIR__ . '/sections/navbar.php';
+
+			$dette = patient_dette($date, $code);
+			if ($dette > 0) {
+				$dette_color = '#ff0000';
+			} else {
+				$dette_color = '#6be3e9';
+			}
 			?>
 			<div class="row">
-				<div class="col-md-12 rounded" style="background-color: #6be3e9;">
+				<div class="col-md-12 rounded" style="background-color:<?= $dette_color?> ;">
 					<div class="row h6 bg-light m-2 border border-light p-2 rounded">
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
-						include_once('../app/logics/check_if_paid.php');
-
+						include_once(__DIR__ . '/../app/logics/check_if_paid.php');
+						if ($dette > 0) {
+							echo '<span class="text-danger h2">This patient has debt not paid: <strong>' . $dette . ' Frw</strong></span>';
+						} else {
+							echo '';
+						}
 						?>
 					</div>
 				</div>
@@ -86,7 +114,7 @@ $services = getClientService($code, $date);
 							?>
 						</div>
 						<div class="col-md-8 d-flex align-items-center justify-content-end gap-3 rounded">
-							<div id="result" class="mt-1"></div>
+							<!-- <div id="result" class="mt-1"></div> -->
 							<?php if ($insu == "MUSA"): ?>
 
 								<!-- tm musa -->
@@ -94,6 +122,7 @@ $services = getClientService($code, $date);
 								<input type="text" name="insu" value="<?= $insu ?>" id="insu" hidden>
 								<input type="text" name="date" value="<?= $date ?>" id="clientDate" hidden>
 								<input type="text" name="service" value="<?= $_GET['service'] ?>" id="service" hidden>
+								<input type="text" name="cat" value="<?= $cat ?>" id="cat" hidden>
 								<input type="text" name="user" value="<?= $use_id ?>" id="userId" hidden>
 								<input type="text" name="type" value="TM" id="tm_type" hidden>
 								<input type="text" name="unityp" value="200" id="unityp" hidden>
@@ -106,9 +135,9 @@ $services = getClientService($code, $date);
 
 								<?php
 								if ($cat == 1) {
-									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
 								} else {
-									echo '<button id="musaBtn" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
 								}
 								?>
 
@@ -160,8 +189,11 @@ $services = getClientService($code, $date);
 </body>
 <script src="js/navbar.js"></script>
 <script src="../app/views/js/manage_orders_details.js"></script>
-<!-- <script src="../app/views/js/manage_tot_insurance.js"></script> -->
+<script src="../app/views/js/manage_tot_insurance.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="js/detail_btns.js"></script>
+<script>
+
+</script>
 
 </html>

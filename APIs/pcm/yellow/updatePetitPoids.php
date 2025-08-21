@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updatePetitPoids.php
  * 
@@ -33,7 +34,7 @@
 header('Content-Type: application/json');
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-include('../../../link.php'); // Adjust path as needed.
+include(__DIR__ . '/../../../link.php'); // Adjust path as needed.
 session_start();
 
 // For testing purposes, authentication is not enforced.
@@ -127,4 +128,3 @@ if ($checked === "true") {
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid checked parameter']);
 }
-?>

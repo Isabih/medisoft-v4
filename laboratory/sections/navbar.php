@@ -11,7 +11,7 @@
   </style>
 </head>
 <?php
-include '../../menu/section/waitings.php';
+include __DIR__ . '/../../menu/section/waitings.php';
 function logo()
 {
 ?>
@@ -69,7 +69,7 @@ function other()
 <?php
 }
 
-function searching($service,$date)
+function searching($service, $date)
 {
 ?>
   <button id="Button1" style="opacity: 0.8;" class="btn btn-secondary" onclick="insuranceSearch();">
@@ -108,15 +108,15 @@ function reception($service)
     <div style="border: 1px solid #069; width:auto; height:300px; overflow:auto; border-radius:10px;background-color:#B7E1F7;">
       <button type="button" style="top:6px; background-color:#f00;color:#fff;" onclick="closeRec()">X</button>
       <form action="" method="post">
-      <?php
-      if (isset($_POST['all'])) {
-      ?>
-        <input name="all" type="hidden"></input>
-        <button type="submit" class="btn btn-primary m-1">Show ALL Patients</button>
-      <?php } else { ?>
-        <input name="me" type="hidden"></input>
-        <button type="submit" class="btn btn-primary m-1">Show <?= $_SESSION['name'] ?>'s Patients only</button>
-      <?php } ?>
+        <?php
+        if (isset($_POST['all'])) {
+        ?>
+          <input name="all" type="hidden"></input>
+          <button type="submit" class="btn btn-primary m-1">Show ALL Patients</button>
+        <?php } else { ?>
+          <input name="me" type="hidden"></input>
+          <button type="submit" class="btn btn-primary m-1">Show <?= $_SESSION['name'] ?>'s Patients only</button>
+        <?php } ?>
       </form>
       <table class="m-1" width="98%" border="1" style="font-size:15px; border-collapse: collapse;" cellspacing="0" cellpadding="0">
         <tr bgcolor="#CCCCCC">
@@ -141,59 +141,64 @@ function reception($service)
           </th>
         </tr>
         <?php
-					$products1 = "SELECT DISTINCT client_id FROM orders WHERE date='$date1' AND service=6";
-					$retval1 = mysqli_query($link, $products1);
-					if (!$retval1) {
-						die('Could not get data2: ' . mysqli_error($link));
-					}
-					while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-						$clien = $row1['client_id'];
-					}
-					$i = 0;
-					$clients = "SELECT DISTINCT beneficiary,orders.client_id,sex,age,insurance_code,insurance FROM clients,orders WHERE clients.client_id=orders.client_id AND orders.date='$date1' AND done=0 AND service=6";
-					$qry_run = mysqli_query($link, $clients);
-					if (!$qry_run) {
-						die('Could not get data:' . mysqli_error($link));
-					}
-					while ($rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC)) {
-						$i++;
-						$clie = $rows['client_id'];
-            $gender = $rows['sex']; 
-            $insu_code = $rows['insurance_code']; 
-            $insu = $rows['insurance']; 
-            $day = date('d', strtotime($rows['age']));
-            $mon = date('F', strtotime($rows['age']));
-            $year = date('Y', strtotime($rows['age']));
-            $nowyear= date('Y');
-            $dobDateTime = new DateTime($rows['age']);
-            $currentDate = new DateTime();
-            $diff = $currentDate->diff($dobDateTime);
-            $mons = $diff->m;
-            $years = $diff->y;
-						if ($i % 2 == 0) {
-							echo '<tr bgcolor="#D9FFD9">';
-						} else
-							echo '<tr bgcolor="#FFF">';
-						echo '<form action="laboratory/laboratory.php" method="post" target="_parent" name="form1"  >';
-						echo '<td><center>' . $i . '</center></td>';
-						echo '<td>' . ucfirst($rows['beneficiary']) . '</td>';
-            echo '<td>' ;
-            if(($nowyear-$year)<1) {echo $mons.' mons';}else{echo $years.' yrs';}  echo' (' . '' . $day . ' ' . $mon . ' ' . $year . ')' ;
-            echo '</td>';
-            echo '<td>' . $insu.':' .$insu_code. '</td>';
-            echo '<td>' . $gender . '</td>';
-						echo '<td>' . $clie . '</td>';
-						echo '<input type="hidden" name="code" value="' . $clie . '">
+        $products1 = "SELECT DISTINCT client_id FROM orders WHERE date='$date1' AND service=6";
+        $retval1 = mysqli_query($link, $products1);
+        if (!$retval1) {
+          die('Could not get data2: ' . mysqli_error($link));
+        }
+        while ($row1 = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+          $clien = $row1['client_id'];
+        }
+        $i = 0;
+        $clients_info = "SELECT DISTINCT beneficiary,orders.client_id,sex,age,insurance_code,insurance FROM patients,orders WHERE patients.patient_id=orders.client_id AND orders.date='$date1' AND done=0 AND service=6";
+        $qry_run = mysqli_query($link, $clients_info);
+        if (!$qry_run) {
+          die('Could not get data:' . mysqli_error($link));
+        }
+        while ($rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC)) {
+          $i++;
+          $clie = $rows['client_id'];
+          $gender = $rows['sex'];
+          $insu_code = $rows['insurance_code'];
+          $insu = $rows['insurance'];
+          $day = date('d', strtotime($rows['age']));
+          $mon = date('F', strtotime($rows['age']));
+          $year = date('Y', strtotime($rows['age']));
+          $nowyear = date('Y');
+          $dobDateTime = new DateTime($rows['age']);
+          $currentDate = new DateTime();
+          $diff = $currentDate->diff($dobDateTime);
+          $mons = $diff->m;
+          $years = $diff->y;
+          if ($i % 2 == 0) {
+            echo '<tr bgcolor="#D9FFD9">';
+          } else
+            echo '<tr bgcolor="#FFF">';
+          echo '<form action="laboratory/laboratory.php" method="post" target="_parent" name="form1"  >';
+          echo '<td><center>' . $i . '</center></td>';
+          echo '<td>' . ucfirst($rows['beneficiary']) . '</td>';
+          echo '<td>';
+          if (($nowyear - $year) < 1) {
+            echo $mons . ' mons';
+          } else {
+            echo $years . ' yrs';
+          }
+          echo ' (' . '' . $day . ' ' . $mon . ' ' . $year . ')';
+          echo '</td>';
+          echo '<td>' . $insu . ':' . $insu_code . '</td>';
+          echo '<td>' . $gender . '</td>';
+          echo '<td>' . $clie . '</td>';
+          echo '<input type="hidden" name="code" value="' . $clie . '">
 						<input type="hidden" name="service" value="' . $service . '">
 						<input type="hidden" name="date" size="8" value="' . date('Y-m-d') . '"  autofocus="autofocus"/>';
-						echo ' <td width="70">
+          echo ' <td width="70">
             <center>
             <button class="m-1 button1" onclick="run(' . $service . ',' . $clie . ',' . date('Ymd') . ')">Ok </button>
             </center></td>';
-						echo '</form>';
-						echo '</tr>';
-					}
-				?>
+          echo '</form>';
+          echo '</tr>';
+        }
+        ?>
       </table>
       <?php
       // receiptions($date1, $service, $uid);
@@ -204,21 +209,21 @@ function reception($service)
 <?php
 }
 
-function laboratory($uid,$date)
+function laboratory($uid, $date)
 {
   global $link;
 ?>
   <button id="Button1" style="opacity: 0.8;" class="btn btn-secondary" onclick="openLabo();">
     <?php
-      $date1 = date('Y-m-d');
-      $prodcts = "SELECT COUNT(DISTINCT orders.client_id) AS tot FROM orders,acts WHERE acts.type='laboratoire' AND orders.date='$date1' AND orders.item_id=acts.act_id ";
-      $retal = mysqli_query($link, $prodcts);
-      if (!$retal) {
-        die('Could not get data: ' . mysqli_error($link));
-      }
-      while ($ro = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
-        echo $ro['tot'];
-      }
+    $date1 = date('Y-m-d');
+    $prodcts = "SELECT COUNT(DISTINCT orders.client_id) AS tot FROM orders,acts WHERE acts.type='laboratoire' AND orders.date='$date1' AND orders.item_id=acts.act_id ";
+    $retal = mysqli_query($link, $prodcts);
+    if (!$retal) {
+      die('Could not get data: ' . mysqli_error($link));
+    }
+    while ($ro = mysqli_fetch_array($retal, MYSQLI_ASSOC)) {
+      echo $ro['tot'];
+    }
     ?>
     Patient(s) got lab results
   </button>
@@ -226,15 +231,15 @@ function laboratory($uid,$date)
     <div style="border: 1px solid #069; width:auto; height:300px; overflow:auto; border-radius:10px;background-color:#B7E1F7;">
       <button type="button" style="top:126px; background-color:#f00;color:#fff;" onclick="closeLabo()">X</button>
       <form action="" method="post">
-      <?php
-      if (isset($_POST['all'])) {
-      ?>
-        <input name="all" type="hidden"></input>
-        <button type="submit" class="btn btn-primary m-1">Show ALL Patients</button>
-      <?php } else { ?>
-        <input name="me" type="hidden"></input>
-        <button type="submit" class="btn btn-primary m-1">Show <?= $_SESSION['name'] ?>'s Patients only</button>
-      <?php } ?>
+        <?php
+        if (isset($_POST['all'])) {
+        ?>
+          <input name="all" type="hidden"></input>
+          <button type="submit" class="btn btn-primary m-1">Show ALL Patients</button>
+        <?php } else { ?>
+          <input name="me" type="hidden"></input>
+          <button type="submit" class="btn btn-primary m-1">Show <?= $_SESSION['name'] ?>'s Patients only</button>
+        <?php } ?>
       </form>
       <table width="97%" border="1" style="font-size:15px; border-collapse: collapse;margin:13px;" cellspacing="0" cellpadding="0">
         <tr bgcolor="#CCCCCC">
@@ -261,92 +266,92 @@ function laboratory($uid,$date)
           </th>
         </tr>
         <?php
-				$prducts1 = "SELECT DISTINCT orders.client_id FROM orders,acts WHERE acts.type='laboratoire' AND orders.date='$date1' AND orders.item_id=acts.act_id ";
-				$reval1 = mysqli_query($link, $prducts1);
-				if (!$reval1) {
-					die('Could not get data: ' . mysqli_error($link));
-				}
-				while ($rw1 = mysqli_fetch_array($reval1, MYSQLI_ASSOC)) {
-					$clen = $rw1['client_id'];
-				}
-				$i = 0;
-				$cients = "SELECT DISTINCT beneficiary,orders.client_id,acts.type FROM clients,orders,acts WHERE  acts.type='laboratoire' AND clients.client_id=orders.client_id AND orders.date='$date1' AND orders.item_id=acts.act_id AND orders.date='$date1'";
-				$qry_run = mysqli_query($link, $cients);
-				if (!$qry_run) {
-					die('Could not get data:' . mysqli_error($link));
-				}
-				while ($rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC)) {
-					$i++;
-					$lien = $rows['client_id'];
-					$itemid = $rows['item_id'];
-					$benef = $rows['beneficiary'];
-					if ($i % 2 == 0) {
-						echo '<tr bgcolor="#D9FFD9">';
-					} else
-						echo '<tr bgcolor="#FFF">';
-					echo '<form action="laboratory/laboratory.php?date=' . $date . '" method="post" target="_parent" name="form1"  >';
-					echo '<td><center>' . $i . '</center></td>';
-					echo '<td>' . ucfirst($benef) . '</td>';
-					echo '<td><center>' . $lien . '</center></td>';
-					echo '<td>';
-					$j = 1;
-					$com = "SELECT acts.act_id,lab_results.act,result,less_unit,great_unit,unit_label FROM lab_results,acts WHERE lab_results.client_id='$lien' AND lab_results.date='$date1' AND acts.act=lab_results.act";
-					$com_run = mysqli_query($link, $com);
-					if (!$com_run) {
-						die('Could not get data:' . mysqli_error($link));
-					}
-					while ($rws = mysqli_fetch_array($com_run, MYSQLI_ASSOC)) {
-            $act_id=$rws['act_id'];
-						$act = $rws['act'];
-						$lb = ($rws['unit_label']=='0.0-0.0 unit')?'':$rws['unit_label'];
-						$lu = ($rws['less_unit']==0)?'':$rws['less_unit'];
-						$lg = ($rws['great_unit']==0)?'':$rws['great_unit'];
-						$result = $rws['result'];
-						if ($act !== "PHYSICAL EXAM") {
-							echo '&nbsp;' . $j++ . '- ' . $act . '&nbsp;' . '(';
-							// if($result=='3')
-							// 	{
-							// 	echo '<font color="#006600">Negatif</font>';	
-							// 	}
-							// 	elseif($result=='1')
-							// 	{
-							// 		echo '<font color="#FF0000">Positif</font>';	
-							// 	}
-							// 	elseif($result=='2')
-							// 	{
-							// 	echo '<font color="#0033FF">'.$comment.'</font>';		
-							// 	}
-							// 	else
-							// 	{
-							if($rws['act_id'] == 36)
-							 result($result);
-							else
-							echo '<font color="#0033FF">' . $result . '</font>';
-							// }							
-							echo ') '.$lu.' - '.$lg.' '.$lb.'<br>';
-						}
-					}
-					echo '</td>';
-					echo '<input type="hidden" name="code" value="' . $lien . '">';
-					// $datex=date('Y-m-d',strtotime());
-					$com = "SELECT orders.date FROM orders,acts WHERE client_id='$lien' AND acts.act_id=orders.item_id";
-					$com_run = mysqli_query($link, $com);
-					if (!$com_run) {
-						die('Could not get data:' . mysqli_error($link));
-					}
-					while ($rws = mysqli_fetch_array($com_run, MYSQLI_ASSOC)) {
-						$date = $rws['date'];
+        $prducts1 = "SELECT DISTINCT orders.client_id FROM orders,acts WHERE acts.type='laboratoire' AND orders.date='$date1' AND orders.item_id=acts.act_id ";
+        $reval1 = mysqli_query($link, $prducts1);
+        if (!$reval1) {
+          die('Could not get data: ' . mysqli_error($link));
+        }
+        while ($rw1 = mysqli_fetch_array($reval1, MYSQLI_ASSOC)) {
+          $clen = $rw1['client_id'];
+        }
+        $i = 0;
+        $cients = "SELECT DISTINCT beneficiary,orders.client_id,acts.type FROM patients,orders,acts WHERE  acts.type='laboratoire' AND patients.patient_id=orders.client_id AND orders.date='$date1' AND orders.item_id=acts.act_id AND orders.date='$date1'";
+        $qry_run = mysqli_query($link, $cients);
+        if (!$qry_run) {
+          die('Could not get data:' . mysqli_error($link));
+        }
+        while ($rows = mysqli_fetch_array($qry_run, MYSQLI_ASSOC)) {
+          $i++;
+          $lien = $rows['client_id'];
+          $itemid = $rows['item_id'];
+          $benef = $rows['beneficiary'];
+          if ($i % 2 == 0) {
+            echo '<tr bgcolor="#D9FFD9">';
+          } else
+            echo '<tr bgcolor="#FFF">';
+          echo '<form action="laboratory/laboratory.php?date=' . $date . '" method="post" target="_parent" name="form1"  >';
+          echo '<td><center>' . $i . '</center></td>';
+          echo '<td>' . ucfirst($benef) . '</td>';
+          echo '<td><center>' . $lien . '</center></td>';
+          echo '<td>';
+          $j = 1;
+          $com = "SELECT acts.act_id,lab_results.act,result,less_unit,great_unit,unit_label FROM lab_results,acts WHERE lab_results.client_id='$lien' AND lab_results.date='$date1' AND acts.act=lab_results.act";
+          $com_run = mysqli_query($link, $com);
+          if (!$com_run) {
+            die('Could not get data:' . mysqli_error($link));
+          }
+          while ($rws = mysqli_fetch_array($com_run, MYSQLI_ASSOC)) {
+            $act_id = $rws['act_id'];
+            $act = $rws['act'];
+            $lb = ($rws['unit_label'] == '0.0-0.0 unit') ? '' : $rws['unit_label'];
+            $lu = ($rws['less_unit'] == 0) ? '' : $rws['less_unit'];
+            $lg = ($rws['great_unit'] == 0) ? '' : $rws['great_unit'];
+            $result = $rws['result'];
+            if ($act !== "PHYSICAL EXAM") {
+              echo '&nbsp;' . $j++ . '- ' . $act . '&nbsp;' . '(';
+              // if($result=='3')
+              // 	{
+              // 	echo '<font color="#006600">Negatif</font>';	
+              // 	}
+              // 	elseif($result=='1')
+              // 	{
+              // 		echo '<font color="#FF0000">Positif</font>';	
+              // 	}
+              // 	elseif($result=='2')
+              // 	{
+              // 	echo '<font color="#0033FF">'.$comment.'</font>';		
+              // 	}
+              // 	else
+              // 	{
+              if ($rws['act_id'] == 36)
+                result($result);
+              else
+                echo '<font color="#0033FF">' . $result . '</font>';
+              // }							
+              echo ') ' . $lu . ' - ' . $lg . ' ' . $lb . '<br>';
+            }
+          }
+          echo '</td>';
+          echo '<input type="hidden" name="code" value="' . $lien . '">';
+          // $datex=date('Y-m-d',strtotime());
+          $com = "SELECT orders.date FROM orders,acts WHERE client_id='$lien' AND acts.act_id=orders.item_id";
+          $com_run = mysqli_query($link, $com);
+          if (!$com_run) {
+            die('Could not get data:' . mysqli_error($link));
+          }
+          while ($rws = mysqli_fetch_array($com_run, MYSQLI_ASSOC)) {
+            $date = $rws['date'];
 
-						echo ' <input type="hidden" name="date" size="8" value="' . $date . '"  autofocus="autofocus"/>';
-					}
-					echo ' <td width="70">
+            echo ' <input type="hidden" name="date" size="8" value="' . $date . '"  autofocus="autofocus"/>';
+          }
+          echo ' <td width="70">
           <center>
           <button class="m-1 button1" onclick="run(' . $lien . ',' . date('Ymd') . ')"> Ok </button>
           </center></td>';
-					echo '</form>';
-					echo '</tr>';
-				}
-				?>
+          echo '</form>';
+          echo '</tr>';
+        }
+        ?>
       </table>
       <?php
       // laboratory($date1, $service, $uid);
@@ -357,29 +362,30 @@ function laboratory($uid,$date)
 <?php
 }
 
-function result($result){
-  if ($result==1) {
+function result($result)
+{
+  if ($result == 1) {
     echo '<font color="#0033FF">A-</font>';
   }
-  if ($result==2) {
+  if ($result == 2) {
     echo '<font color="#0033FF">A+</font>';
   }
-  if ($result==3) {
+  if ($result == 3) {
     echo '<font color="#0033FF">B-</font>';
   }
-  if ($result==4) {
+  if ($result == 4) {
     echo '<font color="#0033FF">B+</font>';
   }
-  if ($result==5) {
+  if ($result == 5) {
     echo '<font color="#0033FF">AB-</font>';
   }
-  if ($result==6) {
+  if ($result == 6) {
     echo '<font color="#0033FF">AB+</font>';
   }
-  if ($result==7) {
+  if ($result == 7) {
     echo '<font color="#0033FF">O-</font>';
   }
-  if ($result==8) {
+  if ($result == 8) {
     echo '<font color="#0033FF">0+</font>';
   }
 }

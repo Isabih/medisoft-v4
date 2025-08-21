@@ -1,3 +1,10 @@
+<?php
+// Enable full error reporting
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+// error_reporting(E_ALL);
+
+?>
 <!DOCTYPE html
   PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -46,7 +53,7 @@
   <?php
 
   session_start();
-  error_reporting(0);
+  // error_reporting(0);
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
     exit;
@@ -55,7 +62,7 @@
   ?>
 
   <?php
-  include('link.php');
+  include(__DIR__ . '/link.php');
   //   session_start();
   if (!$_SESSION['name']) {
     header("Location: login.php");
@@ -114,24 +121,7 @@
         ?>
         </a>
       </div>-->
-      <?php
-      /*$noon=date('12:00:00');
-$evening=date('17:30:00');
-$now=date('H:i:s');
-if($now>$noon && $now<$evening)
-{
-echo'<br>Bon Apres-midi <a style="color:white;" href="userprofile.php?user='.$_SESSION['name'].'">'.ucwords($_SESSION['name']).'</a> !'; 
-}
-elseif($now>$evening)
-{
-echo'<br>Bonsoir <a style="color:white;" href="userprofile.php?user='.$_SESSION['name'].'">'.ucwords($_SESSION['name']).'</a> !'; 
-}
-else
-{
-echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION['name'].'">'.ucwords($_SESSION['name']).'</a> !'; 
- } 
-*/
-      ?>
+
 
     </div>
   </div>
@@ -161,14 +151,18 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
     /*if(isset($_GET['client']))
 {*/
     //$code=60668;
-    $code = $_GET['client'];
-    $defper = "SELECT DISTINCT client_id, insurance, insurance_code, beneficiary FROM clients WHERE insurance_code='$code' OR client_id='$code' ";
+    $code = $_GET['client_id'];
+    $defper = "SELECT DISTINCT p.patient_id, i.insurance, p.insurance_code, p.beneficiary 
+    FROM patients p
+    LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+    LEFT JOIN insurances i ON ip.insu_id = i.id 
+    WHERE p.insurance_code='$code' OR p.patient_id='$code' ";
     $retvalper = mysqli_query($link, $defper);
     if (!$retvalper) {
       die('Could not get data: ' . mysqli_error($link));
     }
     while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-      $id = $defrowper['client_id'];
+      $id = $defrowper['patient_id'];
       echo '<b style="text-transform:uppercase;">' . $defrowper['beneficiary'] . '  -  ' . $defrowper['insurance_code'] . ' [' . $defrowper['insurance'] . '] -#' . $id
         . '</b>';
       echo '<hr>';
@@ -251,7 +245,11 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
         echo '<td>' . $defrowper1['date'] . '</td>';
         // -------------------Beneficiary------------------
         // echo '<td>';
-        $dob = "SELECT beneficiary,insurance,age, sex, famille FROM clients WHERE client_id=$id";
+        $dob = "SELECT beneficiary,insurance,age, sex, famille 
+        FROM patients p
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+         WHERE patient_id=$id";
         $dobs = mysqli_query($link, $dob);
 
         if (!$dobs) {
@@ -263,11 +261,17 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
           $sex = $dobse['sex'];
           $age = $dobse['age'];
           $famille = $dobse['sex'];
+          if ($sex == 1) {
+            $sex = 'M';
+          } elseif ($sex == 2) {
+            $sex = 'F';
+          } else {
+            $sex = 'Unknown';
+          }
           $insu = $dobse['insurance'];
-
         }
         //  echo '<td>' .$ben. '</td>';
-    
+
         //--------------------------------------------------------SIGNES VITEAUX---------------------------------------------------------------------//								   
         echo '<td>';
         $defper = "SELECT indicator_id, value, comment FROM evaluations_old WHERE indicator_id IN(37, 38, 8, 7, 45) AND date='$dat' AND client_id=$id";
@@ -293,13 +297,13 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
         echo '</td>';
 
         //-------------------------------------- DOB AND SEX -------------------------
-    
+
 
         echo '<td>' . $age . '</td>';
         echo '<td>' . $sex . '</td>';
         echo '<td>' . $service1 . '</td>';
         // echo '<td>'.$insu.'</td>';
-    
+
         //--------------------------------------------------------CONSULTATION---------------------------------------------------------------------//								   
         echo '<td>';
         $defper = "SELECT * FROM orders,acts WHERE orders.date='$dat' AND orders.item=acts.act_id AND orders.client_id=$id AND orders.type='consultation' ORDER BY item ASC ";
@@ -336,73 +340,80 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
         echo '</td>';
 
         //
-    
+
         //--------------------------------------------------------PLAINT---------------------------------------------------------------------//								   
         echo '<td>';
-        $defper = "SELECT DISTINCT comment FROM evaluations_old WHERE evaluations_old.indicator_id=9 AND evaluations_old.date='$dat' AND evaluations_old.client_id=$id ORDER BY evaluations_old.comment DESC ";
+        $dat = date('Y-m-d', strtotime($dat));
+        $defper = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$dat' AND evaluations_old.client_id=$id ORDER BY plaintes.plainte DESC ";
+        
         $retvalper = mysqli_query($link, $defper);
         if (!$retvalper) {
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          echo ' - ' . $defrowper['comment'] . '<br>';
+          echo ' - ' . $defrowper['plainte'] . '<br>';
         }
         echo '</td>';
 
         //--------------------------------------------------------LABORATOIRE---------------------------------------------------------------------//								   								   
         echo '<td>';
-        $defper = "SELECT DISTINCT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.date='$dat' AND orders.type='laboratoire' ORDER BY orders.item ASC ";
-        $retvalper = mysqli_query($link, $defper);
-        if (!$retvalper) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-          $itm = $defrowper['act'];
-          //////////////
-          //if($defrowper12['exam_id']=='')
-          $defperx = "SELECT DISTINCT * FROM orders,acts WHERE orders.client_id=$id AND orders.item=acts.act_id AND orders.date='$dat' AND orders.type='laboratoire' AND item NOT IN(SELECT act FROM lab_results,acts WHERE lab_results.exam_id=acts.act_id AND lab_results.date='$dat' AND lab_results.client_id=$id)";
-          $retvalperx = mysqli_query($link, $defperx);
-          if (!$retvalperx) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($defrowperx = mysqli_fetch_array($retvalperx, MYSQLI_ASSOC)) {
-            //echo ')<br>';
-            $itmx = $defrowperx['act'];
-          }
-          if ($itmx != $itm) {
-            $ax = $itm;
-            $rt = "SELECT act,pos_neg_result FROM lab_results,acts WHERE lab_results.exam_id=acts.act_id AND lab_results.date='$dat' AND lab_results.client_id=$id AND acts.act='$ax'";
-            $rtz = mysqli_query($link, $rt);
-            if (!$rtz) {
-              die('Could not get data: ' . mysqli_error($link));
-            }
-            while ($dtz = mysqli_fetch_array($rtz, MYSQLI_ASSOC)) {
-              $pos = $dtz['pos_neg_result'];
-            }
-            echo ' - ' . $defrowper['act'] . '  ---  Result ( <font color="#FF00FF">' . $pos . '</font>)<br> ';
-          } else {
-            ////////////*/													
-            echo ' - ' . $defrowper['act'] . '  ---  Result (  ';
 
-            $defper12 = "SELECT DISTINCT * FROM lab_results,acts WHERE lab_results.exam_id=acts.act_id AND lab_results.client_id=$id AND lab_results.date='$dat' AND acts.act='$itm'";
-            $retvalper12 = mysqli_query($link, $defper12);
-            if (!$retvalper12) {
+          $defper = "SELECT DISTINCT acts.act, acts.act_id , orders.item
+                    FROM orders 
+                    JOIN acts ON orders.item = acts.act_id 
+                    WHERE orders.client_id = $id 
+                      AND orders.date = '$dat' 
+                      AND orders.type = 'laboratoire' 
+                    ORDER BY orders.item ASC";
+
+          $retvalper = mysqli_query($link, $defper);
+          if (!$retvalper) {
               die('Could not get data: ' . mysqli_error($link));
-            }
-            while ($defrowper12 = mysqli_fetch_array($retvalper12, MYSQLI_ASSOC)) {
-              //echo $defrowper12['exam_id'];
-              if ($defrowper12['pos_neg_result'] == 0) {
-                echo '<font color="#006600">Negatif</font>';
-              } elseif ($defrowper12['pos_neg_result'] == 1) {
-                echo '<font color="#FF0000">Positif</font>';
-              } elseif ($defrowper12['pos_neg_result'] == 2) {
-                echo '<font color="#0033FF">' . $defrowper12['comment'] . '</font>';
-              }
-            }
-            echo ')<br>';
           }
-        }
-        echo '</td>';
+
+          while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+              $actName = $defrowper['act'];
+              $actId = $defrowper['act_id'];
+
+              $resultQuery = "SELECT pos_neg_result, comment 
+                              FROM lab_results 
+                              WHERE exam_id = $actId 
+                                AND client_id = $id 
+                                AND date = '$dat'";
+
+              $result = mysqli_query($link, $resultQuery);
+              if (!$result) {
+                  die('Could not get data: ' . mysqli_error($link));
+              }
+
+              if (mysqli_num_rows($result) > 0) {
+                  $row = mysqli_fetch_assoc($result);
+                  $pos = $row['pos_neg_result'];
+                  $comment = $row['comment'];
+
+                  echo " - $actName --- Result ( ";
+
+                  if ($pos == 3) {
+                      echo '<font color="#006600">Negatif</font>';
+                  } elseif ($pos == 4) {
+                      echo '<font color="#ff00ffff">Not Done</font>';
+                  }
+                  elseif ($pos == 1) {
+                      echo '<font color="#FF0000">Positif</font>';
+                  } elseif ($pos == 2 && $comment != '') {
+                      echo '<font color="#0033FF">' . htmlspecialchars($comment) . '</font>';
+                  } else {
+                      echo '<font color="#999999">Unknown</font>';
+                  }
+
+                  echo ' )<br>';
+              } else {
+                  echo " - $actName --- Result ( <font color=\"gray\">No result</font> )<br>";
+              }
+          }
+
+          echo '</td>';
+
 
         //--------------------------------------------------------MEDICINES---------------------------------------------------------------------//								   								   
         echo '<td>';
@@ -472,7 +483,7 @@ echo'<br>Bonjour <a style="color:white;" href="userprofile.php?user='.$_SESSION[
 
         echo '</td>';
         //--------------------------------------------------------USER---------------------------------------------------------------------//										  
-    
+
         echo '<td>';
 
         $defper = "SELECT DISTINCT diag_client.user,  diags.english FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date  AND diag_client.date='$dat' AND orders.client_id=$id  ORDER BY diags.english DESC ";

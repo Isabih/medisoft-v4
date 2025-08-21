@@ -97,7 +97,7 @@
   <div id="tab-container" class='tab-container'>
     <ul class='etabs'>
       <?php
-      require 'sections/manage_tabs.php';
+      require __DIR__ . '/sections/manage_tabs.php';
       tabline('#med', 'MEDICAMENTS');
       // tabline('#sugg', 'MEDI SUGGESTION');
       tabline('#conso', 'CONSUMABLES');

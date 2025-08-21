@@ -65,7 +65,7 @@
 <body>
 
   <?php
-  include('../link.php');
+  include(__DIR__ . '/../link.php');
 
   ?>
 
@@ -79,13 +79,13 @@
     <?php
 
     if (isset($_POST['client2'])) {
-      include('find_musa_refresh.php');
+      include(__DIR__ . '/find_musa_refresh.php');
     }
     if (isset($_POST['client'])) {
       $code = $_POST['client'];
       $service = $_GET['service'];
 
-      $defper = "SELECT * FROM clients WHERE insurance_code='$code' OR client_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
+      $defper = "SELECT * FROM patients WHERE insurance_code='$code' OR patient_id='$code' OR beneficiary LIKE'%$code%'  LIMIT 1";
       $retvalper = mysqli_query($link, $defper);
       if (!$retvalper) {
         die('Could not get data: ' . mysqli_error($link));
@@ -93,14 +93,14 @@
 
 
       while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-        $id = $defrowper['client_id'];
+        $id = $defrowper['patient_id'];
       }
 
       if (!empty($id))
 
-        include('search/find_existing.php');
+        include(__DIR__ . '/search/find_existing.php');
       else
-        include('find_musa.php');
+        include(__DIR__ . '/find_musa.php');
     }
 
     ?>

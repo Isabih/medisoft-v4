@@ -114,8 +114,8 @@ $date = $_GET['date'];
         <input type="hidden" value="<?php echo 'opd_only' ?>" name="color" />
 
         <td>&nbsp;Period:&nbsp;&nbsp;From</td>
-        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input type="date"
-            size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
+        <td><input type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To<input
+            type="date" size="7" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
         <td><button class="button"><span>OK</span></button></td>
       </tr>
     </table>
@@ -124,7 +124,7 @@ $date = $_GET['date'];
   <div class="p-2" style="overflow-y: scroll;">
     <?php
     error_reporting(E_ERROR | E_PARSE);
-    include('link.php');
+    include(__DIR__ . '/link.php');
     if (isset($_POST['p1']) && ($_POST['p2'])) {
       $service = $_POST['service'];
       $p1 = $_POST['p1'];
@@ -134,7 +134,7 @@ $date = $_GET['date'];
     // if($service==1){
     //   // echo '1';
     //   $color=$_POST['color'];
-    //   include('client_services_pcmi.php');
+    //   include(__DIR__ . '/client_services_pcmi.php');
     // }else{
     ?>
     <table width="99%" border="1" id="serviceTable" class="display" cellspacing="0" cellpadding="0">
@@ -177,7 +177,12 @@ $date = $_GET['date'];
         $i = 0;
         $j = 0;
         $tot = 0;
-        $med = "SELECT DISTINCT orders.client_id,insurance,sector, cellule,village,beneficiary,sex,age,department_aff,service,orders.date,service FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' order by orders.date";
+        $med = "SELECT DISTINCT o.client_id,i.insurance,sector, cellule,village,beneficiary,sex,age,department_aff,service,o.date,service FROM 
+        orders o,patients  p
+                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurances i ON ip.insu_id = i.id
+        WHERE  
+        o.client_id = p.patient_id AND o.service='$service' AND o.date BETWEEN '$p1' AND '$p2' order by o.date";
         $retvalmed = mysqli_query($link, $med);
         if (!$retvalmed) {
           die('Could not get data: ' . mysqli_error($link));
@@ -235,9 +240,9 @@ $date = $_GET['date'];
             case "15":
               $service1 = 'PHYSIOTHERAPY';
               break;
-              // case "16":
-              //   $service1 = 'OPTHALMOLOGY';
-              //   break;
+            // case "16":
+            //   $service1 = 'OPTHALMOLOGY';
+            //   break;
             default:
               //echo "No Insurance";
           }
@@ -253,6 +258,13 @@ $date = $_GET['date'];
           $months = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24 / 30, 0);
           $days = round((strtotime($today) - strtotime($agedate)) / 60 / 60 / 24, 0);
           $sexe = $rowmed['sex'];
+          // if sexe is 1 then it's Male, if 2 then it's Female
+          if ($sexe == 1) {
+            $sexe = 'M';
+          } elseif ($sexe == 2) {
+            $sexe = 'F';
+          }
+
           if ($insu !== 'MUSA') {
             $department = 'Z';
           } else {
@@ -468,29 +480,35 @@ $date = $_GET['date'];
 
             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-            $pos = "SELECT pos_neg_result,comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
-            $retval1 = mysqli_query($link, $pos);
-            if (!$retval1) {
-              die('Could not get data: ' . mysqli_error($link));
-            }
-            while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
-              $azm = $rowp['pos_neg_result'];
-              $azc = $rowp['comment'];
-              $clt = $rowp['client_id'];
-            }
-            if ($azm == 1 && $clt == $clts) {
-              echo '<b>(<font color="red">Positive </font>)</b></div>';
-              '</b><br>';
-            } elseif ($azm == 3 && $clt == $clts) {
-              echo '<b>(<font color="green">Negative</font>)</b></div>';
-              '</b><br>';
-            } elseif ($azc != '' && $clt == $clts) {
-              echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
-              '</b><br>';
-            } else {
+            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
+              $retval1 = mysqli_query($link, $pos);
 
-              echo '<b>(<font color="red">No results</font>)</b>';
-            }
+              if (!$retval1) {
+                die('Could not get data: ' . mysqli_error($link));
+              }
+
+              $found = false; // Add this flag
+
+              while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
+                $azm = $rowp['pos_neg_result'];
+                $azc = $rowp['comment'];
+                $clt = $rowp['client_id'];
+                $found = true;
+
+                if ($azm == 1 && $clt == $clts) {
+                  echo '<b>(<font color="red">Positive</font>)</b></div><br>';
+                } elseif ($azm == 3 && $clt == $clts) {
+                  echo '<b>(<font color="green">Negative</font>)</b></div><br>';
+                } elseif ($azc != '' && $clt == $clts) {
+                  echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
+                }
+              }
+
+              if (!$found) {
+                // No rows were returned
+                echo '<b>(<font color="red">No results</font>)</b>';
+              }
+
 
             // echo'<br>';			 				  
           }
@@ -570,8 +588,8 @@ $date = $_GET['date'];
         <th colspan="7">&nbsp;</th>
         <th colspan="0">
           <?php
-          $m = counting_sex($link, 'client_id', 'M', $service, $p1, $p2);
-          $f = counting_sex($link, 'client_id', 'F', $service, $p1, $p2);
+          $m = counting_sex($link, 'client_id', '1', $service, $p1, $p2);
+          $f = counting_sex($link, 'client_id', '2', $service, $p1, $p2);
           $nsex = counting_sex($link, 'client_id', '', $service, $p1, $p2);
           $z = counting_zone($link, 'client_id', 'Z', $service, $p1, $p2);
           $oz = counting_zone($link, 'client_id', '', $service, $p1, $p2);
@@ -596,13 +614,13 @@ $date = $_GET['date'];
   <?php
   function counting_sex($link, $column, $sex, $service, $p1, $p2)
   {
-    $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
+    $compte = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND sex = '$sex'");
     $counted = mysqli_num_rows($compte);
     return $counted;
   }
   function counting_zone($link, $column, $zone, $service, $p1, $p2)
   {
-    $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,clients WHERE  orders.client_id = clients.client_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
+    $zone = mysqli_query($link, "SELECT DISTINCT orders.$column,orders.date FROM orders,patients WHERE  orders.client_id = patients.patient_id AND orders.service='$service' AND orders.date BETWEEN '$p1' AND '$p2' AND department_aff = '$zone'");
     $counted_zone = mysqli_num_rows($zone);
     return $counted_zone;
   }

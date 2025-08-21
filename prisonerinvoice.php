@@ -22,7 +22,7 @@ if (!$_SESSION['valid_user']) {
 ?>
 
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 $period = $_GET['p'];
 ?>
 
@@ -104,15 +104,18 @@ $period = $_GET['p'];
       while ($rowfac1 = mysqli_fetch_array($retvalfac1, MYSQLI_ASSOC)) {
         $cid = $rowfac1['client_id'];
         $odate = $rowfac1['date'];
-        $facture2 = "SELECT* FROM clients WHERE client_id=$cid AND insurance='PRISONER' ";
+        $facture2 = "SELECT* FROM patients 
+        LEFT JOIN insurance_patients ON patients.insurance_id=insurance_patients.id
+        LEFT JOIN insurances ON insurance_patients.insu_id=insurances.id
+        WHERE patient_id=$cid AND insurance='PRISONER' ";
         $retvalfac2 = mysqli_query($link, $facture2);
         if (!$retvalfac2) {
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($rowfac2 = mysqli_fetch_array($retvalfac2, MYSQLI_ASSOC)) {
           $i++;
-          $code = $rowfac2['client_id'];
-          echo'<tr>';
+          $code = $rowfac2['patient_id'];
+          echo '<tr>';
           echo '<td>' . $i . '</td>';
           echo '<td>' . $cid . '</td>';
           echo '<td>' . $odate . '</td>';
@@ -196,13 +199,13 @@ $period = $_GET['p'];
           echo '<td>' . $gt . '</td>';
           // echo '<td>' . $gt * 0.15 . '</td>';
           // echo '<td>' . $ass . '</td>';
-          echo'</tr>';
+          echo '</tr>';
         }
       }
     }
     ?>
     <!-- <tr> -->
-      <!-- <td bgcolor="#CCCCCC">&nbsp;</td>
+    <!-- <td bgcolor="#CCCCCC">&nbsp;</td>
       <td bgcolor="#CCCCCC">&nbsp;</td>
       <td bgcolor="#CCCCCC">&nbsp;</td>
       <td bgcolor="#CCCCCC">&nbsp;</td>

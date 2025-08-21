@@ -4,7 +4,7 @@ ini_set('memory_limit', '500M');
 ini_set('max_execution_time', 0);
 ?>
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 error_reporting(1 | 0);
 // Include the main TCPDF library (search for installation path).
 require_once('config/tcpdf_config.php');
@@ -175,7 +175,7 @@ function LoadRecto($page)
               
               <th colspan="2">ID Number:</th>
               <th style="width:6%;">';
-    $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
+    $section = "SELECT * FROM patients WHERE patient_id='$id'"; // get the location 
     $retval = mysqli_query($link, $section);
     if (! $retval) {
       die('Could not get data: ' . mysqli_error($link));
