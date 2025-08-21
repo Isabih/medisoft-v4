@@ -328,7 +328,7 @@ function showIdentifRow($row11)
     <td colspan="2">
       <div style="display:flex">
         <label class="font-weight-bold" for="">
-          <b class="font-red"><?php echo $row11['client_id']; ?> </b>:
+          <b class="font-red"><?php echo $row11['patient_id']; ?> </b>:
           &emsp;<?php echo strtoupper($row11['beneficiary']);
                 ?>
         </label>
@@ -406,7 +406,7 @@ function showDiagRow($con, $id, $date)
 {
   $d = 3;
   echo '<tr><td><b>Diagnostics</b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE client_id = $id AND date='$date'");
+  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE client_id = $id AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $diagnos_id = $row_med['diag_id'];
     $res_prod = mysqli_query($con, "SELECT english FROM diags WHERE id = '$diagnos_id'");
@@ -554,7 +554,7 @@ function showReferRow($con, $id, $date)
   $d = 55;
 
   echo '<tr><td><b>References </b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref ='none'");
+  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'");
   while ($row_med = mysqli_fetch_array($res)) {
     $d++;
     clonee($d, $row_med['ref']);
@@ -662,7 +662,7 @@ function showButtons($id, $date)
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -877,7 +877,7 @@ function showButtons2($id, $date, $column)
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
