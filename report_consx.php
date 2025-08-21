@@ -1,7 +1,15 @@
-<!DOCTYPE html
-    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<?php
+session_start();
+include(__DIR__ . '/link.php');
 
+if (!isset($_SESSION['valid_user'])) {
+    header("Location: login.php");
+    exit;
+}
+error_reporting(E_ERROR | E_PARSE);
+?>
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta http-equiv="refresh" content="">
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
@@ -46,7 +54,6 @@
             right: 20px;
             transition: 0.5s;
         }
-
         /* .button:hover span { padding-right: 25px;} */
         .button:hover span:after {
             opacity: 1;
@@ -188,7 +195,6 @@ ORDER BY orders.date;
                                 echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
                                 '</b><br>';
                             }
-                            // echo'<br>';			 				  
                         }
 
                         echo '</td>';
@@ -253,5 +259,4 @@ ORDER BY orders.date;
         });
     </script>
 </body>
-
 </html>
