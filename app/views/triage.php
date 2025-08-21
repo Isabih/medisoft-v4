@@ -81,17 +81,19 @@
 
         function loadTriagePatients(from, to) {
             $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to }, function (data) {
-                let rows = "";
-
                 if (!Array.isArray(data) || data.length === 0) {
-                    rows = `<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`;
+                    const rows = `<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`;
+                    $("#triage-patient-table-body").html(rows);
                 } else {
+                    const pending = [];
+                    const completed = [];
+
                     data.forEach((client, i) => {
                         const statusBadge = client.triage_status === "Completed"
                             ? `<span class="badge bg-success p-2">Completed</span>`
                             : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
 
-                        rows += `
+                        const row = `
                     <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
                         <td>${i + 1}</td>
                         <td>${client.beneficiary}</td>
@@ -101,16 +103,23 @@
                         <td>${client.date}</td>
                         <td class="triage-status">${statusBadge}</td>
                         <td>
-                            <button class="btn btn-sm btn-primary start-triage-btn">Start </button>
+                            <button class="btn btn-sm btn-primary start-triage-btn">Start</button>
                         </td>
-                    </tr>
-                `;
-                    });
-                }
+                     </tr> `;
 
-                $("#triage-patient-table-body").html(rows);
+                        if (client.triage_status === "Completed") {
+                            completed.push(row);
+                        } else {
+                            pending.push(row);
+                        }
+                    });
+
+                    const rows = [...pending, ...completed].join("");
+                    $("#triage-patient-table-body").html(rows);
+                }
             });
         }
+
         // submit triage form
         $(document).on("click", "#submitTriage", function () {
             const client_id = $(this).data("client");
@@ -216,6 +225,12 @@
                         Tension: <span id="p-tension">${tension || "-"}</span>,
                         Oxygen: <span id="p-oxygen">${oxygen || "-"}</span>%
                     </div>
+                    <nav>
+                        <ul class="pagination justify-content-center" id="triage-pagination">
+                            <!-- Dynamic pagination items here -->
+                        </ul>
+                    </nav>
+
                 </div>
             </div>
         `;
