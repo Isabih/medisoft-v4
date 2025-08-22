@@ -156,7 +156,7 @@ $patientsWithTPNIDA = $conn->query($query2)->fetchAll(PDO::FETCH_ASSOC);
         return;
       }
 
-      fetch(`generate_upid.php?patientID=${patientID}&nida=${nida}`)
+      fetch(`http://localhost/hie/medisoft/kosora/generate_upid.php?patientID=${patientID}&nida=${nida}`)
         .then(res => res.text()) // first treat it as plain text
         .then(text => {
           console.log('Raw response:', text); // inspect what was returned
