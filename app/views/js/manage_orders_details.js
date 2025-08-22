@@ -1318,7 +1318,7 @@ $(document).ready(function () {
 
   musaBtn.addEventListener("click", async function (e) {
     e.preventDefault();
-
+    const resultDiv = document.getElementById("resultDiv");
     // Disable button to prevent multiple clicks
     musaBtn.disabled = true;
     musaBtn.innerText = "TM-MUSA...";
