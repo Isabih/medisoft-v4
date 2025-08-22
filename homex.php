@@ -97,14 +97,7 @@ $online = $offline['offline'];
                                 NCDS Patients
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a href="../app/views/nursing.php"
-                                class="btn btn-info position-relative m-2">
-                                nursing section
-                            </a>
-
-
-                        </li>
+                     
                     </ul>
                 </div>
 
