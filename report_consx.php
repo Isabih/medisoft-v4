@@ -434,7 +434,25 @@
                         }
                         echo '</td>';
                         echo '<td>';
-                        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2'";
+                        if ($color == 'opd') {
+                            $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+
+                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+                        } elseif ($color == 'opd_only') {
+                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
+                        } else {
+                            $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$service' ORDER BY orders.item ASC ";
+                        }
+                        $retvalper = mysqli_query($link, $defper);
+                        if (!$retvalper) {
+                            die('Could not get data3: ' . mysqli_error($link));
+                        }
+                        while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+                            echo ' - ' . $defrowper['description'] . ' --- (Qtty =' . $defrowper['quantity'] . ')<br>';
+                        }
+                        echo '</td>';
+                        echo '<td>';
+                        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$client AND orders.type='laboratoire' AND orders.date BETWEEN '$p1' AND '$p2' AND orders.date='$datex'";
                         $retval = mysqli_query($link, $products);
                         if (!$retval) {
                             die('Could not get data: ' . mysqli_error($link));
@@ -442,30 +460,42 @@
                         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
                             $j++;
                             $itm = $row['item'];
+                            $clts = $row['client_id'];
+
                             echo '<div style=" border-bottom:1px solid #000;"><b>&nbsp;- ' . $row['act'] . '</b>';
 
-                            $pos = "SELECT pos_neg_result,comment FROM lab_results WHERE exam_id='$itm' AND client_id='$client' ";
+                            $pos = "SELECT pos_neg_result, comment, client_id, date FROM lab_results WHERE exam_id='$itm' AND client_id=$clts";
                             $retval1 = mysqli_query($link, $pos);
+
                             if (!$retval1) {
                                 die('Could not get data: ' . mysqli_error($link));
                             }
+
+                            $found = false; // Add this flag
+                
                             while ($rowp = mysqli_fetch_array($retval1, MYSQLI_ASSOC)) {
                                 $azm = $rowp['pos_neg_result'];
                                 $azc = $rowp['comment'];
+                                $clt = $rowp['client_id'];
+                                $found = true;
+
+                                if ($azm == 1 && $clt == $clts) {
+                                    echo '<b>(<font color="red">Positive</font>)</b></div><br>';
+                                } elseif ($azm == 3 && $clt == $clts) {
+                                    echo '<b>(<font color="green">Negative</font>)</b></div><br>';
+                                } elseif ($azc != '' && $clt == $clts) {
+                                    echo '<b>(<font color="blue">' . $azc . '</font>)</b></div><br>';
+                                }
                             }
-                            if ($azm == 1) {
-                                echo '<b>(<font color="red">Positive</font>)</b></div>';
-                                '</b><br>';
-                            } elseif ($azm == 0) {
-                                echo '<b>(<font color="green">Negative</font>)</b></div>';
-                                '</b><br>';
-                            } else {
-                                echo '<b>(<font color="blue">' . $azc . '</font>)</b></div>';
-                                '</b><br>';
+
+                            if (!$found) {
+                                // No rows were returned
+                                echo '<b>(<font color="red">No results</font>)</b>';
                             }
+
+
                             // echo'<br>';			 				  
                         }
-
                         echo '</td>';
                         echo '<td width="75">';
                         $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
