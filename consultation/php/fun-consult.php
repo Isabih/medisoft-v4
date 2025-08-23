@@ -7,7 +7,7 @@ function was_here()
     if ($code) {
         // Get last visit date
         $sql = "SELECT MAX(date) AS last_visit 
-                FROM clienttts 
+                FROM clientts 
                 WHERE client_id = '$code'";
         $result = mysqli_query($link, $sql);
 
