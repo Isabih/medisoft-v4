@@ -238,7 +238,8 @@ $total_general = $total_en_caisse + $total_reste;
 </tr>
 <tr bgcolor="#CCCCCC">
     <td colspan="6"><strong>Total Général</strong></td>
-    <td><strong><?php echo number_format($total_general, 0); ?> FRW</strong></td>
+    <td><strong><?php echo number_format($total_general, 2); ?> FRW</strong></td>
+	
     <td></td>
 </tr>
 

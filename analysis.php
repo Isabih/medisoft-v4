@@ -252,8 +252,10 @@ while ($row = mysqli_fetch_assoc($result)) {
 }
 
 // Show totals
-echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL en Caisse</th><td></td><td><strong><center>$grand_total</center></strong></td></tr>";
-echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL</th><td></td><td><strong><center>$grand_total  </center></strong></td></tr>";
+// echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL en Caisse</th><td></td><td><strong><center>$grand_total</center></strong></td></tr>";
+echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL en Caisse</th><td></td><td><strong><center>" . number_format($grand_total, 2) . "</center></strong></td>  </tr>";
+
+// echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL</th><td></td><td><strong><center>$grand_total  </center></strong></td></tr>";
 
 echo "</table>";
 
