@@ -19,7 +19,7 @@ if ($clientId) {
 }
 ?>
 <?php
-include_once '../../link.php';
+require_once __DIR__ . '/../../link.php';
 
 $client_id = $_GET['client_id'] ?? '';
 // $age_gestation = "";
