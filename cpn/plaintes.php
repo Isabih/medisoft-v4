@@ -21,7 +21,17 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   $q_raw = $_GET['q'] ?? '';
   $like  = mysqli_real_escape_string($link, $q_raw) . '%';
 
-  $sql = "SELECT DISTINCT comment FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? AND comment LIKE ? ORDER BY comment ASC LIMIT 10";
+  $sql = "
+      SELECT DISTINCT comment
+        FROM evaluations_old
+       WHERE client_id    = ?
+         AND date         = ?
+         AND indicator_id = ?
+         AND service      = ?
+         AND comment LIKE ?
+       ORDER BY comment ASC
+       LIMIT 10
+    ";
   $stmt = mysqli_prepare($link, $sql);
   mysqli_stmt_bind_param($stmt, "ssiss", $code, $date_sql, $ind_id, $service, $like);
   mysqli_stmt_execute($stmt);
@@ -46,9 +56,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
   }
 
   if ($mode === 'insert') {
-    $sql = "INSERT INTO evaluations_old(client_id, date, indicator_id, service, comment) VALUES (?, ?, ?, ?, ?)";
+    $sql = "
+          INSERT INTO evaluations_old
+            (client_id, date, indicator_id, service, comment)
+          VALUES (?, ?, ?, ?, ?)
+        ";
   } else { // delete
-    $sql = "DELETE FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? AND comment = ? ";
+    $sql = "
+          DELETE FROM evaluations_old
+           WHERE client_id    = ?
+             AND date         = ?
+             AND indicator_id = ?
+             AND service      = ?
+             AND comment      = ?
+        ";
   }
 
   $stmt = mysqli_prepare($link, $sql);
@@ -64,7 +85,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 
 // 5) Initial load: fetch all today’s comments (no limit)
 $initial = [];
-$sql0 = "SELECT DISTINCT comment FROM evaluations_old WHERE client_id = ? AND date = ? AND indicator_id = ? AND service = ? ORDER BY comment ASC ";
+$sql0 = "
+  SELECT DISTINCT comment
+    FROM evaluations_old
+   WHERE client_id    = ?
+     AND date         = ?
+     AND indicator_id = ?
+     AND service      = ?
+   ORDER BY comment ASC
+";
 $stmt0 = mysqli_prepare($link, $sql0);
 mysqli_stmt_bind_param($stmt0, "ssii", $code, $date_sql, $ind_id, $service);
 mysqli_stmt_execute($stmt0);
@@ -73,69 +102,106 @@ while ($r = mysqli_fetch_assoc($res0)) {
   $initial[] = $r['comment'];
 }
 ?>
+<!DOCTYPE html>
+<html lang="en">
 
-<div class="col-md-7 p-3 rounded">
-  <select id="plaintes-select" class="border border-dark rounded" placeholder="Tapez ou sélectionnez…"></select>
-</div>
+<head>
+  <meta charset="UTF-8">
+  <title>Plaintes (Live Search)</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css"
+    rel="stylesheet" />
+  <style>
+    .complaints-container {
+      margin: 1rem auto;
+      max-width: 85%;
+    }
 
-<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
-<script>
-  (function() {
-    // Shared params for every request
-    const baseParams = {
-      client_id: '<?= addslashes($code) ?>',
-      service: '<?= addslashes($service) ?>'
-    };
+    .form-label {
+      display: block;
+      margin-bottom: .5rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
 
-    // Send insert/delete via POST
-    async function send(mode, comment) {
-      const body = new URLSearchParams({
-        mode, comment, ...baseParams
-      });
-      const res = await fetch('plaintes.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body
-      });
+<body>
+  <div class="complaints-container">
+    <label class="form-label" for="plaintes-select">Plaintes</label>
+    <select
+      id="plaintes-select"
+      multiple
+      placeholder="Tapez ou sélectionnez…"></select>
+  </div>
 
-    // Instantiate Tom Select
-    const ts = new TomSelect('#plaintes-select', {
-      plugins: ['remove_button'],
-      create: true,
-      maxItems: null,
-      valueField: 'comment',
-      labelField: 'comment',
-      searchField: ['comment'],
-      sortField: [{
-        field: 'comment',
-        direction: 'asc'
-      }],
-      preload: true,
+  <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+  <script>
+    (function() {
+      // Shared params for every request
+      const baseParams = {
+        client_id: '<?= addslashes($code) ?>',
+        service: '<?= addslashes($service) ?>'
+      };
 
-      // Always fetch suggestions, even if query is empty
-      load: function(query, callback) {
-        const params = new URLSearchParams(baseParams);
-        params.set('mode', 'fetch');
-        if (query.length) params.set('q', query);
-        fetch('plaintes.php?' + params.toString())
-          .then(r => r.json())
-          .then(data => callback(data))
-          .catch(() => callback());
-      },
-
-      // Pre‐populate with today’s existing comments
-      items: <?= json_encode($initial) ?>,
-
-      onItemAdd: value => send('insert', value),
-      onItemRemove: value => send('delete', value),
-
-      // Trigger the dropdown (and a fetch) when focused
-      onFocus: function() {
-        this.load('');
+      // Send insert/delete via POST
+      async function send(mode, comment) {
+        const body = new URLSearchParams({
+          mode,
+          comment,
+          ...baseParams
+        });
+        const res = await fetch('plaintes.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body
+        });
+        const json = await res.json();
+        if (json.status !== 'success') {
+          console.error('Error:', json.message);
+        }
       }
-    });
 
-  })();
-</script>
+      // Instantiate Tom Select
+      const ts = new TomSelect('#plaintes-select', {
+        plugins: ['remove_button'],
+        create: true,
+        maxItems: null,
+        valueField: 'comment',
+        labelField: 'comment',
+        searchField: ['comment'],
+        sortField: [{
+          field: 'comment',
+          direction: 'asc'
+        }],
+        preload: true,
+
+        // Always fetch suggestions, even if query is empty
+        load: function(query, callback) {
+          const params = new URLSearchParams(baseParams);
+          params.set('mode', 'fetch');
+          if (query.length) params.set('q', query);
+          fetch('plaintes.php?' + params.toString())
+            .then(r => r.json())
+            .then(data => callback(data))
+            .catch(() => callback());
+        },
+
+        // Pre‐populate with today’s existing comments
+        items: <?= json_encode($initial) ?>,
+
+        onItemAdd: value => send('insert', value),
+        onItemRemove: value => send('delete', value),
+
+        // Trigger the dropdown (and a fetch) when focused
+        onFocus: function() {
+          this.load('');
+        }
+      });
+
+    })();
+  </script>
+</body>
+
+</html>
