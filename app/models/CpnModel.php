@@ -13,7 +13,7 @@ class CpnModel
 
   public function insert($client_id, $vitael_id, $value,   $date = null)
   {
-    $sql = "INSERT INTO cpn (client_id, vitael_id, value, date, created_at) VALUES (:client_id, :vitael_id, :value, :date, NOW())";
+    $sql = "INSERT INTO cpns_2 (client_id, vitael_id, value, date, created_at) VALUES (:client_id, :vitael_id, :value, :date, NOW())";
 
     $stmt = $this->conn->prepare($sql);
     return $stmt->execute([
