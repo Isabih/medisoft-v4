@@ -1,27 +1,33 @@
-<!DOCTYPE html
-    PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<?php
+session_start();
+include(__DIR__ . '/link.php');
+
+if (!isset($_SESSION['valid_user'])) {
+    header("Location: login.php");
+    exit;
+}
+error_reporting(E_ERROR | E_PARSE);
+?>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-    <meta http-equiv="refresh" content="">
-    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="UTF-8">
+    <title>Diagnostic/Exam Report</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="bootstrap/css/jquery.dataTables.min.css">
-    <link href="bootstrap/css/jquery.dataTables.min.css">
 
-
-    <marquee behavior="slide" direction="left" scrollamount="3">
-        <title>.::DIAGNOSTIC/EXAM REPORT::.</title>
-    </marquee>
+    <!-- Styles -->
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon" />
+    <link href="bootstrap/css/jquery.dataTables.min.css" rel="stylesheet">
     <link href="dist/css/style.min.css" rel="stylesheet">
+
     <style>
         .button {
-            border: hidden;
+            border: none;
             display: inline-block;
             border-radius: 4px;
             background-color: #069;
-            color: #FFFFFF;
+            color: #fff;
             text-align: center;
             font-size: 16px;
             padding: 7px;
@@ -51,62 +57,65 @@
         .button:hover span:after {
             opacity: 1;
             right: 0;
-        }
 
-        input,
-        select {
+            right: 0;
             border: 1px solid #069;
             height: 22px;
-            padding-left: 30px;
+            border: 1px solid #069;
             font-size: 16px;
         }
+
+        .button:hover {
+            background-color: #0056b3;
+            color: white;
+        }
     </style>
-    <?php
-    include(__DIR__ . '/link.php');
-    session_start();
-    if (!$_SESSION['valid_user']) {
-        header("Location: login.php");
-        exit;
-    }
-    ?>
+
+    <!-- Scripts -->
 </head>
 
 <body style="overflow:auto;">
-    <h3> Diagnostic par utilisateur</h3>
-    <table width="0" bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;" cellspacing="0"
-        cellpadding="0">
-        <form action="report_consx.php" method="post">
-            <tr>
-                <td>
-                    <?php
-                    $products = "SELECT DISTINCT user,fullname  FROM orders,users WHERE orders.user=users.id  ORDER BY orders.user ASC  ";
-                    echo '<select class="form-control" style="width:200px;" name="user">';
-                    $retval = mysqli_query($link, $products);
-                    if (!$retval) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                        echo '<option  value="' . $row['user'] . '">' . $row['fullname'] . '</option>';
-                    }
-                    echo '</select>';
-                    ?>
-                </td>
-                <td>&nbsp;Period:&nbsp;&nbsp; From&nbsp;</td>
-                <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>"
-                        name="p1">&nbsp;&nbsp;To&nbsp;<input type="date" size="10" value="<?php echo date('Y-m-d') ?>"
-                        name="p2"></td>
-                <td><button class="button"><span>OK</span></button></td>
+    </head>
+
+    <body style="overflow:auto;">
+
+        <h3>Diagnostic par utilisateur</h3>
+
+        <!-- FORM -->
+        <form method="post">
+            <table bgcolor="#CCC" border="0" style="font-size:15px; border-collapse: collapse;">
+                <tr>
+                    <td>
+                        <?php
+                        $products = "SELECT DISTINCT user, fullname FROM orders, users WHERE orders.user=users.id ORDER BY orders.user ASC";
+                        $retval = mysqli_query($link, $products);
+                        echo '<select class="form-control" style="width:200px;" name="user">';
+                        while ($row = mysqli_fetch_assoc($retval)) {
+                            echo '<option value="' . $row['user'] . '">' . $row['fullname'] . '</option>';
+                        }
+                        echo '</select>';
+                        ?>
+                    </td>
+                    <td>Period: From</td>
+                    <td>
+                        <input type="date" name="p1" value="<?= date('Y-m-d') ?>">&nbsp;To&nbsp;
+                        <input type="date" name="p2" value="<?= date('Y-m-d') ?>">
+                    </td>
+                    <td>
+                        <button class="button"><span>OK</span></button>
+            </table>
             </tr>
+            </table>
         </form>
-    </table>
-    <hr />
-    <center>
-        <table width="99%" border="1" id="reportConsTable" class="display">
+
+        <hr />
+
+        <!-- REPORT TABLE -->
+        <table id="reportConsTable" class="display" width="100%" border="1">
             <thead>
                 <tr bgcolor="#AAD5FF">
                     <?php
-                    error_reporting(E_ERROR | E_PARSE);
-                    if (isset($_POST['p1']) && ($_POST['p2'])) {
+                    if (isset($_POST['p1'], $_POST['p2'])) {
                         $user = $_POST['user'];
                         $p1 = $_POST['p1'];
                         $p2 = $_POST['p2'];
@@ -141,7 +150,6 @@
                 </tr>
             </thead>
             <tbody>
-
                 <?php
                 $i = 0;
                 $j = 0;
@@ -175,13 +183,15 @@
                         o.date;
                     ";
                     $retvalmed = mysqli_query($link, $med);
-                    if (!$retvalmed) {
-                        die('Could not get data: ' . mysqli_error($link));
-                    }
-                    while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
+
+                    while ($rowmed = mysqli_fetch_assoc($retvalmed)) {
                         $i++;
                         $client = $rowmed['client_id'];
                         $ben = $rowmed['beneficiary'];
+                        $sector = $rowmed['sector'];
+                        $dob = $rowmed['age'];
+                        $insur = $rowmed['insurance'];
+                        $servic = $rowmed['service'];
                         $datex = $rowmed['date'];
                         $sector = $rowmed['sector'];
                         $village_id = $rowmed['village'];
@@ -544,9 +554,7 @@
                     }
                 }
                 ?>
-
             </tbody>
-
         </table>
     </center>
     <br />
@@ -559,4 +567,9 @@
     </script>
 </body>
 
-</html>
+        <script>
+            $(document).ready(function() {
+                $('#reportConsTable').DataTable({
+                    "pageLength": 25
+                });
+            });
