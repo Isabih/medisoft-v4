@@ -1317,73 +1317,97 @@ $(document).ready(function () {
   }
 
   musaBtn.addEventListener("click", async function (e) {
-    e.preventDefault();
-    const resultDiv = document.getElementById("resultDiv");
-    // Disable button to prevent multiple clicks
-    musaBtn.disabled = true;
-    musaBtn.innerText = "TM-MUSA...";
-    musaBtn.classList.add("btn-warning");
+  e.preventDefault();
+  const resultDiv = document.getElementById("resultDiv");
+  musaBtn.disabled = true;
+  musaBtn.innerText = "Processing...";
+  musaBtn.classList.add("btn-warning");
 
-    try {
-      const data = {
-        client_id: document.getElementById("clientId").value,
-        insu: document.getElementById("insu").value,
-        date: document.getElementById("clientDate").value,
-        service: document.getElementById("service").value,
-        user: document.getElementById("userId").value,
-        tm_type: document.getElementById("tm_type").value,
-        tm_item: document.getElementById("tm_item").value,
-        unityp: document.getElementById("unityp").value,
-        cat: document.getElementById("cat").value,
-      };
+  const data = {
+    client_id: document.getElementById("clientId").value,
+    insu: document.getElementById("insu").value,
+    date: document.getElementById("clientDate").value,
+    service: document.getElementById("service").value,
+    user: document.getElementById("userId").value,
+    tm_type: document.getElementById("tm_type").value,
+    tm_item: document.getElementById("tm_item").value,
+    unityp: document.getElementById("unityp").value,
+    cat: document.getElementById("cat").value,
+  };
 
-      // Check required fields
-      if (!data.client_id || !data.date || !data.service || !data.user) {
-        throw new Error("Please fill all required fields.");
-      }
+  try {
+    if (!data.client_id || !data.date || !data.service || !data.user) {
+      throw new Error("Please fill all required fields.");
+    }
 
-      // Convert to x-www-form-urlencoded format
-      const formData = new URLSearchParams(data).toString();
+    const formData = new URLSearchParams(data).toString();
 
-      const response = await fetch(base_url + "app/api/insert_tm.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: formData,
-      });
+    const response = await fetch(base_url + "app/api/toggle_tm.php", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: formData,
+    });
 
-      const result = await response.json();
-      // alert(result);
+    const result = await response.json();
 
-      const alertType = result.status === "success" ? "success" : "danger";
-      resultDiv.innerHTML = `<div class="alert alert-${alertType}">${result.message}</div>`;
+    const alertType = result.status === "success" ? "success" : "danger";
+    resultDiv.innerHTML = `<div class="alert alert-${alertType}">${result.message}</div>`;
 
-      if (
-        result.status === "success" ||
-        result.message.includes("Duplicate entry")
-      ) {
-        musaBtn.innerText = "Already Submitted";
+    if (result.status === "success") {
+      if (result.action === "inserted") {
+        musaBtn.innerText = "TM Inserted ✅";
         musaBtn.classList.remove("btn-warning");
         musaBtn.classList.add("btn-success");
-        musaBtn.disabled = true;
-        fetchAndDisplayInvoiceData(
-          data.client_id,
-          data.date,
-          data.insu,
-          data.cat
-        );
-      } else {
-        musaBtn.disabled = false;
-        musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
+      } else if (result.action === "deleted") {
+        musaBtn.innerText = "TM Deleted ❌";
         musaBtn.classList.remove("btn-warning");
+        musaBtn.classList.add("btn-danger");
       }
-    } catch (error) {
-      console.error("Error:", error);
-      resultDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
-      musaBtn.disabled = false;
+
+      // Refresh any displayed invoice or data
+      fetchAndDisplayInvoiceData(
+        data.client_id,
+        data.date,
+        data.insu,
+        data.cat
+      );
+    } else {
       musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
       musaBtn.classList.remove("btn-warning");
     }
+
+    musaBtn.disabled = false;
+  } catch (error) {
+    resultDiv.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+    musaBtn.disabled = false;
+    musaBtn.innerText = "TICKET MODERATEUR ( TM-MUSA )";
+    musaBtn.classList.remove("btn-warning");
+  }
+});
+async function updateTmButtonState() {
+  const client_id = document.getElementById("clientId").value;
+  const item = document.getElementById("tm_item").value;
+  const date = document.getElementById("clientDate").value;
+
+  const params = new URLSearchParams({
+    client_id: client_id,
+    tm_item: item,
+    date: date
   });
+
+  const res = await fetch(base_url + `app/api/check_tm_status.php?${params.toString()}`);
+  const json = await res.json();
+
+  if (json.exists && !json.deleted) {
+    musaBtn.innerText = "TM Present - Click to Delete";
+    musaBtn.classList.add("btn-success");
+  } else {
+    musaBtn.innerText = "TM Not Present - Click to Insert";
+    musaBtn.classList.add("btn-primary");
+  }
+}
+
+
 });

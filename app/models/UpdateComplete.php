@@ -271,26 +271,18 @@ class Complete
 		}
 	}
 
-	public function checkTmExists($client_id, $item, $date)
-	{
-		try {
-			$sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date AND deleted = 0";
-			$stmt = $this->db->prepare($sql);
-			$stmt->execute([
-				':client_id' => $client_id,
-				':item' => $item,
-				':date' => $date
-			]);
+	public function tmExists($client_id, $item, $date)
+{
+    $sql = "SELECT COUNT(*) FROM orders WHERE client_id = :client_id AND item = :item AND date = :date AND deleted = 0";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([
+        ':client_id' => $client_id,
+        ':item' => $item,
+        ':date' => $date
+    ]);
+    return $stmt->fetchColumn() > 0;
+}
 
-			if ($stmt->fetchColumn() > 0) {
-				return ['status' => 'exists'];
-			} else {
-				return ['status' => 'not_found'];
-			}
-		} catch (Exception $e) {
-			return ['status' => 'error', 'message' => $e->getMessage()];
-		}
-	}
 	public function deleteTm()
 	{
 		$this->db->beginTransaction();
@@ -331,6 +323,10 @@ class Complete
 		}
 	}
 	
+public function getDb()
+{
+    return $this->db;
+}
 
 
 }
