@@ -1309,7 +1309,7 @@ $(document).ready(function () {
   // tm-musa
   // document.addEventListener("DOMContentLoaded", function () {
   const musaBtn = document.getElementById("musaBtnTm");
-  const resultDiv = document.getElementById("result");
+  const resultDiv = document.getElementById("resultDiv");
 
   if (!musaBtn) {
     console.warn("musaBtnTm not found in the DOM.");
