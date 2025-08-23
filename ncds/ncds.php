@@ -267,4 +267,50 @@ include 'php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabButtons = document.querySelectorAll('#v-pills-tab button');
+        const tabContent = document.getElementById('v-pills-tabContent');
+
+        // Function to set active tab
+        function setActiveTab(tabId) {
+            const tabButton = document.getElementById(tabId + '-tab');
+            const tabPane = document.getElementById(tabId);
+
+            if (tabButton && tabPane) {
+                // Remove active from all buttons and panes
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+
+                // Add active to the selected button and pane
+                tabButton.classList.add('active');
+                tabButton.setAttribute('aria-selected', 'true');
+                tabPane.classList.add('show', 'active');
+            }
+        }
+
+        // On page load, check for a stored active tab
+        const storedActiveTabId = localStorage.getItem('activeTabId');
+        if (storedActiveTabId) {
+            setActiveTab(storedActiveTabId);
+        } else {
+            // If no tab is stored, ensure the default one is active
+            setActiveTab('v-pills-home');
+        }
+
+        // Add event listener for tab clicks
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+                localStorage.setItem('activeTabId', targetTabId);
+            });
+        });
+    });
+</script>
+
 </html>

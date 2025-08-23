@@ -11,8 +11,10 @@ $error   = '';
 $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
   strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
-function getAppointmentsByYear($client_id, $year)
-{
+$isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+          strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
+function getAppointmentsByYear($client_id, $year) {
   require_once '../link2.php';
   $database = new Database();
   $conn     = $database->connect();
