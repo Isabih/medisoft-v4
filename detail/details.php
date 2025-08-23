@@ -141,7 +141,7 @@ $service = $service1 ? $service1 : $service2;
 								} else {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
 									echo'<div id="resultDiv" class="mt-2"></div>';
-									echo'<button id="deleteTmBtn" type="button" name= "del-tm-musa" class="btn btn-danger m-2">Delete TM</button>';
+									// echo'<button id="deleteTmBtn" type="button" name= "del-tm-musa" class="btn btn-danger m-2">Delete TM</button>';
 								}
 								?>
 
