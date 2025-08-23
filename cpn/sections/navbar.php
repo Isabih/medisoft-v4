@@ -106,8 +106,9 @@
 							<th>Name</th>
 							<th>UPID</th>
 							<th>NIDA</th>
-							<th>Sex</th>
 							<th>AGE</th>
+							<th>Sex</th>
+							<th>Date</th>
 							<th>Action</th>
 						</tr>
 					</thead>
