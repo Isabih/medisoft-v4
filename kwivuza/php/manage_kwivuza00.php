@@ -824,16 +824,39 @@ function showButtons2($id, $date, $column)
         <!-- <img src="../img/verified.png" width="45" height="45"> -->
       </button>&emsp;
 
-      <?php
-      $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id");
-      while ($row_vouch = mysqli_fetch_array($resultc)) {
-        $vouch = $row_vouch['voucher_rssb'];
-      }
-      if ($vouch == 0) {
-      ?>
-        <input type="text" id="voucher" class="" placeholder="voucher" style="height:35px;width:75px;border-radius:4px;background:white;box-shadow: inset 0 2px 4px #ccc;" value="">&emsp;
-        <button style="height:35px;width:45px;border-radius:4px;background:#09d;" onclick="updateVouch(<?php echo $id; ?>,<?php echo $datez; ?>),searchPatient('<?php echo $date; ?>','PATIENT_DATE')">
-          <i class="fa fa-save"></i>
+        <?php
+        $resultc = mysqli_query($con, "SELECT voucher_rssb FROM orders WHERE date = '$date' AND client_id=$id");
+        while ($row_vouch = mysqli_fetch_array($resultc)) {
+          $vouch = $row_vouch['voucher_rssb'];
+        }
+        if ($vouch == 0) {
+          ?>
+          <input type="text" id="voucher" class="" placeholder="voucher" style="height:35px;width:75px;border-radius:4px;background:white;box-shadow: inset 0 2px 4px #ccc;" value="">&emsp;
+          <button style="height:35px;width:45px;border-radius:4px;background:#09d;" onclick="updateVouch(<?php echo $id; ?>,<?php echo $datez; ?>),searchPatient('<?php echo $date; ?>','PATIENT_DATE')">
+            <i class="fa fa-save"></i>
+          </button>
+          <?php 
+        } else { 
+          ?>
+          <button class="print" onclick="searchPatient('<?php echo $date; ?>','PATIENT_DATE')">
+            <i class="fa fa-arrow-right"></i>&emsp;Next
+          </button>
+          <?php 
+        } 
+        ?>
+
+        <button class="print">
+          <?php
+          require('../../link1.php');
+          $retval = mysqli_query($con, "SELECT MAX(voucher_no) AS voucher FROM orders WHERE client_id=$id AND date='$date'");
+          if (!$retval) {
+            die('Could not get data: ' . mysqli_error($con));
+          }
+          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $vn = $row['voucher'];
+            echo '&nbsp;<a href="../form_copy_nurse.php?client_id=' . $id . '&date=' . $date . '&vn=' . $vn . '" target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a>';
+          }
+          ?>
         </button>
       <?php
       } else {
