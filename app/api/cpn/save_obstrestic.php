@@ -65,7 +65,6 @@ try {
 		// ✅ Handle cpns_2 separately (only specific fields)
 		$stmt2 = $dbh->prepare("INSERT INTO cpns_2 (client_id, contact, pofa, risk, urinary, created_at)
 			VALUES (:client_id, :contact, :pofa, :risk, :urinary, NOW())
-			ON DUPLICATE KEY UPDATE contact = VALUES(contact),pofa = VALUES(pofa),risk = VALUES(risk),urinary = VALUES(urinary),updated_at = NOW()
 		");
 
 		$stmt2->execute([
