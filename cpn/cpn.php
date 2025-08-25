@@ -2,13 +2,30 @@
 <html lang="en">
 <?php
 session_start();
+
+if (!$_SESSION['valid_user']) {
+	header("Location: ../login.php");
+	exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: ../logout.php");
+	}
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
-
-include __DIR__ . '/../link.php';
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(1 | 0);
+include '../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once(__DIR__ . '/../app/api/get_one_client_info.php');
+include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -79,128 +96,15 @@ include __DIR__ . '/php/fun-opd.php';
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            Zone:
-                            <input type="radio" name="zone_selection" id="pcm39"
-                                onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            HZ:
-                            <input type="radio" name="zone_selection" id="pcm40"
-                                onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            HD:
-                            <input type="radio" name="zone_selection" id="pcm41"
-                                onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            <script>
-                                // Function to update zone selection via API.
-                                function updateZoneSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: base_url + "../APIs/opd/updateZoneSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("Zone selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating zone selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing zone selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: base_url + "../APIs/opd/updateZoneSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='zone_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving zone selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                            </script>
-                            ,&nbsp;&nbsp;
-                            Poids:
-                            <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-                            NC:
-                            <input type="radio" name="nac_selection" id="pcm2"
-                                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            AC:
-                            <input type="radio" name="nac_selection" id="pcm3"
-                                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                            <script>
-                                // Function to update NAC selection via API.
-                                function updateNACSelection(selectedValue, date, client, service) {
-                                    $.ajax({
-                                        url: base_url + "../APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "value=" + selectedValue +
-                                            "&date=" + date +
-                                            "&client=" + client +
-                                            "&service=" + service +
-                                            "&type=radio",
-                                        success: function(response) {
-                                            console.log("NAC selection updated: " + response.message);
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            alert("Error updating NAC selection: " + errorThrown);
-                                        }
-                                    });
-                                }
-
-                                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                                $(document).ready(function() {
-                                    $.ajax({
-                                        url: base_url + "../APIs/opd/updateNACSelection.php",
-                                        type: "GET",
-                                        data: "action=get" +
-                                            "&date=" + "<?= $date_opd ?>" +
-                                            "&client=" + "<?= $code ?>" +
-                                            "&service=" + "<?= $service ?>",
-                                        success: function(response) {
-                                            if (response.status === 'success' && response
-                                                .selected !== null) {
-                                                $("input[name='nac_selection'][id='pcm" + response
-                                                    .selected + "']").prop("checked", true);
-                                            }
-                                        },
-                                        error: function(jXHR, textStatus, errorThrown) {
-                                            console.log("Error retrieving NAC selection: " +
-                                                errorThrown);
-                                        }
-                                    });
-                                });
-                            </script>
-                            ,&nbsp;&nbsp;
-                            Taille:
-                            <?= input_box($link, 8, $code, $date, 45, $service); ?>,
-                            Temperature:
-                            <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-                            Tension:
-                            <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-                            ?>&nbsp;,
-                            Oxygen:
-                            <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-                            Transferée par CHW:
-                            Oui
-                            <?= check_box($link, 1, '', $code, $date, $service); ?>
-                            </form>
+                            <?php include_once(__DIR__ . '/../app/views/cpn_form.php');
+                            ?>
                         </label>
                     </div>
-                    <div class="m-2" style="width:85% !important;">
-                        <?php include __DIR__ . '/./plaintes.php' ?>
+                    <div class="row m-2 d-flex justify-content-between align-items-center rounded">
+                        <?php include './plaintes.php' ?>
+                        <div class="col-md-5 p-2 rounded text-center">
+                            <?php echo 'Adrress( District: ' . $district . '; Sector: ' . $sector . '; Cellule: ' . $cell . '; Village: ' . $vill . ' )'; ?>
+                        </div>
                     </div>
                 </div>
                 <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
@@ -227,7 +131,10 @@ include __DIR__ . '/php/fun-opd.php';
                             ?>
                         </div>
                         <div class="col-md-9 d-flex justify-content-end flex-wrap">
-                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
+                            <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+                                (RHIE)</button>
+                            <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">CPN
+                                Follow Up</button>
                             <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
                                 class="btn btn-secondary position-relative m-2">
                                 Fiche MUSA
@@ -239,7 +146,14 @@ include __DIR__ . '/php/fun-opd.php';
                             <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
                                 data-bs-target="#drsNoteModal">Dr's Note</button>
                             <button class="btn btn-info position-relative m-2">Edit</button>
-                            <button class="btn btn-warning position-relative m-2">Complete</button>
+                          <form action="../app/views/complete_token.php" method="post">
+								<input type="hidden" name="client_id" value="<?= $code ?>">
+								<input type="hidden" name="date" value="<?= $date ?>">
+								<input type="hidden" name="service" value="<?= $service ?>">
+								<button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+									Complete
+								</button>
+							</form>
                         </div>
 
                     </div>
@@ -260,15 +174,15 @@ include __DIR__ . '/php/fun-opd.php';
 
                             <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                                aria-controls="v-GroupName2Div" aria-selected="false">accompaniment</button>
+                                aria-controls="v-GroupName2Div" aria-selected="false">Accompaniment</button>
 
                             <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                                aria-controls="v-GroupName3Div" aria-selected="false">1st contact</button>
+                                aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
 
-                            <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
+                            <!-- <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button>
+                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button> -->
 
                             <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName5Div" type="button" role="tab"
@@ -280,9 +194,6 @@ include __DIR__ . '/php/fun-opd.php';
 
                             <div class="nav-link mb-1">
                                 <?php include_once(__DIR__ . '/components/itbn.php'); ?>
-
-                              
-
                             </div>
                             <button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
                                 data-bs-target="#v-GroupName7Div" type="button" role="tab"
@@ -304,59 +215,45 @@ include __DIR__ . '/php/fun-opd.php';
                                 ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                                aria-labelledby="v-GroupName1Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <?php include __DIR__ . '/patient-dashboard.php' ?>
-                                </section>
+                                aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
+                                <?php
+                                require_once __DIR__ . '/components/obstretic_history.php';     ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                                aria-labelledby="v-GroupName2Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <?php include __DIR__ . '/nurse-dashboard.php' ?>
-                                    </div>
-                                </section>
+                                aria-labelledby="v-GroupName2Div-tab" style="height: 320px;"> <br>
+                                <?php
+                                require_once __DIR__ . '/components/accompaniment.php';   ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                                aria-labelledby="v-GroupName3Div-tab" style="height: auto;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include __DIR__ . '/./appoitment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
+                                aria-labelledby="v-GroupName3Div-tab" style="height: 500px;"> <br>
+                                <?php
+                                require_once __DIR__ . '/components/1st_contact.php'; ?>
                             </div>
-                            <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 680px;overflow-x: hidden;">
-                                <section class="questions">
-                                    <div class="row">
-                                        <div class="col-md-12 ">
-                                            <?php include __DIR__ . '/appointments/set-appointment.php' ?>
-                                        </div>
-                                    </div>
-                                </section>
-                            </div>
+                            <!-- <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
+                                aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
+                                <?php
+                                require_once __DIR__ . '/components/other_contact.php'; ?>
+                            </div> -->
                             <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
-                                aria-labelledby="v-GroupName5Div-tab" style="height: 220px;">
+                                aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/ppfp_counselling.php';  ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
-                                aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
+                                aria-labelledby="v-GroupName6Div-tab" style="height: 320px;">
                                 <?php
                                 require_once __DIR__ . '/components/vaccination.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
-                                aria-labelledby="v-GroupName7Div-tab" style="height: 220px;">
-                            <?php
+                                aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
+                                <?php
                                 require_once __DIR__ . '/components/hiv_testing.php'; ?>
                             </div>
                             <div class="tab-pane fade" id="v-GroupName8Div" role="tabpanel"
-                                aria-labelledby="v-GroupName8Div-tab" style="height: 220px;">
-                               <?php
-                                require_once __DIR__ . '/components/observation.php'; ?>    
+                                aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
+                                <?php
+                                require_once __DIR__ . '/components/observation.php'; ?>
                             </div>
 
                             <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
@@ -376,50 +273,137 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const tabButtons = document.querySelectorAll('#v-pills-tab button');
-        const tabContent = document.getElementById('v-pills-tabContent');
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('obstetricForm');
+    const feedback = document.getElementById('feedback');
 
-        // Function to set active tab
-        function setActiveTab(tabId) {
-            const tabButton = document.getElementById(tabId + '-tab');
-            const tabPane = document.getElementById(tabId);
+    const urlParams = new URLSearchParams(window.location.search);
+    const clientId = urlParams.get('client_id');
 
-            if (tabButton && tabPane) {
-                // Remove active from all buttons and panes
-                tabButtons.forEach(btn => {
-                    btn.classList.remove('active');
-                    btn.setAttribute('aria-selected', 'false');
-                });
-                document.querySelectorAll('.tab-pane').forEach(pane => {
-                    pane.classList.remove('show', 'active');
-                });
+    // Set hidden input (if exists)
+    const clientInput = document.getElementById('client_id');
+    if (clientInput && clientId) {
+        clientInput.value = clientId;
+    }
 
-                // Add active to the selected button and pane
-                tabButton.classList.add('active');
-                tabButton.setAttribute('aria-selected', 'true');
-                tabPane.classList.add('show', 'active');
-            }
-        }
-
-        // On page load, check for a stored active tab
-        const storedActiveTabId = localStorage.getItem('activeTabId');
-        if (storedActiveTabId) {
-            setActiveTab(storedActiveTabId);
-        } else {
-            // If no tab is stored, ensure the default one is active
-            setActiveTab('v-pills-home');
-        }
-
-        // Add event listener for tab clicks
-        tabButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
-                localStorage.setItem('activeTabId', targetTabId);
+    // Auto-fetch and populate saved data
+    if (clientId) {
+        fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    const savedData = data.data;
+                    Object.entries(savedData).forEach(([key, value]) => {
+                        const input = form.querySelector(`[name="${key}"]`);
+                        if (input) {
+                            if (input.type === 'radio' || input.type === 'checkbox') {
+                                const match = form.querySelector(`[name="${key}"][value="${value}"]`);
+                                if (match) match.checked = true;
+                            } else {
+                                input.value = value;
+                            }
+                        }
+                    });
+                }
             });
-        });
+    }
+
+    // Submit on input change
+    form.querySelectorAll('input, select').forEach(element => {
+        element.addEventListener('change', submitForm);
     });
+
+    function submitForm() {
+        const formData = new FormData(form);
+        const jsonData = {};
+
+        formData.forEach((value, key) => {
+            jsonData[key] = value;
+        });
+
+        if (!jsonData.client_id && clientId) {
+            jsonData.client_id = clientId;
+        }
+
+        if (!jsonData.client_id) {
+            showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
+            return;
+        }
+
+        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(jsonData)
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return response.text();
+        })
+        .then(text => {
+            try {
+                const data = JSON.parse(text);
+                if (data.success) {
+                    showFeedback('✅ ' + data.message, 'success');
+                } else {
+                    showFeedback('❌ ' + data.message, 'danger');
+                }
+            } catch (err) {
+                showFeedback('❌ Invalid server response.', 'info');
+            }
+        })
+        .catch(error => {
+            showFeedback('❌ Error submitting data.', 'info');
+        });
+    }
+
+    function showFeedback(message, type) {
+        feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        setTimeout(() => {
+            feedback.innerHTML = '';
+        }, 3000);
+    }
+
+    // -----------------------------
+    // DPA & AGE GESTATION Calculation (with auto-save)
+    // -----------------------------
+    const ddrInput = document.getElementById('ddr'); // Date of last menstruation
+    const dpaInput = document.getElementById('dpa'); // Due date
+    const ageGestationInput = document.getElementById('age_gestation'); // Gestational age in weeks
+
+    function calculateDates() {
+        const ddrDate = new Date(ddrInput.value);
+        if (isNaN(ddrDate)) return; // Invalid date
+
+        let dpaDate = new Date(ddrDate);
+        const month = ddrDate.getMonth(); // 0 = January
+
+        if (month >= 0 && month <= 2) {
+            // Jan - Mar: Add 9 months, 7 days
+            dpaDate.setMonth(dpaDate.getMonth() + 9);
+            dpaDate.setDate(dpaDate.getDate() + 7);
+        } else {
+            // Apr - Dec: Subtract 3 months, add 7 days
+            dpaDate.setMonth(dpaDate.getMonth() - 3);
+            dpaDate.setDate(dpaDate.getDate() + 7);
+        }
+
+        dpaInput.value = dpaDate.toISOString().split('T')[0];
+
+        const today = new Date();
+        const diffWeeks = Math.floor((today - ddrDate) / (1000 * 60 * 60 * 24 * 7));
+        ageGestationInput.value = diffWeeks;
+
+        // Auto-save after calculating
+        submitForm();
+    }
+
+    ddrInput.addEventListener('change', calculateDates);
+
+    // Auto-trigger if pre-filled (e.g., editing existing record)
+    if (ddrInput.value) calculateDates();
+});
 </script>
+
 
 
 

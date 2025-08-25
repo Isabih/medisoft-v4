@@ -12,8 +12,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
             aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
-            type="button" role="tab" aria-controls="nav-med"
+        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"  type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-consum-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum"
@@ -127,7 +126,11 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             ?>
         </form>
     </div>
-    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+    <!-- in the belloa div let it be scrollable -->
+
+    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab"
+     style="max-height: 200px; overflow-y: auto;">
+
         <form id="orderDrugForm">
             <div class="d-flex">
                 <input type="text" name="item_poso" id="searchDrugs" class="col-5 form-control border border-success"

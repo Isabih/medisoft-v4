@@ -9,7 +9,7 @@
 <body>
         <?php
         $bigt = 0;
-        $products1 = "SELECT DISTINCT receipt_id, client_id, client_name FROM receipt WHERE date='$date' AND active NOT IN(0,2)";
+        $products1 = "SELECT DISTINCT receipt_id, client_id, order_id FROM receipts WHERE receipt_date='$date' AND active NOT IN(0,2)";
         $retval1 = mysqli_query($link, $products1);
         if (! $retval1) {
                 die('Could not get data: ' . mysqli_error($link));

@@ -48,7 +48,7 @@ include(__DIR__ . '/../link.php');
           echo '<tr>';
           echo '<td>' . $i . '</td>';
           echo '<td>' . $d . '</td>';
-          $ra = "SELECT count(diag_id) AS c FROM diags,diag_client,patients WHERE patients.client_id=diag_client.client_id AND diag_client.diag_id=diags.id AND diag_id=$id AND sex='M' AND datediff(diag_client.date,age) <= 7 AND diag_client.date BETWEEN '$d1' AND '$d2'";
+          $ra = "SELECT count(diag_id) AS c FROM diags,diag_client,patients WHERE patients.client_id=diag_client.client_id AND diag_client.diag_id=diags.id AND diag_id=$id AND sex=1 AND datediff(diag_client.date,age) <= 7 AND diag_client.date BETWEEN '$d1' AND '$d2'";
           $rta = mysqli_query($link, $ra);
           if (!$rta) {
             die('Error ' . mysqli_error($link));
@@ -59,7 +59,7 @@ include(__DIR__ . '/../link.php');
             echo '<td>' . $t . '</td>';
           }
 
-          $ra = "SELECT count(diag_id) AS c FROM diags,diag_client,patients WHERE patients.client_id=diag_client.client_id AND diag_client.diag_id=diags.id AND diag_id=$id AND sex='F' AND datediff(diag_client.date,age) <= 7 AND diag_client.date BETWEEN '$d1' AND '$d2'";
+          $ra = "SELECT count(diag_id) AS c FROM diags,diag_client,patients WHERE patients.client_id=diag_client.client_id AND diag_client.diag_id=diags.id AND diag_id=$id AND sex=2 AND datediff(diag_client.date,age) <= 7 AND diag_client.date BETWEEN '$d1' AND '$d2'";
           $rta = mysqli_query($link, $ra);
           if (!$rta) {
             die('Error ' . mysqli_error($link));
