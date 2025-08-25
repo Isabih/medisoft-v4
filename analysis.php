@@ -248,7 +248,12 @@ while ($row = mysqli_fetch_assoc($result)) {
     $grand_total += round($cost);
 
 
-    echo "<tr><td><center>$i</center></td><td>$item_name</td><td><center>$qty</center></td><td><center><strong>$cost</strong></center></td></tr>";
+    echo "<tr>
+    <td><center>$i</center></td>
+    <td>$item_name</td>
+    <td><center>$qty</center></td>
+    <td><center><strong>". number_format( $cost,2) ."</strong></center></td>
+    </tr>";
 }
 
 // Show totals
