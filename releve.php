@@ -228,12 +228,12 @@ $total_general = $total_en_caisse + $total_reste;
 
 		<tr bgcolor="#CCCCCC">
     <td colspan="6"><strong>Total en Caisse</strong></td>
-    <td><strong><?php echo number_format($total_en_caisse, 0); ?> FRW</strong></td>
+    <td><strong><?php echo number_format($total_en_caisse, 2); ?> FRW</strong></td>
     <td></td>
 </tr>
 <tr>
     <td colspan="6">Dette</td>
-    <td><?php echo number_format($total_reste, 0); ?> FRW</td>
+    <td><?php echo number_format($total_reste, 2); ?> FRW</td>
     <td></td>
 </tr>
 <tr bgcolor="#CCCCCC">
