@@ -125,16 +125,17 @@ function getLabValue(array $labs, array $keys): string {
         $labs = isset($allLabs['diabetes']) && is_array($allLabs['diabetes'])
             ? $allLabs['diabetes']
             : $allLabs;
-        //      if ($m === 12) {
+        //      if ($m === 3) {
         //     echo '<pre style="background:#ffe;">';
-        //     echo "🧪 DEBUG Month 12, monthlyLabResults[12]:\n";
-        //     var_dump($monthlyLabResults[12]);
-        //     echo "🧪 Labs in use for Month 12:\n";
+        //     echo "🧪 DEBUG Month 3, monthlyLabResults[3]:\n";
+        //     var_dump($monthlyLabResults[3]);
+        //     echo "🧪 Labs in use for Month 3:\n";
         //     var_dump($labs);
         //     echo '</pre>';
         // }
 
         $hba1c       = getLabValue($labs, ['hemoglobin', 151]);
+        // $hba1c       = getLabValue($labs, ['HBA1C', 169, 'hba1c']);
         $creatinine  = getLabValue($labs, ['creatinine', 141]);
         $proteinurie = getLabValue($labs, ['proteinuries', 167]);
         $fondOeil    = getLabValue($labs, ["fond d oeil", 168]);

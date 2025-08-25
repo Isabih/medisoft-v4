@@ -216,7 +216,7 @@ switch ($facmonth) {
         LEFT JOIN patients p ON o.client_id = p.patient_id
         LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
-        WHERE o.client_id=p.patient_id  AND o.period='$period' AND o.date='$date' AND i.insurance='MUSA' AND (o.insured=1 OR o.item='MUSA-TM') ORDER BY o.date ASC ";
+        WHERE o.client_id=p.patient_id  AND o.period='$period' AND o.date='$date' AND i.insurance='MUSA' AND (o.insured=1 OR o.item='MUSA-TM') AND o.deleted=0 ORDER BY o.date ASC ";
         $retvalfac1 = mysqli_query($link, $facture1);
         if (! $retvalfac1) {
           die('Could not get data: ' . mysqli_error($link));
@@ -257,7 +257,7 @@ switch ($facmonth) {
           $acc = 0;
           $cat = 0;
 
-          $facture = "SELECT * FROM orders WHERE client_id=$code AND date='$date'";
+          $facture = "SELECT * FROM orders WHERE client_id=$code AND date='$date' and orders.deleted=0";
           $retvalfac = mysqli_query($link, $facture);
           if (! $retvalfac) {
             die('Could not get data: ' . mysqli_error($link));
@@ -273,7 +273,7 @@ switch ($facmonth) {
             }
 
 
-            if ($rowfac['insured'] == 1) {
+            if ($rowfac['insured'] == 1 ) {
               $dt = $rowfac['type'];
               if ($rowfac['type'] == 'consultation') {
                 $cons = $rowfac['quantity'] * $rowfac['unityp'];

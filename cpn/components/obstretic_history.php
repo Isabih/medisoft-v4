@@ -30,15 +30,14 @@
       <section class="form-section">
         <div class="row">
           <div class="col-md-3">
-            <!-- Replace with actual client ID from PHP -->
-            <!-- <input type="hidden" value="<?= $code ?>" id="client_id" name="client_id" required> -->
+            
 
             <select class="form-control mb-2" id="martial_status" name="martial_status" required>
               <option value="" selected>-- Select marital status--</option>
-              <option value="1">Single</option>
-              <option value="2">Married</option>
-              <option value="3">Divorced</option>
-              <option value="4">Widower</option>
+              <option value="0">Single</option>
+              <option value="1">Married</option>
+              <option value="2">Divorced</option>
+              <option value="3">Widower</option>
             </select>
 
             <input type="null" class="form-control mb-2" id="gestite" name="gestite" placeholder="Gestite" required>
@@ -66,9 +65,12 @@
           </div>
 
           <div class="col-md-3">
-            <input type="number" class="form-control mb-2" id="ddr" name="ddr" placeholder="DDR" required>
-            <input type="number" class="form-control mb-2" id="dpa" name="dpa" placeholder="DPA" required>
-            <input type="number" class="form-control mb-2" id="age_gestation" name="age_gestation" placeholder="Age gestation" required>
+            <label for="ddr">DDR</label>
+            <input type="date" class="form-control mb-2" id="ddr" name="ddr"  required>
+            <label for="dpa">DPA</label>
+           <input type="date" class="form-control mb-2" id="dpa" name="dpa" readonly>
+           <label for="age_gestation">age gestation</label>
+           <input type="number" class="form-control mb-2" id="age_gestation" name="age_gestation" readonly>
           </div>
         </div>
       </section>
@@ -77,87 +79,92 @@
     </form>
   </div>
 
-  <script>
-    const form = document.getElementById('obstetricForm');
-    const feedback = document.getElementById('feedback');
+<script>
+window.addEventListener("DOMContentLoaded", async () => {
+  const form = document.getElementById("obstetricForm");
+  const feedbackDiv = document.getElementById("feedback");
+  const urlParams = new URLSearchParams(window.location.search);
+  const clientId = urlParams.get("client_id");
 
-    // Get client_id from URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const clientId = urlParams.get('client_id');
+  if (!clientId) {
+    feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Missing client ID in URL.</div>`;
+    form.querySelectorAll("input, select, textarea").forEach(el => el.disabled = true);
+    return;
+  }
 
-    console.log('Client ID from URL:', clientId);
+  // 1️⃣ Fetch previously saved obstetric data
+  try {
+    const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const result = await res.json();
 
-    // Set client_id into the hidden input if it exists
-    const clientInput = document.getElementById('client_id');
-    if (clientInput && clientId) {
-      clientInput.value = clientId;
-    }
-
-    form.querySelectorAll('input, select').forEach(element => {
-      element.addEventListener('change', submitForm);
-    });
-
-    function submitForm() {
-      const formData = new FormData(form);
-      const jsonData = {};
-
-      formData.forEach((value, key) => {
-        jsonData[key] = value;
+    if (result.success && result.data) {
+      const savedData = result.data;
+      Object.entries(savedData).forEach(([key, value]) => {
+        const input = form.querySelector(`[name="${key}"]`);
+        if (!input) return;
+        if (input.type === "radio" || input.type === "checkbox") {
+          const match = form.querySelector(`[name="${key}"][value="${value}"]`);
+          if (match) match.checked = true;
+        } else {
+          input.value = value;
+        }
       });
+    } else {
+      feedbackDiv.innerHTML = `<div class="alert alert-info">ℹ No previous data found for this client.</div>`;
+    }
+  } catch (err) {
+    console.error("Error loading obstetric data:", err);
+    feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Could not load saved data.</div>`;
+  }
 
-      // Inject client_id from URL in case it's not in the formData
-      if (!jsonData.client_id && clientId) {
-        jsonData.client_id = clientId;
-      }
+  // 2️⃣ Auto-save observation only (debounced)
+  const textarea = document.getElementById("observation");
+  if (textarea) {
+    let lastValue = textarea.value.trim();
 
-      if (!jsonData.client_id) {
-        showFeedback('❌ Missing client_id. Cannot submit.', 'danger');
-        return;
-      }
+    const debounce = (func, delay) => {
+      let timer;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => func.apply(this, args), delay);
+      };
+    };
 
-      console.log('Sending JSON:', jsonData);
+    const autoSave = debounce(() => {
+      const currentValue = textarea.value.trim();
+      if (currentValue === "" || currentValue === lastValue) return;
 
-      fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(jsonData)
+      fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_id: clientId,
+          observation: currentValue
         })
+      })
         .then(response => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          return response.text();
+          if (!response.ok) throw new Error("HTTP error " + response.status);
+          return response.json();
         })
-        .then(text => {
-          try {
-            const data = JSON.parse(text);
-            console.log('Response:', data);
-            if (data.success) {
-              showFeedback('✅ ' + data.message, 'success');
-            } else {
-              showFeedback('❌ ' + data.message, 'danger');
-            }
-          } catch (err) {
-            console.error('Invalid JSON response:', text);
-            showFeedback('❌ Server returned invalid JSON.', 'info');
+        .then(data => {
+          if (data.success) {
+            lastValue = currentValue;
+            feedbackDiv.innerHTML = `<div class="alert alert-success">Observation saved ✔️</div>`;
+          } else {
+            feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Saving failed."}</div>`;
           }
         })
         .catch(error => {
-          console.error('Fetch error:', error);
-          showFeedback('❌ Error submitting data. Please try again.', 'info');
+          console.error("Auto-save error:", error);
+          feedbackDiv.innerHTML = `<div class="alert alert-danger">Connection error. Please try again later.</div>`;
         });
-    }
+    }, 1500);
 
-    function showFeedback(message, type) {
-      feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-      setTimeout(() => {
-        feedback.innerHTML = '';
-      }, 3000);
-    }
-  </script>
-
+    textarea.addEventListener("input", autoSave);
+  }
+});
+</script>
 
 </body>
 

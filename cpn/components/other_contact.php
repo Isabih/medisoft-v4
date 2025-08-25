@@ -1,87 +1,56 @@
+<div class="container mt-2">
+  <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Conducts Form</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-  <style>
-    .form-section { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 15px; }
-    .feedback { margin-top: 10px; }
-  </style>
-</head>
-<body>
-
-<div class="container mt-4">
-  <form id="conductForm">
-    <!-- Hidden client_id -->
-    <input type="hidden" id="client_id" value="<?= htmlspecialchars($_GET['client_id'] ?? '') ?>">
-
-    <section class="form-section">
+  <form id="healthInfoForm">
+    <section class="questions">
       <div class="row">
-        <div class="col-md-4">
+        <div class="col-md-5">
           <label for="contact" class="font-weight-bold">Conduct</label>
           <select class="form-control mt-2" id="contact" name="contact" required>
             <option value="">-- Select conduct --</option>
-            <option value="2">2nd conduct</option>
-            <option value="3">3rd conduct</option>
-            <option value="4">4th conduct</option>
-            <option value="5">5th conduct</option>
-            <option value="6">6th conduct</option>
-            <option value="7">7th conduct</option>
-            <option value="8">8th conduct</option>
+            <option value="2">second conduct</option>
+            <option value="3">third conduct</option>
+            <option value="4">forth conduct</option>
+            <option value="5">fifth conduct</option>
+            <option value="6">sixth conduct</option>
+            <option value="7">seventh conduct</option>
+            <option value="8">eighth conduct</option>
           </select>
+        </div>
+
+        <div class="col-md-4">
+          <label>Risk factors</label>
+          <textarea name="risk" id="risk" class="form-control" required></textarea>
+        </div>
+
+        <div class="col-md-3">
+          <label>Urinary infection</label><br>
+          N <input type="radio" name="urinary" value="0">
+          P <input type="radio" name="urinary" value="1"><br>
+
+          <label class="mt-2">Provision of folic acid</label><br>
+          N <input type="radio" name="pofa" value="0">
+          Y <input type="radio" name="pofa" value="1">
         </div>
       </div>
     </section>
 
-    <div id="feedback" class="feedback"></div>
+    <section class="form-section mt-3">
+      <table id="historyTable" class="table table-bordered table-sm bg-white">
+        <thead>
+          <tr style="font-size: small;">
+            <th>Date</th>
+            <th>Contact number</th>
+            <th>Risk factor</th>
+            <th>Provision of folic acid</th>
+            <th>Urinary infection</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
   </form>
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('conductForm');
-    const feedbackEl = document.getElementById('feedback');
 
-    form.addEventListener('change', () => {
-      const clientId = document.getElementById('client_id').value;
-      const contact = document.getElementById('contact').value;
 
-      if (!clientId || !contact) return;
-
-      const payload = JSON.stringify({ client_id: clientId, contact });
-
-      fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: payload
-      })
-      .then(res => res.text())
-      .then(text => {
-        try {
-          const data = JSON.parse(text);
-          if (data.success) {
-            showFeedback(`✅ ${data.message}`, 'success');
-          } else {
-            showFeedback(`❌ ${data.message}`, 'danger');
-          }
-        } catch (err) {
-          console.error('Invalid JSON:', text);
-          showFeedback('❌ Server returned invalid JSON.', 'warning');
-        }
-      })
-      .catch(err => {
-        console.error('Fetch error:', err);
-        showFeedback('❌ Error submitting form. Try again.', 'danger');
-      });
-    });
-
-    function showFeedback(message, type) {
-      feedbackEl.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-    }
-  });
-</script>
-
-</body>
-</html>

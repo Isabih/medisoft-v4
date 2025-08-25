@@ -228,10 +228,14 @@ function populateUpdateModal(patient) {
   document.getElementById("updateBeneficiary").value =
     patient.beneficiary || "";
   document.getElementById("updateChef").value = patient.chef || "";
+  document.getElementById("updateFamille").value = patient.famille || "";
   document.getElementById("updateAge").value = patient.age || "";
+  document.getElementById("updateSerie").value = patient.serie || "";
+  document.getElementById("updateAdherent").value = patient.adherent || "";
   document.getElementById("updateSex").value =
     patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
   document.getElementById("updateNida").value = patient.nida || "";
+  document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
   document.getElementById("updatePhone").value = patient.tel || "";
 }
 
@@ -242,10 +246,15 @@ function populateUpdateModal(patient) {
   document.getElementById("updateBeneficiary").value =
     patient.beneficiary || "";
   document.getElementById("updateChef").value = patient.chef || "";
+  document.getElementById("updateFamille").value = patient.famille || "";
   document.getElementById("updateAge").value = patient.age || "";
+  document.getElementById("updateSerie").value = patient.serie || "";
+  document.getElementById("updateAdherent").value = patient.adherent || "";
   document.getElementById("updateSex").value =
     patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
   document.getElementById("updateNida").value = patient.nida || "";
+  document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
+  document.getElementById("updateInsurance").value = patient.insurance_id || "";
   document.getElementById("updatePhone").value = patient.tel || "";
 }
 // Submit the update form
@@ -283,7 +292,7 @@ function confirmPatient(clientId) {
 // Modal HTML Injection
 function injectUpdatePatientModal() {
   const modalHTML = `
-    <div class="modal fade" id="patientUpdateModal" tabindex="-1" aria-labelledby="patientUpdateModalLabel" aria-hidden="true">
+    <div class="modal fade" id="patientUpdateModal" tabindex="-1" aria-labelledby="patientUpdateModalLabel"   aria-hidden="true">
       <div class="modal-dialog modal-lg" style="width: 80%; margin: auto;">
         <form id="updatePatientForm" class="modal-content">
           <div class="modal-header">
@@ -292,41 +301,73 @@ function injectUpdatePatientModal() {
           </div>
           <div class="modal-body">
             <input type="hidden" id="updatePatientId" name="patient_id">
-            <div class="mb-3">
-              <label for="updateBeneficiary" class="form-label">Beneficiary</label>
-              <input type="text" class="form-control" id="updateBeneficiary" name="beneficiary">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateBeneficiary" class="form-label">Beneficiary</label>
+                <input type="text" class="form-control" id="updateBeneficiary" name="beneficiary">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateFamille" class="form-label">Beneficiary ID</label>
+                <input type="text" class="form-control" id="updateFamille" name="famille">
+              </div>
+              
             </div>
-            <div class="mb-3">
-              <label for="updateChef" class="form-label">Chef</label>
-              <input type="text" class="form-control" id="updateChef" name="chef">
+
+             <div class="row">
+             <div class="col-md-6 mb-3">
+                <label for="updateChef" class="form-label">Chef</label>
+                <input type="text" class="form-control" id="updateChef" name="chef">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateInsuranceCode" class="form-label">Insurance Code</label>
+                <input type="text" class="form-control" id="updateInsuranceCode" name="insurance_code">
+              </div>
+              
             </div>
-            <div class="mb-3">
-              <label for="updateAge" class="form-label">Age</label>
-              <input type="date" class="form-control" id="updateAge" name="age">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateNida" class="form-label">NIDA</label>
+                <input type="text" class="form-control" id="updateNida" name="nida">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updatePhone" class="form-label">Phone</label>
+                <input type="text" class="form-control" id="updatePhone" name="tel">
+              </div>
             </div>
-            <div class="mb-3">
-              <label for="updateSex" class="form-label">Sex</label>
-              <select class="form-control" id="updateSex" name="sex">
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-              </select>
+            <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="updateInsurance" class="form-label">Insurance</label>
+                <select class="form-control" id="updateInsurance" name="insu_id">
+                  <!-- options populated via JavaScript -->
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateAge" class="form-label">Age</label>
+                <input type="date" class="form-control" id="updateAge" name="age">
+              </div>
             </div>
-            <div class="mb-3">
-              <label for="updateNida" class="form-label">NIDA</label>
-              <input type="text" class="form-control" id="updateNida" name="nida">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateSex" class="form-label">Sex</label>
+                <select class="form-control" id="updateSex" name="sex">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateSerie" class="form-label">Serie</label>
+                <input type="text" class="form-control" id="updateSerie" name="serie">
+              </div>
             </div>
-            <div class="mb-3">
-              <label for="updatePhone" class="form-label">Phone</label>
-              <input type="text" class="form-control" id="updatePhone" name="tel">
-            </div>
-            <div class="mb-3">
-              <label for="updateInsurance" class="form-label">Insurance</label>
-              <select class="form-control" id="updateInsurance" name="insu_id">
-                <!-- Populate dynamically via JavaScript -->
-              </select>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateAdherent" class="form-label">Adherent</label>
+                <input type="text" class="form-control" id="updateAdherent" name="adherent">
+              </div>
             </div>
           </div>
-          
+
+
           <div class="modal-footer">
             <button type="submit" class="btn btn-success">Save Changes</button>
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -361,34 +402,47 @@ function injectUpdatePatientModal() {
 
       const data = JSON.parse(text); // then try to parse
       if (data.status === "success") {
-        // alert("Patient updated successfully!");
+        alert("Patient updated successfully!");
         $("#patientUpdateModal").modal("hide");
         fetchPatients();
       } else {
-        // alert("Failed to update patient: " + (data.message || 'Unknown error'));
+        alert("Failed to update patient: " + (data.message || 'Unknown error'));
       }
     } catch (error) {
       console.error("Error updating patient:", error);
       // alert("Error updating patient.");
     }
   };
-  async function loadInsuranceOptions() {
-    const response = await fetch(base_url + "app/api/get_insurances.php");
-    const insurances = await response.json();
-    const insuranceSelect = document.getElementById("updateInsurance");
-    insuranceSelect.innerHTML = "";
-    insurances.forEach((ins) => {
-      const option = document.createElement("option");
-      option.value = ins.id;
-      // option.textContent = ins.insurance;
-      // option.textContent =
-      // ins.insurance + "-" + ins.id + "-->" + ` (${ins.percentage}%)`;
-      option.textContent =
-        ins.insurance + "-" + "-->" + ` (${ins.percentage}%)`;
+  async function loadInsuranceOptions(selectedId = "") {
+  const response = await fetch(base_url + "app/api/get_insurances.php");
+  const insurances = await response.json();
+  const insuranceSelect = document.getElementById("updateInsurance");
+  insuranceSelect.innerHTML = ""; // Clear any old options
 
-      insuranceSelect.appendChild(option);
-    });
-  }
+  // 🔹 Add placeholder
+  const placeholder = document.createElement("option");
+  placeholder.textContent = "Select insurance";
+  placeholder.disabled = true;
+  placeholder.selected = !selectedId; // Only selected if nothing is pre-selected
+  insuranceSelect.appendChild(placeholder);
+
+  // 🔹 Add real options
+  insurances.forEach((ins) => {
+    const option = document.createElement("option");
+    option.value = ins.id;
+    option.textContent = `${ins.insurance} --> (${ins.percentage}%)`;
+
+    if (String(ins.id) === String(selectedId)) {
+      option.selected = true;
+      placeholder.selected = false; // Override placeholder selection
+    }
+
+    insuranceSelect.appendChild(option);
+  });
+}
+
+
+
 
   // Call the function to load insurance options
   loadInsuranceOptions();

@@ -51,7 +51,7 @@
          tab_iframe("lab", "../musa_formx.php");
          tab_iframe("med", "formsx.php");
          tab_iframe("conso", "../fiche_printedx.php");
-         tab_iframe("rssb", "../rssb_test_night.php");
+         tab_iframe("rssb", "./rssb_test_night.php");
          ?>
       </div>
    </div>

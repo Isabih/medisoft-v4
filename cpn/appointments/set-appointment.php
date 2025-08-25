@@ -9,9 +9,11 @@ $year = date('Y');
 $success = '';
 $error   = '';
 
-function getAppointmentsByYear($client_id, $year)
-{
-  require_once  __DIR__ . '/../link2.php';
+$isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
+          strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
+function getAppointmentsByYear($client_id, $year) {
+  require_once '../link2.php';
   $database = new Database();
   $conn     = $database->connect();
 
@@ -200,25 +202,106 @@ if (!$isAjax):
       <!-- ── 7) Set Appointment Form ── -->
       <div class="tab-pane fade" id="set" role="tabpanel">
         <div class="text-center p-5">
-          <!-- Month Filter -->
-          <div class="d-flex align-items-center mb-4">
-            <fieldset class="row col-md-4 border p-3 me-4 flex-grow-1 align-items-center">
-              <legend class="h5 mb-0">Set Appointment for <b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></legend>
-              <?php if ($success): ?>
-                <div class="alert alert-success"><?= $success ?></div>
-              <?php elseif ($error): ?>
-                <div class="alert alert-danger"><?= $error ?></div>
-              <?php endif; ?>
-              <form method="post">
+          <fieldset class="row col-md-4 border p-3 mx-auto" style="
+  background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+  border: 2px solid #00bcd4 !important;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 188, 212, 0.15);
+  margin-top: 30px;
+  position: relative;
+  overflow: hidden;
+  width: 1000px;
+">
+  <!-- Decorative top border -->
+  <div style="
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #00bcd4, #26c6da, #4dd0e1);
+  "></div>
+  
+  <legend class="h5 mb-3" style="
+    color: #006064;
+    font-weight: 700;
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 20px !important;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    border: 1px solid #4dd0e1;
+    box-shadow: 0 2px 8px rgba(0, 188, 212, 0.1);
+  ">
+    Set Appointment for 
+    <b style="color: #00838f; font-size: 16px;"><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b>
+  </legend>
 
-                <input type="hidden" name="service" value="<?= $service ?>" class="form-control" required>
-                <input type="hidden" name="date" value="<?= $date ?>" class="form-control" required>
-                <input type="hidden" name="client_id" value="<?= $code ?>" class="form-control" required>
+  <?php if (!$isAjax): ?>
+    <?php if ($success): ?>
+      <div class="alert alert-success" style="
+        background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+        border: 1px solid #4caf50;
+        border-radius: 8px;
+        color: #2e7d32;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        font-weight: 500;
+        box-shadow: 0 2px 8px rgba(76, 175, 80, 0.1);
+      "><?= $success ?></div>
+    <?php elseif ($error): ?>
+      <div class="alert alert-danger" style="
+        background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+        border: 1px solid #f44336;
+        border-radius: 8px;
+        color: #c62828;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        font-weight: 500;
+        box-shadow: 0 2px 8px rgba(244, 67, 54, 0.1);
+      "><?= $error ?></div>
+    <?php endif; ?>
+  <?php endif; ?>
 
-                <div class="mb-3 d-flex flex-wrap">
-                  <label class="form-label">Appointment Date :</label>
-                  <input type="date" name="app_date" value="<?= date('Y-m-d') ?>" class="form-control" required>
-                </div>
+  <form method="post">
+    <input
+      type="hidden"
+      name="service"
+      value="<?= htmlspecialchars($service ?? '') ?>"
+    >
+    
+    <div class="mb-3 text-start" style="margin-bottom: 25px;">
+      <label class="form-label" style="
+        color: #00695c;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      "> Appointment Date:</label>
+      <input
+        type="date"
+        name="app_date"
+        value="<?= date('Y-m-d') ?>"
+        class="form-control"
+        required
+        style="
+          width: 100%;
+          padding: 12px 16px;
+          border: 2px solid #b2dfdb;
+          border-radius: 8px;
+          font-size: 15px;
+          background: rgba(255, 255, 255, 0.9);
+          color: #00695c;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 4px rgba(0, 150, 136, 0.08);
+        "
+        onFocus="this.style.borderColor='#00bcd4'; this.style.background='#ffffff'; this.style.boxShadow='0 0 0 3px rgba(0, 188, 212, 0.1)'; this.style.transform='translateY(-1px)'"
+        onBlur="this.style.borderColor='#b2dfdb'; this.style.background='rgba(255, 255, 255, 0.9)'; this.style.boxShadow='0 2px 4px rgba(0, 150, 136, 0.08)'; this.style.transform='translateY(0)'"
+      >
+    </div>
 
     <div class="mb-3 text-start" style="margin-bottom: 25px;">
       <label class="form-label" style="

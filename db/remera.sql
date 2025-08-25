@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 29, 2025 at 10:30 PM
+-- Generation Time: Jul 14, 2025 at 11:29 AM
 -- Server version: 8.0.20
 -- PHP Version: 8.1.5
 
@@ -20,6 +20,490 @@ SET time_zone = "+00:00";
 --
 -- Database: `remera`
 --
+
+DELIMITER $$
+--
+-- Procedures
+--
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetClientIDAndUPIDForPatient` (IN `entryType` VARCHAR(30))   BEGIN
+    SELECT 
+      DISTINCT e.client_id,
+      e.upid,
+      e.encount_id,
+      c.beneficiary AS beneficiary
+    FROM encounters e
+    LEFT JOIN clients c ON e.client_id = c.client_id
+    WHERE e.rhie_status = 2 
+    AND e.type = entryType;
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetClientIDAndUPIDForPatientForEncouter` (IN `entryType` VARCHAR(30), IN `input_client_id` INT)   BEGIN
+  SELECT
+    DISTINCT e.client_id,
+    e.upid,
+    e.encount_id,
+    e.date,
+    e.time,
+    c.beneficiary AS beneficiary
+  FROM encounters e
+    LEFT JOIN clients c ON e.client_id = c.client_id
+  WHERE e.rhie_status = 3
+    AND e.type = entryType
+    AND e.client_id = input_client_id;
+  END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetClientIDAndUPIDForPatientForObservation` (IN `entryType` VARCHAR(30), IN `input_client_id` INT)   BEGIN
+  SELECT
+    DISTINCT e.client_id,
+    e.upid,
+    e.encount_id,
+    e.date,
+    e.time
+  FROM encounters e
+  WHERE e.rhie_status = 1
+    AND e.type = entryType
+    AND e.client_id = input_client_id;
+  END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetClientUpidDataByUpid` (IN `input_upid` VARCHAR(50))   BEGIN
+  SELECT
+    u.upid AS UPID,
+    c.age AS birthdate,
+    TIMESTAMPDIFF(YEAR, c.age, CURDATE()) AS age,
+    c.sex AS gender,
+    c.tel AS phone,
+    'Rwanda' AS country,
+    p.province AS state,
+    p.province_id AS state_id,
+    d.district AS district,
+    s.sector AS sector,
+    ce.cell AS cell,
+    CONCAT(d.district, ', ', s.sector, ', ', ce.cell) AS line,
+    u.document_number AS nid,
+    c.beneficiary AS full_names
+  -- CONCAT(c.beneficiary, ' ', c.chef) AS full_names
+  FROM
+    upids u
+    INNER JOIN
+    clients c ON u.client_id = c.client_id
+    INNER JOIN
+    districts_client d ON c.district = d.district_id
+    INNER JOIN
+    provinces p ON d.province_id = p.province_id
+    INNER JOIN
+    sectors_client s ON c.sector = s.sector_id AND d.district_id = s.district_id
+    INNER JOIN
+    cells_client ce ON s.sector_id = ce.sector_id AND c.cellule = ce.cell_id
+  WHERE 
+        u.upid = input_upid;
+  END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsConsultationWithEncounters` (IN `input_client_id` INT)   BEGIN
+  -- Temporary table to hold results
+  CREATE TEMPORARY TABLE
+  IF NOT EXISTS temp_results
+  (
+      item_code VARCHAR
+  (50),
+      item_description TEXT,
+      client_id INT,
+      item_id VARCHAR
+  (50),
+      item_date DATE,
+      item_time TIMESTAMP,
+      consultation_encount_id VARCHAR
+  (250),
+      upid VARCHAR
+  (30),
+      Practitioner VARCHAR
+  (40)
+    );
+
+-- Insert data into the temporary table
+INSERT INTO temp_results
+  (
+  item_code,
+  item_description,
+  client_id,
+  item_id,
+  item_date,
+  item_time ,
+  consultation_encount_id,
+  upid,
+  Practitioner
+  )
+SELECT
+  a.code AS item_code,
+  a.act AS item_description,
+  o.client_id AS client_id,
+  o.item AS item_id,
+  o.date AS item_date,
+  e.time AS item_time,
+  MAX(CASE WHEN e.type = 'consultation' THEN e.encount_id END) AS consultation_encount_id,
+  MAX(e.upid) AS upid,
+  u.fullname AS Practitioner
+FROM
+  orders o
+  INNER JOIN acts a ON o.item = a.act_id
+  LEFT JOIN encounters e ON e.client_id = o.client_id
+  LEFT JOIN users u ON o.user = u.id
+WHERE 
+      o.type = 'consultation' AND e.rhie_status = 2 AND o.date = e.date
+GROUP BY 
+      a.code,
+      a.act,
+      o.client_id,
+      o.item,
+      o.date,
+      e.time,
+      u.fullname,
+      e.rhie_status;
+
+SELECT *
+FROM temp_results;
+
+DROP TEMPORARY TABLE temp_results;
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsDiagnosticWithEncounters` (IN `input_client_id` INT, IN `input_date` DATE)   BEGIN
+  -- Skip client_id if they have any encounter with rhie_status = 1 on or before the given date
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND rhie_status = 1 
+        AND type = 'diagnostic'
+        AND date <= input_date
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+
+  -- Fetch the longest item description for eligible client_id on the given date
+  SELECT 
+      d.code AS item_code,
+      d.english AS item_description,
+      dc.client_id,
+      dc.diag_id AS service_item_id,
+      dc.user AS Practitioner,
+      dc.date AS item_date,
+      e.time AS item_time,
+      enc.Diagnostics_encount_id,
+      COALESCE(enc.upid, '') AS upid
+  FROM diag_client dc
+  INNER JOIN diags d 
+      ON dc.diag_id = d.id
+  LEFT JOIN encounters e
+      ON e.client_id = dc.client_id
+      AND e.date = dc.date
+      AND e.item_id = dc.diag_id
+      AND e.rhie_status = 3
+  LEFT JOIN (
+      SELECT 
+          client_id,
+          encount_id AS Diagnostics_encount_id,
+          upid
+      FROM encounters
+      WHERE type = 'diagnostic'
+          AND rhie_status <> 1  -- Exclude rhie_status = 1
+          AND client_id = input_client_id
+          AND date <= input_date  -- Consider only encounters on or before input_date
+      ORDER BY date DESC, time DESC
+      LIMIT 1
+  ) AS enc
+      ON enc.client_id = dc.client_id
+  WHERE dc.client_id = input_client_id
+    AND dc.date = input_date  -- Filter by input date
+  ORDER BY LENGTH(d.english) DESC  -- Get the longest description
+  LIMIT 1;
+  
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsMedicationWithEncounters` (IN `input_client_id` INT, IN `input_date` DATE)   BEGIN
+  -- Check if the client has disqualifying encounters
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND rhie_status = 1 
+        AND type = 'medication'
+        AND date <= input_date
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+
+  -- Fetch required data
+  SELECT
+      p.code AS item_code,
+      p.full_desc AS item_description,
+      o.client_id,
+      o.date AS item_date,
+      o.status AS item_status,
+      COALESCE(o.quantity, 0) AS item_quantity,
+      COALESCE(po.posologie, '') AS item_posologie,
+      COALESCE(po.duration, '') AS item_duration,
+      e.item_id,
+      e.time AS item_time,
+      MAX(CASE WHEN e.type = 'medication' THEN e.encount_id END) AS medication_encount_id,
+      MAX(e.upid) AS upid,
+      COALESCE(u.fullname, 'Unknown') AS Practitioner
+  FROM orders o
+  INNER JOIN products p ON o.item = p.prod_id
+  LEFT JOIN encounters e 
+    ON e.client_id = o.client_id
+    AND e.item_id = o.item
+    AND e.rhie_status = 3
+    AND o.date = e.date
+  LEFT JOIN users u ON o.user = u.id
+  LEFT JOIN posologie po 
+    ON po.client_id = o.client_id
+    AND po.prod_id = o.item
+    AND po.date = o.date
+  WHERE 
+      o.type = 'med' 
+      AND o.client_id = input_client_id 
+      AND o.date = input_date 
+  GROUP BY 
+      p.code,
+      p.full_desc,
+      o.client_id,
+      o.date,
+      o.status,
+      e.item_id,
+      e.time,
+      o.quantity,
+      po.posologie,
+      po.duration,
+      u.fullname;
+
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsObservationWithEncounters` (IN `input_client_id` INT)   BEGIN
+  -- Temporary table to hold results
+  CREATE TEMPORARY TABLE
+  IF NOT EXISTS temp_results
+  (
+      item_code VARCHAR
+  (50),
+      item_description TEXT,
+      client_id INT,
+      item_date DATE,
+      item_time TIMESTAMP,
+      item_id INT,
+      result_id VARCHAR
+  (25),
+      observ_result VARCHAR
+  (250),
+      observation_encount_id VARCHAR
+  (250),
+      service_encount_id VARCHAR
+  (250),
+      upid VARCHAR
+  (30)
+    );
+
+-- Insert data into the temporary table
+INSERT INTO temp_results
+  (
+  item_code,
+  item_description,
+  client_id,
+  item_date,
+  item_time ,
+  item_id,
+  result_id,
+  observ_result,
+  observation_encount_id,
+  service_encount_id,
+  upid
+  )
+SELECT
+  p.code AS item_code,
+  p.act AS item_description,
+  o.client_id AS client_id,
+  o.date AS item_date,
+  o.exam_id AS item_id,
+  o.pos_neg_result AS result_id,
+  o.comment AS observ_result,
+  e_observation.encount_id AS observation_encount_id,
+  e_service.encount_id AS service_encount_id,
+  e_service.upid AS upid
+FROM lab_results o
+  INNER JOIN acts p
+  ON o.exam_id = p.act_id
+  LEFT JOIN encounters e_observation
+  ON  e_observation.item_id = o.exam_id AND e_observation.type = 'observationlabo'
+  LEFT JOIN encounters e_service
+  ON e_service.item_id = o.exam_id AND e_service.type = 'servicerequestlabo'
+WHERE o.client_id = input_client_id AND o.date = e_service.date
+GROUP BY 
+      p.code,
+      p.act,
+      o.client_id,
+      o.date,
+      o.exam_id,
+      o.pos_neg_result,
+      o.comment,
+      e_observation.encount_id,
+      e_service.encount_id,
+      e_service.upid;
+SELECT *
+FROM temp_results;
+DROP TEMPORARY TABLE temp_results;
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsServiceLaboWithEncounters` (IN `input_client_id` INT, IN `input_date` DATE)   BEGIN
+  DECLARE disqualifying_encounter INT;
+
+  -- Check if the client has disqualifying encounters
+  SELECT COUNT(*) INTO disqualifying_encounter
+  FROM encounters 
+  WHERE client_id = input_client_id 
+    AND rhie_status = 1 
+    AND type = 'observationlabo'
+    AND date <= input_date;
+
+  -- If a disqualifying encounter exists, raise an error
+  IF disqualifying_encounter > 0 THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+
+  -- Fetch the required details
+  SELECT 
+      p.code AS item_code,
+      p.act AS item_description,
+      o.client_id AS client_id,
+      o.item AS service_item_id,
+      o.date AS item_date,
+      e.time AS item_time,
+      MAX(CASE WHEN e.type = 'observationlabo' THEN e.encount_id END) AS service_encount_id,
+      MAX(e.upid) AS upid
+  FROM orders o
+  INNER JOIN acts p ON o.item = p.act_id
+  LEFT JOIN encounters e 
+    ON e.client_id = o.client_id 
+    AND e.item_id = o.item
+    AND e.rhie_status = 3
+    AND o.date = e.date
+  WHERE o.type = 'laboratoire' 
+    AND o.client_id = input_client_id
+    AND o.date = input_date
+  GROUP BY 
+      p.code,
+      p.act,
+      o.client_id,
+      o.item,
+      o.date,
+      e.time;
+
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsServicePlaintWithEncounters` (IN `input_client_id` INT, IN `input_date` DATE)   BEGIN 
+  -- If the client has a observationpaint encounter with rhie_status = 1 on or before input_date, exit procedure
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND type = 'observationpaint' 
+        AND rhie_status = 1
+        AND date <= input_date
+  )THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying encounters';
+  END IF;
+  
+  --  THEN
+  --   RETURN; -- Exit procedure immediately
+  -- END IF;
+
+  -- Fetch item details while excluding 'observationpaint' encounters with rhie_status = 1
+  SELECT 
+    'P-0000' AS item_code, 
+    eo.comment AS item_description, 
+    eo.client_id, 
+    eo.indicator_id AS service_item_id, 
+    eo.date AS item_date, 
+    enc.time AS item_time, 
+    enc.service_encount_id, 
+    COALESCE(enc.upid, '') AS upid 
+  FROM evaluations_old eo 
+  LEFT JOIN ( 
+    SELECT 
+      client_id, 
+      encount_id AS service_encount_id, 
+      upid, 
+      date, 
+      time 
+    FROM encounters 
+    WHERE type = 'observationpaint' 
+      AND item_id = 9 
+      AND rhie_status = 3 
+      AND client_id = input_client_id  -- Use parameter instead of binding in PHP
+      AND date <= input_date  -- Ensure encounters are on or before input_date
+      AND client_id NOT IN ( 
+          SELECT client_id FROM encounters 
+          WHERE type = 'observationpaint' 
+            AND rhie_status = 1 
+            AND date <= input_date
+      ) -- Exclude clients with observationpaint rhie_status = 1 before input_date
+    ORDER BY date DESC, time DESC 
+    LIMIT 1 
+  ) AS enc 
+  ON enc.client_id = eo.client_id 
+  WHERE eo.client_id = input_client_id  
+    AND eo.date <= input_date  -- Ensure evaluations are on or before input_date
+    AND LENGTH(eo.comment) > 5  -- Ensure at least 5 characters 
+  ORDER BY LENGTH(eo.comment) DESC  -- Prefer longer comments 
+  LIMIT 1;  -- Pick only the longest one
+
+END$$
+
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetItemDetailsServiceVitalWithEncounters` (IN `input_client_id` INT, IN `input_date` DATE)   BEGIN
+
+  -- If the client has a observationpaint encounter with rhie_status = 1 on or before input_date, exit procedure
+  IF EXISTS (
+      SELECT 1 FROM encounters 
+      WHERE client_id = input_client_id 
+        AND type = 'observationvital' 
+        AND rhie_status = 1
+        AND date <= input_date
+  )THEN
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'Client has disqualifying observation';
+  END IF;
+    -- Fetch valid service vital records directly
+    SELECT
+        'V-0000' AS item_code,
+        po.indicators AS item_description,
+        eo.client_id,
+        eo.indicator_id AS service_item_id,
+        eo.value AS service_item_value,
+        eo.comment AS service_item_comment,
+        eo.date AS item_date,
+        e.time AS item_time,
+        e.encount_id AS service_encount_id,
+        e.upid
+    FROM evaluations_old eo
+    INNER JOIN pcm_old po 
+        ON eo.indicator_id = po.id
+    INNER JOIN encounters e 
+        ON e.client_id = eo.client_id 
+        AND e.item_id = eo.indicator_id
+        AND e.date = eo.date
+        AND e.rhie_status = 3
+        AND e.type = 'observationvital'
+    WHERE eo.client_id = input_client_id
+    AND eo.date = input_date  -- ✅ Select by client_id and date
+    AND eo.indicator_id IN (7, 8, 37, 45, 38)  
+    AND NOT EXISTS (  -- ✅ Skip encounters where rhie_status = 1
+        SELECT 1 
+        FROM encounters e2 
+        WHERE e2.encount_id = e.encount_id 
+        AND e2.rhie_status = 1
+    )
+    ORDER BY eo.date DESC, e.time DESC;
+END$$
+
+DELIMITER ;
 
 -- --------------------------------------------------------
 
@@ -54,139 +538,139 @@ CREATE TABLE `acts` (
 --
 
 INSERT INTO `acts` (`act_id`, `rhic`, `type`, `less_unit`, `great_unit`, `unit_label`, `speciality`, `ichi_code`, `act_old`, `act`, `ta`, `tb`, `tc`, `td`, `te`, `date`, `insured`, `verified`, `code`) VALUES
-(1, 'RHIC-ANES-016', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ACA.DC.AE', 'Peripheral nerve block (single short) / Bloc nerveux p', 'Peripheral nerve block (single short )', '22282.81', '22906.39', '22906.39', '43938.54', '43938.54', '2023-01-03', 1, ' -   ', '0'),
-(2, 'RHIC-ANES-019', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'PZA.DC.AC', 'Sedation and analgesia / S', 'Sedation and analgesia', '15491.10', '16114.68', '16114.68', '22643.78', '22643.78', '2023-01-04', 1, ' -   ', '0'),
-(3, 'RHIC-DENT-015', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'External bleaching - full tray per arch / Blanchiment externe - plateau complet par arcade', 'External bleaching - full tray per arch', '78507.41', '78829.40', '78829.40', '91179.34', '91179.34', '2023-01-05', 1, ' -   ', '0'),
-(4, 'RHIC-DENT-016', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'External bleaching - chairside per arch / Blanchiment externe - au fauteuil par arcade', 'External bleaching - chairside per arch', '70227.41', '70549.40', '70549.40', '82179.34', '82179.34', '2023-01-06', 1, ' -   ', '0'),
-(5, 'RHIC-DENT-017', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction adult / Extraction adulte', 'Extraction adult', '4789.17', '5111.17', '5111.17', '11080.55', '11080.55', '2023-01-07', 1, ' -   ', '0'),
-(6, 'RHIC-DENT-020', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction of deciduous tooth / Extraction de dent d', 'Extraction of decidous tooth', '4297.86', '4619.85', '4619.85', '9815.26', '9815.26', '2023-01-08', 1, ' -   ', '0'),
-(7, 'RHIC-DENT-022', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JJ.AC', 'Extraction of retained root/s / Extraction de racine retenue', 'Extraction of retained root/s', '7149.97', '7471.96', '7471.96', '22258.76', '22258.76', '2023-01-09', 1, ' -   ', '0'),
-(8, 'RHIC-DENT-025', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAB.JJ.AC', 'Frenectomy / Fr', 'Frenectomy', '3887.58', '4209.57', '4209.57', '7210.02', '7210.02', '2023-01-10', 1, ' -   ', '0'),
-(9, 'RHIC-DENT-028', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JG.AC', 'Gross scaling and polishing per quadrant / D', 'Gross scaling and polishing per quadrant', '8174.66', '8496.65', '8496.65', '12618.35', '12618.35', '2023-01-11', 1, ' -   ', '0'),
-(10, 'RHIC-DENT-048', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.MK.AC', 'Temporary filling with zoe / Obturation temporaire avec zo', 'Temporary filling with zoe', '4730.34', '5052.33', '5052.33', '8874.53', '8874.53', '2023-01-12', 1, ' -   ', '0'),
-(11, 'RHIC-DERM-001', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBF.JK.AA', 'Ablation of ingrowing nail / Ablation d\'ongle incarn', 'Ablation of ingrowing nail', '10131.84', '11839.27', '11839.27', '35409.11', '35409.11', '2023-01-13', 1, ' -   ', '0'),
-(12, 'RHIC-DERM-045', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LZZ.JD.AA', 'Extraction of foreign body of skin and subcutaneous tissue / Extraction de corps ', 'Extraction of foreign body of skin and subcutaneous tissue', '6834.11', '8541.54', '8541.54', '26321.73', '26321.73', '2023-01-14', 1, ' -   ', '0'),
-(13, 'RHIC-DERM-046', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBD.JK.AA', 'Nail avulsion / Avulsion de l?ongle', 'Nail avulsion', '8759.22', '10466.65', '10466.65', '28414.24', '28414.24', '2023-01-15', 1, ' -   ', '0'),
-(14, 'RHIC-OTHR-035', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CAE.DK.AC', 'Ear packing / Tamponnement auriculaire', 'Ear packing', '12008.73', '12703.92', '12703.92', '24683.14', '24683.14', '2023-01-16', 1, ' -   ', '0'),
-(15, 'RHIC-OTHR-077', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CAA.JD.AA', 'Removal of foreign body from external ear / Retrait de corps ', 'Removal', '7657.10', '8352.28', '8352.28', '17848.42', '17848.42', '2023-01-17', 1, ' -   ', '0'),
-(16, 'RHIC-OTHR-080', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'JAA.JD.AA', 'Foreign body removal, nose / Retrait de corps ', 'Foreign body removal, nose', '8985.88', '9681.07', '9681.07', '18221.72', '18221.72', '2023-01-18', 1, ' -   ', '0'),
-(17, 'RHIC-OTHR-081', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'KAR.JD.AC', 'Foreign body removal, throat / Retrait de corps ', 'Foreign body removal, throat', '14039.58', '14734.77', '14734.77', '29055.19', '29055.19', '2023-01-19', 1, ' -   ', '0'),
-(18, 'RHIC-EMCC-001', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'LBD.JD.AA', 'Trapped external device removal / Retrait de dispositif externe coinc', 'Trapped external device removal', '3837.84', '4461.60', '4461.60', '13552.84', '13552.84', '2023-01-20', 1, ' -   ', '0'),
-(19, 'RHIC-EMCC-002', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'HT2.MC.AH', 'Basic life support (BLS) resuscitation / Support vital de base (BLS) r', 'Basic life support (BLS) resuscitation', '8762.75', '9386.51', '9386.51', '25302.49', '25302.49', '2023-01-21', 1, ' -   ', '0'),
-(20, 'RHIC-EMCC-004', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'JTB.DE.AC', 'Bag-valve mask (BMV) ventilation / Ventilation au masque-valve (BMV)', 'Bag-valve mask (BMV) ventilation', '4709.85', '5333.61', '5333.61', '8000.88', '8000.88', '2023-01-22', 1, ' -   ', '0'),
-(21, 'RHIC-EMCC-009', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'MRS.JG.AA', 'Initial burn debridement and dressing / D', 'Initial burn debridment and dressing', '20685.85', '21309.60', '21309.60', '31865.89', '31865.89', '2023-01-23', 1, ' -   ', '0'),
-(22, 'RHIC-EMCC-010', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'JTB.ZY.ZY', 'Heimlich maneuver / Man?uvre de Heimlich', 'Haeimlich maneuver', '3213.68', '3837.43', '3837.43', '10707.80', '10707.80', '2023-01-24', 1, ' -   ', '0'),
-(23, 'RHIC-EMCC-015', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'LZZ.DK.AH', 'Compression bandage / Bandage compressif', 'Compression bandage', '4235.62', '4859.37', '4859.37', '12988.30', '12988.30', '2023-01-25', 1, ' -   ', '0'),
-(24, 'RHIC-CONS-002', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Ward visit by GP / Visite ', 'Ward visit by GP', '657.60', '674.00', '674.00', '1807.33', '1807.33', '2023-01-26', 1, ' -   ', '0'),
-(25, 'RHIC-CONS-004', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Follow up consultations by GP / Consultations de suivi par m', 'Follow up consultations by GP', '744.77', '761.17', '761.17', '2246.57', '2246.57', '2023-01-27', 1, ' -   ', '0'),
-(26, 'RHIC-CONS-006', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation paramedical A1 / Consultation param', 'Consultation paramedical A1', '574.82', '591.22', '591.22', '1349.88', '1349.88', '2023-01-28', 1, ' -   ', '0'),
-(27, 'RHIC-CONS-008', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A2 / Consultation par infirmi', 'Consultation by nurse A2', '430.64', '447.04', '447.04', '976.72', '976.72', '2023-01-29', 1, ' -   ', '0'),
-(28, 'RHIC-CONS-009', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A1 / Consultation par infirmi', 'Consultation by nurse A1', '574.82', '591.22', '591.22', '1349.88', '1349.88', '2023-01-30', 1, ' -   ', '0'),
-(29, 'RHIC-CONS-010', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A0 / Consultation par infirmi', 'Consultation by nurse A0', '574.82', '591.22', '591.22', '1349.88', '1349.88', '2023-01-31', 1, ' -   ', '0'),
-(30, 'RHIC-CONS-013', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by a general practitioner / Consultation par m', 'Consultation by a general practioner', '1159.57', '1175.96', '1175.96', '4099.83', '4099.83', '2023-02-01', 1, ' -   ', '0'),
-(31, 'RHIC-GENS-070', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LZZ.JI.AA', 'Excision of epidermoid/sebaceous cyst / Excision de kyste ', 'Excision of epidermoid/sebaceous cyst', '12531.81', '13226.00', '13226.00', '26578.09', '26578.09', '2023-02-02', 1, ' -   ', '0'),
-(32, 'RHIC-HOSP-002', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with one bed / Hospitalisation - chambre avec un lit', 'Hospitalization - room with one bed', '3315.99', '3414.65', '3414.65', '4576.63', '4576.63', '2023-02-03', 1, ' -   ', '0'),
-(33, 'RHIC-HOSP-003', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 4 beds / Hospitalisation - chambre avec 4 lits', 'Hospitalization - room with 4 beds', '2048.79', '2147.45', '2147.45', '2992.63', '2992.63', '2023-02-04', 1, ' -   ', '0'),
-(34, 'RHIC-HOSP-004', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 3 beds / Hospitalisation - chambre avec 3 lits', 'Hospitalization - room with 3 beds', '2259.99', '2358.65', '2358.65', '3256.63', '3256.63', '2023-02-05', 1, ' -   ', '0'),
-(35, 'RHIC-HOSP-005', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 2 beds / Hospitalisation - chambre avec 2 lits', 'Hospitalization - room with 2 beds', '2523.99', '2622.65', '2622.65', '3586.63', '3586.63', '2023-02-06', 1, ' -   ', '0'),
-(36, 'RHIC-HOSP-007', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospital ward (more than 4 beds) / Salle commune d?hospitalisation (plus de 4 lits)', 'Hospital ward (more than 4 beds)', '500.00', '1197.05', '1197.05', '1804.63', '1804.63', '2023-02-07', 1, ' -   ', '0'),
-(37, 'RHIC-SONO-014', 'soins', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by midwife / ', 'Obstetric ultrasound by midwife', '891.02', '1252.03', '1252.03', '3384.69', '3384.69', '2023-02-08', 1, ' -   ', '0'),
-(38, 'RHIC-SONO-015', 'soins', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by GP / ', 'Obstetric ultrasound by GP', '1837.17', '2198.19', '2198.19', '6914.55', '6914.55', '2023-02-09', 1, ' -   ', '0'),
-(39, 'RHIC-MXFS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Maxillofacial Surgery', 'MRJ.LD.AH', 'Reduction of TMJ dislocation / R', 'Reduction of TMJ dislocation', '15046.76', '15741.54', '15741.54', '34334.93', '34334.93', '2023-02-10', 1, ' -   ', '0'),
-(40, 'RHIC-PROC-022', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'NTC.AB.ZZ', 'Urine dipstick / Bandelette urinaire (dipstick)', 'Urine dipstick', '1402.32', '1455.68', '1455.68', '7013.76', '7013.76', '2023-02-11', 1, ' -   ', '0'),
-(41, 'RHIC-MENT-007', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Psychologist evaluation and testing / ', 'Psychologist evaluation and testing', '1400.51', '1416.90', '1416.90', '4132.28', '4132.28', '2023-02-12', 1, ' -   ', '0'),
-(42, 'RHIC-MENT-008', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Individual counseling/therapy session / Conseil individuel/th', 'Individual counseling/therapy session', '1400.51', '1416.90', '1416.90', '4132.28', '4132.28', '2023-02-13', 1, ' -   ', '0'),
-(43, 'RHIC-MENT-009', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Pediatric counseling/therapy session / Conseil/th', 'Pediatric counseling/therapy session', '1625.48', '1641.88', '1641.88', '5010.38', '5010.38', '2023-02-14', 1, ' -   ', '0'),
-(44, 'RHIC-MENT-010', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Group therapy session / Th', 'Group therapy session', '1175.53', '1191.93', '1191.93', '3254.18', '3254.18', '2023-02-15', 1, ' -   ', '0'),
-(45, 'RHIC-MENT-011', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Family therapy session / Th', 'Family therapy session', '1850.46', '1866.85', '1866.85', '5888.48', '5888.48', '2023-02-16', 1, ' -   ', '0'),
-(46, 'RHIC-MENT-012', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Couples therapy session / Th', 'Couples therapy session', '1760.47', '1776.86', '1776.86', '5537.24', '5537.24', '2023-02-17', 1, ' -   ', '0'),
-(47, 'RHIC-MINS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'NGM.JJ.AA', 'Pediatric circumcision / Circoncision p', 'Pediatric circumcision', '14065.38', '14289.76', '14289.76', '35267.13', '35267.13', '2023-02-18', 1, ' -   ', '0'),
-(48, 'RHIC-MINS-002', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'NGM.JJ.AA', 'Adult circumcision / Circoncision adulte', 'Adult circumcision', '12535.65', '12760.04', '12760.04', '27290.34', '27290.34', '2023-02-19', 1, ' -   ', '0'),
-(49, 'RHIC-MINS-003', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JA.AH', 'Wound cleaning without dressing / Nettoyage de plaie sans pansement', 'Wound cleaning without dressing', '1460.41', '1684.80', '1684.80', '3372.42', '3372.42', '2023-02-20', 1, ' -   ', '0'),
-(50, 'RHIC-MINS-004', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.DK.AH', 'Simple wound dressing / Pansement simple', 'Simple wound dressing', '2586.77', '2811.15', '2811.15', '4596.72', '4596.72', '2023-02-21', 1, ' -   ', '0'),
-(51, 'RHIC-MINS-005', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.MK.AA', 'Simple suture / Suture simple', 'Simple suture', '3920.17', '4144.56', '4144.56', '7168.76', '7168.76', '2023-02-22', 1, ' -   ', '0'),
-(52, 'RHIC-MINS-006', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JB.AA', 'Incision and drainage of superficial abscess / Incision et drainage d?abc', 'Incision and drainage of superficial abscess', '5244.35', '5468.73', '5468.73', '13236.73', '13236.73', '2023-02-23', 1, ' -   ', '0'),
-(53, 'RHIC-MINS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.DK.AH', 'Complex dressing / Pansement complexe', 'Complex dressing', '3427.78', '3652.16', '3652.16', '5885.09', '5885.09', '2023-02-24', 1, ' -   ', '0'),
-(54, 'RHIC-MINS-009', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'AAE.JD.AA', 'Drain removal / Retrait de drain', 'Drain removal ', '3919.14', '4143.53', '4143.53', '6419.19', '6419.19', '2023-02-25', 1, ' -   ', '0'),
-(55, 'RHIC-MINS-010', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JD.AH', 'Suture/staples removal + dressing / Retrait de points/agrafes + pansement', 'Suture/staples removal + dressing', '2344.70', '2569.09', '2569.09', '5830.52', '5830.52', '2023-02-26', 1, ' -   ', '0'),
-(56, 'RHIC-NURS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JAA.LA.AC', 'Anterior nasal packing / Tamponnement nasal ant', 'Anterior nasal packing', '1991.20', '2044.56', '2044.56', '3585.18', '3585.18', '2023-02-27', 1, ' -   ', '0'),
-(57, 'RHIC-NURS-002', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'SMB.RA.ZZ', 'Bed bathing care / Soins de bain au lit', 'Bed bathing care ', '4055.90', '4109.26', '4109.26', '13429.98', '13429.98', '2023-02-28', 1, ' -   ', '0'),
-(58, 'RHIC-NURS-003', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'NAI.JA.AC', 'Bladder irrigation / Irrigation v', 'Bladder irrigation', '4569.22', '4622.58', '4622.58', '7458.41', '7458.41', '2023-03-01', 1, ' -   ', '0'),
-(59, 'RHIC-NURS-004', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.DG.AF', 'Blood transfusion / Transfusion sanguine', 'Blood transfusion', '2769.80', '2823.16', '2823.16', '10470.96', '10470.96', '2023-03-02', 1, ' -   ', '0'),
-(60, 'RHIC-NURS-005', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Capillary blood sugar / Mesure glyc', 'Capillary blood sugar', '1071.69', '1125.05', '1125.05', '2159.83', '2159.83', '2023-03-03', 1, ' -   ', '0'),
-(61, 'RHIC-NURS-006', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UEP.RG.ZZ', 'Change of perfusion / Changement de perfusion', 'Change of perfusion', '448.65', '502.01', '502.01', '1108.39', '1108.39', '2023-03-04', 1, ' -   ', '0'),
-(62, 'RHIC-NURS-007', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTB.SN.AC', 'Colostomy care /ileostomy change / Soins de stomie / changement d?il', 'Colostomy care /ileostomy change', '6744.32', '6797.68', '6797.68', '9822.65', '9822.65', '2023-03-05', 1, ' -   ', '0'),
-(63, 'RHIC-NURS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTB.SN.AC', 'Colostomy care /ileostomy care / Soins de stomie / entretien d?il', 'Colostomy care /ileostomy care ', '2703.91', '2757.27', '2757.27', '5430.90', '5430.90', '2023-03-06', 1, ' -   ', '0'),
-(64, 'RHIC-NURS-009', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AC', 'Continuous enteral feeding / Nutrition ent', 'Continuous enteral feeding', '1691.86', '1745.22', '1745.22', '4330.85', '4330.85', '2023-03-07', 1, ' -   ', '0'),
-(65, 'RHIC-NURS-010', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'CAE.JA.AC', 'Ear irrigation / Irrigation auriculaire', 'Ear irrigation ', '4437.69', '4491.05', '4491.05', '15556.07', '15556.07', '2023-03-08', 1, ' -   ', '0'),
-(66, 'RHIC-NURS-011', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBW.JA.AC', 'Enema / Lavement', 'Enema', '8350.30', '8403.66', '8403.66', '11568.28', '11568.28', '2023-03-09', 1, ' -   ', '0'),
-(67, 'RHIC-NURS-012', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AC', 'Enteral feeding / Nutrition ent', 'Enteral feeding', '1072.72', '1126.08', '1126.08', '2535.18', '2535.18', '2023-03-10', 1, ' -   ', '0'),
-(68, 'RHIC-NURS-013', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBF.JA.AC', 'Gastric irrigation / Irrigation gastrique', 'Gastric irrigation', '1637.51', '1690.87', '1690.87', '4271.78', '4271.78', '2023-03-11', 1, ' -   ', '0'),
-(69, 'RHIC-NURS-014', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UA1.RB.ZZ', 'Non occupied bed making / Refaire le lit non occup', 'Non occupied bed making ', '2136.06', '2189.42', '2189.42', '3690.99', '3690.99', '2023-03-12', 1, ' -   ', '0'),
-(70, 'RHIC-NURS-015', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UA1.RB.ZZ', 'Occupied bed making / Refaire le lit occup', 'Occupied bed making ', '3502.51', '3555.87', '3555.87', '8441.01', '8441.01', '2023-03-13', 1, ' -   ', '0'),
-(71, 'RHIC-NURS-016', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DB.AE', 'Administration of Medication (IV, IM, SC, IR, ID) - Pediatric / Administration de m', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Pediatric', '855.69', '909.04', '909.04', '1925.04', '1925.04', '2023-03-14', 1, ' -   ', '0'),
-(72, 'RHIC-NURS-017', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DB.AE', 'Administration of Medication (IV, IM, SC, IR, ID) - Adult / Administration de m', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Adult', '750.84', '804.20', '804.20', '1586.54', '1586.54', '2023-03-15', 1, ' -   ', '0'),
-(73, 'RHIC-NURS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JAA.JA.AC', 'Nasal douching / Irrigation nasale', 'Nasal douching ', '2639.71', '2693.07', '2693.07', '3489.98', '3489.98', '2023-03-16', 1, ' -   ', '0'),
-(74, 'RHIC-NURS-019', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBF.DL.AC', 'Naso/orogastric tube insertion / Insertion de sonde naso- ou orogastrique', 'Naso/orogastric tube insertion', '2112.37', '2165.73', '2165.73', '4039.46', '4039.46', '2023-03-17', 1, ' -   ', '0'),
-(75, 'RHIC-NURS-020', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JZZ.DB.AC', 'Nebulization / N', 'Nebulization', '5744.68', '5798.04', '5798.04', '16172.82', '16172.82', '2023-03-18', 1, ' -   ', '0'),
-(76, 'RHIC-NURS-021', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AF', 'Parenteral feeding / Alimentation parent', 'Parenteral feeding', '1669.34', '1722.70', '1722.70', '3183.68', '3183.68', '2023-03-19', 1, ' -   ', '0'),
-(77, 'RHIC-NURS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZX.SE.ZZ', 'Patient external warming/cooling / R', 'Patient external warming/cooling', '891.96', '945.32', '945.32', '2338.71', '2338.71', '2023-03-20', 1, ' -   ', '0'),
-(78, 'RHIC-NURS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'IZD.DL.AF', 'Peripheral line insertion - adult / Pose de voie p', 'Peripheral line insertion - adult', '1443.63', '1496.99', '1496.99', '2938.34', '2938.34', '2023-03-21', 1, ' -   ', '0'),
-(79, 'RHIC-NURS-024', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'IZD.DL.AF', 'Peripheral line insertion - ped/neo / Pose de voie p', 'Peripheral line insertion - ped/neo', '1815.60', '1868.96', '1868.96', '3716.89', '3716.89', '2023-03-22', 1, ' -   ', '0'),
-(80, 'RHIC-NURS-025', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.TH.ZZ', 'Post mortem care / Soins post-mortem', 'Post mortem care', '8571.04', '8624.40', '8624.40', '13950.29', '13950.29', '2023-03-23', 1, ' -   ', '0'),
-(81, 'RHIC-NURS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.TH.ZZ', 'Post mortem care and dead body formolization / Soins post-mortem et formolisation du corps', 'Post mortem care and dead body formolization', '10497.35', '10550.71', '10550.71', '17506.59', '17506.59', '2023-03-24', 1, ' -   ', '0'),
-(82, 'RHIC-NURS-027', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.AE.AH', 'Post partum care to the mother / Soins post-partum ', 'Post partum care to the mother  ', '2378.46', '2431.81', '2431.81', '3206.00', '3206.00', '2023-03-25', 1, ' -   ', '0'),
-(83, 'RHIC-NURS-028', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.AE.AH', 'Post partum care to the newborn / Soins post-partum au nouveau-n', 'Post partum care to the newborn ', '1297.94', '1351.30', '1351.30', '2031.52', '2031.52', '2023-03-26', 1, ' -   ', '0'),
-(84, 'RHIC-NURS-029', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'RWA.RDA.JB.AC', 'Suctioning / Aspiration', 'Suctioning', '3438.49', '3491.85', '3491.85', '4507.91', '4507.91', '2023-03-27', 1, ' -   ', '0'),
-(85, 'RHIC-NURS-030', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Adult blood sampling / Pr', 'Adult blood sampling', '861.98', '915.34', '915.34', '1707.35', '1707.35', '2023-03-28', 1, ' -   ', '0'),
-(86, 'RHIC-NURS-031', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Pediatric blood sampling / Pr', 'Pediatric blood sampling', '1413.32', '1466.68', '1466.68', '2905.40', '2905.40', '2023-03-29', 1, ' -   ', '0'),
-(87, 'RHIC-NURS-032', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZX.AH.ZZ', 'Swab taking / Pr', 'Swab taking', '646.10', '699.46', '699.46', '1697.24', '1697.24', '2023-03-30', 1, ' -   ', '0'),
-(88, 'RHIC-NURS-033', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTC.SN.AC', 'Tracheostomy care / Soins de trach', 'Tracheostomy care ', '1367.10', '1420.46', '1420.46', '2855.16', '2855.16', '2023-03-31', 1, ' -   ', '0'),
-(89, 'RHIC-NURS-034', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DD.AC', 'Oxygen administration / Administration d?oxyg', 'Oxygen admnistration', '1994.83', '2048.19', '2048.19', '2414.79', '2414.79', '2023-04-01', 1, ' -   ', '0'),
-(90, 'RHIC-NURS-036', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'NAI.JB.AC', 'Urinary catheter insertion / Pose de sonde urinaire', 'Urinary catheter insertion', '4114.17', '4167.52', '4167.52', '6215.33', '6215.33', '2023-04-02', 1, ' -   ', '0'),
-(91, 'RHIC-OBGY-001', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'HT2.MC.AH', 'Neonatal resuscitation / R', 'Neonatal ressuscitation', '7247.51', '7871.27', '7871.27', '21764.99', '21764.99', '2023-04-03', 1, ' -   ', '0'),
-(92, 'RHIC-OBGY-003', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.LD.AA', 'Acute inversion of the uterus, vaginal correction / Inversion aigu', 'Acute inversion of the uterus, vaginal correction', '15033.87', '15423.45', '15423.45', '23902.09', '23902.09', '2023-04-04', 1, ' -   ', '0'),
-(93, 'RHIC-OBGY-004', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AC', 'Assisted vaginal delivery / Accouchement vaginal assist', 'Assisted vaginal delivery', '11329.75', '11719.33', '11719.33', '27165.87', '27165.87', '2023-04-05', 1, ' -   ', '0'),
-(94, 'RHIC-OBGY-005', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMH.JB.AA', 'Bartholin abscess incision / Incision d?abc', 'Bartholin abscess incision', '10733.89', '11123.47', '11123.47', '17886.24', '17886.24', '2023-04-06', 1, ' -   ', '0'),
-(95, 'RHIC-OBGY-016', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'RWA.PZA.AA.ZZ', 'Care of newborn (delivered elsewhere) / Soins du nouveau-n', 'Care of newborn (delivered elsewhere)', '3746.67', '4136.25', '4136.25', '6994.84', '6994.84', '2023-04-07', 1, ' -   ', '0'),
-(96, 'RHIC-OBGY-017', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMF.MK.AC', 'Cervical tear repair / Suture de d', 'Cervical tear repair', '18230.74', '18620.32', '18620.32', '37830.35', '37830.35', '2023-04-08', 1, ' -   ', '0'),
-(97, 'RHIC-OBGY-035', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JE.AC', 'Dilatation & curettage / Dilatation et curetage', 'Dilatation & curetage', '9777.04', '10166.62', '10166.62', '25106.64', '25106.64', '2023-04-09', 1, ' -   ', '0'),
-(98, 'RHIC-OBGY-038', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'PAW.FA.AA', 'Episiotomy suture without perineal tear / Suture d?', 'Episiotomy suture without perineal tear', '11015.27', '11404.85', '11404.85', '18186.08', '18186.08', '2023-04-10', 1, ' -   ', '0'),
-(99, 'RHIC-OBGY-043', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'PAW.MK.AA', 'First /second degree perineal tear suturing / Suture de d', 'First /second degree perineal tear suturing', '11015.27', '11404.85', '11404.85', '18186.08', '18186.08', '2023-04-11', 1, ' -   ', '0'),
-(100, 'RHIC-OBGY-052', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.DL.AC', 'Insertion of intrauterine contraceptive device / Insertion de dispositif contraceptif intra-ut', 'Insertion of intrauterine contraceptive device', '5968.23', '6357.81', '6357.81', '14786.69', '14786.69', '2023-04-12', 1, ' -   ', '0'),
-(101, 'RHIC-OBGY-053', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JD.AA', 'Removal of intrauterine contraceptive device / Retrait de dispositif contraceptif intra-ut', 'Removal of intrauterine contraceptive device', '3314.16', '3703.74', '3703.74', '8651.93', '8651.93', '2023-04-13', 1, ' -   ', '0'),
-(102, 'RHIC-OBGY-055', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.AI.AH', 'Labor monitoring / Surveillance du travail', 'Labor monitoring', '17500.33', '17889.91', '17889.91', '39640.35', '39640.35', '2023-04-14', 1, ' -   ', '0'),
-(103, 'RHIC-OBGY-067', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMM.JE.AC', 'Manual removal of retaining placenta / Ablation manuelle du placenta retenu', 'Manual removal of retaining placenta', '9966.04', '10355.62', '10355.62', '17015.89', '17015.89', '2023-04-15', 1, ' -   ', '0'),
-(104, 'RHIC-OBGY-068', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JB.AC', 'Manual vacuum aspiration / Aspiration manuelle sous vide', 'Manual vacuum aspiration', '8155.10', '8544.68', '8544.68', '15761.50', '15761.50', '2023-04-16', 1, ' -   ', '0'),
-(105, 'RHIC-OBGY-070', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'LAE.JD.AE', 'Insertion of subdermal contraceptive implant / Insertion d?implant contraceptif sous-cutan', 'Insertion of subdermal contraceptive implant', '4150.80', '4540.38', '4540.38', '8505.15', '8505.15', '2023-04-17', 1, ' -   ', '0'),
-(106, 'RHIC-OBGY-071', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'LAE.JD.AE', 'Removal of subdermal contraceptive implant / Retrait d?implant contraceptif sous-cutan', 'Removal of subdermal contraceptive implant', '4150.80', '4540.38', '4540.38', '8505.15', '8505.15', '2023-04-18', 1, ' -   ', '0'),
-(107, 'RHIC-OBGY-105', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'RWA.PZA.MC.AH', 'Resuscitation of newborn / R', 'Resuscitation of newborn', '8017.98', '8407.56', '8407.56', '17014.68', '17014.68', '2023-04-19', 1, ' -   ', '0'),
-(108, 'RHIC-OBGY-108', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AC', 'Spontaneous vaginal delivery / Accouchement vaginal spontan', 'Spontaneous vaginal delivery', '11735.82', '12125.40', '12125.40', '34717.64', '34717.64', '2023-04-20', 1, ' -   ', '0'),
-(109, 'RHIC-ONCO-008', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'NMF.GA.AC', 'Loop electrosurgical excision procedure / Proc', 'Loop electrosurgical excision procedure', '5489.88', '5714.26', '5714.26', '16753.50', '16753.50', '2023-04-21', 1, ' -   ', '0'),
-(110, 'RHIC-ONCO-009', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'LZZ.GA.AH', 'Thermal ablation therapy / Th', 'Thermal ablation therapy', '3605.06', '3829.44', '3829.44', '11454.90', '11454.90', '2023-04-22', 1, ' -   ', '0'),
-(111, 'RHIC-ONCO-010', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'RWA.NMF.AE.AH', 'Visual inspection with acetic acid / Inspection visuelle avec acide ac', 'Visual inspection with acetic acid', '2366.85', '2591.24', '2591.24', '7942.42', '7942.42', '2023-04-23', 1, ' -   ', '0'),
-(112, 'RHIC-OPTH-009', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AB.ZZ', 'Automatic perimetry / P', 'Automatic perimetry', '5208.50', '6525.15', '6525.15', '24371.86', '24371.86', '2023-04-24', 1, ' -   ', '0'),
-(113, 'RHIC-OPTH-013', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BAA.JI.AA', 'Chalazion drainage / Drainage de chalazion', 'Chalazion drainage', '4475.57', '5742.43', '5742.43', '17707.75', '17707.75', '2023-04-25', 1, ' -   ', '0'),
-(114, 'RHIC-OPTH-016', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AC.ZZ', 'Colour vision testing / Test de vision des couleurs', 'Colour vision testing', '3008.45', '4325.10', '4325.10', '12205.57', '12205.57', '2023-04-26', 1, ' -   ', '0'),
-(115, 'RHIC-OPTH-028', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BAA.GA.AH', 'Epilation / ', 'Epilation', '8234.17', '10767.88', '10767.88', '20804.53', '20804.53', '2023-04-27', 1, ' -   ', '0'),
-(116, 'RHIC-OPTH-034', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BZZ.JD.AH', 'Removal of superficial foreign body from the eye / Retrait de corps ', 'Removal of superficial foreign body from the eye', '5660.04', '6976.69', '6976.69', '12983.05', '12983.05', '2023-04-28', 1, ' -   ', '0'),
-(117, 'RHIC-OPTH-039', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AB.ZZ', 'Goldman visual field exam / Examen du champ visuel Goldman', 'Goldman visual field exam', '3678.77', '4995.43', '4995.43', '16395.08', '16395.08', '2023-04-29', 1, ' -   ', '0'),
-(118, 'RHIC-OPTH-058', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AA.ZZ', 'Low vision assessment / ', 'Low vision assesment', '5208.50', '6525.15', '6525.15', '24371.86', '24371.86', '2023-04-30', 1, ' -   ', '0'),
-(119, 'RHIC-OPTH-076', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BCD.JK.AA', 'Probing and syringing / Sondage et irrigation des conduits lacrymaux', 'Probing and syringing', '11562.53', '14096.25', '14096.25', '33439.81', '33439.81', '2023-05-01', 1, ' -   ', '0'),
-(120, 'RHIC-OPTH-078', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BZZ.AA.AH', 'Refraction / R', 'Refraction', '3317.51', '4634.16', '4634.16', '14453.98', '14453.98', '2023-05-02', 1, ' -   ', '0'),
-(121, 'RHIC-PHYS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'HTM.PG.ZZ', 'Aerobic exercises / Exercices a', 'Aerobic exercises', '4274.01', '4650.79', '4650.79', '12088.29', '12088.29', '2023-05-03', 1, ' -   ', '0'),
-(122, 'RHIC-PHYS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'AXA.SE.AH', 'Cryotherapy / Cryoth', 'Cryotherapy', '2934.38', '3311.16', '3311.16', '7464.36', '7464.36', '2023-05-04', 1, ' -   ', '0'),
-(123, 'RHIC-PHYS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.SC.BP', 'Electrotherapy: electrical stimulation / ', 'Electrotherapy: electrical stimulation', '4059.26', '4436.04', '4436.04', '11854.86', '11854.86', '2023-05-05', 1, ' -   ', '0'),
-(124, 'RHIC-PHYS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRM.SD.BQ', 'Electrotherapy: infrared (ir) / ', 'Electrotherapy: infrared (ir)', '2092.94', '2469.72', '2469.72', '6549.75', '6549.75', '2023-05-06', 1, ' -   ', '0'),
-(125, 'RHIC-PHYS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'LZZ.SC.BP', 'Electrotherapy: ionisation / ', 'Electrotherapy: ionisation', '3384.33', '3761.11', '3761.11', '9220.56', '9220.56', '2023-05-07', 1, ' -   ', '0'),
-(126, 'RHIC-PHYS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'AXA.SC.BP', 'Electrotherapy: tens/ pain relief / ', 'Electrotherapy: tens/ pain relief', '2542.89', '2919.67', '2919.67', '8305.95', '8305.95', '2023-05-08', 1, ' -   ', '0'),
-(127, 'RHIC-PHYS-057', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'JTB.JB.ZZ', 'Chest physiotherapy / Physioth', 'Chest physiotherapy', '5177.22', '5554.01', '5554.01', '14970.72', '14970.72', '2023-05-09', 1, ' -   ', '0'),
-(128, 'RHIC-PHYS-070', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MIS.PC.ZZ', 'Soft tissue manipulation of 1 upper limb / Manipulation des tissus mous d?un membre sup', 'Soft tissue manipulation of 1 upper limb', '4174.08', '4550.86', '4550.86', '10078.99', '10078.99', '2023-05-10', 1, ' -   ', '0'),
-(129, 'RHIC-PHYS-072', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MIS.PC.ZZ', 'Soft tissue manipulation of 1 lower limb / Manipulation des tissus mous d?un membre inf', 'Soft tissue manipulation of 1 lower limb', '4624.03', '5000.82', '5000.82', '11835.19', '11835.19', '2023-05-11', 1, ' -   ', '0'),
-(130, 'RHIC-PHYS-078', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MAS.PC.ZZ', 'Neck soft tissue manipulation / Manipulation des tissus mous du cou', 'Neck soft tissue manipulation', '2657.89', '3034.67', '3034.67', '8430.95', '8430.95', '2023-05-12', 1, ' -   ', '0'),
-(131, 'RHIC-PHYS-106', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRJ.PB.AH', 'Translatory mobilization (traction): one joint / Mobilisation translationnelle (traction) : une articulation', 'Translatory mobilization (traction): one joint', '2542.89', '2919.67', '2919.67', '8305.95', '8305.95', '2023-05-13', 1, ' -   ', '0'),
-(132, 'RHIC-PHYS-107', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRJ.PB.AH', 'Translatory mobilization (traction): three or more joints / Mobilisation translationnelle (traction) : trois articulations ou plus', 'Translatory mobilization (traction): three or more joints ', '5432.40', '5809.18', '5809.18', '19049.45', '19049.45', '2023-05-14', 1, ' -   ', '0'),
-(133, 'RHIC-PLAS-147', 'soins', 0, 0, '0.0-0.0 unit', 'Plastic Surgery', 'MGB.JN.AA', 'Ray amputation one finger / Amputation d?un doigt', 'Ray amputation one finger', '42526.39', '43220.78', '43220.78', '74794.60', '74794.60', '2023-05-15', 1, ' -   ', '0'),
+(1, 'RHIC-ANES-016', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ACA.DC.AE', 'Peripheral nerve block (single short) / Bloc nerveux p', 'Peripheral nerve block (single short )', '22283.00', '22906.00', '22906.00', '43939.00', '43939.00', '2023-01-03', 1, ' -   ', '0'),
+(2, 'RHIC-ANES-019', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'PZA.DC.AC', 'Sedation and analgesia / S', 'Sedation and analgesia', '15491.00', '16115.00', '16115.00', '22644.00', '22644.00', '2023-01-04', 1, ' -   ', '0'),
+(3, 'RHIC-DENT-015', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'External bleaching - full tray per arch / Blanchiment externe - plateau complet par arcade', 'External bleaching - full tray per arch', '78507.00', '78829.00', '78829.00', '91179.00', '91179.00', '2023-01-05', 1, ' -   ', '0'),
+(4, 'RHIC-DENT-016', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'External bleaching - chairside per arch / Blanchiment externe - au fauteuil par arcade', 'External bleaching - chairside per arch', '70227.00', '70549.00', '70549.00', '82179.00', '82179.00', '2023-01-06', 1, ' -   ', '0'),
+(5, 'RHIC-DENT-017', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction adult / Extraction adulte', 'Extraction adult', '4789.00', '5111.00', '5111.00', '11081.00', '11081.00', '2023-01-07', 1, ' -   ', '0'),
+(6, 'RHIC-DENT-020', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction of deciduous tooth / Extraction de dent d', 'Extraction of decidous tooth', '4298.00', '4620.00', '4620.00', '9815.00', '9815.00', '2023-01-08', 1, ' -   ', '0'),
+(7, 'RHIC-DENT-022', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JJ.AC', 'Extraction of retained root/s / Extraction de racine retenue', 'Extraction of retained root/s', '7150.00', '7472.00', '7472.00', '22259.00', '22259.00', '2023-01-09', 1, ' -   ', '0'),
+(8, 'RHIC-DENT-025', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAB.JJ.AC', 'Frenectomy / Fr', 'Frenectomy', '3888.00', '4210.00', '4210.00', '7210.00', '7210.00', '2023-01-10', 1, ' -   ', '0'),
+(9, 'RHIC-DENT-028', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JG.AC', 'Gross scaling and polishing per quadrant / D', 'Gross scaling and polishing per quadrant', '8175.00', '8497.00', '8497.00', '12618.00', '12618.00', '2023-01-11', 1, ' -   ', '0'),
+(10, 'RHIC-DENT-048', 'soins', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.MK.AC', 'Temporary filling with zoe / Obturation temporaire avec zo', 'Temporary filling with zoe', '4730.00', '5052.00', '5052.00', '8875.00', '8875.00', '2023-01-12', 1, ' -   ', '0'),
+(11, 'RHIC-DERM-001', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBF.JK.AA', 'Ablation of ingrowing nail / Ablation d\'ongle incarn', 'Ablation of ingrowing nail', '10132.00', '11839.00', '11839.00', '35409.00', '35409.00', '2023-01-13', 1, ' -   ', '0'),
+(12, 'RHIC-DERM-045', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LZZ.JD.AA', 'Extraction of foreign body of skin and subcutaneous tissue / Extraction de corps ', 'Extraction of foreign body of skin and subcutaneous tissue', '6834.00', '8542.00', '8542.00', '26322.00', '26322.00', '2023-01-14', 1, ' -   ', '0'),
+(13, 'RHIC-DERM-046', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBD.JK.AA', 'Nail avulsion / Avulsion de l?ongle', 'Nail avulsion', '8759.00', '10467.00', '10467.00', '28414.00', '28414.00', '2023-01-15', 1, ' -   ', '0'),
+(14, 'RHIC-OTHR-035', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CAE.DK.AC', 'Ear packing / Tamponnement auriculaire', 'Ear packing', '12009.00', '12704.00', '12704.00', '24683.00', '24683.00', '2023-01-16', 1, ' -   ', '0'),
+(15, 'RHIC-OTHR-077', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CAA.JD.AA', 'Removal of foreign body from external ear / Retrait de corps ', 'Removal', '7657.00', '8352.00', '8352.00', '17848.00', '17848.00', '2023-01-17', 1, ' -   ', '0'),
+(16, 'RHIC-OTHR-080', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'JAA.JD.AA', 'Foreign body removal, nose / Retrait de corps ', 'Foreign body removal, nose', '8986.00', '9681.00', '9681.00', '18222.00', '18222.00', '2023-01-18', 1, ' -   ', '0'),
+(17, 'RHIC-OTHR-081', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'KAR.JD.AC', 'Foreign body removal, throat / Retrait de corps ', 'Foreign body removal, throat', '14040.00', '14735.00', '14735.00', '29055.00', '29055.00', '2023-01-19', 1, ' -   ', '0'),
+(18, 'RHIC-EMCC-001', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'LBD.JD.AA', 'Trapped external device removal / Retrait de dispositif externe coinc', 'Trapped external device removal', '3838.00', '4462.00', '4462.00', '13553.00', '13553.00', '2023-01-20', 1, ' -   ', '0'),
+(19, 'RHIC-EMCC-002', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'HT2.MC.AH', 'Basic life support (BLS) resuscitation / Support vital de base (BLS) r', 'Basic life support (BLS) resuscitation', '8763.00', '9387.00', '9387.00', '25302.00', '25302.00', '2023-01-21', 1, ' -   ', '0'),
+(20, 'RHIC-EMCC-004', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'JTB.DE.AC', 'Bag-valve mask (BMV) ventilation / Ventilation au masque-valve (BMV)', 'Bag-valve mask (BMV) ventilation', '4710.00', '5334.00', '5334.00', '8001.00', '8001.00', '2023-01-22', 1, ' -   ', '0'),
+(21, 'RHIC-EMCC-009', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'MRS.JG.AA', 'Initial burn debridement and dressing / D', 'Initial burn debridment and dressing', '20686.00', '21310.00', '21310.00', '31866.00', '31866.00', '2023-01-23', 1, ' -   ', '0'),
+(22, 'RHIC-EMCC-010', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'JTB.ZY.ZY', 'Heimlich maneuver / Man?uvre de Heimlich', 'Haeimlich maneuver', '3214.00', '3837.00', '3837.00', '10708.00', '10708.00', '2023-01-24', 1, ' -   ', '0'),
+(23, 'RHIC-EMCC-015', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'LZZ.DK.AH', 'Compression bandage / Bandage compressif', 'Compression bandage', '4236.00', '4859.00', '4859.00', '12988.00', '12988.00', '2023-01-25', 1, ' -   ', '0'),
+(24, 'RHIC-CONS-002', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Ward visit by GP / Visite ', 'Ward visit by GP', '658.00', '674.00', '674.00', '1807.00', '1807.00', '2023-01-26', 1, ' -   ', '0'),
+(25, 'RHIC-CONS-004', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Follow up consultations by GP / Consultations de suivi par m', 'Follow up consultations by GP', '745.00', '761.00', '761.00', '2247.00', '2247.00', '2023-01-27', 1, ' -   ', '0'),
+(26, 'RHIC-CONS-006', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation paramedical A1 / Consultation param', 'Consultation paramedical A1', '575.00', '591.00', '591.00', '1350.00', '1350.00', '2023-01-28', 1, ' -   ', '0'),
+(27, 'RHIC-CONS-008', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A2 / Consultation par infirmi', 'Consultation by nurse A2', '431.00', '447.00', '447.00', '977.00', '977.00', '2023-01-29', 1, ' -   ', '0'),
+(28, 'RHIC-CONS-009', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A1 / Consultation par infirmi', 'Consultation by nurse A1', '575.00', '591.00', '591.00', '1350.00', '1350.00', '2023-01-30', 1, ' -   ', '0'),
+(29, 'RHIC-CONS-010', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A0 / Consultation par infirmi', 'Consultation by nurse A0', '575.00', '591.00', '591.00', '1350.00', '1350.00', '2023-01-31', 1, ' -   ', '0'),
+(30, 'RHIC-CONS-013', 'consultation', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by a general practitioner / Consultation par m', 'Consultation by a general practioner', '1160.00', '1176.00', '1176.00', '4100.00', '4100.00', '2023-02-01', 1, ' -   ', '0'),
+(31, 'RHIC-GENS-070', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LZZ.JI.AA', 'Excision of epidermoid/sebaceous cyst / Excision de kyste ', 'Excision of epidermoid/sebaceous cyst', '12532.00', '13226.00', '13226.00', '26578.00', '26578.00', '2023-02-02', 1, ' -   ', '0'),
+(32, 'RHIC-HOSP-002', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with one bed / Hospitalisation - chambre avec un lit', 'Hospitalization - room with one bed', '3316.00', '3415.00', '3415.00', '4577.00', '4577.00', '2023-02-03', 1, ' -   ', '0'),
+(33, 'RHIC-HOSP-003', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 4 beds / Hospitalisation - chambre avec 4 lits', 'Hospitalization - room with 4 beds', '2049.00', '2147.00', '2147.00', '2993.00', '2993.00', '2023-02-04', 1, ' -   ', '0'),
+(34, 'RHIC-HOSP-004', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 3 beds / Hospitalisation - chambre avec 3 lits', 'Hospitalization - room with 3 beds', '2260.00', '2359.00', '2359.00', '3257.00', '3257.00', '2023-02-05', 1, ' -   ', '0'),
+(35, 'RHIC-HOSP-005', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 2 beds / Hospitalisation - chambre avec 2 lits', 'Hospitalization - room with 2 beds', '2524.00', '2623.00', '2623.00', '3587.00', '3587.00', '2023-02-06', 1, ' -   ', '0'),
+(36, 'RHIC-HOSP-007', 'hospitalisation', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospital ward (more than 4 beds) / Salle commune d?hospitalisation (plus de 4 lits)', 'Hospital ward (more than 4 beds)', '500.00', '1197.00', '1197.00', '1805.00', '1805.00', '2023-02-07', 1, ' -   ', '0'),
+(37, 'RHIC-SONO-014', 'soins', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by midwife / ', 'Obstetric ultrasound by midwife', '891.00', '1252.00', '1252.00', '3385.00', '3385.00', '2023-02-08', 1, ' -   ', '0'),
+(38, 'RHIC-SONO-015', 'soins', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by GP / ', 'Obstetric ultrasound by GP', '1837.00', '2198.00', '2198.00', '6915.00', '6915.00', '2023-02-09', 1, ' -   ', '0'),
+(39, 'RHIC-MXFS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Maxillofacial Surgery', 'MRJ.LD.AH', 'Reduction of TMJ dislocation / R', 'Reduction of TMJ dislocation', '15047.00', '15742.00', '15742.00', '34335.00', '34335.00', '2023-02-10', 1, ' -   ', '0'),
+(40, 'RHIC-PROC-022', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'NTC.AB.ZZ', 'Urine dipstick / Bandelette urinaire (dipstick)', 'Urine dipstick', '1402.00', '1456.00', '1456.00', '7014.00', '7014.00', '2023-02-11', 1, ' -   ', '0'),
+(41, 'RHIC-MENT-007', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Psychologist evaluation and testing / ', 'Psychologist evaluation and testing', '1401.00', '1417.00', '1417.00', '4132.00', '4132.00', '2023-02-12', 1, ' -   ', '0'),
+(42, 'RHIC-MENT-008', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Individual counseling/therapy session / Conseil individuel/th', 'Individual counseling/therapy session', '1401.00', '1417.00', '1417.00', '4132.00', '4132.00', '2023-02-13', 1, ' -   ', '0'),
+(43, 'RHIC-MENT-009', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Pediatric counseling/therapy session / Conseil/th', 'Pediatric counseling/therapy session', '1625.00', '1642.00', '1642.00', '5010.00', '5010.00', '2023-02-14', 1, ' -   ', '0'),
+(44, 'RHIC-MENT-010', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Group therapy session / Th', 'Group therapy session', '1176.00', '1192.00', '1192.00', '3254.00', '3254.00', '2023-02-15', 1, ' -   ', '0'),
+(45, 'RHIC-MENT-011', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Family therapy session / Th', 'Family therapy session', '1850.00', '1867.00', '1867.00', '5888.00', '5888.00', '2023-02-16', 1, ' -   ', '0'),
+(46, 'RHIC-MENT-012', 'soins', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Couples therapy session / Th', 'Couples therapy session', '1760.00', '1777.00', '1777.00', '5537.00', '5537.00', '2023-02-17', 1, ' -   ', '0'),
+(47, 'RHIC-MINS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'NGM.JJ.AA', 'Pediatric circumcision / Circoncision p', 'Pediatric circumcision', '14065.00', '14290.00', '14290.00', '35267.00', '35267.00', '2023-02-18', 1, ' -   ', '0'),
+(48, 'RHIC-MINS-002', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'NGM.JJ.AA', 'Adult circumcision / Circoncision adulte', 'Adult circumcision', '12536.00', '12760.00', '12760.00', '27290.00', '27290.00', '2023-02-19', 1, ' -   ', '0'),
+(49, 'RHIC-MINS-003', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JA.AH', 'Wound cleaning without dressing / Nettoyage de plaie sans pansement', 'Wound cleaning without dressing', '1460.00', '1685.00', '1685.00', '3372.00', '3372.00', '2023-02-20', 1, ' -   ', '0'),
+(50, 'RHIC-MINS-004', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.DK.AH', 'Simple wound dressing / Pansement simple', 'Simple wound dressing', '2587.00', '2811.00', '2811.00', '4597.00', '4597.00', '2023-02-21', 1, ' -   ', '0'),
+(51, 'RHIC-MINS-005', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.MK.AA', 'Simple suture / Suture simple', 'Simple suture', '3920.00', '4145.00', '4145.00', '7169.00', '7169.00', '2023-02-22', 1, ' -   ', '0'),
+(52, 'RHIC-MINS-006', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JB.AA', 'Incision and drainage of superficial abscess / Incision et drainage d?abc', 'Incision and drainage of superficial abscess', '5244.00', '5469.00', '5469.00', '13237.00', '13237.00', '2023-02-23', 1, ' -   ', '0'),
+(53, 'RHIC-MINS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.DK.AH', 'Complex dressing / Pansement complexe', 'Complex dressing', '3428.00', '3652.00', '3652.00', '5885.00', '5885.00', '2023-02-24', 1, ' -   ', '0'),
+(54, 'RHIC-MINS-009', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'AAE.JD.AA', 'Drain removal / Retrait de drain', 'Drain removal ', '3919.00', '4144.00', '4144.00', '6419.00', '6419.00', '2023-02-25', 1, ' -   ', '0'),
+(55, 'RHIC-MINS-010', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JD.AH', 'Suture/staples removal + dressing / Retrait de points/agrafes + pansement', 'Suture/staples removal + dressing', '2345.00', '2569.00', '2569.00', '5831.00', '5831.00', '2023-02-26', 1, ' -   ', '0'),
+(56, 'RHIC-NURS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JAA.LA.AC', 'Anterior nasal packing / Tamponnement nasal ant', 'Anterior nasal packing', '1991.00', '2045.00', '2045.00', '3585.00', '3585.00', '2023-02-27', 1, ' -   ', '0'),
+(57, 'RHIC-NURS-002', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'SMB.RA.ZZ', 'Bed bathing care / Soins de bain au lit', 'Bed bathing care ', '4056.00', '4109.00', '4109.00', '13430.00', '13430.00', '2023-02-28', 1, ' -   ', '0'),
+(58, 'RHIC-NURS-003', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'NAI.JA.AC', 'Bladder irrigation / Irrigation v', 'Bladder irrigation', '4569.00', '4623.00', '4623.00', '7458.00', '7458.00', '2023-03-01', 1, ' -   ', '0'),
+(59, 'RHIC-NURS-004', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.DG.AF', 'Blood transfusion / Transfusion sanguine', 'Blood transfusion', '2770.00', '2823.00', '2823.00', '10471.00', '10471.00', '2023-03-02', 1, ' -   ', '0'),
+(60, 'RHIC-NURS-005', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Capillary blood sugar / Mesure glyc', 'Capillary blood sugar', '1072.00', '1125.00', '1125.00', '2160.00', '2160.00', '2023-03-03', 1, ' -   ', '0'),
+(61, 'RHIC-NURS-006', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UEP.RG.ZZ', 'Change of perfusion / Changement de perfusion', 'Change of perfusion', '449.00', '502.00', '502.00', '1108.00', '1108.00', '2023-03-04', 1, ' -   ', '0'),
+(62, 'RHIC-NURS-007', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTB.SN.AC', 'Colostomy care /ileostomy change / Soins de stomie / changement d?il', 'Colostomy care /ileostomy change', '6744.00', '6798.00', '6798.00', '9823.00', '9823.00', '2023-03-05', 1, ' -   ', '0'),
+(63, 'RHIC-NURS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTB.SN.AC', 'Colostomy care /ileostomy care / Soins de stomie / entretien d?il', 'Colostomy care /ileostomy care ', '2704.00', '2757.00', '2757.00', '5431.00', '5431.00', '2023-03-06', 1, ' -   ', '0'),
+(64, 'RHIC-NURS-009', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AC', 'Continuous enteral feeding / Nutrition ent', 'Continuous enteral feeding', '1692.00', '1745.00', '1745.00', '4331.00', '4331.00', '2023-03-07', 1, ' -   ', '0'),
+(65, 'RHIC-NURS-010', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'CAE.JA.AC', 'Ear irrigation / Irrigation auriculaire', 'Ear irrigation ', '4438.00', '4491.00', '4491.00', '15556.00', '15556.00', '2023-03-08', 1, ' -   ', '0'),
+(66, 'RHIC-NURS-011', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBW.JA.AC', 'Enema / Lavement', 'Enema', '8350.00', '8404.00', '8404.00', '11568.00', '11568.00', '2023-03-09', 1, ' -   ', '0'),
+(67, 'RHIC-NURS-012', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AC', 'Enteral feeding / Nutrition ent', 'Enteral feeding', '1073.00', '1126.00', '1126.00', '2535.00', '2535.00', '2023-03-10', 1, ' -   ', '0'),
+(68, 'RHIC-NURS-013', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBF.JA.AC', 'Gastric irrigation / Irrigation gastrique', 'Gastric irrigation', '1638.00', '1691.00', '1691.00', '4272.00', '4272.00', '2023-03-11', 1, ' -   ', '0'),
+(69, 'RHIC-NURS-014', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UA1.RB.ZZ', 'Non occupied bed making / Refaire le lit non occup', 'Non occupied bed making ', '2136.00', '2189.00', '2189.00', '3691.00', '3691.00', '2023-03-12', 1, ' -   ', '0'),
+(70, 'RHIC-NURS-015', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UA1.RB.ZZ', 'Occupied bed making / Refaire le lit occup', 'Occupied bed making ', '3503.00', '3556.00', '3556.00', '8441.00', '8441.00', '2023-03-13', 1, ' -   ', '0'),
+(71, 'RHIC-NURS-016', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DB.AE', 'Administration of Medication (IV, IM, SC, IR, ID) - Pediatric / Administration de m', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Pediatric', '856.00', '909.00', '909.00', '1925.00', '1925.00', '2023-03-14', 1, ' -   ', '0'),
+(72, 'RHIC-NURS-017', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DB.AE', 'Administration of Medication (IV, IM, SC, IR, ID) - Adult / Administration de m', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Adult', '751.00', '804.00', '804.00', '1587.00', '1587.00', '2023-03-15', 1, ' -   ', '0'),
+(73, 'RHIC-NURS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JAA.JA.AC', 'Nasal douching / Irrigation nasale', 'Nasal douching ', '2640.00', '2693.00', '2693.00', '3490.00', '3490.00', '2023-03-16', 1, ' -   ', '0'),
+(74, 'RHIC-NURS-019', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBF.DL.AC', 'Naso/orogastric tube insertion / Insertion de sonde naso- ou orogastrique', 'Naso/orogastric tube insertion', '2112.00', '2166.00', '2166.00', '4039.00', '4039.00', '2023-03-17', 1, ' -   ', '0'),
+(75, 'RHIC-NURS-020', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JZZ.DB.AC', 'Nebulization / N', 'Nebulization', '5745.00', '5798.00', '5798.00', '16173.00', '16173.00', '2023-03-18', 1, ' -   ', '0'),
+(76, 'RHIC-NURS-021', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AF', 'Parenteral feeding / Alimentation parent', 'Parenteral feeding', '1669.00', '1723.00', '1723.00', '3184.00', '3184.00', '2023-03-19', 1, ' -   ', '0'),
+(77, 'RHIC-NURS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZX.SE.ZZ', 'Patient external warming/cooling / R', 'Patient external warming/cooling', '892.00', '945.00', '945.00', '2339.00', '2339.00', '2023-03-20', 1, ' -   ', '0'),
+(78, 'RHIC-NURS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'IZD.DL.AF', 'Peripheral line insertion - adult / Pose de voie p', 'Peripheral line insertion - adult', '1444.00', '1497.00', '1497.00', '2938.00', '2938.00', '2023-03-21', 1, ' -   ', '0'),
+(79, 'RHIC-NURS-024', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'IZD.DL.AF', 'Peripheral line insertion - ped/neo / Pose de voie p', 'Peripheral line insertion - ped/neo', '1816.00', '1869.00', '1869.00', '3717.00', '3717.00', '2023-03-22', 1, ' -   ', '0'),
+(80, 'RHIC-NURS-025', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.TH.ZZ', 'Post mortem care / Soins post-mortem', 'Post mortem care', '8571.00', '8624.00', '8624.00', '13950.00', '13950.00', '2023-03-23', 1, ' -   ', '0'),
+(81, 'RHIC-NURS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.TH.ZZ', 'Post mortem care and dead body formolization / Soins post-mortem et formolisation du corps', 'Post mortem care and dead body formolization', '10497.00', '10551.00', '10551.00', '17507.00', '17507.00', '2023-03-24', 1, ' -   ', '0'),
+(82, 'RHIC-NURS-027', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.AE.AH', 'Post partum care to the mother / Soins post-partum ', 'Post partum care to the mother  ', '2378.00', '2432.00', '2432.00', '3206.00', '3206.00', '2023-03-25', 1, ' -   ', '0'),
+(83, 'RHIC-NURS-028', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.AE.AH', 'Post partum care to the newborn / Soins post-partum au nouveau-n', 'Post partum care to the newborn ', '1298.00', '1351.00', '1351.00', '2032.00', '2032.00', '2023-03-26', 1, ' -   ', '0'),
+(84, 'RHIC-NURS-029', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'RWA.RDA.JB.AC', 'Suctioning / Aspiration', 'Suctioning', '3438.00', '3492.00', '3492.00', '4508.00', '4508.00', '2023-03-27', 1, ' -   ', '0'),
+(85, 'RHIC-NURS-030', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Adult blood sampling / Pr', 'Adult blood sampling', '862.00', '915.00', '915.00', '1707.00', '1707.00', '2023-03-28', 1, ' -   ', '0'),
+(86, 'RHIC-NURS-031', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Pediatric blood sampling / Pr', 'Pediatric blood sampling', '1413.00', '1467.00', '1467.00', '2905.00', '2905.00', '2023-03-29', 1, ' -   ', '0'),
+(87, 'RHIC-NURS-032', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZX.AH.ZZ', 'Swab taking / Pr', 'Swab taking', '646.00', '699.00', '699.00', '1697.00', '1697.00', '2023-03-30', 1, ' -   ', '0'),
+(88, 'RHIC-NURS-033', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTC.SN.AC', 'Tracheostomy care / Soins de trach', 'Tracheostomy care ', '1367.00', '1420.00', '1420.00', '2855.00', '2855.00', '2023-03-31', 1, ' -   ', '0'),
+(89, 'RHIC-NURS-034', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DD.AC', 'Oxygen administration / Administration d?oxyg', 'Oxygen admnistration', '1995.00', '2048.00', '2048.00', '2415.00', '2415.00', '2023-04-01', 1, ' -   ', '0'),
+(90, 'RHIC-NURS-036', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'NAI.JB.AC', 'Urinary catheter insertion / Pose de sonde urinaire', 'Urinary catheter insertion', '4114.00', '4168.00', '4168.00', '6215.00', '6215.00', '2023-04-02', 1, ' -   ', '0'),
+(91, 'RHIC-OBGY-001', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'HT2.MC.AH', 'Neonatal resuscitation / R', 'Neonatal ressuscitation', '7248.00', '7871.00', '7871.00', '21765.00', '21765.00', '2023-04-03', 1, ' -   ', '0'),
+(92, 'RHIC-OBGY-003', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.LD.AA', 'Acute inversion of the uterus, vaginal correction / Inversion aigu', 'Acute inversion of the uterus, vaginal correction', '15034.00', '15423.00', '15423.00', '23902.00', '23902.00', '2023-04-04', 1, ' -   ', '0'),
+(93, 'RHIC-OBGY-004', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AC', 'Assisted vaginal delivery / Accouchement vaginal assist', 'Assisted vaginal delivery', '11330.00', '11719.00', '11719.00', '27166.00', '27166.00', '2023-04-05', 1, ' -   ', '0'),
+(94, 'RHIC-OBGY-005', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMH.JB.AA', 'Bartholin abscess incision / Incision d?abc', 'Bartholin abscess incision', '10734.00', '11123.00', '11123.00', '17886.00', '17886.00', '2023-04-06', 1, ' -   ', '0'),
+(95, 'RHIC-OBGY-016', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'RWA.PZA.AA.ZZ', 'Care of newborn (delivered elsewhere) / Soins du nouveau-n', 'Care of newborn (delivered elsewhere)', '3747.00', '4136.00', '4136.00', '6995.00', '6995.00', '2023-04-07', 1, ' -   ', '0'),
+(96, 'RHIC-OBGY-017', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMF.MK.AC', 'Cervical tear repair / Suture de d', 'Cervical tear repair', '18231.00', '18620.00', '18620.00', '37830.00', '37830.00', '2023-04-08', 1, ' -   ', '0'),
+(97, 'RHIC-OBGY-035', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JE.AC', 'Dilatation & curettage / Dilatation et curetage', 'Dilatation & curetage', '9777.00', '10167.00', '10167.00', '25107.00', '25107.00', '2023-04-09', 1, ' -   ', '0'),
+(98, 'RHIC-OBGY-038', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'PAW.FA.AA', 'Episiotomy suture without perineal tear / Suture d?', 'Episiotomy suture without perineal tear', '11015.00', '11405.00', '11405.00', '18186.00', '18186.00', '2023-04-10', 1, ' -   ', '0'),
+(99, 'RHIC-OBGY-043', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'PAW.MK.AA', 'First /second degree perineal tear suturing / Suture de d', 'First /second degree perineal tear suturing', '11015.00', '11405.00', '11405.00', '18186.00', '18186.00', '2023-04-11', 1, ' -   ', '0'),
+(100, 'RHIC-OBGY-052', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.DL.AC', 'Insertion of intrauterine contraceptive device / Insertion de dispositif contraceptif intra-ut', 'Insertion of intrauterine contraceptive device', '5968.00', '6358.00', '6358.00', '14787.00', '14787.00', '2023-04-12', 1, ' -   ', '0'),
+(101, 'RHIC-OBGY-053', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JD.AA', 'Removal of intrauterine contraceptive device / Retrait de dispositif contraceptif intra-ut', 'Removal of intrauterine contraceptive device', '3314.00', '3704.00', '3704.00', '8652.00', '8652.00', '2023-04-13', 1, ' -   ', '0'),
+(102, 'RHIC-OBGY-055', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.AI.AH', 'Labor monitoring / Surveillance du travail', 'Labor monitoring', '17500.00', '17890.00', '17890.00', '39640.00', '39640.00', '2023-04-14', 1, ' -   ', '0'),
+(103, 'RHIC-OBGY-067', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMM.JE.AC', 'Manual removal of retaining placenta / Ablation manuelle du placenta retenu', 'Manual removal of retaining placenta', '9966.00', '10356.00', '10356.00', '17016.00', '17016.00', '2023-04-15', 1, ' -   ', '0'),
+(104, 'RHIC-OBGY-068', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JB.AC', 'Manual vacuum aspiration / Aspiration manuelle sous vide', 'Manual vacuum aspiration', '8155.00', '8545.00', '8545.00', '15761.00', '15761.00', '2023-04-16', 1, ' -   ', '0'),
+(105, 'RHIC-OBGY-070', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'LAE.JD.AE', 'Insertion of subdermal contraceptive implant / Insertion d?implant contraceptif sous-cutan', 'Insertion of subdermal contraceptive implant', '4151.00', '4540.00', '4540.00', '8505.00', '8505.00', '2023-04-17', 1, ' -   ', '0'),
+(106, 'RHIC-OBGY-071', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'LAE.JD.AE', 'Removal of subdermal contraceptive implant / Retrait d?implant contraceptif sous-cutan', 'Removal of subdermal contraceptive implant', '4151.00', '4540.00', '4540.00', '8505.00', '8505.00', '2023-04-18', 1, ' -   ', '0'),
+(107, 'RHIC-OBGY-105', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'RWA.PZA.MC.AH', 'Resuscitation of newborn / R', 'Resuscitation of newborn', '8018.00', '8408.00', '8408.00', '17015.00', '17015.00', '2023-04-19', 1, ' -   ', '0'),
+(108, 'RHIC-OBGY-108', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AC', 'Spontaneous vaginal delivery / Accouchement vaginal spontan', 'Spontaneous vaginal delivery', '11736.00', '12125.00', '12125.00', '34718.00', '34718.00', '2023-04-20', 1, ' -   ', '0'),
+(109, 'RHIC-ONCO-008', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'NMF.GA.AC', 'Loop electrosurgical excision procedure / Proc', 'Loop electrosurgical excision procedure', '5490.00', '5714.00', '5714.00', '16754.00', '16754.00', '2023-04-21', 1, ' -   ', '0'),
+(110, 'RHIC-ONCO-009', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'LZZ.GA.AH', 'Thermal ablation therapy / Th', 'Thermal ablation therapy', '3605.00', '3829.00', '3829.00', '11455.00', '11455.00', '2023-04-22', 1, ' -   ', '0'),
+(111, 'RHIC-ONCO-010', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'RWA.NMF.AE.AH', 'Visual inspection with acetic acid / Inspection visuelle avec acide ac', 'Visual inspection with acetic acid', '2367.00', '2591.00', '2591.00', '7942.00', '7942.00', '2023-04-23', 1, ' -   ', '0'),
+(112, 'RHIC-OPTH-009', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AB.ZZ', 'Automatic perimetry / P', 'Automatic perimetry', '5208.00', '6525.00', '6525.00', '24372.00', '24372.00', '2023-04-24', 1, ' -   ', '0'),
+(113, 'RHIC-OPTH-013', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BAA.JI.AA', 'Chalazion drainage / Drainage de chalazion', 'Chalazion drainage', '4476.00', '5742.00', '5742.00', '17708.00', '17708.00', '2023-04-25', 1, ' -   ', '0'),
+(114, 'RHIC-OPTH-016', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AC.ZZ', 'Colour vision testing / Test de vision des couleurs', 'Colour vision testing', '3008.00', '4325.00', '4325.00', '12206.00', '12206.00', '2023-04-26', 1, ' -   ', '0'),
+(115, 'RHIC-OPTH-028', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BAA.GA.AH', 'Epilation / ', 'Epilation', '8234.00', '10768.00', '10768.00', '20805.00', '20805.00', '2023-04-27', 1, ' -   ', '0'),
+(116, 'RHIC-OPTH-034', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BZZ.JD.AH', 'Removal of superficial foreign body from the eye / Retrait de corps ', 'Removal of superficial foreign body from the eye', '5660.00', '6977.00', '6977.00', '12983.00', '12983.00', '2023-04-28', 1, ' -   ', '0'),
+(117, 'RHIC-OPTH-039', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AB.ZZ', 'Goldman visual field exam / Examen du champ visuel Goldman', 'Goldman visual field exam', '3679.00', '4995.00', '4995.00', '16395.00', '16395.00', '2023-04-29', 1, ' -   ', '0'),
+(118, 'RHIC-OPTH-058', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AA.ZZ', 'Low vision assessment / ', 'Low vision assesment', '5208.00', '6525.00', '6525.00', '24372.00', '24372.00', '2023-04-30', 1, ' -   ', '0'),
+(119, 'RHIC-OPTH-076', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BCD.JK.AA', 'Probing and syringing / Sondage et irrigation des conduits lacrymaux', 'Probing and syringing', '11563.00', '14096.00', '14096.00', '33440.00', '33440.00', '2023-05-01', 1, ' -   ', '0'),
+(120, 'RHIC-OPTH-078', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BZZ.AA.AH', 'Refraction / R', 'Refraction', '3318.00', '4634.00', '4634.00', '14454.00', '14454.00', '2023-05-02', 1, ' -   ', '0'),
+(121, 'RHIC-PHYS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'HTM.PG.ZZ', 'Aerobic exercises / Exercices a', 'Aerobic exercises', '4274.00', '4651.00', '4651.00', '12088.00', '12088.00', '2023-05-03', 1, ' -   ', '0'),
+(122, 'RHIC-PHYS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'AXA.SE.AH', 'Cryotherapy / Cryoth', 'Cryotherapy', '2934.00', '3311.00', '3311.00', '7464.00', '7464.00', '2023-05-04', 1, ' -   ', '0'),
+(123, 'RHIC-PHYS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.SC.BP', 'Electrotherapy: electrical stimulation / ', 'Electrotherapy: electrical stimulation', '4059.00', '4436.00', '4436.00', '11855.00', '11855.00', '2023-05-05', 1, ' -   ', '0'),
+(124, 'RHIC-PHYS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRM.SD.BQ', 'Electrotherapy: infrared (ir) / ', 'Electrotherapy: infrared (ir)', '2093.00', '2470.00', '2470.00', '6550.00', '6550.00', '2023-05-06', 1, ' -   ', '0'),
+(125, 'RHIC-PHYS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'LZZ.SC.BP', 'Electrotherapy: ionisation / ', 'Electrotherapy: ionisation', '3384.00', '3761.00', '3761.00', '9221.00', '9221.00', '2023-05-07', 1, ' -   ', '0'),
+(126, 'RHIC-PHYS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'AXA.SC.BP', 'Electrotherapy: tens/ pain relief / ', 'Electrotherapy: tens/ pain relief', '2543.00', '2920.00', '2920.00', '8306.00', '8306.00', '2023-05-08', 1, ' -   ', '0'),
+(127, 'RHIC-PHYS-057', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'JTB.JB.ZZ', 'Chest physiotherapy / Physioth', 'Chest physiotherapy', '5177.00', '5554.00', '5554.00', '14971.00', '14971.00', '2023-05-09', 1, ' -   ', '0'),
+(128, 'RHIC-PHYS-070', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MIS.PC.ZZ', 'Soft tissue manipulation of 1 upper limb / Manipulation des tissus mous d?un membre sup', 'Soft tissue manipulation of 1 upper limb', '4174.00', '4551.00', '4551.00', '10079.00', '10079.00', '2023-05-10', 1, ' -   ', '0'),
+(129, 'RHIC-PHYS-072', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MIS.PC.ZZ', 'Soft tissue manipulation of 1 lower limb / Manipulation des tissus mous d?un membre inf', 'Soft tissue manipulation of 1 lower limb', '4624.00', '5001.00', '5001.00', '11835.00', '11835.00', '2023-05-11', 1, ' -   ', '0'),
+(130, 'RHIC-PHYS-078', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MAS.PC.ZZ', 'Neck soft tissue manipulation / Manipulation des tissus mous du cou', 'Neck soft tissue manipulation', '2658.00', '3035.00', '3035.00', '8431.00', '8431.00', '2023-05-12', 1, ' -   ', '0'),
+(131, 'RHIC-PHYS-106', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRJ.PB.AH', 'Translatory mobilization (traction): one joint / Mobilisation translationnelle (traction) : une articulation', 'Translatory mobilization (traction): one joint', '2543.00', '2920.00', '2920.00', '8306.00', '8306.00', '2023-05-13', 1, ' -   ', '0'),
+(132, 'RHIC-PHYS-107', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRJ.PB.AH', 'Translatory mobilization (traction): three or more joints / Mobilisation translationnelle (traction) : trois articulations ou plus', 'Translatory mobilization (traction): three or more joints ', '5432.00', '5809.00', '5809.00', '19049.00', '19049.00', '2023-05-14', 1, ' -   ', '0'),
+(133, 'RHIC-PLAS-147', 'soins', 0, 0, '0.0-0.0 unit', 'Plastic Surgery', 'MGB.JN.AA', 'Ray amputation one finger / Amputation d?un doigt', 'Ray amputation one finger', '42526.00', '43221.00', '43221.00', '74795.00', '74795.00', '2023-05-15', 1, ' -   ', '0'),
 (134, 'RLTC-BACT-008', 'laboratoire', 0, 0, '0.0-0.0 unit', 'Bacteriology', '664-3', 'Gram stain / Frottis Gram', 'Gram stain', '169.00', '425.00', '425.00', '485.00', '485.00', '2023-05-16', 1, ' -   ', '0'),
 (135, 'RLTC-BACT-010', 'laboratoire', 0, 0, '0.0-0.0 unit', 'Bacteriology', '', 'Cervical/vaginal/urethral swab / Frottis cervico-vaginal/ur', 'Cervical/vaginal/urethral swab', '203.00', '505.00', '505.00', '580.00', '580.00', '2023-05-17', 1, ' -   ', '0'),
 (136, 'RLTC-BACT-014', 'laboratoire', 0, 0, '0.0-0.0 unit', 'Bacteriology', '', 'Cervical/vaginal/urethral swab with staining / Frottis cervico-vaginal/ur', 'Cervical/vaginal/urethral swab with staining', '304.00', '760.00', '760.00', '875.00', '875.00', '2023-05-18', 1, ' -   ', '0'),
@@ -219,7 +703,401 @@ INSERT INTO `acts` (`act_id`, `rhic`, `type`, `less_unit`, `great_unit`, `unit_l
 (163, 'RHIC-ADMN-005', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'MEDICAL REPORT / Rapport m', 'MEDICAL REPORT', '3500.00', '5000.00', '5000.00', '7500.00', '7500.00', '2023-06-14', 1, ' -   ', '0'),
 (164, 'RHIC-ADMN-006', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'MORGUE PER DAY / Morgue par jour', 'MORGUE PER DAY', '18000.00', '18000.00', '18000.00', '18000.00', '18000.00', '2023-06-15', 1, ' -   ', '0'),
 (165, 'RHIC-ADMN-007', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'COMPLETE AUTOPSY ACT / Autopsie compl', 'COMPLETE AUTOPSY ACT', '22320.00', '32320.00', '32320.00', '42320.00', '42320.00', '2023-06-16', 1, ' -   ', '0'),
-(166, '', '', 0, 0, '', '', '', '', '', '0.00', '0.00', '0.00', '0.00', '0.00', '0000-00-00', 0, '', '');
+(166, '', '', 0, 0, '', '', '', '', '', '0.00', '0.00', '0.00', '0.00', '0.00', '0000-00-00', 0, '', ''),
+(167, NULL, 'laboratoire', NULL, NULL, NULL, NULL, NULL, 'Proteinuries ', 'Proteinuries ', '1.00', '1.00', '1.00', '1.00', '1.00', '2025-07-10', 1, NULL, 'LAB-00'),
+(168, NULL, 'laboratoire', NULL, NULL, NULL, NULL, NULL, 'Fond d&#039;oeil', 'Fond d&#039;oeil', '1.00', '1.00', '1.00', '1.00', '1.00', '2025-07-10', 1, '0', 'LAB-00'),
+(169, NULL, 'laboratoire', NULL, NULL, NULL, NULL, NULL, 'HIV', 'HIV', '1.00', '1.00', '1.00', '1.00', '1.00', '2025-07-10', 1, NULL, 'LAB-00');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `acts_medical`
+--
+
+CREATE TABLE `acts_medical` (
+  `act_id` int NOT NULL,
+  `rhic` varchar(50) DEFAULT NULL,
+  `type` varchar(50) DEFAULT NULL,
+  `less_unit` float DEFAULT NULL,
+  `great_unit` float DEFAULT NULL,
+  `unit_label` varchar(100) DEFAULT NULL,
+  `speciality` varchar(100) DEFAULT NULL,
+  `ichi_code` varchar(50) DEFAULT NULL,
+  `act_old` text,
+  `act` text,
+  `ta` decimal(10,2) DEFAULT NULL,
+  `tb` decimal(10,2) DEFAULT NULL,
+  `tc` decimal(10,2) DEFAULT NULL,
+  `td` decimal(10,2) DEFAULT NULL,
+  `te` decimal(10,2) DEFAULT NULL,
+  `date` date DEFAULT NULL,
+  `insured` tinyint(1) DEFAULT NULL,
+  `verified` varchar(10) DEFAULT NULL,
+  `code` varchar(30) NOT NULL DEFAULT 'LAB-00'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `acts_medical`
+--
+
+INSERT INTO `acts_medical` (`act_id`, `rhic`, `type`, `less_unit`, `great_unit`, `unit_label`, `speciality`, `ichi_code`, `act_old`, `act`, `ta`, `tb`, `tc`, `td`, `te`, `date`, `insured`, `verified`, `code`) VALUES
+(1, 'RHIC', 'type', 0, 0, 'unit_label', 'Speciality', 'ICHI CODE', 'act_old', 'Procedure name', '0.00', '0.00', '0.00', '0.00', '0.00', '0000-00-00', 0, 'verified ', 'code'),
+(2, 'RHIC-ANES-015', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ACA.DC.AE', 'Peripheral nerve block (continuous )', 'Peripheral nerve block (continuous )', '26450.00', '27074.00', '27074.00', '56887.00', '56887.00', '2023-07-02', 1, ' -   ', 'LAB-01'),
+(3, 'RHIC-ANES-016', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ACA.DC.AE', 'Peripheral nerve block (single short )', 'Peripheral nerve block (single short )', '22283.00', '22906.00', '22906.00', '43939.00', '43939.00', '2023-07-03', 1, ' -   ', 'LAB-02'),
+(4, 'RHIC-ANES-019', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'PZA.DC.AC', 'Sedation and analgesia', 'Sedation and analgesia', '15491.00', '16115.00', '16115.00', '22644.00', '22644.00', '2023-07-04', 1, ' -   ', 'LAB-03'),
+(5, 'RHIC-ANES-020', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ABG.DC.AE', 'Single short spinal for labor analgesia', 'Single short spinal for labor analgesia', '22729.00', '23352.00', '23352.00', '40214.00', '40214.00', '2023-07-05', 1, ' -   ', 'LAB-04'),
+(6, 'RHIC-ANES-021', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ABG.DC.AE', 'Spinal anaesthesia + general anaesthesia', 'Spinal anaesthesia + general anaesthesia', '23892.00', '24515.00', '24515.00', '54106.00', '54106.00', '2023-07-06', 1, ' -   ', 'LAB-05'),
+(7, 'RHIC-ANES-022', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ABG.DC.AE', 'Spinal anaesthesia + sedation', 'Spinal anaesthesia + sedation', '21852.00', '22476.00', '22476.00', '43471.00', '43471.00', '2023-07-07', 1, ' -   ', 'LAB-06'),
+(8, 'RHIC-ANES-023', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'ABG.DC.AE', 'Spinal anaesthesia for routine use', 'Spinal anaesthesia for routine use', '22088.00', '22711.00', '22711.00', '39517.00', '39517.00', '2023-07-08', 1, ' -   ', 'LAB-07'),
+(9, 'RHIC-ANES-024', 'soins', 0, 0, '0.0-0.0 unit', 'Anaesthesia', 'LAE.DC.AE', 'Wide awake local anaesthesia no tourniquet (WALAT)', 'Wide awake local anaesthesia no tourniquet (WALAT)', '10309.00', '10932.00', '10932.00', '26714.00', '26714.00', '2023-07-09', 1, ' -   ', 'LAB-08'),
+(10, 'RHIC-DENT-015', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'External bleaching - full tray per arch', 'External bleaching - full tray per arch', '78507.00', '78829.00', '78829.00', '91179.00', '91179.00', '2023-07-10', 1, ' -   ', 'LAB-09'),
+(11, 'RHIC-DENT-016', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'External bleaching - chairside per arch', 'External bleaching - chairside per arch', '70227.00', '70549.00', '70549.00', '82179.00', '82179.00', '2023-07-11', 1, ' -   ', 'LAB-10'),
+(12, 'RHIC-DENT-017', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction adult', 'Extraction adult', '4789.00', '5111.00', '5111.00', '11081.00', '11081.00', '2023-07-12', 1, ' -   ', 'LAB-11'),
+(13, 'RHIC-DENT-018', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction of an ectopic tooth', 'Extraction of an ectopic tooth', '8575.00', '8897.00', '8897.00', '20557.00', '20557.00', '2023-07-13', 1, ' -   ', 'LAB-12'),
+(14, 'RHIC-DENT-019', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction of ankylosed tooth', 'Extraction of ankylosed tooth', '9305.00', '9627.00', '9627.00', '24601.00', '24601.00', '2023-07-14', 1, ' -   ', 'LAB-13'),
+(15, 'RHIC-DENT-020', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JE.AC', 'Extraction of decidous tooth', 'Extraction of decidous tooth', '4298.00', '4620.00', '4620.00', '9815.00', '9815.00', '2023-07-15', 1, ' -   ', 'LAB-14'),
+(16, 'RHIC-DENT-021', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JK.AC', 'Extraction of fully impacted tooth', 'Extraction of fully impacted tooth', '11906.00', '12228.00', '12228.00', '33929.00', '33929.00', '2023-07-16', 1, ' -   ', 'LAB-15'),
+(17, 'RHIC-DENT-022', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JJ.AC', 'Extraction of retained root/s', 'Extraction of retained root/s', '7150.00', '7472.00', '7472.00', '22259.00', '22259.00', '2023-07-17', 1, ' -   ', 'LAB-16'),
+(18, 'RHIC-DENT-024', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC', 'Flouride application', 'Flouride application', '4081.00', '4403.00', '4403.00', '7394.00', '7394.00', '2023-07-18', 1, ' -   ', 'LAB-17'),
+(19, 'RHIC-DENT-025', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAB.JJ.AC', 'Frenectomy', 'Frenectomy', '3888.00', '4210.00', '4210.00', '7210.00', '7210.00', '2023-07-19', 1, ' -   ', 'LAB-18'),
+(20, 'RHIC-DENT-028', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.JG.AC', 'Gross scaling and polishing per quadrant', 'Gross scaling and polishing per quadrant', '8175.00', '8497.00', '8497.00', '12618.00', '12618.00', '2023-07-20', 1, ' -   ', 'LAB-19'),
+(21, 'RHIC-DENT-033', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.DB.AC\n', 'Internal bleaching', 'Internal bleaching', '5992.00', '6314.00', '6314.00', '14500.00', '14500.00', '2023-07-21', 1, ' -   ', 'LAB-20'),
+(22, 'RHIC-DENT-036', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.MK.AC', 'Permanent filling with composite-large', 'Permanent filling with composite-large', '9411.00', '9733.00', '9733.00', '21466.00', '21466.00', '2023-07-22', 1, ' -   ', 'LAB-21'),
+(23, 'RHIC-DENT-037', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.MK.AC', 'Permanent filling with composite-medium', 'Permanent filling with composite-medium', '6378.00', '6700.00', '6700.00', '12163.00', '12163.00', '2023-07-23', 1, ' -   ', 'LAB-22'),
+(24, 'RHIC-DENT-038', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.MK.AC', 'Permanent filling with composite-small', 'Permanent filling with composite-small', '5635.00', '5957.00', '5957.00', '10232.00', '10232.00', '2023-07-24', 1, ' -   ', 'LAB-23'),
+(25, 'RHIC-DENT-048', 'Dentistry ', 0, 0, '0.0-0.0 unit', 'Dentistry', 'KAE.MK.AC', 'Temporary filling with zoe', 'Temporary filling with zoe', '4730.00', '5052.00', '5052.00', '8875.00', '8875.00', '2023-07-25', 1, ' -   ', 'LAB-24'),
+(26, 'RHIC-DERM-001', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBF.JK.AA', 'Ablation of ingrowing nail', 'Ablation of ingrowing nail', '10132.00', '11839.00', '11839.00', '35409.00', '35409.00', '2023-07-26', 1, ' -   ', 'LAB-25'),
+(27, 'RHIC-DERM-023', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBD.MK.AA', 'Repair of traumatized nail: one nail', 'Repair of traumatized nail: one nail', '14720.00', '16427.00', '16427.00', '45899.00', '45899.00', '2023-07-27', 1, ' -   ', 'LAB-26'),
+(28, 'RHIC-DERM-024', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBD.MK.AA', 'Repair of traumatized nails: multiple', 'Repair of traumatized nails: multiple', '18252.00', '19959.00', '19959.00', '60744.00', '60744.00', '2023-07-28', 1, ' -   ', 'LAB-27'),
+(29, 'RHIC-DERM-029', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LZZ.JK.AA', 'Excision of skin lesion less than 5cm with sutures', 'Excision of skin lesion less than 5cm with sutures', '13933.00', '15641.00', '15641.00', '45044.00', '45044.00', '2023-07-29', 1, ' -   ', 'LAB-28'),
+(30, 'RHIC-DERM-030', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LZZ.JJ.AA', 'Excision of skin lesion less than 5cm without suture', 'Excision of skin lesion less than 5cm without suture', '10401.00', '12109.00', '12109.00', '30199.00', '30199.00', '2023-07-30', 1, ' -   ', 'LAB-29'),
+(31, 'RHIC-DERM-045', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LZZ.JD.AA', 'Extraction of foreign body of skin and subcutaneous tissue', 'Extraction of foreign body of skin and subcutaneous tissue', '6834.00', '8542.00', '8542.00', '26322.00', '26322.00', '2023-07-31', 1, ' -   ', 'LAB-30'),
+(32, 'RHIC-DERM-046', 'soins', 0, 0, '0.0-0.0 unit', 'Dermatology', 'LBD.JK.AA', 'Nail avulsion', 'Nail avulsion', '8759.00', '10467.00', '10467.00', '28414.00', '28414.00', '2023-08-01', 1, ' -   ', 'LAB-31'),
+(33, 'RHIC-OTHR-035', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CAE.DK.AC', 'Ear packing', 'Ear packing', '12009.00', '12704.00', '12704.00', '24683.00', '24683.00', '2023-08-02', 1, ' -   ', 'LAB-32'),
+(34, 'RHIC-OTHR-077', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CAA.JD.AA', 'Removal', 'Removal', '7657.00', '8352.00', '8352.00', '17848.00', '17848.00', '2023-08-03', 1, ' -   ', 'LAB-33'),
+(35, 'RHIC-OTHR-080', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'JAA.JD.AA', 'Foreign body removal, nose', 'Foreign body removal, nose', '8986.00', '9681.00', '9681.00', '18222.00', '18222.00', '2023-08-04', 1, ' -   ', 'LAB-34'),
+(36, 'RHIC-OTHR-081', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'KAR.JD.AC', 'Foreign body removal, throat', 'Foreign body removal, throat', '14040.00', '14735.00', '14735.00', '29055.00', '29055.00', '2023-08-05', 1, ' -   ', 'LAB-35'),
+(37, 'RHIC-OTHR-108', 'soins', 0, 0, '0.0-0.0 unit', 'ENT', 'CBA.JB.AC', 'Middle ear suctioning', 'Middle ear suctioning', '12402.00', '13098.00', '13098.00', '29320.00', '29320.00', '2023-08-06', 1, ' -   ', 'LAB-36'),
+(38, 'RHIC-EMCC-001', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'LBD.JD.AA', 'Trapped external device removal', 'Trapped external device removal', '3838.00', '4462.00', '4462.00', '13553.00', '13553.00', '2023-08-07', 1, ' -   ', 'LAB-37'),
+(39, 'RHIC-EMCC-002', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'HT2.MC.AH', 'Basic life support (BLS) resuscitation', 'Basic life support (BLS) resuscitation', '8763.00', '9387.00', '9387.00', '25302.00', '25302.00', '2023-08-08', 1, ' -   ', 'LAB-38'),
+(40, 'RHIC-EMCC-004', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'JTB.DE.AC', 'Bag-valve mask (BMV) ventilation', 'Bag-valve mask (BMV) ventilation', '4710.00', '5334.00', '5334.00', '8001.00', '8001.00', '2023-08-09', 1, ' -   ', 'LAB-39'),
+(41, 'RHIC-EMCC-009', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'MRS.JG.AA', 'Initial burn debridment and dressing', 'Initial burn debridment and dressing', '20686.00', '21310.00', '21310.00', '31866.00', '31866.00', '2023-08-10', 1, ' -   ', 'LAB-40'),
+(42, 'RHIC-EMCC-010', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'JTB.ZY.ZY', 'Haeimlich maneuver', 'Haeimlich maneuver', '3214.00', '3837.00', '3837.00', '10708.00', '10708.00', '2023-08-11', 1, ' -   ', 'LAB-41'),
+(43, 'RHIC-EMCC-015', 'soins', 0, 0, '0.0-0.0 unit', 'Emergency/Critical Care', 'LZZ.DK.AH', 'Compression bandage', 'Compression bandage', '4236.00', '4859.00', '4859.00', '12988.00', '12988.00', '2023-08-12', 1, ' -   ', 'LAB-42'),
+(44, 'RHIC-CONS-002', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Ward visit by GP', 'Ward visit by GP', '658.00', '674.00', '674.00', '1807.00', '1807.00', '2023-08-13', 1, ' -   ', 'LAB-43'),
+(45, 'RHIC-CONS-004', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Follow up consultations by GP', 'Follow up consultations by GP', '745.00', '761.00', '761.00', '2247.00', '2247.00', '2023-08-14', 1, ' -   ', 'LAB-44'),
+(46, 'RHIC-CONS-006', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation paramedical A0', 'Consultation paramedical A1', '575.00', '591.00', '591.00', '1350.00', '1350.00', '2023-08-15', 1, ' -   ', 'LAB-45'),
+(47, 'RHIC-CONS-008', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A2', 'Consultation by nurse A2', '431.00', '447.00', '447.00', '977.00', '977.00', '2023-08-16', 1, ' -   ', 'LAB-46'),
+(48, 'RHIC-CONS-009', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A1', 'Consultation by nurse A1', '575.00', '591.00', '591.00', '1350.00', '1350.00', '2023-08-17', 1, ' -   ', 'LAB-47'),
+(49, 'RHIC-CONS-010', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by nurse A0', 'Consultation by nurse A0', '575.00', '591.00', '591.00', '1350.00', '1350.00', '2023-08-18', 1, ' -   ', 'LAB-48'),
+(50, 'RHIC-CONS-013', 'consultation ', 0, 0, '0.0-0.0 unit', 'Consultation', 'PZB.AA.ZZ', 'Consultation by a general practioner', 'Consultation by a general practioner', '1160.00', '1176.00', '1176.00', '4100.00', '4100.00', '2023-08-19', 1, ' -   ', 'LAB-49'),
+(51, 'RHIC-GENS-037', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LZZ.MK.AA', 'Complexe suture of wound in theatre', 'Complexe suture of wound in theatre', '13496.00', '14190.00', '14190.00', '34099.00', '34099.00', '2023-08-20', 1, ' -   ', 'LAB-50'),
+(52, 'RHIC-GENS-039', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'MRS.JG.AA', 'Debridement of necrotizing soft tissue infections', 'Debridement of necrotizing soft tissue infections', '26374.00', '27068.00', '27068.00', '95452.00', '95452.00', '2023-08-21', 1, ' -   ', 'LAB-51'),
+(53, 'RHIC-GENS-050', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LZZ.JG.AA', 'Dressing under anaesthesia', 'Dressing under anaesthesia', '14009.00', '14703.00', '14703.00', '38127.00', '38127.00', '2023-08-22', 1, ' -   ', 'LAB-52'),
+(54, 'RHIC-GENS-067', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'MRT.JI.AA', 'Excision ganglion', 'Excision ganglion', '14312.00', '15006.00', '15006.00', '37706.00', '37706.00', '2023-08-23', 1, ' -   ', 'LAB-53'),
+(55, 'RHIC-GENS-070', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LZZ.JI.AA', 'Excision of epidermoid/sebaceous cyst', 'Excision of epidermoid/sebaceous cyst', '12532.00', '13226.00', '13226.00', '26578.00', '26578.00', '2023-08-24', 1, ' -   ', 'LAB-54'),
+(56, 'RHIC-GENS-073', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LAB.JJ.AA', 'Excision of pilonidal sinus', 'Excision of pilonidal sinus', '19507.00', '20201.00', '20201.00', '62459.00', '62459.00', '2023-08-25', 1, ' -   ', 'LAB-55'),
+(57, 'RHIC-GENS-074', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'MMJ.JI.AA', 'Excision of popliteal cyst/baker', 'Excision of popliteal cyst/baker', '15499.00', '16193.00', '16193.00', '38996.00', '38996.00', '2023-08-26', 1, ' -   ', 'LAB-56'),
+(58, 'RHIC-GENS-099', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LCA.JB.AE', 'Incision and drainage of a breast abscess', 'Incision and drainage of a breast abscess', '103301.00', '103995.00', '103995.00', '132429.00', '132429.00', '2023-08-27', 1, ' -   ', 'LAB-57'),
+(59, 'RHIC-GENS-100', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'KBX.JB.AE', 'Incision and dranage of peri- anal abcess', 'Incision and dranage of peri- anal abcess', '26616.00', '27310.00', '27310.00', '66013.00', '66013.00', '2023-08-28', 1, ' -   ', 'LAB-58'),
+(60, 'RHIC-GENS-208', 'soins', 0, 0, '0.0-0.0 unit', 'General Surgery', 'LBD.JJ.AA', 'Matricectomy for ingrowing nail', 'Matricectomy for ingrowing nail', '14348.00', '15042.00', '15042.00', '31457.00', '31457.00', '2023-08-29', 1, ' -   ', 'LAB-59'),
+(61, 'RHIC-HOSP-002', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with one bed', 'Hospitalization - room with one bed', '3316.00', '3415.00', '3415.00', '4577.00', '4577.00', '2023-08-30', 1, ' -   ', 'LAB-60'),
+(62, 'RHIC-HOSP-003', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 4 beds', 'Hospitalization - room with 4 beds', '2049.00', '2147.00', '2147.00', '2993.00', '2993.00', '2023-08-31', 1, ' -   ', 'LAB-61'),
+(63, 'RHIC-HOSP-004', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 3 beds', 'Hospitalization - room with 3 beds', '2260.00', '2359.00', '2359.00', '3257.00', '3257.00', '2023-09-01', 1, ' -   ', 'LAB-62'),
+(64, 'RHIC-HOSP-005', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospitalization - room with 2 beds', 'Hospitalization - room with 2 beds', '2524.00', '2623.00', '2623.00', '3587.00', '3587.00', '2023-09-02', 1, ' -   ', 'LAB-63'),
+(65, 'RHIC-HOSP-007', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Hospital ward (more than 4 beds)', 'Hospital ward (more than 4 beds)', '500.00', '1197.00', '1197.00', '1805.00', '1805.00', '2023-09-03', 1, ' -   ', 'LAB-64'),
+(66, 'RHIC-HOSP-009', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', '', 'Post-Anesthesia Recovery Ward (PACU)', 'Post-Anesthesia Recovery Ward (PACU)', '1405.00', '1503.00', '1503.00', '2826.00', '2826.00', '2023-09-04', 1, ' -   ', 'LAB-65'),
+(67, 'RHIC-HOSP-012', 'Hospitalization ', 0, 0, '0.0-0.0 unit', 'Hospitalization', 'UEP.RG.ZZ', 'Neonatology bed per day', 'Neonatology bed per day', '11035.00', '11738.00', '11738.00', '33410.00', '33410.00', '2023-09-05', 1, ' -   ', 'LAB-66'),
+(68, 'RHIC-XRAY-023', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MZZ.BA.BA', 'X-ray weight bearing: child under 5 years', 'X-ray weight bearing: child under 5 years', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-06', 1, ' -   ', 'LAB-67'),
+(69, 'RHIC-XRAY-024', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MZZ.BA.BA', 'X-ray weight bearing: child above 5years', 'X-ray weight bearing: child above 5years', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-07', 1, ' -   ', 'LAB-68'),
+(70, 'RHIC-XRAY-025', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MZZ.BA.BA', 'X-ray weight bearing: adult', 'X-ray weight bearing: adult', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-08', 1, ' -   ', 'LAB-69'),
+(71, 'RHIC-XRAY-026', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MKJ.BA.BA', 'X-ray saccro-coccygeal spine ap& lateral', 'X-ray saccro-coccygeal spine ap& lateral', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-09', 1, ' -   ', 'LAB-70'),
+(72, 'RHIC-XRAY-027', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'JAE.BA.BA', 'X-ray pns - submental vertex view ( hirtz view)', 'X-ray pns - submental vertex view ( hirtz view)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-10', 1, ' -   ', 'LAB-71'),
+(73, 'RHIC-XRAY-028', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAK.BA.BA', 'X-ray plain abdomen (AP) - upright', 'X-ray plain abdomen (AP) - upright', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-11', 1, ' -   ', 'LAB-72'),
+(74, 'RHIC-XRAY-029', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAK.BA.BA', 'X-ray plain abdomen (AP) - supine', 'X-ray plain abdomen (AP) - supine', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-12', 1, ' -   ', 'LAB-73'),
+(75, 'RHIC-XRAY-030', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAK.BA.BA', 'X-ray plain abdomen - lateral decubitus', 'X-ray plain abdomen - lateral decubitus', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-13', 1, ' -   ', 'LAB-74'),
+(76, 'RHIC-XRAY-031', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MGJ.BA.BA', 'X-ray of the wrist unilateral (AP & lateral)', 'X-ray of the wrist unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-14', 1, ' -   ', 'LAB-75'),
+(77, 'RHIC-XRAY-032', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MOB.BA.BA', 'X-ray of the toe (AP & lateral )', 'X-ray of the toe (AP & lateral )', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-15', 1, ' -   ', 'LAB-76'),
+(78, 'RHIC-XRAY-033', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBG.BA.BA', 'X-ray of the thoracic spine (oblique )', 'X-ray of the thoracic spine (oblique )', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-16', 1, ' -   ', 'LAB-77'),
+(79, 'RHIC-XRAY-034', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBG.BA.BA', 'X-ray of the thoracic spine (AP & lateral)', 'X-ray of the thoracic spine (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-17', 1, ' -   ', 'LAB-78'),
+(80, 'RHIC-XRAY-035', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAB.BA.BA', 'X-ray of the temporo-mendibular joint - TMJ  (open mouth)', 'X-ray of the temporo-mendibular joint - TMJ  (open mouth)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-18', 1, ' -   ', 'LAB-79'),
+(81, 'RHIC-XRAY-036', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAB.BA.BA', 'X-ray of the temporo-mendibular joint - TMJ  (closed mouth)', 'X-ray of the temporo-mendibular joint - TMJ  (closed mouth)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-19', 1, ' -   ', 'LAB-80'),
+(82, 'RHIC-XRAY-037', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MOB.BA.BA', 'X-ray of the talus-calcaneus (AP & lateral)', 'X-ray of the talus-calcaneus (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-20', 1, ' -   ', 'LAB-81'),
+(83, 'RHIC-XRAY-038', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MCB.BA.BA', 'X-ray of the sternum (AP & lateral)', 'X-ray of the sternum (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-21', 1, ' -   ', 'LAB-82'),
+(84, 'RHIC-XRAY-039', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MAA.BA.BA', 'X-ray of the skull (AP & lateral)', 'X-ray of the skull (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-22', 1, ' -   ', 'LAB-83'),
+(85, 'RHIC-XRAY-040', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MDB.BA.BA', 'X-ray of the shoulder unilateral (Y view)', 'X-ray of the shoulder unilateral (Y view)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-23', 1, ' -   ', 'LAB-84'),
+(86, 'RHIC-XRAY-041', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MDB.BA.BA', 'X-ray of the shoulder unilateral (AP & lateral)', 'X-ray of the shoulder unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-24', 1, ' -   ', 'LAB-85'),
+(87, 'RHIC-XRAY-042', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MDB.BA.BA', 'X-ray of the scapula (AP & lateral)', 'X-ray of the scapula (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-25', 1, ' -   ', 'LAB-86'),
+(88, 'RHIC-XRAY-043', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MKB.BA.BA', 'X-ray of the pelvis (AP)', 'X-ray of the pelvis (AP)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-26', 1, ' -   ', 'LAB-87'),
+(89, 'RHIC-XRAY-044', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MMP.BA.BA', 'X-ray of the patella (AP & lateral)', 'X-ray of the patella (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-27', 1, ' -   ', 'LAB-88'),
+(90, 'RHIC-XRAY-045', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'JAE.BA.BA', 'X-ray of the paranasal sinuses (AP & lateral)', 'X-ray of the paranasal sinuses (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-28', 1, ' -   ', 'LAB-89'),
+(91, 'RHIC-XRAY-046', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'BAM.BA.BA', 'X-ray of the orbits', 'X-ray of the orbits', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-29', 1, ' -   ', 'LAB-90'),
+(92, 'RHIC-XRAY-047', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the odontoid process', 'X-ray of the odontoid process', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-09-30', 1, ' -   ', 'LAB-91'),
+(93, 'RHIC-XRAY-048', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MAE.BA.BA', 'X-ray of the nasal bone (AP & lateral)', 'X-ray of the nasal bone (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-01', 1, ' -   ', 'LAB-92'),
+(94, 'RHIC-XRAY-049', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MAF.BA.BA', 'X-ray of the maxilla', 'X-ray of the maxilla', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-02', 1, ' -   ', 'LAB-93'),
+(95, 'RHIC-XRAY-050', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MAG.BA.BA', 'X-ray of the mandible ', 'X-ray of the mandible ', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-03', 1, ' -   ', 'LAB-94'),
+(96, 'RHIC-XRAY-051', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MNB.BA.BA', 'X-ray of the leg (tibia and fibula) unilateral (AP & lateral)', 'X-ray of the leg (tibia and fibula) unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-04', 1, ' -   ', 'LAB-95'),
+(97, 'RHIC-XRAY-052', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MMP.BA.BA', 'X-ray of the knee unilateral (AP & lateral)', 'X-ray of the knee unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-05', 1, ' -   ', 'LAB-96'),
+(98, 'RHIC-XRAY-053', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MMP.BA.BA', 'X-ray of the knee skyline view unilateral', 'X-ray of the knee skyline view unilateral', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-06', 1, ' -   ', 'LAB-97'),
+(99, 'RHIC-XRAY-054', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MKJ.BA.BA', 'X-ray of the hip unilateral (AP & lateral)', 'X-ray of the hip unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-07', 1, ' -   ', 'LAB-98'),
+(100, 'RHIC-XRAY-055', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MGB.BA.BA', 'X-ray of the hand unilateral (AP & lateral)', 'X-ray of the hand unilateral (AP & lateral)', '1255.00', '1439.00', '1439.00', '3335.00', '3335.00', '2023-10-08', 1, ' -   ', 'LAB-99'),
+(101, 'RHIC-XRAY-056', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MFB.BA.BA', 'X-ray of the forearm unilateral (AP & lateral)', 'X-ray of the forearm unilateral (AP & lateral)', '1255.00', '1439.00', '1439.00', '3335.00', '3335.00', '2023-10-09', 1, ' -   ', 'LAB-100'),
+(102, 'RHIC-XRAY-057', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MOB.BA.BA', 'X-ray of the foot unilateral (AP & lateral)', 'X-ray of the foot unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-10', 1, ' -   ', 'LAB-101'),
+(103, 'RHIC-XRAY-058', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MGB.BA.BA', 'X-ray of the finger (PA & lateral)', 'X-ray of the finger (PA & lateral)', '1255.00', '1439.00', '1439.00', '3335.00', '3335.00', '2023-10-11', 1, ' -   ', 'LAB-102'),
+(104, 'RHIC-XRAY-059', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MLB.BA.BA', 'X-ray of the femur unilateral (AP & lateral)', 'X-ray of the femur unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-12', 1, ' -   ', 'LAB-103'),
+(105, 'RHIC-XRAY-060', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MEJ.BA.BA', 'X-ray of the elbow unilateral (AP & lateral)', 'X-ray of the elbow unilateral (AP & lateral)', '1255.00', '1439.00', '1439.00', '3335.00', '3335.00', '2023-10-13', 1, ' -   ', 'LAB-104'),
+(106, 'RHIC-XRAY-061', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MDB.BA.BA', 'X-ray of the clavicle (AP & lateral)', 'X-ray of the clavicle (AP & lateral)', '1255.00', '1439.00', '1439.00', '3335.00', '3335.00', '2023-10-14', 1, ' -   ', 'LAB-105'),
+(107, 'RHIC-XRAY-062', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAE.BA.BA', 'X-ray of the chest( AP|PA & lateral)', 'X-ray of the chest( AP|PA & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-15', 1, ' -   ', 'LAB-106'),
+(108, 'RHIC-XRAY-063', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAE.BA.BA', 'X-ray of the chest (reverse lordotic view)', 'X-ray of the chest (reverse lordotic view)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-16', 1, ' -   ', 'LAB-107'),
+(109, 'RHIC-XRAY-064', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAE.BA.BA', 'X-ray of the chest (lordotic view)', 'X-ray of the chest (lordotic view)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-17', 1, ' -   ', 'LAB-108'),
+(110, 'RHIC-XRAY-065', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAE.BA.BA', 'X-ray of the chest (lateral decubitus)', 'X-ray of the chest (lateral decubitus)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-18', 1, ' -   ', 'LAB-109'),
+(111, 'RHIC-XRAY-066', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAE.BA.BA', 'X-ray of the chest ( lateral)', 'X-ray of the chest ( lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-19', 1, ' -   ', 'LAB-110'),
+(112, 'RHIC-XRAY-067', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAE.BA.BA', 'X-ray of the chest ( AP or PA )', 'X-ray of the chest ( AP or PA )', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-20', 1, ' -   ', 'LAB-111'),
+(113, 'RHIC-XRAY-068', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the cervical spine (swimmer\'s view)', 'X-ray of the cervical spine (swimmer\'s view)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-21', 1, ' -   ', 'LAB-112'),
+(114, 'RHIC-XRAY-069', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the cervical spine (hyperflexion)', 'X-ray of the cervical spine (hyperflexion)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-22', 1, ' -   ', 'LAB-113'),
+(115, 'RHIC-XRAY-070', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the cervical spine (hyperextension)', 'X-ray of the cervical spine (hyperextension)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-23', 1, ' -   ', 'LAB-114'),
+(116, 'RHIC-XRAY-071', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the cervical spine (flexion & extension)', 'X-ray of the cervical spine (flexion & extension)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-24', 1, ' -   ', 'LAB-115'),
+(117, 'RHIC-XRAY-072', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the cervical spine (AP& lateral)', 'X-ray of the cervical spine (AP& lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-25', 1, ' -   ', 'LAB-116'),
+(118, 'RHIC-XRAY-073', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBA.BA.BA', 'X-ray of the cervical spine - oblique (foramina view)', 'X-ray of the cervical spine - oblique (foramina view)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-26', 1, ' -   ', 'LAB-117'),
+(119, 'RHIC-XRAY-074', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MEB.BA.BA', 'X-ray of the arm (humerus) unilateral (AP & lateral)', 'X-ray of the arm (humerus) unilateral (AP & lateral)', '1255.00', '1439.00', '1439.00', '3335.00', '3335.00', '2023-10-27', 1, ' -   ', 'LAB-118'),
+(120, 'RHIC-XRAY-075', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MNJ.BA.BA', 'X-ray of the ankle unilateral (AP & lateral)', 'X-ray of the ankle unilateral (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-28', 1, ' -   ', 'LAB-119'),
+(121, 'RHIC-XRAY-076', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MNJ.BA.BA', 'X-ray of the ankle mortise view unilateral', 'X-ray of the ankle mortise view unilateral', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-29', 1, ' -   ', 'LAB-120'),
+(122, 'RHIC-XRAY-077', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBR.BA.BA', 'X-ray of sacrum AP& lateral', 'X-ray of sacrum AP& lateral', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-30', 1, ' -   ', 'LAB-121'),
+(123, 'RHIC-XRAY-078', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MCB.BA.BA', 'X-ray of rib cage', 'X-ray of rib cage', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-10-31', 1, ' -   ', 'LAB-122'),
+(124, 'RHIC-XRAY-079', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'JAE.BA.BA', 'X-ray of pns (blondeau)', 'X-ray of pns (blondeau)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-01', 1, ' -   ', 'LAB-123'),
+(125, 'RHIC-XRAY-080', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'JAE.BA.BA', 'X-ray of nasopharyngeal - PNS (lateral)', 'X-ray of nasopharyngeal - PNS (lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-02', 1, ' -   ', 'LAB-124'),
+(126, 'RHIC-XRAY-081', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MAI.BA.BA', 'X-ray of mastoid cells', 'X-ray of mastoid cells', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-03', 1, ' -   ', 'LAB-125'),
+(127, 'RHIC-XRAY-082', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBO.BA.BA', 'X-ray of lumbosacral spine (AP&lateral)', 'X-ray of lumbosacral spine (AP&lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-04', 1, ' -   ', 'LAB-126'),
+(128, 'RHIC-XRAY-083', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBM.BA.BA', 'X-ray of lumbar spine (oblique )', 'X-ray of lumbar spine (oblique )', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-05', 1, ' -   ', 'LAB-127'),
+(129, 'RHIC-XRAY-084', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBM.BA.BA', 'X-ray of lumbar spine (hyperflexion )', 'X-ray of lumbar spine (hyperflexion )', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-06', 1, ' -   ', 'LAB-128'),
+(130, 'RHIC-XRAY-085', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBM.BA.BA', 'X-ray of lumbar spine (hyperextension)', 'X-ray of lumbar spine (hyperextension)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-07', 1, ' -   ', 'LAB-129'),
+(131, 'RHIC-XRAY-086', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBM.BA.BA', 'X-ray of lumbar spine (AP& lateral)', 'X-ray of lumbar spine (AP& lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-08', 1, ' -   ', 'LAB-130'),
+(132, 'RHIC-XRAY-087', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAB.BA.BA', 'X-ray of cella turcica', 'X-ray of cella turcica', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-09', 1, ' -   ', 'LAB-131'),
+(133, 'RHIC-XRAY-088', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MKJ.BA.BA', 'X-ray of both hips (AP & lateral)', 'X-ray of both hips (AP & lateral)', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-10', 1, ' -   ', 'LAB-132'),
+(134, 'RHIC-XRAY-089', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAK.BA.BA ', 'X-ray invertogram', 'X-ray invertogram', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-11', 1, ' -   ', 'LAB-133'),
+(135, 'RHIC-XRAY-090', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'MBU.BA.BA', 'X-ray coccyx ap& lateral', 'X-ray coccyx ap& lateral', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-12', 1, ' -   ', 'LAB-134'),
+(136, 'RHIC-XRAY-091', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - X ray', 'PAB.BA.BA', 'Cavum x-ray', 'Cavum x-ray', '1027.00', '1211.00', '1211.00', '3087.00', '3087.00', '2023-11-13', 1, ' -   ', 'LAB-135'),
+(137, 'RHIC-SONO-001', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMS.BA.AC', 'Transvaginal ultrasound', 'Transvaginal ultrasound', '2739.00', '3100.00', '3100.00', '12026.00', '12026.00', '2023-11-14', 1, ' -   ', 'LAB-136'),
+(138, 'RHIC-SONO-002', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NGA.BA.BK', 'Transrectal prostate ultrasound', 'Transrectal prostate ultrasound', '1732.00', '2093.00', '2093.00', '5047.00', '5047.00', '2023-11-15', 1, ' -   ', 'LAB-137'),
+(139, 'RHIC-SONO-003', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'AAA.BA.BJ', 'Transfrontanelle ultrasound', 'Transfrontanelle ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-16', 1, ' -   ', 'LAB-138'),
+(140, 'RHIC-SONO-004', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'EBA.BA.BJ', 'Thyroid ultrasound', 'Thyroid ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-17', 1, ' -   ', 'LAB-139'),
+(141, 'RHIC-SONO-005', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NGL.BA.BJ', 'Testicular ultrasound', 'Testicular ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-18', 1, ' -   ', 'LAB-140'),
+(142, 'RHIC-SONO-006', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'MRS.BA.BJ', 'Soft tissue ultrasound', 'Soft tissue ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-19', 1, ' -   ', 'LAB-141'),
+(143, 'RHIC-SONO-007', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NGG.BA.BJ', 'Scrotal ultrasound', 'Scrotal ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-20', 1, ' -   ', 'LAB-142'),
+(144, 'RHIC-SONO-008', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'IEA.BA.BJ', 'Renal artery doppler', 'Renal artery doppler', '1870.00', '2231.00', '2231.00', '5048.00', '5048.00', '2023-11-21', 1, ' -   ', 'LAB-143'),
+(145, 'RHIC-SONO-009', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NGA.BA.BJ', 'Prostate ultrasound with PVR', 'Prostate ultrasound with PVR', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-22', 1, ' -   ', 'LAB-144'),
+(146, 'RHIC-SONO-010', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAK.BA.BJ', 'Pelvic ultrasound with PVR', 'Pelvic ultrasound with PVR', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-23', 1, ' -   ', 'LAB-145'),
+(147, 'RHIC-SONO-011', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAK.BA.BJ', 'Pelvic ultrasound', 'Pelvic ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-24', 1, ' -   ', 'LAB-146'),
+(148, 'RHIC-SONO-012', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'BAM.BA.BJ', 'Orbital ultrasound', 'Orbital ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-25', 1, ' -   ', 'LAB-147'),
+(149, 'RHIC-SONO-013', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by specialist', 'Obstetric ultrasound by specialist', '2431.00', '2792.00', '2792.00', '10624.00', '10624.00', '2023-11-26', 1, ' -   ', 'LAB-148'),
+(150, 'RHIC-SONO-014', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by midwife', 'Obstetric ultrasound by midwife', '891.00', '1252.00', '1252.00', '3385.00', '3385.00', '2023-11-27', 1, ' -   ', 'LAB-149'),
+(151, 'RHIC-SONO-015', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Obstetric ultrasound by GP', 'Obstetric ultrasound by GP', '1837.00', '2198.00', '2198.00', '6915.00', '6915.00', '2023-11-28', 1, ' -   ', 'LAB-150'),
+(152, 'RHIC-SONO-016', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAB.BA.BJ', 'Neck ultrasound', 'Neck ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-29', 1, ' -   ', 'LAB-151'),
+(153, 'RHIC-SONO-017', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'MZZ.BA.BJ', 'Musculoskeletal ultrasound (muscles or joints)', 'Musculoskeletal ultrasound (muscles or joints)', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-11-30', 1, ' -   ', 'LAB-152'),
+(154, 'RHIC-SONO-018', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'LCA.BA.BJ', 'Breast ultrasound', 'Breast ultrasound', '2431.00', '2792.00', '2792.00', '10624.00', '10624.00', '2023-12-01', 1, ' -   ', 'LAB-153'),
+(155, 'RHIC-SONO-019', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'KCA.BA.BJ', 'Liver elastography ultrasound', 'Liver elastography ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-12-02', 1, ' -   ', 'LAB-154'),
+(156, 'RHIC-SONO-020', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Nuchal translucency scan', 'Nuchal translucency scan', '4811.00', '5172.00', '5172.00', '21630.00', '21630.00', '2023-12-03', 1, ' -   ', 'LAB-155'),
+(157, 'RHIC-SONO-021', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'NMR.BA.BJ', 'Fetal anomaly scan', 'Fetal anomaly scan', '4811.00', '5172.00', '5172.00', '21630.00', '21630.00', '2023-12-04', 1, ' -   ', 'LAB-156'),
+(158, 'RHIC-SONO-022', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAK.BA.BJ', 'Focused assessment with sonography in trauma', 'Focused assessment with sonography in trauma', '3147.00', '3508.00', '3508.00', '12815.00', '12815.00', '2023-12-05', 1, ' -   ', 'LAB-157'),
+(159, 'RHIC-SONO-023', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'IFD.BA.BJ', 'Doppler ultrasound of lower limb', 'Doppler ultrasound of lower limb', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-12-06', 1, ' -   ', 'LAB-158'),
+(160, 'RHIC-SONO-024', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'ICD.BA.BJ', 'Doppler ultrasound of upper limb', 'Doppler ultrasound of upper limb', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-12-07', 1, ' -   ', 'LAB-159'),
+(161, 'RHIC-SONO-025', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAF.BA.BJ', 'Chest ultrasound', 'Chest ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-12-08', 1, ' -   ', 'LAB-160'),
+(162, 'RHIC-SONO-026', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'IZE.BA.BJ', 'Carotid doppler ultrasound', 'Carotid doppler ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-12-09', 1, ' -   ', 'LAB-161'),
+(163, 'RHIC-SONO-027', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAK.BA.BJ', 'Abdominopelvic ultrasound', 'Abdominopelvic ultrasound', '1600.00', '1961.00', '1961.00', '4904.00', '4904.00', '2023-12-10', 1, ' -   ', 'LAB-162'),
+(164, 'RHIC-SONO-028', 'Laboratoire', 0, 0, '0.0-0.0 unit', 'Imaging - Ultrasound', 'PAK.BA.BJ', 'Abdominal utrasound', 'Abdominal utrasound', '1940.00', '2301.00', '2301.00', '5274.00', '5274.00', '2023-12-11', 1, ' -   ', 'LAB-163'),
+(165, 'RHIC-MXFS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Maxillofacial Surgery', 'MRJ.LD.AH', 'Reduction of TMJ dislocation', 'Reduction of TMJ dislocation', '15047.00', '15742.00', '15742.00', '34335.00', '34335.00', '2023-12-12', 1, ' -   ', 'LAB-164'),
+(166, 'RHIC-PROC-004', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'RWA.PAE.JD.AC', 'Removal of chest tube drain', 'Removal of chest tube drain', '1200.00', '1424.00', '1424.00', '4175.00', '4175.00', '2023-12-13', 1, ' -   ', 'LAB-165'),
+(167, 'RHIC-PROC-005', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'JCB.JB.AA', 'Pneumothorax drainage with needle', 'Pneumothorax drainage with needle', '2741.00', '2965.00', '2965.00', '5850.00', '5850.00', '2023-12-14', 1, ' -   ', 'LAB-166'),
+(168, 'RHIC-PROC-006', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'JCA.JB.AE', 'Pleural tap', 'Pleural tap', '4793.00', '5017.00', '5017.00', '12560.00', '12560.00', '2023-12-15', 1, ' -   ', 'LAB-167'),
+(169, 'RHIC-PROC-011', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'ABG.AH.AE', 'Lumbar puncture', 'Lumbar puncture', '9090.00', '9314.00', '9314.00', '21440.00', '21440.00', '2023-12-16', 1, ' -   ', 'LAB-168'),
+(170, 'RHIC-PROC-015', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'PZA.DB.AZ', 'Medical infiltration of drug', 'Medical infiltration of drug', '2375.00', '2600.00', '2600.00', '6415.00', '6415.00', '2023-12-17', 1, ' -   ', 'LAB-169'),
+(171, 'RHIC-PROC-016', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'MRJ.JB.AE', 'Arthrocentesis', 'Arthrocentesis', '5739.00', '5963.00', '5963.00', '15693.00', '15693.00', '2023-12-18', 1, ' -   ', 'LAB-170'),
+(172, 'RHIC-PROC-018', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'DIA.AH.XA', 'Arterial blood sampling', 'Arterial blood sampling', '2187.00', '2411.00', '2411.00', '4430.00', '4430.00', '2023-12-19', 1, ' -   ', 'LAB-171'),
+(173, 'RHIC-PROC-020', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'PAK.JB.AE', 'Abdominal tap (paracentesis)', 'Abdominal tap (paracentesis)', '8767.00', '8992.00', '8992.00', '19775.00', '19775.00', '2023-12-20', 1, ' -   ', 'LAB-172'),
+(174, 'RHIC-PROC-022', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'NTC.AB.ZZ', 'Urine dipstick', 'Urine dipstick', '1402.00', '1456.00', '1456.00', '7014.00', '7014.00', '2023-12-21', 1, ' -   ', 'LAB-173'),
+(175, 'RHIC-PROC-024', 'soins', 0, 0, '0.0-0.0 unit', 'Medical Procedures', 'MRJ.DB.AE', 'Injection', 'Injection', '3280.00', '3504.00', '3504.00', '10916.00', '10916.00', '2023-12-22', 1, ' -   ', 'LAB-174'),
+(176, 'RHIC-MENT-007', 'Mental Health ', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Psychologist evaluation and testing', 'Psychologist evaluation and testing', '1401.00', '1417.00', '1417.00', '4132.00', '4132.00', '2023-12-23', 1, ' -   ', 'LAB-175'),
+(177, 'RHIC-MENT-008', 'Mental Health ', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Individual counseling/therapy session', 'Individual counseling/therapy session', '1401.00', '1417.00', '1417.00', '4132.00', '4132.00', '2023-12-24', 1, ' -   ', 'LAB-176'),
+(178, 'RHIC-MENT-009', 'Mental Health ', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Pediatric counseling/therapy session', 'Pediatric counseling/therapy session', '1625.00', '1642.00', '1642.00', '5010.00', '5010.00', '2023-12-25', 1, ' -   ', 'LAB-177'),
+(179, 'RHIC-MENT-010', 'Mental Health ', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Group therapy session', 'Group therapy session', '1176.00', '1192.00', '1192.00', '3254.00', '3254.00', '2023-12-26', 1, ' -   ', 'LAB-178'),
+(180, 'RHIC-MENT-011', 'Mental Health ', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Family therapy session', 'Family therapy session', '1850.00', '1867.00', '1867.00', '5888.00', '5888.00', '2023-12-27', 1, ' -   ', 'LAB-179'),
+(181, 'RHIC-MENT-012', 'Mental Health ', 0, 0, '0.0-0.0 unit', 'Mental Health', 'PZB.AA.ZZ', 'Couples therapy session', 'Couples therapy session', '1760.00', '1777.00', '1777.00', '5537.00', '5537.00', '2023-12-28', 1, ' -   ', 'LAB-180'),
+(182, 'RHIC-MINS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'NGM.JJ.AA', 'Pediatric circumcision', 'Pediatric circumcision', '14065.00', '14290.00', '14290.00', '35267.00', '35267.00', '2023-12-29', 1, ' -   ', 'LAB-181'),
+(183, 'RHIC-MINS-002', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'NGM.JJ.AA', 'Adult circumcision', 'Adult circumcision', '12536.00', '12760.00', '12760.00', '27290.00', '27290.00', '2023-12-30', 1, ' -   ', 'LAB-182'),
+(184, 'RHIC-MINS-003', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JA.AH', 'Wound cleaning without dressing', 'Wound cleaning without dressing', '1460.00', '1685.00', '1685.00', '3372.00', '3372.00', '2023-12-31', 1, ' -   ', 'LAB-183'),
+(185, 'RHIC-MINS-004', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.DK.AH', 'Simple wound dressing', 'Simple wound dressing', '2587.00', '2811.00', '2811.00', '4597.00', '4597.00', '2024-01-01', 1, ' -   ', 'LAB-184'),
+(186, 'RHIC-MINS-005', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.MK.AA', 'Simple suture', 'Simple suture', '3920.00', '4145.00', '4145.00', '7169.00', '7169.00', '2024-01-02', 1, ' -   ', 'LAB-185'),
+(187, 'RHIC-MINS-006', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JB.AA', 'Incision and drainage of superficial abscess', 'Incision and drainage of superficial abscess', '5244.00', '5469.00', '5469.00', '13237.00', '13237.00', '2024-01-03', 1, ' -   ', 'LAB-186'),
+(188, 'RHIC-MINS-007', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JB.AA', 'Incision and drainage of deep abcess', 'Incision and drainage of deep abcess', '7402.00', '7626.00', '7626.00', '15582.00', '15582.00', '2024-01-04', 1, ' -   ', 'LAB-187'),
+(189, 'RHIC-MINS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.DK.AH', 'Complex dressing', 'Complex dressing', '3428.00', '3652.00', '3652.00', '5885.00', '5885.00', '2024-01-05', 1, ' -   ', 'LAB-188'),
+(190, 'RHIC-MINS-009', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'AAE.JD.AA', 'Drain removal ', 'Drain removal ', '3919.00', '4144.00', '4144.00', '6419.00', '6419.00', '2024-01-06', 1, ' -   ', 'LAB-189'),
+(191, 'RHIC-MINS-010', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'LZZ.JD.AH', 'Suture/staples removal + dressing', 'Suture/staples removal + dressing', '2345.00', '2569.00', '2569.00', '5831.00', '5831.00', '2024-01-07', 1, ' -   ', 'LAB-190'),
+(192, 'RHIC-MINS-011', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PMB.LC.AH', 'Above elbow backslab', 'Above elbow backslab', '17248.00', '17472.00', '17472.00', '26365.00', '26365.00', '2024-01-08', 1, ' -   ', 'LAB-191'),
+(193, 'RHIC-MINS-012', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PMB.LC.AH', 'Above elbow cast', 'Above elbow cast', '19446.00', '19670.00', '19670.00', '42238.00', '42238.00', '2024-01-09', 1, ' -   ', 'LAB-192'),
+(194, 'RHIC-MINS-013', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PNA.LC.AH', 'Above knee backslab', 'Above knee backslab', '29049.00', '29273.00', '29273.00', '39923.00', '39923.00', '2024-01-10', 1, ' -   ', 'LAB-193'),
+(195, 'RHIC-MINS-014', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PNA.LC.AH', 'Above knee cast', 'Above knee cast', '31389.00', '31613.00', '31613.00', '56343.00', '56343.00', '2024-01-11', 1, ' -   ', 'LAB-194'),
+(196, 'RHIC-MINS-015', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'MDB.LC.AH', 'Figure-8 clavicle splint', 'Figure-8 clavicle splint', '1312.00', '1537.00', '1537.00', '5388.00', '5388.00', '2024-01-12', 1, ' -   ', 'LAB-195'),
+(197, 'RHIC-MINS-016', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'MKB.LC.AH', 'Unilateral hip spica cast', 'Unilateral hip spica cast', '41919.00', '42144.00', '42144.00', '67788.00', '67788.00', '2024-01-13', 1, ' -   ', 'LAB-196'),
+(198, 'RHIC-MINS-017', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'MKB.LC.AH', 'Bilateral hip spica cast', 'Bilateral hip spica cast', '52271.00', '52495.00', '52495.00', '80163.00', '80163.00', '2024-01-14', 1, ' -   ', 'LAB-197');
+INSERT INTO `acts_medical` (`act_id`, `rhic`, `type`, `less_unit`, `great_unit`, `unit_label`, `speciality`, `ichi_code`, `act_old`, `act`, `ta`, `tb`, `tc`, `td`, `te`, `date`, `insured`, `verified`, `code`) VALUES
+(199, 'RHIC-MINS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PMA.LC.AH', 'Plastic splint: upper limb', 'Plastic splint: upper limb', '1800.00', '2024.00', '2024.00', '7380.00', '7380.00', '2024-01-15', 1, ' -   ', 'LAB-198'),
+(200, 'RHIC-MINS-019', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PNA.LC.AH', 'Plastic splint: lower limb', 'Plastic splint: lower limb', '2215.00', '2439.00', '2439.00', '9974.00', '9974.00', '2024-01-16', 1, ' -   ', 'LAB-199'),
+(201, 'RHIC-MINS-020', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PZX.SO.AH', 'Plaster removal', 'Plaster removal', '1800.00', '2024.00', '2024.00', '7380.00', '7380.00', '2024-01-17', 1, ' -   ', 'LAB-200'),
+(202, 'RHIC-MINS-021', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'MGJ.LC.AH', 'Thumb spica', 'Thumb spica', '7866.00', '8091.00', '8091.00', '22964.00', '22964.00', '2024-01-18', 1, ' -   ', 'LAB-201'),
+(203, 'RHIC-MINS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PAA.LC.AH', 'Corset cast', 'Corset cast', '57031.00', '57255.00', '57255.00', '91763.00', '91763.00', '2024-01-19', 1, ' -   ', 'LAB-202'),
+(204, 'RHIC-MINS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'MNB.LC.AH', 'Below knee cast', 'Below knee cast', '20817.00', '21042.00', '21042.00', '43729.00', '43729.00', '2024-01-20', 1, ' -   ', 'LAB-203'),
+(205, 'RHIC-MINS-024', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'MNB.LC.AH', 'Below knee backslab', 'Below knee backslab', '18619.00', '18844.00', '18844.00', '27856.00', '27856.00', '2024-01-21', 1, ' -   ', 'LAB-204'),
+(206, 'RHIC-MINS-025', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PMC.LC.AH', 'Below elbow cast', 'Below elbow cast', '11843.00', '12067.00', '12067.00', '29391.00', '29391.00', '2024-01-22', 1, ' -   ', 'LAB-205'),
+(207, 'RHIC-MINS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Minor Surgery', 'PMC.LC.AH', 'Below elbow backslab', 'Below elbow backslab', '9927.00', '10151.00', '10151.00', '16946.00', '16946.00', '2024-01-23', 1, ' -   ', 'LAB-206'),
+(208, 'RHIC-NURS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JAA.LA.AC', 'Anterior nasal packing', 'Anterior nasal packing', '1991.00', '2045.00', '2045.00', '3585.00', '3585.00', '2024-01-24', 1, ' -   ', 'LAB-207'),
+(209, 'RHIC-NURS-002', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'SMB.RA.ZZ', 'Bed bathing care ', 'Bed bathing care ', '4056.00', '4109.00', '4109.00', '13430.00', '13430.00', '2024-01-25', 1, ' -   ', 'LAB-208'),
+(210, 'RHIC-NURS-003', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'NAI.JA.AC', 'Bladder irrigation', 'Bladder irrigation', '4569.00', '4623.00', '4623.00', '7458.00', '7458.00', '2024-01-26', 1, ' -   ', 'LAB-209'),
+(211, 'RHIC-NURS-004', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.DG.AF', 'Blood transfusion', 'Blood transfusion', '2770.00', '2823.00', '2823.00', '10471.00', '10471.00', '2024-01-27', 1, ' -   ', 'LAB-210'),
+(212, 'RHIC-NURS-005', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Capillary blood sugar', 'Capillary blood sugar', '1072.00', '1125.00', '1125.00', '2160.00', '2160.00', '2024-01-28', 1, ' -   ', 'LAB-211'),
+(213, 'RHIC-NURS-006', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UEP.RG.ZZ', 'Change of perfusion', 'Change of perfusion', '449.00', '502.00', '502.00', '1108.00', '1108.00', '2024-01-29', 1, ' -   ', 'LAB-212'),
+(214, 'RHIC-NURS-007', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTB.SN.AC', 'Colostomy care /ileostomy change', 'Colostomy care /ileostomy change', '6744.00', '6798.00', '6798.00', '9823.00', '9823.00', '2024-01-30', 1, ' -   ', 'LAB-213'),
+(215, 'RHIC-NURS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTB.SN.AC', 'Colostomy care /ileostomy care ', 'Colostomy care /ileostomy care ', '2704.00', '2757.00', '2757.00', '5431.00', '5431.00', '2024-01-31', 1, ' -   ', 'LAB-214'),
+(216, 'RHIC-NURS-009', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AC', 'Continuous enteral feeding', 'Continuous enteral feeding', '1692.00', '1745.00', '1745.00', '4331.00', '4331.00', '2024-02-01', 1, ' -   ', 'LAB-215'),
+(217, 'RHIC-NURS-010', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'CAE.JA.AC', 'Ear irrigation ', 'Ear irrigation ', '4438.00', '4491.00', '4491.00', '15556.00', '15556.00', '2024-02-02', 1, ' -   ', 'LAB-216'),
+(218, 'RHIC-NURS-011', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBW.JA.AC', 'Enema', 'Enema', '8350.00', '8404.00', '8404.00', '11568.00', '11568.00', '2024-02-03', 1, ' -   ', 'LAB-217'),
+(219, 'RHIC-NURS-012', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AC', 'Enteral feeding', 'Enteral feeding', '1073.00', '1126.00', '1126.00', '2535.00', '2535.00', '2024-02-04', 1, ' -   ', 'LAB-218'),
+(220, 'RHIC-NURS-013', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBF.JA.AC', 'Gastric irrigation', 'Gastric irrigation', '1638.00', '1691.00', '1691.00', '4272.00', '4272.00', '2024-02-05', 1, ' -   ', 'LAB-219'),
+(221, 'RHIC-NURS-014', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UA1.RB.ZZ', 'Non occupied bed making ', 'Non occupied bed making ', '2136.00', '2189.00', '2189.00', '3691.00', '3691.00', '2024-02-06', 1, ' -   ', 'LAB-220'),
+(222, 'RHIC-NURS-015', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'UA1.RB.ZZ', 'Occupied bed making ', 'Occupied bed making ', '3503.00', '3556.00', '3556.00', '8441.00', '8441.00', '2024-02-07', 1, ' -   ', 'LAB-221'),
+(223, 'RHIC-NURS-016', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DB.AE', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Pediatric', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Pediatric', '856.00', '909.00', '909.00', '1925.00', '1925.00', '2024-02-08', 1, ' -   ', 'LAB-222'),
+(224, 'RHIC-NURS-017', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DB.AE', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Adult', 'Admnistration of Medication (IV, IM, SC, IR, ID)  - Adult', '751.00', '804.00', '804.00', '1587.00', '1587.00', '2024-02-09', 1, ' -   ', 'LAB-223'),
+(225, 'RHIC-NURS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JAA.JA.AC', 'Nasal douching ', 'Nasal douching ', '2640.00', '2693.00', '2693.00', '3490.00', '3490.00', '2024-02-10', 1, ' -   ', 'LAB-224'),
+(226, 'RHIC-NURS-019', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'KBF.DL.AC', 'Naso/orogastric tube insertion', 'Naso/orogastric tube insertion', '2112.00', '2166.00', '2166.00', '4039.00', '4039.00', '2024-02-11', 1, ' -   ', 'LAB-225'),
+(227, 'RHIC-NURS-020', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'JZZ.DB.AC', 'Nebulization', 'Nebulization', '5745.00', '5798.00', '5798.00', '16173.00', '16173.00', '2024-02-12', 1, ' -   ', 'LAB-226'),
+(228, 'RHIC-NURS-021', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DA.AF', 'Parenteral feeding', 'Parenteral feeding', '1669.00', '1723.00', '1723.00', '3184.00', '3184.00', '2024-02-13', 1, ' -   ', 'LAB-227'),
+(229, 'RHIC-NURS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZX.SE.ZZ', 'Patient external warming/cooling', 'Patient external warming/cooling', '892.00', '945.00', '945.00', '2339.00', '2339.00', '2024-02-14', 1, ' -   ', 'LAB-228'),
+(230, 'RHIC-NURS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'IZD.DL.AF', 'Peripheral line insertion - adult', 'Peripheral line insertion - adult', '1444.00', '1497.00', '1497.00', '2938.00', '2938.00', '2024-02-15', 1, ' -   ', 'LAB-229'),
+(231, 'RHIC-NURS-024', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'IZD.DL.AF', 'Peripheral line insertion - ped/neo', 'Peripheral line insertion - ped/neo', '1816.00', '1869.00', '1869.00', '3717.00', '3717.00', '2024-02-16', 1, ' -   ', 'LAB-230'),
+(232, 'RHIC-NURS-025', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.TH.ZZ', 'Post mortem care', 'Post mortem care', '8571.00', '8624.00', '8624.00', '13950.00', '13950.00', '2024-02-17', 1, ' -   ', 'LAB-231'),
+(233, 'RHIC-NURS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.TH.ZZ', 'Post mortem care and dead body formolization', 'Post mortem care and dead body formolization', '10497.00', '10551.00', '10551.00', '17507.00', '17507.00', '2024-02-18', 1, ' -   ', 'LAB-232'),
+(234, 'RHIC-NURS-027', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.AE.AH', 'Post partum care to the mother  ', 'Post partum care to the mother  ', '2378.00', '2432.00', '2432.00', '3206.00', '3206.00', '2024-02-19', 1, ' -   ', 'LAB-233'),
+(235, 'RHIC-NURS-028', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.AE.AH', 'Post partum care to the newborn ', 'Post partum care to the newborn ', '1298.00', '1351.00', '1351.00', '2032.00', '2032.00', '2024-02-20', 1, ' -   ', 'LAB-234'),
+(236, 'RHIC-NURS-029', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'RWA.RDA.JB.AC', 'Suctioning', 'Suctioning', '3438.00', '3492.00', '3492.00', '4508.00', '4508.00', '2024-02-21', 1, ' -   ', 'LAB-235'),
+(237, 'RHIC-NURS-030', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Adult blood sampling', 'Adult blood sampling', '862.00', '915.00', '915.00', '1707.00', '1707.00', '2024-02-22', 1, ' -   ', 'LAB-236'),
+(238, 'RHIC-NURS-031', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'DIA.AH.XA', 'Pediatric blood sampling', 'Pediatric blood sampling', '1413.00', '1467.00', '1467.00', '2905.00', '2905.00', '2024-02-23', 1, ' -   ', 'LAB-237'),
+(239, 'RHIC-NURS-032', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZX.AH.ZZ', 'Swab taking', 'Swab taking', '646.00', '699.00', '699.00', '1697.00', '1697.00', '2024-02-24', 1, ' -   ', 'LAB-238'),
+(240, 'RHIC-NURS-033', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PTC.SN.AC', 'Tracheostomy care ', 'Tracheostomy care ', '1367.00', '1420.00', '1420.00', '2855.00', '2855.00', '2024-02-25', 1, ' -   ', 'LAB-239'),
+(241, 'RHIC-NURS-034', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'PZA.DD.AC', 'Oxygen admnistration', 'Oxygen admnistration', '1995.00', '2048.00', '2048.00', '2415.00', '2415.00', '2024-02-26', 1, ' -   ', 'LAB-240'),
+(242, 'RHIC-NURS-036', 'soins', 0, 0, '0.0-0.0 unit', 'Nursing', 'NAI.JB.AC', 'Urinary catheter insertion', 'Urinary catheter insertion', '4114.00', '4168.00', '4168.00', '6215.00', '6215.00', '2024-02-27', 1, ' -   ', 'LAB-241'),
+(243, 'RHIC-OBGY-001', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'HT2.MC.AH', 'Neonatal ressuscitation', 'Neonatal ressuscitation', '7248.00', '7871.00', '7871.00', '21765.00', '21765.00', '2024-02-28', 1, ' -   ', 'LAB-242'),
+(244, 'RHIC-OBGY-003', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.LD.AA', 'Acute inversion of the uterus, vaginal correction', 'Acute inversion of the uterus, vaginal correction', '15034.00', '15423.00', '15423.00', '23902.00', '23902.00', '2024-02-29', 1, ' -   ', 'LAB-243'),
+(245, 'RHIC-OBGY-004', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AC', 'Assisted vaginal delivery', 'Assisted vaginal delivery', '11330.00', '11719.00', '11719.00', '27166.00', '27166.00', '2024-03-01', 1, ' -   ', 'LAB-244'),
+(246, 'RHIC-OBGY-005', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMH.JB.AA', 'Bartholin abscess incision', 'Bartholin abscess incision', '10734.00', '11123.00', '11123.00', '17886.00', '17886.00', '2024-03-02', 1, ' -   ', 'LAB-245'),
+(247, 'RHIC-OBGY-010', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMC.LA.AA', 'Bilateral tube ligation by laparotomy', 'Bilateral tube ligation by laparotomy', '21132.00', '21522.00', '21522.00', '50177.00', '50177.00', '2024-03-03', 1, ' -   ', 'LAB-246'),
+(248, 'RHIC-OBGY-011', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JK.AA', 'Caesarean hysterectomy', 'Caesarean hysterectomy', '46391.00', '46781.00', '46781.00', '136995.00', '136995.00', '2024-03-04', 1, ' -   ', 'LAB-247'),
+(249, 'RHIC-OBGY-012', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AA', 'Caesarian section', 'Caesarian section', '26857.00', '27247.00', '27247.00', '52579.00', '52579.00', '2024-03-05', 1, ' -   ', 'LAB-248'),
+(250, 'RHIC-OBGY-013', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AA', 'Caesarian section and BTL', 'Caesarian section and BTL', '31160.00', '31550.00', '31550.00', '68049.00', '68049.00', '2024-03-06', 1, ' -   ', 'LAB-249'),
+(251, 'RHIC-OBGY-016', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'RWA.PZA.AA.ZZ', 'Care of newborn (delivered elsewhere)', 'Care of newborn (delivered elsewhere)', '3747.00', '4136.00', '4136.00', '6995.00', '6995.00', '2024-03-07', 1, ' -   ', 'LAB-250'),
+(252, 'RHIC-OBGY-017', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMF.MK.AC', 'Cervical tear repair', 'Cervical tear repair', '18231.00', '18620.00', '18620.00', '37830.00', '37830.00', '2024-03-08', 1, ' -   ', 'LAB-251'),
+(253, 'RHIC-OBGY-035', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JE.AC', 'Dilatation & curetage', 'Dilatation & curetage', '9777.00', '10167.00', '10167.00', '25107.00', '25107.00', '2024-03-09', 1, ' -   ', 'LAB-252'),
+(254, 'RHIC-OBGY-038', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'PAW.FA.AA', 'Episiotomy suture without perineal tear', 'Episiotomy suture without perineal tear', '11015.00', '11405.00', '11405.00', '18186.00', '18186.00', '2024-03-10', 1, ' -   ', 'LAB-253'),
+(255, 'RHIC-OBGY-043', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'PAW.MK.AA', 'First /second degree perineal tear suturing', 'First /second degree perineal tear suturing', '11015.00', '11405.00', '11405.00', '18186.00', '18186.00', '2024-03-11', 1, ' -   ', 'LAB-254'),
+(256, 'RHIC-OBGY-049', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMH.JB.AE', 'Incision of bartholin\'s cyst', 'Incision of bartholin\'s cyst', '15980.00', '16370.00', '16370.00', '41363.00', '41363.00', '2024-03-12', 1, ' -   ', 'LAB-255'),
+(257, 'RHIC-OBGY-050', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMM.FA.AC', 'Induction of labor with foley catheter', 'Induction of labor with foley catheter', '6622.00', '7011.00', '7011.00', '9745.00', '9745.00', '2024-03-13', 1, ' -   ', 'LAB-256'),
+(258, 'RHIC-OBGY-052', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.DL.AC', 'Insertion of intrauterine contraceptive device', 'Insertion of intrauterine contraceptive device', '5968.00', '6358.00', '6358.00', '14787.00', '14787.00', '2024-03-14', 1, ' -   ', 'LAB-257'),
+(259, 'RHIC-OBGY-053', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JD.AA', 'Removal of intrauterine contraceptive device', 'Removal of intrauterine contraceptive device', '3314.00', '3704.00', '3704.00', '8652.00', '8652.00', '2024-03-15', 1, ' -   ', 'LAB-258'),
+(260, 'RHIC-OBGY-055', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.AI.AH', 'Labor monitoring', 'Labor monitoring', '17500.00', '17890.00', '17890.00', '39640.00', '39640.00', '2024-03-16', 1, ' -   ', 'LAB-259'),
+(261, 'RHIC-OBGY-067', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NMM.JE.AC', 'Manual removal of retaining placenta', 'Manual removal of retaining placenta', '9966.00', '10356.00', '10356.00', '17016.00', '17016.00', '2024-03-17', 1, ' -   ', 'LAB-260'),
+(262, 'RHIC-OBGY-068', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JB.AC', 'Manual vacuum aspiration', 'Manual vacuum aspiration', '8155.00', '8545.00', '8545.00', '15761.00', '15761.00', '2024-03-18', 1, ' -   ', 'LAB-261'),
+(263, 'RHIC-OBGY-070', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'LAE.JD.AE', 'Insertion of subdermal contraceptive implant', 'Insertion of subdermal contraceptive implant', '4151.00', '4540.00', '4540.00', '8505.00', '8505.00', '2024-03-19', 1, ' -   ', 'LAB-262'),
+(264, 'RHIC-OBGY-071', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'LAE.JD.AE', 'Removal of subdermal contraceptive implant', 'Removal of subdermal contraceptive implant', '4151.00', '4540.00', '4540.00', '8505.00', '8505.00', '2024-03-20', 1, ' -   ', 'LAB-263'),
+(265, 'RHIC-OBGY-105', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'RWA.PZA.MC.AH', 'Resuscitation of newborn', 'Resuscitation of newborn', '8018.00', '8408.00', '8408.00', '17015.00', '17015.00', '2024-03-21', 1, ' -   ', 'LAB-264'),
+(266, 'RHIC-OBGY-108', 'soins', 0, 0, '0.0-0.0 unit', 'Ob/Gyn', 'NME.JF.AC', 'Spontaneous vaginal delivery', 'Spontaneous vaginal delivery', '11736.00', '12125.00', '12125.00', '34718.00', '34718.00', '2024-03-22', 1, ' -   ', 'LAB-265'),
+(267, 'RHIC-ONCO-008', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'NMF.GA.AC', 'Loop electrosurgical excision procedure', 'Loop electrosurgical excision procedure', '5490.00', '5714.00', '5714.00', '16754.00', '16754.00', '2024-03-23', 1, ' -   ', 'LAB-266'),
+(268, 'RHIC-ONCO-009', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'LZZ.GA.AH', 'Thermal ablation therapy', 'Thermal ablation therapy', '3605.00', '3829.00', '3829.00', '11455.00', '11455.00', '2024-03-24', 1, ' -   ', 'LAB-267'),
+(269, 'RHIC-ONCO-010', 'soins', 0, 0, '0.0-0.0 unit', 'Oncology', 'RWA.NMF.AE.AH', 'Visual inspection with acetic acid', 'Visual inspection with acetic acid', '2367.00', '2591.00', '2591.00', '7942.00', '7942.00', '2024-03-25', 1, ' -   ', 'LAB-268'),
+(270, 'RHIC-OPTH-009', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AB.ZZ', 'Automatic perimetry', 'Automatic perimetry', '5208.00', '6525.00', '6525.00', '24372.00', '24372.00', '2024-03-26', 1, ' -   ', 'LAB-269'),
+(271, 'RHIC-OPTH-013', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BAA.JI.AA', 'Chalazion drainage', 'Chalazion drainage', '4476.00', '5742.00', '5742.00', '17708.00', '17708.00', '2024-03-27', 1, ' -   ', 'LAB-270'),
+(272, 'RHIC-OPTH-016', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AC.ZZ', 'Colour vision testing', 'Colour vision testing', '3008.00', '4325.00', '4325.00', '12206.00', '12206.00', '2024-03-28', 1, ' -   ', 'LAB-271'),
+(273, 'RHIC-OPTH-028', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BAA.GA.AH', 'Epilation', 'Epilation', '8234.00', '10768.00', '10768.00', '20805.00', '20805.00', '2024-03-29', 1, ' -   ', 'LAB-272'),
+(274, 'RHIC-OPTH-034', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BZZ.JD.AH', 'Removal of superficial foreign body from the eye', 'Removal of superficial foreign body from the eye', '5660.00', '6977.00', '6977.00', '12983.00', '12983.00', '2024-03-30', 1, ' -   ', 'LAB-273'),
+(275, 'RHIC-OPTH-036', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BCC.BA.BL', 'Fundus photo', 'Fundus photo', '5208.00', '6525.00', '6525.00', '24372.00', '24372.00', '2024-03-31', 1, ' -   ', 'LAB-274'),
+(276, 'RHIC-OPTH-039', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AB.ZZ', 'Goldman visual field exam', 'Goldman visual field exam', '3679.00', '4995.00', '4995.00', '16395.00', '16395.00', '2024-04-01', 1, ' -   ', 'LAB-275'),
+(277, 'RHIC-OPTH-058', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BTB.AA.ZZ', 'Low vision assesment', 'Low vision assesment', '5208.00', '6525.00', '6525.00', '24372.00', '24372.00', '2024-04-02', 1, ' -   ', 'LAB-276'),
+(278, 'RHIC-OPTH-076', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BCD.JK.AA', 'Probing and syringing', 'Probing and syringing', '11563.00', '14096.00', '14096.00', '33440.00', '33440.00', '2024-04-03', 1, ' -   ', 'LAB-277'),
+(279, 'RHIC-OPTH-078', 'soins', 0, 0, '0.0-0.0 unit', 'Ophthalmology', 'BZZ.AA.AH', 'Refraction', 'Refraction', '3318.00', '4634.00', '4634.00', '14454.00', '14454.00', '2024-04-04', 1, ' -   ', 'LAB-278'),
+(280, 'RHIC-PHYS-001', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'HTM.PG.ZZ', 'Aerobic exercises', 'Aerobic exercises', '4274.00', '4651.00', '4651.00', '12088.00', '12088.00', '2024-04-05', 1, ' -   ', 'LAB-279'),
+(281, 'RHIC-PHYS-008', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'AXA.SE.AH', 'Cryotherapy', 'Cryotherapy', '2934.00', '3311.00', '3311.00', '7464.00', '7464.00', '2024-04-06', 1, ' -   ', 'LAB-280'),
+(282, 'RHIC-PHYS-018', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.SC.BP', 'Electrotherapy: electrical stimulation', 'Electrotherapy: electrical stimulation', '4059.00', '4436.00', '4436.00', '11855.00', '11855.00', '2024-04-07', 1, ' -   ', 'LAB-281'),
+(283, 'RHIC-PHYS-022', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRM.SD.BQ', 'Electrotherapy: infrared (ir)', 'Electrotherapy: infrared (ir)', '2093.00', '2470.00', '2470.00', '6550.00', '6550.00', '2024-04-08', 1, ' -   ', 'LAB-282'),
+(284, 'RHIC-PHYS-023', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'LZZ.SC.BP', 'Electrotherapy: ionisation', 'Electrotherapy: ionisation', '3384.00', '3761.00', '3761.00', '9221.00', '9221.00', '2024-04-09', 1, ' -   ', 'LAB-283'),
+(285, 'RHIC-PHYS-026', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'AXA.SC.BP', 'Electrotherapy: tens/ pain relief', 'Electrotherapy: tens/ pain relief', '2543.00', '2920.00', '2920.00', '8306.00', '8306.00', '2024-04-10', 1, ' -   ', 'LAB-284'),
+(286, 'RHIC-PHYS-030', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MAS.PC.ZZ', 'Facial soft tissue manipulation', 'Facial soft tissue manipulation', '4049.00', '4426.00', '4426.00', '11210.00', '11210.00', '2024-04-11', 1, ' -   ', 'LAB-285'),
+(287, 'RHIC-PHYS-031', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.PG.ZZ', 'Quadriplegia rehabilitation', 'Quadriplegia rehabilitation', '7877.00', '8254.00', '8254.00', '25508.00', '25508.00', '2024-04-12', 1, ' -   ', 'LAB-286'),
+(288, 'RHIC-PHYS-032', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.PG.ZZ', 'Paraplegia rehabilitation', 'Paraplegia rehabilitation', '6527.00', '6904.00', '6904.00', '20239.00', '20239.00', '2024-04-13', 1, ' -   ', 'LAB-287'),
+(289, 'RHIC-PHYS-033', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.PG.ZZ', 'Hemiplegia rehabilitation', 'Hemiplegia rehabilitation', '5177.00', '5554.00', '5554.00', '14971.00', '14971.00', '2024-04-14', 1, ' -   ', 'LAB-288'),
+(290, 'RHIC-PHYS-034', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MBZ.PA.AH', 'Coccyx manipulation', 'Coccyx manipulation', '3827.00', '4204.00', '4204.00', '9702.00', '9702.00', '2024-04-15', 1, ' -   ', 'LAB-289'),
+(291, 'RHIC-PHYS-035', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MU2.PG.ZZ', 'Stroke rehabilitation', 'Stroke rehabilitation', '7877.00', '8254.00', '8254.00', '25508.00', '25508.00', '2024-04-16', 1, ' -   ', 'LAB-290'),
+(292, 'RHIC-PHYS-057', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'JTB.JB.ZZ', 'Chest physiotherapy', 'Chest physiotherapy', '5177.00', '5554.00', '5554.00', '14971.00', '14971.00', '2024-04-17', 1, ' -   ', 'LAB-291'),
+(293, 'RHIC-PHYS-070', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MIS.PC.ZZ', 'Soft tissue manipulation of 1 upper limb', 'Soft tissue manipulation of 1 upper limb', '4174.00', '4551.00', '4551.00', '10079.00', '10079.00', '2024-04-18', 1, ' -   ', 'LAB-292'),
+(294, 'RHIC-PHYS-072', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MIS.PC.ZZ', 'Soft tissue manipulation of 1 lower limb', 'Soft tissue manipulation of 1 lower limb', '4624.00', '5001.00', '5001.00', '11835.00', '11835.00', '2024-04-19', 1, ' -   ', 'LAB-293'),
+(295, 'RHIC-PHYS-078', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MAS.PC.ZZ', 'Neck soft tissue manipulation', 'Neck soft tissue manipulation', '2658.00', '3035.00', '3035.00', '8431.00', '8431.00', '2024-04-20', 1, ' -   ', 'LAB-294'),
+(296, 'RHIC-PHYS-106', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRJ.PB.AH', 'Translatory mobilization (traction): one joint', 'Translatory mobilization (traction): one joint', '2543.00', '2920.00', '2920.00', '8306.00', '8306.00', '2024-04-21', 1, ' -   ', 'LAB-295'),
+(297, 'RHIC-PHYS-107', 'soins', 0, 0, '0.0-0.0 unit', 'Physiotherapy', 'MRJ.PB.AH', 'Translatory mobilization (traction): three or more joints ', 'Translatory mobilization (traction): three or more joints ', '5432.00', '5809.00', '5809.00', '19049.00', '19049.00', '2024-04-22', 1, ' -   ', 'LAB-296'),
+(298, 'RHIC-PLAS-147', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Plastic Surgery', 'MGB.JN.AA', 'Ray amputation one finger', 'Ray amputation one finger', '42526.00', '43221.00', '43221.00', '74795.00', '74795.00', '2024-04-23', 1, ' -   ', 'LAB-297'),
+(299, 'RLTC-BACT-008', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Bacteriology', '664-3', 'Gram stain', 'Gram stain', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-04-24', 1, ' -   ', 'LAB-298'),
+(300, 'RLTC-BACT-010', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Bacteriology', '', 'Cervical/vaginal/urethral swab', 'Cervical/vaginal/urethral swab', '203.00', '505.00', '505.00', '580.00', '580.00', '2024-04-25', 1, ' -   ', 'LAB-299'),
+(301, 'RLTC-BACT-014', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Bacteriology', '', 'Cervical/vaginal/urethral swab with staining', 'Cervical/vaginal/urethral swab with staining', '304.00', '760.00', '760.00', '875.00', '875.00', '2024-04-26', 1, ' -   ', 'LAB-300'),
+(302, 'RLTC-BACT-018', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Bacteriology', '98406-2', 'Sputum for AFB (Ziehl-Neelsen stain)', 'Sputum for AFB (Ziehl-Neelsen stain)', '1000.00', '2500.00', '2500.00', '2875.00', '2875.00', '2024-04-27', 1, ' -   ', 'LAB-301'),
+(303, 'RLTC-BACT-022', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Bacteriology', '24356-8', 'Urinalysis microscopic panel (Urine sed)', 'Urinalysis microscopic panel (Urine sed)', '236.00', '590.00', '590.00', '680.00', '680.00', '2024-04-28', 1, ' -   ', 'LAB-302'),
+(304, 'RLTC-CHEM-015', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '1751-7', 'Qualitative dipstick glucose', 'Qualitative dipstick glucose', '236.00', '590.00', '590.00', '680.00', '680.00', '2024-04-29', 1, ' -   ', 'LAB-303'),
+(305, 'RLTC-CHEM-017', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '1751-7', 'Qualitative dipstick albumin/protein', 'Qualitative dipstick albumin/protein', '236.00', '590.00', '590.00', '680.00', '680.00', '2024-04-30', 1, ' -   ', 'LAB-304'),
+(306, 'RLTC-CHEM-073', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '38483-4', 'CREATININE', 'CREATININE', '675.00', '1690.00', '1690.00', '1940.00', '1940.00', '2024-05-01', 1, ' -   ', 'LAB-305'),
+(307, 'RLTC-CHEM-100', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '154895', 'GAMMA  GT', 'GAMMA  GT', '823.00', '2055.00', '2055.00', '2365.00', '2365.00', '2024-05-02', 1, ' -   ', 'LAB-306'),
+(308, 'RLTC-CHEM-102', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '2339-0', 'GLUCOSE GEN 2', 'GLUCOSE GEN 3', '439.00', '1100.00', '1100.00', '1260.00', '1260.00', '2024-05-03', 1, ' -   ', 'LAB-307'),
+(309, 'RLTC-CHEM-180', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '27344-1', 'SGOT ', 'SGOT ', '823.00', '2055.00', '2055.00', '2365.00', '2365.00', '2024-05-04', 1, ' -   ', 'LAB-308'),
+(310, 'RLTC-CHEM-181', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '1742-6', 'SGPT ', 'SGPT ', '823.00', '2055.00', '2055.00', '2365.00', '2365.00', '2024-05-05', 1, ' -   ', 'LAB-309'),
+(311, 'RLTC-CHEM-212', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'BIOCHEMISTRY ', '22738-9', 'UREA', 'UREA', '675.00', '1690.00', '1690.00', '1940.00', '1940.00', '2024-05-06', 1, ' -   ', 'LAB-310'),
+(312, 'RLTC-HEMA-009', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '882-1', 'ABO and Rh Blood Group Test', 'ABO and Rh Blood Group Test', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-05-07', 1, ' -   ', 'LAB-311'),
+(313, 'RLTC-HEMA-010', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '33271-8', 'BLOOD THIN SMEAR ', 'BLOOD THIN SMEAR ', '270.00', '675.00', '675.00', '775.00', '775.00', '2024-05-08', 1, ' -   ', 'LAB-312'),
+(314, 'RLTC-HEMA-015', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '30341-2', 'ERYTHROCYTE SEDIMENTATION RATE ', 'ERYTHROCYTE SEDIMENTATION RATE ', '439.00', '1100.00', '1100.00', '1260.00', '1260.00', '2024-05-09', 1, ' -   ', 'LAB-313'),
+(315, 'RLTC-HEMA-089', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'HEMATOCRIT', 'HEMATOCRIT', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-05-10', 1, ' -   ', 'LAB-314'),
+(316, 'RLTC-HEMA-090', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'Hemoglobin', 'Hemoglobin', '236.00', '590.00', '590.00', '680.00', '680.00', '2024-05-11', 1, ' -   ', 'LAB-315'),
+(317, 'RLTC-HEMA-091', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'PLATELETS', 'PLATELETS', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-05-12', 1, ' -   ', 'LAB-316'),
+(318, 'RLTC-HEMA-092', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'WHITE BLOOD CELL COUNT', 'WHITE BLOOD CELL COUNT', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-05-13', 1, ' -   ', 'LAB-317'),
+(319, 'RLTC-HEMA-093', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'RETICULOCYTE', 'RETICULOCYTE', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-05-14', 1, ' -   ', 'LAB-318'),
+(320, 'RLTC-HEMA-094', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'Red Blood Cell', 'Red Blood Cell', '169.00', '425.00', '425.00', '485.00', '485.00', '2024-05-15', 1, ' -   ', 'LAB-319'),
+(321, 'RLTC-HEMA-095', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '58410-2', 'FULL BLOOD COUNT ', 'FULL BLOOD COUNT ', '1500.00', '3750.00', '3750.00', '5465.00', '5465.00', '2024-05-16', 1, ' -   ', 'LAB-320'),
+(322, 'RLTC-HEMA-108', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Hematology ', '75301', 'PREGNANCY TEST', 'PREGNANCY TEST', '1013.00', '2530.00', '2530.00', '2590.00', '2590.00', '2024-05-17', 1, ' -   ', 'LAB-321'),
+(323, 'RLTC-SERO-065', 'Laboratoire ', 0, 0, '0.0-0.0 unit', 'Immuno-Serology', '21030-2', 'SYPHILIS (VDRL/RPR)', 'SYPHILIS (VDRL/RPR)', '203.00', '450.00', '450.00', '580.00', '580.00', '2024-05-18', 1, ' -   ', 'LAB-322'),
+(324, 'RLTC-PARA-008', 'laboratoire ', 0, 0, '0.0-0.0 unit', 'Parasitology', '47531-9', 'STOOL  DIRECT EXAM', 'STOOL  DIRECT EXAM', '203.00', '505.00', '505.00', '580.00', '580.00', '2024-05-19', 1, ' -   ', 'LAB-323'),
+(325, 'RHIC-ADMN-002', 'ambulance ', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'Ambulance per 1km', 'Ambulance per 1km', '500.00', '800.00', '800.00', '1200.00', '1200.00', '2024-05-20', 1, ' -   ', 'LAB-324'),
+(326, 'RHIC-ADMN-003', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'Oxygen per hour', 'Oxygen per hour', '600.00', '800.00', '800.00', '1200.00', '1200.00', '2024-05-21', 1, ' -   ', 'LAB-325'),
+(327, 'RHIC-ADMN-004', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'MEDICAL EXPERTISE', 'MEDICAL EXPERTISE', '3500.00', '5000.00', '5000.00', '7500.00', '7500.00', '2024-05-22', 1, ' -   ', 'LAB-326'),
+(328, 'RHIC-ADMN-005', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'MEDICAL REPORT', 'MEDICAL REPORT', '3500.00', '5000.00', '5000.00', '7500.00', '7500.00', '2024-05-23', 1, ' -   ', 'LAB-327'),
+(329, 'RHIC-ADMN-006', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'MORGUE PER DAY', 'MORGUE PER DAY', '18000.00', '18000.00', '18000.00', '18000.00', '18000.00', '2024-05-24', 1, ' -   ', 'LAB-328'),
+(330, 'RHIC-ADMN-007', 'soins', 0, 0, '0.0-0.0 unit', 'ADMINISTRATION', '', 'COMPLETE AUTOPSY ACT', 'COMPLETE AUTOPSY ACT', '22320.00', '32320.00', '32320.00', '42320.00', '42320.00', '2024-05-25', 1, ' -   ', 'LAB-329');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `address`
+--
+
+CREATE TABLE `address` (
+  `address_id` int NOT NULL,
+  `province` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'Not Registered',
+  `district` varchar(30) NOT NULL,
+  `hospital` varchar(30) NOT NULL DEFAULT 'not registered',
+  `hc` varchar(30) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'not registered',
+  `titulaire` varchar(20) NOT NULL,
+  `comptable` varchar(20) NOT NULL,
+  `fosaid` int DEFAULT NULL,
+  `percentage` int NOT NULL DEFAULT '0',
+  `offline` int NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Dumping data for table `address`
+--
+
+INSERT INTO `address` (`address_id`, `province`, `district`, `hospital`, `hc`, `titulaire`, `comptable`, `fosaid`, `percentage`, `offline`) VALUES
+(1, 'KIGALI', 'GASABO', 'KIBAGABAGA', 'BUMBOGO', '2507', '25078', 552, 1, 0);
 
 -- --------------------------------------------------------
 
@@ -3016,6 +3894,81 @@ CREATE TABLE `cons` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `consommables`
+--
+
+CREATE TABLE `consommables` (
+  `id` int NOT NULL,
+  `name_consommable` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `full_desc` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `code` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `unit_price` float NOT NULL DEFAULT '0',
+  `date` date DEFAULT NULL,
+  `insured` tinyint NOT NULL DEFAULT '1',
+  `qtty` int NOT NULL DEFAULT '99000',
+  `min_qty` int NOT NULL DEFAULT '0',
+  `urg_qty` int NOT NULL DEFAULT '0',
+  `verified` int NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
+-- Dumping data for table `consommables`
+--
+
+INSERT INTO `consommables` (`id`, `name_consommable`, `type`, `full_desc`, `code`, `unit_price`, `date`, `insured`, `qtty`, `min_qty`, `urg_qty`, `verified`) VALUES
+(1, 'Catgut Chromé 2/0 Serti', 'medical', 'No Comment', '42312201FXK001', 287.5, '2024-10-07', 1, 97675, 0, 0, 0),
+(2, 'Catheter Iv 18g', 'medical', 'No Comment', '42221512FVJ003', 345.6, '2025-06-23', 1, 97531, 0, 0, 0),
+(3, 'Catheter Iv 20g', 'medical', 'No Comment', '42221512FVJ004', 148.3, '2025-06-23', 1, 97578, 0, 0, 0),
+(4, 'Catheter Iv 24g', 'medical', 'No Comment', '42221512FVJ006', 130, '2024-12-02', 1, 97736, 0, 0, 0),
+(6, 'Clamp ? Cordon Ombilical', 'medical', 'No Comment', '42291805FCL001', 53.4, '2025-03-24', 1, 98142, 0, 0, 0),
+(7, 'Envelope Pour Medicament', 'medical', 'No Comment', '42192600DSC001', 17.2, '2025-06-23', 1, 9055, 0, 0, 0),
+(8, 'Gants Propre, Petite Taille', 'medical', 'No Comment', '42132203FTA001', 48.96, '2025-05-05', 1, 46062, 0, 0, 0),
+(10, 'Gants St?riles Sans Poudre, Taille 7.5', 'medical', 'No Comment', '42132205FTP002', 0, '2024-11-15', 1, 98760, 0, 0, 0),
+(11, 'Paracetamol 500mg Tablet', 'medical', 'Paracetamol 500mg Tablet', 'N02BE01002', 12.27, '2023-12-05', 1, 98827, 0, 0, 0),
+(12, 'Paraffin Gauze 10x10', 'medical', 'No Comment', '42311511EKB001', 201.6, '2025-06-23', 1, 98878, 0, 0, 0),
+(13, 'Seringue ? Insuline 100ui +Aiguilles', 'medical', 'No Comment', '42142609FMR001', 92.4, '2025-05-21', 1, 93985, 0, 0, 0),
+(14, 'Seringue De 10ml+Aiguille 21g', 'medical', 'No Comment', '42142609FMQ004', 97.9, '2025-05-05', 1, 96305, 0, 0, 0),
+(16, 'Seringue De 2ml/3ml Aiguilles', 'medical', 'No Comment', '42142609FMQ001', 59, '2025-05-05', 1, 98460, 0, 0, 0),
+(17, 'Seringue De 5ml+Aiguille 21g', 'medical', 'No Comment', '42142609FMQ003', 64.8, '2025-06-23', 1, 96816, 0, 0, 0),
+(19, 'Sonde De Foley ? 2 Voies Ch 16, Sonde V?sicale ? 2 Voies Ch 16', 'medical', 'No Comment', '42142702FUR006', 800.64, '2025-06-23', 1, 98924, 0, 0, 0),
+(20, 'Trousse De Perfusion', 'medical', 'No Comment', '42221600FVR001', 259.2, '2025-06-23', 1, 96810, 0, 0, 0),
+(21, 'FICHE DU PATIENT', 'non-med', 'No Comment', '00000', 20, '2024-04-15', 0, 64726, 0, 0, 0),
+(22, 'PHOTOCOPY', 'non-med', 'No Comment', '00000', 100, '2023-06-07', 0, 97972, 0, 0, 0),
+(23, 'CARNET', 'non-med', 'No Comment', '00000', 100, '2023-07-28', 0, 93225, 0, 0, 0),
+(24, 'TRANSFERT', 'non-med', 'No Comment', '00000', 100, '2023-06-07', 0, 96992, 0, 0, 0),
+(25, 'ATTESTATION DE NAISSANCE', 'non-med', 'No Comment', '00000', 100, '2023-06-07', 0, 98338, 0, 0, 0),
+(26, 'FICHE DE VACCINATION', 'non-med', 'No Comment', '00000', 2000, '2023-06-07', 0, 98993, 0, 0, 0),
+(27, 'CHAMBRE PRIVE MITUELLE', 'non-med', 'No Comment', '00000', 5000, '2023-06-07', 0, 98924, 0, 0, 0),
+(288, 'Token consultation', 'non-med', 'No Comment', '00000', 0, '2023-06-07', 0, 99000, 0, 0, 0),
+(289, 'bande elastique', 'non-med', 'No Comment', '00000', 1000, '2023-06-07', 0, 98946, 0, 0, 0),
+(290, 'hospitalisation', 'non-med', 'No Comment', '00000', 200, '2023-06-07', 0, 97950, 0, 0, 0),
+(291, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 1, '2023-06-09', 0, 98994, 0, 0, 0),
+(292, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 2, '2023-06-09', 0, 98994, 0, 0, 0),
+(295, 'CPN  RETARD', 'non-med', 'No Comment', '00000', 2000, '2023-06-13', 0, 54688, 0, 0, 0),
+(296, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 500, '2023-06-16', 0, 98994, 0, 0, 0),
+(298, 'ambulance privee', 'non-med', 'No Comment', '00000', 920, '2023-06-22', 0, 98931, 0, 0, 0),
+(299, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 170, '2023-06-30', 0, 98994, 0, 0, 0),
+(300, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 518, '2023-07-04', 0, 98994, 0, 0, 0),
+(301, 'vacc anti- tetanic', 'non-med', 'No Comment', '00000', 1000, '2023-07-08', 0, 98999, 0, 0, 0),
+(302, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 3060, '2023-07-21', 0, 98994, 0, 0, 0),
+(303, 'BISTOURI', 'non-med', 'No Comment', '00000', 100, '2023-07-25', 0, 98968, 0, 0, 0),
+(305, 'amande', 'non-med', 'No Comment', '00000', 1000, '2023-08-24', 0, 98993, 0, 0, 0),
+(306, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 4421, '2023-09-15', 0, 98994, 0, 0, 0),
+(307, 'FICHE DE VACCINATION ADULTE', 'non-med', 'No Comment', '00000', 5000, '2023-09-28', 0, 98965, 0, 0, 0),
+(308, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 2116, '2023-10-23', 0, 98994, 0, 0, 0),
+(309, 'rembrousement- dette', 'non-med', 'No Comment', '00000', 3, '2023-11-07', 0, 98994, 0, 0, 0),
+(310, 'printing', 'non-med', 'No Comment', '00000', 30, '2024-04-15', 0, 89086, 0, 0, 0),
+(311, 'UMWENDA WA KERA', 'non-med', 'No Comment', '00000', 2500, '2024-06-18', 0, 98999, 0, 0, 0),
+(312, 'UMWENDA WA MATERNITE', 'non-med', 'No Comment', '00000', 5100, '2024-06-19', 0, 98999, 0, 0, 0),
+(313, 'rembrousement- dette CPN', 'non-med', 'No Comment', '00000', 1500, '2024-06-27', 0, 98999, 0, 0, 0),
+(314, 'attestation de deces', 'non-med', 'No Comment', '00000', 500, '2024-07-30', 0, 98999, 0, 0, 0),
+(315, 'ecographie', 'non-med', 'No Comment', '00000', 1000, '2024-12-18', 0, 98994, 0, 0, 0),
+(316, 'CHAMBRE PRIVEE MMI', 'non-med', 'No Comment', '00000', 1380, '2025-06-02', 1, 99000, 0, 0, 0);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `cons_req`
 --
 
@@ -3044,6 +3997,43 @@ CREATE TABLE `cons_req_code` (
   `confirmed` int NOT NULL DEFAULT '0',
   `user_id` int NOT NULL DEFAULT '0',
   `online` int DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cpns`
+--
+
+CREATE TABLE `cpns` (
+  `id` int NOT NULL,
+  `client_id` int NOT NULL,
+  `marital_status` int NOT NULL DEFAULT '0' COMMENT '0=Single,\r\n1=Married,\r\n2=Divorced\r\n3=Widower',
+  `parity` int DEFAULT NULL,
+  `n_children_alive` int DEFAULT NULL,
+  `n_stillbirth` int DEFAULT NULL,
+  `n_abortion` int DEFAULT NULL,
+  `n_caesarian` int DEFAULT NULL,
+  `last_born_birthdate` date DEFAULT NULL,
+  `last_born_a_d` tinyint(1) DEFAULT '0' COMMENT '0=Alive,\r\n1=Dead',
+  `lmp` date NOT NULL COMMENT 'Last Menstrual Period',
+  `edd` date NOT NULL COMMENT 'Expected date of delivery',
+  `age_gest` int NOT NULL COMMENT 'Pregnancy in weeks',
+  `accompany` tinyint(1) NOT NULL DEFAULT '0' COMMENT '0=Not accompanied,\r\n1=Accompanied',
+  `accompany_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `muac` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  `ultrasound` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  `pofa` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci COMMENT 'Provision of folic acid',
+  `alv` int NOT NULL,
+  `ppfp_counselling` tinyint(1) NOT NULL DEFAULT '0' COMMENT '0=No\r\n1=Yes',
+  `ppfp_counselling_method` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `date_vac` date DEFAULT NULL,
+  `itbn` tinyint(1) DEFAULT NULL,
+  `itbn_date` date DEFAULT NULL,
+  `arv` tinyint(1) NOT NULL COMMENT 'If positive, woman on ART',
+  `pmtct` tinyint(1) DEFAULT NULL COMMENT 'Transferred to another guy',
+  `observation` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `created_at` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -3097,6 +4087,13 @@ CREATE TABLE `dettes2` (
   `user` varchar(30) NOT NULL,
   `online` int DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Dumping data for table `dettes2`
+--
+
+INSERT INTO `dettes2` (`dette_id`, `client_id`, `receipt_id`, `nid`, `tel`, `district`, `sector`, `cell`, `village`, `total`, `paid`, `reste`, `pdate`, `period`, `date`, `time`, `user`, `online`) VALUES
+(1, 2, 1, '1196480068080044', '0781111111', '12', '1211', '12111', '1211103', 120, 115, 5, '2025-07-06', 'July-2025', '2025-07-05', '2025-07-05 15:05:34', 'Medisoft Admin', 0);
 
 -- --------------------------------------------------------
 
@@ -4040,13 +5037,6 @@ CREATE TABLE `diag_client` (
   `deleted_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `diag_client`
---
-
-INSERT INTO `diag_client` (`id`, `client_id`, `diag_id`, `diag_id_sec`, `date`, `ref`, `user`, `rhie_status`, `time`, `deleted`, `deleted_at`) VALUES
-(1, 1, 1, 0, '2025-06-29', 'none', 'Medisoft Admin', 0, '2025-06-29 22:11:22', 0, '0000-00-00 00:00:00');
-
 -- --------------------------------------------------------
 
 --
@@ -4478,7 +5468,16 @@ CREATE TABLE `encounters` (
 --
 
 INSERT INTO `encounters` (`encount_id`, `type`, `upid`, `client_id`, `item_id`, `date`, `time`, `rhie_status`, `rhie_uploaded_at`) VALUES
-('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250630-0023-6342', 1, 2, '2025-06-29', '2025-06-29 20:11:38', 0, '2025-06-29 20:11:38');
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250630-0023-6342', 1, 2, '2025-06-29', '2025-06-29 20:11:38', 0, '2025-06-29 20:11:38'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250210-0022-1579', 5, 31, '2025-07-05', '2025-07-05 15:29:50', 0, '2025-07-05 15:29:50'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250219-0022-3001', 2, 1, '2025-07-07', '2025-07-07 14:52:46', 0, '2025-07-07 14:52:46'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250705-0442-5924', 6, 2, '2025-07-08', '2025-07-08 11:23:39', 0, '2025-07-08 11:23:39'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250219-0022-3001', 2, 4, '2025-08-08', '2025-07-08 13:23:48', 0, '2025-07-08 13:23:48'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250210-0022-1579', 5, 5, '2025-07-08', '2025-07-08 13:35:42', 0, '2025-07-08 13:35:42'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250210-0022-1579', 5, 6, '2025-08-08', '2025-07-08 13:37:48', 0, '2025-07-08 13:37:48'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250702-0025-7018', 3, 8, '2025-07-09', '2025-07-09 08:08:38', 0, '2025-07-09 08:08:38'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', 'UP-250710070008', 8, 14, '2025-07-10', '2025-07-10 10:32:27', 0, '2025-07-10 10:32:27'),
+('<br />\r\n<b>Warning</b>:  Undefined variable $encount_id in <b>C:\\xampp\\htdocs\\hie\\medisoft\\app\\views\\manage_consult.php</b> on line <b>145</b><br />\r\n', 'medication', '250212-0513-1916', 1, 17, '2025-07-11', '2025-07-11 10:01:14', 0, '2025-07-11 10:01:14');
 
 -- --------------------------------------------------------
 
@@ -4561,17 +5560,6 @@ CREATE TABLE `evaluations_old` (
   `rhie_status` int NOT NULL DEFAULT '0' COMMENT '0: old data, 1: uploaded, 2: not uploaded, 3: error',
   `time` datetime DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
---
--- Dumping data for table `evaluations_old`
---
-
-INSERT INTO `evaluations_old` (`id`, `mensuel`, `journalier`, `client_id`, `page`, `indicator_id`, `value`, `comment`, `date`, `user_id`, `cache`, `service`, `online`, `rhie_status`, `time`) VALUES
-(1, 0, 1, 1, 1, 40, NULL, '', '2025-06-29', 1, 0, 9, 0, 0, '2025-06-29 22:10:53'),
-(2, 0, 1, 1, 1, 7, 56, '', '2025-06-29', 1, 0, 9, 0, 0, '2025-06-29 22:10:56'),
-(3, 0, 0, 1, 0, 9, 4, NULL, '2025-06-29', NULL, 0, 9, 0, 0, '2025-06-29 22:11:00'),
-(4, 0, 0, 1, 1, 8, 172, '', '2025-06-29', 1, 0, 9, 0, 0, '2025-06-29 22:11:05'),
-(5, 0, 0, 1, 1, 37, 80, '', '2025-06-29', 1, 0, 9, 0, 0, '2025-06-29 22:11:08');
 
 -- --------------------------------------------------------
 
@@ -5274,9 +6262,9 @@ CREATE TABLE `insurance_patients` (
 
 INSERT INTO `insurance_patients` (`id`, `categorie`, `percentage`, `insu_id`, `created_at`, `updated_at`) VALUES
 (1, 1, 0, 1, '2025-03-19 07:30:28', '2025-03-19 07:30:28'),
-(2, 2, 0, 1, '2025-03-19 07:31:01', '2025-03-19 07:31:01'),
+(2, 2, 0, 2, '2025-03-19 07:31:01', '2025-03-19 07:31:01'),
 (3, 3, 0, 1, '2025-03-19 07:31:01', '2025-03-19 07:31:01'),
-(4, 0, 5, 2, '2025-03-19 07:45:14', '2025-03-19 07:45:14'),
+(4, 0, 5, 4, '2025-03-19 07:45:14', '2025-03-19 07:45:14'),
 (5, 0, 10, 2, '2025-03-19 07:45:14', '2025-03-19 07:45:14'),
 (6, 0, 15, 2, '2025-03-19 07:45:55', '2025-03-19 07:45:55'),
 (7, 0, 20, 2, '2025-03-19 07:45:55', '2025-03-19 07:45:55'),
@@ -5490,6 +6478,21 @@ CREATE TABLE `patients` (
   `rhie_status` int NOT NULL DEFAULT '0' COMMENT '0: old data, 1: generated, 2: uploaded, 3: error'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Dumping data for table `patients`
+--
+
+INSERT INTO `patients` (`patient_id`, `client_id`, `district`, `section`, `sector`, `cellule`, `village`, `nida`, `famille`, `insurance_code`, `insurance_id`, `department_aff`, `beneficiary`, `chef`, `age`, `sex`, `tel`, `num_affiliation`, `serie`, `adherent`, `disability`, `prisoner`, `created_at`, `updated_at`, `rhie_status`) VALUES
+(1, 0, 53, 552, 5312, 53121, 5312101, '1197480008801098', '0', 'AB5677R', 24, 'DASO', 'Jean De Dieu Ntawubaneza', 'Jean De Dieu Ntawubaneza', '1982-03-30', 1, '0781111199', '', '', '', 0, 0, '2025-06-29 23:50:01', '2025-06-29 23:50:01', 0),
+(2, 0, 12, 552, 1211, 12111, 1211103, '1196480068080044', '1196480065290044', '1196480065290044', 3, 'HZ', 'Theophille UMWANA', 'Theophile Twahirwa muhirwa', '1964-07-01', 1, '0781111111', '', '', '', 0, 0, '2025-06-30 13:58:57', '2025-06-30 13:58:57', 0),
+(3, 0, 14, 552, 143, 1431, 1431010, '1200170049132049', '0', '20363415F', 6, 'HD', 'Clementine YAMFASHIJE', '', '2001-08-28', 1, '0782939737', '', '', '', 0, 0, '2025-07-03 12:39:42', '2025-07-03 12:39:42', 0),
+(4, 0, 16, 552, 1614, 16147, 1614701, '1197180005950080', '0', '', 62, 'HD', 'Nephtal KWIZERA', '', '1971-01-28', 1, '0781111111', '', '', '', 0, 0, '2025-07-05 14:38:18', '2025-07-05 14:38:18', 0),
+(5, 0, 52, 552, 5213, 52136, 5213606, '1197180054386097', '0', '', 62, 'HD', 'Cyprien SIBOMANA', '', '1971-01-01', 1, '0781111111', '', '', '', 0, 0, '2025-07-05 14:46:10', '2025-07-05 14:46:10', 0),
+(6, 0, 15, 552, 1513, 15133, 1513301, '1196770057238092', '0', '', 62, 'HD', 'Marie Vestine MUKAMAZIMPAKA', '', '1967-01-01', 2, '0781111111', '', '', '', 0, 0, '2025-07-05 14:50:29', '2025-07-05 14:50:29', 0),
+(7, 0, 52, 552, 5213, 52131, 5213101, 'TP250710070007', '0', '00067', 14, 'HZ', 'Client OFFLINE', '', '1974-05-05', 1, '0781111111', '', '', '', 0, 0, '2025-07-10 07:29:17', '2025-07-10 07:29:17', 0),
+(8, 0, 52, 552, 5213, 52131, 5213101, 'TP250710070008', '0', '', 62, 'HZ', 'Prive Offline', '', '1985-12-05', 1, '0781111111', '', '', '', 0, 0, '2025-07-10 07:57:28', '2025-07-10 07:57:28', 0),
+(9, 0, 53, 552, 5312, 53121, 5312101, 'TP-0009-0552-2236', '0', '', 62, 'Z', 'Cyaka Kiza', '', '1974-03-05', 1, '0781111111', '', '', '', 0, 0, '2025-07-10 13:36:04', '2025-07-10 13:36:04', 0);
+
 -- --------------------------------------------------------
 
 --
@@ -5545,7 +6548,8 @@ INSERT INTO `plaintes` (`id`, `plainte`) VALUES
 (1, 'headach'),
 (2, 'lower back pain'),
 (3, 'diabete'),
-(4, 'HYPERTENSION');
+(4, 'HYPERTENSION'),
+(5, 'Asthma');
 
 -- --------------------------------------------------------
 
@@ -5566,6 +6570,187 @@ CREATE TABLE `posologies` (
   `deleted` int NOT NULL DEFAULT '0',
   `deleted_at` datetime NOT NULL DEFAULT '0000-00-00 00:00:00'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `products`
+--
+
+CREATE TABLE `products` (
+  `prod_id` int NOT NULL,
+  `description` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `full_desc` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `code` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `unit_price` float NOT NULL DEFAULT '0',
+  `date` date DEFAULT NULL,
+  `insured` tinyint NOT NULL DEFAULT '1',
+  `qtty` int NOT NULL DEFAULT '0',
+  `min_qty` int NOT NULL DEFAULT '0',
+  `urg_qty` int NOT NULL DEFAULT '0',
+  `verified` int NOT NULL DEFAULT '0',
+  `online` int DEFAULT '0',
+  `checked` int NOT NULL DEFAULT '0',
+  `ncds` varchar(5) NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+--
+-- Dumping data for table `products`
+--
+
+INSERT INTO `products` (`prod_id`, `description`, `type`, `full_desc`, `code`, `unit_price`, `date`, `insured`, `qtty`, `min_qty`, `urg_qty`, `verified`, `online`, `checked`, `ncds`) VALUES
+(1, 'Paracetamol 500mg Tablet', 'med', 'Paracetamol 500mg Tablet', 'N02BE01002', 17.28, '2025-04-09', 1, 998886, 0, 0, 0, 0, 0, '1B'),
+(2, 'Chlorpheniramine 4mg Tablet', 'med', 'Chlorpheniramine 4mg Tablet', 'R06AB04001', 1.4256, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(3, 'Ibuprofen 400mg Tablet', 'med', 'Ibuprofen 400mg Tablet', 'M01AE01002', 18.72, '2025-04-10', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(4, 'Amoxycillin 500mg Capsule', 'med', 'Amoxycillin 500mg Capsules', 'J01CA04002', 67.68, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(5, 'Metronidazole 250mg Tablet', 'med', 'Metronidazole 250mg Tablet', 'P01AB01001', 9.0288, '2025-03-30', 1, 998988, 0, 0, 0, 0, 0, '0'),
+(6, 'Amoxycillin 250mg Capsule', 'med', 'Amoxycillin 250mg Capsules', 'J01CA04001', 37.032, '2025-03-19', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(7, 'Ibuprofen 200mg Tablet', 'med', 'Ibuprofen 200mg Tablet', 'M01AE01001', 8.64, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(8, 'Mebendazole 100mg Tablet', 'med', 'Mebendazole 100mg Tablet', 'P02CA01001', 9.6, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(9, 'Vitamin C 500mg Tablet', 'med', 'Ascorbic Acid 500mg Tablet', 'A11GA01001', 18.1872, '2025-03-31', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(10, 'Diclofenac 50mg Tablet', 'med', 'Diclofenac 50mg Tablet', 'M01AB05002', 4.0752, '2025-03-14', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(11, 'Cotrimoxazole 480mg Tablet', 'med', 'Sulfamethoxazole 400mg +Trimethoprim 80mg Tablet', 'J01EE01002', 18, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(12, 'Peni V 250mg Oral Tablet', 'med', 'Phenoxymethylpenicillin 250mg Oral Tablet', 'J01CE02001', 33.4368, '2025-03-11', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(13, 'Cloxacilline 250mg Capsule', 'med', 'Cloxacillin 250mg Capsules', 'J01CF02001', 42.0048, '2025-03-20', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(14, 'Acetylsalisylic Acid 500mg Tablet', 'med', 'Acetylsalicylic Acid 500mg Tablet', 'N02BA01001', 9.36, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(15, 'Ciprofloxacin 500mg Tablet', 'med', 'Ciprofloxacin 500mg Tablet', 'J01MA03001', 41.58, '2025-02-26', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(16, 'Paracetamol 100mg Tablet', 'med', 'Paracetamol 100mg Tablet', 'N02BE01001', 4.32, '2025-03-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(18, 'Erythromycin 250mg Tablet', 'med', 'Erythromycin 250mg Tablet', 'J01FA01001', 43.9056, '2025-03-31', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(19, 'Doxycycline 100mg Tablet', 'med', 'Doxycycline 100mg Tablet', 'J01AA02001', 28.5264, '2025-04-07', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(20, 'Multivitamin Tablet', 'med', 'Multivitamin Tablet', 'A11AA03001', 4.8, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(21, 'Vitamin B Complexe Tablet', 'med', 'Vitamin B Complex Tablet', 'A11EA001', 3.96, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(22, 'Hydrochlorothiazide 25mg Tablet', 'med', 'Hydrochlorothiazide 25mg Tablet', 'C03AA03001', 5.76, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(23, 'Oral Rehydration Solution Sachet', 'med', 'Oral Rehydration Solution Sachet', 'A07CA001', 100.872, '2025-01-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(24, 'Folic Acid+Fer Sulfate Tablet', 'med', 'Folic Acid + Ferrous Sulfate Tablet', 'B03AD03001', 4.32, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(25, 'Indomethacine 25mg Tablet', 'med', 'Indomethacin 25mg Tablet', 'M01AB01001', 9.6, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(26, 'Amoxycillin 125mg/5ml Syrup 100ml', 'med', 'Amoxycillin 125mg/5ml Syrup 100ml', 'J01CA04004', 854.035, '2025-03-28', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(27, 'Nifedipine 20mg Tablet', 'med', 'Nifedipine 20mg Tablet', 'C08CA05002', 10.8, '2024-08-08', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(28, 'Hydroxyde D\'aluminium 500mg Tablet', 'med', 'Aluminium Hydroxyde 500mg Tablet', 'A02AB01001', 7.2, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(29, 'Tetracycline 1% Eye Ointment 3g', 'med', 'Tetracycline 1% Eye Ointment 3g', 'S01AA09001', 288, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(30, 'Butylscopolamine 10 Mg Tablet', 'med', 'Hyoscine Butylbromure 10mg Tablet', 'A03BB01001', 42.5088, '2025-04-03', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(31, 'Hydrochlorothiazide 50mg Tablet', 'med', 'Hydrochlorothiazide 50mg Tablet', 'C03AA03002', 6.576, '2025-03-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(32, 'Zinc Sulfate 20mg Tablet', 'med', 'Zinc Sulfate 20mg Tablet', 'A12CB01002', 9.852, '2025-01-10', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(33, 'Promethazine 25mg Tablet', 'med', 'Promethazine 25mg Tablet', 'R06AD02001', 31.68, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(35, 'Water For Injection 10ml', 'med', 'Water For Injection 10ml', 'V07AB001', 46.08, '2025-03-26', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(36, 'Diclofenac 100mg Suppository', 'med', 'Diclofenac 100mg Suppository', 'M01AB05004', 63.6, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(37, 'Paracetamol 125mg Or 100mg Suppository', 'med', 'Paracetamol 125mg Or 100mg Suppository', 'N02BE01006', 66, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(38, 'Tinidazole 500mg Tablet', 'med', 'Tinidazole 500mg Tablet', 'P01AB02001', 36, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(39, 'Chlorpheniramine 2mg/5ml Syrup 60ml', 'med', 'Chlorpheniramine 2mg/5ml Syrup 60ml', 'R06AB04002', 306.691, '2025-03-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(40, 'Normal Saline 0.9% Intravenous Infusion 500ml', 'med', 'Sodium Chloride 0.9% Intravenous Infusion 500ml', 'B05XA03001', 662.4, '2025-04-03', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(41, 'Captopril 25 Mg Tablet', 'med', 'Captopril 25mg Tablet', 'C09AA01001', 15.84, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(42, 'Omeprazole 20mg Capsule', 'med', 'Omeprazole 20mg Capsules', 'A02BC01001', 12.96, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(43, 'Prednisolone 5mg Tablet', 'med', 'Prednisolone 5mg Tablet', 'H02AB06001', 11.52, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(44, 'Diclofenac 75mg/Ml Injection', 'med', 'Diclofenac 75mg/Ml Injection', 'M01AB05005', 53.28, '2024-06-03', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(45, 'Ibuprofen 100mg/5ml Syrup 100ml', 'med', 'Ibuprofen 100mg/5ml Syrup 100ml', 'M01AE01004', 447.566, '2025-03-21', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(46, 'Cotrimoxazole 120mg Tablet', 'med', 'Sulfamethoxazole 100mg +Trimethoprim 20mg Tablet', 'J01EE01001', 6, '2025-03-05', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(47, 'Cotrimoxazole 240mg/5ml Syrup 100ml', 'med', 'Sulfamethoxazole 200mg +Trimethoprim 40mg Syrup 100ml', 'J01EE01004', 780, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(48, 'Nystatine 500.000 Ui Oral Tablet', 'med', 'Nystatine 500.000ui Oral Tablet', 'A07AA02001', 112.896, '2025-03-19', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(49, 'Ciprofloxacin 250mg Tablet', 'med', 'Ciprofloxacin 250mg Tablet', 'J01MA03003', 24.47, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(50, 'Vitamin B1 50mg Tablet', 'med', 'Thiamin 50mg Tablet', 'A11DA01001', 12.96, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(51, 'Nitrofurantoine 100mg Tablet', 'med', 'Nitrofurantoin 100mg Tablet', 'J01XE01001', 13.032, '2025-03-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(52, 'Coartem 20mg/120mg Tablet From 35kg And Plus B/24', 'med', 'Artemether 20mg+ Lumefantrine 120mg Tablet 35kg And Plus B/24', 'P01BF01005', 0, '2025-04-04', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(53, 'Erythromycin 125mg/5ml Powder For Oral Suspension 100ml', 'med', 'Erythromycin 125mg/5ml Syrup 100ml', 'J01FA01004', 1075.81, '2025-03-10', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(54, 'Albendazole 400mg Tablet', 'med', 'Albendazole 400mg Tablet', 'P02CA03001', 49.2, '2024-10-14', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(55, 'Cloxacilline125mg/5ml Powder For Oral Suspension 100ml', 'med', 'Cloxacillin 125mg/5ml Powder For Oral Suspension 100ml', 'J01CF02003', 989.957, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(57, 'Paracetamol 250mg Suppository', 'med', 'Paracetamol 250mg Suppository', 'N02BE01007', 77.76, '2025-04-04', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(58, 'Dental Cartridge Lidocaine With Epinephrine 1.8ml', 'med', 'Dental Catridge Lidocaine 2% Epinephrine', 'N01BB52001', 626.4, '2025-03-25', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(59, 'Lidocaine 2% Injection 20ml', 'med', 'Lidocaine 2% Injection 20ml', 'N01BB02003', 37.824, '2025-03-03', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(60, 'Salbutamol 100mcg Aerosol Inhaler 200doses', 'med', 'Salbutamol 100mcg Aerosol Inhaler 200doses', 'R03AC02005', 1654.8, '2025-03-28', 1, 999000, 0, 0, 0, 0, 0, '1'),
+(61, 'Clotrimazole 100mg Vaginal Pessaries B/6', 'med', 'Clotrimazole 100mg Vaginal Pessaries', 'G01AF02001', 105.005, '2025-04-07', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(62, 'Carbamazepine 200mg Tablet', 'med', 'Carbamazepine 200mg Tablet', 'N03AF01001', 42, '2025-02-19', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(63, 'Mebendazole 100mg/5ml Syrup 30ml', 'med', 'Mebendazole 100mg/5ml Syrup 30ml', 'P02CA01002', 374.4, '2024-10-07', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(64, 'Paracetamol? 125mg/5 Ml Syrup? 100ml', 'med', 'Paracetamol 125mg/5ml Syrup 100ml', 'N02BE010010', 504.173, '2025-03-15', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(65, 'Multivitamin Syrup 100ml', 'med', 'Multivitamin Syrup 100ml', 'A11AA03003', 452.002, '2025-02-23', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(66, 'Salbutamol 4mg Tablet', 'med', 'Salbutamol 4mg Tablet', 'R03AC02002', 8.64, '2024-11-23', 1, 998969, 0, 0, 0, 0, 0, '1'),
+(68, 'Haloperidol 5mg Tablet', 'med', 'Haloperidol 5mg Tablet', 'N05AD01002', 6.4368, '2025-03-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(69, 'Ringer Lactate Solution For Infusion 500ml', 'med', 'Sodium Chloride+Sodium Lactate+Potassium Cloride +Calcium Chloride Solution For Infusion 500ml', 'B05BB01001', 950.4, '2025-04-01', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(72, 'Amitriptyline 25mg Tablet', 'med', 'Amitripyline 25mg Tablet', 'N06AA09001', 5.748, '2025-02-19', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(73, 'Metformine 500mg Tablet', 'med', 'Metformin 500mg Tablet', 'A10BA02001', 11.52, '2025-04-04', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(74, 'Ceftriaxone 1g Powder For Solution For Injection Or Infusion', 'med', 'Ceftriaxone 1g Powder For Solution For Injection Or Infusion', 'J01DD04002', 325.152, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(75, 'Tetracycline 1% Eye Ointment 5g', 'med', 'Tetracycline 1% Eye Ointment 5g', 'S01AA09002', 328.378, '2025-02-19', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(76, 'Griseofulvin 500mg Tablet', 'med', 'Griseofulvine 500mg Tablet', 'D01BA01003', 144, '2025-01-14', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(77, 'Sodium Cromoglycate 1% Eye Drops 5ml', 'med', 'Sodium Cromoglycate 1% Eye Drops 5ml', 'S01GX01004', 577.044, '2025-02-26', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(78, 'Oxytocin 10ui Injection', 'med', 'Oxytocine 10 Ui Injection', 'H01BB02002', 302.4, '2025-01-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(79, 'Amlodipine 10mg Tablet', 'med', 'Amlodipine 10mg Tablet', 'C08CA01002', 28.8, '2025-04-04', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(80, 'Benzathine Benzylpenicilline 2,4 Mui Injection .', 'med', 'Benzathine Benzylpenicilline 2,4 Mui Injection', 'J01CE08002', 404.179, '2025-03-20', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(81, 'Metronidazole 200mg/5ml Syrup 100ml', 'med', 'Metronidazole 200mg/5ml Syrup 100ml', 'P01AB01007', 541.382, '2025-04-08', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(82, 'Ampicillin 1g Powder For Solution For Injection/Infusion', 'med', 'Ampicilline 1g Powder For Solution For Injection/Infusion', 'J01CA01002', 197.28, '2025-03-27', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(83, 'Sodium Cromoglycate 2% Eye Drops 10ml', 'med', 'Sodium Cromoglycate 2% Eye Drops 10ml', 'S01GX01005', 580.43, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(84, 'Acetylsalisylic Acid 300mg Tablet', 'med', 'Acetylsalicylic Acid 300mg Tablet', 'N02BA01002', 5.76, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(85, 'Butylhyoscine Bromide 20mg/Ml Solution For Injection', 'med', 'Butylhyoscine Bromide 20mg/Ml Solution For Injection', 'A03BB01002', 284.645, '2025-03-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(86, 'Amoxycillin 250mg/5ml Syrup 100ml', 'med', 'Amoxycillin 250mg/5ml Syrup 100ml', 'J01CA04006', 1262.97, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(87, 'Chlorpromazine 25mg Tablet', 'med', 'Chlorpromazine 25mg Tablet', 'N05AA01001', 15.0192, '2025-03-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(88, 'Phenobarbital 100mg Tablet', 'med', 'Phenobarbital 100mg Tablet', 'N03AA02003', 33.72, '2025-01-25', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(89, 'Coartem 20mg/120mg Tablet From 15kg To 25kg B/12', 'med', 'Artemether 20mg+ Lumefantrine 120mg Tablet Tablet 15kg - 25kg B/12', 'P01BF01003', 0, '2025-03-20', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(91, 'Ketoconazole Cream 15g', 'med', 'Ketoconazole 2% Cream 15g', 'D01AC08001', 356.628, '2024-11-01', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(92, 'Diclofenac 75mg/3ml Injection', 'med', 'Diclofenac 75mg/3ml Injection', 'M01AB05008', 58.164, '2025-03-31', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(93, 'Promethazine Syrup 100ml', 'med', 'Promethazine Syrup 100ml', 'R06AD02003', 462.24, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(94, 'Coartem 20mg/120mg Tablet Below 15kg B/6', 'med', 'Artemether 20mg+ Lumefantrine 120mg Tablet Below 15kg B/6', 'P01BF01002', 0, '2025-03-20', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(95, 'Glucose 5% W/V Solution For Infusion 500ml', 'med', 'Glucose 5% W/V Solution For Infusion 500ml', 'B05CX01001', 889.8, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(96, 'Ampicillin 500mg Powder For Solution For Injection/Infusion', 'med', 'Ampicilline 500mg Powder For Solution For Injection/Infusion', 'J01CA01001', 151.2, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(97, 'Hydrocortisone 100mg/Ml Injection', 'med', 'Hydrocortisone 100mg/Ml Injection', 'H02AB09002', 1104.09, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(98, 'Chloramphenicol 0.5% Ear Drops 10 Ml', 'med', 'Chloramphenicol 0.5% Ear Drops 10ml', 'S02AA01001', 564.48, '2025-01-30', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(99, 'Methyldopa 250mg Tablet', 'med', 'Methyldopa 250mg Tablet', 'C02AB01001', 108.49, '2025-03-21', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(102, 'Gentamycine 40mg/2ml Solution For Injection Or Infusion', 'med', 'Gentamycine 40mg/2ml Solution For Injection Or Infusion', 'J01GB03001', 129.6, '2025-03-27', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(103, 'Furosemide 40mg Tablet', 'med', 'Furosemide 40mg Tablet', 'C03CA01001', 7.44, '2024-11-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(104, 'Atenolol 100mg Tablet', 'med', 'Atenolol 100mg Tablet', 'C07AB03003', 14.4, '2025-04-09', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(105, 'Sodium Valproate 500mg Tablet', 'med', 'Valproate Sodium 500mg Tablet', 'N03AG01003', 57.36, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(106, 'Metoclopramide 5 Mg/Ml Solution For Injection', 'med', 'Metoclopramide 5 Mg/Ml Solution For Injection', 'A03F01002', 183.197, '2025-03-10', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(108, 'Metformine 850mg Tablet', 'med', 'Metformin 850mg Tablet', 'A10BA02002', 14.688, '2025-02-14', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(109, 'Bisacodyl 5mg Tablet', 'med', 'Bisacodyl 5mg Tablet', 'A06AB02001', 14.376, '2024-09-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(110, 'Diazepam 10mg/2 Ml Injection', 'med', 'Diazepam 10mg/2ml Injection', 'N05BA01003', 583.2, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(111, 'Dexamethasone 0.1% Eye Drops 5ml', 'med', 'Dexamethasone 0.1% Eye Drops 5ml', 'S01BA01001', 444.66, '2025-01-15', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(112, 'Camphre 10 % Ointment 50g', 'med', 'Camphree 10%C + White Vaselin 50g', 'M02AX10001', 583.2, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(113, 'Nifedipine 10 Mg Tablet', 'med', 'Nifedipine 10mg Tablet', 'C08CA05001', 9.12, '2025-01-16', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(114, 'Whitfield\'s Ointment 50g Or 100g', 'med', 'Salicylic Acid +Benzoic Acid Ointment 50g/100g', 'D01AE20003', 840.35, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(115, 'Losartan 50mg Tablet B/28', 'med', 'Losartan 50mg Tablet', 'C09CA01002', 120.96, '2025-01-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(116, 'Chlorpromazine 25mg/Ml Injection 2ml', 'med', 'Chlorpromazine 25mg/Ml Injection 2ml', 'N05AA01003', 302.4, '2024-10-02', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(117, 'Gentamycin 0.3 Eye Drops 10ml', 'med', 'Gentamycin 0.3% Eye Drops 10ml', 'S01AA11004', 412.8, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(118, 'Calcium Gluconate 10% Injection 10ml', 'med', 'Calcium Gluconate 10% Injection 10ml', 'A12AA03002', 504.3, '2024-09-10', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(120, 'Papaverine 40mg/Ml Solution For Injection', 'med', 'Papaverine 40mg/Ml Solution For Injection Injection', 'A03AD01002', 424.8, '2024-04-23', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(121, 'Misoprostol 200?g Tablet', 'med', 'Misoprostol 200?g Tablet', 'G02AD06002', 528.12, '2025-03-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(122, 'Adrenaline 1mg/Ml Injection', 'med', 'Adr?naline 1mg/Ml Injection', 'R03AA01002', 360, '2025-01-07', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(123, 'Artesunat 60 Mg Solution For Im , Iv Solution For Injection', 'med', 'Artesunate 60mg/Ml Im , Iv Solution For Injection', 'P01BE03001', 37.2, '2025-03-14', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(124, 'Prednisone 0,5% Eye Drops 5ml', 'med', 'Prednisolone 0.5% Eye Drops 5ml', 'S01BA04001', 1, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(125, 'Amoxicillin + Clavulanic Acid 625mg Tablet', 'med', 'Amoxycillin 500mg +Clavulanic Acid 125mg Tablet', 'J01CR02001', 268.8, '2025-04-02', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(126, 'Chloramphenicol 0.5% Eye Ointment', 'med', 'Chloramphenicol 0.5% Eye Ointment', 'S01AA01001', 564, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(127, 'Tramadol 50mg/Ml Injection', 'med', 'Tramadol 50mg/Ml Injection', 'N02AX02004', 504, '2025-03-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(128, 'Hydrocortisone 100mg/Ml Freeze Dried Powder For Injection', 'med', 'Hydrocortisone Sodium Succinate 100mg/Ml Freeze Dried Powder For Injection', 'H02AB09003', 447.47, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(129, 'Atropine 1mg/Ml Solution For Injection', 'med', 'Atropine 1mg/Ml Solution For Injection', 'A03BA01002', 254.4, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(130, 'Glucose 50% W/V Solution For Infusion 20ml', 'med', 'Glucose 50% W/V Solution For Infusion 20ml', 'B05CX01003', 1251.66, '2025-02-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(131, 'Magnesium Sulphate 1g/10ml Sterile Solution For Injection', 'med', 'Magnesium Sulphate 1g/10ml Sterile Solution For Injection', 'A12CC02001', 1249.55, '2025-02-07', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(132, 'Losartan 25mg Tablet', 'med', 'Losartan 25mg Tablet', 'C09CA01001', 72, '2024-04-06', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(133, 'Coartem 20mg/120mg Tablet From 25kg To 35kg B/18', 'med', 'Artemether 20mg+ Lumefantrine 120mg Tablet 25kg - 35kg B/18', 'P01BF01004', 0, '2025-03-31', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(180, 'Vitamin K1 10mg/1ml Injection', 'med', 'Phytomenadione 10mg/1ml Injection', 'B02BA01002', 207.36, '2025-04-08', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(181, 'Dexamethasone 4mg/ml injection', 'med', 'Dexamethasone 4mg/ml injection', '00000', 245.203, '2025-03-24', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(184, 'Amlodipine 5mg', 'med', 'Amlodipine 5mg', '0', 23.124, '2025-03-21', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(185, 'haloperidol 5mg injection', 'med', 'haloperidol 5mg injection', '0', 532.8, '2024-10-02', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(186, 'gliclazide 60mg tablet', 'med', 'gliclazide 60mg tablet', '0', 282.24, '2025-04-04', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(188, 'Dexamethasone 0.35% + Neomycin 1% Eye drop', 'med', 'Dexamethasone 0.35% + Neomycin 1% Eye drop', '0', 1440, '2024-12-16', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(189, 'metronidazole 500mg vaginal pessaries', 'med', 'metronidazole 500mg vaginal pessaries', '0', 67.0176, '2025-02-13', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(190, 'Pommade Ichtyolee Ointment ', 'med', 'Pommade Ichtyolee Ointment ', '0', 2160, '2024-12-27', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(191, 'oxygen therapy (per hour)', 'med', 'oxygen therapy (per hour)', '0', 762, '2024-07-29', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(192, 'Paracetamol 10 mg/ml solution for infusion 100ml', 'med', 'Paracetamol 10mg/ml solution for infusion', '0', 1017.2, '2025-03-20', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(197, 'Tranexamic acid 500mg/5ml solution for injection', 'med', 'Tranexamic acid 500mg/5ml solution for injection', '0', 2053.63, '2025-02-10', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(198, 'Beclomethasone spray', 'med', 'Beclomethasone spray', '0', 7200, '2025-03-28', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(199, 'Diazepam 10mg/2 ml injection', 'med', 'Diazepam 5mg/ml injection', '0', 1699.2, '2025-02-12', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(201, 'Metronidazole 500mg /100ml injection', 'med', 'Metronidazole 500mg /100ml injection', '0', 414.468, '2024-12-27', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(202, 'Phenobarbital 100mg/ml injection', 'med', 'Phenobarbital 100mg/ml injection', '0', 371.436, '2024-09-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(203, 'Cetirizine 10mg tablet', 'med', 'Cetirizine 10mg tablet', '0', 10.8, '2025-01-26', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(204, 'Groupe Sange', 'med', 'Groupe Sange', '0', 720, '2024-09-23', 0, 999000, 0, 0, 0, 0, 0, '0'),
+(205, 'NASAL CANULA PEDIATRIAC', 'med', 'NASAL CANULA PEDIATRIAC', '0', 540, '2024-09-23', 0, 999000, 0, 0, 0, 0, 0, '0'),
+(206, 'cimetidine 200mg/2ml injection', 'med', 'cimetidine 200mg/2ml injection', '0', 370.08, '2025-04-03', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(208, 'Long-acting insulin 100units/ ml solution for injection 10ml', 'med', 'Long Acting Insulin 100UI Injection', '0', 4957.42, '2024-12-27', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(209, 'Fast-acting insulin 100 units/ml solution for injection 10ml', 'med', 'Fast Acting Insulin 100UI Injection', '0', 4892.08, '2024-12-27', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(211, 'Amoxycillin 125mg tablet', 'med', 'Amoxycillin 125mg tablet', '0', 0, '2025-01-17', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(212, 'Zinc sulfate 10mg Tablet', 'med', 'Zinc sulfate 10mg Tablet', '0', 0, '2025-02-19', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(213, 'magnesium sulphate 50% (500mg/ml) sterile solution for injection 10ml', 'med', 'magnesium sulphate 50% (500mg/ml) sterile solution for injection 10ml', '0', 1249.2, '2025-03-21', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(214, 'NITROFERANTIRINE', 'med', 'NITROFERANTIRINE', '0', 15.6, '2025-01-27', 0, 999000, 0, 0, 0, 0, 0, '0'),
+(215, 'nystatine oral suspension 24 doses 30ml', 'med', 'nystatine oral suspension 24 doses 30ml', '0', 822.6, '2025-03-14', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(216, 'Glibenclamide 5mg tablet', 'med', 'Glibenclamide 5mg tablet', '0', 4.5504, '2025-02-20', 1, 999000, 0, 0, 0, 0, 0, '0'),
+(217, 'PEPE ARV', 'med', 'PEPE ARV', '0', 6000, '2025-03-17', 0, 999000, 0, 0, 0, 0, 0, '0'),
+(218, 'PEPE ARV', 'med', 'PEPE ARV', '0', 6000, '2025-03-17', 0, 999000, 0, 0, 0, 0, 0, '0');
 
 -- --------------------------------------------------------
 
@@ -6721,6 +7906,19 @@ INSERT INTO `services` (`id`, `service`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `signatures`
+--
+
+CREATE TABLE `signatures` (
+  `id` int NOT NULL,
+  `client_id` int NOT NULL,
+  `signature` text NOT NULL,
+  `date` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `sms`
 --
 
@@ -6773,7 +7971,18 @@ CREATE TABLE `upids` (
 INSERT INTO `upids` (`upid_id`, `upid`, `document_type`, `document_number`, `client_id`, `status`, `created_at`, `updated_at`) VALUES
 (1, '250630-0023-8416', 'TEMPID', 'TP25062921580001', 0, 1, '2025-06-29 19:58:39', '2025-06-29 19:58:39'),
 (2, '250630-0023-5548', 'TEMPID', 'TP25062922020001', 0, 1, '2025-06-29 20:02:36', '2025-06-29 20:02:36'),
-(3, '250630-0023-6342', 'TEMPID', 'TP25062922070001', 0, 1, '2025-06-29 20:07:04', '2025-06-29 20:07:04');
+(3, '250630-0023-6342', 'TEMPID', 'TP25062922070001', 0, 1, '2025-06-29 20:07:04', '2025-06-29 20:07:04'),
+(4, '250630-0552-7151', 'TEMPID', 'TP25062923450001', 0, 1, '2025-06-29 21:45:36', '2025-06-29 21:45:36'),
+(5, '250702-0552-4305', 'TEMPID', 'TP25070214190003', 0, 1, '2025-07-02 12:19:27', '2025-07-02 12:19:27'),
+(6, '250703-0552-3701', 'TEMPID', 'TP25070311220003', 0, 1, '2025-07-03 09:22:21', '2025-07-03 09:22:21'),
+(7, 'UP250710070007', 'TEMPID', 'TP250710070007', 0, 9, '2025-07-10 05:22:04', '2025-07-10 05:22:04'),
+(8, 'UP-250710070007', 'TEMPID', 'TP250710070007', 0, 9, '2025-07-10 05:23:06', '2025-07-10 05:23:06'),
+(9, 'UP-250710070007', 'TEMPID', 'TP250710070007', 0, 9, '2025-07-10 05:27:39', '2025-07-10 05:27:39'),
+(10, 'UP-250710070008', 'TEMPID', 'TP250710070008', 0, 9, '2025-07-10 05:40:54', '2025-07-10 05:40:54'),
+(11, 'UP-250710070008', 'TEMPID', 'TP250710070008', 0, 9, '2025-07-10 05:56:37', '2025-07-10 05:56:37'),
+(12, 'UP-0710-0552-3523', 'TEMPID', 'TP250710130009', 0, 9, '2025-07-10 11:28:19', '2025-07-10 11:28:19'),
+(13, 'UP-0710-0552-3992', 'TEMPID', 'TP-0009-0552-2236', 0, 9, '2025-07-10 11:35:21', '2025-07-10 11:35:21'),
+(14, '250714-0552-4709', 'TEMPID', 'TP-0010-0552-4306', 0, 1, '2025-07-14 08:13:09', '2025-07-14 08:13:09');
 
 -- --------------------------------------------------------
 
@@ -6792,6 +8001,50 @@ CREATE TABLE `upid_patients` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `upid_patients`
+--
+
+INSERT INTO `upid_patients` (`upid_id`, `upid`, `document_type`, `document_number`, `patient_id`, `client_id`, `status`, `created_at`, `updated_at`) VALUES
+(1, '250212-0513-1916', 'NID', '1197480008801093', 1, 1, 1, '2025-06-29 21:50:01', '2025-06-29 21:50:01'),
+(2, '250219-0022-3001', 'NID', '1196480065290044', 2, 2, 1, '2025-06-30 11:58:57', '2025-06-30 11:58:57'),
+(3, '250702-0025-7018', 'NID', '1200170049132049', 3, 3, 1, '2025-07-03 10:39:42', '2025-07-03 10:39:42'),
+(4, '250222-0513-7519', 'NID', '1197180005950080', 4, 4, 1, '2025-07-05 12:38:18', '2025-07-05 12:38:18'),
+(5, '250210-0022-1579', 'NID', '1197180054386097', 5, 5, 1, '2025-07-05 12:46:10', '2025-07-05 12:46:10'),
+(6, '250705-0442-5924', 'NID', '1196770057238092', 6, 6, 1, '2025-07-05 12:50:29', '2025-07-05 12:50:29'),
+(7, 'UP-250710070007', 'TEMPID', 'TP250710070007', 7, 7, 9, '2025-07-10 05:29:17', '2025-07-10 05:29:53'),
+(8, 'UP-250710070008', 'TEMPID', 'TP250710070008', 8, 8, 9, '2025-07-10 05:57:28', '2025-07-10 05:57:28'),
+(9, 'UP-0710-0552-3992', 'TEMPID', 'TP-0009-0552-2236', 9, 9, 9, '2025-07-10 11:36:04', '2025-07-10 11:36:04');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` int NOT NULL,
+  `fullname` varchar(40) NOT NULL,
+  `post` varchar(40) NOT NULL,
+  `username` varchar(20) NOT NULL,
+  `password` varchar(200) NOT NULL,
+  `1qts` varchar(100) NOT NULL,
+  `1ans` varchar(100) NOT NULL,
+  `2qts` varchar(100) NOT NULL,
+  `2ans` varchar(100) NOT NULL,
+  `levels` varchar(30) NOT NULL DEFAULT '0',
+  `signature` text NOT NULL,
+  `online` int DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `fullname`, `post`, `username`, `password`, `1qts`, `1ans`, `2qts`, `2ans`, `levels`, `signature`, `online`) VALUES
+(1, 'Medisoft Admin', 'admin', 'admin', '0ac747184a43e84dfefbf5e8bb1bd332', '', '', '', '', '3', 'image=data:image/png;base64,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&user=1', 1),
+(4, 'NOHERI STRATON', 'other', 'straton', '3a8becc86e9324b48d849d382cca53cf', '', '', '', '', '0', '', 0);
 
 -- --------------------------------------------------------
 
@@ -21754,6 +23007,18 @@ ALTER TABLE `acts`
   ADD PRIMARY KEY (`act_id`);
 
 --
+-- Indexes for table `acts_medical`
+--
+ALTER TABLE `acts_medical`
+  ADD PRIMARY KEY (`act_id`);
+
+--
+-- Indexes for table `address`
+--
+ALTER TABLE `address`
+  ADD PRIMARY KEY (`address_id`);
+
+--
 -- Indexes for table `appointement`
 --
 ALTER TABLE `appointement`
@@ -21802,6 +23067,12 @@ ALTER TABLE `coment`
 -- Indexes for table `cons`
 --
 ALTER TABLE `cons`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `consommables`
+--
+ALTER TABLE `consommables`
   ADD PRIMARY KEY (`id`);
 
 --
@@ -22052,6 +23323,12 @@ ALTER TABLE `posologies`
   ADD KEY `fk_posologie_orders` (`order_id`);
 
 --
+-- Indexes for table `products`
+--
+ALTER TABLE `products`
+  ADD PRIMARY KEY (`prod_id`);
+
+--
 -- Indexes for table `products_suggest`
 --
 ALTER TABLE `products_suggest`
@@ -22162,7 +23439,19 @@ ALTER TABLE `vitael_sign`
 -- AUTO_INCREMENT for table `acts`
 --
 ALTER TABLE `acts`
-  MODIFY `act_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=167;
+  MODIFY `act_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=170;
+
+--
+-- AUTO_INCREMENT for table `acts_medical`
+--
+ALTER TABLE `acts_medical`
+  MODIFY `act_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=331;
+
+--
+-- AUTO_INCREMENT for table `address`
+--
+ALTER TABLE `address`
+  MODIFY `address_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `appointement`
@@ -22207,6 +23496,12 @@ ALTER TABLE `cons`
   MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `consommables`
+--
+ALTER TABLE `consommables`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=317;
+
+--
 -- AUTO_INCREMENT for table `dettes`
 --
 ALTER TABLE `dettes`
@@ -22216,7 +23511,7 @@ ALTER TABLE `dettes`
 -- AUTO_INCREMENT for table `dettes2`
 --
 ALTER TABLE `dettes2`
-  MODIFY `dette_id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `dette_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `diagnostic`
@@ -22234,7 +23529,7 @@ ALTER TABLE `diags`
 -- AUTO_INCREMENT for table `diag_client`
 --
 ALTER TABLE `diag_client`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `diag_client_s`
@@ -22282,7 +23577,7 @@ ALTER TABLE `evaluations`
 -- AUTO_INCREMENT for table `evaluations_old`
 --
 ALTER TABLE `evaluations_old`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `evaluations_red`
@@ -22384,7 +23679,7 @@ ALTER TABLE `orders`
 -- AUTO_INCREMENT for table `patients`
 --
 ALTER TABLE `patients`
-  MODIFY `patient_id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `patient_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `perte`
@@ -22402,13 +23697,19 @@ ALTER TABLE `perte_consum`
 -- AUTO_INCREMENT for table `plaintes`
 --
 ALTER TABLE `plaintes`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `posologies`
 --
 ALTER TABLE `posologies`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `products`
+--
+ALTER TABLE `products`
+  MODIFY `prod_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=219;
 
 --
 -- AUTO_INCREMENT for table `products_suggest`
@@ -22456,13 +23757,13 @@ ALTER TABLE `sugestion`
 -- AUTO_INCREMENT for table `upids`
 --
 ALTER TABLE `upids`
-  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `upid_patients`
 --
 ALTER TABLE `upid_patients`
-  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `upid_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `veraccess`
