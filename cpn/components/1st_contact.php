@@ -9,7 +9,7 @@ $today = date('Y-m-d');
 $savedContacts = [];
 
 if ($clientId) {
-  $stmt = $dbh->prepare("SELECT contact, DATE(created_at) as date_saved FROM cpns_2 WHERE client_id = ?");
+  $stmt = $dbh->prepare("SELECT contact, DATE(created_at) as date_saved FROM cpns_2 WHERE client_id = ?" );
   $stmt->execute([$clientId]);
   $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -154,27 +154,24 @@ $client_id = $_GET['client_id'] ?? '';
       data.client_id = document.getElementById('client_id').value;
 
       fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
-          
-        })
-        .then(res => res.json())
-        .then(response => {
-          if (response.success) {
-            showFeedback('✅ ' + response.message, 'success');
-            fetchSavedData(data.client_id);
-            fetchPatientHistory(data.client_id); // Refresh history from cpns_2 as well
-          } else {
-            showFeedback('❌ ' + response.message, 'danger');
-          }
-        })
-        .catch(error => {
-          console.error('Saving failed:', error);
-          showFeedback('❌ Error saving data.', 'danger');
-        });
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data)
+})
+.then(res => res.json())
+.then(response => {
+  console.log(response); // Log the entire response object
+  if (response.success) {
+    showFeedback('✅ ' + response.message, 'success');
+  } else {
+    showFeedback('❌ ' + response.message, 'danger');
+  }
+})
+.catch(error => {
+  console.error('Error during data save:', error);
+  showFeedback('❌ An error occurred while saving data. Please try again later.', 'danger');
+});
+
     });
 
     function fetchSavedData(clientId) {
