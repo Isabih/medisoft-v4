@@ -163,7 +163,7 @@
 				}
 
 				echo '</td>';
-				echo '<td>' . number_format($tot, 0) . '</td>';
+				echo '<td>' . number_format($tot, 2) . '</td>';
 
 				// Receptionist
 				echo '<td>';
