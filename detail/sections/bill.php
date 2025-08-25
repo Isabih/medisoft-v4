@@ -75,7 +75,6 @@ if (isset($_POST['paid'])) {
 					<div><strong>TOTAL:</strong> <span class="right" id="total-amount">0 RWF</span></div>
 					<div><strong>TM-Ambulance:</strong> <span id="tm-ambulance-amount">0 RWF</span></div>
 					<div><strong>TM:</strong> <span id="tm-amount">0</span></div>
-
 					<?php if (!in_array($insu, ['PRIVE', 'MUSA'])) : ?>
 						<div><strong>Total (insured):</strong> <span id="total-insured">0 RWF</span></div>
 						<div><strong>Total (not insured):</strong> <span id="total-not-insured">0 RWF</span></div>
@@ -84,7 +83,7 @@ if (isset($_POST['paid'])) {
 				</div>
 
 				<hr>
-				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?><br>
+				Date: <?php echo date('d/m/Y') . ' @ ' . date('H:i:s'); ?>&nbsp;&nbsp;
 				By: <?php echo $_SESSION['name']; ?><br>
 			</font>
 		</div>

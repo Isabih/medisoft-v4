@@ -1,4 +1,11 @@
 <?php
+//error reporting scripts
+
+
+error_reporting(E_ALL);
+
+
+
 include __DIR__ . '/../link.php';
 session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {

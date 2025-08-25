@@ -31,6 +31,15 @@ class UploadEncounterController
       case "encounterlabo":
         $allData = $this->model->getLaboEncounterData($client_id, $date);
         break;
+      case "encounterNCDsDiagnostic":
+        $allData = $this->model->getNCDsDiagEncounterData($client_id, $date);
+        break;
+      case "encounterNCDsPlaintes":
+        $allData = $this->model->getNCDsPlainteEncounterData($client_id, $date);
+        break;
+      case "encounterNCDsvital":
+        $allData = $this->model->getNCDsVitalEncounterData($client_id, $date);
+        break;
       default:
         echo "❌ Unknown encounter type: $type\n";
         return;

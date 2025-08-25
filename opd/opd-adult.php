@@ -18,31 +18,74 @@ if (isset($_SESSION['timeout'])) {
 $_SESSION['timeout'] = time();
 /////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
+
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
-$service = $_GET['service'];
+$service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
 include __DIR__ . '/../link.php';
 include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
-
 $client = getClientInfo($code);
-if ($client['age_group'] == 'White' && $service == 7) {
-  $service = $client['service_id'];
+
+// Guard: prevent infinite self-redirects
+$currentFile = basename($_SERVER['PHP_SELF']);
+
+function redirectIfNotSame($target, $currentFile)
+{
+  $targetFile = basename(parse_url($target, PHP_URL_PATH));
+  if ($currentFile !== $targetFile) {
+    header("Location: $target");
+    exit;
+  }
+}
+
+if ($client['age_group'] == 'White') {
   $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-  exit;
-} elseif ($client['age_group'] == 'Yellow' && $service == 7) {
-  $service = $client['service_id'];
+  redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
+} elseif ($client['age_group'] == 'Yellow') {
   $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-  exit;
-} elseif ($client['age_group'] == 'Red' && $service == 7) {
-  $service = $client['service_id'];
+  redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
+} elseif ($client['age_group'] == 'Red') {
   $date = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-  exit;
+  redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
+} else {
+  $date = $client['date'] ?? date('Y-m-d');
+
+  if (!empty($code)) {
+    switch ($service) {
+      case 1:
+      case 3:
+      case 9:
+      case 11:
+      case 13:
+      case 15:
+        redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
+        break;
+      case 10:
+        redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
+        break;
+      default:
+        redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
+    }
+  } else {
+    switch ($service) {
+      case 1:
+      case 3:
+      case 9:
+      case 11:
+      case 13:
+      case 15:
+        redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
+        break;
+      case 10:
+        redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
+        break;
+      default:
+        redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
+    }
+  }
 }
 
 $service_name = htmlspecialchars($client['service']);
@@ -249,7 +292,7 @@ include __DIR__ . '/php/fun-opd.php';
             </div>
             <div class="col-md-9 d-flex justify-content-end flex-wrap">
               <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
-              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
                 Fiche MUSA
               </a>
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
@@ -257,7 +300,14 @@ include __DIR__ . '/php/fun-opd.php';
               </a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
-              <button class="btn btn-warning position-relative m-2">Complete</button>
+              <form action="../app/views/complete_token.php" method="post">
+                <input type="hidden" name="client_id" value="<?= $code ?>">
+                <input type="hidden" name="date" value="<?= $date ?>">
+                <input type="hidden" name="service" value="<?= $service ?>">
+                <button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+                  Complete
+                </button>
+              </form>
             </div>
 
           </div>
@@ -266,7 +316,10 @@ include __DIR__ . '/php/fun-opd.php';
           <div class="d-flex align-items-start">
             <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
               role="tablist" aria-orientation="vertical" style="width: 20%;">
+
               <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
+
+
               <button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                 aria-selected="true">Consultation (drugs,acts,diag,..)</button>

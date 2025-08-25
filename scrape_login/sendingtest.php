@@ -28,7 +28,7 @@ if (isset($_REQUEST['age']) && isset($_REQUEST['name'])) {
     $stmt->bindParam(':client_id', $client_id, PDO::PARAM_INT);
 
     if ($stmt->execute()) {
-        echo "Saved successfully!";
+        echo "Voucher: " . $vn . " For Client: " . $client_id . " Saved successfully! Today: " . $date;
     } else {
         $error = $stmt->errorInfo();
         echo "Error: " . $error[2];

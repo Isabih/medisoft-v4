@@ -61,10 +61,11 @@
               {
                 // Fetch pressure values (only when vitael_id=19 = diagnosis == 1)
                 $res_pressure = mysqli_query($link, "SELECT m19.mois, m19.value as diagnosis_value, m11.value as systolic, m12.value as diastolic
-                      FROM ncds m19
-                      LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
-                      LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
-                      WHERE m19.vitael_id = 19 AND m19.value = 1 AND m19.client_id = '$patientId'
+                FROM ncds m19
+                LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.date = m11.date
+                LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.date = m12.date
+                WHERE m19.vitael_id = 19 AND m19.value = 2 AND m19.client_id = '$patientId'
+
                     ");
                 while ($row = mysqli_fetch_assoc($res_pressure)) {
                   $m = (int)$row['mois'];
@@ -186,10 +187,11 @@
 
                   // Fetch pressure values (only when vitael_id=19 = diagnosis == 1)
                   $res_pressure = mysqli_query($link, "SELECT m19.mois, m19.value as diagnosis_value, m11.value as systolic, m12.value as diastolic
-                      FROM ncds m19
-                      LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.mois = m11.mois
-                      LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.mois = m12.mois
-                      WHERE m19.vitael_id = 19 AND m19.value = 2 AND m19.client_id = '$patientId'
+                  FROM ncds m19
+                  LEFT JOIN ncds m11 ON m19.client_id = m11.client_id AND m11.vitael_id = 11 AND m19.date = m11.date
+                  LEFT JOIN ncds m12 ON m19.client_id = m12.client_id AND m12.vitael_id = 12 AND m19.date = m12.date
+                  WHERE m19.vitael_id = 19 AND m19.value = 2 AND m19.client_id = '$patientId'
+
                     ");
                   while ($row = mysqli_fetch_assoc($res_pressure)) {
                     $m = (int)$row['mois'];

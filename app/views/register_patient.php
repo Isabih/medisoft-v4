@@ -64,6 +64,7 @@
 			<div class="d-flex">
 				<input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" pattern="^07[2-9][0-9]{7}$" maxlength="10" minlength="10" title="Enter a valid Rwandan phone number starting with 07 (e.g. 0781234567)" required>
 				<!-- <input type="text" id="telephone" name="tel" class="form-control border border-secondary my-2 mr-2" placeholder="TELEPHONE" required> -->
+				 
 				<select id="zone" name="zone" class="form-control border border-secondary my-2">
 					<option value="">Select a Zone</option>
 					<option value="Z">Zone</option>
@@ -90,13 +91,15 @@
 			<!-- serie and affiliation rssb-->
 
 			<div class="d-flex">
-				<input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2"
-					placeholder="Serie" style="display: none;">
+				<!-- <input id="serie_rssb" type="text" name="serie" class="form-control border border-secondary mr-2"
+					placeholder="Serie" style="display: none;"> -->
+				<input id="serie_rssb" name="serie_rssb" type="text" class="form-control border border-secondary mr-2" style="display:none" placeholder="Serie ">
+
 				<input id="affiliation_rssb" type="text" name="num_affiliation_rssb"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
-			<input type="text" id="rssb_adherent" name="adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
+			<input type="text" id="rssb_adherent" name="rssb_adherent" class="form-control border border-secondary mt-2" placeholder="Noms de l'adherant" style="display: none;">
 			<input type="text" id="departement_rssb" name="departement_rssb" class="form-control border border-secondary mt-2" placeholder="Departement affectaire" style="display: none;">
 
 			<!-- insurance rssb  -->
@@ -116,13 +119,13 @@
 			<!-- serie and affiliation MMI-->
 
 			<div class="d-flex">
-				<input id="serie_mmi" type="text" name="serie" class="form-control border border-secondary mr-2"
+				<input id="serie_mmi" type="text" name="serie_mmi" class="form-control border border-secondary mr-2"
 					placeholder="Serie" style="display: none;">
 				<input id="affiliation_mmi" type="text" name="num_affiliation_mmi"
 					class="form-control border border-secondary ml-2" placeholder="No. d'affiliation"
 					style="display: none;">
 			</div>
-			<input type="text" id="mmi_adherent" name="adherent" class="form-control border border-secondary mt-2"
+			<input type="text" id="mmi_adherent" name="mmi_adherent" class="form-control border border-secondary mt-2"
 				placeholder="Noms de l'adherant" style="display: none;">
 
 			<!-- insurance MMI  -->

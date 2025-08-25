@@ -176,14 +176,15 @@
 							$diagnoses = getClientsWithDiagnosis($link, $client_id);
 							?>
 
-							<?php //if (in_array('Asthma', $diagnoses)) : ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Asthma'):?>
 								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
 									aria-controls="nav-asthma" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-									<?= substr('ASTHMA', 0, 8); ?>
+									<?= $diag ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Diabetes'):?>
 
 							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
@@ -192,7 +193,8 @@
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Heart Failure'):?>
 							
 							<?php //if (in_array('Heart Failure', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
@@ -201,7 +203,8 @@
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Hypertension'):?>
 
 							<?php //if (in_array('Hypertension', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
@@ -210,7 +213,7 @@
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"
