@@ -55,35 +55,61 @@ try {
         // Always update updated_at on duplicate
         $updateParts[] = "updated_at = NOW()";
 
+        $dt = date('Y-m-d'); // Example date, replace with actual date logic if needed
         // Insert/Update data in cpns
         $sql = "INSERT INTO cpns (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $placeholders) . ") ON DUPLICATE KEY UPDATE " . implode(', ', $updateParts);
 
         $stmt = $dbh->prepare($sql);
         $stmt->execute($params);
 
-        // Insert data into cpns_2 with 0 values for 'value' and 'vitael_id'
-        $stmt2 = $dbh->prepare("INSERT INTO cpns_2 (client_id, contact, pofa, risk, urinary, value, vitael_id, date, created_at)
-            VALUES (:client_id, :contact, :pofa, :risk, :urinary, 0, 0, :date, NOW())");
-
-        $stmt2->execute([
-            ':client_id' => $clientId,
-            ':contact'   => $postData['contact'] ?? null,
-            ':pofa'      => $postData['pofa'] ?? null,
-            ':risk'      => $postData['risk'] ?? null,
-            ':urinary'   => $postData['urinary'] ?? null,
-            ':date'      => date('Y-m-d') // Set current date for `date` field
-        ]);
-
-        // Check if the cpns_2 insert was successful
-        if ($stmt2->rowCount() > 0) {
+        // CHECk if client_id exist update else INSERT INTO cpns_2
+        $stmtCheck = $dbh->prepare("SELECT COUNT(*) FROM cpns_2 WHERE client_id = :client_id AND date = :date AND (value = 0 OR value IS NULL) AND (vitael_id = 0 OR vitael_id IS NULL)");
+        $stmtCheck->execute([':client_id' => $clientId, ':date' => $dt]);
+        $exists = $stmtCheck->fetchColumn() > 0;
+        if ($exists) {
+            // If exists, we can choose to update or skip. Here we skip.
+            $stmt2 = $dbh->prepare("UPDATE cpns_2 SET contact = :contact, pofa = :pofa, risk = :risk, urinary = :urinary, created_at = NOW() WHERE client_id = :client_id AND date = :date AND (value = 0 OR value IS NULL) AND (vitael_id = 0 OR vitael_id IS NULL)");
+            $stmt2->execute([
+                ':client_id' => $clientId,
+                ':contact'   => $postData['contact'] ?? null,
+                ':pofa'      => $postData['pofa'] ?? null,
+                ':risk'      => $postData['risk'] ?? null,
+                ':urinary'   => $postData['urinary'] ?? null,
+                ':date'      => $dt // Set current date for `date` field
+            ]);
             echo json_encode([
                 'success' => true,
-                'message' => '✅ Data inserted/updated successfully.',
+                'message' => '✅ Data in cpns updated successfully. cpns_2 entry already exists.',
                 'data' => $postData
             ]);
-        } else {
-            throw new Exception("❌ No rows were inserted into cpns_2. Please check the data.");
+            exit;
+        }else{
+
+            $stmt2 = $dbh->prepare("INSERT INTO cpns_2 (client_id, contact, pofa, risk, urinary, value, vitael_id, date, created_at)
+            VALUES (:client_id, :contact, :pofa, :risk, :urinary, 0, 0, :date, NOW())");
+
+            $stmt2->execute([
+                ':client_id' => $clientId,
+                ':contact'   => $postData['contact'] ?? null,
+                ':pofa'      => $postData['pofa'] ?? null,
+                ':risk'      => $postData['risk'] ?? null,
+                ':urinary'   => $postData['urinary'] ?? null,
+                ':date'      => $dt // Set current date for `date` field
+            ]);
+            // Check if the cpns_2 insert was successful
+            if ($stmt2->rowCount() > 0) {
+                echo json_encode([
+                    'success' => true,
+                    'message' => '✅ Data inserted/updated successfully.',
+                    'data' => $postData
+                ]);
+            } else {
+                throw new Exception("❌ No rows were inserted into cpns_2. Please check the data.");
+            }
         }
+
+
+
     } else {
         throw new Exception("Unsupported request method.");
     }
