@@ -115,14 +115,14 @@ $period = $_GET['p'];
     $gtmed = 0;
     $ggt = 0;
     $gass = 0;
-    $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC"; // get the date 
+    $med = "SELECT DISTINCT date FROM orders ORDER BY date ASC "; // get the date 
     $retvalmed = mysqli_query($link, $med);
     if (!$retvalmed) {
       die('Could not get data: ' . mysqli_error($link));
     }
     while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
       $dat = $rowmed['date'];
-      $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 ";
+      $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 and deleted=0";
       $retvalfac1 = mysqli_query($link, $facture1);
       if (!$retvalfac1) {
         die('Could not get data: ' . mysqli_error($link));
@@ -149,10 +149,11 @@ $period = $_GET['p'];
           echo '<td>' . $rowfac2['serie'] . '&nbsp</td>';
           echo '<td>' . $rowfac2['insurance_code'] . '&nbsp</td>';
           echo '<td>' . $rowfac2['age'] . '</td>';
-          echo '<td>' . $rowfac2['sex'] . '</td>';
+          echo '<td>' . ($rowfac2['sex'] == 1 ? 'M' : 'F') . '</td>';
+
           echo '<td>' . $rowfac2['beneficiary'] . '</td>';
           echo '<td>' . $rowfac2['adherent'] . '</td>';
-          echo '<td>' . $rowfac2['department_aff'] . '</td>';
+          echo '<td>' . $rowfac2['famille'] . '</td>';
           $insu = $rowfac2['insurance_id'];
           $cons = 0;
           $lab = 0;
@@ -180,7 +181,7 @@ $period = $_GET['p'];
           INNER JOIN patients p ON o.client_id = p.patient_id
           INNER JOIN insurance_patients ip ON p.insurance_id = ip.id
           INNER JOIN insurances i ON ip.insu_id = i.id
-          WHERE o.client_id=$code AND o.period='$period' AND o.date='$dat' AND o.insured=1 AND i.insurance='RSSB'";
+          WHERE o.client_id=$code AND o.period='$period' AND o.date='$dat' AND o.insured=1 AND i.insurance='RSSB' and o.deleted=0  ";
           $retvalfac = mysqli_query($link, $facture);
           if (!$retvalfac) {
             die('Could not get data: ' . mysqli_error($link));

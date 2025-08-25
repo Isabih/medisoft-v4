@@ -14,11 +14,7 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   $q_raw = $_GET['q'] ?? '';
   $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
-  $sql = "SELECT DISTINCT plainte 
-            FROM plaintes 
-            WHERE LOWER(plainte) LIKE ? 
-            ORDER BY plainte ASC 
-            LIMIT 10";
+  $sql = "SELECT DISTINCT plainte FROM plaintes WHERE LOWER(plainte) LIKE ? ORDER BY plainte ASC LIMIT 10";
   $stmt = mysqli_prepare($link, $sql);
   mysqli_stmt_bind_param($stmt, "s", $like);
   mysqli_stmt_execute($stmt);
@@ -101,11 +97,7 @@ function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
 {
   $initial = [];
 
-  $sql = "SELECT DISTINCT p.plainte
-            FROM ncds nc
-            LEFT JOIN plaintes p ON nc.value = p.id
-            WHERE nc.client_id = ? AND nc.date = ? AND nc.vitael_id = ?
-            ORDER BY p.plainte ASC";
+  $sql = "SELECT DISTINCT p.plainte FROM ncds nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.date = ? AND nc.vitael_id = ? ORDER BY p.plainte ASC";
 
   $stmt = mysqli_prepare($link, $sql);
   if ($stmt === false) {
@@ -132,19 +124,10 @@ $initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
 
 // Fallback if no plaintes for today
 if (empty($initial)) {
-  $sql = "SELECT DISTINCT p.plainte
-            FROM ncds nc
-            LEFT JOIN plaintes p ON nc.value = p.id
-            WHERE nc.client_id = ? AND nc.vitael_id = ?
-            AND nc.date = (
-                SELECT MAX(date)
-                FROM ncds
-                WHERE client_id = ? AND vitael_id = ?
-            )
-            ORDER BY p.plainte ASC";
+  $sql = "SELECT DISTINCT p.plainte FROM ncds nc LEFT JOIN plaintes p ON nc.value = p.id WHERE nc.client_id = ? AND nc.vitael_id = ? AND nc.date = (SELECT MAX(date) FROM ncds WHERE client_id = ? AND vitael_id = ? AND nc.date = ?) ORDER BY p.plainte ASC";
 
   $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id);
+  mysqli_stmt_bind_param($stmt, "sisis", $code, $ind_id, $code, $ind_id, $date_sql);
   mysqli_stmt_execute($stmt);
   $res = mysqli_stmt_get_result($stmt);
 

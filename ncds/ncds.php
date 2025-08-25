@@ -133,7 +133,10 @@ include 'php/fun-opd.php';
 							?>
 						</div>
 						<div class="col-md-9 d-flex justify-content-end flex-wrap">
-							<a href="reports/reports.php?date=<?= $date ?>&service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+							<a href="../ncds_report.php?service=<?= $service ?>" target="_blank" class="btn btn-primary position-relative m-2">
+								Registers
+							</a>
+							<a href="reports/reports.php?service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 								Reports
 							</a>
 							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
@@ -149,8 +152,13 @@ include 'php/fun-opd.php';
 							<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
 								data-bs-target="#drsNoteModal">Dr's Note</button>
 							<button class="btn btn-info position-relative m-2" hidden>Edit</button>
-							<form action="" method="post">
-								<button name="completed" class="btn btn-warning position-relative m-2">Complete</button>
+							<form action="../app/views/complete_token.php" method="post">
+								<input type="hidden" name="client_id" value="<?= $code ?>">
+								<input type="hidden" name="date" value="<?= $date ?>">
+								<input type="hidden" name="service" value="<?= $service ?>">
+								<button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+									Complete
+								</button>
 							</form>
 						</div>
 
@@ -258,5 +266,51 @@ include 'php/fun-opd.php';
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabButtons = document.querySelectorAll('#v-pills-tab button');
+        const tabContent = document.getElementById('v-pills-tabContent');
+
+        // Function to set active tab
+        function setActiveTab(tabId) {
+            const tabButton = document.getElementById(tabId + '-tab');
+            const tabPane = document.getElementById(tabId);
+
+            if (tabButton && tabPane) {
+                // Remove active from all buttons and panes
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+
+                // Add active to the selected button and pane
+                tabButton.classList.add('active');
+                tabButton.setAttribute('aria-selected', 'true');
+                tabPane.classList.add('show', 'active');
+            }
+        }
+
+        // On page load, check for a stored active tab
+        const storedActiveTabId = localStorage.getItem('activeTabId');
+        if (storedActiveTabId) {
+            setActiveTab(storedActiveTabId);
+        } else {
+            // If no tab is stored, ensure the default one is active
+            setActiveTab('v-pills-home');
+        }
+
+        // Add event listener for tab clicks
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const targetTabId = this.getAttribute('data-bs-target').substring(1); // Remove the '#'
+                localStorage.setItem('activeTabId', targetTabId);
+            });
+        });
+    });
+</script>
 
 </html>
