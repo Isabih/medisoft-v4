@@ -92,12 +92,23 @@ $online = $offline['offline'];
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-primary" id="ncds-tab" data-bs-toggle="tab"
-                                href="#ncds" role="tab" aria-controls="ncds" aria-selected="false">
+                            <a class="nav-link text-primary" id="ncds-tab" data-bs-toggle="tab" href="#ncds" role="tab"
+                                aria-controls="ncds" aria-selected="false">
                                 NCDS Patients
                             </a>
                         </li>
-                     
+                        <!-- Triage Tab -->
+                        <li class="nav-item">
+                            <a class="nav-link text-primary" id="triage-tab" data-bs-toggle="tab" href="#triage"
+                                role="tab" aria-controls="triage" aria-selected="false">
+                                Triage
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-primary" id="tp-nida-tab" data-bs-toggle="tab" href="#tpNida"
+                                role="tab" aria-controls="tpNida" aria-selected="false">
+                                Update UPID
+                            </a>
                     </ul>
                 </div>
 
@@ -105,7 +116,8 @@ $online = $offline['offline'];
                     <div class="tab-content" id="patientTabContent">
 
                         <!-- Existing Patients -->
-                        <div class="tab-pane fade show active" id="existing" role="tabpanel" aria-labelledby="existing-tab">
+                        <div class="tab-pane fade show active" id="existing" role="tabpanel"
+                            aria-labelledby="existing-tab">
                             <div class="row mt-3" id="existingPatientList">
                                 <?php include __DIR__ . '/app/views/list_patients.php'; ?>
                             </div>
@@ -138,20 +150,29 @@ $online = $offline['offline'];
                             </div>
                         </div>
 
+                        <!-- Triage Tab Content -->
+                        <div class="tab-pane fade" id="triage" role="tabpanel" aria-labelledby="triage-tab">
+                            <div class="p-3">
+                                <h5>Triage</h5>
+                                <div class="row mt-3" id="triageContent">
+                                    <?php include __DIR__ . '/app/views/triage.php'; ?>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Update UPID for TP-NIDA Patients -->
+                        <div class="tab-pane fade" id="tpNida" role="tabpanel" aria-labelledby="tp-nida-tab">
+                            <div class="p-3">
+                                <h5>Update UPID for TP-NIDA Patients</h5>
+                                <div class="row mt-3" id="tpNidaContent">
+                                    <?php include __DIR__ . '/kosora/update-existing_patient.php'; ?>
+                                </div>
 
-
-                    </div>
-                </div>
-            </div>
-
-
-        </div>
+                            </div>
+                        </div>
     </div>
-    </div>
-
 
     </div>
-    <?php if (!empty($error)) : ?>
+    <?php if (!empty($error)): ?>
         <div class="alert alert-danger"><?= $error ?></div>
     <?php endif; ?>
 

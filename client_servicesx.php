@@ -394,14 +394,15 @@ $date = $_GET['date'];
           '</td>';
           if ($color == 'white') {
             echo '<td>';
-            $medd = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = '$client' AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+            
+            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
             $retvalp = mysqli_query($link, $medd);
             if (!$retvalp) {
               die('Could not get data5: ' . mysqli_error($link));
             }
             if (mysqli_num_rows($retvalp) > 0) {
               while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                echo ' - ' . $defrowpr['comment'] . '<br>';
+                echo ' - ' . $defrowpr['plainte'] . '<br>';
               }
             } else {
               echo '<span style="background-color:#f80;">NO PLAINT</span>';
@@ -409,14 +410,15 @@ $date = $_GET['date'];
             echo '</td>';
           }
           echo '<td width="75">';
-          $medd = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = '$client' AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          
+          $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
           $retvalp = mysqli_query($link, $medd);
           if (!$retvalp) {
             die('Could not get data5: ' . mysqli_error($link));
           }
           if (mysqli_num_rows($retvalp) > 0) {
             while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-              echo ' - ' . $defrowpr['comment'] . '<br>';
+              echo ' - ' . $defrowpr['plainte'] . '<br>';
             }
           } else {
             echo '<span style="background-color:#f80;">NO MUAC</span>';
@@ -516,6 +518,7 @@ $date = $_GET['date'];
 
             // echo'<br>';			 				  
           }
+          echo '</td>';
           //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
 
 
