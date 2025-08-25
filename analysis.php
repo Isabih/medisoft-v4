@@ -243,9 +243,9 @@ while ($row = mysqli_fetch_assoc($result)) {
     $i++;
     $item_name = get_item_name($link, $row['item'], $row['type']);
     $qty = round($row['total_qty']);
-    $cost = round($row['total_cost']);
+    $cost = round($row['total_cost'],2);
 
-    $grand_total += round($cost);
+    $grand_total += round($cost,2);
 
 
     echo "<tr>
