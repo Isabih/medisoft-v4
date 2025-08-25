@@ -159,6 +159,7 @@ $client_id = $_GET['client_id'] ?? '';
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(data)
+          
         })
         .then(res => res.json())
         .then(response => {
