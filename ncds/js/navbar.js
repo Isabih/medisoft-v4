@@ -50,7 +50,7 @@ $(document).ready(function () {
     let query = $(this).val();
     if (query.length > 1) {
       $.ajax({
-        url: base_url + "app/api/search_patientss.php",
+        url: base_url + "app/api/search_patients.php",
         method: "GET",
         data: { search: query },
         dataType: "json",
