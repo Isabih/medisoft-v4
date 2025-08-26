@@ -37,8 +37,8 @@
               <legend>Accompaniment</legend>
 
               <label>Accompany:</label><br>
-              <input type="radio" name="accompany" value="0"> No
-              <input type="radio" name="accompany" value="1"> Yes
+              <input type="radio" name="accompany" value="1"> No
+              <input type="radio" name="accompany" value="0"> Yes
             </fieldset>
           </div>
 
