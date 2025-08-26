@@ -12,7 +12,7 @@ try {
         $clientId = $_GET['client_id'] ?? '';
 
         if ($clientId) {
-            $stmt = $dbh->prepare("SELECT created_at, contact, risk, pofa, urinary FROM cpns_2 WHERE client_id = ? ORDER BY created_at DESC");
+            $stmt = $dbh->prepare("SELECT created_at, contact, risk, pofa, urinary FROM cpns_2 WHERE client_id = ? AND contact IS NOT NULL ORDER BY created_at DESC");
             $stmt->execute([$clientId]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
