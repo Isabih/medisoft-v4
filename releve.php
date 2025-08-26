@@ -170,7 +170,7 @@
 				$recep = "SELECT DISTINCT u.fullname 
                   FROM orders o 
                   JOIN users u ON o.user = u.id 
-                  WHERE o.date = '$date' AND o.client_id = $client_id";
+                  WHERE o.date = '$date' AND o.client_id = $client_id AND o.date = '$date' AND o.insured = 0 LIMIT 1"; 
 				$retval2 = mysqli_query($link, $recep);
 				if ($retval2) {
 					while ($row2 = mysqli_fetch_array($retval2, MYSQLI_ASSOC)) {
