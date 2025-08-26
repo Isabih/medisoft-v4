@@ -133,136 +133,119 @@ $client_id = $_GET['client_id'] ?? '';
     </form>
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const clientId = document.getElementById('client_id').value;
-      if (clientId) {
-        fetchSavedData(clientId); // From save_obstrestic.php
-        fetchPatientHistory(clientId); // From cpns_2_handler.php
-      }
-    });
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('healthInfoForm');
+  const feedback = document.getElementById('feedback');
+  const historyTableBody = document.querySelector('#historyTable tbody');
+  const urlParams = new URLSearchParams(window.location.search);
+  const clientId = urlParams.get('client_id');
+  const today = new Date().toISOString().split('T')[0]; // Format YYYY-MM-DD
 
-    document.addEventListener('change', function(e) {
-      const form = document.getElementById('healthInfoForm');
+  // Helper function: show feedback message
+  function showFeedback(message, isSuccess = false) {
+    feedback.innerText = message;
+    feedback.style.color = isSuccess ? 'green' : 'red';
+  }
+
+  // Check if client_id exists
+  if (!clientId) {
+    showFeedback('❌ No client selected. Add ?client_id=123 to URL to proceed.');
+    form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+    return;
+  }
+
+  // Fetch and populate history table
+  async function loadHistory() {
+    try {
+      const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/cpns_2_handler.php?client_id=${clientId}`);
+      const data = await res.json();
+
+      historyTableBody.innerHTML = '';
+      if (data.length === 0) {
+        historyTableBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted">No history available</td></tr>`;
+        return;
+      }
+
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.created_at}</td>
+          <td>${row.contact}</td>
+          <td>${row.risk}</td>
+          <td>${row.pofa}</td>
+          <td>${row.urinary}</td>
+        `;
+        historyTableBody.appendChild(tr);
+      });
+    } catch (error) {
+      console.error('Error loading history:', error);
+      showFeedback('❌ Failed to load history. Please try again.');
+    }
+  }
+
+  // Save form data to server
+  async function saveData(formData) {
+    formData.append('client_id', clientId);
+    formData.append('date', today);
+
+    try {
+      const res = await fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await res.json();
+
+      if (result.success) {
+        showFeedback(result.message, true);
+        loadHistory();
+      } else {
+        showFeedback(`❌ ${result.message}`);
+      }
+    } catch (error) {
+      console.error('Error saving data:', error);
+      showFeedback('❌ Error saving data. Check server logs.');
+    }
+  }
+
+  // Validate form before saving
+  function validateForm() {
+    const contact = document.getElementById('contact').value;
+    const muac = document.getElementById('muac').value.trim();
+    const risk = document.getElementById('risk').value.trim();
+    const urinary = form.querySelector('input[name="urinary"]:checked');
+    const pofa = form.querySelector('input[name="pofa"]:checked');
+
+    if (!contact || !muac || !risk || !urinary || !pofa) {
+      showFeedback('❌ Please fill in all fields before saving.');
+      return false;
+    }
+    return true;
+  }
+
+  // Auto-save on change
+  form.addEventListener('change', function () {
+    if (validateForm()) {
       const formData = new FormData(form);
-      const data = {};
-
-      for (const [key, value] of formData.entries()) {
-        data[key] = value;
-      }
-
-      data.client_id = document.getElementById('client_id').value;
-
-      fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data)
-          
-        })
-        .then(res => res.json())
-        .then(response => {
-          if (response.success) {
-            showFeedback('✅ ' + response.message, 'success');
-            fetchSavedData(data.client_id);
-            fetchPatientHistory(data.client_id); // Refresh history from cpns_2 as well
-          } else {
-            showFeedback('❌ ' + response.message, 'danger');
-          }
-        })
-        .catch(error => {
-          console.error('Saving failed:', error);
-          showFeedback('❌ Error saving data.', 'danger');
-        });
-    });
-
-    function fetchSavedData(clientId) {
-      fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.latest) {
-            refillForm(data.latest);
-          }
-          // NOTE: This one loads from save_obstrestic.php
-          if (data && data.history && Array.isArray(data.history)) {
-            populateSavedDataHistory(data.history); // Renamed to avoid clash
-          }
-        })
-        .catch(err => console.error('Error fetching data:', err));
+      saveData(formData);
     }
+  });
 
-    function refillForm(data) {
-      document.getElementById('contact').value = data.contact || '';
-      document.getElementById('muac').value = data.muac || '';
-      document.getElementById('risk').value = data.risk || '';
-
-      if (data.urinary !== null) {
-        const radio = document.querySelector(`input[name="urinary"][value="${data.urinary}"]`);
-        if (radio) radio.checked = true;
-      }
-
-      if (data.pofa !== null) {
-        const radio = document.querySelector(`input[name="pofa"][value="${data.pofa}"]`);
-        if (radio) radio.checked = true;
-      }
+  // Manual submit (optional)
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (validateForm()) {
+      const formData = new FormData(form);
+      saveData(formData);
     }
+  });
 
-    // ✅ From save_obstrestic.php history (uses date)
-    function populateSavedDataHistory(history) {
-      const tbody = document.querySelector('#historyTable tbody');
-      tbody.innerHTML = '';
+  // Load initial history
+  loadHistory();
+});
+</script>
 
-      history.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-        <td>${row.date || ''}</td>
-        <td>${row.contact || ''}</td>
-        <td>${row.risk || ''}</td>
-        <td>${row.pofa == 1 ? 'Yes' : 'No'}</td>
-        <td>${row.urinary == 1 ? 'P' : 'N'}</td>
-      `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    // Fetch history from cpns_2
-    function fetchPatientHistory(clientId) {
-      fetch(`http://localhost/hie/medisoft/app/api/cpn/cpn_2_handler.php?client_id=${clientId}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.success && Array.isArray(data.history)) {
-            populatePatientHistory(data.history);
-          }
-        })
-        .catch(error => {
-          console.error('Error loading patient history:', error);
-        });
-    }
-
-    // Populate history from cpns_2 (uses created_at)
-    function populatePatientHistory(history) {
-      const tbody = document.querySelector('#historyTable tbody');
-      tbody.innerHTML = '';
-
-      history.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-        <td>${row.created_at || ''}</td>
-        <td>${row.contact || ''}</td>
-        <td>${row.risk || ''}</td>
-        <td>${row.pofa == 1 ? 'Yes' : 'No'}</td>
-        <td>${row.urinary == 1 ? 'Positive' : 'Negative'}</td>
-      `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function showFeedback(message, type) {
-      const el = document.getElementById('feedback');
-      el.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-    }
-  </script>
 
 
 </body>
