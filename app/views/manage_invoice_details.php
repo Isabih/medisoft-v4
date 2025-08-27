@@ -14,6 +14,7 @@
 		<tr style="font-size: 15px;">
 			<td class="bg-light" id="ordersConsultTable">
 				<div id="consultation-data"></div>
+				<strong>TOTAL:.. .</strong>
 			</td>
 			<td id="ordersExamTable">
 				<div id="exam-data"></div>
