@@ -48,6 +48,14 @@ if ($oxygen !== null && ($oxygen < 50 || $oxygen > 100)) {
 if ($tension !== null && !preg_match('/^\d{2,3}\/\d{2,3}$/', $tension)) {
     $errors[] = "Tension must be in format SYS/DIA (e.g. 120/80).";
 }
+$bmi = null;
+if ($poids !== null && $taille !== null && $taille > 0) {
+    // Taille is in cm, convert to meters
+    $height_m = $taille / 100;
+    $bmi = round($poids / ($height_m * $height_m), 2);
+}
+$muac = isset($_POST['muac']) ? floatval($_POST['muac']) : null;
+$pain = isset($_POST['pain']) ? intval($_POST['pain']) : null;
 
 if (!empty($errors)) {
     http_response_code(422);
@@ -61,8 +69,12 @@ $vitals = [
     ['indicator_id' => 8,  'value' => $taille,      'field' => 'value'],
     ['indicator_id' => 37, 'value' => $temperature, 'field' => 'value'],
     ['indicator_id' => 38, 'value' => $oxygen,      'field' => 'value'],
-    ['indicator_id' => 45, 'value' => $tension,     'field' => 'comment']
+    ['indicator_id' => 45, 'value' => $tension,     'field' => 'comment'],
+    ['indicator_id' => 46, 'value' => $bmi,         'field' => 'value'],  // ✅ BMI now calculated
+    ['indicator_id' => 47, 'value' => $muac ?? null,'field' => 'value'],
+    ['indicator_id' => 48, 'value' => $pain ?? null,'field' => 'value']
 ];
+
 
 try {
     $db = new Database();
