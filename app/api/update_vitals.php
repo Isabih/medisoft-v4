@@ -10,14 +10,18 @@ if (empty($_POST['client_id']) || empty($_POST['date'])) {
 }
 
 $client_id = $_POST['client_id'];
-$date = $_POST['date']; // use only the given date, never default to today
+$date = $_POST['date'];
 $age = $_POST['age'] ?? null;
 
+// Map indicator IDs
 $fields = [
     'poids'       => 7,
     'taille'      => 8,
     'temperature' => 37,
     'tension'     => 45,
+    'bmi'         => 46,
+    'muac'        => 47,
+    'pain'        => 48,
     'oxygen'      => 38
 ];
 
@@ -28,50 +32,69 @@ try {
     $conn->beginTransaction();
     $changes = 0;
 
-    foreach ($fields as $key => $indicator_id) {
-        if (isset($_POST[$key])) {
-            $value = $_POST[$key];
+    // Calculate BMI if poids and taille are provided
+    if (isset($_POST['poids'], $_POST['taille']) && is_numeric($_POST['poids']) && is_numeric($_POST['taille']) && $_POST['taille'] > 0) {
+        $poids = floatval($_POST['poids']);
+        $taille = floatval($_POST['taille']);
+        $_POST['bmi'] = round($poids / (($taille / 100) ** 2), 2);
+    }
 
-            if ($key === 'tension') {
-                $sql = "
-                    INSERT INTO evaluations_old (client_id, date, indicator_id, comment)
-                    VALUES (:client_id, :date, :indicator_id, :comment)
-                    ON DUPLICATE KEY UPDATE comment = VALUES(comment)
-                ";
-                $stmt = $conn->prepare($sql);
-                $stmt->execute([
-                    ':client_id'     => $client_id,
-                    ':date'          => $date,
-                    ':indicator_id'  => $indicator_id,
-                    ':comment'       => $value,
-                    // ':age'           => $age
-                ]);
+    foreach ($fields as $key => $indicator_id) {
+        // Skip fields not sent
+        if (!isset($_POST[$key])) continue;
+
+        $value = $_POST[$key];
+
+        if ($key === 'tension') {
+            // Check if a record exists
+            $stmt = $conn->prepare("SELECT COUNT(*) FROM evaluations_old WHERE client_id = :client_id AND date = :date AND indicator_id = :indicator_id");
+            $stmt->execute([':client_id'=>$client_id, ':date'=>$date, ':indicator_id'=>$indicator_id]);
+            $exists = $stmt->fetchColumn() > 0;
+
+            if ($exists) {
+                $sql = "UPDATE evaluations_old SET comment = :comment WHERE client_id = :client_id AND date = :date AND indicator_id = :indicator_id";
             } else {
-                $sql = "
-                    INSERT INTO evaluations_old (client_id, date, indicator_id, value)
-                    VALUES (:client_id, :date, :indicator_id, :value)
-                    ON DUPLICATE KEY UPDATE value = VALUES(value)  ";
-                $stmt = $conn->prepare($sql);
-                $stmt->execute([
-                    ':client_id'     => $client_id,
-                    ':date'          => $date,
-                    ':indicator_id'  => $indicator_id,
-                    ':value'         => $value,
-                    // ':age'           => $age
-                ]);
+                $sql = "INSERT INTO evaluations_old (client_id, date, indicator_id, comment) VALUES (:client_id, :date, :indicator_id, :comment)";
+            }
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([
+                ':client_id'=>$client_id,
+                ':date'=>$date,
+                ':indicator_id'=>$indicator_id,
+                ':comment'=>$value
+            ]);
+        } else {
+            // For numeric indicators (including bmi, muac, pain)
+            $stmt = $conn->prepare("SELECT COUNT(*) FROM evaluations_old WHERE client_id = :client_id AND date = :date AND indicator_id = :indicator_id");
+            $stmt->execute([':client_id'=>$client_id, ':date'=>$date, ':indicator_id'=>$indicator_id]);
+            $exists = $stmt->fetchColumn() > 0;
+
+            if ($exists) {
+                $sql = "UPDATE evaluations_old SET value = :value WHERE client_id = :client_id AND date = :date AND indicator_id = :indicator_id";
+            } else {
+                $sql = "INSERT INTO evaluations_old (client_id, date, indicator_id, value) VALUES (:client_id, :date, :indicator_id, :value)";
             }
 
-            $changes += $stmt->rowCount();
+            $stmt = $conn->prepare($sql);
+            $stmt->execute([
+                ':client_id'=>$client_id,
+                ':date'=>$date,
+                ':indicator_id'=>$indicator_id,
+                ':value'=>$value
+            ]);
         }
+
+        $changes += $stmt->rowCount();
     }
 
     $conn->commit();
 
     if ($changes === 0) {
-        echo json_encode(['status' => 'no changes', 'message' => 'Nothing was inserted/updated']);
+        echo json_encode(['status' => 'no changes', 'message' => 'Nothing was updated/inserted']);
     } else {
         echo json_encode(['status' => 'success', 'changes' => $changes]);
     }
+
 } catch (PDOException $e) {
     $conn->rollBack();
     http_response_code(500);

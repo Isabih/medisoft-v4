@@ -20,7 +20,11 @@ $sql = "
         MAX(CASE WHEN indicator_id = 8 THEN value END) AS taille,
         MAX(CASE WHEN indicator_id = 37 THEN value END) AS temperature,
         MAX(CASE WHEN indicator_id = 45 THEN comment END) AS tension,
-        MAX(CASE WHEN indicator_id = 38 THEN value END) AS oxygen
+        MAX(CASE WHEN indicator_id = 38 THEN value END) AS oxygen,
+        MAX(CASE WHEN indicator_id = 46 THEN value END) AS bmi,
+        MAX(CASE WHEN indicator_id = 47 THEN value END) AS muac,
+        MAX(CASE WHEN indicator_id = 48 THEN value END) AS pain_score
+
     FROM evaluations_old
     WHERE client_id = ?
     GROUP BY date
