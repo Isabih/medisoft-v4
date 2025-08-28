@@ -155,164 +155,46 @@ function updateTBSelection(selectedValue, date, client, service) {
   });
 }
 function checkthis(type, date, value, name, client, comment, service) {
-  if (
-    type == "text" ||
-    type == "textarea" ||
-    type == "date" ||
-    type == "select-one"
-  ) {
-    $.ajax({
-      url: base_url +"opd/pcmdata_old.php",
-      type: "GET",
-      data:
-        "value=" +
-        value +
-        "&date=" +
-        date +
-        "&name=" +
-        name +
-        "&client=" +
-        client +
-        "&service=" +
-        service +
-        "&type=" +
-        type +
-        "&comment=" +
-        comment,
-      success: function (data) {
-        console.log(data);
-      },
-      error: function (jXHR, textStatus, errorThrown) {
-        alert(errorThrown);
-      },
-    });
-  } else {
-    var y = document.getElementById("pcm" + value).type;
-    if (y == "checkbox") {
-      var x = document.getElementById("pcm" + value).checked;
-      if (x) {
-        $.ajax({
-          url: base_url +"opd/pcmdata_old.php",
-          type: "GET",
-          data:
-            "value=" +
-            value +
-            "&date=" +
-            date +
-            "&name=" +
-            name +
-            "&client=" +
-            client +
-            "&service=" +
-            service +
-            "&type=" +
-            y +
-            "&comment=" +
-            comment +
-            "&action=" +
-            x,
-          success: function (data) {
-            console.log(data);
-          },
-          error: function (jXHR, textStatus, errorThrown) {
-            alert(errorThrown);
-          },
-        });
-      }
+  const input = $("#pcm" + name);
+  const errorId = "error" + name;
 
-      if (!x) {
-        $.ajax({
-          url: base_url +"opd/pcmdata_old.php",
-          type: "GET",
-          data:
-            "value=" +
-            value +
-            "&date=" +
-            date +
-            "&name=" +
-            name +
-            "&client=" +
-            client +
-            "&service=" +
-            service +
-            "&type=" +
-            y +
-            "&comment=" +
-            comment +
-            "&action=" +
-            x,
-          success: function (data) {
-            console.log(data);
-          },
-          error: function (jXHR, textStatus, errorThrown) {
-            alert(errorThrown);
-          },
-        });
+  // Remove previous error/success messages
+  $("#" + errorId).remove();
+
+  $.ajax({
+    url: base_url + "opd/pcmdata_old.php",
+    type: "GET",
+    data: {
+      value: value,
+      date: date,
+      name: name,
+      client: client,
+      service: service,
+      type: type,
+      comment: comment
+    },
+    success: function (data) {
+      // Parse server response
+      if (data.startsWith("Error:")) {
+        input.after('<div id="' + errorId + '" style="color:red;font-size:12px;">' + data + '</div>');
+      } else if (data.startsWith("Success:")) {
+        input.after('<div id="' + errorId + '" style="color:green;font-size:12px;">' + data + '</div>');
+        setTimeout(() => $("#" + errorId).fadeOut(), 3000);
+
+        // 👇 BMI Auto Update if BMI was calculated
+        const bmiMatch = data.match(/BMI:\s*([\d.]+)/);
+        if (bmiMatch) {
+          const bmiValue = bmiMatch[1];
+          $("#pcm46").val(bmiValue);
+        }
+      } else {
+        console.log("Unknown response:", data);
       }
+    },
+    error: function (jXHR, textStatus, errorThrown) {
+      alert("Error: " + errorThrown);
     }
-
-    if (y == "radio") {
-      var x = document.getElementById("pcm" + value).checked;
-      if (x) {
-        $.ajax({
-          url: base_url +"opd/pcmdata_old.php",
-          type: "GET",
-          data:
-            "value=" +
-            value +
-            "&date=" +
-            date +
-            "&name=" +
-            name +
-            "&client=" +
-            client +
-            "&service=" +
-            service +
-            "&type=" +
-            y +
-            "&comment=" +
-            comment +
-            "&action=" +
-            x,
-          success: function (data) {
-            console.log(data);
-          },
-          error: function (jXHR, textStatus, errorThrown) {
-            alert(errorThrown);
-          },
-        });
-      }
-
-      if (!x) {
-        $.ajax({
-          url: base_url +"opd/pcmdata_old.php",
-          type: "GET",
-          data:
-            "value=" +
-            value +
-            "&date=" +
-            date +
-            "&name=" +
-            name +
-            "&client=" +
-            client +
-            "&service=" +
-            service +
-            "&type=" +
-            y +
-            "&comment=" +
-            comment +
-            "&action=" +
-            x,
-          success: function (data) {
-            console.log(data);
-          },
-          error: function (jXHR, textStatus, errorThrown) {
-            alert(errorThrown);
-          },
-        });
-      }
-    }
-  }
+  });
 }
+
 

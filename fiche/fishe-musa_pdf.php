@@ -81,7 +81,7 @@ function LoadHeador()
   //       $id = $pcmi->id;
   $products1 = mysqli_query($link, 
   "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' 
-  AND voucher_rssb != 0 and deleted='0' ORDER BY client_id ASC");
+   AND deleted='0' ORDER BY client_id ASC");
   if (! $products1) {
     die('Could not get data: ' . mysqli_error($link));
   }
@@ -738,7 +738,7 @@ function LoadHeador()
         <tr style="height:20%;">
           <th>Hospitalization/Hospitalisation <br> From/Du';
     if (!empty($id)) {
-      $products = "SELECT * FROM hospital WHERE client_id=$id AND date='$date'";
+      $products = "SELECT * FROM hospitals WHERE client_id=$id AND date='$date'";
       $retval = mysqli_query($link, $products);
       if (! $retval) {
         die('Could not get data: ' . mysqli_error($link));
@@ -754,7 +754,7 @@ function LoadHeador()
     $output .= ' 
             <br> To/Au';
     if (!empty($id)) {
-      $products = "SELECT * FROM hospital WHERE client_id=$id AND date='$date'";
+      $products = "SELECT * FROM hospitals WHERE client_id=$id AND date='$date'";
       $retval = mysqli_query($link, $products);
       if (! $retval) {
         die('Could not get data: ' . mysqli_error($link));

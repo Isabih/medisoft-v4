@@ -200,7 +200,7 @@ AND r.active NOT IN (0, 2)
 AND o.deleted = 0 AND r.deleted = 0 
 AND ((p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR (p.insurance_id != 62 AND o.insured = 0))
 AND o.type NOT IN ('debts') 
-GROUP BY o.item, o.type, o.item
+GROUP BY o.item, o.type, o.client_id 
 ORDER BY o.type, o.item ASC";
 $result = mysqli_query($link, $query);
 
@@ -266,7 +266,7 @@ while ($row = mysqli_fetch_assoc($result)) {
         $grand_total += $paid_amount;
         echo "<tr>
             <td><center>$i</center></td>
-            <td><strong>Remboursement</strong></td>
+            <td><strong>Remboursement-dette</strong></td>
             <td><center>1</center></td>
             <td><center><strong>" . number_format($paid_amount, 2) . "</strong></center></td>
         </tr>";
