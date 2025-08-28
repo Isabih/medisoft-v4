@@ -1,6 +1,6 @@
 <div class="row">
     <!-- Left side: Filters + Search + Table -->
-    <div class="col-md-6">
+    <div class="col-md-7">
         <div class="card border-primary mb-3">
             <div class="card-body">
 
@@ -54,7 +54,7 @@
     </div>
 
     <!-- Right side: Triage Form -->
-    <div class="col-md-6" id="triage-form-container">
+    <div class="col-md-5" id="triage-form-container">
         <div class="alert alert-info">Select a patient to start triage</div>
     </div>
 </div>
@@ -204,64 +204,71 @@
                                     Triage for <strong>${name}</strong>
                                 </div>
                                 <div class="card-body">
-                                    <form id="triage-form" class="d-flex flex-wrap gap-2 align-items-end">
-                                        <div style="flex: 1 1 90px;">
+                                     <form id="triage-form" class="row g-3">
+                                        <!-- First row of inputs -->
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">Poids (kg)</label>
-                                            <input id="poids" class="form-control form-control-sm" type="number" value="${poids}" placeholder="kg">
+                                            <input id="poids" class="form-control form-control-sm" type="number" value="${poids}" placeholder="kg" />
                                             <div class="invalid-feedback">Poids must be between 1 and 250 kg.</div>
                                         </div>
-                                        <div style="flex: 1 1 90px;">
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">Taille (cm)</label>
-                                            <input id="taille" class="form-control form-control-sm" type="number" value="${taille}" placeholder="cm">
+                                            <input id="taille" class="form-control form-control-sm" type="number" value="${taille}" placeholder="cm" />
                                             <div class="invalid-feedback">Taille must be between 30 and 250 cm.</div>
                                         </div>
-                                        <div style="flex: 1 1 90px;">
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">BMI</label>
-                                            <input id="bmi" class="form-control form-control-sm" type="text" value="${vitals.bmi || ''}" placeholder="Auto" readonly>
-                                            <div class="invalid-feedback">BMI will be auto-calculated.</div>
+                                            <input id="bmi" class="form-control form-control-sm" type="text" value="${vitals.bmi || ''}" placeholder="Auto" readonly />
                                         </div>
-                                        <div style="flex: 1 1 90px;">
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">MUAC (cm)</label>
-                                            <input id="muac" class="form-control form-control-sm" type="number" value="${vitals.muac || ''}" placeholder="cm">
+                                            <input id="muac" class="form-control form-control-sm" type="number" value="${vitals.muac || ''}" placeholder="cm" />
                                             <div class="invalid-feedback">MUAC must be between 5 and 50 cm.</div>
                                         </div>
-                                        <div style="flex: 1 1 110px;">
+
+                                        <!-- Second row of inputs -->
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">Temp (°C)</label>
-                                            <input id="temperature" class="form-control form-control-sm" type="number" value="${temperature}" placeholder="°C">
+                                            <input id="temperature" class="form-control form-control-sm" type="number" value="${temperature}" placeholder="°C" />
                                             <div class="invalid-feedback">Température must be between 34°C and 42°C.</div>
                                         </div>
-                                        <div style="flex: 1 1 110px;">
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">Tension (SYS/DIA)</label>
-                                            <input id="tension" class="form-control form-control-sm" type="text" value="${tension}" placeholder="120/80">
+                                            <input id="tension" class="form-control form-control-sm" type="text" value="${tension}" placeholder="120/80" />
                                             <div class="invalid-feedback">Tension must be in format SYS/DIA (e.g. 120/80).</div>
                                         </div>
-                                        <div style="flex: 1 1 90px;">
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">Oxygen (%)</label>
-                                            <input id="oxygen" class="form-control form-control-sm" type="number" value="${oxygen}" placeholder="%">
+                                            <input id="oxygen" class="form-control form-control-sm" type="number" value="${oxygen}" placeholder="%" />
                                             <div class="invalid-feedback">Oxygen must be between 50% and 100%.</div>
                                         </div>
-                                        <div style="flex: 1 1 110px;">
+                                        <div class="col-md-3">
                                             <label class="form-label small mb-1">Pain Score</label>
                                             <select id="pain_score" class="form-control form-control-sm">
-                                                <option value="">--</option>
-                                                ${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${vitals.pain_score == i ? 'selected' : ''}>${i}</option>`).join("")}
+                                            <option value="">--</option>
+                                            ${Array.from({ length: 11 }, (_, i) => `
+                                                <option value="${i}" ${vitals.pain_score == i ? 'selected' : ''}>${i}</option>
+                                            `).join("")}
                                             </select>
                                             <div class="invalid-feedback">Pain score must be between 0 and 10.</div>
                                         </div>
-                                    </form>
+                                        </form>
 
                                     <!-- Live preview -->
-                                    <div class="my-3 p-2 border bg-light small">
-                                        <strong>Live Preview: ${date}</strong><br>
-                                        Poids: <span id="p-poids">${poids || "-"}</span> kg,
-                                        Taille: <span id="p-taille">${taille || "-"}</span> cm,
-                                        BMI: <span id="p-bmi">${vitals.bmi || "-"}</span>,
-                                        MUAC: <span id="p-muac">${vitals.muac || "-"}</span> cm,
-                                        Temp: <span id="p-temperature">${temperature || "-"}</span> °C,
-                                        Tension: <span id="p-tension">${tension || "-"}</span>,
-                                        Oxygen: <span id="p-oxygen">${oxygen || "-"}</span>%,
-                                        Pain: <span id="p-pain">${vitals.pain_score || "-"}</span>/10
-                                    </div>
+                                    <div class="my-4 p-3 border bg-light" style="font-size: 1rem;">
+                                        <strong>Live Preview: ${date}</strong><br />
+                                        <div class="row">
+                                            <div class="col-md-6">Poids: <span id="p-poids">${poids || "-"}</span> kg</div>
+                                            <div class="col-md-6">Taille: <span id="p-taille">${taille || "-"}</span> cm</div>
+                                            <div class="col-md-6">BMI: <span id="p-bmi">${vitals.bmi || "-"}</span></div>
+                                            <div class="col-md-6">MUAC: <span id="p-muac">${vitals.muac || "-"}</span> cm</div>
+                                            <div class="col-md-6">Temp: <span id="p-temperature">${temperature || "-"}</span> °C</div>
+                                            <div class="col-md-6">Tension: <span id="p-tension">${tension || "-"}</span></div>
+                                            <div class="col-md-6">Oxygen: <span id="p-oxygen">${oxygen || "-"}</span>%</div>
+                                            <div class="col-md-6">Pain: <span id="p-pain">${(vitals.pain_score !== undefined && vitals.pain_score !== null) ? vitals.pain_score : "-"}
+                                            </span>/10</div>
+                                        </div>
+                                </div>
 
                                     <!-- Autosave status -->
                                     <div id="autosave-status" class="mt-2 small text-muted"></div>
@@ -361,15 +368,37 @@
                                 const statusCell = row.find(".history-status");
 
                                 const validators = {
-                                    poids: v => v === "" || (v >= 1 && v <= 250),
-                                    taille: v => v === "" || (v >= 30 && v <= 250),
-                                    bmi: v => v === "" || (v >= 5 && v <= 60),
-                                    muac: v => v === "" || (v >= 5 && v <= 50),
-                                    temperature: v => v === "" || (v >= 34 && v <= 42),
-                                    tension: v => v === "" || /^\d{2,3}\/\d{2,3}$/.test(v),
-                                    oxygen: v => v === "" || (v >= 50 && v <= 100),
-                                    pain_score: v => v === "" || (v >= 0 && v <= 10)
+                                    poids: v => {
+                                        const num = parseFloat(v);
+                                        return !isNaN(num) && num >= 1 && num <= 250;
+                                    },
+                                    taille: v => {
+                                        const num = parseFloat(v);
+                                        return !isNaN(num) && num >= 30 && num <= 250;
+                                    },
+                                    temperature: v => {
+                                        const num = parseFloat(v);
+                                        return !isNaN(num) && num >= 34 && num <= 42;
+                                    },
+                                    tension: v => typeof v === "string" && /^\d{2,3}\/\d{2,3}$/.test(v.trim()),
+                                    oxygen: v => {
+                                        const num = parseInt(v);
+                                        return !isNaN(num) && num >= 50 && num <= 100;
+                                    },
+                                    bmi: v => {
+                                        const num = parseFloat(v);
+                                        return !isNaN(num) && num > 0;
+                                    },
+                                    muac: v => {
+                                        const num = parseFloat(v);
+                                        return !isNaN(num) && num >= 5 && num <= 50;
+                                    },
+                                    pain_score: v => {
+                                        const num = parseInt(v);
+                                        return !isNaN(num) && num >= 0 && num <= 10;
+                                    }
                                 };
+
 
 
                                 if (validators[field] && !validators[field](value)) {
@@ -434,21 +463,45 @@
                             const bmi = calculateBMI(); // ✅ recalc BMI before saving
 
                             const payload = { client_id, date, age };
-                            ["poids", "taille", "temperature", "tension", "oxygen", "bmi", "muac", "pain_score"].forEach(f => {
-                                const val = $(`#${f}`).val();
+                            ["poids", "taille", "temperature", "tension", "oxygen", "bmi", "muac", "pain"].forEach(f => {
+                                const val = $(`#${f === 'pain' ? 'pain_score' : f}`).val();
                                 if (val !== "") payload[f] = val;
+                                // const val = $(`#${f}`).val();
+                                // if (val !== "") payload[f] = val;
                             });
 
                             const validators = {
-                                poids: v => v >= 1 && v <= 250,
-                                taille: v => v >= 30 && v <= 250,
-                                temperature: v => v >= 34 && v <= 42,
-                                tension: v => /^\d{2,3}\/\d{2,3}$/.test(v),
-                                oxygen: v => v >= 50 && v <= 100,
-                                bmi: v => !isNaN(v),
-                                muac: v => v >= 5 && v <= 50,
-                                pain_score: v => v >= 0 && v <= 10
+                                poids: v => {
+                                    const num = parseFloat(v);
+                                    return !isNaN(num) && num >= 1 && num <= 250;
+                                },
+                                taille: v => {
+                                    const num = parseFloat(v);
+                                    return !isNaN(num) && num >= 30 && num <= 250;
+                                },
+                                temperature: v => {
+                                    const num = parseFloat(v);
+                                    return !isNaN(num) && num >= 34 && num <= 42;
+                                },
+                                tension: v => typeof v === "string" && /^\d{2,3}\/\d{2,3}$/.test(v.trim()),
+                                oxygen: v => {
+                                    const num = parseInt(v);
+                                    return !isNaN(num) && num >= 50 && num <= 100;
+                                },
+                                bmi: v => {
+                                    const num = parseFloat(v);
+                                    return !isNaN(num) && num > 0;
+                                },
+                                muac: v => {
+                                    const num = parseFloat(v);
+                                    return !isNaN(num) && num >= 5 && num <= 50;
+                                },
+                                pain_score: v => {
+                                    const num = parseInt(v);
+                                    return !isNaN(num) && num >= 0 && num <= 10;
+                                }
                             };
+
 
                             let valid = true;
                             Object.keys(payload).forEach(field => {
@@ -481,6 +534,7 @@
                             const poids = parseFloat($("#poids").val());
                             const taille = parseFloat($("#taille").val());
 
+
                             // Update live preview
                             $("#p-" + field).text(e.target.value || "-");
 
@@ -498,6 +552,9 @@
 
                     $("#muac").on("input", e => { $("#p-muac").text(e.target.value || "-"); autoSaveField(); });
                     $("#pain_score").on("change", e => { $("#p-pain").text(e.target.value || "-"); autoSaveField(); });
+                    $("#temperature").on("input", e => { $("#p-temperature").text(e.target.value || "-"); autoSaveField(); });
+                    $("#tension").on("input", e => { $("#p-tension").text(e.target.value || "-"); autoSaveField(); });
+                    $("#oxygen").on("input", e => { $("#p-oxygen").text(e.target.value || "-"); autoSaveField(); });
 
                     calculateBMI(); // initial BMI calculation on form render
                 })
