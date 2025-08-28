@@ -37,8 +37,8 @@
               <legend>Accompaniment</legend>
 
               <label>Accompany:</label><br>
-              <input type="radio" name="accompany" value="1"> No
-              <input type="radio" name="accompany" value="0"> Yes
+              <input type="radio" name="accompany" value="0">&nbsp;<label for="accompany"> No</label>
+              <input type="radio" name="accompany" value="1">&nbsp;<label for="accompany">Yes</label>  
             </fieldset>
           </div>
 
@@ -58,8 +58,8 @@
               </div>
 
               <label>FP Selection:</label><br>
-              <input type="radio" name="accompany_fp" value="0"> F
-              <input type="radio" name="accompany_fp" value="1"> P
+              <input type="radio" name="accompany_fp" value="0">&nbsp;F 
+              <input type="radio" name="accompany_fp" value="1">&nbsp;P
             </fieldset>
           </div>
         </div>
@@ -69,80 +69,80 @@
     </form>
   </div>
 
- <script>
-window.addEventListener("DOMContentLoaded", async () => {
-  const textarea = document.getElementById("observation");
-  const feedbackDiv = document.getElementById("obsFeedback");
-  const urlParams = new URLSearchParams(window.location.search);
-  const clientId = urlParams.get("client_id");
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('accompanimentForm');
+  const clientId = document.getElementById('client_id').value;
+  const feedback = document.getElementById('feedback');
+  const today = new Date().toISOString().split('T')[0];
 
   if (!clientId) {
-    feedbackDiv.innerHTML = `<div class="alert alert-danger">Missing client ID in URL.</div>`;
-    textarea.disabled = true;
+    feedback.innerHTML = `<div class="alert alert-danger">⚠️ sunira inyuma uhitemo uwivuza.</div>`;
+    form.querySelectorAll('input, select').forEach(el => el.disabled = true);
     return;
   }
 
-  let lastValue = "";
-
-  // 1️⃣ Prefill saved observation on page load
-  try {
-    const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}&action=get`);
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    const data = await res.json();
-
-    if (data && data.success && data.observation) {
-      textarea.value = data.observation;
-      lastValue = data.observation.trim();
-    }
-  } catch (err) {
-    console.error("Error loading observation:", err);
+  function showFeedback(message, type = 'success') {
+    feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+    setTimeout(() => { feedback.innerHTML = ''; }, 4000);
   }
 
-  // Utility: debounce
-  const debounce = (func, delay) => {
-    let timer;
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => func.apply(this, args), delay);
+  // Load saved data (prefill)
+  fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}&date=${today}`)
+    .then(res => res.json())
+    .then(data => {
+      console.log('Load response:', data); // 👈 debug
+      if (data.success && data.data) {
+        const saved = data.data;
+        if (saved.accompany !== null) {
+          form.querySelector(`input[name="accompany"][value="${saved.accompany}"]`)?.click();
+        }
+        if (saved.accompany_hiv !== null) {
+          form.querySelector('#accompany_hiv').value = saved.accompany_hiv;
+        }
+        if (saved.accompany_fp !== null) {
+          form.querySelector(`input[name="accompany_fp"][value="${saved.accompany_fp}"]`)?.click();
+        }
+      }
+    })
+    .catch(() => showFeedback('⚠️ Failed to load saved data.', 'danger'));
+
+  // Auto-save data when user changes input
+  form.addEventListener('change', function () {
+    const formData = {
+      client_id: clientId,
+      date: today,
+      accompany: form.querySelector('input[name="accompany"]:checked')?.value || null,
+      accompany_hiv: form.querySelector('#accompany_hiv').value || null,
+      accompany_fp: form.querySelector('input[name="accompany_fp"]:checked')?.value || null
     };
-  };
 
-  // 2️⃣ Auto-save on change
-  const autoSave = debounce(() => {
-    const currentValue = textarea.value.trim();
-    if (currentValue === "" || currentValue === lastValue) return;
+    if (!formData.accompany_hiv) {
+      showFeedback('⚠️ banza uhitemo HIV result.', 'warning');
+      return;
+    }
 
-    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          client_id: clientId,
-          observation: currentValue
-        })
-      })
-      .then(response => {
-        if (!response.ok) throw new Error("HTTP error " + response.status);
-        return response.json();
-      })
+    fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+      method: 'POST',
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData)
+    })
+      .then(res => res.json())
       .then(data => {
+        console.log('Save response:', data); // 👈 debug
         if (data.success) {
-          lastValue = currentValue;
-          feedbackDiv.innerHTML = `<div class="alert alert-success">Observation saved successfully ✔️</div>`;
+          showFeedback('✅ Data saved successfully!');
         } else {
-          feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Saving failed."}</div>`;
+          showFeedback(`⚠️ ${data.message || 'Failed to save data.'}`, 'danger');
         }
       })
-      .catch(error => {
-        console.error("Auto-save error:", error);
-        feedbackDiv.innerHTML = `<div class="alert alert-danger">Connection error. Please try again later.</div>`;
-      });
-  }, 1500);
-
-  textarea.addEventListener("input", autoSave);
+      .catch(() => showFeedback('⚠️ Server error while saving data.', 'danger'));
+  });
 });
 </script>
+
+
+
 
 
 </body>

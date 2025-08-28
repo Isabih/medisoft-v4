@@ -179,33 +179,37 @@
       const dpaInput = document.getElementById('dpa'); // Due date
       const ageGestationInput = document.getElementById('age_gestation'); // Gestational age in weeks
 
-      function calculateDates() {
-        const ddrDate = new Date(ddrInput.value);
-        if (isNaN(ddrDate)) return; // Invalid date
+     function calculateDates() {
+    const ddrDate = new Date(ddrInput.value);
+    if (isNaN(ddrDate)) return; // Invalid date
 
-        let dpaDate = new Date(ddrDate);
-        const month = ddrDate.getMonth(); // 0 = January
+    // Start from DDR
+    let dpaDate = new Date(ddrDate);
 
-        if (month >= 0 && month <= 2) {
-          // Jan - Mar: Add 9 months, 7 days
-          dpaDate.setMonth(dpaDate.getMonth() + 9);
-          dpaDate.setDate(dpaDate.getDate() + 7);
-        } else {
-          // Apr - Dec: Subtract 3 months, add 7 days
-          dpaDate.setMonth(dpaDate.getMonth() - 3);
-          dpaDate.setDate(dpaDate.getDate() + 7);
-          dpaDate.setFullYear(dpaDate.getFullYear() + 1);
-        }
+    const month = ddrDate.getMonth(); // 0 = January
 
-        dpaInput.value = dpaDate.toISOString().split('T')[0];
+    if (month >= 0 && month <= 2) {
+        // Jan - Mar: Add 9 months, 7 days
+        dpaDate.setMonth(dpaDate.getMonth() + 9);
+    } else {
+        // Apr - Dec: Subtract 3 months, add 7 days
+        dpaDate.setMonth(dpaDate.getMonth() - 3);
+        dpaDate.setFullYear(dpaDate.getFullYear() + 1);
+    }
 
-        const today = new Date();
-        const diffWeeks = Math.floor((today - ddrDate) / (1000 * 60 * 60 * 24 * 7));
-        ageGestationInput.value = diffWeeks;
+    dpaDate.setDate(dpaDate.getDate() + 7); // always add 7 days
 
-        // Auto-save after calculating
-        submitForm();
-      }
+    // ✅ Auto-handles next year rollover
+    dpaInput.value = dpaDate.toISOString().split('T')[0];
+
+    // Calculate Age Gestation in weeks
+    const today = new Date();
+    const diffWeeks = Math.floor((today - ddrDate) / (1000 * 60 * 60 * 24 * 7));
+    ageGestationInput.value = diffWeeks;
+
+    // Auto-save after calculating
+    submitForm();
+}
 
       ddrInput.addEventListener('change', calculateDates);
 
