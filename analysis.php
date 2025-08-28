@@ -200,7 +200,7 @@ AND r.active NOT IN (0, 2)
 AND o.deleted = 0 AND r.deleted = 0 
 AND ((p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR (p.insurance_id != 62 AND o.insured = 0))
 AND o.type NOT IN ('debts') 
-GROUP BY o.item, o.type, o.client_id 
+GROUP BY o.item, o.type, o.item
 ORDER BY o.type, o.item ASC";
 $result = mysqli_query($link, $query);
 

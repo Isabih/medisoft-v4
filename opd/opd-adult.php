@@ -120,7 +120,7 @@ include __DIR__ . '/php/fun-opd.php';
     const base_url = "<?= BASE_URL ?>";
   </script>
 </head>
-<?php  ?>
+<?php ?>
 
 <body>
   <div class="container-fluid">
@@ -160,17 +160,17 @@ include __DIR__ . '/php/fun-opd.php';
                       "&client=" + client +
                       "&service=" + service +
                       "&type=radio",
-                    success: function(response) {
+                    success: function (response) {
                       console.log("Zone selection updated: " + response.message);
                     },
-                    error: function(jXHR, textStatus, errorThrown) {
+                    error: function (jXHR, textStatus, errorThrown) {
                       alert("Error updating zone selection: " + errorThrown);
                     }
                   });
                 }
 
                 // On page load, retrieve the existing zone selection and pre-check the radio button.
-                $(document).ready(function() {
+                $(document).ready(function () {
                   $.ajax({
                     url: base_url + "APIs/opd/updateZoneSelection.php",
                     type: "GET",
@@ -178,23 +178,21 @@ include __DIR__ . '/php/fun-opd.php';
                       "&date=" + "<?= $date_opd ?>" +
                       "&client=" + "<?= $code ?>" +
                       "&service=" + "<?= $service ?>",
-                    success: function(response) {
+                    success: function (response) {
                       if (response.status === 'success' && response
                         .selected !== null) {
                         $("input[name='zone_selection'][id='pcm" + response
                           .selected + "']").prop("checked", true);
                       }
                     },
-                    error: function(jXHR, textStatus, errorThrown) {
+                    error: function (jXHR, textStatus, errorThrown) {
                       console.log("Error retrieving zone selection: " +
                         errorThrown);
                     }
                   });
                 });
               </script>
-              ,&nbsp;&nbsp;
-              Poids:
-              <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+              
               NC:
               <input type="radio" name="nac_selection" id="pcm2"
                 onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -212,17 +210,17 @@ include __DIR__ . '/php/fun-opd.php';
                       "&client=" + client +
                       "&service=" + service +
                       "&type=radio",
-                    success: function(response) {
+                    success: function (response) {
                       console.log("NAC selection updated: " + response.message);
                     },
-                    error: function(jXHR, textStatus, errorThrown) {
+                    error: function (jXHR, textStatus, errorThrown) {
                       alert("Error updating NAC selection: " + errorThrown);
                     }
                   });
                 }
 
                 // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                $(document).ready(function() {
+                $(document).ready(function () {
                   $.ajax({
                     url: base_url + "APIs/opd/updateNACSelection.php",
                     type: "GET",
@@ -230,14 +228,14 @@ include __DIR__ . '/php/fun-opd.php';
                       "&date=" + "<?= $date_opd ?>" +
                       "&client=" + "<?= $code ?>" +
                       "&service=" + "<?= $service ?>",
-                    success: function(response) {
+                    success: function (response) {
                       if (response.status === 'success' && response
                         .selected !== null) {
                         $("input[name='nac_selection'][id='pcm" + response
                           .selected + "']").prop("checked", true);
                       }
                     },
-                    error: function(jXHR, textStatus, errorThrown) {
+                    error: function (jXHR, textStatus, errorThrown) {
                       console.log("Error retrieving NAC selection: " +
                         errorThrown);
                     }
@@ -245,15 +243,28 @@ include __DIR__ . '/php/fun-opd.php';
                 });
               </script>
               ,&nbsp;&nbsp;
+             
+              Poids:
+              <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+
               Taille:
-              <?= input_box($link, 8, $code, $date, 45, $service); ?>,
+              <?= input_box($link, 8, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+
+              BMI:
+              <?= input_box($link, 46, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+
+              MUAC:
+              <?= input_box($link, 47, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+
+              Pain Score:
+              <?= input_box($link, 48, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
               Temperature:
               <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
+              Oxygen:
+              <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
               Tension:
               <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
               ?>&nbsp;,
-              Oxygen:
-              <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
               Transferée par CHW:
               Oui
               <?= check_box($link, 1, '', $code, $date, $service); ?>
@@ -267,8 +278,7 @@ include __DIR__ . '/php/fun-opd.php';
             </div>
           </div>
         </div>
-        <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel"
-          aria-hidden="true">
+        <div class="modal fade" id="drsNoteModal" tabindex="-1" aria-labelledby="drsNoteModalLabel" aria-hidden="true">
           <!-- doctor's note -->
           <?php
           require_once __DIR__ . '/sections/doctor-notes.php';
@@ -291,14 +301,18 @@ include __DIR__ . '/php/fun-opd.php';
               ?>
             </div>
             <div class="col-md-9 d-flex justify-content-end flex-wrap">
-              <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
-              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+              <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+                (RHIE)</button>
+              <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $service ?>"
+                target="_blank" class="btn btn-secondary position-relative m-2">
                 Fiche MUSA
               </a>
-              <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
+              <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
+                class="btn btn-secondary position-relative m-2">
                 Fiche du Patient
               </a>
-              <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
+              <button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
+                data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
               <form action="../app/views/complete_token.php" method="post">
                 <input type="hidden" name="client_id" value="<?= $code ?>">
@@ -314,8 +328,8 @@ include __DIR__ . '/php/fun-opd.php';
         </div>
         <div class="col-md-12 mt-1 mx-1 ">
           <div class="d-flex align-items-start">
-            <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
-              role="tablist" aria-orientation="vertical" style="width: 20%;">
+            <div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
+              aria-orientation="vertical" style="width: 20%;">
 
               <div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
 
@@ -324,24 +338,24 @@ include __DIR__ . '/php/fun-opd.php';
                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
                 aria-selected="true">Consultation (drugs,acts,diag,..)</button>
               <button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
-                data-bs-target="#v-GroupName1Div" type="button" role="tab"
-                aria-controls="v-GroupName1Div" aria-selected="false">Dépistage TB, TB
+                data-bs-target="#v-GroupName1Div" type="button" role="tab" aria-controls="v-GroupName1Div"
+                aria-selected="false">Dépistage TB, TB
                 Screening</button>
               <button class="nav-link mb-1" id="v-GroupName2Div-tab" data-bs-toggle="pill"
-                data-bs-target="#v-GroupName2Div" type="button" role="tab"
-                aria-controls="v-GroupName2Div" aria-selected="false">Dépistage VIH /HIV
+                data-bs-target="#v-GroupName2Div" type="button" role="tab" aria-controls="v-GroupName2Div"
+                aria-selected="false">Dépistage VIH /HIV
                 Screening</button>
               <button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
-                data-bs-target="#v-GroupName3Div" type="button" role="tab"
-                aria-controls="v-GroupName3Div" aria-selected="false">Dépistage OEIL /EYE
+                data-bs-target="#v-GroupName3Div" type="button" role="tab" aria-controls="v-GroupName3Div"
+                aria-selected="false">Dépistage OEIL /EYE
                 Screening</button>
               <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-                data-bs-target="#v-GroupName4Div" type="button" role="tab"
-                aria-controls="v-GroupName4Div" aria-selected="false">Dépistage IST,IST
+                data-bs-target="#v-GroupName4Div" type="button" role="tab" aria-controls="v-GroupName4Div"
+                aria-selected="false">Dépistage IST,IST
                 SCREENING</button>
               <button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
-                data-bs-target="#v-GroupName5Div" type="button" role="tab"
-                aria-controls="v-GroupName5Div" aria-selected="false">Depistage NCDs/Screening
+                data-bs-target="#v-GroupName5Div" type="button" role="tab" aria-controls="v-GroupName5Div"
+                aria-selected="false">Depistage NCDs/Screening
                 NCDs</button>
               <div class="nav-link mb-1">
                 History of fever within 48 hours <br>
@@ -365,17 +379,17 @@ include __DIR__ . '/php/fun-opd.php';
                         service: service,
                         type: "radio"
                       },
-                      success: function(response) {
+                      success: function (response) {
                         console.log("Fever history updated: " + response.message);
                       },
-                      error: function(jXHR, textStatus, errorThrown) {
+                      error: function (jXHR, textStatus, errorThrown) {
                         alert("Error updating fever history: " + errorThrown);
                       }
                     });
                   }
 
                   // On page load, retrieve the existing fever history selection and pre-check the corresponding radio button.
-                  $(document).ready(function() {
+                  $(document).ready(function () {
                     $.ajax({
                       url: base_url + "APIs/opd/updateFeverHistorySelection.php",
                       type: "GET",
@@ -385,12 +399,12 @@ include __DIR__ . '/php/fun-opd.php';
                         client: "<?= $code ?>",
                         service: "<?= $service ?>"
                       },
-                      success: function(response) {
+                      success: function (response) {
                         if (response.status === 'success' && response.selected !== null) {
                           $("input[name='fever_history'][id='pcm" + response.selected + "']").prop("checked", true);
                         }
                       },
-                      error: function(jXHR, textStatus, errorThrown) {
+                      error: function (jXHR, textStatus, errorThrown) {
                         console.log("Error retrieving fever history selection: " + errorThrown);
                       }
                     });
@@ -399,8 +413,8 @@ include __DIR__ . '/php/fun-opd.php';
 
               </div>
               <button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
-                data-bs-target="#v-GroupName6Div" type="button" role="tab"
-                aria-controls="v-GroupName6Div" aria-selected="false">
+                data-bs-target="#v-GroupName6Div" type="button" role="tab" aria-controls="v-GroupName6Div"
+                aria-selected="false">
                 Statut d'enregistrement,Etat Gravidique <br>
                 Resultat Ex Parasitologique (TDR ou GE)
               </button>
@@ -430,17 +444,17 @@ include __DIR__ . '/php/fun-opd.php';
                         "&client=" + client +
                         "&service=" + service +
                         "&type=radio",
-                      success: function(response) {
+                      success: function (response) {
                         console.log("Outcome selection updated: " + response.message);
                       },
-                      error: function(jXHR, textStatus, errorThrown) {
+                      error: function (jXHR, textStatus, errorThrown) {
                         alert("Error updating outcome selection: " + errorThrown);
                       }
                     });
                   }
 
                   // On page load, retrieve the existing outcome selection and pre-check the corresponding radio button.
-                  $(document).ready(function() {
+                  $(document).ready(function () {
                     $.ajax({
                       url: base_url + "APIs/opd/updateOutcomeSelection.php",
                       type: "GET",
@@ -448,31 +462,29 @@ include __DIR__ . '/php/fun-opd.php';
                         "&date=" + "<?= $date_opd ?>" +
                         "&client=" + "<?= $code ?>" +
                         "&service=" + "<?= $service ?>",
-                      success: function(response) {
+                      success: function (response) {
                         if (response.status === 'success' && response.selected !== null) {
                           $("input[name='outcome_selection'][id='pcm" + response.selected + "']").prop("checked", true);
                         }
                       },
-                      error: function(jXHR, textStatus, errorThrown) {
+                      error: function (jXHR, textStatus, errorThrown) {
                         console.log("Error retrieving outcome selection: " + errorThrown);
                       }
                     });
                   });
                 </script>
               </div>
-              <a href="../new.php?client_id=<?= $code ?>" target="_blank"
-                class="btn btn-success mb-1">Historique </a>
+              <a href="../new.php?client_id=<?= $code ?>" target="_blank" class="btn btn-success mb-1">Historique </a>
             </div>
-            <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent"
-              style="width: 80%;">
+            <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 80%;">
               <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                 aria-labelledby="v-pills-home-tab">
                 <?php
                 require_once __DIR__ . '/../app/views/manage_consult.php';
                 ?>
               </div>
-              <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
-                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;">
+              <div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel" aria-labelledby="v-GroupName2Div-tab"
+                style="height: 220px;">
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-4 ">
@@ -500,11 +512,11 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function(response) {
+                              success: function (response) {
                                 console.log("TB screening updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating TB screening: " +
                                   errorThrown);
                               }
@@ -512,7 +524,7 @@ include __DIR__ . '/php/fun-opd.php';
                           }
 
                           // On page load, retrieve the existing TB screening selection and pre-check the radio button.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateTBSelection.php",
                               type: "GET",
@@ -520,7 +532,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='tb_selection'][id='pcm" +
@@ -528,7 +540,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving TB screening selection: " +
@@ -543,8 +555,8 @@ include __DIR__ . '/php/fun-opd.php';
                   </div>
                 </section>
               </div>
-              <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
-                aria-labelledby="v-GroupName2Div-tab" style="height: 220px;"> <br>
+              <div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel" aria-labelledby="v-GroupName2Div-tab"
+                style="height: 220px;"> <br>
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-4">
@@ -578,11 +590,11 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function(response) {
+                              success: function (response) {
                                 console.log("HIV selection updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating HIV selection: " +
                                   errorThrown);
                               }
@@ -590,7 +602,7 @@ include __DIR__ . '/php/fun-opd.php';
                           }
 
                           // On page load, retrieve the existing HIV screening selection and pre-check the radio button.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateHIVSelection.php",
                               type: "GET",
@@ -598,7 +610,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   // Pre-check the radio button corresponding to the selected indicator.
@@ -607,7 +619,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving HIV selection: " +
@@ -621,8 +633,8 @@ include __DIR__ . '/php/fun-opd.php';
                   </div>
                 </section>
               </div>
-              <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
-                aria-labelledby="v-GroupName3Div-tab" style="height: 220px;">
+              <div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel" aria-labelledby="v-GroupName3Div-tab"
+                style="height: 220px;">
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-4">
@@ -651,11 +663,11 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function(response) {
+                              success: function (response) {
                                 console.log("Eye screening updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating Eye screening: " +
                                   errorThrown);
                               }
@@ -663,7 +675,7 @@ include __DIR__ . '/php/fun-opd.php';
                           }
 
                           // On page load, retrieve the existing Eye screening selection and pre-check the radio button.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateEyeSelection.php",
                               type: "GET",
@@ -671,7 +683,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='eye_selection'][id='pcm" +
@@ -679,7 +691,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Eye screening selection: " +
@@ -693,8 +705,8 @@ include __DIR__ . '/php/fun-opd.php';
                   </div>
                 </section>
               </div>
-              <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                aria-labelledby="v-GroupName4Div-tab" style="height: 220px;">
+              <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel" aria-labelledby="v-GroupName4Div-tab"
+                style="height: 220px;">
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-4">
@@ -702,8 +714,8 @@ include __DIR__ . '/php/fun-opd.php';
                         <summary>
                           Dépistage IST :<br>
                           Positif (PRESISE IST &nbsp;
-                          <input type="text" id="ist_comment"
-                            placeholder="Type IST details" style="width:140px;" onblur="if(this.value.trim() != '') {
+                          <input type="text" id="ist_comment" placeholder="Type IST details" style="width:140px;"
+                            onblur="if(this.value.trim() != '') {
                                                 $('#pcm13').prop('checked', true);
                                                 updateISTSelection(13, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                             }" />
@@ -736,11 +748,11 @@ include __DIR__ . '/php/fun-opd.php';
                                 comment: comment,
                                 type: "radio"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 console.log("IST screening updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating IST screening: " +
                                   errorThrown);
                               }
@@ -749,7 +761,7 @@ include __DIR__ . '/php/fun-opd.php';
 
                           // On page load, retrieve the existing IST screening selection and pre-check the radio button.
                           // If indicator 13 is selected and a comment exists, populate the input box.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateISTSelection.php",
                               type: "GET",
@@ -759,7 +771,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='ist_selection'][id='pcm" +
@@ -772,7 +784,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   }
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving IST screening selection: " +
@@ -815,12 +827,12 @@ include __DIR__ . '/php/fun-opd.php';
                                 service: service,
                                 type: "radio"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 console.log(
                                   "Nutrition screening updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating Nutrition screening: " +
                                   errorThrown);
                               }
@@ -828,7 +840,7 @@ include __DIR__ . '/php/fun-opd.php';
                           }
 
                           // On page load, retrieve the existing Nutrition screening selection and pre-check the radio button.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateNutritionSelection.php",
                               type: "GET",
@@ -838,7 +850,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='nutrition_selection'][id='pcm" +
@@ -846,7 +858,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Nutrition screening selection: " +
@@ -860,8 +872,8 @@ include __DIR__ . '/php/fun-opd.php';
                   </div>
                 </section>
               </div>
-              <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
-                aria-labelledby="v-GroupName5Div-tab" style="height: 220px;">
+              <div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel" aria-labelledby="v-GroupName5Div-tab"
+                style="height: 220px;">
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-4">
@@ -869,8 +881,8 @@ include __DIR__ . '/php/fun-opd.php';
                         <summary>
                           Depistage NCDs/Screening NCDs:<br>
                           Positif (préciser NCD &nbsp;
-                          <input type="text" id="ncd_comment"
-                            placeholder="Type NCD details" style="width:140px;" onblur="if(this.value.trim()!=''){ 
+                          <input type="text" id="ncd_comment" placeholder="Type NCD details" style="width:140px;"
+                            onblur="if(this.value.trim()!=''){ 
                                                   $('#pcm31').prop('checked', true); 
                                                   updateNCDsSelection(31, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                               }" />
@@ -903,11 +915,11 @@ include __DIR__ . '/php/fun-opd.php';
                                 comment: comment,
                                 type: "radio"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 console.log("NCDs selection updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating NCDs selection: " +
                                   errorThrown);
                               }
@@ -916,7 +928,7 @@ include __DIR__ . '/php/fun-opd.php';
 
                           // On page load, retrieve the existing NCDs screening selection and pre-check the radio button,
                           // and if the selection is 31, fill the input box with the stored comment.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateNCDsSelection.php",
                               type: "GET",
@@ -926,7 +938,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='ncd_selection'][id='pcm" +
@@ -939,7 +951,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   }
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving NCDs selection: " +
@@ -953,8 +965,8 @@ include __DIR__ . '/php/fun-opd.php';
                   </div>
                 </section>
               </div>
-              <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
-                aria-labelledby="v-GroupName6Div-tab" style="height: 220px;">
+              <div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel" aria-labelledby="v-GroupName6Div-tab"
+                style="height: 220px;">
                 <section class="questions">
                   <div class="row">
                     <div class="col-md-4">
@@ -986,12 +998,12 @@ include __DIR__ . '/php/fun-opd.php';
                                 service: service,
                                 type: "radio"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 console.log(
                                   "Registration status updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating registration status: " +
                                   errorThrown);
                               }
@@ -999,7 +1011,7 @@ include __DIR__ . '/php/fun-opd.php';
                           }
 
                           // On page load, retrieve the existing registration status and pre-check the radio button.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateStatusEnregistrement.php",
                               type: "GET",
@@ -1009,7 +1021,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='status_selection'][id='pcm" +
@@ -1017,7 +1029,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving registration status: " +
@@ -1055,12 +1067,12 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&client=" + client +
                                 "&service=" + service +
                                 "&type=radio",
-                              success: function(response) {
+                              success: function (response) {
                                 console.log(
                                   "Gravidique selection updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating Gravidique selection: " +
                                   errorThrown);
                               }
@@ -1068,7 +1080,7 @@ include __DIR__ . '/php/fun-opd.php';
                           }
 
                           // On page load, retrieve the existing Gravidique selection and pre-check the radio button.
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateGravidiqueSelection.php",
                               type: "GET",
@@ -1076,7 +1088,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 "&date=" + "<?= $date_opd ?>" +
                                 "&client=" + "<?= $code ?>" +
                                 "&service=" + "<?= $service ?>",
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='gravidique_selection'][id='pcm" +
@@ -1084,7 +1096,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   ).prop("checked", true);
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Gravidique selection: " +
@@ -1100,8 +1112,8 @@ include __DIR__ . '/php/fun-opd.php';
                         <summary>
                           Resultat Ex Parasitologique (TDR ou GE):<br>
                           Positif (with details &nbsp;
-                          <input type="text" id="ex_paras_comment"
-                            placeholder="Type details" style="width:140px;" onblur="if(this.value.trim() != '') {
+                          <input type="text" id="ex_paras_comment" placeholder="Type details" style="width:140px;"
+                            onblur="if(this.value.trim() != '') {
                                                   $('#pcm38').prop('checked', true);
                                                   updateExParasitologiqueSelection(46, '<?= $date_opd ?>', '<?= $code ?>', '<?= $service ?>', this.value);
                                               }" />
@@ -1131,19 +1143,19 @@ include __DIR__ . '/php/fun-opd.php';
                                 comment: comment,
                                 type: "radio"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 console.log(
                                   "Ex Parasitologique selection updated: " +
                                   response.message);
                               },
-                              error: function(jXHR, textStatus, errorThrown) {
+                              error: function (jXHR, textStatus, errorThrown) {
                                 alert("Error updating Ex Parasitologique selection: " +
                                   errorThrown);
                               }
                             });
                           }
 
-                          $(document).ready(function() {
+                          $(document).ready(function () {
                             $.ajax({
                               url: base_url + "APIs/opd/updateExParasitologiqueSelection.php",
                               type: "GET",
@@ -1153,7 +1165,7 @@ include __DIR__ . '/php/fun-opd.php';
                                 client: "<?= $code ?>",
                                 service: "<?= $service ?>"
                               },
-                              success: function(response) {
+                              success: function (response) {
                                 if (response.status === 'success' &&
                                   response.selected !== null) {
                                   $("input[name='ex_parasitologique'][id='pcm" +
@@ -1166,7 +1178,7 @@ include __DIR__ . '/php/fun-opd.php';
                                   }
                                 }
                               },
-                              error: function(jXHR, textStatus,
+                              error: function (jXHR, textStatus,
                                 errorThrown) {
                                 console.log(
                                   "Error retrieving Ex Parasitologique selection: " +
@@ -1180,8 +1192,8 @@ include __DIR__ . '/php/fun-opd.php';
                   </div>
                 </section>
               </div>
-              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
-                aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
+              <div class="tab-pane fade" id="v-pills-settings" role="tabpanel" aria-labelledby="v-pills-settings-tab"
+                style="height: 220px;">...</div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
