@@ -152,7 +152,7 @@
             try {
               const data = JSON.parse(text);
               if (data.success) {
-                showFeedback('✅ ' + data.message, 'success');
+                showFeedback('' + data.message, 'success');
               } else {
                 showFeedback('❌ ' + data.message, 'danger');
               }
@@ -199,7 +199,7 @@
 
     dpaDate.setDate(dpaDate.getDate() + 7); // always add 7 days
 
-    // ✅ Auto-handles next year rollover
+    //  Auto-handles next year rollover
     dpaInput.value = dpaDate.toISOString().split('T')[0];
 
     // Calculate Age Gestation in weeks
