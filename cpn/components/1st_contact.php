@@ -110,8 +110,6 @@ $client_id = $_GET['client_id'] ?? '';
           <label for="historyTable" class="form-label" style="font-size: small; font-weight: bold;">
             Patient History</label>
         </center>
-
-        <!-- patient history table -->
         <div style="max-height: 200px; overflow-y: auto;">
           <table id="historyTable" class="table table-bordered table-sm bg-white mb-0">
             <thead class="thead-light" style="position: sticky; top: 0; background-color: white; z-index: 1;">

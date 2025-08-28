@@ -22,8 +22,8 @@
             <details>
               <summary>
                 Si positive, femme deja sous ARV<br>
-                P <input type="radio" name="arv" value="1">
-                N <input type="radio" name="arv" value="0"><br>
+                N <input type="radio" name="arv" value="0">
+                P <input type="radio" name="arv" value="1"><br>
               </summary>
             </details><br>
 
@@ -41,10 +41,10 @@
             <details>
               <summary>
                 Refere dans le service de PMTCT<br>
-                 
+                    <label for="tmptcp">no</label>
+                <input type="radio" name="tmptcp" value="0">
                 <label for="tmptcp">Yes</label>
-                <input type="radio" name="tmptcp" id="tmptct" value="1">
-                no <input type="radio" name="tmptcp" value="0"><br>
+                <input type="radio" name="tmptcp" id="tmptct" value="1"><br>
               </summary>
             </details><br>
 
@@ -62,8 +62,8 @@
             <details>
               <summary>
                 2 eme test HIV<br>
-                N <input type="radio" name="second_test" value="1">
-                P <input type="radio" name="second_test" value="0"><br>
+                N <input type="radio" name="second_test" value="0">
+                P <input type="radio" name="second_test" value="1"><br>
                 <input type="date" class="form-control" name="second_test_date">
               </summary>
             </details>
