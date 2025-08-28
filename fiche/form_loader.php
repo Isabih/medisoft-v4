@@ -8,7 +8,7 @@
 
 <body>
    <?php
-   $products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' AND voucher_rssb != 0");
+   $products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date'  ");
    if (! $products1) {
       die('Could not get data: ' . mysqli_error($link));
    }
@@ -21,7 +21,9 @@
       <?php
       echo '<b style="color:#FFF;">DATE: </b><h6 style="color:#FFF;">' . $date . '</h6>';
       echo '<br>';
-      $products = mysqli_query($link, "SELECT COUNT(DISTINCT voucher_rssb) AS vns FROM orders WHERE  date ='$date' AND voucher_rssb != 0 ");
+      $products = mysqli_query($link, "SELECT COUNT(DISTINCT voucher_rssb) AS vns FROM orders WHERE  date ='$date'  
+       "
+   );
       if (! $products) {
          die('Could not get data: ' . mysqli_error($link));
       }
