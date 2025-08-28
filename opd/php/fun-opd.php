@@ -53,22 +53,40 @@ function check_box($link, $checked, $disabled, $code, $date, $service)
 
 function input_box($link, $ind_id, $code, $date, $width, $service)
 {
-    if (isset($code)) {
-        // include(__DIR__ . '/../link.php');
-        echo ' <input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
-                onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ' ,this.value,this.name,' . $code . ',false,' . $service . ')"';
-        $date = date('Y-m-d', strtotime($date)); // Convert to correct format
+    if (!isset($code)) return;
 
-        $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
-        $retval_select = mysqli_query($link, $select);
-        if ($qry_ret = mysqli_num_rows($retval_select) > 0) {
-            while ($rowselect = mysqli_fetch_array($retval_select, MYSQLI_ASSOC)) {
-                echo 'value="' . $rowselect['value'] . '"';
-            }
-        }
-        echo '/>';
+    $date = date('Y-m-d', strtotime($date)); // Correct date format
+    $value = '';
+    $readonly = '';
+    $warning = '';
+
+    // Get value from database
+    $select = "SELECT * FROM evaluations_old WHERE client_id='$code' AND date='$date' AND indicator_id=$ind_id AND service=$service";
+    $result = mysqli_query($link, $select);
+    if ($result && mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_array($result, MYSQLI_ASSOC);
+        $value = $row['value'];
     }
+
+    // BMI is auto-calculated, make it read-only
+    if ($ind_id == 46) {
+        $readonly = 'readonly style="background-color:#f2f2f2;border:1px dashed #aaa;"';
+    }
+
+    // Check for error passed via GET
+    if (isset($_GET['error_id']) && $_GET['error_id'] == $ind_id && isset($_GET['error_msg'])) {
+        $warning = '<br><span style="color:red;font-size:12px;">' . htmlspecialchars($_GET['error_msg']) . '</span>';
+    }
+
+    // Output input box
+    echo '<input type="text" style="width:' . $width . 'px;padding:2px;border-radius:5px;border:1px solid #92f;" size="1" id="pcm' . $ind_id . '" name="' . $ind_id . '" 
+        onchange="checkthis(this.type,' . date('Ymd', strtotime($date)) . ',this.value,this.name,' . $code . ',false,' . $service . ')" 
+        value="' . $value . '" ' . $readonly . ' />';
+    
+    // Output warning if exists
+    echo $warning;
 }
+
 
 function input_box_depistage($link, $ind_id, $code, $date, $width, $service)
 {
