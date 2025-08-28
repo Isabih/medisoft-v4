@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+  PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -158,17 +159,13 @@
 </head>
 
 <body bgcolor="">
-  <?php
-  $torder = 0;
-  $tot = 0;
-  $t = 0;
-  ?>
-  
-     <?php
-// include('link.php');
-
-// $p1 = $_GET['p1'] ?? date('Y-m-01');
-// $p2 = $_GET['p2'] ?? date('Y-m-d');
+<?php
+// Initialization
+$torder = 0;
+$tot = 0;
+$t = 0;
+$grand_total = 0;
+$i = 0;
 
 // Fetch HC and district once
 $med1 = "SELECT district, hc FROM address LIMIT 1";
@@ -177,18 +174,39 @@ $data = mysqli_fetch_assoc($res);
 $district = strtoupper($data['district']);
 $hc = strtoupper($data['hc']);
 
-$query = "SELECT o.item,o.type, SUM(o.quantity) AS total_qty,SUM(CASE WHEN i.insurance = 'MUSA' AND o.type = 'ambulance' THEN (o.quantity * o.unityp) / 10 ELSE (o.quantity * o.unityp)END) AS total_cost FROM orders o JOIN receipts r ON o.order_id = r.order_id JOIN patients p ON o.client_id = p.patient_id LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id LEFT JOIN insurances i ON ip.insu_id = i.id
-  WHERE o.date BETWEEN '$p1' AND '$p2' AND r.active NOT IN (0, 2) AND o.deleted = 0 AND r.deleted = 0   AND ( (p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR (p.insurance_id != 62 AND o.insured = 0)  )
-  GROUP BY o.item, o.type  ORDER BY o.type, o.item ASC";
-
-$result = mysqli_query($link, $query);
-if (!$result) {
-    die('Query failed: ' . mysqli_error($link));
+// Fetch debts info first
+$debt_clients = [];
+$debt_query = "SELECT client_id, SUM(paid) AS paid_total FROM dettes2 WHERE date BETWEEN '$p1' AND '$p2' GROUP BY client_id";
+$debt_result = mysqli_query($link, $debt_query);
+while ($row = mysqli_fetch_assoc($debt_result)) {
+    $debt_clients[$row['client_id']] = $row['paid_total']; // Only store paid amount for debt clients
 }
 
+// Fetch all relevant orders
+$query = "SELECT o.item, o.type, SUM(o.quantity) AS total_qty, o.client_id, SUM(
+    CASE 
+        WHEN i.insurance = 'MUSA' AND o.type = 'ambulance' 
+        THEN (o.quantity * o.unityp) / 10 
+        ELSE (o.quantity * o.unityp)
+    END
+) AS total_cost 
+FROM orders o 
+JOIN receipts r ON o.order_id = r.order_id 
+JOIN patients p ON o.client_id = p.patient_id 
+LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id 
+LEFT JOIN insurances i ON ip.insu_id = i.id 
+WHERE o.date BETWEEN '$p1' AND '$p2' 
+AND r.active NOT IN (0, 2) 
+AND o.deleted = 0 AND r.deleted = 0 
+AND ((p.insurance_id = 62 AND o.insured = 1 OR o.insured = 0) OR (p.insurance_id != 62 AND o.insured = 0))
+AND o.type NOT IN ('debts') 
+GROUP BY o.item, o.type, o.client_id 
+ORDER BY o.type, o.item ASC";
+$result = mysqli_query($link, $query);
+
+// Helper to get readable item names
 function get_item_name($link, $item, $type) {
     static $cache = [];
-
     if (isset($cache[$type][$item])) return $cache[$type][$item];
 
     switch ($type) {
@@ -207,11 +225,10 @@ function get_item_name($link, $item, $type) {
             $sql = "SELECT act AS name FROM acts WHERE act_id = '$item'";
             break;
         default:
-            $cache[$type][$item] = $item; // fallback: just use item
-            return $item;
+            return $item; // fallback
     }
 
-    $name = $item; // fallback
+    $name = $item;
     $res = mysqli_query($link, $sql);
     if ($res && ($row = mysqli_fetch_assoc($res))) {
         $name = $row['name'];
@@ -221,7 +238,7 @@ function get_item_name($link, $item, $type) {
     return $name;
 }
 
-
+// Header
 echo '<div style="position: absolute; background-color: #FFF; width: 561px; height: 734px; overflow: auto; left: 9px; top: 16px;">';
 echo '<table width="100%" border="1" cellpadding="2" cellspacing="1" style="font-size:15px; border-collapse: collapse;">';
 
@@ -236,35 +253,49 @@ echo "<tr bgcolor='#AAD5FF'><th colspan='4'>Du $p1 Au $p2</th></tr>";
 echo "<tr bgcolor='#CCCCCC'><td rowspan='2'><strong>No</strong></td><td colspan='3' align='center'><strong>PAID</strong></td></tr>";
 echo "<tr bgcolor='#CCCCCC'><td><strong>Item</strong></td><td><strong>Qtty</strong></td><td><strong>Total</strong></td></tr>";
 
-$grand_total = 0;
-$i = 0;
+// Track processed debt clients to avoid duplication
+$processed_debt_clients = [];
 
 while ($row = mysqli_fetch_assoc($result)) {
-    $i++;
-    $item_name = get_item_name($link, $row['item'], $row['type']);
-    $qty = round($row['total_qty']);
-    $cost = round($row['total_cost'],2);
+    $client_id = $row['client_id'];
 
-    $grand_total += round($cost,2);
+    // Handle clients with debts
+    if (isset($debt_clients[$client_id]) && !in_array($client_id, $processed_debt_clients)) {
+        $i++;
+        $paid_amount = round($debt_clients[$client_id], 2);
+        $grand_total += $paid_amount;
+        echo "<tr>
+            <td><center>$i</center></td>
+            <td><strong>Remboursement</strong></td>
+            <td><center>1</center></td>
+            <td><center><strong>" . number_format($paid_amount, 2) . "</strong></center></td>
+        </tr>";
+        $processed_debt_clients[] = $client_id;
+    }
 
+    // For non-debt clients, show itemized
+    if (!isset($debt_clients[$client_id])) {
+        $i++;
+        $item_name = get_item_name($link, $row['item'], $row['type']);
+        $qty = round($row['total_qty']);
+        $cost = round($row['total_cost'], 2);
+        $grand_total += $cost;
 
-    echo "<tr>
-    <td><center>$i</center></td>
-    <td>$item_name</td>
-    <td><center>$qty</center></td>
-    <td><center><strong>". number_format( $cost,2) ."</strong></center></td>
-    </tr>";
+        echo "<tr>
+            <td><center>$i</center></td>
+            <td>$item_name</td>
+            <td><center>$qty</center></td>
+            <td><center><strong>" . number_format($cost, 2) . "</strong></center></td>
+        </tr>";
+    }
 }
 
-// Show totals
-// echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL en Caisse</th><td></td><td><strong><center>$grand_total</center></strong></td></tr>";
-echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL en Caisse</th><td></td><td><strong><center>" . number_format($grand_total, 2) . "</center></strong></td>  </tr>";
-
-// echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL</th><td></td><td><strong><center>$grand_total  </center></strong></td></tr>";
+// Totals
+echo "<tr bgcolor='#CCCCCC'><th colspan='2'>TOTAL en Caisse</th><td></td><td><strong><center>" . number_format($grand_total, 2) . "</center></strong></td></tr>";
 
 echo "</table>";
 
-// Footer section
+// Footer
 echo <<<HTML
 <h3>Nom, prenom et Signature du caissiere</h3>
 ............................................................<br />
@@ -278,11 +309,7 @@ echo <<<HTML
 </div>
 HTML;
 ?>
-
-  </div>
-  <br />
-  </div>
-  </div>
 </body>
+
 
 </html>
