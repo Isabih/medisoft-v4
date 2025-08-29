@@ -227,10 +227,10 @@ include __DIR__ . '/php/fun-opd.php';
 								require_once __DIR__ . '/components/1st_contact.php'; ?>
 							</div>
 							<!-- <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-                                aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
-                                <?php
-																require_once __DIR__ . '/components/other_contact.php'; ?>
-                            </div> -->
+									aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
+									<?php
+									require_once __DIR__ . '/components/other_contact.php'; ?>
+							</div> -->
 							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
 								aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
 								<?php
