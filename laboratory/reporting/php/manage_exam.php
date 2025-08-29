@@ -18,8 +18,10 @@ function title()
     <td>Client ID</td>
     <td>D.O.B</td>
     <td>Age</td>
-    <td>District / Sector</td>
-    <td>Cellule / Village</td>
+    <td>District </td>
+    <td>Sector</td>
+    <td>Cellule</td>
+    <td>Village</td>
     <td>Telephone</td>
     <td>Diagnostic</td>
     <td>Plaint</td>
@@ -39,7 +41,7 @@ function exrep3($link, $choice, $date1, $date2)
 
   $exrep = mysqli_query($link, "SELECT DISTINCT date FROM lab_results WHERE exam_id=$choice AND date BETWEEN '$date1' AND '$date2' ORDER BY date ASC");
   while ($rowdate = mysqli_fetch_array($exrep, MYSQLI_ASSOC)) {
-    echo '<tr><td colspan="15" style="text-align:center;"><b><i><font size="+1">' . $dat = $rowdate['date'] . '</font></i></b></td></tr>';
+    echo '<tr><td colspan="16" style="text-align:center;"><b><i><font size="+1">' . $dat = $rowdate['date'] . '</font></i></b></td></tr>';
     $products = mysqli_query($link, "SELECT lr.exam_id, lr.client_id, lr.date, lr.time, beneficiary, sex, age, lab_tech, test_id, i.insurance, categorie, sector, cellule, village, tel 
     FROM lab_results lr, patients p
     LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
@@ -143,7 +145,7 @@ function client_identite($row, $i, $link)
   echo '<td>' . $years . '</td>';
   echo ' <td>';
 
-  echo '<b>( ';
+  echo '<b> ';
   $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
 
   if (!$retval_las) {
@@ -151,7 +153,21 @@ function client_identite($row, $i, $link)
   }
 
   while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
-    echo $rowlas['district'] . ' / : ' . $rowlas['sector'] . ')';
+    echo $rowlas['district']  ;
+  }
+
+  echo '</td>';
+  echo ' <td>';
+
+  echo '<b> ';
+  $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
+
+  if (!$retval_las) {
+    die('Could not get data: ' . mysqli_error($link));
+  }
+
+  while ($rowlas = mysqli_fetch_array($retval_las, MYSQLI_ASSOC)) {
+    echo  $rowlas['sector'] ;
   }
 
   echo '</td>';
@@ -163,13 +179,17 @@ function client_identite($row, $i, $link)
 
     $cell = $row['cell'];
   }
+  echo '<b>'. $cell .'</b>';
+  echo '</td>';
+  echo '<td>';
+
   $query1 = mysqli_query($link, "SELECT village  FROM villages WHERE village_id=$village");
 
   while ($row1 = mysqli_fetch_array($query1, MYSQLI_ASSOC)) {
 
     $vill = $row1['village'];
   }
-  echo '<b>( ' . $cell . ' / ' . $vill . ')';
+  echo '<b>' . $vill  ;
   '</td>';
   echo '<td>' . $pol . '</td>';
   echo '<td>';
