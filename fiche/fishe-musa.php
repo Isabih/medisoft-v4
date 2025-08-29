@@ -23,6 +23,7 @@
   </style>
 </head>
 
+
 <body style="background-image:url(../img/31.jpg);">
   <?php
   //include(__DIR__ . '/link.php');
@@ -1147,7 +1148,7 @@
           $i++;
           echo '<b>&nbsp;' . $i . '-' . $row['description'] . '</b>';
 
-          $pducts = "SELECT * FROM posologies WHERE posologie.prod_id=$itx AND posologies.client_id=$id AND date='$date'";
+          $pducts = "SELECT * FROM posologies WHERE posologies.prod_id=$itx AND posologies.client_id=$id AND date='$date'";
           $rval = mysqli_query($link, $pducts);
           if (! $rval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -1169,7 +1170,7 @@
       <center>
         <?php
         if (!empty($id)) {
-          $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1";
+          $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
           $retval = mysqli_query($link, $products);
           if (! $retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -1193,7 +1194,7 @@
       <center>
         <?php
         if (!empty($id)) {
-          $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted = 0";
+          $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
           $retval = mysqli_query($link, $products);
           if (! $retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -1216,7 +1217,7 @@
     <th>
       <center><!--<br/>--><?php
                           if (!empty($id)) {
-                            $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND deleted = 0";
+                            $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
                             $retval = mysqli_query($link, $products);
                             if (! $retval) {
                               die('Could not get data: ' . mysqli_error($link));
@@ -1241,7 +1242,7 @@
       $amb = 0;
       $amb_not = 0;
       if (!empty($id)) {
-        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND deleted = 0 ";
+        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.deleted = 0 ";
         $retval = mysqli_query($link, $products);
         if (! $retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -1300,7 +1301,7 @@
           if (!empty($id)) {
             $qttya = 0;
             $unitpa = 0;
-            $products = "SELECT * FROM orders WHERE client_id=$id AND type='ambulance' AND date='$date'";
+            $products = "SELECT * FROM orders WHERE client_id=$id AND type='ambulance' AND date='$date' AND deleted = 0";
             $retval = mysqli_query($link, $products);
             if (! $retval) {
               die('Could not get data: ' . mysqli_error($link));
@@ -1384,7 +1385,7 @@
                 $tm = 0;
                 $ttm = 0;
                 $tma = 0;
-                $products = "SELECT unityp FROM orders WHERE client_id='$id' AND type='TM' AND date='$date' ";
+                $products = "SELECT unityp FROM orders WHERE client_id='$id' AND type='TM' AND date='$date' AND deleted = 0";
                 $retval = mysqli_query($link, $products);
                 if (! $retval) {
                   die('Could not get data: ' . mysqli_error($link));
@@ -1393,7 +1394,7 @@
                   $tm = $row['unityp'];
                 }
                 /////////////
-                $products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date'";
+                $products = "SELECT unityp,quantity FROM orders WHERE client_id='$id' AND type='ambulance' AND date='$date' AND deleted = 0";
                 $retval = mysqli_query($link, $products);
                 if (! $retval) {
                   die('Could not get data: ' . mysqli_error($link));
