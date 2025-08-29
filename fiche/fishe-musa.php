@@ -137,7 +137,7 @@
             LEFT JOIN patients p ON c.client_id = p.patient_id
             LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
             LEFT JOIN insurances i ON ip.insu_id = i.id
-            WHERE c.client_id=$id";
+            WHERE c.client_id=$id AND i.insurance = 'MUSA' ";
            // $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
             $retval = mysqli_query($link, $section);
             if (! $retval) {
@@ -591,18 +591,28 @@
     ?>
     <div style="background-color:#CCC;text-align:left;"><strong>DIAGNOSIS/DIAGNOSTIC</strong></div>
     <?php
-    if (!empty($id)) {
-      $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date'";
-      $retval = mysqli_query($link, $products);
-      if (! $retval) {
+if (!empty($id)) {
+    $products = "SELECT * FROM diag_client, diags 
+                 WHERE diag_client.diag_id = diags.id 
+                 AND diag_client.client_id = $id 
+                 AND diag_client.date = '$date'";
+    $retval = mysqli_query($link, $products);
+    
+    if (!$retval) {
         die('Could not get data: ' . mysqli_error($link));
-      }
-      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-        $nurses = $row['user'];
-        echo '<i><b>&nbsp;&nbsp;&nbsp;- <font color="blue">' . $row['english'] . '</font></b></i><br>';
-      }
     }
-    ?>
+
+    $diagnostics = [];
+    while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+        $diagnostics[] = '<font color="blue">' . $row['english'] . '</font>';
+    }
+
+    if (!empty($diagnostics)) {
+        echo '<i><b>&nbsp;&nbsp;&nbsp;- ' . implode('; ', $diagnostics) . '</b></i><br>';
+    }
+}
+?>
+
     <table border="1">
       <tr style="border:2px solid #000;">
         <th colspan="2" style="width:75%">Description</th>
@@ -691,13 +701,14 @@
       $i = 0;
       $total = 0;
       if (!empty($id)) {
-        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date'";
+        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.deleted = 0";
         $retval = mysqli_query($link, $products);
         if (! $retval) {
           die('Could not get data: ' . mysqli_error($link));
         }
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $i++;
+          
           $unitpl = $row['unityp'];
           $itm = $row['item'];
           $qttyl = $row['quantity'];
@@ -758,7 +769,7 @@
       <center><b>
           <?php
           if (!empty($id)) {
-            $products = "SELECT * FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date'";
+            $products = "SELECT * FROM orders WHERE client_id=$id AND type='laboratoire' AND date='$date' AND deleted = 0";
             $retval = mysqli_query($link, $products);
             if (! $retval) {
               die('Could not get data: ' . mysqli_error($link));
@@ -1105,7 +1116,8 @@
       </center>
     </th>
     <th>
-      <center><!--<br>--><?php
+      <center><!--<br>-->
+      <?php
                           if (!empty($id)) {
                             $products = "SELECT * FROM orders WHERE client_id=$id AND (type='consommable' OR type='soins') AND date='$date'";
                             $retval = mysqli_query($link, $products);
@@ -1137,7 +1149,7 @@
       $a = 0;
       $b = 0;
       if (!empty($id)) {
-        $products = "SELECT * FROM orders,products WHERE orders.item=products.prod_id AND orders.client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1";
+        $products = "SELECT * FROM orders,products WHERE orders.item=products.prod_id AND orders.client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1 AND orders.deleted = 0";
         $retval = mysqli_query($link, $products);
         if (! $retval) {
           die('Could not get data: ' . mysqli_error($link));
