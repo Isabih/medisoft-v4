@@ -13,7 +13,8 @@
       die('Could not get data: ' . mysqli_error($link));
    }
    while ($row1 = mysqli_fetch_array($products1, MYSQLI_ASSOC)) {
-      include(__DIR__ . '/fishe-musa_pdf.php');
+      include(__DIR__ . '/fishe-musa.php');
+      // include(__DIR__ . '/fishe-musa_pdf.php');
       echo '<b><hr></b>';
    }
    ?>
