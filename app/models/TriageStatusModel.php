@@ -15,6 +15,7 @@ class TriageStatusModel
             SELECT
                 c.client_id,
                 c.date,
+                c.token_start,
                 s.service,
                 p.beneficiary,
                 p.age AS birth_date,
@@ -23,8 +24,8 @@ class TriageStatusModel
             INNER JOIN patients p ON p.patient_id = c.client_id
             LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
             LEFT JOIN services s ON s.id = c.service_id
-            WHERE c.date BETWEEN ? AND ?
-            ORDER BY c.date DESC ";
+            WHERE c.token_start BETWEEN ? AND ?
+            ORDER BY c.token_start DESC ";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([$fromDate, $toDate]);
