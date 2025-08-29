@@ -1369,7 +1369,7 @@ if (!empty($id)) {
     <th>
       <?php
       if (!empty($id)) {
-        $products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+        $products = "SELECT ref FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
         if (! $retval) {
           die('Could not get data: ' . mysqli_error($link));
