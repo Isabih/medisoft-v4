@@ -93,19 +93,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 // 3. Initial load: get today's plaintes or fallback to last available date
 $initial = [];
 
-// Try today's plaintes
-$sql = "SELECT DISTINCT p.plainte
-        FROM evaluations evo
-        LEFT JOIN plaintes p ON evo.value = p.id
-        WHERE evo.client_id = ? AND evo.date = ? AND evo.pcmid = ?
-        ORDER BY p.plainte ASC";
-$stmt = mysqli_prepare($link, $sql);
-mysqli_stmt_bind_param($stmt, "ssi", $code, $date_sql, $ind_id);
-mysqli_stmt_execute($stmt);
-$res = mysqli_stmt_get_result($stmt);
-while ($row = mysqli_fetch_assoc($res)) {
-  $initial[] = $row['plainte'];
+if (empty($initial)) {
+  $sql = "SELECT DISTINCT p.plainte
+            FROM evaluations evo
+            LEFT JOIN plaintes p ON evo.value = p.id
+            WHERE evo.client_id = ? AND evo.pcmid = ? AND evo.date = ?
+            ORDER BY p.plainte ASC";
+  
+  $stmt = mysqli_prepare($link, $sql);
+  if (!$stmt) {
+    die("Prepare failed: " . mysqli_error($link));
+  }
+
+  // Update type string to match parameters
+  if (!mysqli_stmt_bind_param($stmt, "sis", $code, $ind_id, $date_sql)) {
+    die("Bind failed: " . mysqli_stmt_error($stmt));
+  }
+
+  if (!mysqli_stmt_execute($stmt)) {
+    die("Execute failed: " . mysqli_stmt_error($stmt));
+  }
+
+  $res = mysqli_stmt_get_result($stmt);
+  if (mysqli_num_rows($res) === 0) {
+    // echo "No plaintes found.";
+  }
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
 }
+
 
 // Fallback if no plaintes today
 if (empty($initial)) {
