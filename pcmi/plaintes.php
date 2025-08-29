@@ -113,19 +113,17 @@ if (empty($initial)) {
             FROM evaluations evo
             LEFT JOIN plaintes p ON evo.value = p.id
             WHERE evo.client_id = ? AND evo.pcmid = ?
-            AND evo.date = (
-                SELECT MAX(date)
-                FROM evaluations
-                WHERE client_id = ? AND pcmid = ?
-            )
+            AND evo.date = ?
+
             ORDER BY p.plainte ASC";
-  $stmt = mysqli_prepare($link, $sql);
-  mysqli_stmt_bind_param($stmt, "sisi", $code, $ind_id, $code, $ind_id);
-  mysqli_stmt_execute($stmt);
-  $res = mysqli_stmt_get_result($stmt);
-  while ($row = mysqli_fetch_assoc($res)) {
-    $initial[] = $row['plainte'];
-  }
+
+            $stmt = mysqli_prepare($link, $sql);
+            mysqli_stmt_bind_param($stmt, "sis", $code, $date_sql, $ind_id);
+            mysqli_stmt_execute($stmt);
+            $res = mysqli_stmt_get_result($stmt);
+            while ($row = mysqli_fetch_assoc($res)) {
+              $initial[] = $row['plainte'];
+            }
 }
 function getInitialPlaintes(mysqli $link,  $code,  $date_sql,  $ind_id): array
 {
