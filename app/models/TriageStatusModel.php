@@ -13,19 +13,21 @@ class TriageStatusModel
     {
         $sql = "
             SELECT
-                c.client_id,
-                c.date,
-                c.token_start,
-                s.service,
-                p.beneficiary,
-                p.age AS birth_date,
-                up.upid
-            FROM clientts c
-            INNER JOIN patients p ON p.patient_id = c.client_id
-            LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
-            LEFT JOIN services s ON s.id = c.service_id
-            WHERE c.token_start BETWEEN ? AND ?
-            ORDER BY c.token_start DESC ";
+            c.client_id,
+            c.date,
+            c.token_start,
+            c.token_end,
+            s.service,
+            p.beneficiary,
+            p.age AS birth_date,
+            up.upid
+        FROM clientts c
+        INNER JOIN patients p ON p.patient_id = c.client_id
+        LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
+        LEFT JOIN services s ON s.id = c.service_id
+        WHERE c.date BETWEEN ? AND ? AND c.token_end IS NULL
+        ORDER BY c.date DESC
+             ";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([$fromDate, $toDate]);
