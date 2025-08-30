@@ -33,19 +33,19 @@ $client_id = $_GET['client_id'] ?? '';
   <title>Health Info Form</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
   <style>
-    .feedback { margin-top: 10px; }
+    .feedback {
+      margin-top: 10px;
+    }
   </style>
 </head>
 
 <body>
   <div class="container mt-4">
-    <!-- Hidden input to safely store client_id from PHP -->
-    <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id ?? '') ?>">
+    <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
 
     <form id="healthInfoForm">
       <section class="questions">
         <div class="row">
-          <!-- Conduct and MUAC -->
           <div class="col-md-4">
             <details open>
               <summary>
@@ -54,10 +54,15 @@ $client_id = $_GET['client_id'] ?? '';
                   <select name="contact" id="contact" class="form-control">
                     <option value="">-- Select Contact --</option>
                     <?php
-                      $contacts = ['1ere conduct', '2eme conduct', '3eme conduct', '4eme conduct', '5eme conduct', '6eme conduct', '7eme conduct', '8eme conduct'];
-                      foreach ($contacts as $contact) {
-                        echo "<option value=\"$contact\">$contact</option>";
+                    $contacts = ['1ere conduct', '2eme conduct', '3eme conduct', '4eme conduct', '5eme conduct', '6eme conduct', '7eme conduct', '8eme conduct'];
+
+                    foreach ($contacts as $contact) {
+                      $isDisabled = '';
+                      if (isset($savedContacts[$contact]) && $savedContacts[$contact] !== $today) {
+                        $isDisabled = 'disabled';
                       }
+                      echo "<option value=\"$contact\" $isDisabled>$contact</option>";
+                    }
                     ?>
                   </select>
                 </div>
@@ -69,7 +74,6 @@ $client_id = $_GET['client_id'] ?? '';
             </details>
           </div>
 
-          <!-- Risk Factors -->
           <div class="col-md-4">
             <details>
               <summary>
@@ -80,7 +84,6 @@ $client_id = $_GET['client_id'] ?? '';
             </details>
           </div>
 
-          <!-- Urinary & POFA -->
           <div class="col-md-4">
             <details>
               <summary>
@@ -101,11 +104,14 @@ $client_id = $_GET['client_id'] ?? '';
         </div>
       </section>
 
-      <!-- Patient History Table -->
+
       <div class="form-section mt-3">
         <center>
-          <label for="historyTable" class="form-label" style="font-size: small; font-weight: bold;">Patient History</label>
+          <label for="historyTable" class="form-label" style="font-size: small; font-weight: bold;">
+            Patient History</label>
         </center>
+
+        <!-- patient history table -->
         <div style="max-height: 200px; overflow-y: auto;">
           <table id="historyTable" class="table table-bordered table-sm bg-white mb-0">
             <thead class="thead-light" style="position: sticky; top: 0; background-color: white; z-index: 1;">
@@ -122,103 +128,140 @@ $client_id = $_GET['client_id'] ?? '';
         </div>
       </div>
 
+
       <div id="feedback" class="feedback"></div>
     </form>
   </div>
 
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const form = document.getElementById("healthInfoForm");
-      const feedback = document.getElementById("feedback");
-      const historyTableBody = document.querySelector("#historyTable tbody");
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const hiddenClientIdEl = document.getElementById("client_id");
-
-      // Prefer URL param, fall back to hidden input
-      const clientId =
-        urlParams.get("client_id")?.trim() ||
-        (hiddenClientIdEl ? hiddenClientIdEl.value.trim() : "");
-
-      // Prefer URL date, fall back to today (YYYY-MM-DD)
-      const currentDate =
-        urlParams.get("date")?.trim() ||
-        new Date().toISOString().slice(0, 10);
-
-      // Disable form if no client_id (date is safely defaulted)
-      if (!clientId) {
-        feedback.innerHTML = `<div class="alert alert-danger">❌ Missing client ID.</div>`;
-        form.querySelectorAll("input, select, textarea").forEach(el => el.disabled = true);
-        return;
+    document.addEventListener('DOMContentLoaded', function() {
+      const clientId = document.getElementById('client_id').value;
+      if (clientId) {
+        fetchSavedData(clientId); // From save_obstrestic.php
+        fetchPatientHistory(clientId); // From cpns_2_handler.php
       }
-
-      // Load patient history
-      function loadHistory() {
-        // IMPORTANT: your uploaded file is "cpn_2_handler.php" (no "s")
-        fetch(`http://localhost/hie/medisoft/app/api/cpn/cpn_2_handler.php?client_id=${encodeURIComponent(clientId)}`)
-          .then(response => response.json())
-          .then(data => {
-            historyTableBody.innerHTML = "";
-
-            if (!data || data.length === 0) {
-              historyTableBody.innerHTML =
-                `<tr><td colspan="5" class="text-center text-muted">No history found.</td></tr>`;
-              return;
-            }
-
-            data.forEach(row => {
-              historyTableBody.insertAdjacentHTML("beforeend", `
-                <tr>
-                  <td>${row.date || "-"}</td>
-                  <td>${row.contact || "-"}</td>
-                  <td>${row.risk || "-"}</td>
-                  <td>${row.pofa == 1 ? "Yes" : "No"}</td>
-                  <td>${row.urinary == 1 ? "Positive" : "Negative"}</td>
-                </tr>
-              `);
-            });
-          })
-          .catch(err => {
-            historyTableBody.innerHTML = `
-              <tr><td colspan="5" class="text-danger text-center">Error loading history.</td></tr>`;
-            console.error("Error fetching history:", err);
-          });
-      }
-
-      // Initial history load
-      loadHistory();
-
-      // Handle form submission (Insert or Update)
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        const formData = new FormData(form);
-        formData.append("client_id", clientId);
-        formData.append("date", currentDate);
-
-        fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
-          method: "POST",
-          body: formData,
-          // Accept JSON so PHP returns proper JSON
-          headers: { "Accept": "application/json" }
-        })
-          .then(response => response.json())
-          .then(result => {
-            if (result && result.success) {
-              feedback.innerHTML = `<div class="alert alert-success">✅ ${result.message}</div>`;
-              loadHistory();
-              form.reset();
-            } else {
-              const msg = (result && result.message) ? result.message : "Save failed.";
-              feedback.innerHTML = `<div class="alert alert-warning">⚠️ ${msg}</div>`;
-            }
-          })
-          .catch(error => {
-            feedback.innerHTML = `<div class="alert alert-danger">❌ Failed to save data.</div>`;
-            console.error("Save error:", error);
-          });
-      });
     });
+
+    document.addEventListener('change', function(e) {
+      const form = document.getElementById('healthInfoForm');
+      const formData = new FormData(form);
+      const data = {};
+
+      for (const [key, value] of formData.entries()) {
+        data[key] = value;
+      }
+
+      data.client_id = document.getElementById('client_id').value;
+
+      fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data)
+})
+.then(res => res.json())
+.then(response => {
+  console.log(response); // Log the entire response object
+  if (response.success) {
+    showFeedback('✅ ' + response.message, 'success');
+  } else {
+    showFeedback('❌ ' + response.message, 'danger');
+  }
+})
+.catch(error => {
+  console.error('Error during data save:', error);
+  showFeedback('❌ An error occurred while saving data. Please try again later.', 'danger');
+});
+
+    });
+
+    function fetchSavedData(clientId) {
+      fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.latest) {
+            refillForm(data.latest);
+          }
+          // NOTE: This one loads from save_obstrestic.php
+          if (data && data.history && Array.isArray(data.history)) {
+            populateSavedDataHistory(data.history); // Renamed to avoid clash
+          }
+        })
+        .catch(err => console.error('Error fetching data:', err));
+    }
+
+    function refillForm(data) {
+      document.getElementById('contact').value = data.contact || '';
+      document.getElementById('muac').value = data.muac || '';
+      document.getElementById('risk').value = data.risk || '';
+
+      if (data.urinary !== null) {
+        const radio = document.querySelector(`input[name="urinary"][value="${data.urinary}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      if (data.pofa !== null) {
+        const radio = document.querySelector(`input[name="pofa"][value="${data.pofa}"]`);
+        if (radio) radio.checked = true;
+      }
+    }
+
+    // ✅ From save_obstrestic.php history (uses date)
+    function populateSavedDataHistory(history) {
+      const tbody = document.querySelector('#historyTable tbody');
+      tbody.innerHTML = '';
+
+      history.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${row.date || ''}</td>
+        <td>${row.contact || ''}</td>
+        <td>${row.risk || ''}</td>
+        <td>${row.pofa == 1 ? 'Yes' : 'No'}</td>
+        <td>${row.urinary == 1 ? 'P' : 'N'}</td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Fetch history from cpns_2
+    function fetchPatientHistory(clientId) {
+      fetch(`http://localhost/hie/medisoft/app/api/cpn/cpn_2_handler.php?client_id=${clientId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && Array.isArray(data.history)) {
+            populatePatientHistory(data.history);
+          }
+        })
+        .catch(error => {
+          console.error('Error loading patient history:', error);
+        });
+    }
+
+    // Populate history from cpns_2 (uses created_at)
+    function populatePatientHistory(history) {
+      const tbody = document.querySelector('#historyTable tbody');
+      tbody.innerHTML = '';
+
+      history.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>${row.created_at || ''}</td>
+        <td>${row.contact || ''}</td>
+        <td>${row.risk || ''}</td>
+        <td>${row.pofa == 1 ? 'Yes' : 'No'}</td>
+        <td>${row.urinary == 1 ? 'Positive' : 'Negative'}</td>
+      `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showFeedback(message, type) {
+      const el = document.getElementById('feedback');
+      el.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+    }
   </script>
+
+
 </body>
+
 </html>
