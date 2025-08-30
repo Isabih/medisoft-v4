@@ -1,22 +1,9 @@
 <?php
-declare(strict_types=1);
-
 header('Content-Type: application/json');
+require_once __DIR__ . '/../../../link2.php';
 
-// --- DB bootstrap (tries link2.php first, then link.php) ---
-$paths = [
-    __DIR__ . '/../../../link2.php',
-    __DIR__ . '/../../../link.php',
-];
-$dbLoaded = false;
-foreach ($paths as $p) {
-    if (is_file($p)) { require_once $p; $dbLoaded = true; break; }
-}
-if (!$dbLoaded || !class_exists('Database')) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database bootstrap failed.']);
-    exit;
-}
+$database = new Database();
+$dbh = $database->connect();
 
 try {
     $method = $_SERVER['REQUEST_METHOD'];
