@@ -349,7 +349,8 @@ function handleFetchedDataa(data) {
   let nidaInput = document.getElementById("nida");
   let upidInput = document.getElementById("upid");
   let typeInput = document.getElementById("doctype");
-  let nameInput = document.getElementById("bene");
+  let fnameInput = document.getElementById("first_name");
+  let lnameInput = document.getElementById("last_name");
   let genderInput = document.getElementById("gender");
   let dayInput = document.getElementById("d");
   let monthInput = document.getElementById("m");
@@ -360,7 +361,8 @@ function handleFetchedDataa(data) {
       nidaInput,
       upidInput,
       typeInput,
-      nameInput,
+      fnameInput,
+      lnameInput,
       dayInput,
       monthInput,
       yearInput,
@@ -408,7 +410,8 @@ function handleFetchedDataa(data) {
   nidaInput.value = nid || "";
   upidInput.value = upi || "";
   typeInput.value = doctype || "";
-  nameInput.value = name || "";
+  fnameInput.value = name || "";
+  lnameInput.value = name || "";
 }
 
 function handleFetchedData(data) {
@@ -493,7 +496,8 @@ function handleFetchedDataUPID(data) {
   let nidaInput = document.getElementById("nida");
   let upidInput = document.getElementById("upid");
   let typeInput = document.getElementById("doctype");
-  let nameInput = document.getElementById("bene");
+  let fnameInput = document.getElementById("first_name");
+  let lnameInput = document.getElementById("last_name");
   let genderInput = document.getElementById("gender");
   let dayInput = document.getElementById("d");
   let monthInput = document.getElementById("m");
@@ -505,7 +509,8 @@ function handleFetchedDataUPID(data) {
       nidaInput,
       upidInput,
       typeInput,
-      nameInput,
+      fnameInput,
+      lnameInput,
       dayInput,
       monthInput,
       yearInput,
@@ -542,8 +547,11 @@ function handleFetchedDataUPID(data) {
   const nidApp = getIdentifierValue("NID_APPLICATION_NUMBER");
 
   // Extract name
-  const fullName = resource.name?.[0]
-    ? `${resource.name[0].given[0]} ${resource.name[0].family}`
+  const firstName = resource.name?.[0]
+    ? `${resource.name[0].family}`
+    : "N/A";
+  const lastName = resource.name?.[0]
+    ? `${resource.name[0].given[0]}`
     : "N/A";
 
   // Extract contact
@@ -572,7 +580,7 @@ function handleFetchedDataUPID(data) {
         Patient Details (via UPI)
       </div>
       <div class="card-body">
-        <h5 class="card-title">${fullName}</h5>
+        <h5 class="card-title">${firstName} ${lastName}</h5>
         <p class="card-text">
           <strong>UPI:</strong> ${upi}<br>
           <strong>NID:</strong> ${nid}<br>
@@ -613,7 +621,8 @@ function handleFetchedDataUPID(data) {
   nidaInput.value = nid || "";
   upidInput.value = upi || "";
   typeInput.value = doctype || "";
-  nameInput.value = `${fullName}` || "";
+  fnameInput.value = `${firstName}` || "";
+  lnameInput.value = `${lastName}` || "";
   phoneInput.value = `${phone}` || "";
 }
 
@@ -623,7 +632,8 @@ function handleFetchedDataFromNID(data) {
   let nidaInput = document.getElementById("nida");
   let upidInput = document.getElementById("upid");
   let typeInput = document.getElementById("doctype");
-  let nameInput = document.getElementById("bene");
+  let fnameInput = document.getElementById("first_name");
+  let lnameInput = document.getElementById("last_name");
   let genderInput = document.getElementById("gender");
   let dayInput = document.getElementById("d");
   let monthInput = document.getElementById("m");
@@ -643,7 +653,8 @@ function handleFetchedDataFromNID(data) {
       nidaInput,
       upidInput,
       typeInput,
-      nameInput,
+      fnameInput,
+      lnameInput,
       dayInput,
       monthInput,
       yearInput,
@@ -717,5 +728,6 @@ function handleFetchedDataFromNID(data) {
   nidaInput.value = nid || "";
   upidInput.value = upi || "";
   typeInput.value = doctype || "";
-  nameInput.value = `${postname} ${surname}` || "";
+  fnameInput.value = `${postname}` || "";
+  lnameInput.value = `${surname}` || "";
 }
