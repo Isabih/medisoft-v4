@@ -1,4 +1,10 @@
-<link rel="stylesheet" type="text/css" href="styles.css">
+<?php
+$client_id = $_GET['client_id'] ?? null;
+$service   = $_GET['service'] ?? 5;
+$date      = $_GET['date'] ?? date('Y-m-d');
+?>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 
 <div class="main-container">
   <div class="form-wrapper">
@@ -8,174 +14,97 @@
     </div>
 
     <div class="form-container">
-      <form action="##" method="post">
+      <form id="deliveryInfoForm" action="##" method="post">
+        <input type="hidden" id="client_id_delivery" value="<?= htmlspecialchars($client_id ?? '') ?>">
+        <input type="hidden" id="service_delivery" value="<?= htmlspecialchars($service ?? '') ?>">
+        <input type="hidden" id="record_date_delivery" value="<?= htmlspecialchars($date ?? date('Y-m-d')) ?>">
+
         <div class="form-grid">
-          
           <div class="form-group">
-            <label for="delivery_mode">
-              Mode of delivery:<br>
-              <small>en haut 1er né, en bas 2ème né</small>
-            </label>
+            <label for="delivery_mode">Mode of delivery:</label>
             <input type="text" id="delivery_mode" name="delivery_mode" required>
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">
-               Delivery location
-              <br><small>H: Home; F: Fosa/Facility</small>
-            </label>
-            <div class="radio-container">
-              <label class="radio-option"><input type="radio" name="delivery_place" value="H" required> Home</label>
-              <label class="radio-option"><input type="radio" name="delivery_place" value="F" required> Facility</label>
+            <label>Delivery location (H = Home, F = Facility)</label>
+            <div>
+              <label><input type="radio" name="delivery_location" value="H" required> Home</label>
+              <label><input type="radio" name="delivery_location" value="F" required> Facility</label>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="complications">
-            
-              Complications to mother or to newborn during labor, delivery or 24 hours after delivery
-            </label>
-            <input type="text" id="complications" name="complications" required>
+            <label for="complications">Complications</label>
+            <input type="text" id="complications" name="complications">
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">
-              Accouchement avec episiotomie (Y/N) / Delivery with episiotomy
-            </label>
-            <div class="radio-container">
-              <label class="radio-option"><input type="radio" name="episiotomy" value="Y" required> Yes</label>
-              <label class="radio-option"><input type="radio" name="episiotomy" value="N" required> No</label>
+            <label>Episiotomy?</label>
+            <div>
+              <label><input type="radio" name="episiotomy" value="Y" required> Yes</label>
+              <label><input type="radio" name="episiotomy" value="N" required> No</label>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">
-            
-              Qualification of provider who conducted delivery
-              <br><small>(D = Doctor, M = Midwife, N = Nurse)</small>
-            </label>
-            <div class="radio-container">
-              <label class="radio-option"><input type="radio" name="provider" value="D" required> Doctor</label>
-              <label class="radio-option"><input type="radio" name="provider" value="M" required> Midwife</label>
-              <label class="radio-option"><input type="radio" name="provider" value="N" required> Nurse</label>
+            <label>Provider</label>
+            <div>
+              <label><input type="radio" name="provider" value="D" required> Doctor</label>
+              <label><input type="radio" name="provider" value="M" required> Midwife</label>
+              <label><input type="radio" name="provider" value="N" required> Nurse</label>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">
-          
-              Oxytocin immediately after birth
-            </label>
-            <div class="radio-container">
-              <label class="radio-option"><input type="radio" name="oxytocin_post" value="Y" required> Yes</label>
-              <label class="radio-option"><input type="radio" name="oxytocin_post" value="N" required> No</label>
+            <label>Oxytocin after birth?</label>
+            <div>
+              <label><input type="radio" name="oxytocin_post_birth" value="Y" required> Yes</label>
+              <label><input type="radio" name="oxytocin_post_birth" value="N" required> No</label>
             </div>
           </div>
-
         </div>
-
-       
       </form>
-    </div>
-     <?php
-// Ensure these are set
-$client_id = $_GET['client_id'] ?? null;
-$service = $_GET['service'] ?? 5;
-$date = $_GET['date'] ?? date('Y-m-d');
-?>
 
-<!-- Then include the invoice -->
-<div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
-    
-    <?php
-    require __DIR__ . '/../app/views/manage_invoice.php';
-    ?>
-</div>
+      <div id="feedback-delivery" class="mt-3"></div>
+      <div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
+        <?php require __DIR__ . '/../app/views/manage_invoice.php'; ?>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-  // Function to collect data from Antenatal Form
-  // Function to collect data from Labor and Delivery Form
-function getDeliveryInfoFormData() {
-  const form = document.querySelector(".form-container form");
+(function(){
+  const form = document.getElementById("deliveryInfoForm");
+  const fb   = document.getElementById("feedback-delivery");
+  const API  = "http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php";
+  const debounce=(fn,w=400)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),w)}};
+  const show=(m,t="info")=>{fb.innerHTML=`<div class="alert alert-${t}">${m}</div>`;clearTimeout(show._t);show._t=setTimeout(()=>fb.innerHTML="",3000)};
 
-  const delivery_place = form.querySelector('input[name="delivery_place"]:checked');
-  const episiotomy = form.querySelector('input[name="episiotomy"]:checked');
-  const provider = form.querySelector('input[name="provider"]:checked');
-  const oxytocin_post = form.querySelector('input[name="oxytocin_post"]:checked');
-
-  return {
-    client_id: document.getElementById("client_id")?.value || "",
-    delivery_mode: form.delivery_mode.value || null,
-    delivery_place: delivery_place ? delivery_place.value : null,
-    complications: form.complications.value || null,
-    episiotomy: episiotomy ? episiotomy.value : null,
-    provider: provider ? provider.value : null,
-    oxytocin_post: oxytocin_post ? oxytocin_post.value : null
-  };
-}
-
-// Submit form data
-function submitDeliveryInfoForm() {
-  const jsonData = getDeliveryInfoFormData();
-  console.log("Form field changed. Submitting data...", jsonData);
-
-  if (!jsonData.client_id) {
-    showInlineAlert("❌ Please provide a valid Client ID.");
-    return;
+  function getData(){
+    return {
+      client_id: document.getElementById("client_id_delivery").value,
+      service:   document.getElementById("service_delivery").value,
+      record_date: document.getElementById("record_date_delivery").value,
+      delivery_mode: form.delivery_mode.value,
+      delivery_location: form.querySelector('input[name="delivery_location"]:checked')?.value || null,
+      complications: form.complications.value,
+      episiotomy: form.querySelector('input[name="episiotomy"]:checked')?.value || null,
+      provider: form.querySelector('input[name="provider"]:checked')?.value || null,
+      oxytocin_post_birth: form.querySelector('input[name="oxytocin_post_birth"]:checked')?.value || null
+    };
   }
 
-  fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(jsonData)
-  })
-    .then(response => response.text())
-    .then(text => {
-      try {
-        const data = JSON.parse(text);
-        console.log("Response:", data);
-        if (data.success) {
-          showInlineAlert("✅ " + data.message, "success");
-        } else {
-          showInlineAlert("❌ " + data.message, "danger");
-        }
-      } catch (err) {
-        console.error("Invalid JSON response:", text);
-        showInlineAlert("❌ Server returned invalid JSON.", "info");
-      }
-    })
-    .catch(error => {
-      console.error("Fetch error:", error);
-      showInlineAlert("❌ Error submitting data. Please try again.", "info");
-    });
-}
-
-// Feedback message handler (always visible under the form)
-function showInlineAlert(message, type = "danger") {
-  let feedback = document.getElementById("feedback");
-
-  if (!feedback) {
-    feedback = document.createElement("div");
-    feedback.id = "feedback";
-    feedback.className = "mt-3";
-
-    const form = document.querySelector(".form-container form");
-    form.parentNode.insertBefore(feedback, form.nextSibling);
+  async function submit(){
+    const payload = getData();
+    if(!payload.client_id) return show("❌ Client ID missing","danger");
+    try{
+      const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const txt=await res.text();let j=null;try{j=JSON.parse(txt);}catch{}
+      if(res.ok && j?.success) show("✅ "+(j.message||"Saved"),"success"); else show("❌ "+(j?.message||txt),"danger");
+    }catch(e){console.error(e);show("❌ Network error","danger");}
   }
-
-  feedback.innerHTML = `<div class="alert alert-${type} text-danger bg-red-100 border border-red-400 text-sm px-4 py-2 rounded">${message}</div>`;
-}
-
-// Auto-submit on field change
-document.addEventListener("DOMContentLoaded", function () {
-  const form = document.querySelector(".form-container form");
-  const fields = form.querySelectorAll('input, select');
-
-  fields.forEach(field => {
-    field.addEventListener("change", submitDeliveryInfoForm);
-  });
-});
-
+  const deb=debounce(submit,400);
+  form.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",deb));
+})();
 </script>

@@ -1,19 +1,31 @@
+<?php
+$client_id = $_GET['client_id'] ?? null;
+$service   = $_GET['service'] ?? 5;
+$date      = $_GET['date'] ?? date('Y-m-d');
+?>
 <link rel="stylesheet" type="text/css" href="styles.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
 
 <div class="main-container">
   <div class="form-wrapper">
     <div class="header">
-      <h1> Newborn Information</h1>
+      <h1>Newborn Information</h1>
       <p>Please fill out newborn details carefully</p>
     </div>
 
     <div class="form-container">
-      <form action="##" method="post">
+      <form id="newbornForm" action="##" method="post">
+        <!-- Hidden context -->
+        <input type="hidden" id="client_id_newborn" value="<?= htmlspecialchars($client_id ?? '') ?>">
+        <input type="hidden" id="service_newborn" value="<?= htmlspecialchars($service ?? '') ?>">
+        <input type="hidden" id="record_date_newborn" value="<?= htmlspecialchars($date ?? date('Y-m-d')) ?>">
+
         <div class="form-grid">
           <div class="form-group">
             <label for="newborn_name">Nom du nouveau-né / Name of newborn</label>
             <input type="text" id="newborn_name" name="newborn_name" required>
           </div>
+
           <div class="form-group">
             <label for="sex">Sexe / Sex (M/F)</label>
             <select id="sex" name="sex" required>
@@ -22,6 +34,7 @@
               <option value="F">F</option>
             </select>
           </div>
+
           <div class="form-group">
             <label for="status">État du nouveau-né / Newborn status</label>
             <input type="text" id="status" name="status" required>
@@ -93,107 +106,67 @@
           </div>
         </div>
       </form>
-    </div>
-     <?php
-// Ensure these are set
-$client_id = $_GET['client_id'] ?? null;
-$service = $_GET['service'] ?? 5;
-$date = $_GET['date'] ?? date('Y-m-d');
-?>
+      <div id="feedback-newborn" class="mt-3"></div>
 
-<!-- Then include the invoice -->
-<div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
-    
-    <?php
-    require __DIR__ . '/../app/views/manage_invoice.php';
-    ?>
-</div>
+      <div class="border border-secondary mt-4 rounded p-3 bg-white shadow">
+        <?php require __DIR__ . '/../app/views/manage_invoice.php'; ?>
+      </div>
+    </div>
   </div>
 </div>
 
-
 <script>
-  // Function to collect data from Antenatal Form
-// Function to collect data from Newborn Information Form
-function getNewbornFormData() {
-  const form = document.querySelector(".form-container form");
+(function(){
+  const form = document.getElementById("newbornForm");
+  const feedback = document.getElementById("feedback-newborn");
 
-  const skinContact = form.querySelector('input[name="skin_contact"]:checked');
-  const cryAtBirth = form.querySelector('input[name="cry_at_birth"]:checked');
-  const resuscitated = form.querySelector('input[name="resuscitated"]:checked');
-  const cry5min = form.querySelector('input[name="cry_5min"]:checked');
+  function debounce(fn, wait=400){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),wait)}}
+  function show(msg,type="info"){feedback.innerHTML=`<div class="alert alert-${type}">${msg}</div>`;clearTimeout(show._t);show._t=setTimeout(()=>feedback.innerHTML="",3000)}
 
-  return {
-    client_id: document.getElementById("client_id")?.value || "",
-    newborn_name: form.newborn_name.value || null,
-    sex: form.sex.value || null,
-    status: form.status.value || null,
-    apgar1: form.apgar1.value || null,
-    apgar5: form.apgar5.value || null,
-    apgar10: form.apgar10.value || null,
-    live_outcome: form.live_outcome.value || null,
-    skin_contact: skinContact ? skinContact.value : null,
-    cry_at_birth: cryAtBirth ? cryAtBirth.value : null,
-    resuscitated: resuscitated ? resuscitated.value : null,
-    cry_5min: cry5min ? cry5min.value : null,
-    head_circumference: form.head_circumference.value || null,
-    height: form.height.value || null,
-    weight: form.weight.value || null
-  };
-}
+  function getData(){
+    const skin = form.querySelector('input[name="skin_contact"]:checked');
+    const cry = form.querySelector('input[name="cry_at_birth"]:checked');
+    const resus = form.querySelector('input[name="resuscitated"]:checked');
+    const cry5 = form.querySelector('input[name="cry_5min"]:checked');
 
-// Submit form data
-function submitNewbornForm() {
-  const jsonData = getNewbornFormData();
+    return {
+      client_id: document.getElementById("client_id_newborn")?.value || "",
+      service: document.getElementById("service_newborn")?.value || null,
+      record_date: document.getElementById("record_date_newborn")?.value || null,
 
-  if (!jsonData.client_id) {
-    showFeedback("❌ Client ID is required.", "danger");
-    return;
+      newborn_name: form.newborn_name.value || null,
+      newborn_sex: form.sex.value || null,
+      newborn_status: form.status.value || null,
+      apgar1: form.apgar1.value || null,
+      apgar5: form.apgar5.value || null,
+      apgar10: form.apgar10.value || null,
+      newborn_outcome: form.live_outcome.value || null,
+      skin_to_skin: skin ? skin.value : null,
+      cry_at_birth: cry ? cry.value : null,
+      resuscitated: resus ? resus.value : null,
+      cry_within_5min: cry5 ? cry5.value : null,
+      head_circumference: form.head_circumference.value || null,
+      newborn_height: form.height.value || null,
+      birth_weight: form.weight.value || null
+      // Optional if you add inputs later:
+      // congenital_malformations, breastfed_within_hour, observation_24hr, discharge_date_newborn, discharge_date_mother
+    };
   }
 
-  fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(jsonData)
-  })
-    .then(response => response.text())
-    .then(text => {
-      try {
-        const data = JSON.parse(text);
-        console.log("Response:", data);
-        if (data.success) {
-          showFeedback("✅ " + data.message, "success");
-        } else {
-          showFeedback("❌ " + data.message, "danger");
-        }
-      } catch (err) {
-        console.error("Invalid JSON response:", text);
-        showFeedback("❌ Server returned invalid JSON.", "info");
-      }
-    })
-    .catch(error => {
-      console.error("Fetch error:", error);
-      showFeedback("❌ Error submitting data. Please try again.", "info");
-    });
-}
+  async function submit(){
+    const payload = getData();
+    if(!payload.client_id) return show("❌ Client ID is required.","danger");
+    try{
+      const res = await fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
+      });
+      const text = await res.text(); let json=null; try{json=JSON.parse(text)}catch{}
+      if(!res.ok) return show(`❌ Server error (${res.status}). ${json?.message||text||"Unexpected response."}`,"danger");
+      if(json?.success){show("✅ "+(json.message||"Saved."),"success")}else{show("❌ "+(json?.message||"Save failed."),"danger")}
+    }catch(e){console.error(e);show("❌ Network error or CORS blocked.","danger")}
+  }
 
-// Feedback message handler
-function showFeedback(message, type) {
-  const feedback = document.getElementById("feedback");
-  feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-  setTimeout(() => {
-    feedback.innerHTML = "";
-  }, 3000);
-}
-
-// Auto-submit on field change
-document.addEventListener("DOMContentLoaded", function () {
-  const form = document.querySelector(".form-container form");
-  const fields = form.querySelectorAll('input, select');
-
-  fields.forEach(field => {
-    field.addEventListener("change", submitNewbornForm);
-  });
-});
-
+  const debounced = debounce(submit,400);
+  form.querySelectorAll("input, select").forEach(el=>el.addEventListener("change",debounced));
+})();
 </script>
