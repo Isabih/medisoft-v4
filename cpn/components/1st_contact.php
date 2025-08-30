@@ -1,3 +1,30 @@
+<?php
+require_once __DIR__ . '/../../link2.php'; // adjust path as needed
+
+$database = new Database();
+$dbh = $database->connect();
+
+$clientId = $_GET['client_id'] ?? null;
+$today = date('Y-m-d');
+$savedContacts = [];
+
+if ($clientId) {
+  $stmt = $dbh->prepare("SELECT contact, DATE(created_at) as date_saved FROM cpns_2 WHERE client_id = ?" );
+  $stmt->execute([$clientId]);
+  $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+  foreach ($results as $row) {
+    $savedContacts[$row['contact']] = $row['date_saved'];
+  }
+}
+?>
+<?php
+require_once __DIR__ . '/../../link.php';
+
+$client_id = $_GET['client_id'] ?? '';
+// $age_gestation = "";
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 

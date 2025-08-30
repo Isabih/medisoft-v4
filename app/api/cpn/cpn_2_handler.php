@@ -22,10 +22,29 @@ try {
     $dbh = $database->connect();
     $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-    $client_id = isset($_GET['client_id']) ? trim((string)$_GET['client_id']) : '';
-    if ($client_id === '') {
-        echo json_encode([]); // no client => no rows
-        exit;
+    if ($method === 'GET') {
+        $clientId = $_GET['client_id'] ?? '';
+
+        if ($clientId) {
+            $stmt = $dbh->prepare("SELECT created_at, contact, risk, pofa, urinary FROM cpns_2 WHERE client_id = ? AND contact IS NOT NULL ORDER BY created_at DESC");
+            $stmt->execute([$clientId]);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            echo json_encode([
+                'success' => true,
+                'history' => $rows
+            ]);
+        } else {
+            echo json_encode([
+                'success' => false,
+                'message' => 'Client ID is required.'
+            ]);
+        }
+    } else {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Invalid request method.'
+        ]);
     }
 
     $sql = "SELECT date, contact, risk, pofa, urinary

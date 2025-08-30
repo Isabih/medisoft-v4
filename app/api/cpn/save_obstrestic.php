@@ -19,15 +19,12 @@ if (!$dbLoaded || !class_exists('Database')) {
 }
 
 try {
-    $database = new Database();
-    $dbh = $database->connect();
-    $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $method = $_SERVER['REQUEST_METHOD'];
 
-    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-
-    // ---------- GET: return latest cpns snapshot for a client ----------
     if ($method === 'GET') {
+        // Fetch the latest data for the given client ID
         $clientId = $_GET['client_id'] ?? null;
+
         if (!$clientId) {
             echo json_encode(['success' => false, 'message' => 'Missing client_id']);
             exit;
@@ -37,166 +34,99 @@ try {
         $stmt->execute([':client_id' => $clientId]);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        echo json_encode($data ? ['success' => true, 'data' => $data]
-                               : ['success' => false, 'message' => 'No data found']);
-        exit;
-    }
-
-    // ---------- POST: upsert cpns (today) + upsert cpns_2 (by date) ----------
-    if ($method !== 'POST') {
-        http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method Not Allowed']);
-        exit;
-    }
-
-    // Accept JSON, x-www-form-urlencoded, multipart
-    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
-    $postData = [];
-    if (stripos($contentType, 'application/json') !== false) {
-        $raw = file_get_contents('php://input');
-        $postData = json_decode($raw, true) ?: [];
-    } else {
-        // multipart/form-data or application/x-www-form-urlencoded
-        $postData = $_POST ?: [];
-        if (!$postData) {
-            // fallback if php://input contains a querystring
-            $raw = file_get_contents('php://input');
-            if ($raw) { parse_str($raw, $postData); }
+        if ($data) {
+            echo json_encode(['success' => true, 'data' => $data]);
+        } else {
+            echo json_encode(['success' => false, 'message' => 'No data found']);
         }
-    }
+    } elseif ($method === 'POST') {
+        // Handle POST request for inserting/updating data
+        $rawData = file_get_contents("php://input");
+        $postData = json_decode($rawData, true);
 
-    if (!$postData || !isset($postData['client_id'])) {
-        throw new Exception('Invalid or missing client_id.');
-    }
-
-    $clientId = trim((string)$postData['client_id']);
-    // date used for cpns_2; default to today if not provided
-    $dateParam = isset($postData['date']) && $postData['date'] !== ''
-        ? date('Y-m-d', strtotime((string)$postData['date']))
-        : date('Y-m-d');
-
-    // Normalize booleans to 0/1
-    $to01 = function($v) {
-        if ($v === null || $v === '') return null;
-        $truthy = ['1','true','TRUE','y','Y','yes','YES','on','ON','P']; // P as "Positive"
-        return in_array((string)$v, $truthy, true) ? 1 : 0;
-    };
-
-    $contact  = $postData['contact']  ?? null;
-    $risk     = $postData['risk']     ?? null;
-    $pofa     = array_key_exists('pofa', $postData) ? $to01($postData['pofa']) : null;
-    $urinary  = array_key_exists('urinary', $postData) ? $to01($postData['urinary']) : null;
-
-    // Fields that belong ONLY to cpns_2, never to cpns
-    $cpns2Only = ['date','contact','risk','pofa','urinary'];
-
-    $dbh->beginTransaction();
-
-    // 1) Upsert into cpns for "today" (exclude cpns_2-only keys)
-    $today = date('Y-m-d');
-
-    $checkCpns = $dbh->prepare("
-        SELECT id FROM cpns
-        WHERE client_id = :client_id AND DATE(created_at) = :today
-        LIMIT 1
-    ");
-    $checkCpns->execute([':client_id' => $clientId, ':today' => $today]);
-    $existsCpns = $checkCpns->fetch(PDO::FETCH_ASSOC);
-
-    if ($existsCpns) {
-        // UPDATE cpns dynamically from payload (excluding cpns_2-only & client_id)
-        $updateParts = [];
-        $params = [':id' => $existsCpns['id']];
-        foreach ($postData as $key => $value) {
-            if ($key === 'client_id' || in_array($key, $cpns2Only, true)) continue;
-            $updateParts[] = "`$key` = :$key";
-            $params[":$key"] = ($value === '') ? null : $value;
+        if (!$postData || !isset($postData['client_id'])) {
+            throw new Exception("Invalid or missing client_id.");
         }
-        if (!empty($updateParts)) {
-            $updateParts[] = "`updated_at` = NOW()";
-            $sql = "UPDATE cpns SET " . implode(', ', $updateParts) . " WHERE id = :id";
-            $stmt = $dbh->prepare($sql);
-            $stmt->execute($params);
-        }
-        $cpnsMessage = '😁amakuru yahinduwe neza.';
-    } else {
-        // INSERT cpns from payload (excluding cpns_2-only & client_id)
+
+        $clientId = $postData['client_id'];
+
+        // Build the INSERT/UPDATE query for cpns dynamically
         $columns = ['client_id', 'created_at'];
         $placeholders = [':client_id', 'NOW()'];
+        $updateParts = [];
         $params = [':client_id' => $clientId];
 
         foreach ($postData as $key => $value) {
-            if ($key === 'client_id' || in_array($key, $cpns2Only, true)) continue;
+            if ($key === 'client_id') continue;
             $columns[] = $key;
             $placeholders[] = ':' . $key;
-            $params[":$key"] = ($value === '') ? null : $value;
+            $params[':' . $key] = ($value === '') ? null : $value;
+
+            $updateParts[] = "`$key` = VALUES(`$key`)";
         }
 
-        $sql = "INSERT INTO cpns (" . implode(', ', $columns) . ")
-                VALUES (" . implode(', ', $placeholders) . ")";
+        // Always update updated_at on duplicate
+        $updateParts[] = "updated_at = NOW()";
+
+        $dt = date('Y-m-d'); // Example date, replace with actual date logic if needed
+        // Insert/Update data in cpns
+        $sql = "INSERT INTO cpns (" . implode(', ', $columns) . ") VALUES (" . implode(', ', $placeholders) . ") ON DUPLICATE KEY UPDATE " . implode(', ', $updateParts);
+
         $stmt = $dbh->prepare($sql);
         $stmt->execute($params);
 
-        $cpnsMessage = '🙂‍↔️ amakuru yabitswe neza.';
-    }
-
-    // 2) Upsert into cpns_2 by (client_id, date) if any cpns_2 field provided
-    $hasCpns2Payload = ($contact !== null) || ($risk !== null) || ($pofa !== null) || ($urinary !== null);
-    if ($hasCpns2Payload) {
-        $check2 = $dbh->prepare("
-            SELECT id FROM cpns_2
-            WHERE client_id = :client_id AND date = :date
-            LIMIT 1
-        ");
-        $check2->execute([':client_id' => $clientId, ':date' => $dateParam]);
-        $exists2 = $check2->fetch(PDO::FETCH_ASSOC);
-
-        if ($exists2) {
-            $sql2 = "UPDATE cpns_2 SET
-                        contact = :contact,
-                        risk    = :risk,
-                        pofa    = :pofa,
-                        urinary = :urinary
-                     WHERE id = :id";
-            $stmt2 = $dbh->prepare($sql2);
-            $stmt2->execute([
-                ':contact' => $contact,
-                ':risk'    => $risk,
-                ':pofa'    => $pofa,
-                ':urinary' => $urinary,
-                ':id'      => $exists2['id']
-            ]);
-        } else {
-            $sql2 = "INSERT INTO cpns_2 (client_id, date, contact, risk, pofa, urinary)
-                     VALUES (:client_id, :date, :contact, :risk, :pofa, :urinary)";
-            $stmt2 = $dbh->prepare($sql2);
+        // CHECk if client_id exist update else INSERT INTO cpns_2
+        $stmtCheck = $dbh->prepare("SELECT COUNT(*) FROM cpns_2 WHERE client_id = :client_id AND date = :date AND (value = 0 OR value IS NULL) AND (vitael_id = 0 OR vitael_id IS NULL)");
+        $stmtCheck->execute([':client_id' => $clientId, ':date' => $dt]);
+        $exists = $stmtCheck->fetchColumn() > 0;
+        if ($exists) {
+            // If exists, we can choose to update or skip. Here we skip.
+            $stmt2 = $dbh->prepare("UPDATE cpns_2 SET contact = :contact, pofa = :pofa, risk = :risk, urinary = :urinary, created_at = NOW() WHERE client_id = :client_id AND date = :date AND (value = 0 OR value IS NULL) AND (vitael_id = 0 OR vitael_id IS NULL)");
             $stmt2->execute([
                 ':client_id' => $clientId,
-                ':date'      => $dateParam,
-                ':contact'   => $contact,
-                ':risk'      => $risk,
-                ':pofa'      => $pofa,
-                ':urinary'   => $urinary
+                ':contact'   => $postData['contact'] ?? null,
+                ':pofa'      => $postData['pofa'] ?? null,
+                ':risk'      => $postData['risk'] ?? null,
+                ':urinary'   => $postData['urinary'] ?? null,
+                ':date'      => $dt // Set current date for `date` field
             ]);
+            echo json_encode([
+                'success' => true,
+                'message' => '✅ Data in cpns updated successfully. cpns_2 entry already exists.',
+                'data' => $postData
+            ]);
+            exit;
+        }else{
+
+            $stmt2 = $dbh->prepare("INSERT INTO cpns_2 (client_id, contact, pofa, risk, urinary, value, vitael_id, date, created_at)
+            VALUES (:client_id, :contact, :pofa, :risk, :urinary, 0, 0, :date, NOW())");
+
+            $stmt2->execute([
+                ':client_id' => $clientId,
+                ':contact'   => $postData['contact'] ?? null,
+                ':pofa'      => $postData['pofa'] ?? null,
+                ':risk'      => $postData['risk'] ?? null,
+                ':urinary'   => $postData['urinary'] ?? null,
+                ':date'      => $dt // Set current date for `date` field
+            ]);
+            // Check if the cpns_2 insert was successful
+            if ($stmt2->rowCount() > 0) {
+                echo json_encode([
+                    'success' => true,
+                    'message' => '✅ Data inserted/updated successfully.',
+                    'data' => $postData
+                ]);
+            } else {
+                throw new Exception("❌ No rows were inserted into cpns_2. Please check the data.");
+            }
         }
+
+
+
+    } else {
+        throw new Exception("Unsupported request method.");
     }
-
-    $dbh->commit();
-
-    echo json_encode([
-        'success' => true,
-        'message' => $cpnsMessage,
-        'data'    => [
-            'client_id' => $clientId,
-            'date'      => $dateParam,
-            'contact'   => $contact,
-            'risk'      => $risk,
-            'pofa'      => $pofa,
-            'urinary'   => $urinary
-        ]
-    ]);
-} catch (Throwable $e) {
-    if (isset($dbh) && $dbh->inTransaction()) { $dbh->rollBack(); }
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+} catch (Exception $e) {
+    echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }
+?>
