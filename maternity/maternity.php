@@ -77,7 +77,7 @@ include 'php/fun-opd.php';
                     </div>
                     <div class="col-md-12 rounded" style="background-color: #6be3e9;">
                         <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                            <?php include_once(__DIR__ . '/../app/views/ncds_form.php');
+                            <?php include_once(__DIR__ . '/../app/views/mate_form.php');
                             ?>
                         </label>
                     </div>
@@ -225,7 +225,7 @@ include 'php/fun-opd.php';
                             <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel"
                                 aria-labelledby="v-pills-home-tab">
                                 <?php
-                                require_once __DIR__ . '/../app/views/manage_consult.php';
+                                // require_once __DIR__ . '/../app/views/manage_consult.php';
                                 ?>
 
                                 <div class="border border-danger mt-5 shadow rounded">
