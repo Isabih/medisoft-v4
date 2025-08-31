@@ -12,6 +12,10 @@
     .feedback {
       margin-top: 10px;
     }
+    .loading {
+      color: #007bff;
+      font-style: italic;
+    }
   </style>
 </head>
 
@@ -26,7 +30,7 @@
 
       <div class="form-container">
         <form id="antenatalForm">
-          <input type="hidden" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
+          <input type="hidden" id="client_id" value="<?= isset($client_id) ? htmlspecialchars($client_id) : '' ?>">
 
           <div class="form-grid">
             <div class="form-group">
@@ -121,7 +125,9 @@
     </div>
   </div>
 
- <script>
+<script>
+  let isLoading = false;
+
   // Function to collect data from Antenatal Form
   function getAntenatalFormData() {
     const form = document.getElementById("antenatalForm");
@@ -144,8 +150,151 @@
     };
   }
 
+  // Function to get client ID dynamically
+  function getClientId() {
+    // Method 1: Try to get from hidden input
+    let client_id = document.getElementById("client_id")?.value;
+    
+    // Method 2: Try to get from URL parameters
+    if (!client_id) {
+      const urlParams = new URLSearchParams(window.location.search);
+      client_id = urlParams.get('client_id');
+    }
+    
+    // Method 3: Try to get from session storage (if you're storing it there)
+    if (!client_id && typeof(Storage) !== "undefined") {
+      client_id = sessionStorage.getItem('client_id');
+    }
+    
+    // Method 4: Try to get from a global JavaScript variable (if set by PHP)
+    if (!client_id && typeof window.CLIENT_ID !== 'undefined') {
+      client_id = window.CLIENT_ID;
+    }
+    
+    console.log("Client ID found:", client_id); // Debug log
+    return client_id;
+  }
+
+  // Function to load existing data from API
+  function loadExistingData() {
+    const client_id = getClientId();
+    
+    if (!client_id) {
+      console.warn("No client ID found - checking all possible sources");
+      showFeedback("⚠️ No client ID available. Please ensure client ID is provided.", "warning");
+      setTimeout(() => {
+        document.getElementById("feedback").innerHTML = "";
+      }, 3000);
+      return;
+    }
+
+    isLoading = true;
+    showFeedback("🔄 Loading existing data...", "info");
+
+    // Use 'latest=1' to get the most recent record
+    const apiUrl = `http://localhost/hie/medisoft/app/api/maternity/get_maternity_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+    
+    console.log("API URL:", apiUrl); // Debug log
+    
+    fetch(apiUrl, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" }
+    })
+    .then(response => {
+      console.log("Response status:", response.status); // Debug log
+      console.log("Response headers:", response.headers); // Debug log
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      return response.text(); // Get as text first to see raw response
+    })
+    .then(text => {
+      console.log("Raw response:", text); // Debug log
+      
+      try {
+        const data = JSON.parse(text);
+        console.log("Parsed data:", data);
+        
+        if (data.success && data.data && Object.keys(data.data).length > 0) {
+          populateForm(data.data);
+          showFeedback("✅ Data loaded successfully", "success");
+        } else {
+          console.log("No data found or empty data object");
+          showFeedback("ℹ️ No existing data found", "info");
+        }
+      } catch (parseError) {
+        console.error("JSON parse error:", parseError);
+        console.error("Raw text that failed to parse:", text);
+        showFeedback("❌ Invalid response from server", "danger");
+      }
+    })
+    .catch(error => {
+      console.error("Fetch error details:", error);
+      console.error("Error message:", error.message);
+      showFeedback("⚠️ Could not load existing data: " + error.message, "warning");
+    })
+    .finally(() => {
+      isLoading = false;
+      // Clear the loading message after a short delay
+      setTimeout(() => {
+        const feedback = document.getElementById("feedback");
+        if (feedback.innerHTML.includes("Loading") || feedback.innerHTML.includes("loaded") || feedback.innerHTML.includes("No existing")) {
+          feedback.innerHTML = "";
+        }
+      }, 3000);
+    });
+  }
+
+  // Function to populate form with data
+  function populateForm(data) {
+    const form = document.getElementById("antenatalForm");
+    
+    // Map API field names to form field names
+    const fieldMap = {
+      'weight': 'weight',
+      'gestity': 'gestity', 
+      'parity': 'parity',
+      'DDR': 'DDR',
+      'DPA': 'DPA',
+      'gest_age': 'gest_age',
+      'blood_pressure': 'bp',
+      'fetal_heart_rate': 'bpm',
+      'foetus_presentation': 'foetus_presentation',
+      'cs_count': 'cs_count',
+      'last_birth_date': 'last_birth_date',
+      'pregnancy_term': 'term'
+    };
+
+    // Populate regular input and select fields
+    Object.entries(fieldMap).forEach(([apiField, formField]) => {
+      if (data[apiField] !== null && data[apiField] !== undefined && data[apiField] !== '') {
+        const element = form.querySelector(`[name="${formField}"]`);
+        
+        if (element) {
+          if (element.type === 'radio') {
+            // Handle radio buttons
+            const radioButton = form.querySelector(`input[name="${formField}"][value="${data[apiField]}"]`);
+            if (radioButton) {
+              radioButton.checked = true;
+            }
+          } else {
+            // Handle input and select fields
+            element.value = data[apiField];
+          }
+        }
+      }
+    });
+  }
+
   // Submit form data
   function submitAntenatalForm() {
+    // Don't submit while loading existing data
+    if (isLoading) {
+      return;
+    }
+
     const jsonData = getAntenatalFormData();
 
     if (!jsonData.client_id) {
@@ -183,18 +332,29 @@
   function showFeedback(message, type) {
     const feedback = document.getElementById("feedback");
     feedback.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
-    setTimeout(() => {
-      feedback.innerHTML = "";
-    }, 3000);
+    
+    // Don't auto-clear loading messages
+    if (!message.includes("Loading")) {
+      setTimeout(() => {
+        feedback.innerHTML = "";
+      }, 3000);
+    }
   }
 
-  // Auto-submit on field change
+  // Initialize form when page loads
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("antenatalForm");
     const fields = form.querySelectorAll('input, select');
 
+    // Load existing data first
+    loadExistingData();
+
+    // Set up auto-submit on field change
     fields.forEach(field => {
-      field.addEventListener("change", submitAntenatalForm);
+      field.addEventListener("change", function() {
+        // Small delay to ensure the change is processed
+        setTimeout(submitAntenatalForm, 100);
+      });
     });
   });
 </script>
