@@ -192,7 +192,7 @@
     showFeedback("🔄 Loading existing data...", "info");
 
     // Use 'latest=1' to get the most recent record
-    const apiUrl = `http://localhost/hie/medisoft/app/api/maternity/get_maternity_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+    const apiUrl = `http://localhost/hie/medisoft/app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
     
     console.log("API URL:", apiUrl); // Debug log
     
@@ -219,21 +219,21 @@
         
         if (data.success && data.data && Object.keys(data.data).length > 0) {
           populateForm(data.data);
-          showFeedback("✅ Data loaded successfully", "success");
+          showFeedback("Data loaded successfully", "success");
         } else {
           console.log("No data found or empty data object");
-          showFeedback("ℹ️ No existing data found", "info");
+          showFeedback("No existing data found", "info");
         }
       } catch (parseError) {
         console.error("JSON parse error:", parseError);
         console.error("Raw text that failed to parse:", text);
-        showFeedback("❌ Invalid response from server", "danger");
+        showFeedback("Invalid response from server", "danger");
       }
     })
     .catch(error => {
       console.error("Fetch error details:", error);
       console.error("Error message:", error.message);
-      showFeedback("⚠️ Could not load existing data: " + error.message, "warning");
+      showFeedback("Could not load existing data: " + error.message, "warning");
     })
     .finally(() => {
       isLoading = false;
@@ -298,7 +298,7 @@
     const jsonData = getAntenatalFormData();
 
     if (!jsonData.client_id) {
-      showFeedback("❌ Client ID is required.", "danger");
+      showFeedback("Client ID is required.", "danger");
       return;
     }
 
