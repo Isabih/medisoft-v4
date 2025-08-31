@@ -180,6 +180,8 @@ if (empty($initial)) {
       const json = await res.json();
       if (json.status !== 'success') {
         console.error('Error:', json.message);
+      }else{
+        location.reload();
       }
     }
 
