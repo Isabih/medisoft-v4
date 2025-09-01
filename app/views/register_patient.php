@@ -47,7 +47,7 @@
 					<input disabled style="font-size:16px;" class="form-control border border-secondary mb-2" autocomplete="off" value="" type="text" size="50" minlength="16" maxlength="16" name="insurance_code_musa" onKeyup="getVote2(this.value)" placeholder="ID number/ Application Number(if no ID)" autofocus="autofocus" />
 				<?php endif; ?>
 
-				<input disabled id="benes_name" type="text" size="50" class="form-control border border-secondary mb-2"
+				<input disabled id="benes_name" name="beneficiary" type="text" size="50" class="form-control border border-secondary mb-2"
 					placeholder="Select a Name" onclick="showSuggestions(this.value, 'bene');" autocomplete="off">
 					<div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
 					<!-- hidden input for first and last name -->
@@ -267,7 +267,7 @@
 			<legend id="save" style="display: none;">SAVE THE CHILDREN</legend>
 			<input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
 			<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
-			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
+			<input type="hidden" id="bene" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required>
 			<div id="suggestions" class="suggestions"></div>
 			<input type="text" id="benes_chef" name="chef" class="form-control border border-secondary mb-2"
 				placeholder="NOM DU CHEF DE MENAGE" style="display: none;">
