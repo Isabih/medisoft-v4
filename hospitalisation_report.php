@@ -249,15 +249,17 @@ ini_set('display_errors', 1);
 			}
 			echo $p1;
 			$i = 0;
-			$analy = "SELECT DISTINCT o.client_id, ip.categorie, p.beneficiary, i.insurance, 
-                p.age, o.date, o.time, p.patient_id  
-       FROM orders o
-        LEFT JOIN patients p ON o.client_id = p.patient_id
-        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
-        LEFT JOIN insurances i ON ip.insu_id = i.id
-            WHERE o.client_id=p.patient_id AND 
-				o.period = '$p1' AND o.type = 'hospitalisation'  ORDER BY o.time, p.patient_id, ip.categorie, 
-                p.beneficiary, i.insurance, p.age, o.date DESC";
+				$analy = "SELECT DISTINCT 
+					o.client_id, ip.categorie, p.beneficiary, i.insurance, 
+					p.age, o.date, o.time, p.patient_id  
+				FROM orders o
+				JOIN patients p ON o.client_id = p.patient_id
+				LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+				LEFT JOIN insurances i ON ip.insu_id = i.id
+				WHERE o.period = '$p1' AND o.type = 'hospitalisation'
+				ORDER BY o.time ASC, p.patient_id ASC, ip.categorie ASC, 
+						p.beneficiary ASC, i.insurance ASC, p.age ASC, o.date DESC
+			";
 			$retvalanaly = mysqli_query($link, $analy);
 			if (!$retvalanaly) {
 				die('Could not get data: ' . mysqli_error($link));
