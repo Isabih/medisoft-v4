@@ -46,7 +46,7 @@ $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 include __DIR__ . '/php/fun-pcmi.php';
 $fullname = getNurseByDiagnostic($client_id);
-$use_id  = getNurseByDiagnosticID($client_id);
+$use_id = getNurseByDiagnosticID($client_id);
 ?>
 
 <head>
@@ -115,17 +115,17 @@ $use_id  = getNurseByDiagnosticID($client_id);
 											"&client=" + client +
 											"&service=" + service +
 											"&type=radio",
-										success: function(response) {
+										success: function (response) {
 											console.log("Zone selection updated: " + response.message);
 										},
-										error: function(jXHR, textStatus, errorThrown) {
+										error: function (jXHR, textStatus, errorThrown) {
 											alert("Error updating zone selection: " + errorThrown);
 										}
 									});
 								}
 
 								// On page load, retrieve the existing zone selection and pre-check the radio button.
-								$(document).ready(function() {
+								$(document).ready(function () {
 									$.ajax({
 										url: base_url + "APIs/opd/updateZoneSelection.php",
 										type: "GET",
@@ -133,23 +133,21 @@ $use_id  = getNurseByDiagnosticID($client_id);
 											"&date=" + "<?= $date_opd ?>" +
 											"&client=" + "<?= $code ?>" +
 											"&service=" + "<?= $service ?>",
-										success: function(response) {
+										success: function (response) {
 											if (response.status === 'success' && response
 												.selected !== null) {
 												$("input[name='zone_selection'][id='pcm" + response
 													.selected + "']").prop("checked", true);
 											}
 										},
-										error: function(jXHR, textStatus, errorThrown) {
+										error: function (jXHR, textStatus, errorThrown) {
 											console.log("Error retrieving zone selection: " +
 												errorThrown);
 										}
 									});
 								});
 							</script>
-							,&nbsp;&nbsp;
-							Poids:
-							<?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+							
 							NC:
 							<input type="radio" name="nac_selection" id="pcm2"
 								onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -167,17 +165,17 @@ $use_id  = getNurseByDiagnosticID($client_id);
 											"&client=" + client +
 											"&service=" + service +
 											"&type=radio",
-										success: function(response) {
+										success: function (response) {
 											console.log("NAC selection updated: " + response.message);
 										},
-										error: function(jXHR, textStatus, errorThrown) {
+										error: function (jXHR, textStatus, errorThrown) {
 											alert("Error updating NAC selection: " + errorThrown);
 										}
 									});
 								}
 
 								// On page load, retrieve the existing NAC selection and pre-check the radio button.
-								$(document).ready(function() {
+								$(document).ready(function () {
 									$.ajax({
 										url: base_url + "APIs/opd/updateNACSelection.php",
 										type: "GET",
@@ -185,18 +183,51 @@ $use_id  = getNurseByDiagnosticID($client_id);
 											"&date=" + "<?= $date_opd ?>" +
 											"&client=" + "<?= $code ?>" +
 											"&service=" + "<?= $service ?>",
-										success: function(response) {
+										success: function (response) {
 											if (response.status === 'success' && response
 												.selected !== null) {
 												$("input[name='nac_selection'][id='pcm" + response
 													.selected + "']").prop("checked", true);
 											}
 										},
-										error: function(jXHR, textStatus, errorThrown) {
+										error: function (jXHR, textStatus, errorThrown) {
 											console.log("Error retrieving NAC selection: " +
 												errorThrown);
 										}
 									});
+								});
+							</script>
+							,&nbsp;&nbsp;
+							Poids:
+							<input type="number" id="PoidsInput" value="" onchange="updatePoidsAPI(this.value)"
+								style="width: 60px; padding:2px;border-radius:5px;border:1px solid #92f;">&nbsp;
+							<script>
+								function updatePoidsAPI(val) {
+									$.get(base_url + `APIs/pcm/updatePoids.php`, {
+										value: val,
+										client: clientId,
+										service: serviceId,
+										date: date
+									}, function (response) {
+										console.log("Pids updated:", response);
+									});
+								}
+
+								function fetchPoids() {
+									$.get(base_url + `APIs/pcm/updatePoids.php`, {
+										action: 'get',
+										client: clientId,
+										service: serviceId,
+										date: date
+									}, function (response) {
+										if (response.status === 'success' && response.poids !== null) {
+											document.getElementById('PoidsInput').value = response.poids;
+										}
+									});
+								}
+
+								$(document).ready(function () {
+									fetchPoids();
 								});
 							</script>
 							,&nbsp;&nbsp;
@@ -214,7 +245,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										console.log("Updated:", response);
 									});
 								}
@@ -225,7 +256,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										if (response.status === 'success' && response.taille !== null) {
 											document.getElementById('tailleInput').value = response.taille;
 										}
@@ -233,7 +264,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 								}
 
 								// Fetch Taille on page load
-								$(document).ready(function() {
+								$(document).ready(function () {
 									fetchTaille();
 								});
 							</script>
@@ -249,7 +280,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										console.log("Temperature updated:", response);
 									});
 								}
@@ -260,7 +291,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										if (response.status === 'success' && response.temperature !== null) {
 											document.getElementById('temperatureInput').value = response
 												.temperature;
@@ -269,7 +300,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 								}
 
 								// Fetch temperature on page load
-								$(document).ready(function() {
+								$(document).ready(function () {
 									fetchTemperature();
 								});
 							</script>
@@ -285,7 +316,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										console.log("Oxygen updated:", response);
 									});
 								}
@@ -296,14 +327,14 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										if (response.status === 'success' && response.oxygen !== null) {
 											document.getElementById('oxygenInput').value = response.oxygen;
 										}
 									});
 								}
 
-								$(document).ready(function() {
+								$(document).ready(function () {
 									fetchOxygen();
 								});
 							</script>
@@ -319,7 +350,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										console.log("CHW transfer updated:", response);
 									});
 								}
@@ -330,14 +361,14 @@ $use_id  = getNurseByDiagnosticID($client_id);
 										client: clientId,
 										service: serviceId,
 										date: date
-									}, function(response) {
+									}, function (response) {
 										if (response.status === 'success') {
 											document.getElementById('chwCheckbox').checked = response.chwTransfer;
 										}
 									});
 								}
 
-								$(document).ready(function() {
+								$(document).ready(function () {
 									fetchChwTransfer();
 								});
 							</script>
@@ -527,7 +558,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(response) {
+													}, function (response) {
 														console.log("Signes updated:", response);
 													});
 												}
@@ -539,7 +570,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(response) {
+													}, function (response) {
 														console.log("Signes unchecked:", response);
 													});
 												}
@@ -550,9 +581,9 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(response) {
+													}, function (response) {
 														if (response.status === 'success' && Array.isArray(response
-																.checked)) {
+															.checked)) {
 															response.checked.forEach(pcmid => {
 																const checkbox = document.getElementById(
 																	'signes_pcm' + pcmid);
@@ -565,7 +596,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchSignesGeneraux();
 												});
 											</script>
@@ -662,7 +693,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Respiratoire updated:", res);
 													});
 												}
@@ -673,7 +704,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -702,7 +733,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 												}
 
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchRespiratoire();
 												});
 											</script>
@@ -787,7 +818,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Diarrhée updated:", res);
 													});
 												}
@@ -798,7 +829,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -822,7 +853,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchDiarrhee();
 												});
 											</script>
@@ -868,7 +899,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																client: clientId,
 																service: serviceId,
 																date: date
-															}, function(res) {
+															}, function (res) {
 																console.log("Fièvre updated:", res);
 															});
 														}
@@ -879,7 +910,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																client: clientId,
 																service: serviceId,
 																date: date
-															}, function(res) {
+															}, function (res) {
 																if (res.status === "success") {
 																	const data = res.data;
 																	if (data[32]) {
@@ -897,7 +928,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 															});
 														}
 
-														$(document).ready(function() {
+														$(document).ready(function () {
 															fetchFievre();
 														});
 													</script>
@@ -940,7 +971,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("Fievre updated:", res);
 																});
 															}
@@ -951,7 +982,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -975,7 +1006,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchFievre();
 															});
 														</script>
@@ -1002,8 +1033,8 @@ $use_id  = getNurseByDiagnosticID($client_id);
 
 															<div class="mt-2"><strong>Rougeole ?</strong></div>
 															<div class="form-check form-check-inline">
-																<inputradio" class="form-check-input"
-																	name="pcmi49" id="pcm49_yes" value="1"
+																<inputradio" class="form-check-input" name="pcmi49"
+																	id="pcm49_yes" value="1"
 																	onchange="updateRougeole(49, 1)">
 																	<label class="form-check-label"
 																		for="pcm49_yes">Oui</label>
@@ -1042,7 +1073,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("Rougeole updated:", res);
 																});
 															}
@@ -1053,7 +1084,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -1077,7 +1108,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchRougeole();
 															});
 														</script>
@@ -1093,7 +1124,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																43 => "Paludisme peu probable"
 															];
 															foreach ($paludismeFields as $id => $label):
-															?>
+																?>
 																<div class="form-check">
 																	<input class="form-check-input" type="checkbox"
 																		id="pal_pcm<?= $id ?>" value="1"
@@ -1112,7 +1143,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("Paludisme updated:", res);
 																});
 															}
@@ -1123,7 +1154,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -1137,7 +1168,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchPaludisme();
 															});
 														</script>
@@ -1149,7 +1180,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																56 => "Rougeole"
 															];
 															foreach ($rougeoleClassification as $id => $label):
-															?>
+																?>
 																<div class="form-check">
 																	<input type="checkbox" class="form-check-input"
 																		id="rougeolec_pcm<?= $id ?>" value="1"
@@ -1167,7 +1198,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("Rougeole classification updated:",
 																		res);
 																});
@@ -1179,7 +1210,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -1193,7 +1224,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchRougeoleClassification();
 															});
 														</script>
@@ -1264,7 +1295,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Ear problem updated:", res);
 													});
 												}
@@ -1275,7 +1306,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -1300,7 +1331,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchEarProblems();
 												});
 											</script>
@@ -1376,7 +1407,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		console.log("TB update:", res);
 																	});
 																}
@@ -1387,7 +1418,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		if (res.status === "success") {
 																			const data = res.data;
 																			for (let pcmid in data) {
@@ -1427,7 +1458,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	});
 																}
 
-																$(document).ready(function() {
+																$(document).ready(function () {
 																	fetchTbData();
 																});
 															</script>
@@ -1477,7 +1508,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		console.log("Radiology/HIV update:", res);
 																	});
 																}
@@ -1488,7 +1519,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		if (res.status === "success") {
 																			const data = res.data;
 																			for (let pcmid in data) {
@@ -1503,7 +1534,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	});
 																}
 
-																$(document).ready(function() {
+																$(document).ready(function () {
 																	fetchHx();
 																});
 															</script>
@@ -1542,7 +1573,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		console.log("TB Classification update:",
 																			res);
 																	});
@@ -1554,7 +1585,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		if (res.status === "success") {
 																			const data = res.data;
 																			for (let pcmid in data) {
@@ -1568,7 +1599,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	});
 																}
 
-																$(document).ready(function() {
+																$(document).ready(function () {
 																	fetchTbClassification();
 																});
 															</script>
@@ -1663,7 +1694,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: <?= $code ?>,
 																	service: <?= $service ?>,
 																	date: "<?= $date ?>"
-																}, function(res) {
+																}, function (res) {
 																	console.log("Vaccine updated:", res);
 																});
 															}
@@ -1674,7 +1705,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: <?= $code ?>,
 																	service: <?= $service ?>,
 																	date: "<?= $date ?>"
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		for (let pcmid in res.data) {
 																			const el = document.getElementById(
@@ -1686,7 +1717,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchVaccines();
 															});
 														</script>
@@ -1712,7 +1743,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: <?= $code ?>,
 																	service: <?= $service ?>,
 																	date: "<?= $date ?>"
-																}, function(res) {
+																}, function (res) {
 																	console.log("Vaccin update:", res);
 																});
 															}
@@ -1723,7 +1754,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: <?= $code ?>,
 																	service: <?= $service ?>,
 																	date: "<?= $date ?>"
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		if (res.data['157']) document
 																			.getElementById("vac_pcm157").checked =
@@ -1735,7 +1766,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchVaccinAdmin();
 															});
 														</script>
@@ -1796,7 +1827,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		console.log("Vitamin/Deworming update:",
 																			res);
 																	});
@@ -1808,7 +1839,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		if (res.status === "success") {
 																			const data = res.data;
 																			for (let pcmid in data) {
@@ -1824,7 +1855,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	});
 																}
 
-																$(document).ready(function() {
+																$(document).ready(function () {
 																	fetchVitData();
 																});
 															</script>
@@ -1862,7 +1893,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		console.log("Scheduled Supplement Update:",
 																			res);
 																	});
@@ -1874,7 +1905,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																		client: clientId,
 																		service: serviceId,
 																		date: date
-																	}, function(res) {
+																	}, function (res) {
 																		if (res.status === "success") {
 																			const data = res.data;
 																			for (let pcmid in data) {
@@ -1903,7 +1934,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	});
 																}
 
-																$(document).ready(function() {
+																$(document).ready(function () {
 																	fetchScheduledSupplements();
 																});
 															</script>
@@ -2020,7 +2051,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Updated:", res);
 													});
 												}
@@ -2032,7 +2063,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Comment Updated:", res);
 													});
 												}
@@ -2043,7 +2074,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === 'success') {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -2061,7 +2092,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																} else if (input && input.type === "checkbox") {
 																	input.checked = value == 1;
 																} else if (input && (input.type === "text" || input
-																		.type === "number")) {
+																	.type === "number")) {
 																	input.value = value;
 																} else if (input && input.tagName === "SELECT") {
 																	input.value = value;
@@ -2122,7 +2153,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Other problems update:", res);
 													});
 												}
@@ -2133,7 +2164,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -2154,7 +2185,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchOtherProblems();
 												});
 											</script>
@@ -2210,7 +2241,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Mother advice update:", res);
 													});
 												}
@@ -2223,7 +2254,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Return date saved:", res);
 													});
 												}
@@ -2234,7 +2265,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -2252,7 +2283,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchMotherAdvice();
 												});
 											</script>
@@ -2296,7 +2327,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("QRI updated:", res);
 													});
 												}
@@ -2307,7 +2338,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															for (let pcmid in res.data) {
 																const el = document.getElementById("qri_pcm" +
@@ -2318,7 +2349,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchQriData();
 												});
 											</script>
@@ -2382,7 +2413,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Suivi update:", res);
 													});
 												}
@@ -2393,7 +2424,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -2412,7 +2443,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchSuivi();
 												});
 											</script>
@@ -2513,7 +2544,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Anémie updated:", res);
 													});
 												}
@@ -2524,7 +2555,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -2538,7 +2569,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchAnemia();
 												});
 											</script>
@@ -2668,7 +2699,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														console.log("Nutrition update:", res);
 													});
 												}
@@ -2679,7 +2710,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 														client: clientId,
 														service: serviceId,
 														date: date
-													}, function(res) {
+													}, function (res) {
 														if (res.status === "success") {
 															const data = res.data;
 															for (let pcmid in data) {
@@ -2704,7 +2735,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 													});
 												}
 
-												$(document).ready(function() {
+												$(document).ready(function () {
 													fetchNutrition();
 												});
 											</script>
@@ -2766,7 +2797,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("HIV status updated:", res);
 																});
 															}
@@ -2777,7 +2808,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -2801,7 +2832,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchHivStatus();
 															});
 														</script>
@@ -2834,7 +2865,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("HIV status updated:", res);
 																});
 															}
@@ -2845,7 +2876,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -2860,7 +2891,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchHivStatus();
 															});
 														</script>
@@ -2891,7 +2922,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	console.log("HIV classification updated:", res);
 																});
 															}
@@ -2902,7 +2933,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																	client: clientId,
 																	service: serviceId,
 																	date: date
-																}, function(res) {
+																}, function (res) {
 																	if (res.status === "success") {
 																		const data = res.data;
 																		for (let pcmid in data) {
@@ -2915,7 +2946,7 @@ $use_id  = getNurseByDiagnosticID($client_id);
 																});
 															}
 
-															$(document).ready(function() {
+															$(document).ready(function () {
 																fetchHivDiagnosis();
 															});
 														</script>

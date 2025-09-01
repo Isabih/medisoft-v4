@@ -23,7 +23,7 @@ function title()
     <td>Cellule</td>
     <td>Village</td>
     <td>Telephone</td>
-    <td>Diagnostic</td>
+    <!-- <td>Diagnostic</td> -->
     <td>Plaint</td>
     <td>Sex</td>
     <td>Order Time</td>
@@ -192,16 +192,16 @@ function client_identite($row, $i, $link)
   echo '<b>' . $vill  ;
   '</td>';
   echo '<td>' . $pol . '</td>';
-  echo '<td>';
-  $defper = "SELECT DISTINCT english FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date='$date' AND orders.client_id=$client_id ORDER BY diags.english DESC ";
-  $retvalper = mysqli_query($link, $defper);
-  if (!$retvalper) {
-    die('Could not get data: ' . mysqli_error($link));
-  }
-  while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
-    echo ' - ' . $defrowper['english'] . '<br>';
-  }
-  echo '</td>';
+  // echo '<td>';
+  // $defper = "SELECT DISTINCT english FROM orders,diag_client,diags WHERE diags.id=diag_client.diag_id AND diag_client.client_id=orders.client_id AND diag_client.date='$date' AND orders.client_id=$client_id ORDER BY diags.english DESC ";
+  // $retvalper = mysqli_query($link, $defper);
+  // if (!$retvalper) {
+  //   die('Could not get data: ' . mysqli_error($link));
+  // }
+  // while ($defrowper = mysqli_fetch_array($retvalper, MYSQLI_ASSOC)) {
+  //   echo ' - ' . $defrowper['english'] . '<br>';
+  // }
+  // echo '</td>';
   echo '<td>';
   $defper = "SELECT DISTINCT comment FROM evaluations_old WHERE evaluations_old.indicator_id=9 AND evaluations_old.date='$date' AND evaluations_old.client_id=$client_id ORDER BY evaluations_old.comment DESC ";
   $retvalper = mysqli_query($link, $defper);
