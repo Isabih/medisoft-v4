@@ -1479,7 +1479,7 @@ if (!empty($id)) {
       </tr>
       <tr>
         <?php
-        $products = "SELECT * FROM users WHERE fullname='$nurses'";
+        $products = "SELECT * FROM users WHERE id= $nurse_id";
         $retval = mysqli_query($link, $products);
         if (! $retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -1487,25 +1487,36 @@ if (!empty($id)) {
         while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
           $nurse = $row['fullname'];
         }
+        // 
         ?>
         <th colspan="3" width="449">
-          Nurse name & signature: <u><b><?php echo strtoupper($nurse); ?></b></u>
           <?php
-          $sig = "SELECT * FROM users WHERE fullname='$nurse'";
-          $retval = mysqli_query($link, $sig);
-          if (! $retval) {
-            die('Could not get data: ' . mysqli_error($link));
-          }
-          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-            $sign = $row['signature'];
-            $z = explode('=', $sign);
-            $y = $z[1];
-            $w = explode('&', $y);
-            $t = $w[0];
-            echo '<img style="width:150px; height:49px;border:0px solid #f00; background-color:#f00;" src="' . $t . '"/>';
-          }
-
+          if ($stmt = $link->prepare("SELECT fullname, signature FROM users WHERE id = ?")) {
+              $stmt->bind_param("i", $nurse_id);
+              $stmt->execute();
+              $stmt->bind_result($nurse, $signature);
+              if ($stmt->fetch()) {
+                $nurse = strtoupper($nurse);
+                $z = explode('=', $signature);
+                $y = $z[1] ?? '';
+                $w = explode('&', $y);
+                $imageSrc = $w[0] ?? '';
+              } else {
+                $nurse = 'Unknown';
+                $imageSrc = '';
+              }
+              $stmt->close();
+            } else {
+              die('Error preparing statement: ' . $link->error);
+            }
           ?>
+          Nurse name & signature: <u><b><?php echo strtoupper($nurse); ?></b></u>
+           <?php if ($imageSrc): ?>
+                <img style="width:120px; height:49px;border:0px solid #f00;"
+                    src="<?php echo htmlspecialchars($imageSrc); ?>" />
+
+                <?php endif; ?>
+        
         </th>
         <th colspan="7" width="849">Approval of CBHI Verification agent/Approbation du Vérificateur CBHI<br />CBHI stamp/Cachet</th>
       </tr>

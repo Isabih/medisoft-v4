@@ -82,12 +82,66 @@
             loadTriagePatients(from, to);
         });
 
+        // $("#triage-search-input").on("keyup", function () {
+        //     const val = $(this).val().toLowerCase();
+        //     $("#triage-patient-table-body tr").filter(function () {
+        //         $(this).toggle($(this).text().toLowerCase().includes(val));
+        //     });
+        // });
         $("#triage-search-input").on("keyup", function () {
             const val = $(this).val().toLowerCase();
-            $("#triage-patient-table-body tr").filter(function () {
-                $(this).toggle($(this).text().toLowerCase().includes(val));
+            $("#triage-patient-table-body tr").each(function () {
+                const $row = $(this);
+                const rowData = [
+                    $row.data("client-id"),
+                    $row.find("td:eq(1)").text(), // beneficiary
+                    $row.data("age"),
+                    $row.find("td:eq(3)").text(), // upid
+                    $row.find("td:eq(4)").text(), // service
+                    $row.find("td:eq(5)").text(), // date
+                    $row.find(".triage-status").text(), // triage status
+                ].join(" ").toLowerCase();
+
+                $row.toggle(rowData.includes(val));
             });
         });
+        function renderFilteredTable(filteredPatients) {
+    const tableBody = $("#triage-patient-table-body");
+
+    if (!filteredPatients.length) {
+        tableBody.html(`<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`);
+        $("#triage-pagination").empty();
+        return;
+    }
+
+    const pending = [], completed = [];
+    filteredPatients.forEach((client, i) => {
+        const statusBadge = client.triage_status === "Completed"
+            ? `<span class="badge bg-success p-2">Completed</span>`
+            : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
+
+        const row = `
+        <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
+            <td>${i + 1}</td>
+            <td>${client.beneficiary}</td>
+            <td>${client.age}</td>
+            <td>${client.upid || "-"}</td>
+            <td>${client.service || "-"}</td>
+            <td>${client.date}</td>
+            <td class="triage-status">${statusBadge}</td>
+            <td><button class="btn btn-sm btn-primary start-triage-btn">Start</button></td>
+        </tr>`;
+        if (client.triage_status === "Completed") completed.push(row);
+        else pending.push(row);
+    });
+
+    const allRows = [...pending, ...completed];
+    const paginatedRows = paginate(allRows, itemsPerPage, currentPage);
+    tableBody.html(paginatedRows.join(""));
+    renderPagination(allRows.length, itemsPerPage, currentPage);
+}
+
+
 
         function paginate(array, page_size, page_number) {
             return array.slice((page_number - 1) * page_size, page_number * page_size);
