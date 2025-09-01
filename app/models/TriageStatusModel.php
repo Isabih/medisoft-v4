@@ -10,9 +10,11 @@ class TriageStatusModel
     }
 
     public function getTriageStatusByDateRange($fromDate, $toDate)
-    {
-        $sql = "
-            SELECT
+{
+    $params = [$fromDate, $toDate];
+
+    $sql = "
+        SELECT
             c.client_id,
             c.date,
             c.token_start,
@@ -25,22 +27,34 @@ class TriageStatusModel
         INNER JOIN patients p ON p.patient_id = c.client_id
         LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
         LEFT JOIN services s ON s.id = c.service_id
-        WHERE c.date BETWEEN ? AND ? AND c.token_end IS NULL AND s.service NOT IN ('DENTISTRY', 'NCDs', 'CPN', 'LABORATORY')
-        ORDER BY c.date DESC";
+        WHERE c.date BETWEEN ? AND ?
+        AND c.token_end IS NULL
+        AND s.service NOT IN ('DENTISTRY', 'NCDs', 'CPN', 'LABORATORY')
+    ";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute([$fromDate, $toDate]);
-        $stmt->setFetchMode(PDO::FETCH_ASSOC);
-        $clients = $stmt->fetchAll();
-
-        // Add status: Pending / Completed
-        foreach ($clients as &$client) {
-            $client['age'] = $this->calculateAge($client['birth_date']);
-            $client['triage_status'] = $this->hasTriage($client['client_id'], $client['age']) ? "Completed" : "Pending";
-        }
-
-        return $clients;
+    if (isset($_GET['search']) && !empty($_GET['search'])) {
+        $search = '%' . $_GET['search'] . '%';
+        $sql .= " AND (p.beneficiary LIKE ? OR c.client_id LIKE ?)";
+        $params[] = $search;
+        $params[] = $search;
     }
+
+    $sql .= " ORDER BY c.date DESC";
+
+    $stmt = $this->conn->prepare($sql);
+    $stmt->execute($params);
+    $stmt->setFetchMode(PDO::FETCH_ASSOC);
+    $clients = $stmt->fetchAll();
+
+    // Add status: Pending / Completed
+    foreach ($clients as &$client) {
+        $client['age'] = $this->calculateAge($client['birth_date']);
+        $client['triage_status'] = $this->hasTriage($client['client_id'], $client['age']) ? "Completed" : "Pending";
+    }
+
+    return $clients;
+}
+
 
     private function calculateAge($birthDate)
     {
