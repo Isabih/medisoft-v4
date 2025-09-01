@@ -70,76 +70,70 @@
         let currentPage = 1;
         const itemsPerPage = 10;
 
-        loadTriagePatients(today, today);
+        const initialSearch = $("#triage-search-input").val().trim();
+        loadTriagePatients(today, today, initialSearch);
 
         $("#filterTriage").on("click", function () {
             const from = $("#triageFrom").val();
             const to = $("#triageTo").val();
+            const search = $("#triage-search-input").val().trim();
             if (!from || !to) {
                 alert("Please select both dates.");
                 return;
             }
-            loadTriagePatients(from, to);
+            loadTriagePatients(from, to, search);
         });
 
-        // $("#triage-search-input").on("keyup", function () {
-        //     const val = $(this).val().toLowerCase();
-        //     $("#triage-patient-table-body tr").filter(function () {
-        //         $(this).toggle($(this).text().toLowerCase().includes(val));
-        //     });
-        // });
+
         $("#triage-search-input").on("keyup", function () {
-            const val = $(this).val().toLowerCase();
-            $("#triage-patient-table-body tr").each(function () {
-                const $row = $(this);
-                const rowData = [
-                    $row.data("client-id"),
-                    $row.find("td:eq(1)").text(), // beneficiary
-                    $row.data("age"),
-                    $row.find("td:eq(3)").text(), // upid
-                    $row.find("td:eq(4)").text(), // service
-                    $row.find("td:eq(5)").text(), // date
-                    $row.find(".triage-status").text(), // triage status
-                ].join(" ").toLowerCase();
-
-                $row.toggle(rowData.includes(val));
-            });
+            const from = $("#triageFrom").val();
+            const to = $("#triageTo").val();
+            const search = $(this).val().trim();
+            loadTriagePatients(from, to, search);
         });
-        function renderFilteredTable(filteredPatients) {
-    const tableBody = $("#triage-patient-table-body");
+        function loadTriagePatients(from, to, search = "") {
+            $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to, search }, function (data) {
+                allPatients = Array.isArray(data) ? data : [];
+                currentPage = 1;
+                renderTable();
+            });
+        }
 
-    if (!filteredPatients.length) {
-        tableBody.html(`<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`);
-        $("#triage-pagination").empty();
-        return;
-    }
+        function renderTable() {
+            const tableBody = $("#triage-patient-table-body");
 
-    const pending = [], completed = [];
-    filteredPatients.forEach((client, i) => {
-        const statusBadge = client.triage_status === "Completed"
-            ? `<span class="badge bg-success p-2">Completed</span>`
-            : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
+            if (!allPatients.length) {
+                tableBody.html(`<tr><td colspan="8" class="text-center text-muted">No patients found.</td></tr>`);
+                $("#triage-pagination").empty();
+                return;
+            }
 
-        const row = `
-        <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
-            <td>${i + 1}</td>
-            <td>${client.beneficiary}</td>
-            <td>${client.age}</td>
-            <td>${client.upid || "-"}</td>
-            <td>${client.service || "-"}</td>
-            <td>${client.date}</td>
-            <td class="triage-status">${statusBadge}</td>
-            <td><button class="btn btn-sm btn-primary start-triage-btn">Start</button></td>
-        </tr>`;
-        if (client.triage_status === "Completed") completed.push(row);
-        else pending.push(row);
-    });
+            const pending = [], completed = [];
+            allPatients.forEach((client, i) => {
+                const statusBadge = client.triage_status === "Completed"
+                    ? `<span class="badge bg-success p-2">Completed</span>`
+                    : `<span class="badge bg-warning text-dark p-2">Pending</span>`;
 
-    const allRows = [...pending, ...completed];
-    const paginatedRows = paginate(allRows, itemsPerPage, currentPage);
-    tableBody.html(paginatedRows.join(""));
-    renderPagination(allRows.length, itemsPerPage, currentPage);
-}
+                const row = `
+                <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
+                    <td>${i + 1}</td>
+                    <td>${client.beneficiary}</td>
+                    <td>${client.age}</td>
+                    <td>${client.upid || "-"}</td>
+                    <td>${client.service || "-"}</td>
+                    <td>${client.date}</td>
+                    <td class="triage-status">${statusBadge}</td>
+                    <td><button class="btn btn-sm btn-primary start-triage-btn">Start</button></td>
+                </tr>`;
+                if (client.triage_status === "Completed") completed.push(row);
+                else pending.push(row);
+            });
+
+            const allRows = [...pending, ...completed];
+            const paginatedRows = paginate(allRows, itemsPerPage, currentPage);
+            tableBody.html(paginatedRows.join(""));
+            renderPagination(allRows.length, itemsPerPage, currentPage);
+        }
 
 
 
@@ -166,8 +160,24 @@
             pagination.append(createPageItem(currentPage + 1, "Next", false, currentPage === totalPages));
         }
 
-        function loadTriagePatients(from, to) {
-            $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to }, function (data) {
+        // function loadTriagePatients(from, to) {
+        //     $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to }, function (data) {
+        //         allPatients = Array.isArray(data) ? data : [];
+        //         currentPage = 1;
+        //         renderTable();
+        //     });
+        // }
+        $(document).on("click", "#triage-pagination .page-link", function (e) {
+            e.preventDefault();
+            const page = parseInt($(this).data("page"));
+            const totalPages = Math.ceil(allPatients.length / itemsPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderTable();
+            }
+        });
+        function loadTriagePatients(from, to, search = "") {
+            $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to, search }, function (data) {
                 allPatients = Array.isArray(data) ? data : [];
                 currentPage = 1;
                 renderTable();
