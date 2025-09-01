@@ -52,8 +52,8 @@
 					<div id="bene_suggestions" class="list-group position-fixed" style="z-index: 1; width: 32%; overflow: auto; max-height: 200px;background:#069;"></div>
 					<!-- hidden input for first and last name -->
 				<div class="d-flex">
-					<input type="text" id="first_name" name="first_name" placeholder="First name" class="form-control border border-secondary my-2 mr-2">
-					<input type="text" id="last_name" name="last_name" placeholder="Last name" class="form-control border border-secondary my-2 mr-2">
+					<input type="hidden" id="first_name" name="first_name" placeholder="First name" class="form-control border border-secondary my-2 mr-2">
+					<input type="hidden" id="last_name" name="last_name" placeholder="Last name" class="form-control border border-secondary my-2 mr-2">
 				</div>
 
 				<input disabled type="hidden" id="doctype" name="doctype" class="form-control border border-secondary mb-2"
