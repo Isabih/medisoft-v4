@@ -25,9 +25,8 @@ class TriageStatusModel
         INNER JOIN patients p ON p.patient_id = c.client_id
         LEFT JOIN upid_patients up ON up.patient_id = p.patient_id
         LEFT JOIN services s ON s.id = c.service_id
-        WHERE c.date BETWEEN ? AND ? AND c.token_end IS NULL
-        ORDER BY c.date DESC
-             ";
+        WHERE c.date BETWEEN ? AND ? AND c.token_end IS NULL AND s.service NOT IN ('DENTISTRY', 'NCDs', 'CPN', 'LABORATORY')
+        ORDER BY c.date DESC";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([$fromDate, $toDate]);
