@@ -739,6 +739,9 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
                 lis.click();
               }
             });
+      await page.focus('input[placeholder="Umubare"]');
+      await page.keyboard.press('Backspace');      
+      await page.type('input[placeholder="Umubare"]', ""+act[i].quantity+"");
       await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
       await page.waitForTimeout(1000);    
     };      
@@ -775,7 +778,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
       console.log('Voucher saved !');
     });
         ///       
-        const url = `http://localhost/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
+        const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
 
         try {
           const response = await fetch(url);
@@ -803,7 +806,7 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
 }
 
 async function runInLoop() {    
-    const url = `http://localhost/medisoft/scrape_login/getnumber.php`;      
+    const url = `http://localhost/hie/medisoft/scrape_login/getnumber.php`;      
         try {
           const response = await fetch(url);
           const data = await response.text();
