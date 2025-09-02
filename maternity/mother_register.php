@@ -27,8 +27,8 @@ $client_id = $_GET['client_id'] ?? null;
   <div class="main-container container mt-4">
     <div class="form-wrapper">
       <div class="header">
-        <h1>🩺 Antenatal Check Form</h1>
-        <p>Maternal Assessment and Observations</p>
+        <h1>Antenatal Check Form</h1>
+        <h6>Maternal Assessment and Observations</h6>
       </div>
 
       <div class="form-container">

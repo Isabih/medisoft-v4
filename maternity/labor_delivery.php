@@ -20,7 +20,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
   <div class="form-wrapper">
     <div class="header">
       <h1>Pregnancy and Delivery Info</h1>
-      <p>Labor and Delivery Details</p>
+      <h6>Labor and Delivery Details</h6>
     </div>
 
     <div class="form-container">
