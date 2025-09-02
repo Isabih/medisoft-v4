@@ -37,8 +37,8 @@
               <legend>Accompaniment</legend>
 
               <label>Accompany:</label><br>
-              <input type="radio" name="accompany" value="0"> No
-              <input type="radio" name="accompany" value="1"> Yes
+              <input type="radio" name="accompany" value="0">&nbsp;<label for="accompany"> No</label>
+              <input type="radio" name="accompany" value="1">&nbsp;<label for="accompany">Yes</label>  
             </fieldset>
           </div>
 
@@ -58,8 +58,8 @@
               </div>
 
               <label>FP Selection:</label><br>
-              <input type="radio" name="accompany_fp" value="0"> F
-              <input type="radio" name="accompany_fp" value="1"> P
+              <input type="radio" name="accompany_fp" value="0">&nbsp;F 
+              <input type="radio" name="accompany_fp" value="1">&nbsp;P
             </fieldset>
           </div>
         </div>
@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", async function() {
       clearTimeout(timer);
       timer = setTimeout(() => fn.apply(this, args), delay);
     };
-  };
+  }; // <-- Add this closing brace for debounce
 
   const autoSave = debounce(() => {
     const accompany = form.querySelector('input[name="accompany"]:checked')?.value;
