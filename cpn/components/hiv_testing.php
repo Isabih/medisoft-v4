@@ -62,8 +62,8 @@
             <details>
               <summary>
                 2 eme test HIV<br>
-                N <input type="radio" name="2nd_test" value="1">
-                P <input type="radio" name="2nd_test" value="0"><br>
+                N <input type="radio" name="2nd_test" value="0">
+                P <input type="radio" name="2nd_test" value="1"><br>
                 <input type="date" class="form-control" name="2nd_test_date">
               </summary>
             </details>

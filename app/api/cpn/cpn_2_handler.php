@@ -1,19 +1,28 @@
 <?php
+
 declare(strict_types=1);
 
 header('Content-Type: application/json');
 
-// --- DB bootstrap (tries link2.php first, then link.php) ---
+// --- DB bootstrap ---
 $paths = [
     __DIR__ . '/../../../link2.php',
     __DIR__ . '/../../../link.php',
 ];
 $dbLoaded = false;
 foreach ($paths as $p) {
-    if (is_file($p)) { require_once $p; $dbLoaded = true; break; }
+    if (is_file($p)) {
+        require_once $p;
+        $dbLoaded = true;
+        break;
+    }
 }
+
 if (!$dbLoaded || !class_exists('Database')) {
-    echo json_encode(['error' => true, 'message' => 'Database bootstrap failed.']);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Database bootstrap failed.'
+    ]);
     exit;
 }
 
@@ -22,40 +31,47 @@ try {
     $dbh = $database->connect();
     $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+    // ✅ Detect request method
+    $method = $_SERVER['REQUEST_METHOD'];
+
     if ($method === 'GET') {
         $clientId = $_GET['client_id'] ?? '';
 
-        if ($clientId) {
-            $stmt = $dbh->prepare("SELECT created_at, contact, risk, pofa, urinary FROM cpns_2 WHERE client_id = ? AND contact IS NOT NULL ORDER BY created_at DESC");
-            $stmt->execute([$clientId]);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            echo json_encode([
-                'success' => true,
-                'history' => $rows
-            ]);
-        } else {
+        if ($clientId === '') {
             echo json_encode([
                 'success' => false,
                 'message' => 'Client ID is required.'
             ]);
+            exit;
         }
+
+        // ✅ Fetch only rows where fields are NOT NULL and NOT empty
+        $stmt = $dbh->prepare("
+            SELECT created_at, contact, risk, pofa, urinary
+            FROM cpns_2
+            WHERE client_id = ?
+            AND contact IS NOT NULL AND TRIM(contact) <> ''
+            AND risk IS NOT NULL AND TRIM(risk) <> ''
+            AND pofa IS NOT NULL
+            AND urinary IS NOT NULL
+            ORDER BY created_at DESC
+        ");
+        $stmt->execute([$clientId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode([
+            'success' => true,
+            'history' => $rows
+        ]);
     } else {
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid request method.'
+            'message' => 'Invalid request method. Use GET.'
         ]);
     }
-
-    $sql = "SELECT date, contact, risk, pofa, urinary
-            FROM cpns_2
-            WHERE client_id = :client_id
-            ORDER BY date DESC";
-    $stmt = $dbh->prepare($sql);
-    $stmt->execute([':client_id' => $client_id]);
-
-    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-    echo json_encode($rows);
 } catch (Throwable $e) {
-    echo json_encode(['error' => true, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Database error: ' . $e->getMessage()
+    ]);
 }
