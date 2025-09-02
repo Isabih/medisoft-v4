@@ -62,18 +62,18 @@
             <details>
               <summary>
                 2 eme test HIV<br>
-                N <input type="radio" name="second_test" value="1">
-                P <input type="radio" name="second_test" value="0"><br>
-                <input type="date" class="form-control" name="second_test_date">
+                N <input type="radio" name="2nd_test" value="1">
+                P <input type="radio" name="2nd_test" value="0"><br>
+                <input type="date" class="form-control" name="2nd_test_date">
               </summary>
             </details>
 
             <details>
               <summary>
                 3 eme test HIV<br>
-                N <input type="radio" name="third_test" value="0">
-                P <input type="radio" name="third_test" value="1"><br>
-                <input type="date" class="form-control" name="third_test_date">
+                N <input type="radio" name="3rd_test" value="0">
+                P <input type="radio" name="3rd_test" value="1"><br>
+                <input type="date" class="form-control" name="3rd_test_date">
               </summary>
             </details>
           </div>
@@ -84,86 +84,108 @@
   </div>
   
 <script>
-  function getClientId() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("client_id");
+document.addEventListener("DOMContentLoaded", () => {
+  const clientId = new URLSearchParams(window.location.search).get("client_id");
+  const feedback = document.getElementById("feedback");
+  const form = document.getElementById("hivForm");
+  let saveTimer;
+
+  // List of all fields that must be filled
+  const requiredFields = ["arv", "hiv_part", "hiv_date", "tmptcp", "syphillis", "syphillis_date", "2nd_test", "2nd_test_date", "3rd_test", "3rd_test_date"];
+
+  if (!clientId) {
+    feedback.innerHTML = `<div class="text-danger">❌ Nta murwayi wahisemo</div>`;
+    form.querySelectorAll("input").forEach(el => el.disabled = true);
+    return;
   }
 
-  function populateFormWithSavedData() {
-    const client_id = getClientId();
-    if (!client_id) return;
-
-    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${client_id}`)
-      .then(response => response.json())
-      .then(result => {
-        if (result.success && result.data) {
-          const data = result.data;
-          const form = document.getElementById('hivForm');
-
-          for (const key in data) {
-            const value = data[key];
+  // -------- Load Saved Data --------
+  function loadSavedData() {
+    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) {
+          const savedData = data.data;
+          for (const key in savedData) {
+            const value = savedData[key];
             if (value === null || value === undefined) continue;
 
-            const field = form.elements.namedItem(key);
-            if (!field) continue;
-
-            if (field.type === "radio") {
-              const radio = form.querySelector(`input[name="${key}"][value="${value}"]`);
-              if (radio) radio.checked = true;
-            } else {
-              field.value = value;
+            // Fill inputs with existing values
+            const inputs = form.querySelectorAll(`[name="${key}"]`);
+            if (inputs.length > 0) {
+              if (inputs[0].type === "radio") {
+                const radioToCheck = form.querySelector(`input[name="${key}"][value="${value}"]`);
+                if (radioToCheck) radioToCheck.checked = true;
+              } else {
+                inputs[0].value = value;
+              }
             }
           }
         }
       })
-      .catch(error => {
-        console.error("Error loading saved data:", error);
+      .catch(() => {
+        feedback.innerHTML = `<div class="text-danger">❌ Failed to load saved data.</div>`;
       });
   }
 
-  function sendFormData() {
-    const client_id = getClientId();
-    const feedback = document.getElementById('feedback');
+  // -------- Check if all fields are filled --------
+  function allFieldsFilled() {
+    for (let field of requiredFields) {
+      const elements = form.querySelectorAll(`[name="${field}"]`);
+      if (elements.length === 0) continue;
 
-    if (!client_id) {
-      feedback.innerHTML = '<span class="text-danger">⚠️ Missing client ID in URL</span>';
-      return;
-    }
-
-    const form = document.getElementById('hivForm');
-    const data = Object.fromEntries(new FormData(form).entries());
-    data.client_id = client_id;
-
-    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(data)
-    })
-    .then(res => res.json())
-    .then(response => {
-      if (response.success) {
-        feedback.innerHTML = '<span class="text-success">✅ ' + response.message + '</span>';
-      } else {
-        feedback.innerHTML = '<span class="text-danger">❌ ' + response.message + '</span>';
+      if (elements[0].type === "radio") {
+        // Check if any radio is checked
+        const checked = Array.from(elements).some(el => el.checked);
+        if (!checked) return false;
+      } else if (!elements[0].value.trim()) {
+        return false;
       }
-    })
-    .catch(() => {
-      feedback.innerHTML = '<span class="text-danger">❌ Network error occurred.</span>';
-    });
+    }
+    return true;
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    populateFormWithSavedData();
+  // -------- Save Data --------
+  function saveData() {
+    const formData = Object.fromEntries(new FormData(form).entries());
+    formData.client_id = clientId;
 
-    // Attach change listeners after form loads
-    const formInputs = document.querySelectorAll('#hivForm input');
-    formInputs.forEach(input => {
-      input.addEventListener('change', sendFormData);
+    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData)
+    })
+      .then(res => res.json())
+      .then(response => {
+        if (response.success) {
+          if (allFieldsFilled()) {
+            feedback.innerHTML = `<div class="text-success">✅ amakuru yabistwe.</div>`;
+          } else {
+            feedback.innerHTML = `<div class="text-warning">⚠️ hari amakuru abura.</div>`;
+          }
+        } else {
+          feedback.innerHTML = `<div class="text-danger">❌ ${response.message}</div>`;
+        }
+      })
+      .catch(() => {
+        feedback.innerHTML = `<div class="text-danger">❌ Network error while saving.</div>`;
+      });
+  }
+
+  // -------- Auto-Save on Change --------
+  form.querySelectorAll("input").forEach(input => {
+    input.addEventListener("change", () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveData, 800);
     });
   });
+
+  // Load existing data on page load
+  loadSavedData();
+});
 </script>
+
+
 
 </body>
 

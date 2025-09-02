@@ -38,14 +38,15 @@
     <font size=+2>/</font>
     <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded"
       style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
-    <input type="text" name="rate" placeholder="Heart Rate" class="live-input mx-1 rounded" size="5">
-    <input type="text" name="raison" placeholder="Raison" class="live-input mx-1 rounded" size="15">
+    <input type="text" name="rate" placeholder="Heart Rate" class="live-input mx-1 rounded" size="6">
+    <!-- <input type="text" name="raison" placeholder="Raison" class="live-input mx-1 rounded" size="15"> -->
   </div>
 </form>
 
 <div id="preview"></div>
 
 <script>
+  // Listen for input blur to save data
   document.querySelectorAll('.live-input').forEach(input => {
     input.addEventListener('blur', function() {
       const client_id = document.getElementById('client_id').value;
@@ -53,7 +54,6 @@
       if (!client_id || this.value.length < 1) return;
       const field = this.name;
       const value = this.value;
-      // alert('Saving: ' + field + ' = ' + value + ' for client ' + client_id + ' on date ' + date);
 
       fetch(base_url + 'app/api/insert_cpn.php', {
         method: 'POST',
@@ -74,17 +74,16 @@
     });
   });
 
+  // Listen for changes in select or radio inputs
   document.addEventListener('change', function(event) {
     const target = event.target;
     if (target.matches('input[type="radio"], select')) {
       const client_id = document.getElementById('client_id').value;
       const date = document.getElementById('date').value;
       if (!client_id || !date) return;
-      // alert('Change detected: ' + target.name + ' = ' + target.value + ' for client ' + client_id + ' on date ' + date);
+      
       const field = target.name;
       const value = target.value;
-
-      // console.log('Change detected:', client_id, field, value);
 
       fetch(base_url + 'app/api/insert_cpn.php', {
         method: 'POST',
@@ -104,6 +103,8 @@
       });
     }
   });
+
+  // Function to load inserted values and display them
   function loadInsertedValues(client_id, date = null) {
     fetch(base_url + `app/api/fetch_cpn.php?client_id=${client_id}&date=${date || ''}`, {
         method: 'GET',
@@ -134,18 +135,16 @@
           let value = d.value || d.comment || '';
           const date = d.date;
 
-          
-
           // Mapped display values
           const displayValue = mappings[key]?.[d.value] || value;
 
-          // Lock Height input
+          // Unlock Height input for editing
           if (key === 'height') {
             const heightInput = document.querySelector('input[name="height"]');
             if (heightInput) {
               heightInput.value = value;
-              heightInput.readOnly = true;
-              heightInput.classList.add('bg-light');
+              heightInput.readOnly = false;  // Unlock the field for editing
+              heightInput.classList.remove('bg-light');  // Optional: remove background color if any
             }
           }
 
@@ -157,19 +156,19 @@
             }
           }
 
-          // Display item preview
+          // Display the inserted values preview
           output += `
           <div class="d-flex justify-content-between align-items-center m-2 p-2 border rounded bg-light">
             <strong class="me-2">${d.vitael}:</strong>
             <span>${displayValue}</span>
           </div>
-        `;
+        `; 
         });
 
         // Inject preview to DOM
         document.getElementById('preview').innerHTML = `<div class="m-2 d-flex flex-wrap">${output}</div>`;
 
-        // Disable used mois in <select>
+        // Disable used months in <select> if necessary
         const moisSelect = document.getElementById('mois');
         if (moisSelect) {
           [...moisSelect.options].forEach(option => {
@@ -183,5 +182,4 @@
       });
   }
 
-  
 </script>
