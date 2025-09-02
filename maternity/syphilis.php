@@ -33,8 +33,8 @@ $date      = $_GET['date'] ?? date('Y-m-d');
 <div class="main-container container mt-4">
   <div class="form-wrapper">
     <div class="header">
-      <h1>🧪 Syphilis and HIV Information</h1>
-      <p>Maternal HIV & Syphilis Info Entry</p>
+      <h1>Syphilis and HIV Information</h1>
+      <h6>Maternal HIV & Syphilis Info Entry</h6>
     </div>
 
     <div class="form-container">

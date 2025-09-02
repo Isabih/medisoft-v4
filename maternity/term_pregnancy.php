@@ -23,7 +23,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
   <div class="form-wrapper">
     <div class="header">
       <h1>Pregnancy Term</h1>
-      <p>Save the pregnancy term independently (ENUM-safe)</p>
+      <h6>Save the pregnancy term independently (ENUM-safe)</h6>
     </div>
 
     <div class="form-container">

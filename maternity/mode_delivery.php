@@ -46,8 +46,8 @@ $date      = $_GET['date'] ?? date('Y-m-d');
 <div class="main-container">
   <div class="form-wrapper">
     <div class="header">
-      <h1>🏥 Maternal Health Record</h1>
-      <p>Delivery Information</p>
+      <h1>Maternal Health Record</h1>
+      <h6>Delivery Information</h6>
     </div>
 
     <div class="form-container">
