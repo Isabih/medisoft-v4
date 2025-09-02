@@ -77,6 +77,11 @@ $client_id = $_GET['client_id'] ?? '';
           <div class="col-md-4">
             <details>
               <summary>
+                <!-- <label style="font-size: medium;font-weight:bold">Utrasound</label><br>
+                <label style="font-size: small;font-weight:normal">N</label>
+                <input type="radio" name="pofa" value="0" required>
+                <label style="font-size: small;font-weight:normal">Y</label>
+                <input type="radio" name="pofa" value="1"> -->
                 <br>
                 <label style="font-size: medium;font-weight:bold">Factors</label><br>
                 <textarea name="risk" id="risk" class="form-control" required></textarea>

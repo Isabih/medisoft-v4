@@ -84,17 +84,18 @@
           const response = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
           const data = await response.json();
 
-          if (data && data.ppfp !== undefined) {
-            const radio = form.querySelector(`input[name="ppfp"][value="${data.ppfp}"]`);
-            if (radio) radio.checked = true;
-
-            if (data.fp_method) {
-              const fpMethodSelect = document.getElementById('fp_method');
-              if (fpMethodSelect) fpMethodSelect.value = data.fp_method;
+          if (data && data.success && data.data) {
+            const saved = data.data;
+            if (saved.ppfp !== undefined) {
+              const radio = form.querySelector(`input[name="ppfp"][value="${saved.ppfp}"]`);
+              if (radio) radio.checked = true;
+              methodDetails.style.display = saved.ppfp === '1' ? 'block' : 'none';
             }
 
-            // Show/hide method details section
-            methodDetails.style.display = data.ppfp === '1' ? 'block' : 'none';
+            if (saved.fp_method) {
+              const fpMethodSelect = document.getElementById('fp_method');
+              if (fpMethodSelect) fpMethodSelect.value = saved.fp_method;
+            }
           }
         } catch (err) {
           console.error('Error fetching PPFP data:', err);

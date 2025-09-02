@@ -79,7 +79,7 @@ try {
             ]);
             echo json_encode([
                 'success' => true,
-                'message' => '✅ Data in cpns updated successfully. cpns_2 entry already exists.',
+                'message' => '✅ amakuru yabistwe neza!!.',
                 'data' => $postData
             ]);
             exit;
@@ -100,11 +100,11 @@ try {
             if ($stmt2->rowCount() > 0) {
                 echo json_encode([
                     'success' => true,
-                    'message' => '✅ Data inserted/updated successfully.',
+                    'message' => '✅ amakuru yavuguruwe neza!.',
                     'data' => $postData
                 ]);
             } else {
-                throw new Exception("❌ No rows were inserted into cpns_2. Please check the data.");
+                throw new Exception("❌ nta makuru yinjijwe, ongera ugerageze.");
             }
         }
 
