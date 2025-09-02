@@ -93,15 +93,15 @@ $client_id = $_GET['client_id'] ?? '';
             <details>
               <summary>
                 <label style="font-size: medium;font-weight:bold">Urinary infection</label><br>
-                <label style="font-size: small;font-weight:normal">N</label>
+                <label style="font-size: small;font-weight:normal" for="urinary">N</label>
                 <input type="radio" name="urinary" value="0" required>
-                <label style="font-size: small;font-weight:normal">P</label>
+                <label style="font-size: small;font-weight:normal" for="urinary">P</label>
                 <input type="radio" name="urinary" value="1"><br>
 
                 <label style="font-size: medium;font-weight:bold">Provision of folic acid</label><br>
-                <label style="font-size: small;font-weight:normal">N</label>
+                <label style="font-size: small;font-weight:normal" for="pofa">N</label>
                 <input type="radio" name="pofa" value="0" required>
-                <label style="font-size: small;font-weight:normal">Y</label>
+                <label style="font-size: small;font-weight:normal" for="pofa">Y</label>
                 <input type="radio" name="pofa" value="1">
               </summary>
             </details>

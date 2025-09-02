@@ -56,8 +56,10 @@
               <input type="date" class="form-control mb-2" id="last_born_bd" name="last_born_bd" required>
 
               <div>
-                Alive <input type="radio" name="last_born" value="0" required>
-                Dead <input type="radio" name="last_born" value="1">
+                <label for="last_born">Alive</label>
+                 <input type="radio" name="last_born" value="0" required>
+               <label for="last_born">Dead</label> 
+                <input type="radio" name="last_born" value="1">
               </div>
             </fieldset>
           </div>
