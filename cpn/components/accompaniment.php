@@ -68,8 +68,7 @@
       <div class="feedback" id="feedback"></div>
     </form>
   </div>
-
-  <script>
+<script>
 document.addEventListener("DOMContentLoaded", async function() {
   const form = document.getElementById("accompanimentForm");
   const feedbackDiv = document.getElementById("feedback");
@@ -120,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async function() {
       clearTimeout(timer);
       timer = setTimeout(() => fn.apply(this, args), delay);
     };
-  }; // <-- Add this closing brace for debounce
+  };
 
   const autoSave = debounce(() => {
     const accompany = form.querySelector('input[name="accompany"]:checked')?.value;
@@ -156,6 +155,8 @@ document.addEventListener("DOMContentLoaded", async function() {
   inputs.forEach(input => input.addEventListener('change', autoSave));
 });
 </script>
+
+
 
 
 
