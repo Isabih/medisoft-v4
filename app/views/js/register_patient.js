@@ -43,7 +43,6 @@ function toggleInsurance() {
   // Define all insurance elements
   let musa = [
     "musa",
-    "bene",
     "leg_musa",
     "benes_eligibility",
     "categorie",
@@ -52,40 +51,20 @@ function toggleInsurance() {
     "benes_chef",
     "insurance_code",
     "famille",
+    "benes_name" // Only MUSA uses benes_name
   ];
-  let rssb = [
-    "leg_rssb",
-    "rssb_percentages",
-    "bene",
-    "affiliation_rssb",
-    "serie_rssb",
-    "rssb_adherent",
-    "departement_rssb",
-  ];
-  let prive = ["prive", "bene", "prive_percentages"];
-  let mmi = [
-    "mmi",
-    "bene",
-    "mmi_percentages",
-    "affiliation_mmi",
-    "serie_mmi",
-    "mmi_adherent",
-  ];
-  let indigent = ["bene", "leg_indigent"];
-  let prime = [
-    "prime",
-    "bene",
-    "prime_percentages",
-    "scheme_prime",
-    "card_prime",
-  ];
-  let ubf = ["ubf", "bene", "ubf_percentages", "card_ubf"];
-  let eden = ["eden", "bene", "eden_percentages", "card_eden"];
-  let ur = ["ur", "bene", "ur_percentages", "card_ur"];
-  let sanlam = ["sanlam", "bene", "san_percentages", "serie_san", "affiliation_san"];
-  let radiant = ["radiant", "bene", "rad_percentages", "serie_rad", "affiliation_rad"];
-  let prisoner = ["prisoners", "bene"];
-  let save = ["save", "bene"];
+  let rssb = ["leg_rssb", "rssb_percentages", "affiliation_rssb", "serie_rssb", "rssb_adherent", "departement_rssb"];
+  let prive = ["prive", "prive_percentages"];
+  let mmi = ["mmi", "mmi_percentages", "affiliation_mmi", "serie_mmi", "mmi_adherent"];
+  let indigent = ["leg_indigent"];
+  let prime = ["prime", "prime_percentages", "scheme_prime", "card_prime"];
+  let ubf = ["ubf", "ubf_percentages", "card_ubf"];
+  let eden = ["eden", "eden_percentages", "card_eden"];
+  let ur = ["ur", "ur_percentages", "card_ur"];
+  let sanlam = ["sanlam", "san_percentages", "serie_san", "affiliation_san"];
+  let radiant = ["radiant", "rad_percentages", "serie_rad", "affiliation_rad"];
+  let prisoner = ["prisoners"];
+  let save = ["save"];
 
   let allElements = [
     ...musa,
@@ -101,6 +80,7 @@ function toggleInsurance() {
     ...radiant,
     ...prisoner,
     ...save,
+    "bene" // Add the generic input to global hide
   ];
 
   // Hide all fields initially
@@ -109,78 +89,66 @@ function toggleInsurance() {
     if (el) el.style.display = "none";
   });
 
-  // Disable musa inputs by default
+  // Disable all musa-specific inputs by default
   setInputsEnabled("musa", false);
 
-  // Show and enable relevant fields
+  // MUSA
   if (selectValue === 1) {
     musa.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = "block";
     });
+
+    // Enable musa inputs
     setInputsEnabled("musa", true);
-  } else if (selectValue === 2) {
-    rssb.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 3) {
-    prive.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 4) {
-    mmi.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 5) {
-    indigent.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 6) {
-    prime.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 7) {
-    ubf.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 8) {
-    eden.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 9) {
-    ur.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 16) {
-    sanlam.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 17) {
-    radiant.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 18) {
-    prisoner.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
-  } else if (selectValue === 19) {
-    save.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = "block";
-    });
+
+    // Use #benes_name for MUSA, disable #bene
+    document.getElementById("benes_name").disabled = false;
+    document.getElementById("bene").style.display = "none";
+    document.getElementById("bene").disabled = true;
+    document.getElementById("bene").removeAttribute("required");
+
+  } else {
+    // Non-MUSA insurances
+
+    // Show the generic #bene input
+    const bene = document.getElementById("bene");
+    if (bene) {
+      bene.style.display = "block";
+      bene.disabled = false;
+      bene.setAttribute("required", "required");
+    }
+
+    // Disable #benes_name for all other insurances
+    const benesName = document.getElementById("benes_name");
+    if (benesName) {
+      benesName.disabled = true;
+      benesName.style.display = "none";
+    }
+
+    // Show relevant inputs
+    const showElements = (elements) => {
+      elements.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "block";
+      });
+    };
+
+    if (selectValue === 2) showElements(rssb);
+    else if (selectValue === 3) showElements(prive);
+    else if (selectValue === 4) showElements(mmi);
+    else if (selectValue === 5) showElements(indigent);
+    else if (selectValue === 6) showElements(prime);
+    else if (selectValue === 7) showElements(ubf);
+    else if (selectValue === 8) showElements(eden);
+    else if (selectValue === 9) showElements(ur);
+    else if (selectValue === 16) showElements(sanlam);
+    else if (selectValue === 17) showElements(radiant);
+    else if (selectValue === 18) showElements(prisoner);
+    else if (selectValue === 19) showElements(save);
   }
 }
+
 
 // Helper function to enable/disable inputs inside a container
 function setInputsEnabled(containerId, enabled) {
