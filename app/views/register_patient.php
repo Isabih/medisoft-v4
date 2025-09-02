@@ -273,7 +273,6 @@
 			<input type="date" name="date" class="form-control border border-secondary mb-2" value="<?php echo date('Y-m-d') ?>">
 			<div id="benes_eligibility" class="form-control mb-4" style="background: none;border:none;color:green;height:20px;display:none;"></div>
 			<!-- <input type="hidden" id="bene" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME" style="display: none;" required> -->
-			 <!-- Generic beneficiary input for all insurances except MUSA -->
 			<input type="text" id="bene" name="beneficiary" class="form-control border border-secondary mb-2" placeholder="BENEFICIARY NAME"
 			style="display: none;" required>
 			<div id="suggestions" class="suggestions"></div>

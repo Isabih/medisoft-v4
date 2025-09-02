@@ -21,6 +21,19 @@
     p {
       font-size: 1.5em;
     }
+  @media print {
+    .sign, .nosign {
+      display: none !important;
+    }
+    .signature {
+      display: block !important;
+    }
+  }
+
+  .signature {
+    display: none;
+  }
+
   </style>
 </head>
 
@@ -1476,15 +1489,17 @@
             die('Could not get data: ' . mysqli_error($link));
           }
           if (mysqli_num_rows($retval) > 0) {
-            echo '&nbsp;&nbsp;<font color="blue" style="display:block;" id="sign">Signed</font>';
+              echo '&nbsp;&nbsp;<font color="blue" style="display:block;" class="sign">Signed</font>';
           } else {
-            echo '&nbsp;&nbsp;<font color="red" style="display:block;" id="nosign">No Signature</font>';
+              echo '&nbsp;&nbsp;<font color="red" style="display:block;" class="nosign">No Signature</font>';
           }
 
           while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-            $sign = $row['signature'];
-            echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" id="signature" src="' . $sign . '"/>';
+              $sign = $row['signature'];
+              echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" class="signature" src="' . $sign . '"/>';
           }
+
+
           ?>
         </th><br>
       </tr>
@@ -1548,26 +1563,5 @@
 </body>
 
 </html>
-<script>
-  // window.print();
-</script>
-<script type="text/javascript">
-	let a = document.getElementById('sign')
-	let b = document.getElementById('nosign')
-	let c = document.getElementById('signature')
 
-	window.print();
-	window.addEventListener('beforeprint', (event) => {
-		if (a) {
-			a.style.display = 'none'
-			c.style.display = 'block'
-		}
-	});
 
-	window.addEventListener('afterprint', (event) => {
-		if (a) {
-			a.style.display = 'block'
-			c.style.display = 'none'
-		}
-	});
-</script>
