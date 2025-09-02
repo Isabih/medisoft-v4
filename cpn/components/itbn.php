@@ -4,10 +4,10 @@
   <input type="date" class="form-control" id="itbn_date" name="itbn_date" required style="width: 250px; margin: auto;">
   <br>
 
-  Yes
-  <input type="radio" name="itbn" value="1" /> &nbsp;&nbsp;&nbsp;
-  No
-  <input type="radio" name="itbn" value="0" />
+  <label for="itbn">Yes
+  <input type="radio" name="itbn" value="1" /></label>&nbsp;&nbsp;&nbsp;
+  <label for="itbn">No
+  <input type="radio" name="itbn" value="0" /></label>
 
   <div id="responseMessage" class="mt-3"></div>
 </center>
