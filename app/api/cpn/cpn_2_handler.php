@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 header('Content-Type: application/json');
@@ -11,10 +10,10 @@ $paths = [
 ];
 $dbLoaded = false;
 foreach ($paths as $p) {
-    if (is_file($p)) {
-        require_once $p;
-        $dbLoaded = true;
-        break;
+    if (is_file($p)) { 
+        require_once $p; 
+        $dbLoaded = true; 
+        break; 
     }
 }
 
@@ -50,10 +49,10 @@ try {
             SELECT created_at, contact, risk, pofa, urinary
             FROM cpns_2
             WHERE client_id = ?
-            AND contact IS NOT NULL AND TRIM(contact) <> ''
-            AND risk IS NOT NULL AND TRIM(risk) <> ''
-            AND pofa IS NOT NULL
-            AND urinary IS NOT NULL
+              AND contact IS NOT NULL AND TRIM(contact) <> ''
+              AND risk IS NOT NULL AND TRIM(risk) <> ''
+              AND pofa IS NOT NULL
+              AND urinary IS NOT NULL
             ORDER BY created_at DESC
         ");
         $stmt->execute([$clientId]);
@@ -69,6 +68,7 @@ try {
             'message' => 'Invalid request method. Use GET.'
         ]);
     }
+
 } catch (Throwable $e) {
     echo json_encode([
         'success' => false,
