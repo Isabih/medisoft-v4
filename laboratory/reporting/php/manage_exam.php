@@ -212,7 +212,8 @@ function client_identite($row, $i, $link)
     echo ' - ' . $defrowper['comment'] . '<br>';
   }
   echo '</td>';
-  echo '<td>' . $sex . '</td>';
+  echo '<td>' . ($sex == 1 ? 'M' : 'F') . '</td>';
+
 }
 
 function exam_result($link, $row, $dat, $choice)

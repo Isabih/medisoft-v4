@@ -36,6 +36,7 @@ if (isset($_POST['periode'])) {
       background-attachment: fixed;
       font-family: 'Arial', sans-serif;
     }
+    
   </style>
 </head>
 
@@ -87,11 +88,25 @@ if (isset($_POST['periode'])) {
         </div>
         </form>
       </div>
-      <div class="row">
-        <div class="col-xs-12 col-sm-6 col-md-6 col-lg-4" style="padding: 10px">
-          <input type="text" class="form-control mx-4 border border-warning" size="7" placeholder="Searching"
-            id="searchInput">
+      <div class="row align-items-center mb-3 px-3">
+        <div class="col-md-4 mb-2">
+          <input type="text" class="form-control border border-warning" placeholder="Search" id="searchInput">
         </div>
+        <?php if (isset($_POST['item_id'])): ?>
+          <div class="col-md-3 mb-2">
+            <form method="POST" action="php/export_excel.php" class="d-inline">
+              <input type="hidden" name="item_id" value="<?= $_POST['item_id'] ?>">
+              <input type="hidden" name="date1" value="<?= $_POST['date1'] ?>">
+              <input type="hidden" name="date2" value="<?= $_POST['date2'] ?>">
+              <button type="submit" class="btn btn-success w-100">Export to Excel</button>
+            </form>
+          </div>
+        <?php endif; ?>
+      <!-- </div> -->
+
+  
+
+
         <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
           <table class="table table-sm table-light border border-dark">
             <?php
