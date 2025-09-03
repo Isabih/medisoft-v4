@@ -31,7 +31,7 @@
         <div class="row">
           <div class="col-md-3">
             <select class="form-control mb-2" id="martial_status" name="martial_status" required>
-              <option value="" selected>-- Select marital status--</option>
+              <option value="" selected>-- Select martial status--</option>
               <option value="0">Single</option>
               <option value="1">Married</option>
               <option value="2">Divorced</option>
@@ -49,7 +49,7 @@
           </div>
 
           <div class="col-md-3">
-            <input type="text" class="form-control mb-2" id="caesarian" name="caesarian" placeholder="Caesarian" required>
+            <input type="text" class="form-control mb-2" id="caesarian" name="caesarian" placeholder="Cesarien" required>
 
             <fieldset class="border p-2 mb-2">
               <legend class="text-info" style="font-size: medium;">Last Born</legend>

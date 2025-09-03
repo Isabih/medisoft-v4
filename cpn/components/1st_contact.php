@@ -50,11 +50,11 @@ $client_id = $_GET['client_id'] ?? '';
             <details open>
               <summary>
                 <div class="col-md-8">
-                  <label for="contact" style="font-size: medium;font-weight:bold">Conduct</label>
+                  <label for="contact" style="font-size: medium;font-weight:bold">Contact</label>
                   <select name="contact" id="contact" class="form-control">
                     <option value="">-- Select Contact --</option>
                     <?php
-                    $contacts = ['1ere conduct', '2eme conduct', '3eme conduct', '4eme conduct', '5eme conduct', '6eme conduct', '7eme conduct', '8eme conduct'];
+                    $contacts = ['1ere contact', '2eme contact', '3eme contact', '4eme contact', '5eme contact', '6eme contact', '7eme contact', '8eme contact'];
 
                     foreach ($contacts as $contact) {
                       $isDisabled = '';
@@ -155,7 +155,7 @@ $client_id = $_GET['client_id'] ?? '';
     fetchPatientHistory(clientId);
 
     // Auto-refresh history every 10 seconds
-    setInterval(() => fetchPatientHistory(clientId), 1000);
+    setInterval(() => fetchPatientHistory(clientId), 10000);
   });
 
   // Detect changes and auto-save
@@ -281,6 +281,7 @@ $client_id = $_GET['client_id'] ?? '';
     inputs.forEach(input => input.disabled = disable);
   }
 </script>
+
 
 
 

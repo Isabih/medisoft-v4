@@ -78,6 +78,13 @@
       const methodDetails = document.getElementById('methodDetails');
       const clientId = document.getElementById('client_id').value;
 
+ // Disable form if no client_id
+  if (!clientId) {
+    feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Missing client ID in URL.</div>`;
+    form.querySelectorAll("input, select").forEach(el => el.disabled = true);
+    return;
+  }
+
       // 1️⃣ Prefill form data on load
       if (clientId) {
         try {
