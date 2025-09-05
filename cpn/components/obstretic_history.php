@@ -57,8 +57,8 @@
 
               <div>
                 <label for="last_born">Alive</label>
-                 <input type="radio" name="last_born" value="0" required>
-               <label for="last_born">Dead</label> 
+                <input type="radio" name="last_born" value="0" required>
+                <label for="last_born">Dead</label>
                 <input type="radio" name="last_born" value="1">
               </div>
             </fieldset>
@@ -79,131 +79,139 @@
     </form>
   </div>
 
-<script>
-window.addEventListener("DOMContentLoaded", async () => {
-  const form = document.getElementById("obstetricForm");
-  const feedbackDiv = document.getElementById("feedback");
-  const urlParams = new URLSearchParams(window.location.search);
-  const clientId = urlParams.get("client_id");
+  <script>
+    window.addEventListener("DOMContentLoaded", async () => {
+      const form = document.getElementById("obstetricForm");
+      const feedbackDiv = document.getElementById("feedback");
+      const urlParams = new URLSearchParams(window.location.search);
+      const clientId = urlParams.get("client_id");
 
-  // Inputs for DDR/DPA/Age
-  const ddrInput = document.getElementById("ddr");
-  const dpaInput = document.getElementById("dpa");
-  const ageGestationInput = document.getElementById("age_gestation");
+      // Inputs for DDR/DPA/Age
+      const ddrInput = document.getElementById("ddr");
+      const dpaInput = document.getElementById("dpa");
+      const ageGestationInput = document.getElementById("age_gestation");
 
-  // Disable form if no client_id
-  if (!clientId) {
-    feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Missing client ID in URL.</div>`;
-    form.querySelectorAll("input, select").forEach(el => el.disabled = true);
-    return;
-  }
+      // Disable form if no client_id
+      if (!clientId) {
+        feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Missing client ID in URL.</div>`;
+        form.querySelectorAll("input, select").forEach(el => el.disabled = true);
+        return;
+      }
 
-  // 1️⃣ Fetch previously saved data
-  try {
-    const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
-    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    const result = await res.json();
+      // 1️⃣ Fetch previously saved data
+      try {
+        const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
+        if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+        const result = await res.json();
 
-    if (result.success && result.data) {
-      const savedData = result.data;
-      Object.entries(savedData).forEach(([key, value]) => {
-        const input = form.querySelector(`[name="${key}"]`);
-        if (!input) return;
-        if (input.type === "radio" || input.type === "checkbox") {
-          const match = form.querySelector(`[name="${key}"][value="${value}"]`);
-          if (match) match.checked = true;
+        if (result.success && result.data) {
+          const savedData = result.data;
+          Object.entries(savedData).forEach(([key, value]) => {
+            const input = form.querySelector(`[name="${key}"]`);
+            if (!input) return;
+            if (input.type === "radio" || input.type === "checkbox") {
+              const match = form.querySelector(`[name="${key}"][value="${value}"]`);
+              if (match) match.checked = true;
+            } else {
+              input.value = value;
+            }
+          });
+          // ✅ Recalculate DPA & age_gestation after restoring data
+          if (ddrInput.value) {
+            calculateDates();
+          }
         } else {
-          input.value = value;
+          feedbackDiv.innerHTML = `<div class="alert alert-info">ℹ No previous data found for this client.</div>`;
         }
+      } catch (err) {
+        console.error("Error loading obstetric data:", err);
+        feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Could not load saved data.</div>`;
+      }
+
+      // 2️⃣ Restore form data from localStorage if exists
+      const storedFormData = localStorage.getItem(`obstetricForm_${clientId}`);
+      if (storedFormData) {
+        const formObject = JSON.parse(storedFormData);
+        Object.entries(formObject).forEach(([key, value]) => {
+          const input = form.querySelector(`[name="${key}"]`);
+          if (!input) return;
+          if (input.type === "radio" || input.type === "checkbox") {
+            const match = form.querySelector(`[name="${key}"][value="${value}"]`);
+            if (match) match.checked = true;
+          } else {
+            input.value = value;
+          }
+        });
+      }
+
+      // 3️⃣ Auto-save on any form input
+      form.addEventListener("input", () => {
+        // If DDR was changed, recalc first
+        if (event.target.id === "ddr") {
+          calculateDates();
+        }
+
+        const formData = new FormData(form);
+        const formObject = {};
+        formData.forEach((value, key) => formObject[key] = value);
+
+        localStorage.setItem(`obstetricForm_${clientId}`, JSON.stringify(formObject));
+
+        submitForm();
       });
-    } else {
-      feedbackDiv.innerHTML = `<div class="alert alert-info">ℹ No previous data found for this client.</div>`;
-    }
-  } catch (err) {
-    console.error("Error loading obstetric data:", err);
-    feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Could not load saved data.</div>`;
-  }
 
-  // 2️⃣ Restore form data from localStorage if exists
-  const storedFormData = localStorage.getItem(`obstetricForm_${clientId}`);
-  if (storedFormData) {
-    const formObject = JSON.parse(storedFormData);
-    Object.entries(formObject).forEach(([key, value]) => {
-      const input = form.querySelector(`[name="${key}"]`);
-      if (!input) return;
-      if (input.type === "radio" || input.type === "checkbox") {
-        const match = form.querySelector(`[name="${key}"][value="${value}"]`);
-        if (match) match.checked = true;
-      } else {
-        input.value = value;
+
+      // 4️⃣ DDR change -> calculate DPA & age gestation
+      ddrInput.addEventListener("change", calculateDates);
+
+      function calculateDates() {
+        const ddrDate = new Date(ddrInput.value);
+        if (isNaN(ddrDate)) return;
+
+        // DPA = DDR + 280 days (40 weeks)
+        const dpaDate = new Date(ddrDate);
+        dpaDate.setDate(dpaDate.getDate() + 280);
+        dpaInput.value = dpaDate.toISOString().split('T')[0];
+
+        // Age gestation in weeks
+        const today = new Date();
+        const diffWeeks = Math.floor((today - ddrDate) / (1000 * 60 * 60 * 24 * 7));
+        ageGestationInput.value = diffWeeks;
+
+        // Auto-save after calculation
+        submitForm();
+      }
+
+      // 5️⃣ Function to submit form to API
+      function submitForm() {
+        // Guard: prevent submission if client_id missing
+        if (!clientId) {
+          feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Invalid or missing client_id. Cannot save.</div>`;
+          return;
+        }
+
+        const formData = new FormData(form);
+        formData.append("client_id", clientId);
+
+        fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+            method: "POST",
+            body: formData
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              feedbackDiv.innerHTML = `<div class="alert alert-success">Form saved ✔️</div>`;
+            } else {
+              feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Save failed"}</div>`;
+            }
+          })
+          .catch(err => {
+            console.error("Save error:", err);
+            feedbackDiv.innerHTML = `<div class="alert alert-danger">Connection error. Please try again later.</div>`;
+          });
       }
     });
-  }
-
-  // 3️⃣ Auto-save on any form input
-  form.addEventListener("input", () => {
-    const formData = new FormData(form);
-    const formObject = {};
-    formData.forEach((value, key) => formObject[key] = value);
-
-    // Save locally
-    localStorage.setItem(`obstetricForm_${clientId}`, JSON.stringify(formObject));
-
-    // Auto-save to server
-    submitForm();
-  });
-
-  // 4️⃣ DDR change -> calculate DPA & age gestation
-  ddrInput.addEventListener("change", calculateDates);
-
-  function calculateDates() {
-    const ddrDate = new Date(ddrInput.value);
-    if (isNaN(ddrDate)) return;
-
-    // DPA = DDR + 280 days (40 weeks)
-    const dpaDate = new Date(ddrDate);
-    dpaDate.setDate(dpaDate.getDate() + 280);
-    dpaInput.value = dpaDate.toISOString().split('T')[0];
-
-    // Age gestation in weeks
-    const today = new Date();
-    const diffWeeks = Math.floor((today - ddrDate) / (1000 * 60 * 60 * 24 * 7));
-    ageGestationInput.value = diffWeeks;
-
-    // Auto-save after calculation
-    submitForm();
-  }
-
-  // 5️⃣ Function to submit form to API
-  function submitForm() {
-    // Guard: prevent submission if client_id missing
-    if (!clientId) {
-      feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Invalid or missing client_id. Cannot save.</div>`;
-      return;
-    }
-
-    const formData = new FormData(form);
-    formData.append("client_id", clientId);
-
-    fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
-      method: "POST",
-      body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-      if(data.success){
-        feedbackDiv.innerHTML = `<div class="alert alert-success">Form saved ✔️</div>`;
-      } else {
-        feedbackDiv.innerHTML = `<div class="alert alert-danger">${data.message || "Save failed"}</div>`;
-      }
-    })
-    .catch(err => {
-      console.error("Save error:", err);
-      feedbackDiv.innerHTML = `<div class="alert alert-danger">Connection error. Please try again later.</div>`;
-    });
-  }
-});
-</script>
+  </script>
 
 
 
