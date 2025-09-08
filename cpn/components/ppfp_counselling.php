@@ -23,7 +23,7 @@
 
   <div class="container mt-4">
     <form id="ppfpForm">
-      <input type="hidden" id="client_id" value="<?= htmlspecialchars($_GET['client_id' ?? '']) ?>">
+      <!-- <input type="hidden" id="client_id" value="<?= htmlspecialchars($_GET['client_id' ?? '']) ?>"> -->
 
       <section class="form-section">
         <div class="row">
@@ -78,23 +78,31 @@
       const methodDetails = document.getElementById('methodDetails');
       const clientId = document.getElementById('client_id').value;
 
+ // Disable form if no client_id
+  if (!clientId) {
+    feedbackDiv.innerHTML = `<div class="alert alert-danger">❌ Missing client ID in URL.</div>`;
+    form.querySelectorAll("input, select").forEach(el => el.disabled = true);
+    return;
+  }
+
       // 1️⃣ Prefill form data on load
       if (clientId) {
         try {
           const response = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
           const data = await response.json();
 
-          if (data && data.ppfp !== undefined) {
-            const radio = form.querySelector(`input[name="ppfp"][value="${data.ppfp}"]`);
-            if (radio) radio.checked = true;
-
-            if (data.fp_method) {
-              const fpMethodSelect = document.getElementById('fp_method');
-              if (fpMethodSelect) fpMethodSelect.value = data.fp_method;
+          if (data && data.success && data.data) {
+            const saved = data.data;
+            if (saved.ppfp !== undefined) {
+              const radio = form.querySelector(`input[name="ppfp"][value="${saved.ppfp}"]`);
+              if (radio) radio.checked = true;
+              methodDetails.style.display = saved.ppfp === '1' ? 'block' : 'none';
             }
 
-            // Show/hide method details section
-            methodDetails.style.display = data.ppfp === '1' ? 'block' : 'none';
+            if (saved.fp_method) {
+              const fpMethodSelect = document.getElementById('fp_method');
+              if (fpMethodSelect) fpMethodSelect.value = saved.fp_method;
+            }
           }
         } catch (err) {
           console.error('Error fetching PPFP data:', err);

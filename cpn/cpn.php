@@ -2,13 +2,30 @@
 <html lang="en">
 <?php
 session_start();
+
+if (!$_SESSION['valid_user']) {
+	header("Location: ../login.php");
+	exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: ../logout.php");
+	}
+}
+$_SESSION['timeout'] = time();
+/////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'];
-
-include __DIR__ . '/../link.php';
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(1 | 0);
+include '../link.php';
 include __DIR__ . '/../link_base_url.php';
-include_once(__DIR__ . '/../app/api/get_one_client_info.php');
+include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
@@ -79,7 +96,7 @@ include __DIR__ . '/php/fun-opd.php';
 					</div>
 					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
 						<label class="my-1 h6 bg-light border border-light p-2 rounded">
-							<?php include_once(__DIR__ . '/../app/views/ncds_form.php');
+							<?php include_once(__DIR__ . '/../app/views/cpn_form.php');
 							?>
 						</label>
 					</div>
@@ -116,14 +133,11 @@ include __DIR__ . '/php/fun-opd.php';
 						<div class="col-md-9 d-flex justify-content-end flex-wrap">
 							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
 								(RHIE)</button>
-							<button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">CPN
-								Follow Up</button>
-							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
-								class="btn btn-secondary position-relative m-2">
+							<button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">CPN Follow Up</button>
+							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 								Fiche MUSA
 							</a>
-							<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
-								class="btn btn-secondary position-relative m-2">
+							<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 								Fiche du Patient
 							</a>
 							<button class="btn btn-info position-relative m-2" data-bs-toggle="modal"
@@ -164,19 +178,14 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
 
 							<!-- <button class="nav-link mb-1" id="v-GroupName4Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName4Div" type="button" role="tab"
-								aria-controls="v-GroupName4Div" aria-selected="false">other contact</button> -->
+                                data-bs-target="#v-GroupName4Div" type="button" role="tab"
+                                aria-controls="v-GroupName4Div" aria-selected="false">other contact</button> -->
 
 							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName5Div" type="button" role="tab"
 								aria-controls="v-GroupName5Div" aria-selected="false">PPFP Counselling</button>
 
-							<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName6Div" type="button" role="tab"
-								aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
-
 							<div class="nav-link mb-1">
-								<?php include_once(__DIR__ . '/components/itbn.php'); ?>
 							</div>
 							<button class="nav-link mb-1" id="v-GroupName7Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName7Div" type="button" role="tab"
@@ -213,9 +222,9 @@ include __DIR__ . '/php/fun-opd.php';
 								require_once __DIR__ . '/components/1st_contact.php'; ?>
 							</div>
 							<!-- <div class="tab-pane fade" id="v-GroupName4Div" role="tabpanel"
-								aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
-								<?php
-								require_once __DIR__ . '/components/other_contact.php'; ?>
+									aria-labelledby="v-GroupName4Div-tab" style="height: 320px;">
+									<?php
+									require_once __DIR__ . '/components/other_contact.php'; ?>
 							</div> -->
 							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
 								aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
