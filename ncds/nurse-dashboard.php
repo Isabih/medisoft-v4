@@ -1,7 +1,7 @@
 <?php
 // nurse-dashboard.php
-session_start();
-include '../link.php'; // mysqli connection
+// session_start();
+// include '../link.php'; // mysqli connection
 
 // Dates
 $today     = date('Y-m-d');
@@ -43,7 +43,7 @@ mysqli_stmt_close($stmt);
 
 // 4) Tomorrow's Appointments List (by app_date)
 $stmt = mysqli_prepare($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, p.beneficiary
+    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
        FROM appointement a
        JOIN patients p ON a.client_id = p.patient_id
       WHERE a.app_date = ? 
@@ -58,7 +58,7 @@ $tomorrowList = [];
 while (mysqli_stmt_fetch($stmt)) {
     $tomorrowList[] = [
         'client'    => $tmClient,
-        'comorbidity'=> $tmComorb,
+        'diagnosis'=> $tmComorb,
         'date'      => $tmAppDate,
         'name'      => $tmName
     ];
@@ -67,7 +67,7 @@ mysqli_stmt_close($stmt);
 
 // 5) All upcoming appointments for JS (by app_date)
 $res = mysqli_query($link,
-    "SELECT a.client_id, a.comorbidity, a.app_date, p.beneficiary
+    "SELECT a.client_id, a.diagnosis, a.app_date, p.beneficiary
        FROM appointement a
        JOIN patients p ON a.client_id = p.patient_id
       WHERE a.status = 1 
@@ -281,6 +281,7 @@ function getRange() {
   const to   = new Date(document.getElementById('apt_to').value + 'T23:59:59');
   return {from, to};
 }
+
 function renderApts() {
   const {from,to} = getRange();
   const filtered = appointments.filter(a => {

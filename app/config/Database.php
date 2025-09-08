@@ -1,3 +1,2 @@
 <?php
-include '../../link2.php';
-
+include __DIR__ . '/../../link2.php';

@@ -1,12 +1,12 @@
 <?php
 
-require_once './service/ServiceRequestHandler.php';
-require_once '../link.php';
+require_once  __DIR__ . '/./service/ServiceRequestHandler.php';
+require_once  __DIR__ . '/../link.php';
 
 class HospitalizationUploader
 {
     private $dbConnection;
-    public $clientId=6;
+    public $clientId = 6;
     public function __construct($dbConnection)
     {
         $this->dbConnection = $dbConnection;

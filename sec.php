@@ -9,7 +9,7 @@
 
 <body>
 	<?php
-	include('link.php');
+	include(__DIR__ . '/link.php');
 	if (isset($_REQUEST['district'])) {
 		$code = $_REQUEST['district'];
 		$products = "SELECT distrcode FROM district WHERE distrname='$code'";

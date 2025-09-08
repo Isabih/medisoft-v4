@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../../link2.php';
 
 class Patient
 {
@@ -26,8 +26,7 @@ class Patient
     $this->db->beginTransaction();
 
     try {
-      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) 
-                  VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
+      $sql = "INSERT INTO patients (district, section, sector, cellule, village, nida, famille, insurance_code, insurance_id, department_aff, beneficiary, chef, age, sex, tel, num_affiliation, serie, adherent, disability, prisoner, created_at, updated_at) VALUES (:district, :section, :sector, :cellule, :village, :nida, :famille, :insurance_code, :insurance_id, :department_aff, :beneficiary, :chef, :age, :sex, :tel, :num_affiliation, :serie, :adherent, :disability, :prisoner, NOW(), NOW())";
 
       $stmt = $this->db->prepare($sql);
 
@@ -54,18 +53,25 @@ class Patient
 
       $stmt->execute();
       $patient_id = $this->db->lastInsertId();
+      $fosaStmt = $this->db->prepare("SELECT offline FROM address WHERE address_id = 1");
+      $fosaStmt->execute(); // ✅ execute the statement first
+      $fosaRow = $fosaStmt->fetch(PDO::FETCH_ASSOC);
+      $online = $fosaRow['offline'] ?? 0;
 
       // Insert into upids
       if (!empty($data['upid'])) {
-        $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) 
-                          VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
+        $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
         $stmtUpid = $this->db->prepare($sqlUpid);
 
         $stmtUpid->bindParam(':upid', $data['upid'], PDO::PARAM_STR);
         $stmtUpid->bindParam(':doctype', $data['doctype'], PDO::PARAM_STR);
         $stmtUpid->bindParam(':nida', $data['nida'], PDO::PARAM_STR);
         $stmtUpid->bindParam(':patient_id', $patient_id, PDO::PARAM_INT);
-        $status = 1;
+        if ($online == 1) {
+          $status = 9; // Online status
+        } else {
+          $status = 1; // Offline status
+        }
         $stmtUpid->bindParam(':status', $status, PDO::PARAM_INT);
 
         $stmtUpid->execute();
@@ -90,7 +96,7 @@ class Patient
 
       if ($count > 0) {
         // Redirect to details page if service already inserted today
-        header("Location: ../../detail/details.php?client_id=$patient_id&date=$date&service_id=$service_id");
+        header("Location: ../../detail/details.php?client_id=$patient_id&date=$date&service=$service_id");
         exit();
       }
 
@@ -103,7 +109,7 @@ class Patient
 
       // 3. Insert the new service record
       $stmt = $this->db->prepare(" INSERT INTO clientts (client_id, service_id, token, date, time, user_id) VALUES (?, ?, ?, ?, NOW(), ?) ");
-      $user_id = 1; // Replace with session user ID if needed
+      $user_id = $data['user_id'] ?? 0; // fallback to 0 if not set
       $stmt->execute([$patient_id, $service_id, $token, $date, $user_id]);
 
       return true;

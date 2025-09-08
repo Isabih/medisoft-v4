@@ -24,12 +24,12 @@
 </head>
 <?php
 
-include '../link.php';
+include __DIR__ . '/../link.php';
 
 $today = date("Y-m-d");
 
 
-$sql = "SELECT DISTINCT clients.beneficiary, clients.client_id, clients.tel, orders.printed, orders.voucher_no,orders.date,clients.insurance,orders.service FROM clients JOIN orders ON clients.client_id = orders.client_id AND orders.date='$today'AND clients.insurance='MUSA' ORDER BY orders.printed";
+$sql = "SELECT DISTINCT c.beneficiary, c.client_id, c.tel, o.printed, o.voucher_no,o.date,c.insurance_id,o.service FROM patients c JOIN orders o ON c.client_id = o.client_id AND o.date='$today'AND c.insurance_id IS IN (1,2,3) ORDER BY o.printed";
 
 $result = $link->query($sql);
 
@@ -56,7 +56,7 @@ $result = $link->query($sql);
                 if ($result->num_rows > 0) {
                     $i = 0;
                     while ($row = $result->fetch_assoc()) {
-                        $printed= $row["printed"];
+                        $printed = $row["printed"];
                         $insu = $row["insurance"];
                         $date = $row["date"];
                         $code = $row["client_id"];
@@ -92,15 +92,18 @@ $result = $link->query($sql);
                             <td>" . $row["beneficiary"] . "</td>
                             <td>" . $row["client_id"] . "</td>
                             <td>" . $row["tel"] . "</td>";
-                           echo'<td><span class="m-1 text-center">';
-                            if($printed==0)
-                           {echo '<font style="background:salmon;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Not Printed</b></font>';}
-                           else{echo '<font style="background:#09F;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Printed</b></font>';} echo"</span></td>";
-                             
-                            echo"<td>" . substr($ser, 0, 5) . "</td>";
-                             echo '<td><span ><a href="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . 'target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a></span></td>';
-                             
-                          "</tr>";
+                        echo '<td><span class="m-1 text-center">';
+                        if ($printed == 0) {
+                            echo '<font style="background:salmon;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Not Printed</b></font>';
+                        } else {
+                            echo '<font style="background:#09F;padding:6px;border-radius: 4px; margin:3px;"color="#FFF"><b>Printed</b></font>';
+                        }
+                        echo "</span></td>";
+
+                        echo "<td>" . substr($ser, 0, 5) . "</td>";
+                        echo '<td><span ><a href="../form_copy.php?client_id=' . $code . '&date=' . $date . '&vn=' . $vn . 'target="_blank"><i class="fa fa-print"></i>&emsp;FICHE</a></span></td>';
+
+                        "</tr>";
                     }
                 } else {
                     echo "<tr><td colspan='4'>No results found</td></tr>";

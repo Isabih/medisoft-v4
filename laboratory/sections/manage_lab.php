@@ -1,7 +1,8 @@
+
 <?php
 if (isset($_POST['sms'])) {
   $code = $_POST['clid'];
-  $defper = "SELECT * FROM clients where client_id = '$code'";
+  $defper = "SELECT * FROM patients where patient_id = '$code'";
   $retvalper = mysqli_query($link, $defper);
   if (!$retvalper) {
     die('Could not get data: ' . mysqli_error($link));
@@ -173,7 +174,7 @@ function card_output_labo($title, $code)
       <?php
       $i = 0;
       $date = date('Y-m-d');
-      $products = "SELECT act,unityp,act_id,item_id FROM acts, orders WHERE  acts.act_id=orders.item_id AND act_id NOT IN (269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691) AND type='LABORATOIRE' AND client_id=$code AND orders.date='$date' AND orders.active=1 ORDER BY time ASC ";
+      $products = "SELECT act,unityp,act_id,item_id FROM acts, orders WHERE  acts.act_id=orders.item_id AND act_id NOT IN (269,270,271,273,274,276,277,278,282,283,284,285,286,287,288,289,290,291,318,691) AND type='LABORATOIRE' AND client_id=$code AND orders.date='$date' AND orders.active=1 AND orders.deleted = 0 ORDER BY time ASC ";
       $retval = mysqli_query($link, $products);
 
       if (!$retval) {
@@ -183,7 +184,7 @@ function card_output_labo($title, $code)
         $ac = $row['act'];
         $actid = $row['act_id'];
         $result = $row['item_id'];
-        
+
         if ($actid == 234) {
           nfs_details($i, $code, $date);
           echo "<div class=\"col-md-11 rounded bg-light m-1 p-2\" style='text-align: left;display:flex;'>";
@@ -264,53 +265,15 @@ function card_laboratory($link, $insu, $code, $date)
               <?php
               if (!empty($code)) {
 
-                // $defper = "SELECT * FROM sms WHERE client_id=$code";
-                // $retvalper = mysqli_query($link, $defper);
-                // if (!$retvalper) {
-                //   die('Could not get data:6 ' . mysqli_error($link));
-                // }
-                // if (mysqli_num_rows($retvalper) > 0) {
-                // } else {
-                  // while($t=mysqli_fetch_array($retvalper, MYSQLI_ASSOC))
-                  // $dat=$t['date'];
-                  // $cid=$t['client_id'];
-                  // $da=date('Y-m-d', strtotime($dat));
-                  // if($cid==$id && $da==$date){
+              ?>
+                <input type="hidden" name="sms">
 
-                  // if (!$sock = @fsockopen('www.google.com', 80)) {
-                  //   echo '<font color="red"><b>No internet connection! Check your connection and try again.</b></font>';
-                  // } else {
-                    ?>
-                    <input type="hidden" name="sms">
-                    <?php
-                    // $defpera = "SELECT * FROM lab_results,clients where lab_results.client_id=clients.client_id AND lab_results.client_id = '$code' AND lab_results.date='$date'";
-                    // $retvalpera = mysqli_query($link,$defpera);
-                    // if(! $retvalpera ){ die('Could not get data: ' . mysqli_error($link)); }  
-                    // $dat = mysqli_fetch_array($retvalpera, MYSQLI_ASSOC);
-                    // $pho=$dat['tel'];
-                    // if(mysqli_num_rows($retvalpera)>0){
-                    // 	if(!$sock=@fsockopen('www.google.com',80)){
-                    // 		echo '<font color="red"><b>No internet connection! Check your connection and try again.</b></font>';
-                    // 	}else{
-                    // if(strlen($pho)==10){
-                    // 	$defp = "SELECT * FROM sms where client_id = '$code' AND date='$date'";
-                    // 	$retvalp = mysqli_query($link,$defp);
-                    // 	if(! $retvalp ){ die('Could not get data: ' . mysqli_error($link)); }  
-                    // 	if(mysqli_num_rows($retvalp)>0){
-                    // 		echo '<font color="Blue"><b>Message sent Successfully!</b></font>';
-                    // 	}else{
-                    ?>
-                    <!-- <button type="submit" class="btn btn-success">SEND SMS</button> -->
-                    <?php //}}else{
-                    // echo '<font color="red"><b><u>'.$pho.'</u> Client\'s Phone number incorrect.</b></font>';
-                    // }}} 
-                    ?>
-                    <input type="hidden" name="clid" value="<?= $code ?>">
-                    <!-- <button type="submit" class="btn btn-success">SEND SMSes</button> -->
-                    <!-- <input type="submit" value="SMS" class="button2"> -->
-                    <?php
-                  // }
-                // }
+                <input type="hidden" name="clid" value="<?= $code ?>">
+                <!-- <button type="submit" class="btn btn-success">SEND SMSes</button> -->
+                <!-- <input type="submit" value="SMS" class="button2"> -->
+              <?php
+                // }           // }
+
               }
               ?>
 

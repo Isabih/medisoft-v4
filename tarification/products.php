@@ -91,7 +91,7 @@
               </thead>
               <tbody id="products_div">
                 <?php
-                require 'php/manage_products.php';
+                require __DIR__ . '/php/manage_products.php';
                 showProducts(0);
                 ?>
               </tbody>

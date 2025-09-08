@@ -40,7 +40,7 @@
 <body>
 	<div style="width:100%;box-shadow: 0px 0px 1px 0px #000;border: 1px solid #09F;overflow:auto; background-color:#FFF; left: 0px;top:35px;">
 		<?php
-		include('link.php');
+		include(__DIR__ . '/link.php');
 		if (isset($_POST['level'])) {
 			$id = $_POST['pid'];
 			$new = $_POST['level'];
@@ -128,7 +128,7 @@
 				echo '<td><form action="usermanagerx.php" method="post">';
 				echo '<input type="hidden" name="mid" value="' . $rowmed['id'] . '">';
 				if ($_SESSION['post'] == 'accountant' || $_SESSION['post'] == 'titulaire' || $_SESSION['post'] == 'admin')
-				echo '<input type="submit" value="" style="background-image:url(img/del.png); background-repeat:no-repeat;  width:23px; border:0px;" />';
+					echo '<input type="submit" value="" style="background-image:url(img/del.png); background-repeat:no-repeat;  width:23px; border:0px;" />';
 				echo '</form></td>';
 				echo '</tr>';
 			}

@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+  PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -13,7 +14,7 @@
 
   <?php
   error_reporting(E_ERROR | E_PARSE);
-  include('link.php');
+  include(__DIR__ . '/link.php');
   session_start();
   if (!$_SESSION['valid_user']) {
     header("Location: login.php");
@@ -64,17 +65,17 @@
             echo '<tr>';
           }
           echo '<td>' . $j++ . '</td>';
-          //include('copy2.php');                  
+          //include(__DIR__ . '/copy2.php');                  
           ///////////////////////////////////////////////////////////////////////////////////////////////					 
           $vn = $row['voucher_no'];
-          $products3 = "SELECT orders.date,orders.client_id,clients.beneficiary,printed FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.voucher_no=$vn ";
+          $products3 = "SELECT orders.date,orders.client_id,patients.beneficiary,printed FROM orders,patients WHERE patients.patient_id=orders.client_id AND orders.voucher_no=$vn ";
           $retval3 = mysqli_query($link, $products3);
           if (!$retval3) {
             die('Could not get data: ' . mysqli_error($link));
           }
           while ($row3 = mysqli_fetch_array($retval3, MYSQLI_ASSOC)) {
             $date = $row3['date'];
-            $client_id = $row3['client_id'];
+            $client_id = $row3['patient_id'];
             $cname = $row3['beneficiary'];
             $printed = $row3['printed'];
           }
@@ -95,7 +96,8 @@
                       } ?></center>
             </td>
             <!--<td> <?php echo $date; ?></td>   -->
-            <td><?php echo '<a href="form_copy.php?date=' . $date . ' &client_id=' . $client_id . '&vn=' . $vn . '" onclick="return hs.htmlExpand(this,{objectType:' . 'iframe' . '})" target="_blank"><img src="img/print-button.png" width="24" height="24" /></a>'; ?></td>
+            <td><?php echo '<a href="form_copy.php?date=' . $date . ' &client_id=' . $client_id . '&vn=' . $vn . '" onclick="return hs.htmlExpand(this,{objectType:' . 'iframe' . '})" target="_blank"><img src="img/print-button.png" width="24" height="24" /></a>'; ?>
+            </td>
 
           <?php
           ///////////////////////////////////////////////////////////////////////////////////////////////                  

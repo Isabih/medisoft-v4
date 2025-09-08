@@ -63,7 +63,7 @@
     <h2>Modal Example</h2>
 
     <?php
-    include '../link.php'; ?>
+    include __DIR__ . '/../link.php'; ?>
     <div class="col-md-12">
         <div class="card mt-4">
             <div class="card-body">
@@ -83,14 +83,14 @@
 
                         if (isset($_GET['search'])) {
                             $filtervalues = $_GET['search'];
-                            $query = "SELECT * FROM clients WHERE CONCAT(beneficiary,client_id) LIKE '%$filtervalues%' ";
+                            $query = "SELECT * FROM patients WHERE CONCAT(beneficiary,patient_id) LIKE '%$filtervalues%' ";
                             $query_run = mysqli_query($con, $query);
 
                             if (mysqli_num_rows($query_run) > 0) {
                                 foreach ($query_run as $items) {
                         ?>
                                     <tr>
-                                        <td><?= $items['client_id']; ?></td>
+                                        <td><?= $items['patient_id']; ?></td>
                                         <td><?= $items['beneficiary']; ?></td>
                                         <td><?= $items['insurance_code']; ?></td>
 

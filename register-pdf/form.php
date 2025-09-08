@@ -5,7 +5,7 @@ ini_set('max_execution_time', 0);
 <?php
 error_reporting(E_ERROR | E_PARSE);
 session_start();
-include('../link.php');
+include(__DIR__ . '/../link.php');
 ////////////////////////
 $idletime = 900;
 if (isset($_SESSION['timeout'])) {

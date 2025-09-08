@@ -57,7 +57,7 @@ function home_find_client()
     </h3>
     <!-- <iframe src="find.php" style="width:1070px; height:440px; border:0px solid #aaa; top:0px;"></iframe> -->
     <div style="width:1070px; height:440px; border:0px solid #aaa; top:0px;">
-      <?php include('find.php'); ?>
+      <?php include(__DIR__ . '/find.php'); ?>
     </div>
   </div>
 <?php

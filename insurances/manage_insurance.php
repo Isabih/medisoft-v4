@@ -3,7 +3,7 @@
 
 function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
 {
-  // include '../link.php';
+  // include __DIR__ . '/../link.php';
   $day = date('d', strtotime($dob));
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));
@@ -11,7 +11,7 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
   $fid = $result->fetch_assoc()['fosaid'];
   $fosaid = formatNumber($fid);
 ?>
-  <input id="famille" type="text" class="form-control bg-light m-1" name="famille" placeholder="BENEFICIARY ID" >
+  <input id="famille" type="text" class="form-control bg-light m-1" name="famille" placeholder="BENEFICIARY ID">
   <input id="nida" type="text" value="<?php echo $nida; ?>" class="form-control bg-light m-1" name="nida" placeholder="BENEFICIARY ID" required readonly>
   <input type="hidden" name="section" value="<?= $fosaid ?>">
   <div class="d-flex m-1" required>
@@ -64,7 +64,7 @@ function data_from_rhie_musa($link, $ben, $nida, $dob, $sex)
 
 function data_from_rhie($link, $ben, $nida, $dob, $sex)
 {
-  // include '../link.php';
+  // include __DIR__ . '/../link.php';
   $day = date('d', strtotime($dob));
   $month = date('m', strtotime($dob));
   $year = date('Y', strtotime($dob));

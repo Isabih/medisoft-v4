@@ -119,7 +119,7 @@
         </tr>
 
         <?php
-        include('link.php');
+        include(__DIR__ . '/link.php');
         if (isset($_POST['delete'])) {
           mysqli_query($link, "TRUNCATE address");
         }

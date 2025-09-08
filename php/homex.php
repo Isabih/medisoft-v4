@@ -5,8 +5,8 @@ if (!$_SESSION['name']) {
   exit;
 }
 
-include 'link.php';
-include 'encounters/hie_credential.php';
+include __DIR__ . '/link.php';
+include __DIR__ . '/encounters/hie_credential.php';
 
 if (isset($_GET['action'])) {
   $action = $_GET['action'];
@@ -17,8 +17,8 @@ if (isset($_GET['action'])) {
     $sql = "SELECT c.nida, c.district, c.section AS sector, c.cellule AS cell, 
 					c.insurance, c.chef AS family_head, c.beneficiary, 
 					u.upid, c.age, c.tel, c.client_id
-				FROM clients c
-				LEFT JOIN upids u ON u.client_id = c.client_id
+				FROM patients c
+				LEFT JOIN upids u ON u.client_id = c.patient_id
 				WHERE c.nida LIKE '%$query%' OR c.beneficiary LIKE '%$query%' 
 				LIMIT 10";
 
@@ -41,7 +41,7 @@ if (isset($_GET['action'])) {
           'dob' => $dob,
           'upid' => $row['upid'],
           'tel' => $row['tel'],
-          'code' => $row['client_id'],
+          'code' => $row['patient_id'],
           'status' => 'found'
         ];
       }
@@ -53,8 +53,8 @@ if (isset($_GET['action'])) {
 
   // 🔹 Fetch from API if not found in DB
   if ($action === 'fetch_from_api') {
-    include 'link.php';
-    $result = $link->query("SELECT MAX(client_id) AS last_id FROM clients");
+    include __DIR__ . '/link.php';
+    $result = $link->query("SELECT MAX(client_id) AS last_id FROM patients");
     $row = $result->fetch_assoc();
     $lastId = $row['last_id'] ?? 0;
     $nextId = $lastId + 1;

@@ -1,5 +1,5 @@
 <?php
-include_once('../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
+include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (district), $hc (health center)
 ?>
 <nav>
     <div class="nav nav-tabs mx-4" id="nav-tab" role="tablist">
@@ -12,8 +12,7 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
         <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
             aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
-            type="button" role="tab" aria-controls="nav-med"
+        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"  type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-consum-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum"
@@ -89,23 +88,49 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
 
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
         <form id="orderDiagForm">
-            <div class="d-flex">
-                <input class="col-5 form-control border border-success" type="text" id="searchDiag"
-                    placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
-                <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
-            </div>
-            <div id="searchResultsDiag" class="suggestions-box"></div>
-            <input type="hidden" name="client_id" value="<?= $code ?>">
-            <input type="hidden" name="diag_id" id="diagid" readonly>
-            <input type="hidden" name="diag_id_sec" value="0" readonly>
-            <input type="hidden" name="date" value="<?= $date ?>">
-            <input type="hidden" name="ref" value="none" readonly>
-            <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
-            <input type="hidden" name="online" value="0" readonly>
-            <input type="hidden" name="rhie_status" value="0" readonly>
+            <?php
+            if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 4 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 5 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 9 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+                displayDiagnosticForm($code, $date);
+            ?>
+
+            <?php
+            else:
+                echo '<div class="alert alert-danger">'.$date.'You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+            endif;
+            ?>
         </form>
     </div>
-    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+    <!-- in the belloa div let it be scrollable -->
+
+    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab"
+     style="max-height: 200px; overflow-y: auto;">
+
         <form id="orderDrugForm">
             <div class="d-flex">
                 <input type="text" name="item_poso" id="searchDrugs" class="col-5 form-control border border-success"
@@ -260,8 +285,30 @@ include_once('../../app/api/get_address.php');  // populates $ds (district), $hc
         </form>
     </div>
     <div class="tab-pane fade mx-2 m-3" id="nav-ncds-followup" role="tabpanel" aria-labelledby="nav-ncds-followup-tab">
-    <!-- call form from app/views ncds_form.php -->
-    <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
+        <!-- call form from app/views ncds_form.php -->
+        <?php include_once(__DIR__ . '/../views/ncds_form.php'); ?>
     </div>
 
 </div>
+
+<?php
+function displayDiagnosticForm($code, $date)
+{
+?>
+    <div class="d-flex">
+        <input class="col-5 form-control border border-success" type="text" id="searchDiag"
+            placeholder="Search diagnostic..." autocomplete="off" onkeyup="fetchDiag(this.value)">
+        <button type="submit" class="btn btn-primary mx-3" id="okConsult">OK</button>
+    </div>
+    <div id="searchResultsDiag" class="suggestions-box"></div>
+    <input type="hidden" name="client_id" value="<?= $code ?>">
+    <input type="hidden" name="diag_id" id="diagid" readonly>
+    <input type="hidden" name="diag_id_sec" value="0" readonly>
+    <input type="hidden" name="date" value="<?= $date ?>">
+    <input type="hidden" name="ref" value="none" readonly>
+    <input type="hidden" name="user" value="<?= $_SESSION['user_id'] ?? '' ?>">
+    <input type="hidden" name="online" value="0" readonly>
+    <input type="hidden" name="rhie_status" value="0" readonly>
+<?php
+}
+?>

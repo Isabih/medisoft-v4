@@ -1,16 +1,19 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
-  <head>
+
+<head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Untitled Document</title>
     <style>
-      h4{
-        color:red;
-      }
+    h4 {
+        color: red;
+    }
     </style>
-  </head>
+</head>
+
 <body>
-<?php
+    <?php
 $med1 = "SELECT *  FROM address ";
                         $retvalmed1 = mysqli_query($link,$med1);
                         if(! $retvalmed1 )
@@ -24,35 +27,45 @@ $med1 = "SELECT *  FROM address ";
 				                       }
 ?>
 
-REPUBLIC OF RWANDA <br />
-<img src="../img/header.JPG" /><br />
-MINISTRY OF HEALTH<br />
-<?php echo strtoupper($ds); ?>  DISTRICT<br />
-<?php echo strtoupper($hc); ?>  HC<br />
+    REPUBLIC OF RWANDA <br />
+    <img src="../img/header.JPG" /><br />
+    MINISTRY OF HEALTH<br />
+    <?php echo strtoupper($ds); ?> DISTRICT<br />
+    <?php echo strtoupper($hc); ?> HC<br />
 
-  <h2>BIOCHIMIE REPORT OF THE <u><i><?php echo date('dS-m-Y',strtotime($date1))?></i></u> TO THE <u><i><?php echo date('dS-m-Y',strtotime($date2))?></i></u></h2>
-  <table style="font-size:13px; border-collapse: collapse;" width ="0" border="1" bordercolor="#999999" cellspacing="0" cellpadding="0">
-    <tr bgcolor="#CCCCCC">
-      <td colspan="3"><strong><center>N<sup><u>o</u></sup></center></strong></td>
-      <td><strong><center>Names</center></strong></td>
-	  <td><strong><center>Client ID</center></strong></td>
-      <td><strong>D.O.B</strong></td>
-      <td><strong>Age</strong></td>
-      <td><strong>Sex</strong></td>
-      <td><strong><h4>Service</h4></strong></td>
-      <td ><strong>Glyc<h4>mg/dl</h4></strong></td>
-      <td ><strong>Crea<h4>mg/dl</h4></strong></td>
-      <td ><strong>Urea<h4>mg/dl</h4></strong></td>
-      <td ><strong>ALAT<h4>UI</h4></strong></td>
-      <td ><strong>ASAT<h4>L</h4></strong></td>
-    </tr>
-    <tr bgcolor="#EFEFEF">
-      <td><strong>Ann</strong></td>
-      <td><strong>Mens</strong></td>
-      <td><strong>Jr</strong></td>
-      <td colspan="10"></td>
-    </tr>
-       <?php     		
+    <h2>BIOCHIMIE REPORT OF THE <u><i><?php echo date('dS-m-Y',strtotime($date1))?></i></u> TO THE
+        <u><i><?php echo date('dS-m-Y',strtotime($date2))?></i></u></h2>
+    <table style="font-size:13px; border-collapse: collapse;" width="0" border="1" bordercolor="#999999" cellspacing="0"
+        cellpadding="0">
+        <tr bgcolor="#CCCCCC">
+            <td colspan="3"><strong>
+                    <center>N<sup><u>o</u></sup></center>
+                </strong></td>
+            <td><strong>
+                    <center>Names</center>
+                </strong></td>
+            <td><strong>
+                    <center>Client ID</center>
+                </strong></td>
+            <td><strong>D.O.B</strong></td>
+            <td><strong>Age</strong></td>
+            <td><strong>Sex</strong></td>
+            <td><strong>
+                    <h4>Service</h4>
+                </strong></td>
+            <td><strong>Glyc<h4>mg/dl</h4></strong></td>
+            <td><strong>Crea<h4>mg/dl</h4></strong></td>
+            <td><strong>Urea<h4>mg/dl</h4></strong></td>
+            <td><strong>ALAT<h4>UI</h4></strong></td>
+            <td><strong>ASAT<h4>L</h4></strong></td>
+        </tr>
+        <tr bgcolor="#EFEFEF">
+            <td><strong>Ann</strong></td>
+            <td><strong>Mens</strong></td>
+            <td><strong>Jr</strong></td>
+            <td colspan="10"></td>
+        </tr>
+        <?php     		
 	$ja=1;$fe=1;$ma=1;$ap=1;$may=1;$jun=1;$jul=1;$aug=1;$sep=1;$oct=1;$nov=1;$dec=1;
 	$ja1=1;$fe1=1;$ma1=1;$ap1=1;$may1=1;$jun1=1;$jul1=1;$aug1=1;$sep1=1;$oct1=1;$nov1=1;$dec1=1;	
 	$ja2=1;$fe2=1;$ma2=1;$ap2=1;$may2=1;$jun2=1;$jul2=1;$aug2=1;$sep2=1;$oct2=1;$nov2=1;$dec2=1;
@@ -62,7 +75,7 @@ MINISTRY OF HEALTH<br />
 	
 	$a=1;$b=1;$c=1;$d=1;$e=1;$f=1;$g=1;
 		
-	 $prod="SELECT DISTINCT lab_results.date FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id IN ('18','24','25','105','106') AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";     
+	 $prod="SELECT DISTINCT lab_results.date FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id IN ('18','24','25','105','106') AND lab_results.date BETWEEN '$date1' AND '$date2' ORDER BY lab_results.date ASC";     
         $ret = mysqli_query($link,$prod);
         if(! $ret )
            {
@@ -72,7 +85,7 @@ MINISTRY OF HEALTH<br />
                  {		
 			echo '<tr><td colspan="13" style="text-align:center;"><b><i><font size="+1">'.$dat=$ro['date'].'</font></i></b></td></tr>';				 
 			$i=0;	
-$products="SELECT DISTINCT lab_results.client_id,lab_results.date,beneficiary,sex,age FROM lab_results,clients WHERE clients.client_id=lab_results.client_id AND lab_results.exam_id IN ('18','24','25','105','106') AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";     
+$products="SELECT DISTINCT lab_results.client_id,lab_results.date,beneficiary,sex,age FROM lab_results,patients WHERE patients.patient_id=lab_results.client_id AND lab_results.exam_id IN ('18','24','25','105','106') AND lab_results.date ='$dat' ORDER BY lab_results.date ASC";     
         $retval = mysqli_query($link,$products);
         if(! $retval )
            {
@@ -464,7 +477,8 @@ $prod="SELECT DISTINCT * FROM lab_results WHERE lab_results.client_id='$client_i
 						  </tr>';						  						  						  
 				 }
 				 }           						 
-   ?>        
-  </table>
+   ?>
+    </table>
 </body>
+
 </html>

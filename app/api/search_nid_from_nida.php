@@ -1,6 +1,6 @@
 <?php
 error_reporting(0);
-include '../../link.php';
+include __DIR__ . '/../../link.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $data = json_decode(file_get_contents("php://input"), true);

@@ -1,5 +1,5 @@
 <?php
-include('link.php');
+include(__DIR__ . '/link.php');
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $client_id = $_POST['client'];
@@ -13,4 +13,3 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         echo "Error updating service: " . mysqli_error($link);
     }
 }
-?>

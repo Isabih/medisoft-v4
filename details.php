@@ -6,12 +6,12 @@ if (!$_SESSION['valid_user']) {
 	header("Location: login.php");
 	exit;
 }
-include('lib/library.php');
-include('link.php');
+include(__DIR__ . '/lib/library.php');
+include(__DIR__ . '/link.php');
 
-// require 'insurances/php/insert_upids.php';
+// require __DIR__ . '/insurances/php/insert_upids.php';
 
-// include('./kwivuza/php/test.php');
+// include(__DIR__ . '/./kwivuza/php/test.php');
 ?>
 <!DOCTYPE html
 	PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -105,7 +105,7 @@ include('link.php');
 		$bkp = $rowstatus['bkp'];
 	}
 	// if ($bkp>=30)
-	// { include('bkp.php'); }
+	// { include(__DIR__ . '/bkp.php'); }
 
 	$user = $_SESSION['user'];
 	if (isset($_POST['nida']) && ($_POST['beneficiary'])) {
@@ -146,7 +146,7 @@ include('link.php');
 		$user = $_SESSION['name'];
 		$chef = $_POST['chef']; //new
 		if ($insurance == 'MUSA') {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' 
+			$last = "SELECT * FROM patients WHERE beneficiary='$beneficiary' 
                AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
@@ -154,7 +154,7 @@ include('link.php');
 			}
 			if ($rowlast = mysqli_num_rows($retval_last) > 0) {
 				$res = mysqli_fetch_assoc($retval_last);
-				$idc = $res['client_id'];
+				$idc = $res['patient_id'];
 				$sexx = $res['sex'];
 				if ($sexx == 'M') {
 					$msg = 'Client already exist! His id is: ' . $idc;
@@ -163,7 +163,7 @@ include('link.php');
 				}
 				header('location:musa.php?msg=' . $msg);
 			} else {
-				$z = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance, insurance_code, categorie, famille, chef, beneficiary, serie,adherent, department_aff, age, sex,tel, police,prisoner,disability, date, mois,user) VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code', '$categorie', '$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex','$tel','$police','$prison','$disability','$date','$period','$user')");
+				$z = mysqli_query($link, "INSERT INTO patients (district,section,sector,cellule,village,nida,insurance, insurance_code, categorie, famille, chef, beneficiary, serie,adherent, department_aff, age, sex,tel, police,prisoner,disability, date, mois,user) VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code', '$categorie', '$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex','$tel','$police','$prison','$disability','$date','$period','$user')");
 				if (!$z) {
 					die('ErRoR: ' . mysqli_error($link));
 				} else
@@ -175,14 +175,14 @@ include('link.php');
 
 			}
 		} else {
-			$last = "SELECT * FROM clients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
+			$last = "SELECT * FROM patients WHERE beneficiary='$beneficiary' AND insurance='$insurance' AND nida='$nida' AND sex='$sex'";
 			$retval_last = mysqli_query($link, $last);
 			if (!$retval_last) {
 				die('Could not get data: 2' . mysqli_error($link));
 			}
 			if ($rowlast = mysqli_num_rows($retval_last) > 0) {
 				$res = mysqli_fetch_assoc($retval_last);
-				$idc = $res['client_id'];
+				$idc = $res['patient_id'];
 				$sexx = $res['sex'];
 				if ($sexx == 'M') {
 					$msg = 'Client already exist! His id is: ' . $idc;
@@ -191,7 +191,7 @@ include('link.php');
 				}
 				header('location:musa.php?msg=' . $msg);
 			} else {
-				$p = mysqli_query($link, "INSERT INTO clients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
+				$p = mysqli_query($link, "INSERT INTO patients (district,section,sector,cellule,village,nida,insurance,insurance_code,num_affiliation,categorie,famille,chef,beneficiary,serie,adherent, department_aff,age,sex,tel,police,prisoner,disability,date,mois,user)VALUES ('$district','$section',$sector,'$cell','$village','$nida','$insurance','$insurance_code','$num_affiliation','$categorie','$famille', '$chef', '$beneficiary','$serie', '$adherent', '$department_aff', '$age', '$sex', '$tel','$police','$disability','$prison','$date','$period','$user')");
 				if (!$p) {
 					die('Could not insert data: 3' . mysqli_error($link));
 				} else
@@ -212,29 +212,30 @@ include('link.php');
 </head>
 
 <body id="home" class="text-dark">
-				<!-- Bootstrap service Modal -->
-				<div class="modal fade" id="updateServiceModal" tabindex="-1" aria-labelledby="updateServiceModalLabel" aria-hidden="true">
-			<div class="modal-dialog">
-				<div class="modal-content">
-					<div class="modal-header">
-						<h5 class="modal-title" id="updateServiceModalLabel">Update Service</h5>
-						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-					</div>
-					<div class="modal-body">
-						<form action="update_service.php" method="POST">
-							<input type="hidden" name="service_id" id="service_id">
+	<!-- Bootstrap service Modal -->
+	<div class="modal fade" id="updateServiceModal" tabindex="-1" aria-labelledby="updateServiceModalLabel"
+		aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="updateServiceModalLabel">Update Service</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<form action="update_service.php" method="POST">
+						<input type="hidden" name="service_id" id="service_id">
 
-							<div class="mb-3">
-								<label for="service_name" class="form-label">Service Name</label>
-								<input type="text" class="form-control" id="service_name" name="service_name" required>
-							</div>
+						<div class="mb-3">
+							<label for="service_name" class="form-label">Service Name</label>
+							<input type="text" class="form-control" id="service_name" name="service_name" required>
+						</div>
 
-							<button type="submit" class="btn btn-primary">Update Service</button>
-						</form>
-					</div>
+						<button type="submit" class="btn btn-primary">Update Service</button>
+					</form>
 				</div>
 			</div>
 		</div>
+	</div>
 	<nav class="navbar navbar-expand-sm bg-primary navbar-dark fixed-top show">
 		<div class="container">
 
@@ -298,13 +299,13 @@ include('link.php');
 						}
 					}
 				} else {
-					$lasti = "SELECT * FROM clients ORDER BY client_id DESC LIMIT 1";
+					$lasti = "SELECT * FROM patients ORDER BY patient_id DESC LIMIT 1";
 					$retval_lasti = mysqli_query($link, $lasti);
 					if (!$retval_lasti) {
 						die('Could not get data: 2' . mysqli_error($link));
 					}
 					while ($rowlasti = mysqli_fetch_assoc($retval_lasti)) {
-						$code = $rowlasti['client_id'];
+						$code = $rowlasti['patient_id'];
 						?>
 						<a style="color:white;font-size:18px;"
 							href="details/orderdelete.php?id=<?php echo $code; ?>&date=<?php echo $date; ?>"
@@ -416,7 +417,7 @@ include('link.php');
 								$period = date("F-Y", strtotime($date));
 								$_SESSION['period'] = $period;
 								/////////////////////////////////////check for debts////////////////////////////////////////////////
-								$med = "SELECT * FROM dettes2,clients WHERE clients.client_id=dettes2.client_id AND dettes2.client_id='$code'  AND reste>0 ";
+								$med = "SELECT * FROM dettes2,patients WHERE patients.patient_id=dettes2.client_id AND dettes2.client_id='$code'  AND reste>0 ";
 								$rtvalmed = mysqli_query($link, $med);
 								if (!$rtvalmed) {
 									die('Could not get data: 5' . mysqli_error($link));
@@ -427,17 +428,17 @@ include('link.php');
 									echo '<div class="blink2" style="position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:200px;border:1px solid #red; right:1%;top:7px;z-index:50;color:#FFF;">Client\'s debt: ' . abs($res['reste']) . 'Rwf</div>';
 								}
 								///////////////////////////////////////////////////////////////////////////////////////////////////
-								$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+								$sql = "SELECT MAX(patient_id) AS last_id FROM patients WHERE nida='$nida'";
 								$result = $link->query($sql);
 								$row = $result->fetch_assoc();
 								$last_cli_id = $row['last_id'];
-								$last = "SELECT DISTINCT *  FROM clients WHERE nida='$nida' OR client_id='$code'";
+								$last = "SELECT DISTINCT *  FROM patients WHERE nida='$nida' OR patient_id='$code'";
 								$retval_last = mysqli_query($link, $last);
 								if (!$retval_last) {
 									die('Could not get data: 6' . mysqli_error($link));
 								}
 								while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-									$id = $rowlast['client_id'];
+									$id = $rowlast['patient_id'];
 									$categorie = $rowlast['categorie'];
 									$nida = $rowlast['nida'];
 									$insu = $rowlast['insurance'];
@@ -495,17 +496,17 @@ include('link.php');
 								// }
 								// echo $date;
 							} else {
-								$sql = "SELECT MAX(client_id) AS last_id FROM clients WHERE nida='$nida'";
+								$sql = "SELECT MAX(patient_id) AS last_id FROM patients WHERE nida='$nida'";
 								$result = $link->query($sql);
 								$row = $result->fetch_assoc();
 								$last_cli_id = $row['last_id'];
-								$last = "SELECT * FROM clients WHERE nida='$nida' AND user='$user' ORDER BY client_id DESC LIMIT 1 ";
+								$last = "SELECT * FROM patients WHERE nida='$nida' AND user='$user' ORDER BY patient_id DESC LIMIT 1 ";
 								$retval_last = mysqli_query($link, $last);
 								if (!$retval_last) {
 									die('Could not get data: 7' . mysqli_error($link));
 								}
 								while ($rowlast = mysqli_fetch_array($retval_last, MYSQLI_ASSOC)) {
-									$id = $rowlast['client_id'];
+									$id = $rowlast['patient_id'];
 									$nida = $rowlast['nida'];
 									$categorie = $rowlast['categorie'];
 									$insu = $rowlast['insurance'];
@@ -533,10 +534,15 @@ include('link.php');
 																								}
 																								echo ' </font>' ?>&nbsp;
 									</div>
-									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;</div>
-									<div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= $rowlast['client_id']; ?></b></div>
-									<div class="p-2 bd-highlight d-none d-md-block"> (<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;</div>
-									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= $rowlast['tel']; ?>&nbsp;</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Sex:</strong> <?= $gender ?>&nbsp;
+									</div>
+									<div class="p-2 bd-highlight"><strong>CODE:</strong><b
+											style="color: salmon;"><?= $rowlast['patient_id']; ?></b></div>
+									<div class="p-2 bd-highlight d-none d-md-block">
+										(<strong><?= $rowlast['insurance'] . ' </strong>: ' . $rowlast['insurance_code'] ?>)&nbsp;
+									</div>
+									<div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong>
+										<?= $rowlast['tel']; ?>&nbsp;</div>
 							<?php
 									echo '||| <a href="nu1.php?client_id2=' . $id . '" class="button2" style="text-decoration:none; left: 300px;" ><span>UPDATE</span></a></center></b>';
 									break;
@@ -572,8 +578,12 @@ include('link.php');
 							</form>
 							<!-- </div> -->
 						</div>
-						<a href="#" class="p-2 h3 m-2 bd-highlight shadow-sm text-decoration-none" style="background-color: salmon; border-radius: 0px 10px 0px 10px; " data-bs-toggle="modal" data-bs-target="#updateServiceModal" data-service="<?= htmlspecialchars($data['service']); ?>"><?= strtoupper(htmlspecialchars($data['service'])); ?>:</a>
-						<span class="shadow p-3 mt-2 " style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
+						<a href="#" class="p-2 h3 m-2 bd-highlight shadow-sm text-decoration-none"
+							style="background-color: salmon; border-radius: 0px 10px 0px 10px; " data-bs-toggle="modal"
+							data-bs-target="#updateServiceModal"
+							data-service="<?= htmlspecialchars($data['service']); ?>"><?= strtoupper(htmlspecialchars($data['service'])); ?>:</a>
+						<span class="shadow p-3 mt-2 "
+							style="font-size: 1.8em; color: black; flex-grow: 1; margin-left: 10px;;">
 							|||
 							<!-- <font size="+2" color="salmon"><?= $dayts ?> -->
 							<!-- </font> days ago. -->
@@ -618,7 +628,7 @@ include('link.php');
 			</div>
 		</div>
 	</div>
-	
+
 	<div class="row">
 		<div class="col-8 ml-3">
 			<br /><br /><br />
@@ -633,7 +643,8 @@ include('link.php');
 			?>
 				<a href="docs/index.php?id=<?php echo $id; ?>&date=<?php echo $date; ?>"
 					onclick="return hs.htmlExpand(this,{objectType:'iframe'})">
-					<div class="blink2" style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:470px;text-align:center;left:700px;top:42px;">
+					<div class="blink2"
+						style="z-index:1;position:absolute;background-color:#F00;box-shadow:0px 0px 7px 0px #F00;width:470px;text-align:center;left:700px;top:42px;">
 						Click To Upload Clients Signature &nbsp;<font color=""><br>NB: NI ICYAHA GIHANWA N'AMATEGEKO
 							GUSINYIRA UNDI MUNTU</font>&nbsp;&nbsp;&nbsp;&nbsp;</div>
 				</a>
@@ -652,15 +663,18 @@ include('link.php');
 			if ($percentage == 1) {
 			?>
 				<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-					src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
+					src="details-ten/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>">
+				</iframe>
 			<?php } else { ?>
 
 				<iframe style="overflow:hidden;background-color:#FFF;width:99.45%;height:300px;border:0;margin-top:-80px;"
-					src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>"> </iframe>
+					src="details/tabs.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&date=<?php echo $real_date; ?>">
+				</iframe>
 			<?php }	?>
 
 			<!-- <div style="position:absolute;border-radius:0px 200px 10px 10px;width:266px;border:1px solid #09F;height:25px;background-color:#FFF;left: 1px; top: 309px;"><b>FACTURE</b></div> -->
-			<iframe style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
+			<iframe
+				style="overflow:hidden;box-shadow: 0px 0px 10px 0px #000; border: 2px solid #F00; background-color:#FFF;width:99.45%; height: 390px;"
 				src="details/invoice.php?id=<?php echo $id; ?>&insu=<?php echo $insu; ?>&categorie=<?php echo $categorie; ?>&date=<?php echo $real_date; ?>&period=<?php echo $period; ?>&uid=<?php echo $use_id; ?>"></iframe>
 			<!-- </div> -->
 			<!-- <div
@@ -695,14 +709,14 @@ include('link.php');
 						// $p1 = $date;
 						$k = insured($link, $code, $date);
 
-						$analy = "SELECT DISTINCT clients.client_id,clients.categorie, clients.beneficiary,clients.insurance, orders.date,orders.insured FROM clients, orders WHERE clients.client_id=orders.client_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1";
+						$analy = "SELECT DISTINCT patient.patient_id,patient.categorie, patient.beneficiary,patient.insurance, orders.date,orders.insured FROM patient, orders WHERE patient.patient_id=orders.patient_id AND orders.date='$p1' AND item NOT IN(288) AND orders.status!=1";
 
 						$retvalanaly = mysqli_query($link, $analy);
 						if (!$retvalanaly) {
 							die('Could not get data: ' . mysqli_error($link));
 						}
 						while ($rowanaly = mysqli_fetch_array($retvalanaly, MYSQLI_ASSOC)) {
-							$code = $rowanaly['client_id'];
+							$code = $rowanaly['patient_id'];
 							$insu = $rowanaly['insurance'];
 							$insured = $rowanaly['insured'];
 							$date = $rowanaly['date'];
@@ -723,7 +737,7 @@ include('link.php');
 							else
 								echo '<tr bgcolor="">';
 							echo '<td>' . $i . '</td>';
-							echo ' <td>' . $rowanaly['client_id'] . '</td>';
+							echo ' <td>' . $rowanaly['patient_id'] . '</td>';
 							echo '<td>' . $rowanaly['beneficiary'] . '</td>';
 							echo '<td>' . $rowanaly['insurance'] . '</td>';
 							echo '<td>					  
@@ -739,7 +753,7 @@ include('link.php');
 
 						function insured($link, $code, $date)
 						{
-							$insure = mysqli_query($link, "SELECT orders.insured FROM orders,clients WHERE orders.client_id=$code AND orders.date='$date' AND insured=0 AND insurance='MUSA'");
+							$insure = mysqli_query($link, "SELECT orders.insured FROM orders,patients WHERE orders.client_id=$code AND orders.date='$date' AND insured=0 AND insurance='MUSA'");
 							$avail_insu = mysqli_num_rows($insure);
 
 							return $avail_insu;

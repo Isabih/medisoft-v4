@@ -2,7 +2,7 @@
 require_once("dbcontroller.php");
 $db_handle = new DBController();
 if(!empty($_POST["keyword"])) {
-$query ="SELECT * FROM clients WHERE beneficiary like '%" . $_POST["keyword"] . "%'  ORDER BY beneficiary LIMIT 0,10";
+$query ="SELECT * FROM patients WHERE beneficiary like '%" . $_POST["keyword"] . "%'  ORDER BY beneficiary LIMIT 0,10";
 $result = $db_handle->runQuery($query);
 if(!empty($result)) {
 ?>

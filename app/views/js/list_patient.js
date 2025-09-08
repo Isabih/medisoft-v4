@@ -1,15 +1,78 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   loadData(); // Load services and patients when the page loads
+  injectUpdatePatientModal(); // Inject the update patient modal when the page loads
 });
+// Live search function
+document.addEventListener("DOMContentLoaded", function () {
+  fetchPatients(); // Load patients on page load
+  document.getElementById("searchInput").addEventListener("keyup", function () {
+    fetchPatients(this.value.trim());
+  });
+  document
+    .getElementById("searchInputCode")
+    .addEventListener("keyup", function () {
+      fetchPatientsCode(this.value.trim());
+    });
+});
+$(document).ready(function () {
+  $(document).on("click", ".go-btn", function (e) {
+    // alert("Go button clicked");
+    e.preventDefault();
 
+    const row = $(this).closest("tr");
+    const client_id = $(this).data("id");
+    const service_id = row.find(".service").val();
+    const date = row.find(".visit-date").val();
+
+    if (!service_id) {
+      alert("Please select a valid service.");
+      return;
+    }
+
+    console.log("Go Button Clicked", { client_id, service_id, date });
+
+    $.ajax({
+      url: base_url + "app/api/add_service.php",
+      type: "POST",
+      data: {
+        client_id,
+        service_id,
+        date,
+      },
+      success: function (responseText) {
+        let data;
+        try {
+          data =
+            typeof responseText === "string"
+              ? JSON.parse(responseText)
+              : responseText;
+        } catch (err) {
+          alert("Could not parse response from server.");
+          console.error("Parse error:", err, responseText);
+          return;
+        }
+
+        if (data.status === "success") {
+          window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
+        } else if (data.status === "exists") {
+          window.location.href = `detail/details.php?client_id=${data.client_id}&date=${data.date}&service=${data.service_id}`;
+        } else {
+          alert("Failed: " + (data.message || "Unknown error"));
+        }
+      },
+      error: function () {
+        alert("Server error. Please try again later.");
+      },
+    });
+  });
+});
 let servicesList = [];
 
 // ✅ Fetch services and store them in servicesList
 async function fetchServices() {
   try {
-    const response = await fetch(
-      "http://localhost/hie/medisoft/app/api/get_services.php"
-    );
+    const response = await fetch(base_url + "app/api/get_services.php");
     const data = await response.json();
     if (data.status === "success") {
       servicesList = data.data;
@@ -26,7 +89,7 @@ async function fetchServices() {
 async function fetchPatients(query = "") {
   try {
     const response = await fetch(
-      `http://localhost/hie/medisoft/app/api/get_client_by_any.php?any=${query}`
+      base_url + `app/api/get_client_by_any.php?any=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -39,11 +102,22 @@ async function fetchPatients(query = "") {
   }
 }
 
+// ✅ Display message when no patients are found
+function showNoPatientsMessage() {
+  document.getElementById("patientsTableBody").innerHTML = `
+    <tr>
+      <td colspan="10" class="text-danger text-center">
+        <span class="py-2 px-4">Click the + ADD New Patient button on your right</span>
+      </td>
+    </tr>
+  `;
+}
+
 // ✅ Fetch patients by ID
 async function fetchPatientsCode(query = "") {
   try {
     const response = await fetch(
-      `http://localhost/hie/medisoft/app/api/get_client_by_client_id.php?code=${query}`
+      base_url + `app/api/get_client_by_client_id.php?code=${query}`
     );
     const data = await response.json();
     if (data.status === "success") {
@@ -93,7 +167,9 @@ function displayPatients(patients) {
         </select>
       </td>
       <td>
+        
         <a href='#' class='btn btn-primary btn-sm go-btn h6' data-id='${patient.patient_id}'>OK</a>
+
         <button class="btn btn-warning btn-sm h6" onclick="updatePatient('${patient.patient_id}')">Update</button>
       </td>
     `;
@@ -120,65 +196,257 @@ async function loadData() {
 
 // Update & confirm functions (can be customized)
 function updatePatient(clientId) {
-  alert("Updating patient with ID: " + clientId);
+  fetchPatientDetails(clientId); // Fetch the patient details
 }
 
+// Fetch patient details by ID for update
+async function fetchPatientDetails(patientId) {
+  try {
+    const response = await fetch(
+      base_url + `app/api/get_patient_details.php?patient_id=${patientId}`
+    );
+    const text = await response.text(); // Get raw response text
+    const data = JSON.parse(text); // Try to parse the raw response into JSON
+
+    if (data.status === "success") {
+      populateUpdateModal(data.data); // Populate modal with data
+      const modal = new bootstrap.Modal(
+        document.getElementById("patientUpdateModal")
+      );
+      modal.show(); // Show the modal
+    } else {
+      alert("Failed to fetch patient details: " + data.message);
+    }
+  } catch (error) {
+    console.error("Error fetching patient details:", error);
+  }
+}
+
+// Populate the modal with fetched patient data
+function populateUpdateModal(patient) {
+  document.getElementById("updatePatientId").value = patient.patient_id || "";
+  document.getElementById("updateBeneficiary").value =
+    patient.beneficiary || "";
+  document.getElementById("updateChef").value = patient.chef || "";
+  document.getElementById("updateFamille").value = patient.famille || "";
+  document.getElementById("updateAge").value = patient.age || "";
+  document.getElementById("updateSerie").value = patient.serie || "";
+  document.getElementById("updateAdherent").value = patient.adherent || "";
+  document.getElementById("updateSex").value =
+    patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
+  document.getElementById("updateNida").value = patient.nida || "";
+  document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
+  document.getElementById("updatePhone").value = patient.tel || "";
+}
+
+// Populate the modal with fetched patient data
+function populateUpdateModal(patient) {
+  // Check and populate each field
+  document.getElementById("updatePatientId").value = patient.patient_id || "";
+  document.getElementById("updateBeneficiary").value =
+    patient.beneficiary || "";
+  document.getElementById("updateChef").value = patient.chef || "";
+  document.getElementById("updateFamille").value = patient.famille || "";
+  document.getElementById("updateAge").value = patient.age || "";
+  document.getElementById("updateSerie").value = patient.serie || "";
+  document.getElementById("updateAdherent").value = patient.adherent || "";
+  document.getElementById("updateSex").value =
+    patient.sex === 1 ? "Male" : patient.sex === 2 ? "Female" : "";
+  document.getElementById("updateNida").value = patient.nida || "";
+  document.getElementById("updateInsuranceCode").value = patient.insurance_code || "";
+  document.getElementById("updateInsurance").value = patient.insurance_id || "";
+  document.getElementById("updatePhone").value = patient.tel || "";
+}
+// Submit the update form
+document.getElementById("updatePatientForm").onsubmit = async function (e) {
+  e.preventDefault();
+
+  const formData = new FormData(this);
+  const patientId = formData.get("patient_id");
+
+  try {
+    const response = await fetch(base_url + "app/api/update_patient.php", {
+      method: "POST",
+      body: formData,
+    });
+
+    const text = await response.text(); // read as text
+    console.log("Raw response from server:", text);
+
+    const data = JSON.parse(text); // then try to parse
+    if (data.status === "success") {
+      $("#patientUpdateModal").modal("hide");
+      fetchPatients();
+    } else {
+      alert("Failed to update patient: " + (data.message || "Unknown error"));
+    }
+  } catch (error) {
+    console.error("Error updating patient:", error);
+    alert("Error updating patient.");
+  }
+};
 function confirmPatient(clientId) {
   alert("Confirmed patient with ID: " + clientId);
 }
 
-// Live search function
-document.addEventListener("DOMContentLoaded", function () {
-  fetchPatients(); // Load patients on page load
-  document.getElementById("searchInput").addEventListener("keyup", function () {
-    fetchPatients(this.value.trim());
-  });
-  document
-    .getElementById("searchInputCode")
-    .addEventListener("keyup", function () {
-      fetchPatientsCode(this.value.trim());
-    });
-});
+// Modal HTML Injection
+function injectUpdatePatientModal() {
+  const modalHTML = `
+    <div class="modal fade" id="patientUpdateModal" tabindex="-1" aria-labelledby="patientUpdateModalLabel"   aria-hidden="true">
+      <div class="modal-dialog modal-lg" style="width: 80%; margin: auto;">
+        <form id="updatePatientForm" class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="patientUpdateModalLabel">Update Patient</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="updatePatientId" name="patient_id">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateBeneficiary" class="form-label">Beneficiary</label>
+                <input type="text" class="form-control" id="updateBeneficiary" name="beneficiary">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateFamille" class="form-label">Beneficiary ID</label>
+                <input type="text" class="form-control" id="updateFamille" name="famille">
+              </div>
+              
+            </div>
 
-$(document).on("click", ".go-btn", function (e) {
-  e.preventDefault();
+             <div class="row">
+             <div class="col-md-6 mb-3">
+                <label for="updateChef" class="form-label">Chef</label>
+                <input type="text" class="form-control" id="updateChef" name="chef">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateInsuranceCode" class="form-label">Insurance Code</label>
+                <input type="text" class="form-control" id="updateInsuranceCode" name="insurance_code">
+              </div>
+              
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateNida" class="form-label">NIDA</label>
+                <input type="text" class="form-control" id="updateNida" name="nida">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updatePhone" class="form-label">Phone</label>
+                <input type="text" class="form-control" id="updatePhone" name="tel">
+              </div>
+            </div>
+            <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="updateInsurance" class="form-label">Insurance</label>
+                <select class="form-control" id="updateInsurance" name="insu_id">
+                  <!-- options populated via JavaScript -->
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateAge" class="form-label">Age</label>
+                <input type="date" class="form-control" id="updateAge" name="age">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateSex" class="form-label">Sex</label>
+                <select class="form-control" id="updateSex" name="sex">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="updateSerie" class="form-label">Serie</label>
+                <input type="text" class="form-control" id="updateSerie" name="serie">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="updateAdherent" class="form-label">Adherent</label>
+                <input type="text" class="form-control" id="updateAdherent" name="adherent">
+              </div>
+            </div>
+          </div>
 
-  let row = $(this).closest("tr");
-  let client_id = $(this).data("id"); // Patient ID
-  let service_id = row.find(".service").val(); // Selected Service
-  let date = row.find(".visit-date").val(); // Selected Date
 
-  if (!service_id) {
-    alert("Please select a valid service.");
-    return;
-  }
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Save Changes</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
 
-  // First, insert the service via AJAX
-  $.ajax({
-    url: "http://localhost/hie/medisoft/app/api/add_service.php",
-    type: "POST",
-    data: {
-      client_id: client_id,
-      service_id: service_id,
-      date: date,
-    },
-    success: function (response) {
-      // let data = JSON.parse(response);
-      if (response.status === "success") {
-        // Redirect to details page after successful insert
-        window.location.href = `detail/details.php?client_id=${client_id}&date=${date}&service=${service_id}`;
-      } else if (response.status === "exists") {
-        // redirect manually or show a message
-        window.location.href = `detail/details.php?client_id=${response.client_id}&date=${response.date}&service=${response.service_id}`;
+  // Append modal to the body of the document
+  document.body.insertAdjacentHTML("beforeend", modalHTML);
+  const updateForm = document.getElementById("updatePatientForm");
+  updateForm.onsubmit = async function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const sexValue = formData.get("sex");
+    if (sexValue === "Male") formData.set("sex", 1);
+    else if (sexValue === "Female") formData.set("sex", 2);
+
+    try {
+      const response = await fetch(base_url + "app/api/update_patient.php", {
+        method: "POST",
+        body: formData,
+      });
+      const msg = await response.text();
+      alert(msg);
+      location.reload();
+
+      const text = await response.text(); // read as text
+      console.log("Raw response from server:", text);
+
+      const data = JSON.parse(text); // then try to parse
+      if (data.status === "success") {
+        alert("Patient updated successfully!");
+        $("#patientUpdateModal").modal("hide");
+        fetchPatients();
       } else {
-        alert("Failed to add service: " + data.message);
+        alert("Failed to update patient: " + (data.message || 'Unknown error'));
       }
-    },
-    error: function () {
-      alert("Error connecting to the server.");
-    },
+    } catch (error) {
+      console.error("Error updating patient:", error);
+      // alert("Error updating patient.");
+    }
+  };
+  async function loadInsuranceOptions(selectedId = "") {
+  const response = await fetch(base_url + "app/api/get_insurances.php");
+  const insurances = await response.json();
+  const insuranceSelect = document.getElementById("updateInsurance");
+  insuranceSelect.innerHTML = ""; // Clear any old options
+
+  // 🔹 Add placeholder
+  const placeholder = document.createElement("option");
+  placeholder.textContent = "Select insurance";
+  placeholder.disabled = true;
+  placeholder.selected = !selectedId; // Only selected if nothing is pre-selected
+  insuranceSelect.appendChild(placeholder);
+
+  // 🔹 Add real options
+  insurances.forEach((ins) => {
+    const option = document.createElement("option");
+    option.value = ins.id;
+    option.textContent = `${ins.insurance} --> (${ins.percentage}%)`;
+
+    if (String(ins.id) === String(selectedId)) {
+      option.selected = true;
+      placeholder.selected = false; // Override placeholder selection
+    }
+
+    insuranceSelect.appendChild(option);
   });
-});
+}
+
+
+
+
+  // Call the function to load insurance options
+  loadInsuranceOptions();
+}
 
 // unpaid / new service
 $(document).ready(function () {
@@ -191,7 +459,7 @@ function loadPaymentStatus() {
   $("#selected-date-label").text(selectedDate);
 
   $.ajax({
-    url: "http://localhost/hie/medisoft/app/api/payment_status.php",
+    url: base_url + "app/api/payment_status.php",
     method: "GET",
     data: {
       date: selectedDate,

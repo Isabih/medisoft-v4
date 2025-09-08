@@ -8,7 +8,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 // Initialize our APIs
-include_once('../controllers/ConsultController.php');
+include_once(__DIR__ . '/../controllers/ConsultController.php');
 
 $method = $_SERVER['REQUEST_METHOD'];
 $controller = new ConsultController();

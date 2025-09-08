@@ -1,5 +1,5 @@
 <?php
-include '../link.php';
+include __DIR__ . '/../link.php';
 // $cid = $_GET['client_id'];
 
 $cid = 1;

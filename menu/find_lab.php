@@ -1,5 +1,5 @@
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 if (isset($_REQUEST['product'])) {
 	$code = $_REQUEST['product'];
 	$id = $_REQUEST['id'];
@@ -43,7 +43,7 @@ if (isset($_REQUEST['product'])) {
 			$insu = 'EDEN CARE';
 			break;
 		default:
-		//echo "No Insurance";
+			//echo "No Insurance";
 	}
 
 	$defper = "SELECT * FROM acts WHERE type='laboratoire' and  act LIKE'%$code%'  LIMIT 1";
@@ -79,5 +79,3 @@ if (isset($_REQUEST['product'])) {
 		echo '</form>';
 	}
 }
-
-?>

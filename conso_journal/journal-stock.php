@@ -89,9 +89,9 @@ ini_set('max_execution_time', 30000);
 		}
 	</style>
 	<title>DATA COLLECTION TOOL ON UTMS-AUGUST 2019</title>
-	<?php 
-	include('../link.php');
-	// include('function.php') 
+	<?php
+	include(__DIR__ . '/../link.php');
+	// include(__DIR__ . '/function.php') 
 	if (isset($_POST['period'])) {
 		$period = $_POST['period'];
 	}
@@ -100,8 +100,7 @@ ini_set('max_execution_time', 30000);
 
 <body>
 	<?php
-	include('select-period.php');
+	include(__DIR__ . '/select-period.php');
 	period($link, 'journal2-stock.php');
 	?>
 </body>
-

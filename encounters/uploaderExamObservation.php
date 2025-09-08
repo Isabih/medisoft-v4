@@ -2,8 +2,8 @@
 // Start output buffering
 ob_start();
 
-include '../link.php';
-include 'hie_credential.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/hie_credential.php';
 if ($argc < 2) {
   die("❌ Client ID is required!\n");
 }
@@ -65,10 +65,10 @@ try {
     $encounterJson = [
       "resourceType" => "Observation",
       "id" => $service_encount_id,
-      "text" => [ "status" => "generated","div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"],
+      "text" => ["status" => "generated", "div" => "<div xmlns='http://www.w3.org/1999/xhtml'>Lab Test</div>"],
       "status" => "final",
       "code" => ["coding" => [["system" => "http://loinc.org", "code" => $item_code, "display" => $item_description]]],
-      "subject" => ["reference" => "Patient/" . $upid,"identifier" => ["type" => ["coding" => [["display" => "UPI"]],"text" => "UPID"],"value" => $upid ]],
+      "subject" => ["reference" => "Patient/" . $upid, "identifier" => ["type" => ["coding" => [["display" => "UPI"]], "text" => "UPID"], "value" => $upid]],
       "encounter" => ["reference" => "Encounter/" . $encount_id],
       "effectiveDateTime" => $item_date,
       "valueCodeableConcept" => ["coding" => [["code" => "3cce7a20-26fe-102b-80cb-0017a47871b2", "display" => $res]]],
@@ -87,10 +87,9 @@ try {
       echo "❌ Failed to upload encounter $upid. Error: " . $response['response'] . "\n";
     }
   }
-  
+
   ob_flush();
   flush();
-
 } catch (PDOException $e) {
   echo "❌ Database Error: " . htmlspecialchars($e->getMessage()) . "\n";
 }
@@ -98,7 +97,7 @@ try {
 // Upload function
 function uploadToApi($data)
 {
-  include 'hie_credential.php';
+  include __DIR__ . '/hie_credential.php';
 
   $url = "$hie_url/shr/Observation";
   $username = $hie_username;
