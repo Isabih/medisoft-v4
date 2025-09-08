@@ -27,7 +27,8 @@
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <!-- <th>#</th> -->
+                                <th>Code</th>
                                 <th>Beneficiary</th>
                                 <th>Age</th>
                                 <th>UPID</th>
@@ -119,7 +120,7 @@
 
                 const row = `
                 <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
-                    <td>${i + 1}</td>
+                    <td>${client.client_id}</td>
                     <td>${client.beneficiary}</td>
                     <td>${client.age}</td>
                     <td>${client.upid || "-"}</td>
@@ -204,7 +205,7 @@
 
                 const row = `
                 <tr data-client-id="${client.client_id}" data-date="${client.date}" data-age="${client.age}">
-                    <td>${i + 1}</td>
+                    <td>${client.client_id}</td>
                     <td>${client.beneficiary}</td>
                     <td>${client.age}</td>
                     <td>${client.upid || "-"}</td>
