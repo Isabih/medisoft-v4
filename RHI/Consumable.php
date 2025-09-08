@@ -1,7 +1,7 @@
 <?php
 
-require_once './service/MedicationRequestHandler.php';
-require_once '../link.php'; // Include the database connection
+require_once  __DIR__ . '/./service/MedicationRequestHandler.php';
+require_once  __DIR__ . '/../link.php'; // Include the database connection
 
 class ConsumableUploader
 {

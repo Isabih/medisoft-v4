@@ -1,5 +1,5 @@
 <?php
-require_once '../models/UpdateComplete.php'; // Update this to your actual model path
+require_once  __DIR__ . '/../models/UpdateComplete.php'; // Update this to your actual model path
 
 $model = new Complete();
 

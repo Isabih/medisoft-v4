@@ -1,7 +1,7 @@
 <?php
 
-require_once './service/ObservationHandler.php';
-require_once '../link.php';
+require_once  __DIR__ . '/./service/ObservationHandler.php';
+require_once  __DIR__ . '/../link.php';
 
 class ObservationUploader
 {

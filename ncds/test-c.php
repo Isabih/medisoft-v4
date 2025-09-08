@@ -1,4 +1,4 @@
-<select id="comorbidity" name="comorbidity">
+<select id="diagnosis" name="diagnosis">
     <option value="" selected>Select Comorbidity</option>
     <option value="2">Diabetes</option>
     <option value="3">Hypertension</option>
@@ -9,7 +9,7 @@
 
 <script>
     document.getElementById('testBtn').addEventListener('click', () => {
-        const select = document.getElementById('comorbidity');
+        const select = document.getElementById('diagnosis');
         console.log('Selected value is:', select.value);
     });
 </script>

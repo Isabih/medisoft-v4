@@ -1,6 +1,6 @@
 <?php
 
-include '../link.php';
+include __DIR__ . '/../link.php';
 // List of queries
 $queries = [
     "UPDATE upids u JOIN clients c ON u.document_number = c.nida SET u.client_id = c.client_id WHERE u.client_id = 0 AND u.document_number IS NOT NULL AND u.document_number <> '0';",
@@ -22,5 +22,3 @@ foreach ($queries as $query) {
 
 // Close connection
 $link->close();
-
-?>

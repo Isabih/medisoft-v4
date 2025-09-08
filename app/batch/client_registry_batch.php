@@ -1,14 +1,18 @@
 <?php
 
 require_once __DIR__ . '/../../link2.php';
+require_once __DIR__ . '/../../link_base_url.php';
 require_once __DIR__ . '/../config/hie_config.php';
 require_once __DIR__ . '/../models/ClientRegistryModel.php';
 require_once __DIR__ . '/../controllers/ClientRegistryController.php';
 
 // Load HIE credentials
 $config = [
+  // 'url' => 'http://197.243.24.138:5001',
   'url' => 'https://devhie.moh.gov.rw:5000',
+  // 'username' => 'medisoft',
   'username' => 'MRS_MEDISOFT',
+  // 'password' => 'medisoft@hie2024',
   'password' => 'Medisoft@hie2025',
   'local_api_url' => 'http://localhost/hie/medisoft/app/api/view_upid_data.php'
 ];

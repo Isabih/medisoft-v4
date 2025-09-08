@@ -128,7 +128,7 @@ $date = $_GET['date'];
             <tr bgcolor="#AAD5FF">
                 <?php
                 error_reporting(E_ERROR | E_PARSE);
-                include('link.php');
+                include(__DIR__ . '/link.php');
                 if (isset($_POST['p1']) && ($_POST['p2'])) {
                     $service = $_POST['service'];
                     $p1 = $_POST['p1'];
@@ -154,14 +154,14 @@ $date = $_GET['date'];
             $i = 0;
             $j = 0;
             $tot = 0;
-            $medz = "SELECT DISTINCT orders.client_id,beneficiary,age,sex,department_aff,orders.date FROM orders,clients WHERE clients.client_id=orders.client_id AND orders.date BETWEEN '$p1' AND '$p2' ORDER BY orders.date ASC";
+            $medz = "SELECT DISTINCT orders.patient_id,beneficiary,age,sex,department_aff,orders.date FROM orders,patients WHERE patients.patient_id=orders.patient_id AND orders.date BETWEEN '$p1' AND '$p2' ORDER BY orders.date ASC";
             $retvalmedz = mysqli_query($link, $medz);
             if (!$retvalmedz) {
                 die('Could not get data1: ' . mysqli_error($link));
             }
             while ($rowmed = mysqli_fetch_array($retvalmedz, MYSQLI_ASSOC)) {
                 $i++;
-                $client = $rowmed['client_id'];
+                $client = $rowmed['patient_id'];
                 $ben = $rowmed['beneficiary'];
                 $dob = $rowmed['age'];
                 $datex = $rowmed['date'];
@@ -175,7 +175,7 @@ $date = $_GET['date'];
                 // $user=$rowmed['user'];
                 // $diag=$rowmedz['diagnostic'];
                 // $plaintes=$rowmeds['comment'];
-            
+
                 if ($i % 2 == 0) {
                     echo '<tr bgcolor="#D9FFD9">';
                 } else {

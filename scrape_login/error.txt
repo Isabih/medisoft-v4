@@ -1,1 +1,1 @@
-TimeoutError: Waiting for selector `label[for="out-patient"]` failed: Waiting failed: 30000ms exceededundefined
+Error: No element found for selector: input[placeholder="Imiti, ibikoresho na serivise"]    at async run (C:\xampp\htdocs\hie\medisoft\scrape_login\rssb.js:700:9)

@@ -1,5 +1,5 @@
 <?php
-include 'link.php';
+include __DIR__ . '/link.php';
 
 if (!isset($_GET['q'])) {
     echo json_encode([]);
@@ -9,7 +9,7 @@ if (!isset($_GET['q'])) {
 $q = trim(mysqli_real_escape_string($link, $_GET['q']));
 
 $sql = "SELECT nida, CONCAT(beneficiary, ' ', chef) AS name 
-        FROM clients 
+        FROM patients 
         WHERE nida LIKE '%$q%' 
         LIMIT 10";
 
@@ -27,4 +27,3 @@ if ($result) {
 
 echo json_encode($suggestions);
 mysqli_close($link);
-?>

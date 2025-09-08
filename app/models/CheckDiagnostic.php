@@ -20,17 +20,13 @@ class CheckDiagnostic
         try {
             $sql = "SELECT * FROM diag_client WHERE client_id = ? AND date = ? AND `deleted` = 0 LIMIT 10";
             $stmt = $this->db->prepare($sql);
-
-            file_put_contents('debug_diagnostic.txt', "Running query with: [$client_id, $date]\n", FILE_APPEND);
-
             $stmt->execute([$client_id, $date]);
 
             $count = $stmt->rowCount();
-            file_put_contents('debug_diagnostic.txt', "Row count: $count\n", FILE_APPEND);
-
             return $count > 0;
         } catch (Exception $e) {
-            file_put_contents('debug_diagnostic.txt', "Exception: " . $e->getMessage() . "\n", FILE_APPEND);
+            // Optionally log to PHP error log or just return false
+            error_log("CheckDiagnostic error: " . $e->getMessage());
             return false;
         }
     }

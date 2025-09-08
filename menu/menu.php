@@ -1,5 +1,5 @@
-<?php include('head.php'); ?>
-<?php include('../link.php') ?>
+<?php include(__DIR__ . '/head.php'); ?>
+<?php include(__DIR__ . '/../link.php') ?>
 <title>.::APPLICATIONS::.</title>
 
 <head>
@@ -190,8 +190,8 @@
 
 
 						if ($code):
-							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
-							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
+							$response = fetchAPI(BASE_URL . "../app/api/all_patients.php?code=" . $code);
+							// $response = file_get_contents(BASE_URL ."..-API/APIs/all_patients.php?code=" . $code);
 							$data = json_decode($response, true);
 
 							$dobDateTime = new DateTime(htmlspecialchars($data['age']));
@@ -304,7 +304,7 @@
 							$clen = $rw1['client_id'];
 						}
 						$i = 0;
-						$cients = "SELECT DISTINCT beneficiary,age,lab_results.client_id,orders.type,orders.done FROM clients,lab_results,orders,acts WHERE  orders.type='laboratoire' AND clients.client_id=lab_results.client_id AND lab_results.date='$date1' AND orders.service='$service' AND lab_results.service=orders.service AND lab_results.done=0 AND lab_results.exam_id=acts.act_id AND orders.item=acts.act_id AND orders.user=$user";
+						$cients = "SELECT DISTINCT beneficiary,age,lab_results.client_id,orders.type,orders.done FROM patients,lab_results,orders,acts WHERE  orders.type='laboratoire' AND patients.patient_id=lab_results.client_id AND lab_results.date='$date1' AND orders.service='$service' AND lab_results.service=orders.service AND lab_results.done=0 AND lab_results.exam_id=acts.act_id AND orders.item=acts.act_id AND orders.user=$user";
 						$qry_run = mysqli_query($link, $cients);
 						if (!$qry_run) {
 							die('Could not get data:' . mysqli_error($link));
@@ -435,8 +435,8 @@
 
 
 						if (1 == 1):
-							$response = fetchAPI("http://localhost/hie/medisoft/app/api/all_patients.php?code=" . $code);
-							// $response = file_get_contents("http://localhost/hie/medisoft-API/APIs/all_patients.php?code=" . $code);
+							$response = fetchAPI(BASE_URL . "../app/api/all_patients.php?code=" . $code);
+							// $response = file_get_contents(BASE_URL ."..-API/APIs/all_patients.php?code=" . $code);
 							$data = json_decode($response, true);
 
 							$dobDateTime = new DateTime(htmlspecialchars($data['age']));

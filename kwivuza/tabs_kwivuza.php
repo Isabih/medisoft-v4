@@ -1,5 +1,5 @@
 <?php
-include('../link.php');
+include(__DIR__ . '/../link.php');
 
 ?>
 <html>
@@ -29,7 +29,7 @@ include('../link.php');
   <div id="tab-container" class='tab-container'>
     <ul class='etabs'>
       <?php
-      include('../sections/manage_tabs.php');
+      include(__DIR__ . '/../sections/manage_tabs.php');
       tabline('#list', 'LIST OF CLIENTS');
       // tabline('#rssb', 'RSSB');
       tabline('#no_diag', 'NO DIAGNOSTIC  WITH SERVICE');

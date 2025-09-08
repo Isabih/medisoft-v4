@@ -10,7 +10,7 @@
     header("Location: ../login.php");
     exit;
   }
-  include('../link.php');
+  include(__DIR__ . '/../link.php');
   $service = $_GET['service'];
   ?>
   <script>
@@ -21,7 +21,7 @@
       } else { // code for IE6, IE5
         xmlhttp = new ActiveXObject("Microsoft.XMLHTTP");
       }
-      xmlhttp.onreadystatechange = function () {
+      xmlhttp.onreadystatechange = function() {
         if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
           document.getElementById("poll").innerHTML = xmlhttp.responseText;
         }

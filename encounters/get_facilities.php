@@ -7,13 +7,13 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link href="../bootstrap/css/jquery.dataTables.min.css">
 
-	
+
 	<link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
 
 </head>
 <?php
 include "../link.php";
-include 'hie_credential.php';
+include __DIR__ . '/hie_credential.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	$address_id = 1;
 	$hc = $_POST["hc"];

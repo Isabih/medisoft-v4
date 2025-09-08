@@ -1,11 +1,11 @@
 <?php
 // Include database connection if needed
-include '../link.php';
-include 'hie_credential.php';
+include __DIR__ . '/../link.php';
+include __DIR__ . '/hie_credential.php';
 
 function fetchExternalApiData($url)
 {
-    include 'hie_credential.php';
+    include __DIR__ . '/hie_credential.php';
     $username = $hie_username;
     $password = $hie_password;
 

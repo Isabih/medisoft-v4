@@ -11,7 +11,7 @@
 
   <?php
 
-  include '../link.php';
+  include __DIR__ . '/../link.php';
 
   try {
     $procedures = [

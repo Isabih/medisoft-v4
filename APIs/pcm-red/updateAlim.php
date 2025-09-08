@@ -1,4 +1,5 @@
 <?php
+
 /**
  * updateAlim.php
  * 
@@ -39,7 +40,7 @@
 
 header('Content-Type: application/json');
 error_reporting(1);
-include('../../link.php'); // Adjust the path as needed.
+include(__DIR__ . '/../../link.php'); // Adjust the path as needed.
 session_start();
 
 // For testing purposes, we don't enforce authentication.
@@ -57,7 +58,7 @@ if (!$date || !$client) {
 $date = date('Y-m-d', strtotime($date));
 
 // Define the allowed indicator IDs for this section.
-$allowed = [255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272];
+$allowed = [255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272];
 
 // Retrieval mode: Return all records for this client and date that match the allowed indicators.
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
@@ -183,4 +184,3 @@ if ($type === "text") {
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid type parameter']);
 }
-?>

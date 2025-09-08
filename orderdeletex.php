@@ -1,12 +1,15 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
+
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta http-equiv="refresh" content="" >
-<title>Untitled Document</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta http-equiv="refresh" content="">
+    <title>Untitled Document</title>
 </head>
+
 <body bgcolor="#BFDFFF" style="z-index:1;">
-<?php
+    <?php
 error_reporting(E_ERROR | E_PARSE);
 include ('link.php');
 session_start();
@@ -61,10 +64,10 @@ $corr_codechef=$_POST['codechef'];
 $corr_chef=$_POST['chefdefamille'];
 $corr_cat=$_POST['cat'];
 $cl=$_POST['cl_id'];
-mysqli_query ($link,"UPDATE clients SET insurance_code ='$corr_code', beneficiary='$corr_ben', famille='$corr_codechef', chef='$corr_chef',categorie='$corr_cat'  WHERE client_id =$cl");
+mysqli_query ($link,"UPDATE patients SET insurance_code ='$corr_code', beneficiary='$corr_ben', famille='$corr_codechef', chef='$corr_chef',categorie='$corr_cat'  WHERE patient_id =$cl");
 echo ' <img src="img/yes.png"';
 }
-$defper = "SELECT DISTINCT client_id, insurance, insurance_code, beneficiary, chef, famille, categorie,age FROM clients WHERE client_id=$id ";
+$defper = "SELECT DISTINCT patient_id, insurance, insurance_code, beneficiary, chef, famille, categorie,age FROM patients WHERE patient_id=$id ";
         $retvalper = mysqli_query($link,$defper);
         if(! $retvalper )
            {    die('Could not get data: 3' . mysqli_error($link));     }                         
@@ -219,4 +222,5 @@ $retvalpe = mysqli_query($link,$defpe);
 	             }
 ?>
 </body>
+
 </html>

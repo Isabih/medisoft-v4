@@ -163,7 +163,7 @@ function getVote5(int) {
       console.log(xmlhttp.responseText);
     }
   }
-  alert(int);
+  // alert(int);
 
   xmlhttp.open("GET", "scrape_login/sending.php?idx=" + int, true);
   xmlhttp.send();

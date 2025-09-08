@@ -1,10 +1,9 @@
-
-<?php 
-      session_start();
+<?php
+session_start();
 $percentage = $_SESSION['percentage'];
-include('head.php'); ?>
+include(__DIR__ . '/head.php'); ?>
 <title>.::PHARMACY::.</title>
-<?php include('navbar.php'); ?>
+<?php include(__DIR__ . '/navbar.php'); ?>
 
 <div class="home-inner">
   <div class="container">
@@ -29,7 +28,7 @@ include('head.php'); ?>
           // <!--End Spacing-->
           function card($ahref, $img, $cardname)
           {
-            ?>
+          ?>
             <div class="col-lg-3 col-sm-3">
               <a href="<?= $ahref ?>">
                 <div class="card bg-default text-center pb-lg-4 pt-lg-4 pb-sm-4 pt-sm-4 card-hover">
@@ -44,10 +43,10 @@ include('head.php'); ?>
           }
 
           card('registre/export.php', 'img/json.png', 'Generate JSON');
-          if ( $percentage == 1 )
-          card('fiche-ten/fiche-musax.php', 'img/report.jpg', 'FORMS');
+          if ($percentage == 1)
+            card('fiche-ten/fiche-musax.php', 'img/report.jpg', 'FORMS');
           else {
-          card('fiche/fiche-musax.php', 'img/report.jpg', 'FORMS');
+            card('fiche/fiche-musax.php', 'img/report.jpg', 'FORMS');
           }
           card('fiche-musa-pdf.php', 'img/pdf1.png', 'PDF DOWNLOADS');
           card('reports_musa.php', 'img/report3.png', 'REPORTS');
@@ -61,7 +60,8 @@ include('head.php'); ?>
 
           <div
             style="position:absolute;border-radius:0px 200px 10px 10px;width:200px;border:0px solid #09F;height:38px;background-color:#BDF;left:0px;top:1px;padding-left:10px;color:#000;padding-top:8px;">
-            <b>REPORT</b></div>
+            <b>REPORT</b>
+          </div>
         </div>
       </div>
       <div class="col-lg-4">
@@ -78,4 +78,4 @@ include('head.php'); ?>
     </div>
   </div>
 </div>
-<?php include('foot.php'); ?>
+<?php include(__DIR__ . '/foot.php'); ?>

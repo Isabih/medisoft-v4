@@ -5,7 +5,7 @@ ini_set('display_errors', 1);
 
 header('Content-Type: application/json');
 
-include('../../../link.php'); // Adjust path if needed.
+include(__DIR__ . '/../../../link.php'); // Adjust path if needed.
 
 session_start();
 
@@ -24,7 +24,7 @@ if (!$date || !$client) {
 $date = date('Y-m-d', strtotime($date));
 
 // Define the allowed indicator IDs for this section.
-$allowed = [310,311,312,313,314,315,316,317,318,319,320,321,322,323,324];
+$allowed = [310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324];
 
 // Retrieval mode: If action=get, return all checked indicator IDs for this client and date.
 if (isset($_GET['action']) && $_GET['action'] === 'get') {
@@ -102,4 +102,3 @@ if ($checked === "true") {
 } else {
     echo json_encode(['status' => 'error', 'message' => 'Invalid checked parameter']);
 }
-?>

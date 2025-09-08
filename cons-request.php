@@ -9,7 +9,7 @@
   <?php
   error_reporting(1 | 0);
   session_start();
-  include('link.php');
+  include(__DIR__ . '/link.php');
   if (isset($_GET['code'])) {
     $code = $_GET['code'];
     $user_id = $_GET['user_id'];
@@ -105,9 +105,9 @@
 
         // $i++;
         if ($i % 2 == 0)
-        echo '<tr bgcolor="#D9FFD9">';
+          echo '<tr bgcolor="#D9FFD9">';
         else
-        echo '<tr>';
+          echo '<tr>';
 
         echo '<form  action="cons-request.php" method="post">';
         echo '<td width="35">' . $i . '</td>';

@@ -13,7 +13,7 @@ document.getElementById("completeBtn").addEventListener("click", () => {
   formData.append("code", code);
   formData.append("date", date);
 
-  fetch("http://localhost/hie/medisoft/app/api/update_complete.php", {
+  fetch(base_url +"app/api/update_complete.php", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -30,47 +30,47 @@ document.getElementById("completeBtn").addEventListener("click", () => {
     });
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const clientIdEl = document.getElementById("musaClientId");
-  const dateEl = document.getElementById("musaClientDate");
-  const itemEl = document.getElementById("musaItem");
-  const musaBtn = document.getElementById("musaBtn");
 
-  if (!clientIdEl || !dateEl || !itemEl || !musaBtn) {
-    console.error("Missing form element(s)");
+
+
+document.getElementById("deleteTmBtn").addEventListener("click", () => {
+  console.log("Delete TM button clicked");
+
+  const client_id = document.getElementById("clientId").value;
+  const date = document.getElementById("clientDate").value;
+  const tm_item = "TM-MUSA"; // or get dynamically if needed
+
+  if (!client_id || !date || !tm_item) {
+    alert("Please enter Client ID, Date, and TM item to delete.");
     return;
   }
 
-  const clientId = clientIdEl.value;
-  const date = dateEl.value;
-  const item = itemEl.value;
+  console.log(`Deleting TM for Client ID: ${client_id}, Date: ${date}, Item: ${tm_item}`);
 
-  if (!clientId || !date || !item) {
-    console.warn("Required values are missing:", { clientId, date, item });
-    return;
-  }
+  const formData = new URLSearchParams();
+  formData.append("client_id", client_id);
+  formData.append("date", date);
+  formData.append("tm_item", tm_item);
 
-  fetch(
-    `http://localhost/hie/medisoft/app/api/check_tm_api.php?client_id=${clientId}&date=${date}&item=${item}`
-  )
+  fetch(base_url + "app/api/delete_tm.php", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: formData.toString(),
+  })
     .then((response) => response.json())
     .then((data) => {
-      if (data.status === "exists") {
-        musaBtn.classList.remove("btn-primary");
-        musaBtn.classList.add("btn-success");
-        musaBtn.style.background = "green";
-        musaBtn.style.color = "white";
-        musaBtn.innerText = "Already Submitted";
-        musaBtn.disabled = true;
+      if (data.status === "success") {
+        // desable the button after successful deletion
+        document.getElementById("deleteTmBtn").disabled = true;
+        alert("TM deleted successfully.");
       } else {
-        musaBtn.disabled = false;
+        alert("Failed to delete TM: " + data.message);
       }
     })
     .catch((error) => {
-      console.error("Error checking TM status:", error);
+      console.error("Error deleting TM:", error);
+      alert("An error occurred while deleting the TM.");
     });
 });
-
-// document.getElementById("payer-btn").addEventListener("click", (e) => {
-//   alert("Button clicked!");
-// });
