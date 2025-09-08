@@ -91,7 +91,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
             <?php
             if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 2 && getClientPlaint($link, $code, 'cpns_2', 'vitael_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date)):
                 displayDiagnosticForm($code, $date);
             elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
                 displayDiagnosticForm($code, $date);
