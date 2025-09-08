@@ -21,19 +21,22 @@
     p {
       font-size: 1.5em;
     }
-  @media print {
-    .sign, .nosign {
-      display: none !important;
+
+    @media print {
+
+      .sign,
+      .nosign {
+        display: none !important;
+      }
+
+      .signature {
+        display: block !important;
+      }
     }
+
     .signature {
-      display: block !important;
+      display: none;
     }
-  }
-
-  .signature {
-    display: none;
-  }
-
   </style>
 </head>
 
@@ -97,8 +100,8 @@
           ?>
         </th>
         <th colspan="6" width="449">HEALTH CARE INVOICE/FACTURE POUR SOINS DE SANTE Nº <?php if (!empty($id)) {
-          echo '<u><b>&nbsp;' . $vn . '</b></u>&nbsp;<i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>';
-        } ?>
+                                                                                          echo '<u><b>&nbsp;' . $vn . '</b></u>&nbsp;<i><font color="blue">&nbsp;&nbsp;CODE:' . $id . '</font></i><br>';
+                                                                                        } ?>
         </th>
       </tr>
     </table>
@@ -145,14 +148,14 @@
           <th colspan="2">ID Number:</th>
           <th style="width:6%;">
             <?php
-          
+
             $section = "SELECT DISTINCT p.patient_id, ip.categorie, p.beneficiary, i.insurance, p.insurance_code, p.famille, p.chef, p.department_aff, p.tel, p.age, p.prisoner
             FROM clientts c
             LEFT JOIN patients p ON c.client_id = p.patient_id
             LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
             LEFT JOIN insurances i ON ip.insu_id = i.id
             WHERE c.client_id=$id";
-           // $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
+            // $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
             $retval = mysqli_query($link, $section);
             if (!$retval) {
               die('Could not get data: ' . mysqli_error($link));
@@ -280,10 +283,10 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"> <?php if ($department_aff == 'Z') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                                echo '&nbsp;<b>&#10004;</b>';
+                                              } else {
+                                                echo '&nbsp;&nbsp;';
+                                              } ?> </th>
                   </tr>
                 </table>
               </th>
@@ -292,10 +295,10 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"> <?php if ($department_aff == 'HZ') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                                echo '&nbsp;<b>&#10004;</b>';
+                                              } else {
+                                                echo '&nbsp;&nbsp;';
+                                              } ?> </th>
                   </tr>
                 </table>
               </th>
@@ -304,19 +307,19 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"><?php if ($department_aff == 'HD') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                              echo '&nbsp;<b>&#10004;</b>';
+                                            } else {
+                                              echo '&nbsp;&nbsp;';
+                                            } ?> </th>
                   </tr>
                 </table>
               </th>
               <th colspan="7" style="width:40%;">
                 &nbsp;&nbsp;&nbsp;Telephone number/Numéro de téléphone:<?php if ($police !== '') {
-                  echo '&nbsp;<u><b>' . $police . '</b></u>';
-                } else {
-                  echo '________________';
-                } ?>
+                                                                          echo '&nbsp;<u><b>' . $police . '</b></u>';
+                                                                        } else {
+                                                                          echo '________________';
+                                                                        } ?>
               </th>
             </tr>
             <tr>
@@ -326,10 +329,10 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"><?php if ($sex == 'F') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                              echo '&nbsp;<b>&#10004;</b>';
+                                            } else {
+                                              echo '&nbsp;&nbsp;';
+                                            } ?> </th>
                   </tr>
                 </table>
               </th>
@@ -338,10 +341,10 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"> <?php if ($sex == 'M') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                                echo '&nbsp;<b>&#10004;</b>';
+                                              } else {
+                                                echo '&nbsp;&nbsp;';
+                                              } ?> </th>
                   </tr>
                 </table>
               </th>
@@ -371,10 +374,10 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"> <?php if ($prisoner == 'Oui') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                                echo '&nbsp;<b>&#10004;</b>';
+                                              } else {
+                                                echo '&nbsp;&nbsp;';
+                                              } ?> </th>
                   </tr>
                 </table>
               </th>
@@ -385,10 +388,10 @@
                 <table border="1" class=" mt-1 ml-1">
                   <tr>
                     <th style="width:20px;"> <?php if ($prisoner == 'Non') {
-                      echo '&nbsp;<b>&#10004;</b>';
-                    } else {
-                      echo '&nbsp;&nbsp;';
-                    } ?> </th>
+                                                echo '&nbsp;<b>&#10004;</b>';
+                                              } else {
+                                                echo '&nbsp;&nbsp;';
+                                              } ?> </th>
                   </tr>
                 </table>
               </th>
@@ -706,7 +709,7 @@
                 }
               }
               echo '<div style=" border-top:1px solid #000;">' . $cons . 'Frw'
-                ?>
+              ?>
               <b></center>
   </div>
   </th>
@@ -1013,18 +1016,18 @@
     </th>
     <th>
       <center><b><!--<br>--><?php
-      if (!empty($id)) {
-        $products = "SELECT * FROM orders WHERE client_id=$id AND type='hospitalisation' AND date='$date'";
-        $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $tot = $row['quantity'] * $row['unityp'];
-          echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
-        }
-      }
-      echo '<div style=" border-top:1px solid #000;">' . $total3 . 'Frw'; ?></b></center>
+                            if (!empty($id)) {
+                              $products = "SELECT * FROM orders WHERE client_id=$id AND type='hospitalisation' AND date='$date'";
+                              $retval = mysqli_query($link, $products);
+                              if (!$retval) {
+                                die('Could not get data: ' . mysqli_error($link));
+                              }
+                              while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                                $tot = $row['quantity'] * $row['unityp'];
+                                echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
+                              }
+                            }
+                            echo '<div style=" border-top:1px solid #000;">' . $total3 . 'Frw'; ?></b></center>
       </div>
     </th>
   </tr>
@@ -1255,21 +1258,22 @@
       </center>
     </th>
     <th>
-      <center><!--<br/>--><?php
-                          if (!empty($id)) {
-                            $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
-                            $retval = mysqli_query($link, $products);
-                            if (! $retval) {
-                              die('Could not get data: ' . mysqli_error($link));
-                            }
-                            while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-                              $unitpm = $row['unityp'];
-                              $qtty = $row['quantity'];
-                              $tot = $row['quantity'] * $row['unityp'];
-                              echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
-                            }
-                          }
-                          echo '<div style=" border-top:1px solid #000;"><strong>' . $total2 . 'Frw</strong>'; ?></center>
+      <center><!--<br/>-->
+        <?php
+        if (!empty($id)) {
+          $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
+          $retval = mysqli_query($link, $products);
+          if (! $retval) {
+            die('Could not get data: ' . mysqli_error($link));
+          }
+          while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+            $unitpm = $row['unityp'];
+            $qtty = $row['quantity'];
+            $tot = $row['quantity'] * $row['unityp'];
+            echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
+          }
+        }
+        echo '<div style=" border-top:1px solid #000;"><strong>' . $total2 . 'Frw</strong>'; ?></center>
       </div>
     </th>
   </tr>
@@ -1488,14 +1492,14 @@
             die('Could not get data: ' . mysqli_error($link));
           }
           if (mysqli_num_rows($retval) > 0) {
-              echo '&nbsp;&nbsp;<font color="blue" style="display:block;" class="sign">Signed</font>';
+            echo '&nbsp;&nbsp;<font color="blue" style="display:block;" class="sign">Signed</font>';
           } else {
-              echo '&nbsp;&nbsp;<font color="red" style="display:block;" class="nosign">No Signature</font>';
+            echo '&nbsp;&nbsp;<font color="red" style="display:block;" class="nosign">No Signature</font>';
           }
 
           while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-              $sign = $row['signature'];
-              echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" class="signature" src="' . $sign . '"/>';
+            $sign = $row['signature'];
+            echo '<img style="width:100px;height:40px;border:0px solid #f00;display:none;" class="signature" src="' . $sign . '"/>';
           }
 
 
@@ -1562,5 +1566,3 @@
 </body>
 
 </html>
-
-
