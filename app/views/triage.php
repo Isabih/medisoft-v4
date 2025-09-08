@@ -91,7 +91,6 @@
             const search = $(this).val().trim();
             loadTriagePatients(from, to, search);
         });
-        //use base_url for api calls
 
         function loadTriagePatients(from, to, search = "") {
             //
@@ -181,7 +180,7 @@
             }
         });
         function loadTriagePatients(from, to, search = "") {
-            $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to, search }, function (data) {
+            $.get(base_url + "/app/api/triage_status.php", { from, to, search }, function (data) {
                 allPatients = Array.isArray(data) ? data : [];
                 currentPage = 1;
                 renderTable();
@@ -246,7 +245,7 @@
             console.log("Fetching vitals for:", { client_id, date, age });
 
             // Fetch current vitals for selected date
-            $.get("http://localhost/hie/medisoft/app/api/get_vitals.php", {
+            $.get(base_url + "/app/api/get_vitals.php", {
                 client_id,
                 date
             })
@@ -350,7 +349,7 @@
                         console.error("❌ client_id is undefined! Cannot fetch history.");
                     }
                     let historySaveTimers = {};  // ✅ Add this
-                    $.get("http://localhost/hie/medisoft/app/api/get_vitals_history.php", { client_id })
+                    $.get(base_url + "/app/api/get_vitals_history.php", { client_id })
                         .done(function (history) {
                             console.log("🔍 Vitals history response:", history);
 
@@ -483,7 +482,7 @@
                                 clearTimeout(historySaveTimers[key]);
                                 historySaveTimers[key] = setTimeout(() => {
                                     console.log("🔍 Payload before POST:", { client_id, date, age, [field]: value });
-                                    $.post("http://localhost/hie/medisoft/app/api/update_vitals.php", {
+                                    $.post(base_url + "/app/api/update_vitals.php", {
                                         client_id,
                                         date,
                                         age,
@@ -584,7 +583,7 @@
                                 return;
                             }
 
-                            $.post("http://localhost/hie/medisoft/app/api/save_vitals.php", payload)
+                            $.post(base_url + "/app/api/save_vitals.php", payload)
                                 .done(() => {
                                     $("#autosave-status").text("All changes saved.").removeClass("text-muted text-danger").addClass("text-success");
                                     updateTriageStatusBadge(client_id, "Completed");
