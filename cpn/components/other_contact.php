@@ -25,8 +25,8 @@
 
         <div class="col-md-3">
           <label>Urinary infection</label><br>
-          N <input type="radio" name="urinary" value="0">
-          P <input type="radio" name="urinary" value="1"><br>
+          <label for="urinary">N <input type="radio" name="urinary" value="0"></label>
+          <label for="urinary">Y <input type="radio" name="urinary" value="1"><br></label>
 
           <label class="mt-2">Provision of folic acid</label><br>
           N <input type="radio" name="pofa" value="0">

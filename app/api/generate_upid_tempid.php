@@ -29,6 +29,24 @@ $online = $fosaRow['offline'];
 // Step 4: Combine into TP format (ensure it's always 16 characters)
 $temp = "TP-$idPart-$fosaid-$tpRandom"; // e.g., TP-0012-4928
 // (length: 3 + 1 + 4 + 1 + 4 = 13 + dashes = 15 → optionally pad, or accept 15 if strict 16 not needed)
+$fosaid_raw = isset($fosaRow['fosaid']) ? $fosaRow['fosaid'] : '';
+$fosaid = formatNumber($fosaid_raw);
+
+// Check if FOSAID is missing or zero (invalid)
+if (empty($fosaid_raw) || $fosaid === "0000") {
+    echo json_encode([
+        "success" => false,
+        "message" => "FOSAID is missing or zero! Please check your address table."
+    ]);
+    exit;
+}
+
+$online = $fosaRow['offline'];
+
+
+// Step 4: Combine into TP format (ensure it's always 16 characters)
+$temp = "TP-$idPart-$fosaid-$tpRandom"; // e.g., TP-0012-4928
+// (length: 3 + 1 + 4 + 1 + 4 = 13 + dashes = 15 → optionally pad, or accept 15 if strict 16 not needed)
 
 // Step 5: Online vs Offline logic
 if ($online == 1) {
