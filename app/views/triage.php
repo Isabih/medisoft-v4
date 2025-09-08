@@ -91,8 +91,12 @@
             const search = $(this).val().trim();
             loadTriagePatients(from, to, search);
         });
+        //use base_url for api calls
+
         function loadTriagePatients(from, to, search = "") {
-            $.get("http://localhost/hie/medisoft/app/api/triage_status.php", { from, to, search }, function (data) {
+            //
+
+            $.get(base_url + "/app/api/triage_status.php", { from, to, search }, function (data) {
                 allPatients = Array.isArray(data) ? data : [];
                 currentPage = 1;
                 renderTable();
