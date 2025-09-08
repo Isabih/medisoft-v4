@@ -81,7 +81,7 @@ function LoadHeador()
   //       $id = $pcmi->id;
   $products1 = mysqli_query($link, 
   "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' 
-   AND deleted='0' ORDER BY client_id ASC");
+  and deleted='0' ORDER BY client_id ASC");
   if (! $products1) {
     die('Could not get data: ' . mysqli_error($link));
   }

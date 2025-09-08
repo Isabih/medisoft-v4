@@ -145,14 +145,14 @@
           <th colspan="2">ID Number:</th>
           <th style="width:6%;">
             <?php
-
+          
             $section = "SELECT DISTINCT p.patient_id, ip.categorie, p.beneficiary, i.insurance, p.insurance_code, p.famille, p.chef, p.department_aff, p.tel, p.age, p.prisoner
             FROM clientts c
             LEFT JOIN patients p ON c.client_id = p.patient_id
             LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
             LEFT JOIN insurances i ON ip.insu_id = i.id
-            WHERE c.client_id=$id AND i.insurance = 'MUSA' ";
-            // $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
+            WHERE c.client_id=$id";
+           // $section = "SELECT * FROM clients WHERE client_id='$id'"; // get the location 
             $retval = mysqli_query($link, $section);
             if (!$retval) {
               die('Could not get data: ' . mysqli_error($link));
@@ -1256,21 +1256,20 @@
     </th>
     <th>
       <center><!--<br/>--><?php
-      if (!empty($id)) {
-        $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
-        $retval = mysqli_query($link, $products);
-        if (!$retval) {
-          die('Could not get data: ' . mysqli_error($link));
-        }
-        while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
-          $unitpm = $row['unityp'];
-          $qtty = $row['quantity'];
-          $tot = $row['quantity'] * $row['unityp'];
-          echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
-        }
-      }
-      echo '<div style=" border-top:1px solid #000;"><strong>' . $total2 . 'Frw</strong>'; ?>
-      </center>
+                          if (!empty($id)) {
+                            $products = "SELECT * FROM orders WHERE client_id=$id AND type='med' AND date='$date' AND orders.insured=1 AND orders.deleted = 0";
+                            $retval = mysqli_query($link, $products);
+                            if (! $retval) {
+                              die('Could not get data: ' . mysqli_error($link));
+                            }
+                            while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
+                              $unitpm = $row['unityp'];
+                              $qtty = $row['quantity'];
+                              $tot = $row['quantity'] * $row['unityp'];
+                              echo '<b>&nbsp;' . $tot . 'Frw</b><br>';
+                            }
+                          }
+                          echo '<div style=" border-top:1px solid #000;"><strong>' . $total2 . 'Frw</strong>'; ?></center>
       </div>
     </th>
   </tr>

@@ -1,5 +1,5 @@
 <?php
-// File: generate_or_get_upid.php 
+// File: generate_or_get_upid.php
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/../../link2.php'; // Adjust this path to your actual database config

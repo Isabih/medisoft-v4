@@ -22,7 +22,7 @@ if (isset($_POST['completed'])) {
       if ($service == 1)
         header("Location: ../../opd/opd-adult.php?service=1&client_id=$client_id&date=$date");
       else if ($service == 2)
-        header("Location: ../../consultation/consultation.php?service=2&client_id=$client_id&date=$date");
+        header("Location: ../../cpn/cpn.php?service=2&client_id=$client_id&date=$date");
       else if ($service == 3)
         header("Location: ../../opd/opd-adult.php?service=3&client_id=$client_id&date=$date");
       else if ($service == 4)
