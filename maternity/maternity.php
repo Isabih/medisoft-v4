@@ -60,6 +60,15 @@ include 'php/fun-opd.php';
       font-family: 'Arial', sans-serif;
     }
     .mini-feedback { font-size: 12px; }
+ .ts-dropdown {
+  background-color: white !important;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  z-index: 1050 !important;
+  /* Do NOT override position */
+} 
+
+
   </style>
   <script>
 		const base_url = "<?= BASE_URL ?>";
