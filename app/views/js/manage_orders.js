@@ -616,7 +616,7 @@ $(document).ready(function () {
       },
     });
   });
- function loadExamOrders(code, date, service) {
+  function loadExamOrders(code, date, service) {
   if (!code || !date || !service) {
     return;
   }
@@ -637,37 +637,55 @@ $(document).ready(function () {
         }
       }
 
-      let grandTotal = 0; // start total at 0
+      let grandTotal = 0;
 
       response.forEach(function (exams) {
         let total = parseFloat(exams.tot) || 0;
         grandTotal += total;
-
         let formattedTotal = total.toFixed(2).replace(".", ",");
 
-        // Determine the color class
         let interpretationClass = '';
         switch (exams.result_interpretation) {
           case 'negative':
-            interpretationClass = 'text-success'; // green
+            interpretationClass = 'text-success';
             break;
           case 'positive':
-            interpretationClass = 'text-danger'; // red
+            interpretationClass = 'text-danger';
             break;
           default:
-            interpretationClass = 'text-primary'; // blue
+            interpretationClass = 'text-primary';
         }
 
+        // Extra input only for act_id = 347
+        let extraInput = "";
+        if (exams.item === '347') {
+          extraInput = `
+            <div class="mt-2">
+              <select class="form-select form-select-sm" aria-label="Rapid result select"
+                      style="max-width: 200px;"
+                      data-order="${exams.order_id}" 
+                      data-client="${code}" 
+                      data-date="${date}">
+                <option value=""> Select Rapid Result</option>
+                <option value="1" class="text-danger"> Positive</option>
+                <option value="3" class="text-success"> Negative</option>
+              </select>
+            </div>
+          `;
+        }
+
+
         ordersExamTable.append(`
-          <div class="border-bottom d-flex justify-content-between align-items-center">
-            <span>
+          <div class="border-bottom d-flex justify-content-between align-items-start py-2">
+            <div>
               <b class="text-dark">${exams.act}</b>
               (<span class="text-dark">${exams.quantity}</span> x 
               <span class="text-dark">${exams.unityp}</span> =
               <b class="text-dark">${formattedTotal} Frw</b>)
               (<span class="${interpretationClass}">${exams.result_interpretation}</span>)
-            </span>
-            <button class="btn btn-sm btn-danger delete-exam"
+              ${extraInput}
+            </div>
+            <button class="btn btn-sm btn-danger delete-exam mt-1"
               data-id="${exams.order_id}" 
               data-client="${code}" 
               data-date="${date}">
@@ -677,12 +695,11 @@ $(document).ready(function () {
         `);
       });
 
-      // update TOTAL display
       $("#ordersExamTable strong").text(
         `TOTAL: ${grandTotal.toFixed(2).replace(".", ",")} Frw`
       );
 
-      // rebind delete buttons
+      // Delete exam logic
       $(".delete-exam").click(function () {
         const examId = $(this).data("id");
         const clientId = $(this).data("client");
@@ -713,6 +730,46 @@ $(document).ready(function () {
           },
           error: function (xhr, status, error) {
             console.error("Delete error:", xhr.responseText, status, error);
+          },
+        });
+      });
+
+      // Rapid result select logic
+      $(".rapid-result-select").change(function () {
+        const result = $(this).val();
+        const orderId = $(this).data("order");
+        const clientId = $(this).data("client");
+        const examDate = $(this).data("date");
+
+        if (!result) return;
+
+        const updatePayload = {
+          order_id: orderId,
+          client_id: clientId,
+          date: examDate,
+          result: result
+        };
+
+        $.ajax({
+          url: base_url + "app/api/update_rapid_result.php", // You'll create this
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(updatePayload),
+          success: function (res) {
+            try {
+              const json = typeof res === "object" ? res : JSON.parse(res);
+              if (json.status === "success") {
+                // alert("Rapid result saved.");
+                loadExamOrders(clientId, examDate, service);
+              } else {
+                alert("Failed to save result: " + json.message);
+              }
+            } catch (e) {
+              console.error("Invalid response:", res);
+            }
+          },
+          error: function (xhr, status, error) {
+            console.error("Error saving rapid result:", xhr.responseText, status, error);
           },
         });
       });
