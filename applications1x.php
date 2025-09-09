@@ -4,11 +4,11 @@
 <?php include(__DIR__ . '/lib/library.php'); ?>
 
 <!-- <div class="home-inner"> -->
-  <div class="container">
+<div class="container">
     <div class="row">
-      <div class="col-lg-8 pt-4">
-        <div class="row insu">
-          <?php
+        <div class="col-lg-8 pt-4">
+            <div class="row insu">
+                <?php
           app_card('OPD ADULTS','img/opdd.png','opd/opd-adult.php?service=1');
           app_card('OPHTHALMOLOGY','img/eyes.jpg','opd/opd-adult.php?service=3');
           if($_SESSION['valid_user'] == 'admin'){
@@ -37,17 +37,20 @@
           app_card('','img/noapp.png','opd/opd-adult.php?service=12');
   
           ?>
-          <div style="position:absolute;border-radius:0px 200px 10px 10px;width:200px;border:0px solid #09F;height:38px;background-color:#BDF;left:0px;top:1px;padding-left:10px;color:#000;padding-top:8px;"><b>SERVICES</b></div>
+                <div
+                    style="position:absolute;border-radius:0px 200px 10px 10px;width:200px;border:0px solid #09F;height:38px;background-color:#BDF;left:0px;top:1px;padding-left:10px;color:#000;padding-top:8px;">
+                    <b>SERVICES</b>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
     <div class="col-lg-4">
-      <div class="card bg-primary text-left card-form">
-        <div class="card-body">
+        <div class="card bg-primary text-left card-form">
+            <div class="card-body">
+            </div>
         </div>
-      </div>
     </div>
-  </div>
+</div>
 </div>
 </div>
 
