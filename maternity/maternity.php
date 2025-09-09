@@ -11,6 +11,8 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 include '../link.php';
+include __DIR__ . '/../link_base_url.php';
+
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
@@ -59,6 +61,9 @@ include 'php/fun-opd.php';
     }
     .mini-feedback { font-size: 12px; }
   </style>
+  <script>
+		const base_url = "<?= BASE_URL ?>";
+	</script>
 </head>
 
 <body>
@@ -82,7 +87,7 @@ include 'php/fun-opd.php';
 
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
             <label class="my-1 h6 bg-light border border-light p-2 rounded">
-              <?php include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
+              <?php  include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
             </label>
           </div>
 
