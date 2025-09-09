@@ -11,13 +11,13 @@
           <?php
           app_card('OPD ADULTS','img/opdd.png','opd/opd-adult.php?service=1');
           app_card('OPHTHALMOLOGY','img/eyes.jpg','opd/opd-adult.php?service=3');
-          if($_SESSION['valid_user'] == 'annick'){
+          if($_SESSION['valid_user'] == 'admin'){
             app_card('CPN','img/cpn.jpg','cpn/cpn.php?service=2');
           } else {
             app_card('CPN','img/cpn.jpg','consultation/consultation.php?service=2');
           }
-          app_card('EMERGENCY','img/maternity.jpg','consultation/consultation.php?service=5');
-          if($_SESSION['valid_user'] == 'annick'){
+          // $_SESSION['valid_user'] == 'admin'
+          if($_SESSION['valid_user'] == 'admin'){
             app_card('MATERNITY','img/maternity.jpg','maternity/maternity.php?service=5');
           } else {
             app_card('MATERNITY','img/maternity.jpg','consultation/consultation.php?service=5');
