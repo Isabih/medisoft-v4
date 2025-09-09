@@ -11,6 +11,8 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 include '../link.php';
+include __DIR__ . '/../link_base_url.php';
+
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
@@ -58,7 +60,19 @@ include 'php/fun-opd.php';
       font-family: 'Arial', sans-serif;
     }
     .mini-feedback { font-size: 12px; }
+ .ts-dropdown {
+  background-color: white !important;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  z-index: 1050 !important;
+  /* Do NOT override position */
+} 
+
+
   </style>
+  <script>
+		const base_url = "<?= BASE_URL ?>";
+	</script>
 </head>
 
 <body>
@@ -82,7 +96,7 @@ include 'php/fun-opd.php';
 
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
             <label class="my-1 h6 bg-light border border-light p-2 rounded">
-              <?php include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
+              <?php  include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
             </label>
           </div>
 
