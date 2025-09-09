@@ -1510,7 +1510,7 @@ session_start();
 										$tm = 0;
 										$ttm = 0;
 
-										$products = "SELECT unityp FROM orders WHERE client_id='$id' AND type='TM' AND date='$date' AND deleted=0";
+										$products = "SELECT unityp FROM orders WHERE client_id='$id' AND item='TM-MUSA' AND date='$date' AND deleted=0";
 										$retval = mysqli_query($link, $products);
 										if (!$retval) {
 											die('Could not get data: ' . mysqli_error($link));
