@@ -111,7 +111,7 @@
 
       // -------- Load Saved Data --------
       function loadSavedData() {
-        fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+        fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
           .then(res => res.json())
           .then(data => {
             if (data.success && data.data) {
@@ -160,7 +160,7 @@
         const formData = Object.fromEntries(new FormData(form).entries());
         formData.client_id = clientId;
 
-        fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+        fetch(base_url + "/app/api/cpn/save_obstrestic.php", {
             method: "POST",
             headers: {
               "Content-Type": "application/json"
