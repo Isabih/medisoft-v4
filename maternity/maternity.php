@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 /** ---------- Family planning + Infant feeding: load & autosave ---------- */
 (function(){
-  const API_BASE = "http://localhost/hie/medisoft/app/api/maternity/";
+  const API_BASE = base_url + "app/api/maternity/";
   const API_GET  = API_BASE + "get_maternal_record.php";
   const API_SAVE = API_BASE + "save_maternity_record.php"; // ensure this filename matches your server
 

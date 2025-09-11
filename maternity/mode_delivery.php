@@ -115,7 +115,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
 (function(){
   const form = document.getElementById("deliveryInfoForm");
   const feedback = document.getElementById("feedback-delivery");
-  const API = "http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php";
+  const API = base_url + "app/api/maternity/save_maternity_record.php";
   let isLoading = false;
 
   const debounce = (fn, wait = 400) => {
@@ -191,7 +191,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
     show("🔄 Loading existing data...", "info");
 
     // Use 'latest=1' to get the most recent record
-    const apiUrl = `http://localhost/hie/medisoft/app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+    const apiUrl = base_url + `app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
     
     console.log("API URL:", apiUrl); // Debug log
     

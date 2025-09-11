@@ -170,7 +170,7 @@ $client_id = $_GET['client_id'] ?? null;
     isLoading = true;
     showFeedback("🔄 Loading existing data...", "info");
 
-    const apiUrl = `http://localhost/hie/medisoft/app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+    const apiUrl = base_url + `app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
 
     fetch(apiUrl, { method: "GET", headers: { "Content-Type": "application/json" } })
       .then(response => {
@@ -244,7 +244,7 @@ $client_id = $_GET['client_id'] ?? null;
       return;
     }
 
-    fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php", {
+    fetch(base_url + "app/api/maternity/save_maternity_record.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(jsonData)
