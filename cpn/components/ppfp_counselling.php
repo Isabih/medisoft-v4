@@ -88,7 +88,7 @@
       // 1️⃣ Prefill form data on load
       if (clientId) {
         try {
-          const response = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
+          const response = await fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
           const data = await response.json();
 
           if (data && data.success && data.data) {
@@ -124,7 +124,7 @@
         };
         if (ppfp === '1') payload.fp_method = fpMethod;
 
-        fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+        fetch(base_url + 'app/api/cpn/save_obstrestic.php', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json'
