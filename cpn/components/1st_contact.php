@@ -175,7 +175,7 @@ $client_id = $_GET['client_id'] ?? '';
     }
     data.client_id = clientId;
 
-    fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
+    fetch(base_url + 'app/api/cpn/save_obstrestic.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -197,7 +197,7 @@ $client_id = $_GET['client_id'] ?? '';
   });
 
   function fetchSavedData(clientId) {
-    fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+    fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
       .then(res => res.json())
       .then(data => {
         if (data && data.latest) {
@@ -211,7 +211,7 @@ $client_id = $_GET['client_id'] ?? '';
   }
 
   function fetchPatientHistory(clientId) {
-    fetch(`http://localhost/hie/medisoft/app/api/cpn/cpn_2_handler.php?client_id=${clientId}`)
+    fetch(base_url + `app/api/cpn/cpn_2_handler.php?client_id=${clientId}`)
       .then(res => res.json())
       .then(data => {
         if (data.success && Array.isArray(data.history)) {
