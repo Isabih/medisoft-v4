@@ -100,7 +100,7 @@
 
       // 1️⃣ Fetch previously saved data
       try {
-        const res = await fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
+        const res = await fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`);
         if (!res.ok) throw new Error(`HTTP error ${res.status}`);
         const result = await res.json();
 
@@ -193,7 +193,7 @@
         const formData = new FormData(form);
         formData.append("client_id", clientId);
 
-        fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+        fetch(base_url + "app/api/cpn/save_obstrestic.php", {
             method: "POST",
             body: formData
           })
