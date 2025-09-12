@@ -4,7 +4,7 @@
 session_start();
 
 if (!$_SESSION['valid_user']) {
-  header("Location: login.php");
+  header("Location: ../login.php");
   exit;
 }
 ////////////////////////
@@ -18,7 +18,6 @@ if (isset($_SESSION['timeout'])) {
 $_SESSION['timeout'] = time();
 /////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
-
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 ini_set('display_errors', 1);
