@@ -23,19 +23,17 @@
               <summary>
                 Si positive, femme deja sous ARV<br>
                 <label for="arv">N
-                <input type="radio" name="arv" value="0"></label>
+                  <input type="radio" name="arv" value="0"></label>
                 <label for="arv">P
-                <input type="radio" name="arv" value="1"></label><br>
+                  <input type="radio" name="arv" value="1"></label><br>
               </summary>
             </details><br>
 
             <details>
               <summary>
                 Test VIH du partenaire<br>
-                <label for="hiv_part">N
-                <input type="radio" name="hiv_part" value="0"></label>
-                <label for="hiv_part">P
-                <input type="radio" name="hiv_part" value="1"></label><br>
+                <label for="hiv_part">N <input type="radio" name="hiv_part" value="0"></label>
+                <label for="hiv_part">P <input type="radio" name="hiv_part" value="1"></label><br>
                 <input type="date" class="form-control" name="hiv_date">
               </summary>
             </details>
@@ -45,20 +43,16 @@
             <details>
               <summary>
                 Refere dans le service de PMTCT<br>
-                <label for="tmptcp">No
-                <input type="radio" name="tmptcp" value="0"></label>
-                <label for="tmptcp">Yes
-                <input type="radio" name="tmptcp" id="tmptct" value="1"></label><br>
+                <label for="tmptcp">No <input type="radio" name="tmptcp" value="0"></label>
+                <label for="tmptcp">Yes<input type="radio" name="tmptcp" id="tmptct" value="1"></label><br>
               </summary>
             </details><br>
 
             <details>
               <summary>
                 Test Syphillis partenaire<br>
-                <label for="syphillis">N
-                <input type="radio" name="syphillis" value="0"></label>
-                <label for="syphillis">P
-                <input type="radio" name="syphillis" value="1"></label><br>
+                <label for="syphillis">N <input type="radio" name="syphillis" value="0"></label>
+                <label for="syphillis">P <input type="radio" name="syphillis" value="1"></label><br>
                 <input type="date" class="form-control" name="syphillis_date">
               </summary>
             </details>
@@ -69,9 +63,9 @@
               <summary>
                 2 eme test HIV<br>
                 <label for="2nd_test">N
-                <input type="radio" name="2nd_test" value="0"></label>
+                  <input type="radio" name="2nd_test" value="0"></label>
                 <label for="2nd_test">P
-                <input type="radio" name="2nd_test" value="1"></label><br>
+                  <input type="radio" name="2nd_test" value="1"></label><br>
                 <input type="date" class="form-control" name="2nd_test_date">
               </summary>
             </details>
@@ -80,9 +74,9 @@
               <summary>
                 3 eme test HIV<br>
                 <label for="3rd_test">N
-                <input type="radio" name="3rd_test" value="0"></label>
+                  <input type="radio" name="3rd_test" value="0"></label>
                 <label for="3rd_test">P
-                <input type="radio" name="3rd_test" value="1"></label><br>
+                  <input type="radio" name="3rd_test" value="1"></label><br>
                 <input type="date" class="form-control" name="3rd_test_date">
               </summary>
             </details>
@@ -111,7 +105,7 @@
 
       // -------- Load Saved Data --------
       function loadSavedData() {
-        fetch(`http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+        fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
           .then(res => res.json())
           .then(data => {
             if (data.success && data.data) {
@@ -160,7 +154,7 @@
         const formData = Object.fromEntries(new FormData(form).entries());
         formData.client_id = clientId;
 
-        fetch("http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php", {
+        fetch(base_url + "/app/api/cpn/save_obstrestic.php", {
             method: "POST",
             headers: {
               "Content-Type": "application/json"
