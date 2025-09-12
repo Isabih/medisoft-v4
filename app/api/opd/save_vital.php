@@ -1,6 +1,7 @@
 <?php
 header("Content-Type: application/json");
 include_once "../../../link2.php";
+session_start();
 
 $db = new Database();
 $conn = $db->connect();
@@ -8,7 +9,10 @@ $conn = $db->connect();
 $patient_id = $_POST['patient_id'] ?? null;
 $vital_id   = $_POST['vital_id'] ?? null;
 $value      = $_POST['value'] ?? null;
-$user_id    = 1; // normally from session
+$date_sql   = $_POST['date_sql'] ?? null;
+$service    = $_POST['service'] ?? null;
+$user_id    = $_SESSION['user_id']; // normally from session
+
 
 if (!$patient_id || !$vital_id || !$value) {
   echo json_encode(["status" => "error", "message" => "Missing parameters"]);
@@ -22,17 +26,17 @@ $exists = $stmt->fetchColumn();
 
 if ($exists) {
   $sql = "UPDATE vital_sign 
-            SET value=?, date=CURDATE(), user_id=? 
+            SET value=?, date=?, user_id=? 
             WHERE vital_sign_id=?";
   $stmt = $conn->prepare($sql);
-  $stmt->execute([$value, $user_id, $exists]);
+  $stmt->execute([$value, $date_sql, $user_id, $exists]);
 
   echo json_encode(["status" => "success", "message" => "Updated"]);
 } else {
-  $sql = "INSERT INTO vital_sign (patient_id, vital_id, value, date, user_id) 
-            VALUES (?, ?, ?, CURDATE(), ?)";
+  $sql = "INSERT INTO vital_sign (patient_id, vital_id, value, date, service, user_id) 
+            VALUES (?, ?, ?, ?, ?, ?)";
   $stmt = $conn->prepare($sql);
-  $stmt->execute([$patient_id, $vital_id, $value, $user_id]);
+  $stmt->execute([$patient_id, $vital_id, $value, $date_sql, $service, $user_id]);
 
   echo json_encode(["status" => "success", "message" => "Inserted"]);
 }

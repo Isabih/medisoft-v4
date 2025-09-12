@@ -1203,6 +1203,7 @@ include __DIR__ . '/php/fun-opd.php';
       </div>
     </div>
   </div>
+  <script defer src="js/vital.js"></script>
   <script defer src="js/navbar.js"></script>
   <script src="js/consultation.js"></script>
   <script src="../app/views/js/manage_orders.js"></script>
