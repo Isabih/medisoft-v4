@@ -1,49 +1,32 @@
-// Function to update zone selection via API.
-function updateZoneSelection(selectedValue, date, client, service) {
-  $.ajax({
-    url: base_url + "APIs/opd/updateZoneSelection.php",
-    type: "GET",
-    data:
-      "value=" +
-      selectedValue +
-      "&date=" +
-      date +
-      "&client=" +
-      client +
-      "&service=" +
-      service +
-      "&type=radio",
-    success: function (response) {
-      console.log("Zone selection updated: " + response.message);
-    },
-    error: function (jXHR, textStatus, errorThrown) {
-      alert("Error updating zone selection: " + errorThrown);
-    },
-  });
-}
+document.addEventListener("DOMContentLoaded", function () {
 
-// On page load, retrieve the existing zone selection and pre-check the radio button.
-$(document).ready(function () {
-  $.ajax({
-    url: base_url + "APIs/opd/updateZoneSelection.php",
-    type: "GET",
-    data:
-      "action=get" +
-      "&date=" +
-      "<?= $date_opd ?>" +
-      "&client=" +
-      "<?= $code ?>" +
-      "&service=" +
-      "<?= $service ?>",
-    success: function (response) {
-      if (response.status === "success" && response.selected !== null) {
-        $(
-          "input[name='zone_selection'][id='pcm" + response.selected + "']"
-        ).prop("checked", true);
+  // Load saved value
+  fetch(`../app/api/opd/get_vital.php?patient_id=${patient_id}&vital_id=${vital_id}&service=${service}&date_sql=${date_sql}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === "success" && data.value) {
+        document.querySelector(`input[name="zone"][value="${data.value}"]`).checked = true;
       }
-    },
-    error: function (jXHR, textStatus, errorThrown) {
-      console.log("Error retrieving zone selection: " + errorThrown);
-    },
+    });
+
+  // Save on change
+  document.querySelectorAll('input[name="zone"]').forEach(radio => {
+    radio.addEventListener("change", function() {
+      let formData = new FormData();
+      formData.append("patient_id", patient_id);
+      formData.append("vital_id", vital_id);
+      formData.append("service", service);
+      formData.append("date_sql", date_sql);
+      formData.append("value", this.value);
+
+      fetch("../app/api/opd/save_vital.php", {
+        method: "POST",
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("status").innerText = data.message;
+      });
+    });
   });
 });
