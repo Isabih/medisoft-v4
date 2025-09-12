@@ -20,14 +20,14 @@ if (!$patient_id || !$vital_id || !$value) {
 }
 
 // Check if record exists
-$stmt = $conn->prepare("SELECT vital_sign_id FROM vital_sign WHERE patient_id=? AND vital_id=?");
-$stmt->execute([$patient_id, $vital_id]);
+$stmt = $conn->prepare("SELECT vital_sign_id FROM vital_sign WHERE patient_id=? AND vital_id=? AND service=? AND date=?");
+$stmt->execute([$patient_id, $vital_id , $service, $date_sql]);
 $exists = $stmt->fetchColumn();
 
 if ($exists) {
   $sql = "UPDATE vital_sign 
             SET value=?, date=?, user_id=? ,service=? 
-            WHERE vital_sign_id=?";
+            WHERE vital_sign_id=? ";
   $stmt = $conn->prepare($sql);
   $stmt->execute([$value, $date_sql, $user_id, $service, $exists]);
 
