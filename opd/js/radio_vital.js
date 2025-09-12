@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
   // Load saved value
   fetch(
-    `../app/api/opd/get_vital.php?patient_id=${patient_id}&vital_id=${vital_id}&service=${service}&date_sql=${date_sql}`
+    `../app/api/opd/get_radio_vital.php?patient_id=${patient_id}&vital_id=${vital_id}&service=${service}&date_sql=${date_sql}`
   )
     .then((res) => res.json())
     .then((data) => {
@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
       formData.append("date_sql", date_sql);
       formData.append("value", this.value);
 
-      fetch("../app/api/opd/save_vital.php", {
+      fetch("../app/api/opd/save_radio_vital.php", {
         method: "POST",
         body: formData,
       })
