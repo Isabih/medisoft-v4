@@ -4,7 +4,7 @@
 session_start();
 
 if (!$_SESSION['valid_user']) {
-  header("Location: ../login.php");
+  header("Location: login.php");
   exit;
 }
 ////////////////////////
@@ -18,6 +18,7 @@ if (isset($_SESSION['timeout'])) {
 $_SESSION['timeout'] = time();
 /////////////////////
 $date = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
+
 $code = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = isset($_GET['service']) ? intval($_GET['service']) : 0;
 ini_set('display_errors', 1);
@@ -149,7 +150,47 @@ include __DIR__ . '/php/fun-opd.php';
               <input type="radio" name="zone_selection" id="pcm41"
                 onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
               <script>
+                // Function to update zone selection via API.
+                function updateZoneSelection(selectedValue, date, client, service) {
+                  $.ajax({
+                    url: base_url + "APIs/opd/updateZoneSelection.php",
+                    type: "GET",
+                    data: "value=" + selectedValue +
+                      "&date=" + date +
+                      "&client=" + client +
+                      "&service=" + service +
+                      "&type=radio",
+                    success: function (response) {
+                      console.log("Zone selection updated: " + response.message);
+                    },
+                    error: function (jXHR, textStatus, errorThrown) {
+                      alert("Error updating zone selection: " + errorThrown);
+                    }
+                  });
+                }
 
+                // On page load, retrieve the existing zone selection and pre-check the radio button.
+                $(document).ready(function () {
+                  $.ajax({
+                    url: base_url + "APIs/opd/updateZoneSelection.php",
+                    type: "GET",
+                    data: "action=get" +
+                      "&date=" + "<?= $date_opd ?>" +
+                      "&client=" + "<?= $code ?>" +
+                      "&service=" + "<?= $service ?>",
+                    success: function (response) {
+                      if (response.status === 'success' && response
+                        .selected !== null) {
+                        $("input[name='zone_selection'][id='pcm" + response
+                          .selected + "']").prop("checked", true);
+                      }
+                    },
+                    error: function (jXHR, textStatus, errorThrown) {
+                      console.log("Error retrieving zone selection: " +
+                        errorThrown);
+                    }
+                  });
+                });
               </script>
               
               NC:
@@ -1162,7 +1203,6 @@ include __DIR__ . '/php/fun-opd.php';
       </div>
     </div>
   </div>
-  <script defer src="js/vital.js"></script>
   <script defer src="js/navbar.js"></script>
   <script src="js/consultation.js"></script>
   <script src="../app/views/js/manage_orders.js"></script>
