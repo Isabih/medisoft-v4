@@ -139,86 +139,87 @@ include __DIR__ . '/php/fun-opd.php';
             ?>
           </div>
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <label class="my-1 h6 bg-light border border-light p-2 rounded">
+            <div class="row my-1 h6 bg-light border border-light p-2 rounded">
               <?php include 'zone.php'; ?>
-              
-              NC:
-              <input type="radio" name="nac_selection" id="pcm2"
-                onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              AC:
-              <input type="radio" name="nac_selection" id="pcm3"
-                onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-              <script>
-                // Function to update NAC selection via API.
-                function updateNACSelection(selectedValue, date, client, service) {
-                  $.ajax({
-                    url: base_url + "APIs/opd/updateNACSelection.php",
-                    type: "GET",
-                    data: "value=" + selectedValue +
-                      "&date=" + date +
-                      "&client=" + client +
-                      "&service=" + service +
-                      "&type=radio",
-                    success: function (response) {
-                      console.log("NAC selection updated: " + response.message);
-                    },
-                    error: function (jXHR, textStatus, errorThrown) {
-                      alert("Error updating NAC selection: " + errorThrown);
-                    }
-                  });
-                }
-
-                // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                $(document).ready(function () {
-                  $.ajax({
-                    url: base_url + "APIs/opd/updateNACSelection.php",
-                    type: "GET",
-                    data: "action=get" +
-                      "&date=" + "<?= $date_opd ?>" +
-                      "&client=" + "<?= $code ?>" +
-                      "&service=" + "<?= $service ?>",
-                    success: function (response) {
-                      if (response.status === 'success' && response
-                        .selected !== null) {
-                        $("input[name='nac_selection'][id='pcm" + response
-                          .selected + "']").prop("checked", true);
+              <div class="col-md-1 py-2 pl-4">
+                NC:
+                <input type="radio" name="nac_selection" id="pcm2" onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                AC:
+                <input type="radio" name="nac_selection" id="pcm3" onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                <script>
+                  // Function to update NAC selection via API.
+                  function updateNACSelection(selectedValue, date, client, service) {
+                    $.ajax({
+                      url: base_url + "APIs/opd/updateNACSelection.php",
+                      type: "GET",
+                      data: "value=" + selectedValue +
+                        "&date=" + date +
+                        "&client=" + client +
+                        "&service=" + service +
+                        "&type=radio",
+                      success: function (response) {
+                        console.log("NAC selection updated: " + response.message);
+                      },
+                      error: function (jXHR, textStatus, errorThrown) {
+                        alert("Error updating NAC selection: " + errorThrown);
                       }
-                    },
-                    error: function (jXHR, textStatus, errorThrown) {
-                      console.log("Error retrieving NAC selection: " +
-                        errorThrown);
-                    }
+                    });
+                  }
+  
+                  // On page load, retrieve the existing NAC selection and pre-check the radio button.
+                  $(document).ready(function () {
+                    $.ajax({
+                      url: base_url + "APIs/opd/updateNACSelection.php",
+                      type: "GET",
+                      data: "action=get" +
+                        "&date=" + "<?= $date_opd ?>" +
+                        "&client=" + "<?= $code ?>" +
+                        "&service=" + "<?= $service ?>",
+                      success: function (response) {
+                        if (response.status === 'success' && response
+                          .selected !== null) {
+                          $("input[name='nac_selection'][id='pcm" + response
+                            .selected + "']").prop("checked", true);
+                        }
+                      },
+                      error: function (jXHR, textStatus, errorThrown) {
+                        console.log("Error retrieving NAC selection: " +
+                          errorThrown);
+                      }
+                    });
                   });
-                });
-              </script>
-              ,&nbsp;&nbsp;
-             
-              Poids:
-              <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-
-              Taille:
-              <?= input_box($link, 8, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-
-              BMI:
-              <?= input_box($link, 46, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-
-              MUAC:
-              <?= input_box($link, 47, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-
-              Pain Score:
-              <?= input_box($link, 48, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-              Temperature:
-              <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-              Oxygen:
-              <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-              Tension:
-              <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-              ?>&nbsp;,
-              Transferée par CHW:
-              Oui
-              <?= check_box($link, 1, '', $code, $date, $service); ?>
-              </form>
-            </label>
+                </script>
+              </div>
+              <div class="col-md-8 rounded shadow-sm p-2" style="background-color: #e3f6f5;">
+                Poids:
+                <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+  
+                Taille:
+                <?= input_box($link, 8, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+  
+                BMI:
+                <?= input_box($link, 46, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+  
+                MUAC:
+                <?= input_box($link, 47, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+  
+                Pain Score:
+                <?= input_box($link, 48, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
+                Temperature:
+                <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
+                Oxygen:
+                <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
+                Tension:
+                <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
+                ?>&nbsp;,
+                <!-- </form> -->
+              </div>
+              <div class="col-md-2 py-2 pl-4">
+                Transferée par CHW:
+                Oui
+                <?= check_box($link, 1, '', $code, $date, $service); ?>
+              </div>
+            </div>
           </div>
           <div class="row m-2 d-flex justify-content-between align-items-center rounded">
             <?php include __DIR__ . '/./plaintes.php' ?>
@@ -1152,7 +1153,6 @@ include __DIR__ . '/php/fun-opd.php';
       </div>
     </div>
   </div>
-  <script defer src="js/vital.js"></script>
   <script defer src="js/navbar.js"></script>
   <script src="js/consultation.js"></script>
   <script src="../app/views/js/manage_orders.js"></script>

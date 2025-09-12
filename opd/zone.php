@@ -3,11 +3,11 @@ $patient_id = $code; // dynamic from your app
 $vital_id   = 8;
 // $date_sql   = $date;
 ?>
-<div class="rounded shadow p-2" style="background-color: #daf7f8ff;">
-  <label><input type="radio" name="zone" value="1"> Zone</label>
-  <label><input type="radio" name="zone" value="2"> HZ</label>
-  <label><input type="radio" name="zone" value="3"> HD</label>
-  <p id="status" style="color:green;"></p>
+<div class="col-md-1 rounded shadow-sm p-2" style="background-color: #daf7f8ff;">
+  <label>Z <input type="radio" name="zone" value="1"></label>
+  <label>HZ <input type="radio" name="zone" value="2"></label>
+  <label>HD <input type="radio" name="zone" value="3"></label>
+  <!-- <p id="status" style="color:green;"></p> -->
 </div>
 
 <script>
@@ -16,4 +16,4 @@ $vital_id   = 8;
   const date_sql = '<?= $date ?>';
   const service = <?= $service ?>;
 </script>
-<script src="js/vital.js"></script>
+<script src="js/radio_vital.js"></script>
