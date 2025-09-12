@@ -1,17 +1,20 @@
 document.addEventListener("DOMContentLoaded", function () {
-
   // Load saved value
-  fetch(`../app/api/opd/get_vital.php?patient_id=${patient_id}&vital_id=${vital_id}&service=${service}&date_sql=${date_sql}`)
-    .then(res => res.json())
-    .then(data => {
+  fetch(
+    `../app/api/opd/get_vital.php?patient_id=${patient_id}&vital_id=${vital_id}&service=${service}&date_sql=${date_sql}`
+  )
+    .then((res) => res.json())
+    .then((data) => {
       if (data.status === "success" && data.value) {
-        document.querySelector(`input[name="zone"][value="${data.value}"]`).checked = true;
+        document.querySelector(
+          `input[name="zone"][value="${data.value}"]`
+        ).checked = true;
       }
     });
 
   // Save on change
-  document.querySelectorAll('input[name="zone"]').forEach(radio => {
-    radio.addEventListener("change", function() {
+  document.querySelectorAll('input[name="zone"]').forEach((radio) => {
+    radio.addEventListener("change", function () {
       let formData = new FormData();
       formData.append("patient_id", patient_id);
       formData.append("vital_id", vital_id);
@@ -21,12 +24,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
       fetch("../app/api/opd/save_vital.php", {
         method: "POST",
-        body: formData
+        body: formData,
       })
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById("status").innerText = data.message;
-      });
+        .then((res) => res.json())
+        .then((data) => {
+          document.getElementById("status").innerText = data.message;
+        });
     });
   });
 });
