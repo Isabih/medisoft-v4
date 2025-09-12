@@ -57,7 +57,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
 (function(){
   const form = document.getElementById("pregnancyTermForm");
   const fb   = document.getElementById("feedback-term");
-  const SAVE_API = "http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php";
+  const SAVE_API = base_url + "app/api/maternity/save_maternity_record.php";
   let isLoading = false;
 
   function debounce(fn, w=400){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),w); } }
@@ -99,7 +99,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
       show("⚠️ No client ID available. Please ensure client ID is provided.","warning");
       return;
     }
-    const url = `http://localhost/hie/medisoft/app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+    const url = base_url + `app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
 
     isLoading = true;
     show("🔄 Loading existing data...", "info");

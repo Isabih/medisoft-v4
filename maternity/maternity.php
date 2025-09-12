@@ -224,8 +224,11 @@ include 'php/fun-opd.php';
 
             <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 100%;">
               <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
+                <?php require_once __DIR__ . '/../app/views/manage_consult.php';?>
                 <div class="border border-danger mt-5 shadow rounded">
-                  <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
+                  <?php 
+                  require_once __DIR__ . '/../app/views/manage_invoice.php'; 
+                  ?>
                 </div>
               </div>
 
@@ -263,6 +266,9 @@ include 'php/fun-opd.php';
 
               <div class="tab-pane fade" id="v-child" role="tabpanel" aria-labelledby="v-child-tab" style="height: auto;">
                 <section class="questions"><?php include './baby_dashboard.php' ?></section>
+              </div>
+              <div class="border border-danger mt-5 shadow rounded">
+                <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
             </div>
           </div>
@@ -315,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 /** ---------- Family planning + Infant feeding: load & autosave ---------- */
 (function(){
-  const API_BASE = "http://localhost/hie/medisoft/app/api/maternity/";
+  const API_BASE = base_url + "app/api/maternity/";
   const API_GET  = API_BASE + "get_maternal_record.php";
   const API_SAVE = API_BASE + "save_maternity_record.php"; // ensure this filename matches your server
 
