@@ -26,10 +26,10 @@ $exists = $stmt->fetchColumn();
 
 if ($exists) {
   $sql = "UPDATE vital_sign 
-            SET value=?, date=?, user_id=? 
+            SET value=?, date=?, user_id=? ,service=? 
             WHERE vital_sign_id=?";
   $stmt = $conn->prepare($sql);
-  $stmt->execute([$value, $date_sql, $user_id, $exists]);
+  $stmt->execute([$value, $date_sql, $user_id, $service, $exists]);
 
   echo json_encode(["status" => "success", "message" => "Updated"]);
 } else {
