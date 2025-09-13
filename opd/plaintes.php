@@ -39,7 +39,7 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
 
 // 2. Insert or delete plaintes
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
-  echo $code . '---' . $service . '---' . $uid;
+  // echo $code . '---' . $service . '---' . $uid;
   header('Content-Type: application/json');
   $comment = trim($_POST['comment'] ?? '');
   $mode    = $_POST['mode'];
