@@ -1,4 +1,5 @@
 // ---------------- VALIDATION ----------------
+alert(vital_id + "---" + value);
 function validateVital(vital_id, value) {
   value = parseFloat(value);
   switch (parseInt(vital_id)) {
