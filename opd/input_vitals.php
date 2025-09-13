@@ -1,5 +1,5 @@
 <?php
-$patient_id = $code; // from session/app
+$patient_id = $code ?? 99000; // from session/app
 ?>
 <div class="col-md-8 rounded shadow-sm p-2 d-flex" style="background-color: #e3f6f5;">
   <label>Height (cm): <input type="number" id="height" data-vital="2" class="input_vitals"></label><br>
