@@ -115,6 +115,12 @@ include __DIR__ . '/php/fun-opd.php';
       background-attachment: fixed;
       font-family: 'Arial', sans-serif;
     }
+    .input_vitals {
+      width: 55px;
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid #92f;
+    }
   </style>
   <script>
     const base_url = "<?= BASE_URL ?>";
@@ -190,30 +196,7 @@ include __DIR__ . '/php/fun-opd.php';
                   });
                 </script>
               </div>
-              <div class="col-md-8 rounded shadow-sm p-2" style="background-color: #e3f6f5;">
-                Poids:
-                <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-  
-                Taille:
-                <?= input_box($link, 8, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-  
-                BMI:
-                <?= input_box($link, 46, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-  
-                MUAC:
-                <?= input_box($link, 47, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-  
-                Pain Score:
-                <?= input_box($link, 48, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-                Temperature:
-                <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-                Oxygen:
-                <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-                Tension:
-                <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-                ?>&nbsp;,
-                <!-- </form> -->
-              </div>
+              <?php include 'input_vitals.php'; ?>
               <div class="col-md-2 py-2 pl-4">
                 Transferée par CHW:
                 Oui
