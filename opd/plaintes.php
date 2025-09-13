@@ -23,11 +23,7 @@ if (isset($_GET['mode']) && $_GET['mode'] === 'fetch') {
   $q_raw = $_GET['q'] ?? '';
   $like  = '%' . strtolower(mysqli_real_escape_string($link, $q_raw)) . '%';
 
-  $sql = "SELECT DISTINCT plainte 
-            FROM plaintes 
-            WHERE LOWER(plainte) LIKE ? 
-            ORDER BY plainte ASC 
-            LIMIT 10";
+  $sql = "SELECT DISTINCT plainte FROM plaintes WHERE LOWER(plainte) LIKE ? ORDER BY plainte ASC LIMIT 10";
   $stmt = mysqli_prepare($link, $sql);
   mysqli_stmt_bind_param($stmt, "s", $like);
   mysqli_stmt_execute($stmt);
@@ -71,8 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
     // insert into vital_sign
     $stmt = mysqli_prepare(
       $link,
-      "INSERT IGNORE INTO vital_sign (patient_id, date, vital_id, service, value, user_id) 
-       VALUES (?, ?, ?, ?, ?, ?)"
+      "INSERT IGNORE INTO vital_sign (patient_id, date, vital_id, service, value, user_id) VALUES (?, ?, ?, ?, ?, ?)"
     );
     mysqli_stmt_bind_param($stmt, "ssiiii", $code, $date_sql, $ind_id, $service, $plainte_id, $uid);
     $ok = mysqli_stmt_execute($stmt);
@@ -92,8 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
     if ($plainte_id !== null) {
       $stmt = mysqli_prepare(
         $link,
-        "DELETE FROM vital_sign 
-         WHERE patient_id = ? AND date = ? AND vital_id = ? AND service = ? AND value = ?"
+        "DELETE FROM vital_sign WHERE patient_id = ? AND date = ? AND vital_id = ? AND service = ? AND value = ?"
       );
       mysqli_stmt_bind_param($stmt, "ssiii", $code, $date_sql, $ind_id, $service, $plainte_id);
       $ok = mysqli_stmt_execute($stmt);
@@ -110,11 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mode'])) {
 function getInitialPlaintes(mysqli $link, $code, $date_sql, $ind_id): array
 {
   $initial = [];
-  $sql = "SELECT DISTINCT p.plainte
-            FROM vital_sign vs
-            LEFT JOIN plaintes p ON vs.value = p.id
-            WHERE vs.patient_id = ? AND vs.date = ? AND vs.vital_id = ?
-            ORDER BY p.plainte ASC";
+  $sql = "SELECT DISTINCT p.plainte FROM vital_sign vs LEFT JOIN plaintes p ON vs.value = p.id WHERE vs.patient_id = ? AND vs.date = ? AND vs.vital_id = ? ORDER BY p.plainte ASC";
 
   $stmt = mysqli_prepare($link, $sql);
   if ($stmt === false) {
