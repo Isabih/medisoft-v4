@@ -1,11 +1,11 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// error_reporting(E_ALL);
+// ini_set('display_errors', 1);
 include('../link.php');
 
 // -------------------- INPUTS --------------------
 $client_id = $_GET['client_id'] ?? null;
-$date      = $_GET['date']      ?? '';
+$date      = $_GET['date']      ?? null;
 $insurance = 'RSSB'; // unchanged
 
 if ($client_id === '') {
@@ -275,7 +275,7 @@ if (!empty($client['insurance_id'])) {
 <head>
   <meta charset="UTF-8">
   <title>RSSB Invoice</title>
-  <link rel="stylesheet" href="fishe.css">
+  <link rel="stylesheet" href="rssb.css">
 </head>
 
 <body>
@@ -361,7 +361,7 @@ if (!empty($client['insurance_id'])) {
         </div>
         <div class="compact-row" style="flex: 1;">
           <span class="label">Sexe:</span>
-          <span class="value"><?= $sex = $client['sex'] == 2 ? 'MALE' : 'FEMALE' ?></span>
+          <span class="value"><?= $sex = $client['sex'] == 1 ? 'MALE' : 'FEMALE' ?></span>
         </div>
       </div>
     </div>
