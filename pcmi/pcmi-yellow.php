@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+error_reporting(1|0);
 session_start();
 
 if (!$_SESSION['valid_user']) {

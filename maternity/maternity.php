@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+error_reporting(1|0);
 session_start();
 $date    = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code    = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'] ?? null;
 
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 
 include '../link.php';
 include __DIR__ . '/../link_base_url.php';
