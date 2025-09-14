@@ -140,7 +140,7 @@ function getClientsWithDiagnosis($link, $client_id)
   return $diagnoses;
 }
 
-function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null)
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null,$id)
 {
   $client_id = intval($client_id); // prevent injection
   $date = mysqli_real_escape_string($link, $date); // escape date
@@ -155,7 +155,7 @@ function getClientPlaint($link, $client_id, $table, $column, $values = [], $date
   $safe_values = array_map('intval', $values);
   $in_clause = implode(',', $safe_values);
 
-  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM `$table` WHERE client_id = $client_id AND `$column` IN ($in_clause) AND `date` = '$date'";
+  $sql = "SELECT COUNT(DISTINCT $id) as count FROM `$table` WHERE $id = $client_id AND `$column` IN ($in_clause) AND `date` = '$date'";
 
   $result = mysqli_query($link, $sql);
 
