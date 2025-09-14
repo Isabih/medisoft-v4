@@ -4,7 +4,7 @@ ini_set('display_errors', 1);
 include('../link.php');
 
 // -------------------- INPUTS --------------------
-$client_id = $_GET['client_id'] ?? 3;
+$client_id = $_GET['client_id'] ?? null;
 $date      = $_GET['date']      ?? '';
 $insurance = 'RSSB'; // unchanged
 
@@ -16,7 +16,7 @@ if ($client_id === '') {
 // Use new `patients` table (client_id is present there)
 $client = mysqli_fetch_assoc(mysqli_query(
   $link,
-  "SELECT * FROM patients WHERE client_id = '" . mysqli_real_escape_string($link, $client_id) . "' LIMIT 1"
+  "SELECT * FROM patients WHERE patient_id = '" . mysqli_real_escape_string($link, $client_id) . "' LIMIT 1"
 ));
 
 $district_name = '';
@@ -58,11 +58,10 @@ $base_where = "o.client_id = '$client_esc' AND o.insured = 1 AND o.deleted = 0";
 
 // -------------------- CONSULTATION --------------------
 // Join `acts` by casting because orders.item is varchar, acts.act_id is int
-$consult_sql = "
-    SELECT o.*, a.act
-    FROM orders o
-    LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
-    WHERE $base_where AND o.type = 'Consultation' $date_condition
+$consult_sql = "SELECT o.*, a.act
+  FROM orders o
+  LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
+  WHERE $base_where AND o.type = 'Consultation' $date_condition
 ";
 $consult_q = mysqli_query($link, $consult_sql);
 while ($row = mysqli_fetch_assoc($consult_q)) {
@@ -78,11 +77,10 @@ while ($row = mysqli_fetch_assoc($consult_q)) {
 }
 
 // -------------------- EXAMEN (Laboratoire) --------------------
-$exam_sql = "
-    SELECT o.*, a.act
-    FROM orders o
-    LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
-    WHERE $base_where AND o.type = 'laboratoire' $date_condition
+$exam_sql = " SELECT o.*, a.act
+  FROM orders o
+  LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
+  WHERE $base_where AND o.type = 'laboratoire' $date_condition
 ";
 $exam_q = mysqli_query($link, $exam_sql);
 while ($row = mysqli_fetch_assoc($exam_q)) {
@@ -99,8 +97,7 @@ while ($row = mysqli_fetch_assoc($exam_q)) {
 
 // -------------------- MÉDICAMENTS --------------------
 // Join `products` by casting to match orders.item (varchar) -> products.prod_id (int)
-$med_sql = "
-    SELECT o.*, p.description
+$med_sql = " SELECT o.*, p.description
     FROM orders o
     LEFT JOIN products p ON CAST(o.item AS UNSIGNED) = p.prod_id
     WHERE $base_where AND o.type = 'med' $date_condition
@@ -119,8 +116,7 @@ while ($row = mysqli_fetch_assoc($med_q)) {
 }
 
 // -------------------- HOSPITALISATION --------------------
-$hosp_sql = "
-    SELECT o.*, a.act
+$hosp_sql = " SELECT o.*, a.act
     FROM orders o
     LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
     WHERE $base_where AND o.type = 'hospitalisation' $date_condition
@@ -139,8 +135,7 @@ while ($row = mysqli_fetch_assoc($hosp_q)) {
 }
 
 // -------------------- AUTRES -> SOINS (acts) --------------------
-$soins_sql = "
-    SELECT o.*, a.act
+$soins_sql = " SELECT o.*, a.act
     FROM orders o
     LEFT JOIN acts a ON CAST(o.item AS UNSIGNED) = a.act_id
     WHERE $base_where AND o.type = 'soins' $date_condition
@@ -159,8 +154,7 @@ while ($row = mysqli_fetch_assoc($soins_q)) {
 }
 
 // -------------------- AUTRES -> CONSOMMABLE (consommables) --------------------
-$cons_sql = "
-    SELECT o.*, c.name_consommable
+$cons_sql = " SELECT o.*, c.name_consommable
     FROM orders o
     LEFT JOIN consommables c ON CAST(o.item AS UNSIGNED) = c.id
     WHERE $base_where AND o.type = 'consommable' $date_condition
@@ -201,8 +195,7 @@ while ($pos = mysqli_fetch_assoc($poso_q)) {
 */
 
 // -------------------- MEDIC / SIGNATURES --------------------
-$medic_info = mysqli_fetch_assoc(mysqli_query($link, "
-    SELECT u.fullname, u.signature
+$medic_info = mysqli_fetch_assoc(mysqli_query($link, " SELECT u.fullname, u.signature
     FROM diag_client d
     JOIN users u ON u.fullname = d.user
     WHERE d.client_id = '" . mysqli_real_escape_string($link, $client_id) . "'
@@ -250,10 +243,9 @@ $rssb_share     = 0.85 * $total_cost;
 // If you store coverage % in insurance_patients by insu_id & some patient category,
 // you can auto-derive it here when available.
 if (!empty($client['insurance_id'])) {
-  $insu_id_esc = (int)$client['insurance_id'];
+  $insu_id_esc = 2;//(int)$client['insurance_id'];
   // If you have a category on patient, use it; otherwise pick the max percentage for that insurer.
-  $cov_q = mysqli_query($link, "
-        SELECT percentage
+  $cov_q = mysqli_query($link, " SELECT percentage
         FROM insurance_patients
         WHERE insu_id = $insu_id_esc
         ORDER BY percentage DESC
@@ -369,7 +361,7 @@ if (!empty($client['insurance_id'])) {
         </div>
         <div class="compact-row" style="flex: 1;">
           <span class="label">Sexe:</span>
-          <span class="value"><?= $client['sex'] ?? '' ?></span>
+          <span class="value"><?= $sex = $client['sex'] == 2 ? 'MALE' : 'FEMALE' ?></span>
         </div>
       </div>
     </div>
@@ -548,11 +540,11 @@ if (!empty($client['insurance_id'])) {
       </tr>
       <tr class="adherent-row">
         <td colspan="2"><strong>ADHERENT (15%)</strong></td>
-        <td class="cost-cell"><?= number_format($adherent_share, 2) ?></td>
+        <td class="cost-cell"><?= number_format($rssb_share, 2) ?></td>
       </tr>
       <tr class="rssb-row">
         <td colspan="2"><strong>RSSB (85%)</strong></td>
-        <td class="cost-cell"><?= number_format($rssb_share, 2) ?></td>
+        <td class="cost-cell"><?= number_format($adherent_share, 2) ?></td>
       </tr>
     </table>
 
