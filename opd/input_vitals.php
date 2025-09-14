@@ -1,5 +1,7 @@
 <?php
-$patient_id = $code; // from session/app
+$patient_id = $code ?? null; // from session/app
+$service    = $service ?? null;
+$date_sql   = $date ?? date('Y-m-d');
 ?>
 <div class="col-md-8 rounded shadow-sm p-2 d-flex" style="background-color: #e3f6f5;">
   <label>Height (cm): <input type="number" id="height" data-vital="2" class="input_vitals"></label><br>
@@ -16,9 +18,9 @@ $patient_id = $code; // from session/app
 </div>
 
 <script>
-const patient_id = <?= $patient_id ?>;
-const service    = <?= $service ?>;
-const date_sql   = "<?= $date ?>";
+const patient_id = <?= json_encode($patient_id) ?>;
+const service    = <?= json_encode($service) ?>;
+const date_sql   = <?= json_encode($date_sql) ?>;
 const statusBox  = document.getElementById("status");
 </script>
 <script src="js/input_vitals.js"></script>
