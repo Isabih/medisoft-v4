@@ -18,7 +18,13 @@ function validateVital(vital_id, value) {
 // ---------------- SAVE FUNCTION ----------------
 function saveVital(vital_id, value) {
   if (!validateVital(vital_id, value)) {
-    alert(`Invalid value for vital ${vital_id}: ${value}`);
+    // alert(`Invalid value for vital ${vital_id}: ${value}`);
+    Swal.fire({
+      // title: "The Internet?",
+      text: "Out of range value..!",
+      icon: "warning",
+      confirmButtonText: "OK"
+    });
     return;
   }
 
