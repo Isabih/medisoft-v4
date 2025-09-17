@@ -5,7 +5,7 @@
   <title>ANC File - Antenatal Care</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
-    body { font-size: 0.85rem; background:#fff; color:#000; }
+    body { font-size: 1.25rem; background:#fff; color:#000; font-family:Arial, Helvetica, sans-serif; }
     .card { border: 1px solid #000; border-radius: 0; margin-bottom: 1rem; }
     .card-header { font-weight: bold; background:#fff; color:#000; border-bottom:1px solid #000; }
     .line-field { border-bottom: 1px solid #000; min-height: 18px; margin-bottom: 6px; }
