@@ -167,7 +167,7 @@
                 <td>${item.patient_id || ''}</td>
                 <td>${item.full_name || ''}</td>
                 <td>${item.date_erollement || ''}</td>
-                <td>${item.followup_date || ''}</td>
+                <td>${item.date_erollement || ''}</td>
                 <td>${item.glycemia || ''}</td>
                 <td>${item.glucose_test_method || ''}</td>
                 <td>${hba1cDisplay}</td>
