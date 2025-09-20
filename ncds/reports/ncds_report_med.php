@@ -176,7 +176,7 @@
                 <td>${item.diastole || ''}</td>
                 <td>${item.weight || ''}</td>
                 <td>${item.bmi || ''}</td>
-                <td>${diagnosisMap[item.diagnosis] || ''}</td>
+                <td>Diabetes</td>
                 <td>${item.diagnosis_followup_name || ''}</td>
                 <td>Diabetes</td>
             `;
