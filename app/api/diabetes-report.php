@@ -21,8 +21,7 @@ try {
         exit;
     }
 
-    $sql = "
-        SELECT
+    $sql = "SELECT
     p.patient_id,
     p.beneficiary AS full_name,
     n.date_erollement,
@@ -51,7 +50,7 @@ LEFT JOIN lab_results lr ON lr.client_id = p.patient_id
 
 WHERE n.date_erollement BETWEEN :from AND :to
 
-GROUP BY n.client_id, lr.pos_neg_result
+GROUP BY n.client_id, lr.pos_neg_result,n.date_erollement
 ORDER BY n.date_erollement DESC;
 
     ";
