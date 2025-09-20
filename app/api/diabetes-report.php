@@ -35,8 +35,8 @@ try {
     MAX(CASE WHEN vs.id = 19 THEN n.value END) AS diagnosis,
 
     -- HbA1C result
-    MAX(lr.pos_neg_result) AS hba1c,
-    MAX(lr.comment) AS hba1c_comment,
+    MAX(CASE WHEN lr.exam_id IN (181,151) THEN lr.pos_neg_result) AS hba1c,
+    MAX(CASE WHEN lr.exam_id IN (181,151) THEN lr.comment) AS hba1c_comment,
 
     -- Glycemia and method
     MAX(CASE WHEN lr.exam_id = 60 THEN lr.comment END) AS glycemia,
