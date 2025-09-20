@@ -34,9 +34,13 @@ try {
     MAX(CASE WHEN vs.id = 12 THEN n.value END) AS diastole,
     MAX(CASE WHEN vs.id = 19 THEN n.value END) AS diagnosis,
 
-    -- HbA1C result from lab_results (pos_neg_result)
+    -- HbA1C result
     MAX(lr.pos_neg_result) AS hba1c,
-    MAX(lr.comment) AS hba1c_comment
+    MAX(lr.comment) AS hba1c_comment,
+
+    -- Glycemia and method
+    MAX(CASE WHEN lr.exam_id = 60 THEN lr.comment END) AS glycemia,
+    MAX(CASE WHEN lr.exam_id IN (139,143) THEN lr.comment END) AS glucose_test_method
 
 FROM patients p
 JOIN ncds n 
@@ -45,7 +49,7 @@ LEFT JOIN vitael_sign vs
     ON n.vitael_id = vs.id
 LEFT JOIN lab_results lr 
     ON lr.client_id = p.patient_id
-   AND lr.exam_id IN (181,151,316)
+   AND lr.exam_id IN (60,181,151,316,139,143)
    AND lr.date = n.date_erollement
 
 WHERE n.date_erollement BETWEEN :from AND :to
