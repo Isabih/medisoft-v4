@@ -3,7 +3,7 @@ $patient_id = $code ?? null; // from session/app
 $service    = $service ?? null;
 $date_sql   = $date ?? date('Y-m-d');
 ?>
-<div class="col-md-8 rounded shadow-sm p-2 d-flex" style="background-color: #e3f6f5;">
+<div class="col-md-8 rounded shadow-sm p-2 d-flex" style="background-color: #daf7f8ff;">
   <label>Height (cm): <input type="number" id="height" data-vital="2" class="input_vitals"></label><br>
   <label>Weight (kg): <input type="number" id="weight" data-vital="3" class="input_vitals"></label><br>
   <label>BMI: <input type="text" id="bmi" data-vital="1" class="input_vitals" readonly></label><br>
