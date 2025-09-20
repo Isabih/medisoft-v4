@@ -50,7 +50,7 @@ LEFT JOIN lab_results lr ON lr.client_id = p.patient_id
 
 WHERE n.date_erollement BETWEEN :from AND :to
 
-GROUP BY n.client_id, lr.pos_neg_result,n.date_erollement
+GROUP BY n.client_id, lr.pos_neg_result,n.date_erollement, lr.comment,n.value, p.patient_id, p.beneficiary
 ORDER BY n.date_erollement DESC;
 
     ";
