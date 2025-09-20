@@ -47,6 +47,7 @@ include 'php/fun-opd.php';
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/accordion.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
   <title>Medisoft Maternity</title>

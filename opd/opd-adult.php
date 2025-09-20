@@ -148,8 +148,7 @@ include __DIR__ . '/php/fun-opd.php';
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
             <div class="row my-1 h6 bg-light border border-light p-2 rounded">
               <?php include 'zone.php'; ?>
-              <div class="col-md-1 py-2 pl-4">
-                NC:
+c                NC:
                 <input type="radio" name="nac_selection" id="pcm2" onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 AC:
                 <input type="radio" name="nac_selection" id="pcm3" onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
