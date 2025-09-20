@@ -45,13 +45,13 @@ LEFT JOIN vitael_sign vs
     ON n.vitael_id = vs.id
 LEFT JOIN lab_results lr 
     ON lr.client_id = p.patient_id
-   AND lr.exam_id = 316
+   AND lr.exam_id IN (181,151,316)
    AND lr.date = n.date_erollement
 
 WHERE n.date_erollement BETWEEN :from AND :to
 
 GROUP BY p.patient_id, p.beneficiary, n.date_erollement
-ORDER BY n.date_erollement DESC;
+ORDER BY n.date_erollement ASC;
 
 
     ";
