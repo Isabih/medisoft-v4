@@ -1,5 +1,5 @@
 <?php
-require '../link_postgres.php';
+require '../../link_postgres.php';
 
 $db = new Database();
 $conn = $db->connect();
