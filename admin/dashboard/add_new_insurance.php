@@ -3,20 +3,30 @@ require '../../link_postgres.php';
 
 $db = new Database();
 $conn = $db->connect();
+$message = "";
 
-// Insert new insurance
+// Insert new insurance (only if it doesn't exist)
 if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
     $name = trim($_POST['insurance_name']);
 
     try {
-        $sql = "INSERT INTO insurance (insurance_name) VALUES (:name)";
-        $stmt = $conn->prepare($sql);
-        $stmt->bindParam(':name', $name);
+        // Check for duplicates (case-insensitive)
+        $check = $conn->prepare("SELECT COUNT(*) FROM insurance WHERE LOWER(insurance_name) = LOWER(:name)");
+        $check->bindParam(':name', $name);
+        $check->execute();
 
-        if ($stmt->execute()) {
-            $message = "✅ Insurance added successfully!";
+        if ($check->fetchColumn() > 0) {
+            $message = "⚠️ Insurance already exists!";
         } else {
-            $message = "❌ Failed to add insurance.";
+            $sql = "INSERT INTO insurance (insurance_name) VALUES (:name)";
+            $stmt = $conn->prepare($sql);
+            $stmt->bindParam(':name', $name);
+
+            if ($stmt->execute()) {
+                $message = "✅ Insurance added successfully!";
+            } else {
+                $message = "❌ Failed to add insurance.";
+            }
         }
     } catch (PDOException $e) {
         $message = "❌ Error: " . $e->getMessage();
@@ -29,6 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
   <meta charset="UTF-8">
   <title>Add Insurance</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <style>
     body {
       display: flex;
@@ -54,6 +65,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
       padding: 20px;
       background: #f8f9fa;
     }
+    /* Suggestions dropdown */
+    #suggestions {
+      position: absolute;
+      z-index: 1000;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -77,15 +94,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
     <div class="card">
       <div class="card-body">
         <form method="POST" action="">
-          <div class="mb-3">
+          <div class="mb-3 position-relative">
             <label for="insurance_name" class="form-label">Insurance Name</label>
-            <input type="text" class="form-control" id="insurance_name" name="insurance_name" required>
+            <input type="text" class="form-control" id="insurance_name" name="insurance_name" autocomplete="off" required>
+            <div id="suggestions" class="list-group"></div>
           </div>
           <button type="submit" class="btn btn-primary">Add Insurance</button>
         </form>
       </div>
     </div>
   </div>
+
+<script>
+$(document).ready(function(){
+    $("#insurance_name").keyup(function(){
+        let query = $(this).val();
+        if(query.length > 1){
+            $.ajax({
+                url: "search_insurance.php",
+                method: "POST",
+                data: {query:query},
+                success: function(data){
+                    $("#suggestions").fadeIn().html(data);
+                }
+            });
+        } else {
+            $("#suggestions").fadeOut();
+        }
+    });
+
+    // Click suggestion → fill input
+    $(document).on('click', '.suggestion-item', function(){
+        $('#insurance_name').val($(this).text());
+        $('#suggestions').fadeOut();
+    });
+});
+</script>
 
 </body>
 </html>
