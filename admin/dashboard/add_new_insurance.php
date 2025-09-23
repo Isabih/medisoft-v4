@@ -78,7 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
   <!-- Sidebar -->
   <div class="sidebar">
     <h4 class="p-3">Admin Panel</h4>
-    <a href="dashboard.php">🏠 Dashboard</a>
+    <a href="../dashboard.php">🏠 Dashboard</a>
     <a href="add_new_insurance.php" class="bg-secondary">➕ Add Insurance</a>
     <a href="view_insurances.php">📋 View Insurances</a>
   </div>
