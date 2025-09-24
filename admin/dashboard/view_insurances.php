@@ -7,14 +7,15 @@ $conn = $db->connect();
 // Fetch all insurances
 $insurances = [];
 try {
-    $query = "SELECT insurance_id, insurance_name FROM insurance ORDER BY insurance_id ASC";
-    $insurances = $conn->query($query)->fetchAll(PDO::FETCH_ASSOC);
+  $query = "SELECT insurance_id, insurance_name FROM insurance ORDER BY insurance_id ASC";
+  $insurances = $conn->query($query)->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    $message = "❌ Error fetching data: " . $e->getMessage();
+  $message = "❌ Error fetching data: " . $e->getMessage();
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>View Insurances</title>
@@ -24,21 +25,25 @@ try {
       display: flex;
       min-height: 100vh;
     }
+
     .sidebar {
       width: 250px;
       background: #343a40;
       color: #fff;
     }
+
     .sidebar a {
       color: #ddd;
       text-decoration: none;
       display: block;
       padding: 10px 15px;
     }
+
     .sidebar a:hover {
       background: #495057;
       color: #fff;
     }
+
     .content {
       flex: 1;
       padding: 20px;
@@ -46,6 +51,7 @@ try {
     }
   </style>
 </head>
+
 <body>
 
   <!-- Sidebar -->
@@ -89,4 +95,5 @@ try {
   </div>
 
 </body>
+
 </html>
