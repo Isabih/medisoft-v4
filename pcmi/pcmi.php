@@ -367,7 +367,11 @@ $use_id = getNurseByDiagnosticID($client_id);
 													</tr>
 												</table>
 											</details>
-
+											<script>
+											const clientId = <?= json_encode($code) ?>;
+											const serviceId = <?= json_encode($service) ?>;
+											const date = <?= json_encode($date) ?>;
+											</script>
 											<script>
 												function updateSignesGeneraux(el) {
 													const pcmid = parseInt(el.value);
