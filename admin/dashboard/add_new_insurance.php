@@ -7,34 +7,35 @@ $message = "";
 
 // Insert new insurance (only if it doesn't exist)
 if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
-    $name = trim($_POST['insurance_name']);
+  $name = trim($_POST['insurance_name']);
 
-    try {
-        // Check for duplicates (case-insensitive)
-        $check = $conn->prepare("SELECT COUNT(*) FROM insurance WHERE LOWER(insurance_name) = LOWER(:name)");
-        $check->bindParam(':name', $name);
-        $check->execute();
+  try {
+    // Check for duplicates (case-insensitive)
+    $check = $conn->prepare("SELECT COUNT(*) FROM insurance WHERE LOWER(insurance_name) = LOWER(:name)");
+    $check->bindParam(':name', $name);
+    $check->execute();
 
-        if ($check->fetchColumn() > 0) {
-            $message = "⚠️ Insurance already exists!";
-        } else {
-            $sql = "INSERT INTO insurance (insurance_name) VALUES (:name)";
-            $stmt = $conn->prepare($sql);
-            $stmt->bindParam(':name', $name);
+    if ($check->fetchColumn() > 0) {
+      $message = "⚠️ Insurance already exists!";
+    } else {
+      $sql = "INSERT INTO insurance (insurance_name) VALUES (:name)";
+      $stmt = $conn->prepare($sql);
+      $stmt->bindParam(':name', $name);
 
-            if ($stmt->execute()) {
-                $message = "✅ Insurance added successfully!";
-            } else {
-                $message = "❌ Failed to add insurance.";
-            }
-        }
-    } catch (PDOException $e) {
-        $message = "❌ Error: " . $e->getMessage();
+      if ($stmt->execute()) {
+        $message = "✅ Insurance added successfully!";
+      } else {
+        $message = "❌ Failed to add insurance.";
+      }
     }
+  } catch (PDOException $e) {
+    $message = "❌ Error: " . $e->getMessage();
+  }
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>Add Insurance</title>
@@ -45,26 +46,31 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
       display: flex;
       min-height: 100vh;
     }
+
     .sidebar {
       width: 250px;
       background: #343a40;
       color: #fff;
     }
+
     .sidebar a {
       color: #ddd;
       text-decoration: none;
       display: block;
       padding: 10px 15px;
     }
+
     .sidebar a:hover {
       background: #495057;
       color: #fff;
     }
+
     .content {
       flex: 1;
       padding: 20px;
       background: #f8f9fa;
     }
+
     /* Suggestions dropdown */
     #suggestions {
       position: absolute;
@@ -73,6 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
     }
   </style>
 </head>
+
 <body>
 
   <!-- Sidebar -->
@@ -105,31 +112,34 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($_POST['insurance_name'])) {
     </div>
   </div>
 
-<script>
-$(document).ready(function(){
-    $("#insurance_name").keyup(function(){
+  <script>
+    $(document).ready(function() {
+      $("#insurance_name").keyup(function() {
         let query = $(this).val();
-        if(query.length > 1){
-            $.ajax({
-                url: "search_insurance.php",
-                method: "POST",
-                data: {query:query},
-                success: function(data){
-                    $("#suggestions").fadeIn().html(data);
-                }
-            });
+        if (query.length > 1) {
+          $.ajax({
+            url: "search_insurance.php",
+            method: "POST",
+            data: {
+              query: query
+            },
+            success: function(data) {
+              $("#suggestions").fadeIn().html(data);
+            }
+          });
         } else {
-            $("#suggestions").fadeOut();
+          $("#suggestions").fadeOut();
         }
-    });
+      });
 
-    // Click suggestion → fill input
-    $(document).on('click', '.suggestion-item', function(){
+      // Click suggestion → fill input
+      $(document).on('click', '.suggestion-item', function() {
         $('#insurance_name').val($(this).text());
         $('#suggestions').fadeOut();
+      });
     });
-});
-</script>
+  </script>
 
 </body>
+
 </html>
