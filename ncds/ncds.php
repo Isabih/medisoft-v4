@@ -136,6 +136,7 @@ include 'php/fun-opd.php';
 							<a href="../ncds_report.php?service=<?= $service ?>" target="_blank" class="btn btn-primary position-relative m-2">
 								Registers
 							</a>
+							
 							<a href="reports/reports.php?service=<?= $service ?>" target="_blank" class="btn btn-secondary position-relative m-2">
 								Reports
 							</a>

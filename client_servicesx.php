@@ -377,7 +377,9 @@ $date = $_GET['date'];
           echo '<td width="75">' . $datex . '</td>';
           echo '<td width="75">' . $service1 . '</td>';
           echo '<td width="75">';
-          $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=37 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          $med = "SELECT value FROM vital_sign vs 
+          JOIN vital v on v.vital_id=vs.vital_id 
+          WHERE vs.patient_id = $client AND vs.vital_id =29 AND vs.date BETWEEN '$p1' AND '$p2'";
 
           $retvalp = mysqli_query($link, $med);
           if (!$retvalp) {
@@ -411,7 +413,10 @@ $date = $_GET['date'];
           }
           echo '<td width="75">';
           
-          $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
+          $medd = "SELECT DISTINCT plaintes.plainte FROM vital_sign, plaintes WHERE vital_sign.vital_id=9 
+          AND vital_sign.value=plaintes.id AND vital_sign.date='$datex' 
+          AND vital_sign.patient_id='$client' AND vital_sign.date 
+          BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
           $retvalp = mysqli_query($link, $medd);
           if (!$retvalp) {
             die('Could not get data5: ' . mysqli_error($link));

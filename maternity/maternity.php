@@ -47,6 +47,7 @@ include 'php/fun-opd.php';
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/accordion.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
   <title>Medisoft Maternity</title>
@@ -70,6 +71,13 @@ include 'php/fun-opd.php';
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
       z-index: 1050 !important;
       /* Do NOT override position */
+    }
+
+    .input_vitals {
+      width: 55px;
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid #92f;
     }
   </style>
   <script>
@@ -97,9 +105,14 @@ include 'php/fun-opd.php';
           </div>
 
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <label class="my-1 h6 bg-light border border-light p-2 rounded">
-              <?php include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
-            </label>
+            <div class="row my-1 h6 bg-light border border-light p-2 rounded">
+              <?php
+              include 'zone.php';
+              include 'input_vitals.php';
+              ?>
+
+              <?php //include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
+            </div>
           </div>
 
           <div class="row m-2 d-flex justify-content-between align-items-center rounded">
@@ -138,6 +151,7 @@ include 'php/fun-opd.php';
               <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
               <!-- <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button> -->
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
+              <a href="../anc.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a>
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Patient</a>
               <a href="reportbook.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
