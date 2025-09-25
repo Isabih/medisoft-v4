@@ -132,6 +132,8 @@ include 'php/fun-opd.php';
         // require_once __DIR__ . '/sections/followup.php';
         ?>
 
+
+
         <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
           <div class="row">
             <div class="col-md-2">
@@ -151,6 +153,7 @@ include 'php/fun-opd.php';
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
               <a href="../anc.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a>
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Patient</a>
+              <a href="reportbook.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
               <button class="btn btn-warning position-relative m-2">Complete</button>
