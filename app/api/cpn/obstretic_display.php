@@ -31,3 +31,28 @@ try {
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
 }
+
+// ✅ Handle cpns_2 separately (only specific fields)
+// 		$stmt2 = $dbh->prepare("INSERT INTO cpns_2 (client_id, contact, pofa, risk, urinary, created_at)
+// 			VALUES (:client_id, :contact, :pofa, :risk, :urinary, NOW())
+// 		");
+
+// 		$stmt2->execute([
+// 			':client_id' => $clientId,
+// 			':contact'   => $postData['contact'] ?? null,
+// 			':pofa'      => $postData['pofa'] ?? null,
+// 			':risk'      => $postData['risk'] ?? null,
+// 			':urinary'   => $postData['urinary'] ?? null,
+// 		]);
+
+// 		echo json_encode([
+// 			'success' => true,
+// 			'message' => '✅ Data inserted/updated successfully.',
+// 			'data' => $postData
+// 		]);
+// 	} else {
+// 		throw new Exception("Unsupported request method.");
+// 	}
+// } catch (Exception $e) {
+// 	echo json_encode(['success' => false, 'message' => '❌ Error: ' . $e->getMessage()]);
+// }

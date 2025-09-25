@@ -1,7 +1,7 @@
 <?php
 $date = $_GET['date'];
 
-$products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' AND voucher_no != 0");
+$products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' AND voucher_rssb != 0");
 if (!$products1) {
     die('Could not get data: ' . mysqli_error($link));
 }

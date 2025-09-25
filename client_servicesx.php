@@ -177,9 +177,10 @@ $date = $_GET['date'];
         $i = 0;
         $j = 0;
         $tot = 0;
-        $med = "SELECT DISTINCT o.client_id,i.insurance,sector, cellule,village,beneficiary,sex,age,department_aff,service,o.date,service FROM 
+        $med = "SELECT DISTINCT o.client_id,i.insurance,sector,
+         cellule,village,beneficiary,sex,age,department_aff,service,o.date FROM 
         orders o,patients  p
-                LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
+        LEFT JOIN insurance_patients ip ON p.insurance_id = ip.id
         LEFT JOIN insurances i ON ip.insu_id = i.id
         WHERE  
         o.client_id = p.patient_id AND o.service='$service' AND o.date BETWEEN '$p1' AND '$p2' order by o.date";
@@ -284,7 +285,8 @@ $date = $_GET['date'];
           echo ' <td>';
 
           echo '<b>';
-          $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
+          $retval_las = mysqli_query($link, "SELECT sector, district FROM sectors_client, districts_client 
+          WHERE sectors_client.district_id = districts_client.district_id AND sectors_client.sector_id = $sector");
 
           if (!$retval_las) {
             die('Could not get data: ' . mysqli_error($link));
@@ -375,7 +377,9 @@ $date = $_GET['date'];
           echo '<td width="75">' . $datex . '</td>';
           echo '<td width="75">' . $service1 . '</td>';
           echo '<td width="75">';
-          $med = "SELECT value FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=37 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          $med = "SELECT value FROM vital_sign vs 
+          JOIN vital v on v.vital_id=vs.vital_id 
+          WHERE vs.patient_id = $client AND vs.vital_id =29 AND vs.date BETWEEN '$p1' AND '$p2'";
 
           $retvalp = mysqli_query($link, $med);
           if (!$retvalp) {
@@ -392,14 +396,15 @@ $date = $_GET['date'];
           '</td>';
           if ($color == 'white') {
             echo '<td>';
-            $medd = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = '$client' AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+            
+            $medd = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' AND evaluations_old.date BETWEEN $p1 AND $p2 ORDER BY plaintes.plainte DESC'";
             $retvalp = mysqli_query($link, $medd);
             if (!$retvalp) {
               die('Could not get data5: ' . mysqli_error($link));
             }
             if (mysqli_num_rows($retvalp) > 0) {
               while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                echo ' - ' . $defrowpr['comment'] . '<br>';
+                echo ' - ' . $defrowpr['plainte'] . '<br>';
               }
             } else {
               echo '<span style="background-color:#f80;">NO PLAINT</span>';
@@ -407,14 +412,18 @@ $date = $_GET['date'];
             echo '</td>';
           }
           echo '<td width="75">';
-          $medd = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = '$client' AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          
+          $medd = "SELECT DISTINCT plaintes.plainte FROM vital_sign, plaintes WHERE vital_sign.vital_id=9 
+          AND vital_sign.value=plaintes.id AND vital_sign.date='$datex' 
+          AND vital_sign.patient_id='$client' AND vital_sign.date 
+          BETWEEN '$p1' AND '$p2' ORDER BY plaintes.plainte DESC";
           $retvalp = mysqli_query($link, $medd);
           if (!$retvalp) {
             die('Could not get data5: ' . mysqli_error($link));
           }
           if (mysqli_num_rows($retvalp) > 0) {
             while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-              echo ' - ' . $defrowpr['comment'] . '<br>';
+              echo ' - ' . $defrowpr['plainte'] . '<br>';
             }
           } else {
             echo '<span style="background-color:#f80;">NO MUAC</span>';
@@ -451,7 +460,9 @@ $date = $_GET['date'];
           //         echo'</td>';
           echo '<td>';
           if ($color == 'opd') {
-            $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id AND diag_client.date BETWEEN '$p1' AND '$p2'");
+            $retvalmed1 = mysqli_query($link, "SELECT english,date FROM diag_client,diags 
+            WHERE diag_client.client_id ='$client' AND diag_client.diag_id=diags.id 
+            AND diag_client.date BETWEEN '$p1' AND '$p2'");
 
             $defper = "SELECT * FROM orders,products WHERE orders.date BETWEEN '$p1' AND '$p2' AND orders.client_id=$client AND orders.item=products.prod_id AND orders.type='med' AND orders.date='$datex' AND orders.service='$serv' ORDER BY orders.item ASC ";
           } elseif ($color == 'opd_only') {
@@ -512,11 +523,14 @@ $date = $_GET['date'];
 
             // echo'<br>';			 				  
           }
+          echo '</td>';
           //--------------------------------------------------------SOINS---------------------------------------------------------------------//										  
 
 
           echo '<td width="75">';
-          $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' ORDER BY item ASC";
+          $defper = "SELECT * FROM orders,acts WHERE orders.date='$datex' AND orders.client_id=$client 
+          AND orders.date BETWEEN '$p1' AND '$p2'AND orders.item=acts.act_id AND orders.type='soins' 
+          ORDER BY item ASC";
           $retvalper = mysqli_query($link, $defper);
           if (!$retvalper) {
             die('Could not get data: ' . mysqli_error($link));
@@ -526,7 +540,8 @@ $date = $_GET['date'];
           }
           echo '</td>';
           echo '<td width="75">';
-          $med = "SELECT * FROM evaluations_old WHERE evaluations_old.client_id = $client AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+          $med = "SELECT * FROM evaluations_old WHERE evaluations_old.client_id = $client 
+          AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
           $retvalp = mysqli_query($link, $med);
           if (!$retvalp) {
             die('Could not get data5: ' . mysqli_error($link));
