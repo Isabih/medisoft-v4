@@ -1,4 +1,6 @@
 <?php
+error_reporting(1|0);
+// ini_set('display_errors', 1);
 
 function getClientInfo($code)
 {
@@ -86,7 +88,7 @@ function getClientService($code, $date)
 
 function not_completed($link, $date, $service_id)
 {
-  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date'";
+  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM clientts WHERE service_id = $service_id AND date = '$date' AND token_end IS NULL";
   $result = mysqli_query($link, $sql);
   if ($result) {
     $row = mysqli_fetch_assoc($result);
@@ -99,7 +101,10 @@ function not_completed($link, $date, $service_id)
 // Function to get the number of patients with lab results
 function getLabResultsCount($link, $date, $service_id)
 {
-  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM lab_results WHERE date = '$date' AND service = $service_id";
+  $sql = "SELECT COUNT(DISTINCT lr.client_id) as count 
+  FROM lab_results lr 
+  INNER JOIN clientts c ON lr.client_id = c.client_id
+  WHERE lr.date = '$date' AND c.service_id = $service_id AND c.token_end IS NULL";
   $result = mysqli_query($link, $sql);
   if ($result) {
     $row = mysqli_fetch_assoc($result);
@@ -137,7 +142,7 @@ function getClientsWithDiagnosis($link, $client_id)
   return $diagnoses;
 }
 
-function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null)
+function getClientPlaint($link, $client_id, $table, $column, $values = [], $date = null,$id)
 {
   $client_id = intval($client_id); // prevent injection
   $date = mysqli_real_escape_string($link, $date); // escape date
@@ -152,7 +157,7 @@ function getClientPlaint($link, $client_id, $table, $column, $values = [], $date
   $safe_values = array_map('intval', $values);
   $in_clause = implode(',', $safe_values);
 
-  $sql = "SELECT COUNT(DISTINCT client_id) as count FROM `$table` WHERE client_id = $client_id AND `$column` IN ($in_clause) AND `date` = '$date'";
+  $sql = "SELECT COUNT(DISTINCT $id) as count FROM `$table` WHERE $id = $client_id AND `$column` IN ($in_clause) AND `date` = '$date'";
 
   $result = mysqli_query($link, $sql);
 

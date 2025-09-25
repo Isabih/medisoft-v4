@@ -10,7 +10,7 @@ class NcdsPaymentStatusController
     $this->model = new NcdsPaymentStatusModel($db); // ✅ Correct model instance
   }
 
-  public function getStatusList($fromDate, $toDate)
+  public function getPaymentStatusByDateRange($fromDate, $toDate)
   {
     $data = $this->model->getPaymentStatusByDateRange($fromDate, $toDate);
 

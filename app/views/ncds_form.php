@@ -34,14 +34,14 @@
 
     <!-- Mois -->
     <?php
-    $client_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 0;
+    $client_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 0;
 
     // Fetch used months for the specific client
     $usedMonths = [];
     $stmt = $dbh->prepare("SELECT DISTINCT mois FROM ncds WHERE deleted = 0 AND client_id = :client_id");
     $stmt->execute(['client_id' => $client_id]);
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-      $usedMonths[] = (int)$row['mois'];
+      $usedMonths[] = (int) $row['mois'];
     }
     ?>
 
@@ -69,7 +69,6 @@
     </div>
 
     <input type="text" name="mode_admission" placeholder="Mode Admission" class="live-input mx-1 rounded" size="15">
-    <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
     <input type="text" name="oxygene" placeholder="oxygene..." class="live-input mx-1 rounded" size="5">
 
     <!-- BG (Hidden by default) -->
@@ -80,11 +79,13 @@
     <!-- More Inputs -->
     <input type="text" name="height" placeholder="Height" class="live-input mx-1 rounded" size="5">
     <input type="text" name="poids" placeholder="Poids" class="live-input mx-1 rounded" size="5">
+    <input type="text" name="bmi" placeholder="BMI" class="live-input mx-1 rounded" size="5">
+
     <input type="number" name="systolic" placeholder="systolic" class="live-input mx-1 rounded" style="width: 80px;"
       max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
     <font size=+2>/</font>
-    <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded"
-      style="width: 80px;" max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
+    <input type="number" name="diastolic" placeholder="diastolic" class="live-input mx-1 rounded" style="width: 80px;"
+      max="999" oninput="if(this.value.length > 3) this.value = this.value.slice(0, 3);">
     <input type="text" name="rate" placeholder="Heart Rate" class="live-input mx-1 rounded" size="5">
     <input type="text" name="raison" placeholder="Raison" class="live-input mx-1 rounded" size="15">
   </div>
@@ -94,7 +95,7 @@
 
 <script>
   document.querySelectorAll('.live-input').forEach(input => {
-    input.addEventListener('blur', function() {
+    input.addEventListener('blur', function () {
       const client_id = document.getElementById('client_id').value;
       const date = document.getElementById('date').value;
       if (!client_id || this.value.length < 1) return;
@@ -121,7 +122,7 @@
     });
   });
 
-  document.addEventListener('change', function(event) {
+  document.addEventListener('change', function (event) {
     const target = event.target;
     if (target.matches('input[type="radio"], select')) {
       const client_id = document.getElementById('client_id').value;
@@ -154,11 +155,11 @@
 
   function loadInsertedValues(client_id, date = null) {
     fetch(base_url + `app/api/fetch_ncds.php?client_id=${client_id}&date=${date || ''}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
       .then(res => res.json())
       .then(data => {
         const mappings = {
@@ -224,6 +225,57 @@
               poidsInput.value = value;
             }
           }
+          // ...existing code...
+
+          // Auto-calculate BMI when height or poids changes
+         // ...existing code...
+
+function calculateBMI() {
+  const poidsInput = document.querySelector('input[name="poids"]');
+  const heightInput = document.querySelector('input[name="height"]');
+  const bmiInput = document.querySelector('input[name="bmi"]');
+  const client_id = document.getElementById('client_id').value;
+  const date = document.getElementById('date').value;
+  const poids = parseFloat(poidsInput?.value);
+  const height = parseFloat(heightInput?.value);
+
+  if (poidsInput && heightInput && bmiInput && !isNaN(poids) && !isNaN(height) && height > 0) {
+    const bmi = (poids / ((height / 100) ** 2)).toFixed(2);
+    bmiInput.value = bmi;
+    bmiInput.readOnly = true;
+    bmiInput.classList.add('bg-light');
+
+    // Save BMI automatically
+    if (client_id && date) {
+      fetch(base_url + 'app/api/insert_ncds.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+          client_id,
+          field: 'bmi',
+          value: bmi,
+          date
+        })
+      }).then(res => res.json()).then(data => {
+        if (data.status === 'success') {
+          loadInsertedValues(client_id, date);
+        }
+      });
+    }
+  } else if (bmiInput) {
+    bmiInput.value = '';
+  }
+}
+
+// Only add listeners ONCE, outside loadInsertedValues
+document.querySelector('input[name="poids"]').addEventListener('input', calculateBMI);
+document.querySelector('input[name="height"]').addEventListener('input', calculateBMI);
+
+// ...existing code...
+
+          // ...existing code...
 
           // Display item preview
           output += `
@@ -258,7 +310,7 @@
   const bgContainer = document.getElementById('bg-container');
   const bgInput = document.querySelector('input[name="bg"]');
 
-  diagnosisSelect.addEventListener('change', function() {
+  diagnosisSelect.addEventListener('change', function () {
     const value = this.value;
 
     // Show/hide Asthma Classification
