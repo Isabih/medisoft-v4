@@ -952,9 +952,9 @@ when pushing begins.</p>
               </div>
               <div class="p-3" style="width: 100%; border:1px solid #000;">
                 <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4 border-0" style="border:3px solid #000;">PPH diagnosis: </div>
+                  <div class="col-3 border-0" style="border:3px solid #000;">Date: __/__  </div>
+                  <div class="col-4 border-0" style="border:3px solid #000;">Time: __/__ </div>
                 </div>
                 <div class="row ml-3">
                 <div class="row ml-3">
@@ -962,72 +962,68 @@ when pushing begins.</p>
                     <table class="table table-bordered border border-dark antenatal-table">
                       <thead>
                         <tr>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
+                          <td class="text-center"> Bleeding and its causes </td>
+                          <td class="text-center"> Uterine atony ☐ </td>
+                          <td class="text-center"> Retained Placenta ☐ </td>
+                          <td class="text-center"> Tear ☐ </td>
+                          <td class="text-center"> Blood clotting disorder ☐ </td>
                         </tr>
                       </thead>
                       <tbody>
                         <?php function post_partum()
                         { ?>
                           <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
+                             <td>
+                Interventions for all cases:<br>
+                Uterine massage ☐<br>
+                IV access ☐<br>
+                10 IU oxytocin/500 mL ☐<br>
+                20 IU oxytocin/1L ☐<br>
+                TXA 1g IV (1st dose IF <3h since childbirth) ☐
+              </td>
+                            <td> 1. Massage ☐<br>
+                2. Uterotonics ☐<br>
+                3. IV fluids ☐<br>
+                4. Bimanual compression ☐<br>
+                5. Aortic compression ☐<br>
+                6. UBT ☐<br>
+                7. Others ☐<br>
+                8. Surgery ☐</td>
+                            <td>1. Manual removal ☐<br>
+                2. Surgical removal ☐</td>
+                            <td>1. Repair ☐</td>
+                            <td>Blood transfusion ☐</td>
+                           
+                            
                           </tr>
                         <?php
                         }
                         post_partum();
-                        post_partum();
-                        post_partum();
-                        post_partum();
-                        post_partum(); 
+                       
                         ?>
                       </tbody>
                     </table>
                   </div>
                 </div>
                 </div>
-                <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                </div>
               </div>
               <div class="p-3" style="width: 100%; border:1px solid #000;">
                 <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-6 border-0 h6" style="border:3px solid #000;">POST-PARTUM FOLLOW-UP FOR WOMAN</div>
                 </div>
                 <div class="row ml-3">
                   <div class="col-12 border-0 mt-2" style="border:3px solid #000;">
                     <table class="table table-bordered border border-dark antenatal-table">
                       <thead>
                         <tr>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
-                          <td class="text-center"> : </td>
+             <td class="text-center">Date & Time</td>
+            <td class="text-center">Pulse</td>
+            <td class="text-center">T°</td>
+            <td class="text-center">BP</td>
+            <td class="text-center">Vaginal bleeding</td>
+            <td class="text-center">Uterine height & tone</td>
+            <td class="text-center">Observation & Treatment</td>
+            <td class="text-center">Provider Name & Signature</td>
                         </tr>
                       </thead>
                       <tbody>
