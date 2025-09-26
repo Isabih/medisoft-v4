@@ -1,5 +1,4 @@
 // ---------------- VALIDATION ----------------
-alert(vital_id + "---" + value);
 function validateVital(vital_id, value) {
   value = parseFloat(value);
   switch (parseInt(vital_id)) {
@@ -19,7 +18,13 @@ function validateVital(vital_id, value) {
 // ---------------- SAVE FUNCTION ----------------
 function saveVital(vital_id, value) {
   if (!validateVital(vital_id, value)) {
-    alert(`Invalid value for vital ${vital_id}: ${value}`);
+    // alert(`Invalid value for vital ${vital_id}: ${value}`);
+    Swal.fire({
+      // title: "The Internet?",
+      text: "Out of range value..!",
+      icon: "warning",
+      confirmButtonText: "OK"
+    });
     return;
   }
 
@@ -40,6 +45,7 @@ function saveVital(vital_id, value) {
   })
   .catch(err => {
     console.error("Save error:", err);
+    statusBox.innerText = "Save failed.";
   });
 }
 
@@ -64,12 +70,11 @@ document.querySelectorAll("[data-vital]").forEach(input => {
   });
 });
 
-// Trigger BMI calc when height or weight changes
 document.getElementById("height").addEventListener("blur", calcBMI);
 document.getElementById("weight").addEventListener("blur", calcBMI);
 
 // ---------------- LOAD SAVED ----------------
-fetch(`../app/api/opd/get_input_vitals.php?patient_id=${patient_id}&date=${date_sql}&service=${service}`)
+fetch(`../app/api/opd/get_input_vitals.php?patient_id=${encodeURIComponent(patient_id)}&date=${encodeURIComponent(date_sql)}&service=${encodeURIComponent(service)}`)
   .then(res => res.json())
   .then(data => {
     if (data.status === "success") {

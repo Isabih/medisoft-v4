@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
+// ini_set('display_errors', 1);
+// ini_set('display_startup_errors', 1);
+error_reporting(1 | 0);
 session_start();
 $date    = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code    = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'] ?? null;
 
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 
 include '../link.php';
 include __DIR__ . '/../link_base_url.php';
@@ -17,20 +17,20 @@ include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
 if ($client['age_group'] == 'White') {
-    $service = $client['service_id'];
-    $date    = $client['date'] ?? date('Y-m-d');
-    header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-    exit;
+  $service = $client['service_id'];
+  $date    = $client['date'] ?? date('Y-m-d');
+  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
+  exit;
 } elseif ($client['age_group'] == 'Yellow') {
-    $service = $client['service_id'];
-    $date    = $client['date'] ?? date('Y-m-d');
-    header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-    exit;
+  $service = $client['service_id'];
+  $date    = $client['date'] ?? date('Y-m-d');
+  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
+  exit;
 } elseif ($client['age_group'] == 'Red') {
-    $service = $client['service_id'];
-    $date    = $client['date'] ?? date('Y-m-d');
-    header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-    exit;
+  $service = $client['service_id'];
+  $date    = $client['date'] ?? date('Y-m-d');
+  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
+  exit;
 }
 
 $service_name = htmlspecialchars($client['service']);
@@ -47,6 +47,7 @@ include 'php/fun-opd.php';
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/accordion.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
   <title>Medisoft Maternity</title>
@@ -59,26 +60,35 @@ include 'php/fun-opd.php';
       background-attachment: fixed;
       font-family: 'Arial', sans-serif;
     }
-    .mini-feedback { font-size: 12px; }
- .ts-dropdown {
-  background-color: white !important;
-  border: 1px solid #ccc;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-  z-index: 1050 !important;
-  /* Do NOT override position */
-} 
 
+    .mini-feedback {
+      font-size: 12px;
+    }
 
+    .ts-dropdown {
+      background-color: white !important;
+      border: 1px solid #ccc;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+      z-index: 1050 !important;
+      /* Do NOT override position */
+    }
+
+    .input_vitals {
+      width: 55px;
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid #92f;
+    }
   </style>
   <script>
-		const base_url = "<?= BASE_URL ?>";
-	</script>
+    const base_url = "<?= BASE_URL ?>";
+  </script>
 </head>
 
 <body>
   <!-- Hidden context for JS (used by auto-save/retrieve) -->
-  <input type="hidden" id="client_id"   value="<?= htmlspecialchars($code ?? '') ?>">
-  <input type="hidden" id="service"     value="<?= htmlspecialchars($service ?? '') ?>">
+  <input type="hidden" id="client_id" value="<?= htmlspecialchars($code ?? '') ?>">
+  <input type="hidden" id="service" value="<?= htmlspecialchars($service ?? '') ?>">
   <input type="hidden" id="record_date" value="<?= htmlspecialchars($date ?? date('Y-m-d')) ?>">
 
   <div class="container-fluid">
@@ -88,16 +98,21 @@ include 'php/fun-opd.php';
         <div class="col-md-12 rounded" style="background-color: #6be3e9;">
           <div class="row h5 bg-light m-2 border border-light p-2 rounded">
             <?php
-              require_once __DIR__ . '/sections/patient.php';
-              $date_opd = $date;
-              $period   = date('F-Y', strtotime($date));
+            require_once __DIR__ . '/sections/patient.php';
+            $date_opd = $date;
+            $period   = date('F-Y', strtotime($date));
             ?>
           </div>
 
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-            <label class="my-1 h6 bg-light border border-light p-2 rounded">
-              <?php  include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
-            </label>
+            <div class="row my-1 h6 bg-light border border-light p-2 rounded">
+              <?php
+              include 'zone.php';
+              include 'input_vitals.php';
+              ?>
+
+              <?php //include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
+            </div>
           </div>
 
           <div class="row m-2 d-flex justify-content-between align-items-center rounded">
@@ -113,28 +128,32 @@ include 'php/fun-opd.php';
         </div>
 
         <?php
-          require_once __DIR__ . '/../app/rhie/history_popup.php';
-          // require_once __DIR__ . '/sections/followup.php';
+        require_once __DIR__ . '/../app/rhie/history_popup.php';
+        // require_once __DIR__ . '/sections/followup.php';
         ?>
+
+
 
         <div class="col-md-12 my-2 bg-white shadow-sm rounded border border-secondary">
           <div class="row">
             <div class="col-md-2">
               <?php
-                echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
-                if (($_GET['service'] ?? null) == 10) {
-                    echo '';
-                } else {
-                    echo '<font size=2 color=white>Should be in </font>' . $service_name;
-                }
-                echo '</span>';
+              echo '<span class="p-2 h5 m-2 shadow-sm" style="background-color: salmon; border-radius: 0px 10px 0px 10px; ">';
+              if (($_GET['service'] ?? null) == 10) {
+                echo '';
+              } else {
+                echo '<font size=2 color=white>Should be in </font>' . $service_name;
+              }
+              echo '</span>';
               ?>
             </div>
             <div class="col-md-9 d-flex justify-content-end flex-wrap">
               <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
               <!-- <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button> -->
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
+              <a href="../anc.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a>
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Patient</a>
+              <a href="reportbook.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
               <button class="btn btn-warning position-relative m-2">Complete</button>
@@ -224,10 +243,10 @@ include 'php/fun-opd.php';
 
             <div class="tab-content ml-5 bg-white p-3 rounded" id="v-pills-tabContent" style="width: 100%;">
               <div class="tab-pane fade show mr-4 active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
-                <?php require_once __DIR__ . '/../app/views/manage_consult.php';?>
+                <?php require_once __DIR__ . '/../app/views/manage_consult.php'; ?>
                 <div class="border border-danger mt-5 shadow rounded">
-                  <?php 
-                  require_once __DIR__ . '/../app/views/manage_invoice.php'; 
+                  <?php
+                  require_once __DIR__ . '/../app/views/manage_invoice.php';
                   ?>
                 </div>
               </div>
@@ -286,149 +305,185 @@ include 'php/fun-opd.php';
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-/** ---------- Persist active tab ---------- */
-document.addEventListener('DOMContentLoaded', function() {
-  const tabButtons = document.querySelectorAll('#v-pills-tab button');
+  /** ---------- Persist active tab ---------- */
+  document.addEventListener('DOMContentLoaded', function() {
+    const tabButtons = document.querySelectorAll('#v-pills-tab button');
 
-  function setActiveTab(tabId) {
-    const tabButton = document.getElementById(tabId + '-tab');
-    const tabPane   = document.getElementById(tabId);
-    if (!tabButton || !tabPane) return;
+    function setActiveTab(tabId) {
+      const tabButton = document.getElementById(tabId + '-tab');
+      const tabPane = document.getElementById(tabId);
+      if (!tabButton || !tabPane) return;
 
-    tabButtons.forEach(btn => {
-      btn.classList.remove('active');
-      btn.setAttribute('aria-selected', 'false');
-    });
-    document.querySelectorAll('.tab-pane').forEach(pane => {
-      pane.classList.remove('show', 'active');
-    });
-
-    tabButton.classList.add('active');
-    tabButton.setAttribute('aria-selected', 'true');
-    tabPane.classList.add('show', 'active');
-  }
-
-  const storedActiveTabId = localStorage.getItem('activeTabId');
-  setActiveTab(storedActiveTabId || 'v-pills-home');
-
-  tabButtons.forEach(button => {
-    button.addEventListener('click', function() {
-      const targetTabId = this.getAttribute('data-bs-target').substring(1);
-      localStorage.setItem('activeTabId', targetTabId);
-    });
-  });
-});
-
-/** ---------- Family planning + Infant feeding: load & autosave ---------- */
-(function(){
-  const API_BASE = base_url + "app/api/maternity/";
-  const API_GET  = API_BASE + "get_maternal_record.php";
-  const API_SAVE = API_BASE + "save_maternity_record.php"; // ensure this filename matches your server
-
-  const fb = document.getElementById('fpFeedFeedback');
-
-  const debounce = (fn, wait=400)=>{ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),wait); } };
-  const show = (m,t="info") => {
-    if (!fb) return;
-    const cls = t === "success" ? "text-success" : (t === "danger" ? "text-danger" : "text-muted");
-    fb.innerHTML = `<span class="${cls}">${m}</span>`;
-    clearTimeout(show._t); show._t = setTimeout(()=> fb.innerHTML="", 3000);
-  };
-
-  function ctx(){
-    return {
-      client_id:  document.getElementById("client_id")?.value || "",
-      service:    document.getElementById("service")?.value || "",
-      record_date:document.getElementById("record_date")?.value || ""
-    };
-  }
-
-  const LS_KEY = (cid,svc,date)=>`maternity:sidebar:${cid}:${svc}:${date}`;
-
-  function saveLocal(data){
-    const {client_id, service, record_date} = ctx();
-    if (!client_id) return;
-    localStorage.setItem(LS_KEY(client_id, service, record_date), JSON.stringify(data));
-  }
-  function loadLocal(){
-    const {client_id, service, record_date} = ctx();
-    if (!client_id) return null;
-    try {
-      const raw = localStorage.getItem(LS_KEY(client_id, service, record_date));
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
-  }
-
-  function getPayload(){
-    const {client_id, service, record_date} = ctx();
-    const fp = document.querySelector('input[name="family_planning"]:checked');
-    const ifc = document.querySelector('input[name="infant_feeding"]:checked');
-    return {
-      client_id, service, record_date,
-      family_planning: fp ? fp.value : null, // Y or N
-      infant_feeding:  ifc ? ifc.value : null // AM or AA
-    };
-  }
-
-  function fill(data={}){
-    if (data.family_planning) {
-      document.querySelector(`input[name="family_planning"][value="${data.family_planning}"]`)?.click();
-    }
-    if (data.infant_feeding) {
-      document.querySelector(`input[name="infant_feeding"][value="${data.infant_feeding}"]`)?.click();
-    }
-  }
-
-  async function loadFromServer(){
-    const {client_id, service, record_date} = ctx();
-    if (!client_id) return null;
-    const url = `${API_GET}?client_id=${encodeURIComponent(client_id)}&service=${encodeURIComponent(service)}&record_date=${encodeURIComponent(record_date)}`;
-    try {
-      const res  = await fetch(url, { method: "GET" });
-      const json = await res.json().catch(()=>null);
-      if (res.ok && json?.success && json.data) return json.data;
-    } catch (e) { /* ignore */ }
-    return null;
-  }
-
-  async function saveNow(){
-    const payload = getPayload();
-    if (!payload.client_id) return show("❌ Missing client id", "danger");
-    try {
-      const res  = await fetch(API_SAVE, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      tabButtons.forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
       });
-      const text = await res.text();
-      let data=null; try { data = JSON.parse(text); } catch {}
-      if (res.ok && data?.success) {
-        saveLocal(payload);
-        show("✅ Saved", "success");
-      } else {
-        show("❌ " + (data?.message || text || "Save failed"), "danger");
-      }
-    } catch (e) {
-      console.error(e);
-      show("❌ Network error", "danger");
-    }
-  }
-  const saveDebounced = debounce(saveNow, 300);
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.remove('show', 'active');
+      });
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    // 1) Prefill from server, else local
-    const server = await loadFromServer();
-    if (server && (server.family_planning || server.infant_feeding)) {
-      fill(server);
-    } else {
-      const local = loadLocal();
-      if (local) fill(local);
+      tabButton.classList.add('active');
+      tabButton.setAttribute('aria-selected', 'true');
+      tabPane.classList.add('show', 'active');
     }
 
-    // 2) Auto-save on change
-    document.querySelectorAll('input[name="family_planning"], input[name="infant_feeding"]').forEach(el=>{
-      el.addEventListener('change', saveDebounced);
+    const storedActiveTabId = localStorage.getItem('activeTabId');
+    setActiveTab(storedActiveTabId || 'v-pills-home');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const targetTabId = this.getAttribute('data-bs-target').substring(1);
+        localStorage.setItem('activeTabId', targetTabId);
+      });
     });
   });
-})();
+
+  /** ---------- Family planning + Infant feeding: load & autosave ---------- */
+  (function() {
+    const API_BASE = base_url + "app/api/maternity/";
+    const API_GET = API_BASE + "get_maternal_record.php";
+    const API_SAVE = API_BASE + "save_maternity_record.php"; // ensure this filename matches your server
+
+    const fb = document.getElementById('fpFeedFeedback');
+
+    const debounce = (fn, wait = 400) => {
+      let t;
+      return (...a) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...a), wait);
+      }
+    };
+    const show = (m, t = "info") => {
+      if (!fb) return;
+      const cls = t === "success" ? "text-success" : (t === "danger" ? "text-danger" : "text-muted");
+      fb.innerHTML = `<span class="${cls}">${m}</span>`;
+      clearTimeout(show._t);
+      show._t = setTimeout(() => fb.innerHTML = "", 3000);
+    };
+
+    function ctx() {
+      return {
+        client_id: document.getElementById("client_id")?.value || "",
+        service: document.getElementById("service")?.value || "",
+        record_date: document.getElementById("record_date")?.value || ""
+      };
+    }
+
+    const LS_KEY = (cid, svc, date) => `maternity:sidebar:${cid}:${svc}:${date}`;
+
+    function saveLocal(data) {
+      const {
+        client_id,
+        service,
+        record_date
+      } = ctx();
+      if (!client_id) return;
+      localStorage.setItem(LS_KEY(client_id, service, record_date), JSON.stringify(data));
+    }
+
+    function loadLocal() {
+      const {
+        client_id,
+        service,
+        record_date
+      } = ctx();
+      if (!client_id) return null;
+      try {
+        const raw = localStorage.getItem(LS_KEY(client_id, service, record_date));
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function getPayload() {
+      const {
+        client_id,
+        service,
+        record_date
+      } = ctx();
+      const fp = document.querySelector('input[name="family_planning"]:checked');
+      const ifc = document.querySelector('input[name="infant_feeding"]:checked');
+      return {
+        client_id,
+        service,
+        record_date,
+        family_planning: fp ? fp.value : null, // Y or N
+        infant_feeding: ifc ? ifc.value : null // AM or AA
+      };
+    }
+
+    function fill(data = {}) {
+      if (data.family_planning) {
+        document.querySelector(`input[name="family_planning"][value="${data.family_planning}"]`)?.click();
+      }
+      if (data.infant_feeding) {
+        document.querySelector(`input[name="infant_feeding"][value="${data.infant_feeding}"]`)?.click();
+      }
+    }
+
+    async function loadFromServer() {
+      const {
+        client_id,
+        service,
+        record_date
+      } = ctx();
+      if (!client_id) return null;
+      const url = `${API_GET}?client_id=${encodeURIComponent(client_id)}&service=${encodeURIComponent(service)}&record_date=${encodeURIComponent(record_date)}`;
+      try {
+        const res = await fetch(url, {
+          method: "GET"
+        });
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success && json.data) return json.data;
+      } catch (e) {
+        /* ignore */ }
+      return null;
+    }
+
+    async function saveNow() {
+      const payload = getPayload();
+      if (!payload.client_id) return show("❌ Missing client id", "danger");
+      try {
+        const res = await fetch(API_SAVE, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch {}
+        if (res.ok && data?.success) {
+          saveLocal(payload);
+          show("✅ Saved", "success");
+        } else {
+          show("❌ " + (data?.message || text || "Save failed"), "danger");
+        }
+      } catch (e) {
+        console.error(e);
+        show("❌ Network error", "danger");
+      }
+    }
+    const saveDebounced = debounce(saveNow, 300);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1) Prefill from server, else local
+      const server = await loadFromServer();
+      if (server && (server.family_planning || server.infant_feeding)) {
+        fill(server);
+      } else {
+        const local = loadLocal();
+        if (local) fill(local);
+      }
+
+      // 2) Auto-save on change
+      document.querySelectorAll('input[name="family_planning"], input[name="infant_feeding"]').forEach(el => {
+        el.addEventListener('change', saveDebounced);
+      });
+    });
+  })();
 </script>

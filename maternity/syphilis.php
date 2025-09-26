@@ -205,7 +205,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
       return;
     }
 
-    const apiUrl = `http://localhost/hie/medisoft/app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
+    const apiUrl = base_url + `app/api/maternity/get_maternal_record.php?client_id=${encodeURIComponent(client_id)}&latest=1`;
     isLoading = true;
     show("🔄 Loading existing data...", "info");
 
@@ -282,7 +282,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
     if(!payload.client_id) return show("❌ Client ID is required.","danger");
 
     try{
-      const res = await fetch("http://localhost/hie/medisoft/app/api/maternity/save_maternity_record.php",{
+      const res = await fetch(base_url + "app/api/maternity/save_maternity_record.php",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body: JSON.stringify(payload)
