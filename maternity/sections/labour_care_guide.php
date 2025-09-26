@@ -846,84 +846,82 @@ when pushing begins.</p>
                 <div class="col-4 border-0" style="border:3px solid #000;">☐ 3rd degree ☐ 4th degree ☐ Episiotomy ☐</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">Repaired by: _____________________</div>
+                <div class="col-4 border-0" style= "border:3px solid #000;">Repaired by: _____________________</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">Complications:</div>
-                <div class="col-3" style="border:3px solid #000;">Tight cord  Nuchal cord</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Complications:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Tight cord ☐ Nuchal cord</div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> ☐ Shoulder dystocia ☐ Other ☐</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">_____________________________________________________________________</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">_____________________________________________________________________</div>
+
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">PPH diagnosis:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Date: __/___ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Time:___:___</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Diagnosis based on: Clinical judgement</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">☐ 300 mL blood loss + warning signs </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> ☐ 500 mL blood loss ☐</div>
               </div>
             </div>
             <div class="p-3" style="width: 35%; border:3px solid #000;">
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">NEWBORN </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">LMP</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">GA:</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Born alive ☐ Stillbirth</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">h ☐ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs ☐ </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-5 border-0" style="border:3px solid #000;">Time the umbilical cord was cut:</div>
+                
+
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min___ </div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> 5 min___</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">10 min___ </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation:</div>
+                <div class="col-5 border-0" style="border:3px solid #000;">None ☐ Stimulation</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> ☐ Bag & mask ☐</div>
+              </div>
+              <div class="row ml-3 ">
+                <div class="col-4 border-0" style="border:3px solid #000;">Gender</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Male ☐ Female ☐</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Weight: ___________________</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-6 border-0" style="border:3px solid #000;">Skin to skin initiated immediately for at least 1 hr</div>
+                <div class="col-2 border-0" style="border:3px solid #000;">Yes ☐</div>
+                <div class="col-2 border-0" style="border:3px solid #000;">No ☐</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0"  style="border:3px solid #000;">Breastfeeding initiated within the first hour:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Yes ☐</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">No ☐</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Congenital malformation(s):</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> ___________________ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">BCG : __/__ Polio: __/_</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> Hep B: __/__ Eye care: __/__ </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Vitamin K: __/__</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-              </div>
-              <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-              </div>
-              <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Treatments:</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">____________________________</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">____________________________</div>
               </div>
             </div>
           </div>
