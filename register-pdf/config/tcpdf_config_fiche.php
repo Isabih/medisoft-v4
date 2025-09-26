@@ -129,7 +129,7 @@ define ('PDF_MARGIN_HEADER', 10);
 /**
  * Footer margin.
  */
-define ('PDF_MARGIN_FOOTER', 10);
+define ('PDF_MARGIN_FOOTER', 5);
 
 /**
  * Top margin.
