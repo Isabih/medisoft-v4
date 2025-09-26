@@ -10,7 +10,7 @@ if(isset($_GET['date'])){
 }
 
 
-$products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' AND voucher_no != 0");
+$products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' AND voucher_rssb != 0");
 if (!$products1) {
     die('Could not get data: ' . mysqli_error($link));
 }
@@ -19,7 +19,7 @@ while ($row1 = mysqli_fetch_array($products1, MYSQLI_ASSOC)) {
     $vn = $row1['voucher_no'];
     $vrssb = $row1['voucher_rssb'];
 
-    $section = "SELECT * FROM orders WHERE client_id='$id' AND date='$date' ORDER BY time ASC LIMIT 1"; // get the location 
+    $section = "SELECT * FROM orders WHERE client_id='$id' AND date='$date'  and deleted=0 ORDER BY time ASC LIMIT 1"; // get the location 
     $retval = mysqli_query($link, $section);
     if (!$retval) {
         die('Could not get data: ' . mysqli_error($link));

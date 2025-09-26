@@ -39,6 +39,17 @@ if (isset($_GET['action']) && $_GET['action'] == "searchdatecode") {
   echo '</select>';
 }
 
+if (isset($_POST['reset_rssb_code'])) {
+  require "./../link1.php";
+  $ident = $_POST['code'];
+  $tod_date = $_POST['dat'];
+
+    $query = "UPDATE orders SET voucher_rssb = 0 WHERE client_id = '$ident' AND date ='$tod_date'";
+    $result = mysqli_query($con, $query);
+    // echo ($result) ? "cache updated" : "failed to update cache";
+    // header('location:../show.php');/
+  }
+
 function searchPatient($date, $column)
 {
   require "../../link1.php";
@@ -317,7 +328,7 @@ function showIdentifRow($row11)
     <td colspan="2">
       <div style="display:flex">
         <label class="font-weight-bold" for="">
-          <b class="font-red"><?php echo $row11['client_id']; ?> </b>:
+          <b class="font-red"><?php echo $row11['patient_id']; ?> </b>:
           &emsp;<?php echo strtoupper($row11['beneficiary']);
                 ?>
         </label>
@@ -395,7 +406,7 @@ function showDiagRow($con, $id, $date)
 {
   $d = 3;
   echo '<tr><td><b>Diagnostics</b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE client_id = $id AND date='$date'");
+  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE client_id = $id AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $diagnos_id = $row_med['diag_id'];
     $res_prod = mysqli_query($con, "SELECT english FROM diags WHERE id = '$diagnos_id'");
@@ -543,7 +554,7 @@ function showReferRow($con, $id, $date)
   $d = 55;
 
   echo '<tr><td><b>References </b></td><td>';
-  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref ='none'");
+  $res = mysqli_query($con, "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'");
   while ($row_med = mysqli_fetch_array($res)) {
     $d++;
     clonee($d, $row_med['ref']);
@@ -651,7 +662,7 @@ function showButtons($id, $date)
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -766,7 +777,7 @@ function showButtons($id, $date)
         <form action="" method="post" style="margin: 8px;">
           <input type="hidden" name="code" value="<?= $id ?>">
           <input type="hidden" name="dat" value="<?= $date ?>">
-          <input type="submit" name="reset_rssb_code" value="reset" style="padding: 5px;">
+          <input type="submit" name="reset_rssb_code" value="Reset" style="padding: 5px;">
         </form>
       </div>
     </td>
@@ -866,7 +877,7 @@ function showButtons2($id, $date, $column)
         //545
 
         $ref = [];
-        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+        $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -987,7 +998,7 @@ function showButtons2($id, $date, $column)
         <form action="" method="post" style="margin: 8px;">
           <input type="hidden" name="code" value="<?= $id ?>">
           <input type="hidden" name="dat" value="<?= $date ?>">
-          <input type="submit" name="reset_rssb_code" value="reset" style="padding: 5px;">
+          <input type="submit" name="reset_rssb_code" value="Reset" style="padding: 5px;">
         </form>
       </div>
     </td>

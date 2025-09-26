@@ -81,101 +81,74 @@ while ($row = mysqli_fetch_assoc($res)) {
 		<input type="month" id="monthFilter" class="form-control w-auto" value="<?= date('Y-m') ?>">
 	</fieldset>
 
-	<fieldset class="border p-3 me-4 flex-grow-1 justify-content-end align-items-center">
-		<legend class="h5 mb-0">Filter by Month:</legend>
-		<p class="text-muted mb-0">Select a month to view appointments </p><br>
-		<input type="month" id="monthFilter" class="form-control w-auto" value="<?= date('Y-m') ?>">
-	</fieldset>
-	<!-- Top Summary Cards (5 cards) -->
-	<div class="d-flex mb-5">
-		<!-- All Appointments -->
-		<div class="w-20 p-2">
-			<div id="card-all" class="card gradient-0 card-hover card-active h-100">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:calendar-multiple"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">All Appointments</h6>
-						<h2 class="fw-bold mb-0"><span id="count-all">0</span></h2>
-						<small id="label-all">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Diabetes -->
-		<div class="w-20 p-2">
-			<div id="card-diab" class="card gradient-1 card-hover h-100" data-comorbidity="2">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Diabetes</h6>
-						<h2 class="fw-bold mb-0"><span id="count-diab">0</span></h2>
-						<small id="label-diab">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Hypertension -->
-		<div class="w-20 p-2">
-			<div id="card-hyp" class="card gradient-2 card-hover h-100" data-comorbidity="4">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Hypertension</h6>
-						<h2 class="fw-bold mb-0"><span id="count-hyp">0</span></h2>
-						<small id="label-hyp">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Asthma -->
-		<div class="w-20 p-2">
-			<div id="card-asma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Asthma</h6>
-						<h2 class="fw-bold mb-0"><span id="count-asma">0</span></h2>
-						<small id="label-asma">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-		<!-- Heart Failure -->
-		<div class="w-20 p-2">
-			<div id="card-hf" class="card gradient-4 card-hover h-100" data-comorbidity="3">
-				<div class="card-body d-flex align-items-center">
-					<span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
-					<div>
-						<h6 class="mb-1 text-uppercase">Heart Failure</h6>
-						<h2 class="fw-bold mb-0"><span id="count-hf">0</span></h2>
-						<small id="label-hf">--</small>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-
-	<!-- Tables -->
-	<!-- All -->
-	<div id="table-all" class="table-section">
-		<?php include __DIR__ . '/./appointments/all-appointment.php' ?>
-	</div>
-	<!-- Diabetes -->
-	<div id="table-diab" class="table-section">
-		<?php include __DIR__ . '/./appointments/diabetes-appointment.php' ?>
-	</div>
-	<!-- Hypertension -->
-	<div id="table-hyp" class="table-section">
-		<?php include __DIR__ . '/./appointments/hypertension-appointment.php' ?>
-	</div>
-	<!-- Asthma -->
-	<div id="table-asma" class="table-section">
-		<?php include __DIR__ . '/./appointments/asthma-appointment.php' ?>
-	</div>
-	<!-- Heart Failure -->
-	<div id="table-hf" class="table-section">
-		<?php include __DIR__ . '/./appointments/hf-appointment.php' ?>
-	</div>
+    <!-- Top Summary Cards (5 cards) -->
+    <div class="d-flex mb-5">
+        <!-- All Appointments -->
+        <div class="w-20 p-2">
+            <div id="card-all" class="card gradient-0 card-hover card-active h-100">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:calendar-multiple"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">All Appointments</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-all">0</span></h2>
+                        <small id="label-all">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Diabetes -->
+        <div class="w-20 p-2">
+            <div id="card-diab" class="card gradient-1 card-hover h-100" data-comorbidity="2">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-pulse"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Diabetes</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-diab">0</span></h2>
+                        <small id="label-diab">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Hypertension -->
+        <div class="w-20 p-2">
+            <div id="card-hyp" class="card gradient-2 card-hover h-100" data-comorbidity="4">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:chart-area"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Hypertension</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-hyp">0</span></h2>
+                        <small id="label-hyp">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Asthma -->
+        <div class="w-20 p-2">
+            <div id="card-asma" class="card gradient-3 card-hover h-100" data-comorbidity="1">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:stethoscope"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Asthma</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-asma">0</span></h2>
+                        <small id="label-asma">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Heart Failure -->
+        <div class="w-20 p-2">
+            <div id="card-hf" class="card gradient-4 card-hover h-100" data-comorbidity="3">
+                <div class="card-body d-flex align-items-center">
+                    <span class="iconify icon-xl me-3" data-icon="mdi:heart-beat"></span>
+                    <div>
+                        <h6 class="mb-1 text-uppercase">Heart Failure</h6>
+                        <h2 class="fw-bold mb-0"><span id="count-hf">0</span></h2>
+                        <small id="label-hf">--</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 	<!-- Tables -->
 	<!-- All -->

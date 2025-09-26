@@ -1,66 +1,96 @@
 <center class="mt-4"> 
   <h5>ITBN</h5>
 
-  <input type="date" class="form-control" id="itbn_date" name="itbn_date"  required style="width: 250px; margin: auto;">
+  <input type="date" class="form-control" id="itbn_date" name="itbn_date" required style="width: 250px; margin: auto;">
   <br>
 
-  Yes
-  <input type="radio" name="itbn" value="1" /> &nbsp;&nbsp;&nbsp;
-  No
-  <input type="radio" name="itbn" value="0" />
+  <label for="itbn">Yes
+  <input type="radio" name="itbn" value="1" /></label>&nbsp;&nbsp;&nbsp;
+  <label for="itbn">No
+  <input type="radio" name="itbn" value="0" /></label>
 
   <div id="responseMessage" class="mt-3"></div>
 </center>
 
 <script>
-// Get client_id from URL
-function getClientId() {
+document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
-  return params.get('client_id');
-}
+  const clientId = params.get('client_id');
+  const dateField = document.getElementById('itbn_date');
+  const radios = document.querySelectorAll('input[name="itbn"]');
+  const msgDiv = document.getElementById('responseMessage');
+  let saveTimer;
 
-// Send data to api file
-async function submitData() {
-  const client_id = getClientId();
-  const itbn_date = document.getElementById('itbn_date').value;
-  const itbnRadios = document.querySelectorAll('input[name="itbn"]');
-  let itbn = '';
+  // Validate client ID
+  if (!clientId) {
+    msgDiv.innerHTML = `<span style="color: red;">❌ Missing client ID in URL</span>`;
+    dateField.disabled = true;
+    radios.forEach(radio => radio.disabled = true);
+    return;
+  }
 
-  itbnRadios.forEach(radio => {
-    if (radio.checked) itbn = radio.value;
+  // -------- Load Most Recent Saved Data --------
+  function loadSavedData() {
+    fetch(base_url + `app/api/cpn/save_obstrestic.php?client_id=${clientId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) {
+          const saved = data.data;
+          if (saved.itbn_date) {
+            dateField.value = saved.itbn_date;
+          }
+          if (saved.itbn !== undefined && saved.itbn !== null) {
+            const selected = document.querySelector(`input[name="itbn"][value="${saved.itbn}"]`);
+            if (selected) selected.checked = true;
+          }
+        }
+      })
+      .catch(() => {
+        msgDiv.innerHTML = `<span style="color: red;">❌ Failed to load saved ITBN data.</span>`;
+      });
+  }
+
+  // -------- Save Data --------
+  function saveData() {
+    const selectedRadio = document.querySelector('input[name="itbn"]:checked');
+    const payload = {
+      client_id: clientId,
+      itbn_date: dateField.value,
+      itbn: selectedRadio ? selectedRadio.value : ''
+    };
+
+    fetch(base_url + 'app/api/cpn/save_obstrestic.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    })
+      .then(res => res.json())
+      .then(result => {
+        if (result.success) {
+          msgDiv.innerHTML = `<span style="color: green;">✅ ${result.message || 'Saved successfully.'}</span>`;
+        } else {
+          msgDiv.innerHTML = `<span style="color: red;">❌ ${result.message || 'Save failed.'}</span>`;
+        }
+      })
+      .catch(() => {
+        msgDiv.innerHTML = `<span style="color: red;">❌ Network error. Could not save data.</span>`;
+      });
+  }
+
+  // -------- Auto-save with debounce --------
+  dateField.addEventListener('change', () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveData, 800);
   });
 
-  if (!client_id || (!itbn_date && itbn === '')) return;
-
-  try {
-    const response = await fetch('http://localhost/hie/medisoft/app/api/cpn/save_obstrestic.php', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        client_id,
-        itbn,
-        itbn_date
-      })
+  radios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveData, 800);
     });
+  });
 
-    const result = await response.json();
-    const msgDiv = document.getElementById('responseMessage');
-
-    if (result.success) {
-      msgDiv.innerHTML = `<span style="color: green;">${result.message || 'Saved successfully.'}</span>`;
-    } else {
-      msgDiv.innerHTML = `<span style="color: red;">${result.message || 'Save failed.'}</span>`;
-    }
-  } catch (err) {
-    document.getElementById('responseMessage').innerHTML = `<span style="color: red;">Error submitting data.</span>`;
-  }
-}
-
-// Trigger submission when any input changes
-document.getElementById('itbn_date').addEventListener('change', submitData);
-document.querySelectorAll('input[name="itbn"]').forEach(radio => {
-  radio.addEventListener('change', submitData);
+  // Load recent data on page load
+  loadSavedData();
 });
 </script>
