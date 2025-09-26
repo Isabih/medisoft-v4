@@ -141,9 +141,7 @@
       </div>
     </div>
 
-    <div class="card border-0">
 
-    </div>
     <div class="card border-0">
       <div class="row">
         <div class="col-2"></div>
@@ -776,7 +774,208 @@
           </table>
         </div>
       </div>
-
+      <div class="row">
+        <div class="col-12">
+          <div class="d-flex">
+            <div class="p-3" style="width: 65%; border:3px solid #000;">
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+            </div>
+            <div class="p-3" style="width: 35%; border:3px solid #000;">
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex">
+            <div style="width: 65%; border:3px solid #000;">
+              
+              <div class="p-3" style="width: 100%; border:1px solid #000;">
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+              </div>
+              <div class="p-3" style="width: 100%; border:1px solid #000;">
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+              </div>
+              <div class="p-3" style="width: 100%; border:1px solid #000;">
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+              </div>
+            </div>
+            <div style="width: 35%; border:3px solid #000;">mmmmmmm</div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </body>
