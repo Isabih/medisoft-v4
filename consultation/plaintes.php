@@ -131,7 +131,7 @@ if (empty($initial)) {
             FROM vital_sign vs
             LEFT JOIN plaintes p ON vs.value = p.id
             WHERE vs.patient_id = ? AND vs.vital_id = ?
-            ORDER BY vs.date DESC, p.plainte ASC
+            ORDER BY p.plainte ASC
             LIMIT 10";
 
   $stmt = mysqli_prepare($link, $sql);
