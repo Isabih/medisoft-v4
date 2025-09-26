@@ -294,9 +294,9 @@
             <tbody>
             <tbody>
               <tr>
-                <td rowspan="4"><span class="rotate-text">Baby</span></td>
-                <td>Companion</td>
-                <td>N</td>
+                <td rowspan="6"><span class="rotate-text">Baby</span></td>
+                <td>Baseline FHR</td>
+                <td><110, ≥160 </td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -330,9 +330,11 @@
                 </tr>
               <?php
               }
-              baby('Pain relief', 'N');
-              baby('Oral fluid', 'N');
-              baby('Posture', 'SP');
+              baby('FHR deceleration', 'L');
+              baby('Amniotic fluid', 'M+++, B');
+              baby('Fetal position', 'P, T');
+               baby('Caput', '+++');
+                baby('Moulding', '+++');
               ?>
             </tbody>
           </table>
@@ -346,9 +348,12 @@
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
+                  
                 </tr>
               <?php
               }
+              baby_sec();
+              baby_sec();
               baby_sec();
               baby_sec();
               baby_sec();
@@ -364,9 +369,9 @@
             <tbody>
             <tbody>
               <tr>
-                <td rowspan="4"><span class="rotate-text">Women</span></td>
-                <td>Companion</td>
-                <td>N</td>
+                <td rowspan="8"><span class="rotate-text">Women</span></td>
+                <td>Pulse</td>
+                <td><60, ≥120 </td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -400,9 +405,13 @@
                 </tr>
               <?php
               }
-              women('Pain relief', 'N');
+              women('Respirations', '<12, ≥20');
               women('Oral fluid', 'N');
-              women('Posture', 'SP');
+              women('Systolic BP', '<80, ≥140');
+              women('Diastolic BP', '≥90');
+              women('Temperature ºC', '<35.0,≥ 37.5');
+              women('Urine', 'P++, A++');
+              women('Urine volume', '<30 mL/hr');
               ?>
             </tbody>
           </table>
@@ -423,6 +432,10 @@
               women_sec();
               women_sec();
               women_sec();
+               women_sec();
+                women_sec();
+                 women_sec();
+                  women_sec();
               ?>
             </tbody>
           </table>
@@ -435,8 +448,8 @@
             <tbody>
               <tr>
                 <td rowspan="4"><span class="rotate-text">LABOUR PROGRESS </span></td>
-                <td>Companion</td>
-                <td>N</td>
+                <td>Contractions per 10 min</td>
+                <td>≤2, >5</td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -470,7 +483,7 @@
                 </tr>
               <?php
               }
-              labour_one('Pain relief', 'N');
+              labour_one('Duration of contractions ', '<20, >60');
               ?>
             </tbody>
           </table>
@@ -500,9 +513,9 @@
             <tbody>
             <tbody>
               <tr>
-                <td rowspan="4">LABOUR PROGRESS <br> Cervix <br> [Plot X]</td>
-                <td>Companion</td>
-                <td>N</td>
+                <td rowspan="6">LABOUR PROGRESS <br> Cervix <br> [Plot X]</td>
+                <td>10</td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -536,9 +549,11 @@
                 </tr>
               <?php
               }
-              labour_two('Pain relief', 'N');
-              labour_two('Oral fluid', 'N');
-              labour_two('Posture', 'SP');
+              labour_two('9', '≥ 2h');
+              labour_two('8', '≥ 2.5h');
+              labour_two('7', '≥ 3h');
+               labour_two('6', '≥ 5h');
+                labour_two('5', '≥ 6h');
               ?>
             </tbody>
           </table>
@@ -556,12 +571,17 @@
               <?php
               }
               labour_two_sec();
-              labour_two_sec();
-              labour_two_sec();
-              labour_two_sec();
+              
               ?>
             </tbody>
           </table>
+          <p>In active first stage, plot ‘X’ to
+record cervical dilatation. Alert
+triggered when lag time for
+current cervical dilatation is
+exceeded with no progress. In
+second stage, insert ‘P’ to indicate
+when pushing begins.</p>
         </div>
       </div>
       <div class="row">
@@ -570,9 +590,9 @@
             <tbody>
             <tbody>
               <tr>
-                <td rowspan="4">LABOUR PROGRESS <br> Descent <br> [Plot O]</td>
-                <td>Companion</td>
-                <td>N</td>
+                <td rowspan="6">LABOUR PROGRESS <br> Descent <br> [Plot O]</td>
+                <td>5</td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -606,9 +626,11 @@
                 </tr>
               <?php
               }
-              labour_third('Pain relief', 'N');
-              labour_third('Oral fluid', 'N');
-              labour_third('Posture', 'SP');
+              labour_third('5', '');
+              labour_third('4', '');
+              labour_third('2', '');
+              labour_third('1', '');
+              labour_third('0', '');
               ?>
             </tbody>
           </table>
@@ -622,9 +644,12 @@
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
                 </tr>
               <?php
               }
+              labour_three_sec();
+              labour_three_sec();
               labour_three_sec();
               labour_three_sec();
               labour_three_sec();
@@ -641,8 +666,8 @@
             <tbody>
               <tr>
                 <td rowspan="4"><span class="rotate-text">MEDICATION</span></td>
-                <td>Companion</td>
-                <td>N</td>
+                <td>Oxytocin (U/L, drops/min)</td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -676,9 +701,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief', 'N');
-              supportive_care('Oral fluid', 'N');
-              supportive_care('Posture', 'SP');
+              supportive_care('Medicine', '');
+              supportive_care('IV fluids', '');
+              
               ?>
             </tbody>
           </table>
@@ -698,7 +723,7 @@
               supportive_care_sec();
               supportive_care_sec();
               supportive_care_sec();
-              supportive_care_sec();
+              
               ?>
             </tbody>
           </table>
@@ -711,8 +736,8 @@
             <tbody>
               <tr>
                 <td rowspan="4"><span class="rotate-text"> SHARED DECISION-MAKING</span></td>
-                <td>Companion</td>
-                <td>N</td>
+                <td>ASSESSMENT</td>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -746,9 +771,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief', 'N');
-              supportive_care('Oral fluid', 'N');
-              supportive_care('Posture', 'SP');
+              supportive_care('PLAN', '');
+              supportive_care('INITIALS', '');
+              
               ?>
             </tbody>
           </table>
@@ -768,7 +793,6 @@
               supportive_care_sec();
               supportive_care_sec();
               supportive_care_sec();
-              supportive_care_sec();
               ?>
             </tbody>
           </table>
@@ -779,53 +803,54 @@
           <div class="d-flex">
             <div class="p-3" style="width: 65%; border:3px solid #000;">
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0 h5" style="border:3px solid #000;">Labour Summary</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> Date: __/___ /__ Time: <br> </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"></div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0 h6" style="border:3px solid #000;">Mode of childbirth:</div>
+                <div class="col-3 border-0 "  style="border:3px solid #000;">Spontaneous vaginal birth </div>
+                <div class="col-2  border-0 " style="border:3px solid #000;">☐Cesarean birth</div>
+                 <div class="col-3 border-0 " style="border:3px solid #000;">☐Vacuum-assisted birth</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0 h6" style="border:3px solid #000; fa">Conducted by</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">_________________________________________</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Obstetrician / Midwife/ Nurse /Other</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0 h6" style="border:3px solid #000;">Uterotonics for AMTSL:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">oxytocin / misoprostol / carbetocin</div>
+                <div class="col-2 border-0" style="border:3px solid #000;">Dose: _______</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Time of administration: ___:___ </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Placenta delivery:</div>
+                <div class="col-2 border-0" style="border:3px solid #000;"> Time:___:___</div>
+                <div class="col-3 border-0"style="border:3px solid #000;">Spontaneous ☐ Manual removal ☐</div>
+                <div class="col-3 border-0"style="border:3px solid #000;">Complete ☐ Incomplete ☐</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Fundus of uterus firmly contracted:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> Yes ☐ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">No ☐ </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Blood loss:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> _______________</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">mL </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Perineum:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> Intact ☐ 1st degree ☐ 2nd degree</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">☐ 3rd degree ☐ 4th degree ☐ Episiotomy ☐</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">Repaired by: _____________________</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                <div class="col-4" style="border:3px solid #000;">Complications:</div>
+                <div class="col-3" style="border:3px solid #000;">Tight cord  Nuchal cord</div>
                 <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
               </div>
               <div class="row ml-3">
@@ -1044,7 +1069,16 @@
                 </div>
               </div>
             </div>
-            <div style="width: 35%; border:3px solid #000;">mmmmmmm</div>
+            <div style="width: 35%; border:3px solid #000;">
+                    <div class="section-title">Prevention / Treatment / Referral (Baby)</div>
+      ☐ ___________________________________________________________<br>
+      ☐ ___________________________________________________________<br>
+      ☐ ___________________________________________________________<br>
+      ☐ ___________________________________________________________<br><br>
+      Next postnatal care visit appointment date: / /<br>
+      Name of healthcare provider: _______________<br>
+      Signing the discharge form: _______________
+            </div>
           </div>
         </div>
       </div>
