@@ -934,27 +934,6 @@
                   <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
                 </div>
                 <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                </div>
-              </div>
-              <div class="p-3" style="width: 100%; border:1px solid #000;">
-                <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                </div>
                 <div class="row ml-3">
                   <div class="col-12" style="border:3px solid #000;">
                     <table class="table table-bordered border border-dark antenatal-table">
@@ -990,6 +969,64 @@
                         post_partum();
                         post_partum();
                         post_partum(); 
+                        ?>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+              </div>
+              <div class="p-3" style="width: 100%; border:1px solid #000;">
+                <div class="row ml-3">
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                </div>
+                <div class="row ml-3">
+                  <div class="col-12 border-0 mt-2" style="border:3px solid #000;">
+                    <table class="table table-bordered border border-dark antenatal-table">
+                      <thead>
+                        <tr>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <?php function post_natal()
+                        { ?>
+                          <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                          </tr>
+                        <?php
+                        }
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal(); 
                         ?>
                       </tbody>
                     </table>
