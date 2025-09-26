@@ -240,7 +240,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function supportive_care($name,$initial = '')
+              <?php function supportive_care($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -260,9 +260,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief','N');
-              supportive_care('Oral fluid','N');
-              supportive_care('Posture','SP');
+              supportive_care('Pain relief', 'N');
+              supportive_care('Oral fluid', 'N');
+              supportive_care('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -272,11 +272,11 @@
             <tbody>
               <?php function supportive_care_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               supportive_care_sec();
@@ -310,7 +310,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function baby($name,$initial = '')
+              <?php function baby($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -330,9 +330,9 @@
                 </tr>
               <?php
               }
-              baby('Pain relief','N');
-              baby('Oral fluid','N');
-              baby('Posture','SP');
+              baby('Pain relief', 'N');
+              baby('Oral fluid', 'N');
+              baby('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -342,11 +342,11 @@
             <tbody>
               <?php function baby_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               baby_sec();
@@ -380,7 +380,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function women($name,$initial = '')
+              <?php function women($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -400,9 +400,9 @@
                 </tr>
               <?php
               }
-              women('Pain relief','N');
-              women('Oral fluid','N');
-              women('Posture','SP');
+              women('Pain relief', 'N');
+              women('Oral fluid', 'N');
+              women('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -412,11 +412,11 @@
             <tbody>
               <?php function women_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               women_sec();
@@ -450,7 +450,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function labour_one($name,$initial = '')
+              <?php function labour_one($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -470,7 +470,7 @@
                 </tr>
               <?php
               }
-              labour_one('Pain relief','N');
+              labour_one('Pain relief', 'N');
               ?>
             </tbody>
           </table>
@@ -480,11 +480,11 @@
             <tbody>
               <?php function labour_one_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               labour_one_sec();
@@ -516,7 +516,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function labour_two($name,$initial = '')
+              <?php function labour_two($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -536,9 +536,9 @@
                 </tr>
               <?php
               }
-              labour_two('Pain relief','N');
-              labour_two('Oral fluid','N');
-              labour_two('Posture','SP');
+              labour_two('Pain relief', 'N');
+              labour_two('Oral fluid', 'N');
+              labour_two('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -548,11 +548,11 @@
             <tbody>
               <?php function labour_two_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               labour_two_sec();
@@ -586,7 +586,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function labour_third($name,$initial = '')
+              <?php function labour_third($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -606,9 +606,9 @@
                 </tr>
               <?php
               }
-              labour_third('Pain relief','N');
-              labour_third('Oral fluid','N');
-              labour_third('Posture','SP');
+              labour_third('Pain relief', 'N');
+              labour_third('Oral fluid', 'N');
+              labour_third('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -618,11 +618,11 @@
             <tbody>
               <?php function labour_three_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               labour_three_sec();
@@ -656,7 +656,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function medicament($name,$initial = '')
+              <?php function medicament($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -676,9 +676,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief','N');
-              supportive_care('Oral fluid','N');
-              supportive_care('Posture','SP');
+              supportive_care('Pain relief', 'N');
+              supportive_care('Oral fluid', 'N');
+              supportive_care('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -688,11 +688,11 @@
             <tbody>
               <?php function medicament_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               supportive_care_sec();
@@ -726,7 +726,7 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function shared_decision($name,$initial = '')
+              <?php function shared_decision($name, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
@@ -746,9 +746,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief','N');
-              supportive_care('Oral fluid','N');
-              supportive_care('Posture','SP');
+              supportive_care('Pain relief', 'N');
+              supportive_care('Oral fluid', 'N');
+              supportive_care('Posture', 'SP');
               ?>
             </tbody>
           </table>
@@ -758,11 +758,11 @@
             <tbody>
               <?php function shared_decision_sec()
               { ?>
-              <tr>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-                <td class="text-center"> : </td>
-              </tr>
+                <tr>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                  <td class="text-center"> : </td>
+                </tr>
               <?php
               }
               supportive_care_sec();
@@ -904,7 +904,7 @@
           </div>
           <div class="d-flex">
             <div style="width: 65%; border:3px solid #000;">
-              
+
               <div class="p-3" style="width: 100%; border:1px solid #000;">
                 <div class="row ml-3">
                   <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
@@ -956,9 +956,44 @@
                   <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
                 </div>
                 <div class="row ml-3">
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-3" style="border:3px solid #000;">mmmmmmm</div>
-                  <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
+                  <div class="col-12" style="border:3px solid #000;">
+                    <table class="table table-bordered border border-dark antenatal-table">
+                      <thead>
+                        <tr>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                          <td class="text-center"> : </td>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <?php function post_partum()
+                        { ?>
+                          <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                          </tr>
+                        <?php
+                        }
+                        post_partum();
+                        post_partum();
+                        post_partum();
+                        post_partum();
+                        post_partum(); 
+                        ?>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
                 <div class="row ml-3">
                   <div class="col-4" style="border:3px solid #000;">mmmmmmm</div>
