@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WHO Labour Care Guide - Exact Replica (B/W)</title>
+<style>
+  /* fixed, print-like layout (non-responsive) */
+  :root{
+    --page-w:1060px;
+    --line:#000;
+    --box:34px;          /* small timeline box width */
+    --small-h:30px;      /* small row height */
+    --mid-h:38px;
+    --left-w:72px;       /* rotated labels column width */
+    --right-w:229px;     /* right column width */
+    --label-col:229px;
+    --font: Arial, Helvetica, sans-serif;
+  }
+  html,body{margin:0;padding:0;background:#fff;color:var(--line);font-family:var(--font);font-size:12px}
+  .page{width:var(--page-w);margin:14px auto;padding:12px;box-sizing:border-box}
+  h1{font-size:15px;margin:0;text-align:center;font-weight:700}
+  /* underlined inline inputs (for name, time etc) */
+  .uline{display:inline-block;border-bottom:1px solid var(--line);height:18px;vertical-align:middle}
+  .label{font-size:12px;margin-bottom:4px;display:block}
+
+  /* small time cell */
+  .time-cell{width:var(--box);text-align:center;padding:0;height:var(--small-h);vertical-align:middle}
+
+  /* stage bar */
+  .stages{display:flex;align-items:center;margin:8px 0 12px 0;gap:0}
+  .stage{position:relative;flex:1;text-align:center;font-weight:700;padding:8px 6px}
+  .stage::after{
+    content:""; position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+    border-left:12px solid var(--line); border-top:8px solid transparent; border-bottom:8px solid transparent;
+  }
+  .stage:last-child::after{content:none}
+  .stage-left{flex:0 0 10%;text-align:left;padding-left:8px}
+  .stage-right{flex:0 0 29%;text-align:right;padding-right:8px;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .stage-right .arrow{font-size:22px;font-weight:800;line-height:1}
+
+  /* main layout */
+  .main{display:flex;gap:8px}
+  .rotcol{width:var(--left-w);display:flex;flex-direction:column;gap:6px}
+  .rot{
+    writing-mode:vertical-rl; transform:rotate(180deg);
+   font-size: 9px;
+   padding-left: 4px;
+  }
+  .center{flex:1;display:flex;flex-direction:column;gap:6px}
+  .right{width:var(--right-w);display:flex;flex-direction:column;gap:8px}
+
+  table{border-collapse:collapse;width:100%}
+  table th, table td{border:1px solid var(--line);padding:4px;box-sizing:border-box;vertical-align:middle;font-size:12px}
+  .label-col{width:var(--label-col)}
+
+  .h-small{height:var(--small-h)}
+  .h-mid{height:var(--mid-h)}
+  .h-big{height:52px}
+
+  .mini-row{display:flex;gap:4px}
+  .mini{width:var(--box);height:var(--small-h);border:1px solid var(--line);box-sizing:border-box}
+
+  .right .thin-table td, .right .thin-table th{padding:6px}
+  .small-instr{font-size:11px;line-height:1.15}
+
+  /* fix widths where required (non-responsive) */
+  .fixed-col{width:129px}
+  .second-stage-cell{width:129px}
+
+  /* bottom instructions */
+  .instructions{margin-top:10px;font-size:11px;border-top:1px solid var(--line);padding-top:8px}
+
+  /* printing */
+  @media print {
+    .page{width:210mm;padding:8mm}
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+      <div style="width:160px">
+        <div class="label">ID:</div>
+        <div class="uline" style="width:129px"></div>
+      </div>
+
+      <div style="flex:1;text-align:center">
+        <h1>WHO LABOUR CARE GUIDE - RWANDA ADAPTATION</h1>
+        <div style="font-size:11px;margin-top:4px">MINISTRY OF HEALTH</div>
+      </div>
+
+      <div style="width:160px;text-align:right">
+        <!-- logos intentionally omitted -->
+      </div>
+    </div>
+
+    <!-- Top underlined fields -->
+    <div style="display:flex;gap:10px;margin-bottom:8px">
+      <div style="flex:1">
+        <div class="label">Name</div>
+        <div class="uline" style="width:96%"></div>
+      </div>
+      <div style="flex:1">
+        <div class="label">Ruptured membranes (Date)</div>
+        <div class="uline" style="width:96%"></div>
+      </div>
+      <div style="width:129px">
+        <div class="label">Time</div>
+        <div class="uline" style="width:100px"></div>
+      </div>
+      <div style="width:129px">
+        <div class="label">Labour onset</div>
+        <div class="uline" style="width:100px"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:8px">
+      <div style="flex:1">
+        <div class="label">Active labour diagnosis (Date)</div>
+        <div class="uline" style="width:95%"></div>
+      </div>
+      <div style="width:90px">
+        <div class="label">Gravida</div>
+        <div class="uline" style="width:60px"></div>
+      </div>
+      <div style="width:90px">
+        <div class="label">Para</div>
+        <div class="uline" style="width:60px"></div>
+      </div>
+      <div style="width:129px">
+        <div class="label">Number of live children</div>
+        <div class="uline" style="width:80px"></div>
+      </div>
+      <div style="width:129px">
+        <div class="label">Abortions</div>
+        <div class="uline" style="width:60px;display:inline-block"></div>
+        <div class="label" style="display:inline-block;margin-left:6px;margin-bottom:0">Stillbirths</div>
+        <div class="uline" style="width:29px;display:inline-block"></div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <table style="margin-bottom:10px">
+      <thead>
+        <tr>
+          <th style="width:129px">Time / Hours</th>
+          <th class="time-cell">1</th><th class="time-cell">2</th><th class="time-cell">3</th>
+          <th class="time-cell">4</th><th class="time-cell">5</th><th class="time-cell">6</th>
+          <th class="time-cell">7</th><th class="time-cell">8</th><th class="time-cell">9</th>
+          <th class="time-cell">10</th><th class="time-cell">11</th><th class="time-cell">12</th>
+          <th style="width:129px">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:6px">Hours</td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+          <td></td><td></td><td></td><td></td><td></td><td></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Stage arrow bar -->
+    <div class="stages">
+      <div class="stage stage-left">← ALERT</div>
+      <div class="stage">ACTIVE FIRST STAGE</div>
+      <div class="stage stage-right">SECOND STAGE <span class="arrow">→</span></div>
+    </div>
+    <!-- Main area -->
+    <div class="main">
+      <!-- Rotated labels column -->
+      <div class="rotcol">
+        <div class="rot" style="font-size: 10px;">SUPPORTIVE<br>CARE</div>
+        <div class="rot" style="height:129px">BABY</div>
+        <div class="rot" style="height:170px">WOMAN</div>
+        <div class="rot" style="height:229px">LABOUR<br>PROGRESS</div>
+        <div class="rot" style="height:90px">MEDICATIONS</div>
+        <div class="rot" style="height:180px">SHARED<br>DECISION<br>MAKING</div>
+        <div class="rot" style="height:190px">INITIALS</div>
+      </div>
+      <!-- Center stacked tables (each mirrors that area on the paper) -->
+      <div class="center">
+        <!-- SUPPORTIVE CARE -->
+        <table>
+          <tbody>
+            <tr class="h-small"><td style="padding-left:8px">Companions</td><td>N</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Pain relief</td><td>N</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Oral fluid</td><td>N</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Posture</td><td>SP</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <!-- BABY -->
+        <table>
+          <tbody>
+            <tr class="h-small"><td style="padding-left:8px">Baseline FHR</td><td><110, ≥160</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">FHR accelerations / decelerations</td><td>L</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Amniotic fluid</td><td>M+++, B</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Fetal position</td><td>P, T</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Caput</td><td>+++</td><td></td> <td></td> <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Moulding</td><td>+++</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <!-- WOMAN -->
+        <table>
+          <tbody>
+            <tr class="h-small"><td style="padding-left:8px">Pulse</td><td><60, ≥129</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Respirations</td><td><12, ≥29</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px"> Systolic BP </td><td><80, ≥129</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px"> Diastolic BP</td><td>≥90</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Temperature</td><td><35.0,
+≥ 37.5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Urine &amp; volume</td><td>P++, A++</td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Urine volume</td><td><30 mL/hr</td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <!-- Contractions / Duration -->
+        <table>
+          <tbody>
+            <tr class="h-small"><td style="padding-left:8px">Contractions / 10 min</td><td>≤2, >5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Duration of contraction (s)</td><td><29, >60</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <!-- Labour progress plots (Cervix X and Descent O) -->
+        <table><tbody>
+            <tr class="h-small"><td style="padding-left:8px" rowspan="7">Cervix[Plot X]</td><td>10</td><td style="background-color: #f2f0f0;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">9</td><td>≥ 2h</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px"> 8</td><td>≥ 2.5h</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">7</td><td>≥ 3h</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">6</td><td>≥ 5h<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">5</td><td>≥ 6h</td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody></table>
+        <table><tbody>
+            <tr class="h-small"><td style="padding-left:8px"rowspan="7">Descent[Plot O]</td><td>5</td><td style="background-color: #f2f0f0;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">4</td><td style="background-color: #f2f0f0;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px"> 3</td><td style="background-color: #f2f0f0;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">2</td><td style="background-color: #f2f0f0;"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">1</td><td style="background-color: #f2f0f0;"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+
+          </tbody>
+        </table>
+        <!-- MEDICATIONS -->
+        <table>
+        
+          <tbody>
+            <tr class="h-small"><td style="padding-left:8px">Oxytocin (U/h, drops/min)</td><td colspan="12"></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">Medicine</td><td colspan="12"></td><td></td></tr>
+            <tr class="h-small"><td style="padding-left:8px">IV fluids</td><td colspan="12"></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <!-- ASSESSMENT / PLAN -->
+        <table style="margin-top:6px">
+          <thead>
+            <tr>
+              <th class="label-col">ASSESSMENT</th>
+              <th style="width:30px"></th><th style="width:30px"></th><th style="width:30px"></th>
+              <th style="width:30px"></th><th style="width:30px"></th><th style="width:30px"></th>
+              <th style="width:30px"></th><th style="width:30px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="height:129px"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr style="height:129px"><td>PLAN</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+
+        <!-- INITIALS -->
+        <table style="margin-top:6px">
+          <thead><tr><th class="label-col">INITIALS</th><th></th><th></th><th></th><th></th></tr></thead>
+          <tbody><tr style="height:12px"><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+        </table>
+
+      </div>
+
+      <!-- Right column: many exact tables -->
+      <div class="right">
+        <!-- SUMMARY 2x4 --><div>
+          <table class="thin-table" style="table-layout:fixed;text-align:center">
+            <tbody><tr><td style="height:29px">1</td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr></tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr> <tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr></tbody></table>
+            </div>
+<!-- Vertical SECOND STAGE small table (as in picture) -->
+      <div class="right"><div><table class="thin-table" style="table-layout:fixed;text-align:center">
+            <tbody><tr><td style="height:29px">2</td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+                 </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr></tbody></table></div></div><div class="right"><!-- SUMMARY 2x4 -->
+        </div><!-- stacked right-side tables (three boxes) --> <div class="right"><!-- SUMMARY 2x4 -->
+        <div>
+          <table class="thin-table" style="table-layout:fixed;text-align:center">
+ <tbody><tr>   <td style="height:29px">3</td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr><tr></tr> <td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr><tr>
+                <td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><tr>   <td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr><tr></tr> <tr>   <td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr><tr></tr> 
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr></tbody></table>
+            </div>
+</div> <div>
+ 
+  <table class="thin-table" style="table-layout:fixed;text-align:center"><tbody><tr>
+    <td style="height:29px">4</td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td></tr></tbody></table>
+  <br>
+    <table class="thin-table" style="table-layout:fixed;text-align:center"><tbody><tr>
+    </td></tr><tr><td style="height:29px">5</td><td style="height:29px"></td></td></tr></tbody></table>
+
+
+    
+</div> <p>In active first stage, plot ‘X’ to
+record cervical dilatation. Alert
+triggered when lag time for
+current cervical dilatation is
+exceeded with no progress. In
+second stage, insert ‘P’ to indicate
+when pushing begins.</p>
+<br><br>
+
+
+
+ <table class="thin-table" style="table-layout:fixed;text-align:center">
+            <tbody><tr><td style="height:29px">6</td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+                <tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr><tr></tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr> <tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr></tbody></table>
+
+
+
+
+ <table class="thin-table" style="table-layout:fixed;text-align:center">
+            <tbody><tr><td style="height:29px">7</td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr>
+              <tr ><td style="height:29px;width:20px;"></td><td style="height:29px " ></td><td style="height:29px"></td>
+               
+                <tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr></tbody></table>
+
+         <table class="thin-table" style="table-layout:fixed;text-align:center">
+            <tbody><tr><td style="height:29px">7</td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr>
+              <tr ><td style="height:29px"></td><td style="height:29px " ></td><td style="height:29px"></td>
+               
+                <tr><td style="height:29px"></td><td style="height:29px"></td><td style="height:29px"></td>
+              </tr></tbody></table>
+
+             </div>
+    </div>
+    
+    <!-- Bottom instructions -->
+    <div class="instructions">
+      INSTRUCTIONS: Circle any observation meeting the criteria in the 'ALERT' column. Alert the senior midwife or doctor and record the assessment and action taken. Use the shared decision making section for care planning and signatures.
+    </div>
+
+  </div>
+</body>
+</html>
