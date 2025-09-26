@@ -935,7 +935,7 @@
                 </div>
                 <div class="row ml-3">
                 <div class="row ml-3">
-                  <div class="col-12" style="border:3px solid #000;">
+                  <div class="col-12 border-0 mt-2" style="border:3px solid #000;">
                     <table class="table table-bordered border border-dark antenatal-table">
                       <thead>
                         <tr>
