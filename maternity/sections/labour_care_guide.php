@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -1161,7 +1162,7 @@ preparedness</div>
                  
                  <div class="row ml-3" >
                   <div class="col-4 border-0" style="border:3px solid #000;">Presence of danger signs?  </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Yes No If yes, list:</div>
+                  <div class="col-3 border-0" style="border:3px solid #000;">Yes ☐ No ☐ If yes, list:</div>
                   <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
                 </div>
                  <div style=" width: 100%; border:1px solid #000;  "></div>
@@ -1199,7 +1200,7 @@ preparedness</div>
                 
                   <div class="row ml-3">
                   <div class="col-5 border-0" style="border:3px solid #000;">Voiding without difficulty? Yes☐ </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;"> No Urinary incontinence? Yes☐ No☐ </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;"> No ☐ Urinary incontinence? Yes☐ No☐ </div>
                 </div> 
 
                   <div class="row ml-3">
@@ -1232,7 +1233,7 @@ preparedness</div>
 
               <div class="row ml-3">
                   <div class="col-5 border-0" style="border:3px solid #000;"> Woman bonding well with her </div>
-                <div class="col-5 border-0" style="border:3px solid #000;"> baby? Yes No</div> 
+                <div class="col-5 border-0" style="border:3px solid #000;"> baby? Yes ☐ No ☐</div> 
               </div>
  <div class="row ml-3">
                   <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
@@ -1241,23 +1242,88 @@ preparedness</div>
 
               <div class="row ml-3">
                   <div class="col-5 border-0" style="border:3px solid #000;"> Woman able and confident to </div>
-                <div class="col-5 border-0" style="border:3px solid #000;"> care for herself? Yes No</div> 
+                <div class="col-5 border-0" style="border:3px solid #000;"> care for herself? Yes ☐ No ☐</div> 
               </div>
                <div class="row ml-3">
                   <div class="col-5 border-0" style="border:3px solid #000;"> Woman has a social network </div>
                 <div class="col-5 border-0" style="border:3px solid #000;">able to assist her in the home?</div> 
-                                <div class="col-2 border-0" style="border:3px solid #000;">Yes No</div>
+                                <div class="col-2 border-0" style="border:3px solid #000;">Yes ☐ No ☐</div>
               </div>
 
  <div class="row ml-3">
                   <div class="col-4 border-0" style="border:3px solid #000;"> HIV catch-up negative  </div>
-                <div class="col-4 border-0" style="border:3px solid #000;">/ positive  RPR catch-up </div> 
+                <div class="col-4 border-0" style="border:3px solid #000;">/ positive  ☐ RPR catch-up </div> 
                                 <div class="col-3 border-0" style="border:3px solid #000;">negative/ positive</div>
               </div>
 
 
+ <div class="row ml-3">
+   <div class="col-6 border-0" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
+              </div>
+ <div class="row ml-3">
+   <div class="col-6 border-0" style="border:3px solid #000;"> ☐ FP method received: Yes ☐ No ☐</div>
+<div class="col-6 border-0" style="border:3px solid #000;"> Method: ________________________</div>
+              </div>
+
+
+<div class="row ml-3">
+   <div class="col-6 border-0" style="border:3px solid #000;"> ☐ Iron/Folate __ tablets __x/day</div>
+<div class="col-6 border-0" style="border:3px solid #000;"></div>
+              </div>
+<div class="row ml-3">
+   <div class="col-11 border-0" style="border:3px solid #000;">Advice on:  ☐Local cooling for perineal pain relief  ☐Oral analgesia for </div>
+<div class="col-11 border-0" style="border:3px solid #000;">perineal pain relief  ☐Pharmacological relief of pain due to uterine </div>
+<div class="col-11 border-0" style="border:3px solid #000;">cramping/involution  ☐Non-pharmacological interventions to treat  </div>
+<div class="col-11 border-0" style="border:3px solid #000;">postpartum breast engorgement  ☐Non-pharmacological interventions to   </div>
+<div class="col-11 border-0" style="border:3px solid #000;">prevent postpartum mastitis  ☐Prevention of postpartum constipation </div> 
+<div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div> 
+ <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>
+ <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>        
+</div>
+<div class="row ml-3">
+   <div class="col-6 border-0" style="border:3px solid #000;">Baby</div>
+<div class="col-6 border-0" style="border:3px solid #000;"></div>
+              </div>
+              <div class="row ml-3">
+   <div class="col-13 border-0" style="border:3px solid #000;">Presence of danger signs? Yes No If yes, list: ____________________
+___________________________
+</div>
+<div class="col-13 border-0" style="border:3px solid #000;">Under treatment for a complication? Yes No If yes, has the condition
+ stabilized? Yes No</div>
+
+ <div class="col-13 border-0" style="border:3px solid #000;">medications? Yes No If yes, can medications be
+ continued at home? Yes No</div>
+  <div class="col-13 border-0" style="border:3px solid #000;">T°____; HR _____bpm; Respirations _____bpm; Weight: _________kg</div>
+
+              <div class="col-13 border-0" style="border:3px solid #000;">Skin colour: _________________________________________</div>
+            <div class="col-13 border-0" style="border:3px solid #000;">Movement and tone: _________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;">Cord appearance: _________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;">Any abnormalities? Yes No If yes, describe:_________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;">Passing urine? Yes No / Passing stool? Yes No</div>
 
             </div>
+            <div class="row ml-3">
+   <div class="col-6 border-0" style="border:3px solid #000;">Screening:</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> Screened negative / positive for abnormalities of the eye</div>
+<div class="col-13 border-0" style="border:3px solid #000;">  Screened negative / positive for hearing impairment,</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> Screened negative / positive for hyperbilirubinaemia by transcutaneous
+bilirubinometer (TcB)
+</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> Mother/Parents able and confident to care for the baby? Yes No</div>
+              </div>
+
+<div class="row ml-3">
+   <div class="col-6 border-0" style="border:3px solid #000;">Prevention/Treatment/Referral:
+</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> ___________________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> ___________________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> __________________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;"> __________________________________________________</div>
+<div class="col-13 border-0" style="border:3px solid #000;">Next postnatal care visit appointment date:_____/_____ /</div>
+<div class="col-13 border-0" style="border:3px solid #000;">Name of healthcare provider </div> 
+<div class="col-13 border-0" style="border:3px solid #000;">signing the discharge form: __________</div>              
+</div>
+
           </div>
         </div>
       </div>
