@@ -80,3 +80,56 @@ function getdecent()
 {
     return true;
 }
+
+function getnewborn_checkbox($column,$client_id, $date)
+{ // conditions for checking if skin to skin isn't null in maternal_records
+//if null display emoji with check box empty else checked
+
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in maternal_records
+    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }  
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id, $date]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && $row[$column] === 'Y' || $row[$column] === 'P') {
+        echo '✅'; // Skin to skin is not null
+    }else {
+        echo '☐'; // Skin to skin is null
+    } 
+
+
+}
+function getnewborn_checkbox_no($column,$client_id, $date)
+{ // conditions for checking if skin to skin isn't null in maternal_records
+//if null display emoji with check box empty else checked
+
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in maternal_records
+    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }  
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id, $date]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && $row[$column] === 'N') {
+        echo '❌'; // Skin to skin is not null
+    }else {
+        echo '☐'; // Skin to skin is null
+    } 
+
+
+}
