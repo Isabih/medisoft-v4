@@ -889,7 +889,7 @@ when pushing begins.</p>
                 <div class="col-4 border-0" style="border:3px solid #000;">GA:</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">Born alive ☐ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Born alive <?php getnewborn_option('newborn_status',1,$client_id,$date);?> </div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth ☐  </div>
                 <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs ☐ </div>
               </div>
