@@ -76,6 +76,7 @@ $date      = $_GET['date'] ?? date('Y-m-d');
             <label for="status">État du nouveau-né / Newborn status</label>
             <!-- <input type="text" id="status" name="status" placeholder="e.g., Stable, Critical" required> -->
              <select id="status" name="status" required>
+              <option value="" disabled selected>-- Select Status --</option>
               <option value="1">live birth</option>
               <option value="2">fresh stillbirth</option>
               <option value="3">macerated stillbirth</option>
