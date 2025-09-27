@@ -1133,8 +1133,7 @@ preparedness</div>
 
                 <div class="row ml-3">
                   <div class="col-4 border-0" style="border:3px solid #000;">Discharge:</div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Date:  ___/___/_____
-</div>
+                  <div class="col-3 border-0" style="border:3px solid #000;">Date:  ___/___/_____</div>
                   <div class="col-4 border-0" style="border:3px solid #000;">Time:  ___/___/_____
 </div>
                 </div>
@@ -1143,9 +1142,9 @@ preparedness</div>
                   
                 </div>
                 <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">HIV status:</div>
+                  <div class="col-4 border-0" style="border:3px solid #000;">HIV status:</div><br>
                   <div class="col-3 border-0" style="border:3px solid #000;">negative / positive on</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;"> ___/___/_____</div>
+                  <div class="col-3 border-0" style="border:3px solid #000;"> ___/___/_____</div>
                 </div>
 
                   <div class="row ml-3">
@@ -1153,27 +1152,111 @@ preparedness</div>
                   <div class="col-3 border-0" style="border:3px solid #000;">negative / positive on</div>
                   <div class="col-4 border-0" style="border:3px solid #000;"> ___/___/_____</div>
                 </div>
+              
                  <div class="row ml-3">
                   <div class="col-4 border-0" style="border:3px solid #000;">Haemoglobin </div>
                   <div class="col-3 border-0" style="border:3px solid #000;"> _____g/dL on</div>
                   <div class="col-4 border-0" style="border:3px solid #000;"> ___/___/_____</div>
                 </div>
-                 <div class="row ml-3">
+                 
+                 <div class="row ml-3" >
                   <div class="col-4 border-0" style="border:3px solid #000;">Presence of danger signs?  </div>
                   <div class="col-3 border-0" style="border:3px solid #000;">Yes No If yes, list:</div>
                   <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
                 </div>
+                 <div style=" width: 100%; border:1px solid #000;  "></div>
                  <div class="row ml-3">
-                   <div class="col-4 border-0" style="border:3px solid #000;"> ____________________________  </div>
                   <div class="col-4 border-0" style="border:3px solid #000;">Under treatment for a complication?  </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Yes No  If yes, has her condition stabilized? Yes No</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">T°____; Pulse _____bpm; Respirations _____bpm; BP _____/_____mmHg
-</div>
-  <div class="col-4 border-0" style="border:3px solid #000;">
-Conjunctival / palmar pallor: Yes No
-  </div>
+                  <div class="col-3 border-0" style="border:3px solid #000;">Yes☐ No☐  If yes,</div>
+                           <div class="col-4 border-0" style="border:3px solid #000;"> has her condition stabilized? Yes☐ No☐ </div>
                 </div>
+                 <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">T°____; Pulse _____bpm;  </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">; Respirations_____bpm;BP _____/_____mmHg </div>
+                </div>
+          <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Conjunctival / palmar pallor: </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;"> Yes☐ No☐  </div>
+                </div>       
+  <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Breasts:  </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">  __________________________________________</div>
+                </div>       
+
+  <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Uterine height:   </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">  __________________________________________</div>
+                </div>       
+
+ <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Uterine tone:   </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">  __________________________________________</div>
+                </div> 
+                <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Uterine tenderness? </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">  Yes☐ No☐</div>
+                </div> 
+                
+                  <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Voiding without difficulty? Yes☐ </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;"> No Urinary incontinence? Yes☐ No☐ </div>
+                </div> 
+
+                  <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Bowel function normal? Yes☐  </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;"> No☐ Fecal incontinence? Yes☐ No☐ </div>
+                </div> 
+ <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Perineum:  </div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">_________________________________________ </div>
+                </div>
+
+<div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Lochia: Colour</div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">__________; Odour __________; Amount __________</div>
+                </div> 
+
+                <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Caesarean incision/genital tears:</div>
+                  <div class="col-7 border-0" style="border:3px solid #000;">______________________________</div>
+                </div> 
+
+                <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;">Screening:</div>
+                </div> 
+  <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
+                <div class="col-5 border-0" style="border:3px solid #000;">for postpartum depression and </div>
+              <div class="col-2 border-0" style="border:3px solid #000;">anxiety</div> 
+              </div>
+
+              <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;"> Woman bonding well with her </div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> baby? Yes No</div> 
+              </div>
+ <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> for substance use</div> 
+              </div>
+
+              <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;"> Woman able and confident to </div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> care for herself? Yes No</div> 
+              </div>
+               <div class="row ml-3">
+                  <div class="col-5 border-0" style="border:3px solid #000;"> Woman has a social network </div>
+                <div class="col-5 border-0" style="border:3px solid #000;">able to assist her in the home?</div> 
+                                <div class="col-2 border-0" style="border:3px solid #000;">Yes No</div>
+              </div>
+
+ <div class="row ml-3">
+                  <div class="col-4 border-0" style="border:3px solid #000;"> HIV catch-up negative  </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">/ positive  RPR catch-up </div> 
+                                <div class="col-3 border-0" style="border:3px solid #000;">negative/ positive</div>
+              </div>
+
+
+
             </div>
           </div>
         </div>
