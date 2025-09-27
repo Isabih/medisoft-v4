@@ -1,2 +1,82 @@
 <?php
 
+function getsupportivecare($column, $client_id, $date)
+{
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in maternal_records
+    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }
+
+    $query = "SELECT $column FROM maternal_records 
+              WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id, $date]);
+
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ? $row[$column] : 'ntacyo';
+}
+
+
+function getbaby(int|string $column, int|string $client_id, string $date): string
+{
+    require_once __DIR__ . '/../../link2.php';
+
+    $database = new Database();
+    $link = $database->connect();
+    try {
+        // verify the column exists in maternal_records
+        $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+        $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        if (!in_array($column, $columns)) {
+            throw new Exception("Invalid column name: " . $column);
+        }
+
+        // ✅ Prepare query (adjust table name to yours, e.g. labour_care, baby_monitoring…)
+        $sql = "SELECT $column FROM maternal_records WHERE client_id = :client_id AND DATE(created_at) = :date LIMIT 1";
+
+        $stmt = $link->prepare($sql);
+        $stmt->execute([
+            ':client_id' => $client_id,
+            ':date'      => $date
+        ]);
+
+        $value = $stmt->fetchColumn();
+
+        return $value !== false ? htmlspecialchars($value) : '';
+    } catch (Exception $e) {
+        return ''; // You might log $e->getMessage() for debugging
+    }
+}
+
+function getwomen()
+{
+    return true;
+}
+
+function getlaborprogress()
+{
+    return true;
+}
+
+function getvitals()
+{
+    return true;
+}
+
+function getcervix()
+{
+    return true;
+}
+
+function getdecent()
+{
+    return true;
+}

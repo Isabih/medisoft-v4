@@ -96,7 +96,9 @@
 
 <body>
   <div class="container-fluid p-5">
-
+    <?php
+    include '../php/labour_care.php'
+    ?>
     <div class="card border-0">
       <div class="row">
         <div class="col-2 border border-dark ">
@@ -241,12 +243,18 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function supportive_care($name, $initial = '')
-              { ?>
+              <?php
+              $client_id = $_GET['client_id'] ?? ''; // Example client ID
+              $date = date('Y-m-d'); // Example date
+              function supportive_care($name, $initial = '', $column, $client_id, $date)
+              {
+
+
+              ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td></td>
+                  <td><?php echo getsupportivecare( $column, $client_id, $date) ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -261,9 +269,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief', 'N');
-              supportive_care('Oral fluid', 'N');
-              supportive_care('Posture', 'SP');
+              supportive_care('Pain relief', 'N', 'weight', $client_id, $date);
+              supportive_care('Oral fluid', 'N', 'gestity', $client_id, $date);
+              supportive_care('Posture', 'SP', 'parity', $client_id, $date);
               ?>
             </tbody>
           </table>
@@ -297,8 +305,9 @@
               <tr>
                 <td rowspan="6"><span class="rotate-text">Baby</span></td>
                 <td>Baseline FHR</td>
-                <td><110, ≥160 </td>
-                <td></td>
+                <td>
+                  <=110, ≥160 </td>
+                <td><?php echo getbaby( 'cs_count', $client_id, $date) ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -311,12 +320,15 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function baby($name, $initial = '')
-              { ?>
+              <?php
+              function baby($name, $initial = '', $column, $client_id, $date)
+              {
+
+              ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td></td>
+                  <td><?php echo getbaby( $column, $client_id, $date) ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -331,11 +343,13 @@
                 </tr>
               <?php
               }
-              baby('FHR deceleration', 'L');
-              baby('Amniotic fluid', 'M+++, B');
-              baby('Fetal position', 'P, T');
-               baby('Caput', '+++');
-                baby('Moulding', '+++');
+
+              // Example usage
+              baby('FHR deceleration', 'L', 'cs_count', $client_id, $date);
+              baby('Amniotic fluid', 'M+++, B', 'prolonged_labour', $client_id, $date);
+              baby('Fetal position', 'P, T', 'pregnancy_term', $client_id, $date);
+              baby('Caput', '+++', 'provider', $client_id, $date);
+              baby('Moulding', '+++', 'complications', $client_id, $date);
               ?>
             </tbody>
           </table>
@@ -349,7 +363,7 @@
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
-                  
+
                 </tr>
               <?php
               }
@@ -702,8 +716,8 @@ when pushing begins.</p>
                 </tr>
               <?php
               }
-              supportive_care('Medicine', '');
-              supportive_care('IV fluids', '');
+              medicament('Medicine', '');
+              medicament('IV fluids', '');
               
               ?>
             </tbody>
@@ -772,8 +786,8 @@ when pushing begins.</p>
                 </tr>
               <?php
               }
-              supportive_care('PLAN', '');
-              supportive_care('INITIALS', '');
+              shared_decision('PLAN', '');
+              shared_decision('INITIALS', '');
               
               ?>
             </tbody>
@@ -815,7 +829,7 @@ when pushing begins.</p>
                  <div class="col-3 border-0 " style="border:3px solid #000;">☐Vacuum-assisted birth</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0 h6" style="border:3px solid #000; fa">Conducted by</div>
+                <div class="col-4 border-0 h6" style="border:3px solid #000; ">Conducted by</div>
                 <div class="col-3 border-0" style="border:3px solid #000;">_________________________________________</div>
                 <div class="col-4 border-0" style="border:3px solid #000;">Obstetrician / Midwife/ Nurse /Other</div>
               </div>
@@ -876,7 +890,7 @@ when pushing begins.</p>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Born alive ☐ Stillbirth</div>
-                <div class="col-3 border-0" style="border:3px solid #000;">h ☐ </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">h ☐  ✅ </div>
                 <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs ☐ </div>
               </div>
               <div class="row ml-3">
