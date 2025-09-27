@@ -884,13 +884,13 @@ when pushing begins.</p>
             </div>
             <div class="p-3" style="width: 35%; border:3px solid #000;">
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">NEWBORN </div>
+                <div class="col-4 border-0 h6" style="border:3px solid #000;">NEWBORN </div>
                 <div class="col-3 border-0" style="border:3px solid #000;">LMP</div>
                 <div class="col-4 border-0" style="border:3px solid #000;">GA:</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">Born alive ☐ Stillbirth</div>
-                <div class="col-3 border-0" style="border:3px solid #000;">h ☐  ✅ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Born alive ☐ </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth ☐  </div>
                 <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs ☐ </div>
               </div>
               <div class="row ml-3">
@@ -915,8 +915,8 @@ when pushing begins.</p>
               </div>
               <div class="row ml-3">
                 <div class="col-6 border-0" style="border:3px solid #000;">Skin to skin initiated immediately for at least 1 hr</div>
-                <div class="col-2 border-0" style="border:3px solid #000;">Yes ☐</div>
-                <div class="col-2 border-0" style="border:3px solid #000;">No ☐</div>
+                <div class="col-2 border-0" style="border:3px solid #000;">Yes <?php getnewborn_checkbox('skin_to_skin',$client_id,$date);?></div>
+                <div class="col-2 border-0" style="border:3px solid #000;">No <?php getnewborn_checkbox_no('skin_to_skin',$client_id,$date);?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0"  style="border:3px solid #000;">Breastfeeding initiated within the first hour:</div>
