@@ -55,32 +55,6 @@ function getbaby(int|string $column, int|string $client_id, string $date): strin
         return ''; // You might log $e->getMessage() for debugging
     }
 }
-
-function getwomen()
-{
-    return true;
-}
-
-function getlaborprogress()
-{
-    return true;
-}
-
-function getvitals()
-{
-    return true;
-}
-
-function getcervix()
-{
-    return true;
-}
-
-function getdecent()
-{
-    return true;
-}
-
 function getnewborn_checkbox($column,$client_id, $date)
 { // conditions for checking if skin to skin isn't null in maternal_records
 //if null display emoji with check box empty else checked
