@@ -1,0 +1,82 @@
+    body {
+      font-size: 0.85rem;
+      background: #fff;
+      color: #000;
+    }
+
+    .card {
+      border: 1px solid #000;
+      border-radius: 0;
+      margin-bottom: 1rem;
+    }
+
+    .card-header {
+      font-weight: bold;
+      background: #fff;
+      color: #000;
+      border-bottom: 1px solid #000;
+    }
+
+    .line-field {
+      border-bottom: 1px solid #000;
+      min-height: 18px;
+      margin-bottom: 6px;
+    }
+
+    .antenatal-table th,
+    .antenatal-table td {
+      vertical-align: middle;
+      font-size: 12px;
+    }
+
+    .antenatal-table th,
+    .antenatal-table td {
+      vertical-align: middle;
+      font-size: 12px;
+    }
+
+    .rotate-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+
+    .black-cell {
+      background-color: black;
+    }
+
+    .health-edu-table th,
+    .health-edu-table td {
+      vertical-align: middle;
+      font-size: 12px;
+    }
+
+    /* Remove bottom border for tbody td in first col Hours */
+    .antenatal-table tbody td {
+      border-bottom: none !important;
+      position: relative;
+      /* needed for notification positioning */
+    }
+
+    /* Add notification number in top-right corner */
+    .antenatal-table tbody td::after {
+      content: attr(data-badge);
+      /* each cell can have a number */
+      position: absolute;
+      top: 12px;
+      right: -16px;
+      font-size: 16px;
+      font-weight: bold;
+      background: white;
+      color: black;
+      border-radius: 50%;
+      width: 46px;
+      height: 26px;
+      text-align: center;
+      line-height: 26px;
+    }
+
+    /* Remove badge if no number */
+    .antenatal-table tbody td:not([data-badge])::after {
+      content: none;
+    }
