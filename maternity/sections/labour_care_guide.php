@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -254,7 +253,7 @@
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td><?php echo getsupportivecare( $column, $client_id, $date) ?></td>
+                  <td><?php echo getsupportivecare($column, $client_id, $date) ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -307,7 +306,7 @@
                 <td>Baseline FHR</td>
                 <td>
                   <=110, ≥160 </td>
-                <td><?php echo getbaby( 'cs_count', $client_id, $date) ?></td>
+                <td><?php echo getbaby('cs_count', $client_id, $date) ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -328,7 +327,7 @@
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td><?php echo getbaby( $column, $client_id, $date) ?></td>
+                  <td><?php echo getbaby($column, $client_id, $date) ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -386,7 +385,8 @@
               <tr>
                 <td rowspan="8"><span class="rotate-text">Women</span></td>
                 <td>Pulse</td>
-                <td><60, ≥120 </td>
+                <td>
+                  <60, ≥120 </td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -447,10 +447,10 @@
               women_sec();
               women_sec();
               women_sec();
-               women_sec();
-                women_sec();
-                 women_sec();
-                  women_sec();
+              women_sec();
+              women_sec();
+              women_sec();
+              women_sec();
               ?>
             </tbody>
           </table>
@@ -567,8 +567,8 @@
               labour_two('9', '≥ 2h');
               labour_two('8', '≥ 2.5h');
               labour_two('7', '≥ 3h');
-               labour_two('6', '≥ 5h');
-                labour_two('5', '≥ 6h');
+              labour_two('6', '≥ 5h');
+              labour_two('5', '≥ 6h');
               ?>
             </tbody>
           </table>
@@ -586,17 +586,17 @@
               <?php
               }
               labour_two_sec();
-              
+
               ?>
             </tbody>
           </table>
           <p>In active first stage, plot ‘X’ to
-record cervical dilatation. Alert
-triggered when lag time for
-current cervical dilatation is
-exceeded with no progress. In
-second stage, insert ‘P’ to indicate
-when pushing begins.</p>
+            record cervical dilatation. Alert
+            triggered when lag time for
+            current cervical dilatation is
+            exceeded with no progress. In
+            second stage, insert ‘P’ to indicate
+            when pushing begins.</p>
         </div>
       </div>
       <div class="row">
@@ -718,7 +718,7 @@ when pushing begins.</p>
               }
               medicament('Medicine', '');
               medicament('IV fluids', '');
-              
+
               ?>
             </tbody>
           </table>
@@ -738,7 +738,7 @@ when pushing begins.</p>
               supportive_care_sec();
               supportive_care_sec();
               supportive_care_sec();
-              
+
               ?>
             </tbody>
           </table>
@@ -788,7 +788,7 @@ when pushing begins.</p>
               }
               shared_decision('PLAN', '');
               shared_decision('INITIALS', '');
-              
+
               ?>
             </tbody>
           </table>
@@ -824,9 +824,9 @@ when pushing begins.</p>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0 h6" style="border:3px solid #000;">Mode of childbirth:</div>
-                <div class="col-3 border-0 "  style="border:3px solid #000;">Spontaneous vaginal birth </div>
+                <div class="col-3 border-0 " style="border:3px solid #000;">Spontaneous vaginal birth </div>
                 <div class="col-2  border-0 " style="border:3px solid #000;">☐Cesarean birth</div>
-                 <div class="col-3 border-0 " style="border:3px solid #000;">☐Vacuum-assisted birth</div>
+                <div class="col-3 border-0 " style="border:3px solid #000;">☐Vacuum-assisted birth</div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0 h6" style="border:3px solid #000; ">Conducted by</div>
@@ -842,8 +842,8 @@ when pushing begins.</p>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Placenta delivery:</div>
                 <div class="col-2 border-0" style="border:3px solid #000;"> Time:___:___</div>
-                <div class="col-3 border-0"style="border:3px solid #000;">Spontaneous ☐ Manual removal ☐</div>
-                <div class="col-3 border-0"style="border:3px solid #000;">Complete ☐ Incomplete ☐</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Spontaneous ☐ Manual removal ☐</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Complete ☐ Incomplete ☐</div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Fundus of uterus firmly contracted:</div>
@@ -861,7 +861,7 @@ when pushing begins.</p>
                 <div class="col-4 border-0" style="border:3px solid #000;">☐ 3rd degree ☐ 4th degree ☐ Episiotomy ☐</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style= "border:3px solid #000;">Repaired by: _____________________</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Repaired by: _____________________</div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Complications:</div>
@@ -889,44 +889,44 @@ when pushing begins.</p>
                 <div class="col-4 border-0" style="border:3px solid #000;">GA:</div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">Born alive <?php getnewborn_option('newborn_status',1,$client_id,$date);?> </div>
-                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth <?php getnewborn_option('newborn_status',2,$client_id,$date);?>  </div>
-                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs <?php getnewborn_option('newborn_status',3,$client_id,$date);?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Born alive <?php getnewborn_option('newborn_status', 1, $client_id, $date); ?> </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth <?php getnewborn_option('newborn_status', 2, $client_id, $date); ?> </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs <?php getnewborn_option('newborn_status', 3, $client_id, $date); ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-5 border-0" style="border:3px solid #000;">Time the umbilical cord was cut:</div>
-                
+
 
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min <?php getinput('apgar1',$client_id,$date)?></div>
-                <div class="col-3 border-0" style="border:3px solid #000;"> 5 min <?php getinput('apgar5',$client_id,$date)?></div>
-                <div class="col-4 border-0" style="border:3px solid #000;">10 min <?php getinput('apgar10',$client_id,$date)?> </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min <?php getinput('apgar1', $client_id, $date) ?></div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> 5 min <?php getinput('apgar5', $client_id, $date) ?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">10 min <?php getinput('apgar10', $client_id, $date) ?> </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation:</div>
-                <div class="col-5 border-0" style="border:3px solid #000;">None ☐ Stimulation</div>
-                <div class="col-3 border-0" style="border:3px solid #000;"> ☐ Bag & mask ☐</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation: None <?php getnewborn_option('resuscitated', 'none', $client_id, $date); ?> </div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> Stimulation <?php getnewborn_option('resuscitated', 'stimulation', $client_id, $date); ?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Bag&mask <?php getnewborn_option('resuscitated', 'bag&mask', $client_id, $date); ?></div>
               </div>
               <div class="row ml-3 ">
                 <div class="col-4 border-0" style="border:3px solid #000;">Gender</div>
-                <div class="col-3 border-0" style="border:3px solid #000;">Male <?php getnewborn_option('newborn_sex','M',$client_id,$date);?> Female <?php getnewborn_option('newborn_sex','F',$client_id,$date);?></div>
-                <div class="col-4 border-0" style="border:3px solid #000;">Weight: <?php getinput('birth_weight',$client_id,$date)?></div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Male <?php getnewborn_option('newborn_sex', 'M', $client_id, $date); ?> Female <?php getnewborn_option('newborn_sex', 'F', $client_id, $date); ?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Weight: <?php getinput('birth_weight', $client_id, $date) ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-6 border-0" style="border:3px solid #000;">Skin to skin initiated immediately for at least 1 hr</div>
-                <div class="col-2 border-0" style="border:3px solid #000;">Yes <?php getnewborn_option('skin_to_skin','Y',$client_id,$date);?></div>
-                <div class="col-2 border-0" style="border:3px solid #000;">No <?php getnewborn_option('skin_to_skin','N',$client_id,$date);?></div>
+                <div class="col-2 border-0" style="border:3px solid #000;">Yes <?php getnewborn_option('skin_to_skin', 'Y', $client_id, $date); ?></div>
+                <div class="col-2 border-0" style="border:3px solid #000;">No <?php getnewborn_option('skin_to_skin', 'N', $client_id, $date); ?></div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0"  style="border:3px solid #000;">Breastfeeding initiated within the first hour:</div>
-                <div class="col-3 border-0" style="border:3px solid #000;">Yes ☐</div>
-                <div class="col-4 border-0" style="border:3px solid #000;">No ☐</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Breastfeeding initiated within the first hour:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Yes <?php getnewborn_option('breastfed_within_hour', 'Y', $client_id, $date); ?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">No <?php getnewborn_option('breastfed_within_hour', 'N', $client_id, $date); ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Congenital malformation(s):</div>
-                <div class="col-3 border-0" style="border:3px solid #000;"> ___________________ </div>
-                <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> Yes <?php getnewborn_option('congenital_malformations', 'Y', $client_id, $date); ?> </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> No<?php getnewborn_option('congenital_malformations', 'N', $client_id, $date); ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">BCG : __/__ Polio: __/_</div>
@@ -945,58 +945,58 @@ when pushing begins.</p>
               <div class="p-3" style="width: 100%; border:1px solid #000;">
                 <div class="row ml-3">
                   <div class="col-4 border-0" style="border:3px solid #000;">PPH diagnosis: </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Date: __/__  </div>
+                  <div class="col-3 border-0" style="border:3px solid #000;">Date: __/__ </div>
                   <div class="col-4 border-0" style="border:3px solid #000;">Time: __/__ </div>
                 </div>
                 <div class="row ml-3">
-                <div class="row ml-3">
-                  <div class="col-12 border-0 mt-2" style="border:3px solid #000;">
-                    <table class="table table-bordered border border-dark antenatal-table">
-                      <thead>
-                        <tr>
-                          <td class="text-center"> Bleeding and its causes </td>
-                          <td class="text-center"> Uterine atony ☐ </td>
-                          <td class="text-center"> Retained Placenta ☐ </td>
-                          <td class="text-center"> Tear ☐ </td>
-                          <td class="text-center"> Blood clotting disorder ☐ </td>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <?php function post_partum()
-                        { ?>
+                  <div class="row ml-3">
+                    <div class="col-12 border-0 mt-2" style="border:3px solid #000;">
+                      <table class="table table-bordered border border-dark antenatal-table">
+                        <thead>
                           <tr>
-                             <td>
-                Interventions for all cases:<br>
-                Uterine massage ☐<br>
-                IV access ☐<br>
-                10 IU oxytocin/500 mL ☐<br>
-                20 IU oxytocin/1L ☐<br>
-                TXA 1g IV (1st dose IF <3h since childbirth) ☐
-              </td>
-                            <td> 1. Massage ☐<br>
-                2. Uterotonics ☐<br>
-                3. IV fluids ☐<br>
-                4. Bimanual compression ☐<br>
-                5. Aortic compression ☐<br>
-                6. UBT ☐<br>
-                7. Others ☐<br>
-                8. Surgery ☐</td>
-                            <td>1. Manual removal ☐<br>
-                2. Surgical removal ☐</td>
-                            <td>1. Repair ☐</td>
-                            <td>Blood transfusion ☐</td>
-                           
-                            
+                            <td class="text-center"> Bleeding and its causes </td>
+                            <td class="text-center"> Uterine atony ☐ </td>
+                            <td class="text-center"> Retained Placenta ☐ </td>
+                            <td class="text-center"> Tear ☐ </td>
+                            <td class="text-center"> Blood clotting disorder ☐ </td>
                           </tr>
-                        <?php
-                        }
-                        post_partum();
-                       
-                        ?>
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          <?php function post_partum()
+                          { ?>
+                            <tr>
+                              <td>
+                                Interventions for all cases:<br>
+                                Uterine massage ☐<br>
+                                IV access ☐<br>
+                                10 IU oxytocin/500 mL ☐<br>
+                                20 IU oxytocin/1L ☐<br>
+                                TXA 1g IV (1st dose IF <3h since childbirth) ☐
+                                  </td>
+                              <td> 1. Massage ☐<br>
+                                2. Uterotonics ☐<br>
+                                3. IV fluids ☐<br>
+                                4. Bimanual compression ☐<br>
+                                5. Aortic compression ☐<br>
+                                6. UBT ☐<br>
+                                7. Others ☐<br>
+                                8. Surgery ☐</td>
+                              <td>1. Manual removal ☐<br>
+                                2. Surgical removal ☐</td>
+                              <td>1. Repair ☐</td>
+                              <td>Blood transfusion ☐</td>
+
+
+                            </tr>
+                          <?php
+                          }
+                          post_partum();
+
+                          ?>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
                 </div>
               </div>
               <div class="p-3" style="width: 100%; border:1px solid #000;">
@@ -1038,7 +1038,7 @@ when pushing begins.</p>
                         post_natal();
                         post_natal();
                         post_natal();
-                        post_natal(); 
+                        post_natal();
                         ?>
                       </tbody>
                     </table>
@@ -1054,7 +1054,7 @@ when pushing begins.</p>
                   <div class="col-3 border-0" style="border:3px solid #000;">☐ Resumption of sexual activity, safer sex</div>
                   <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
                 </div>
-                 <div class="row ml-3">
+                <div class="row ml-3">
                   <div class="col-4 border-0" style="border:3px solid #000;">☐ Nutrition</div>
                   <div class="col-3 border-0" style="border:3px solid #000;">☐ Lochia and involution</div>
                   <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
@@ -1106,243 +1106,243 @@ when pushing begins.</p>
                         post_natal1();
                         post_natal1();
                         post_natal1();
-                        post_natal1(); 
+                        post_natal1();
                         ?>
                       </tbody>
                     </table>
                   </div>
-                   <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">Counselled on:</div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">☐ Exclusive, responsive breastfeeding</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ Prevention of hypo- and hyperthermia</div>
-                   <div class="col-4 border-0" style="border:3px solid #000;">☐ Danger signs, emergency
-preparedness</div>
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ Hand washing, general hygiene </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">☐ Supine sleeping</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ Follow-up visits</div>
-                </div>
-                 <div class="row ml-3">
-                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Supine sleeping </div> 
+                  <div class="row ml-3">
+                    <div class="col-4 border-0" style="border:3px solid #000;">Counselled on:</div>
+                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Exclusive, responsive breastfeeding</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Prevention of hypo- and hyperthermia</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Danger signs, emergency
+                      preparedness</div>
+                  </div>
+                  <div class="row ml-3">
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Hand washing, general hygiene </div>
+                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Supine sleeping</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Follow-up visits</div>
+                  </div>
+                  <div class="row ml-3">
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Supine sleeping </div>
 
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ Cord care </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">☐ Whole body massage</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ Rest, help with care in the home</div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">☐ Danger signs, emergency preparedness</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">First PNC within 24 hrs: </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Visit time (baby):</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">__________________</div>
-                </div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Cord care </div>
+                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Whole body massage</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
+                  </div>
+                  <div class="row ml-3">
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Rest, help with care in the home</div>
+                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Danger signs, emergency preparedness</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
+                  </div>
+                  <div class="row ml-3">
+                    <div class="col-4 border-0" style="border:3px solid #000;">First PNC within 24 hrs: </div>
+                    <div class="col-3 border-0" style="border:3px solid #000;">Visit time (baby):</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">__________________</div>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div class="p-3" style="width: 35%; border:3px solid #000;">
 
-                <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">Discharge:</div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Date:  ___/___/_____</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;">Time:  ___/___/_____
-</div>
+              <div class="row ml-3">
+                <div class="col-4 border-0 h6" style="border:3px solid #000; ">Discharge:</div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Date: <?php getdates('discharge_date_mother', $client_id, $date) ?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Time: ___/___/_____
                 </div>
-                <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">Woman</div>
-                  
-                </div>
-                <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">HIV status:</div><br>
-                  <div class="col-3 border-0" style="border:3px solid #000;">negative / positive on</div>
-                  <div class="col-3 border-0" style="border:3px solid #000;"> ___/___/_____</div>
-                </div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-4 border-0 h6" style="border:3px solid #000;">Woman</div>
 
-                  <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">Syphilis status:</div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">negative / positive on</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;"> ___/___/_____</div>
-                </div>
-              
-                 <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">Haemoglobin </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;"> _____g/dL on</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;"> ___/___/_____</div>
-                </div>
-                 
-                 <div class="row ml-3" >
-                  <div class="col-4 border-0" style="border:3px solid #000;">Presence of danger signs?  </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Yes ☐ No ☐ If yes, list:</div>
-                  <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
-                </div>
-                 <div style=" width: 100%; border:1px solid #000;  "></div>
-                 <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;">Under treatment for a complication?  </div>
-                  <div class="col-3 border-0" style="border:3px solid #000;">Yes☐ No☐  If yes,</div>
-                           <div class="col-4 border-0" style="border:3px solid #000;"> has her condition stabilized? Yes☐ No☐ </div>
-                </div>
-                 <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">T°____; Pulse _____bpm;  </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">; Respirations_____bpm;BP _____/_____mmHg </div>
-                </div>
-          <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Conjunctival / palmar pallor: </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;"> Yes☐ No☐  </div>
-                </div>       
-  <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Breasts:  </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">  __________________________________________</div>
-                </div>       
+              </div>
+              <div class="row ml-3">
+                <div class="col-4 border-0" style="border:3px solid #000;">HIV status:</div><br>
+                <div class="col-3 border-0" style="border:3px solid #000;">negative / positive </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">On <?php getdates('arv_start_date', $client_id, $date) ?></div>
+              </div>
 
-  <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Uterine height:   </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">  __________________________________________</div>
-                </div>       
+              <div class="row ml-3">
+                <div class="col-4 border-0" style="border:3px solid #000;">Syphilis status:</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">negative / positive on</div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> On <?php getdates('arv_start_date', $client_id, $date) ?></div>
+              </div>
 
- <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Uterine tone:   </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">  __________________________________________</div>
-                </div> 
-                <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Uterine tenderness? </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">  Yes☐ No☐</div>
-                </div> 
-                
-                  <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Voiding without difficulty? Yes☐ </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;"> No ☐ Urinary incontinence? Yes☐ No☐ </div>
-                </div> 
+              <div class="row ml-3">
+                <div class="col-4 border-0" style="border:3px solid #000;">Haemoglobin </div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> _____g/dL on</div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> ___/___/_____</div>
+              </div>
 
-                  <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Bowel function normal? Yes☐  </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;"> No☐ Fecal incontinence? Yes☐ No☐ </div>
-                </div> 
- <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Perineum:  </div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">_________________________________________ </div>
-                </div>
+              <div class="row ml-3">
+                <div class="col-4 border-0" style="border:3px solid #000;">Presence of danger signs? </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Yes  <?php getnewborn_option('complications', 'positif', $client_id, $date); ?> No  <?php getnewborn_option('complications', 'negatif', $client_id, $date); ?> If yes, list:</div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> ___________________</div>
+              </div>
+              <div style=" width: 100%; border:1px solid #000;  "></div>
+              <div class="row ml-3">
+                <div class="col-4 border-0" style="border:3px solid #000;">Under treatment for a complication? </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Yes☐ No☐ If yes,</div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> has her condition stabilized? Yes☐ No☐ </div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">T°____; Pulse _____bpm; </div>
+                <div class="col-7 border-0" style="border:3px solid #000;">; Respirations_____bpm;BP _____/_____mmHg </div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Conjunctival / palmar pallor: </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> Yes☐ No☐ </div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Breasts: </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> __________________________________________</div>
+              </div>
 
-<div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Lochia: Colour</div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">__________; Odour __________; Amount __________</div>
-                </div> 
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Uterine height: </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> __________________________________________</div>
+              </div>
 
-                <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Caesarean incision/genital tears:</div>
-                  <div class="col-7 border-0" style="border:3px solid #000;">______________________________</div>
-                </div> 
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Uterine tone: </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> __________________________________________</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Uterine tenderness? </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> Yes☐ No☐</div>
+              </div>
 
-                <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;">Screening:</div>
-                </div> 
-  <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Voiding without difficulty? Yes☐ </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> No ☐ Urinary incontinence? Yes☐ No☐ </div>
+              </div>
+
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Bowel function normal? Yes☐ </div>
+                <div class="col-7 border-0" style="border:3px solid #000;"> No☐ Fecal incontinence? Yes☐ No☐ </div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Perineum: </div>
+                <div class="col-7 border-0" style="border:3px solid #000;">_________________________________________ </div>
+              </div>
+
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Lochia: Colour</div>
+                <div class="col-7 border-0" style="border:3px solid #000;">__________; Odour __________; Amount __________</div>
+              </div>
+
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Caesarean incision/genital tears:</div>
+                <div class="col-7 border-0" style="border:3px solid #000;">______________________________</div>
+              </div>
+
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;">Screening:</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
                 <div class="col-5 border-0" style="border:3px solid #000;">for postpartum depression and </div>
-              <div class="col-2 border-0" style="border:3px solid #000;">anxiety</div> 
+                <div class="col-2 border-0" style="border:3px solid #000;">anxiety</div>
               </div>
 
               <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;"> Woman bonding well with her </div>
-                <div class="col-5 border-0" style="border:3px solid #000;"> baby? Yes ☐ No ☐</div> 
+                <div class="col-5 border-0" style="border:3px solid #000;"> Woman bonding well with her </div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> baby? Yes ☐ No ☐</div>
               </div>
- <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
-                <div class="col-5 border-0" style="border:3px solid #000;"> for substance use</div> 
+              <div class="row ml-3">
+                <div class="col-5 border-0" style="border:3px solid #000;"> Screened negative / positive </div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> for substance use</div>
               </div>
 
               <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;"> Woman able and confident to </div>
-                <div class="col-5 border-0" style="border:3px solid #000;"> care for herself? Yes ☐ No ☐</div> 
-              </div>
-               <div class="row ml-3">
-                  <div class="col-5 border-0" style="border:3px solid #000;"> Woman has a social network </div>
-                <div class="col-5 border-0" style="border:3px solid #000;">able to assist her in the home?</div> 
-                                <div class="col-2 border-0" style="border:3px solid #000;">Yes ☐ No ☐</div>
-              </div>
-
- <div class="row ml-3">
-                  <div class="col-4 border-0" style="border:3px solid #000;"> HIV catch-up negative  </div>
-                <div class="col-4 border-0" style="border:3px solid #000;">/ positive  ☐ RPR catch-up </div> 
-                                <div class="col-3 border-0" style="border:3px solid #000;">negative/ positive</div>
-              </div>
-
-
- <div class="row ml-3">
-   <div class="col-6 border-0" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
-              </div>
- <div class="row ml-3">
-   <div class="col-6 border-0" style="border:3px solid #000;"> ☐ FP method received: Yes ☐ No ☐</div>
-<div class="col-6 border-0" style="border:3px solid #000;"> Method: ________________________</div>
-              </div>
-
-
-<div class="row ml-3">
-   <div class="col-6 border-0" style="border:3px solid #000;"> ☐ Iron/Folate __ tablets __x/day</div>
-<div class="col-6 border-0" style="border:3px solid #000;"></div>
-              </div>
-<div class="row ml-3">
-   <div class="col-11 border-0" style="border:3px solid #000;">Advice on:  ☐Local cooling for perineal pain relief  ☐Oral analgesia for </div>
-<div class="col-11 border-0" style="border:3px solid #000;">perineal pain relief  ☐Pharmacological relief of pain due to uterine </div>
-<div class="col-11 border-0" style="border:3px solid #000;">cramping/involution  ☐Non-pharmacological interventions to treat  </div>
-<div class="col-11 border-0" style="border:3px solid #000;">postpartum breast engorgement  ☐Non-pharmacological interventions to   </div>
-<div class="col-11 border-0" style="border:3px solid #000;">prevent postpartum mastitis  ☐Prevention of postpartum constipation </div> 
-<div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div> 
- <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>
- <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>        
-</div>
-<div class="row ml-3">
-   <div class="col-6 border-0" style="border:3px solid #000;">Baby</div>
-<div class="col-6 border-0" style="border:3px solid #000;"></div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> Woman able and confident to </div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> care for herself? Yes ☐ No ☐</div>
               </div>
               <div class="row ml-3">
-   <div class="col-13 border-0" style="border:3px solid #000;">Presence of danger signs? Yes No If yes, list: ____________________
-___________________________
-</div>
-<div class="col-13 border-0" style="border:3px solid #000;">Under treatment for a complication? Yes No If yes, has the condition
- stabilized? Yes No</div>
+                <div class="col-5 border-0" style="border:3px solid #000;"> Woman has a social network </div>
+                <div class="col-5 border-0" style="border:3px solid #000;">able to assist her in the home?</div>
+                <div class="col-2 border-0" style="border:3px solid #000;">Yes ☐ No ☐</div>
+              </div>
 
- <div class="col-13 border-0" style="border:3px solid #000;">medications? Yes No If yes, can medications be
- continued at home? Yes No</div>
-  <div class="col-13 border-0" style="border:3px solid #000;">T°____; HR _____bpm; Respirations _____bpm; Weight: _________kg</div>
+              <div class="row ml-3">
+                <div class="col-4 border-0" style="border:3px solid #000;"> HIV catch-up negative </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">/ positive ☐ RPR catch-up </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">negative/ positive</div>
+              </div>
 
-              <div class="col-13 border-0" style="border:3px solid #000;">Skin colour: _________________________________________</div>
-            <div class="col-13 border-0" style="border:3px solid #000;">Movement and tone: _________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;">Cord appearance: _________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;">Any abnormalities? Yes No If yes, describe:_________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;">Passing urine? Yes No / Passing stool? Yes No</div>
+
+              <div class="row ml-3">
+                <div class="col-6 border-0" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-6 border-0" style="border:3px solid #000;"> ☐ FP method received: Yes ☐ No ☐</div>
+                <div class="col-6 border-0" style="border:3px solid #000;"> Method: ________________________</div>
+              </div>
+
+
+              <div class="row ml-3">
+                <div class="col-6 border-0" style="border:3px solid #000;"> ☐ Iron/Folate __ tablets __x/day</div>
+                <div class="col-6 border-0" style="border:3px solid #000;"></div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-11 border-0" style="border:3px solid #000;">Advice on: ☐Local cooling for perineal pain relief ☐Oral analgesia for </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">perineal pain relief ☐Pharmacological relief of pain due to uterine </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">cramping/involution ☐Non-pharmacological interventions to treat </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">postpartum breast engorgement ☐Non-pharmacological interventions to </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">prevent postpartum mastitis ☐Prevention of postpartum constipation </div>
+                <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>
+                <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>
+                <div class="col-11 border-0" style="border:3px solid #000;"> ☐ ___________________________________________________________</div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-6 border-0" style="border:3px solid #000;">Baby</div>
+                <div class="col-6 border-0" style="border:3px solid #000;"></div>
+              </div>
+              <div class="row ml-3">
+                <div class="col-13 border-0" style="border:3px solid #000;">Presence of danger signs? Yes No If yes, list: ____________________
+                  ___________________________
+                </div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Under treatment for a complication? Yes No If yes, has the condition
+                  stabilized? Yes No</div>
+
+                <div class="col-13 border-0" style="border:3px solid #000;">medications? Yes No If yes, can medications be
+                  continued at home? Yes No</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">T°____; HR _____bpm; Respirations _____bpm; Weight: _________kg</div>
+
+                <div class="col-13 border-0" style="border:3px solid #000;">Skin colour: _________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Movement and tone: _________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Cord appearance: _________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Any abnormalities? Yes No If yes, describe:_________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Passing urine? Yes No / Passing stool? Yes No</div>
+
+              </div>
+              <div class="row ml-3">
+                <div class="col-6 border-0" style="border:3px solid #000;">Screening:</div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> Screened negative / positive for abnormalities of the eye</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">  Screened negative / positive for hearing impairment,</div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> Screened negative / positive for hyperbilirubinaemia by transcutaneous
+                  bilirubinometer (TcB)
+                </div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> Mother/Parents able and confident to care for the baby? Yes No</div>
+              </div>
+
+              <div class="row ml-3">
+                <div class="col-6 border-0" style="border:3px solid #000;">Prevention/Treatment/Referral:
+                </div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> ___________________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> ___________________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> __________________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;"> __________________________________________________</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Next postnatal care visit appointment date:_____/_____ /</div>
+                <div class="col-13 border-0" style="border:3px solid #000;">Name of healthcare provider </div>
+                <div class="col-13 border-0" style="border:3px solid #000;">signing the discharge form: __________</div>
+              </div>
 
             </div>
-            <div class="row ml-3">
-   <div class="col-6 border-0" style="border:3px solid #000;">Screening:</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> Screened negative / positive for abnormalities of the eye</div>
-<div class="col-13 border-0" style="border:3px solid #000;">  Screened negative / positive for hearing impairment,</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> Screened negative / positive for hyperbilirubinaemia by transcutaneous
-bilirubinometer (TcB)
-</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> Mother/Parents able and confident to care for the baby? Yes No</div>
-              </div>
-
-<div class="row ml-3">
-   <div class="col-6 border-0" style="border:3px solid #000;">Prevention/Treatment/Referral:
-</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> ___________________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> ___________________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> __________________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;"> __________________________________________________</div>
-<div class="col-13 border-0" style="border:3px solid #000;">Next postnatal care visit appointment date:_____/_____ /</div>
-<div class="col-13 border-0" style="border:3px solid #000;">Name of healthcare provider </div> 
-<div class="col-13 border-0" style="border:3px solid #000;">signing the discharge form: __________</div>              
-</div>
-
           </div>
         </div>
       </div>
     </div>
-  </div>
 </body>
 
 </html>
