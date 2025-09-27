@@ -120,12 +120,18 @@ $date      = $_GET['date'] ?? date('Y-m-d');
           </div>
 
           <div class="form-group">
-            <label class="radio-group-label">Réanimé / Resuscitation actions taken (Y/N)</label>
-            <div class="radio-container">
+            <label class="radio-group-label">Réanimé / Resuscitation actions taken</label>
+            <select name="resuscitated" required>
+              <option value="" disabled selected>-- Select Action --</option>
+              <option value="none">None</option>
+              <option value="stimulation">Stimulation</option>
+              <option value="bag&mask">Bag & mask</option>
+              </select>
+            <!-- <div class="radio-container">
               <label class="radio-option"><input type="radio" name="resuscitated" value="Y" required> Yes</label>
               <label class="radio-option"><input type="radio" name="resuscitated" value="N" required> No</label>
-            </div>
-          </div>
+            </div>-->
+          </div> 
 
           <div class="form-group">
             <label class="radio-group-label">Réanimé et cri dans 5 min / Cried within 5 min (Y/N)</label>
