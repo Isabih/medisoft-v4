@@ -890,8 +890,8 @@ when pushing begins.</p>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Born alive <?php getnewborn_option('newborn_status',1,$client_id,$date);?> </div>
-                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth ☐  </div>
-                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs ☐ </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth <?php getnewborn_option('newborn_status',2,$client_id,$date);?>  </div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs <?php getnewborn_option('newborn_status',3,$client_id,$date);?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-5 border-0" style="border:3px solid #000;">Time the umbilical cord was cut:</div>
@@ -899,9 +899,9 @@ when pushing begins.</p>
 
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min___ </div>
-                <div class="col-3 border-0" style="border:3px solid #000;"> 5 min___</div>
-                <div class="col-4 border-0" style="border:3px solid #000;">10 min___ </div>
+                <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min <?php getinput('apgar1',$client_id,$date)?></div>
+                <div class="col-3 border-0" style="border:3px solid #000;"> 5 min <?php getinput('apgar5',$client_id,$date)?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">10 min <?php getinput('apgar10',$client_id,$date)?> </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation:</div>
@@ -910,13 +910,13 @@ when pushing begins.</p>
               </div>
               <div class="row ml-3 ">
                 <div class="col-4 border-0" style="border:3px solid #000;">Gender</div>
-                <div class="col-3 border-0" style="border:3px solid #000;">Male ☐ Female ☐</div>
-                <div class="col-4 border-0" style="border:3px solid #000;">Weight: ___________________</div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Male <?php getnewborn_option('newborn_sex','M',$client_id,$date);?> Female <?php getnewborn_option('newborn_sex','F',$client_id,$date);?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Weight: <?php getinput('birth_weight',$client_id,$date)?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-6 border-0" style="border:3px solid #000;">Skin to skin initiated immediately for at least 1 hr</div>
-                <div class="col-2 border-0" style="border:3px solid #000;">Yes <?php getnewborn_checkbox('skin_to_skin',$client_id,$date);?></div>
-                <div class="col-2 border-0" style="border:3px solid #000;">No <?php getnewborn_checkbox_no('skin_to_skin',$client_id,$date);?></div>
+                <div class="col-2 border-0" style="border:3px solid #000;">Yes <?php getnewborn_option('skin_to_skin','Y',$client_id,$date);?></div>
+                <div class="col-2 border-0" style="border:3px solid #000;">No <?php getnewborn_option('skin_to_skin','N',$client_id,$date);?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0"  style="border:3px solid #000;">Breastfeeding initiated within the first hour:</div>
