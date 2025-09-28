@@ -107,8 +107,9 @@ function getinput($column,$client_id, $date)
     }   
 }
 function getdates($column,$client_id, $date)
-{ // conditions for fetching input value from maternal_records
-//if null display empty else display the value
+{ 
+    // conditions for fetching input value from maternal_records
+    //if null display empty else display the value
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
     $database = new Database();
