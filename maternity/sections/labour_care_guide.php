@@ -1001,7 +1001,7 @@
               </div>
               <div class="p-3" style="width: 100%; border:1px solid #000;">
                 <div class="row ml-3">
-                  <div class="col-6 border-0 h6" style="border:3px solid #000;">POST-PARTUM FOLLOW-UP FOR WOMAN</div>
+                  <h5>POST-PARTUM FOLLOW-UP FOR WOMAN</h5>
                 </div>
                 <div class="row ml-3">
                   <div class="col-12 border-0 mt-2" style="border:3px solid #000;">
@@ -1023,7 +1023,7 @@
                         <?php function post_partum_followup()
                         { ?>
                           <tr>
-                            <td style="height: 23px;"></td>
+                            <td style="height: 24px;"></td>
                             <td></td>
                             <td></td>
                             <td></td>
@@ -1085,7 +1085,6 @@
                     <table class="table table-bordered border border-dark antenatal-table">
                       <thead>
                         <tr>
-
                           <td class="text-center">Date & Time</td>
                           <td class="text-center">HR</td>
                           <td class="text-center">T°</td>
@@ -1097,10 +1096,10 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <?php function post_natal1()
+                        <?php function post_natal()
                         { ?>
                           <tr>
-                            <td style="height: 23px;"></td>
+                            <td style="height: 25px;"></td>
                             <td></td>
                             <td></td>
                             <td></td>
@@ -1111,48 +1110,48 @@
                           </tr>
                         <?php
                         }
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
-                        post_natal1();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+                        post_natal();
+
                         ?>
                       </tbody>
                     </table>
                   </div>
                   <div class="row ml-3">
-                    <div class="col-4 border-0" style="border:3px solid #000;">Counselled on:</div>
-                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Exclusive, responsive breastfeeding</div>
+                    <div class="col-12 border-0 h6" style="border:3px solid #000;">Counselled on:</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Exclusive, responsive breastfeeding</div>
                     <div class="col-4 border-0" style="border:3px solid #000;">☐ Prevention of hypo- and hyperthermia</div>
                     <div class="col-4 border-0" style="border:3px solid #000;">☐ Danger signs, emergency
                       preparedness</div>
-                  </div>
-                  <div class="row ml-3">
-                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Hand washing, general hygiene </div>
-                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Supine sleeping</div>
-                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Follow-up visits</div>
-                  </div>
-                  <div class="row ml-3">
-                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Supine sleeping </div>
-
-                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Cord care </div>
-                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Whole body massage</div>
-                    <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
-                  </div>
+                    </div>
+                    <div class="row ml-3">
+                      <div class="col-4 border-0" style="border:3px solid #000;">☐ Hand washing, general hygiene </div>
+                      <div class="col-4 border-0" style="border:3px solid #000;">☐ Supine sleeping </div>
+                      <div class="col-4 border-0" style="border:3px solid #000;">☐ Follow-up visits</div>
+                    </div>
+                    <div class="row ml-3">
+                      <div class="col-4 border-0" style="border:3px solid #000;">☐ Cord care </div>                    
+                      <div class="col-4 border-0" style="border:3px solid #000;">☐ Whole body massage</div>
+                      <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
+                    </div>
                   <div class="row ml-3">
                     <div class="col-4 border-0" style="border:3px solid #000;">☐ Rest, help with care in the home</div>
-                    <div class="col-3 border-0" style="border:3px solid #000;">☐ Danger signs, emergency preparedness</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ Danger signs, emergency preparedness</div>
                     <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
                   </div>
                   <div class="row ml-3">
                     <div class="col-4 border-0 h6" style="border:3px solid #000;">First PNC within 24 hrs: </div>
-                    <div class="col-6 border-0" style="border:3px solid #000;">Visit time (baby):__________________</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">Visit time (baby):__________________</div>
+                    <div class="col-4 border-0" style="border:3px solid #000;">☐ __________________</div>
                   </div>
                 </div>
               </div>
