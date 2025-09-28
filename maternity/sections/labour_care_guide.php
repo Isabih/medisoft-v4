@@ -230,8 +230,8 @@
             <tbody>
               <tr>
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text">Supportive Care</span></td>
-                <td>Companion</td>
-                <td>N</td>
+                <td style="width: 139px;">Companion</td>
+                <td style="width: 89px;">N</td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -306,9 +306,8 @@
             <tbody>
               <tr>
                 <td rowspan="6" style="width: 56px;"><span class="rotate-text">Baby</span></td>
-                <td>Baseline FHR</td>
-                <td>
-                  <=110, ≥160 </td>
+                <td style="width: 139px;">Baseline FHR</td>
+                <td style="width: 89px;"><=110, ≥160 </td>
                 <td><?php echo getbaby('cs_count', $client_id, $date) ?></td>
                 <td></td>
                 <td></td>
@@ -387,9 +386,8 @@
             <tbody>
               <tr>
                 <td rowspan="8" style="width: 56px;"><span class="rotate-text">Women</span></td>
-                <td>Pulse</td>
-                <td>
-                  <60, ≥120 </td>
+                <td style="width: 139px;">Pulse</td>
+                <td style="width: 89px;"> <60, ≥120 </td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -466,8 +464,8 @@
             <tbody>
               <tr>
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text">LABOUR PROGRESS </span></td>
-                <td>Contractions per 10 min</td>
-                <td>≤2, >5</td>
+                <td style="width: 139px;">Contractions per 10 min</td>
+                <td style="width: 89px;">≤2, >5</td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -532,9 +530,9 @@
             <tbody>
               <tr>
                 <td rowspan="6" style="width: 56px;"><span class="rotate-text">LABOUR PROGRESS</span></td>
-                <td rowspan="6"> <br> Cervix <br> [Plot X]</td>
-                <td>10</td>
-                <td></td>
+                <td rowspan="6" style="width: 139px;"> <br> Cervix <br> [Plot X]</td>
+                <td style="width: 89px;">10</td>
+                <td style="width: 79px;"></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -610,8 +608,8 @@
             <tbody>
               <tr>
                 <td rowspan="6" style="width: 56px;"><span class="rotate-text">LABOUR PROGRESS</span></td>
-                <td rowspan="6"> Descent <br> [Plot O]</td>
-                <td>5</td>
+                <td rowspan="6" style="width: 139px;"> Descent <br> [Plot O]</td>
+                <td style="width: 89px;">5</td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -686,8 +684,8 @@
             <tbody>
               <tr>
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text">MEDICATION</span></td>
-                <td>Oxytocin (U/L, drops/min)</td>
-                <td></td>
+                <td style="width: 139px;">Oxytocin (U/L, drops/min)</td>
+                <td style="width: 89px;"></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -756,8 +754,8 @@
             <tbody>
               <tr>
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text"> SHARED DECISION-MAKING</span></td>
-                <td>ASSESSMENT</td>
-                <td></td>
+                <td style="width: 139px;">ASSESSMENT</td>
+                <td style="width: 89px;"></td>
                 <td></td>
                 <td></td>
                 <td></td>
