@@ -134,11 +134,14 @@
         <div class="col-1">
           <span class="h5">Para_______ </span>
         </div>
-        <div class="col-3">
-          <span class="h5">Number of live children_______ </span>
+        <div class="col-2">
+          <span class="h5">N<sup>o</sup> of live children___ </span>
+        </div>
+        <div class="col-1">
+          <span class="h5">Abortions__ </span>
         </div>
         <div class="col-2">
-          <span class="h5">Stilbirths______</span>
+          <span class="h5">Stilbirths__</span>
         </div>
       </div>
     </div>
