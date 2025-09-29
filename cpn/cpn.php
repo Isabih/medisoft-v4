@@ -249,7 +249,7 @@ include __DIR__ . '/php/fun-opd.php';
 								class="btn btn-secondary position-relative m-2">
 								Fiche MUSA
 							</a>
-								<a href="../../cpn/fiche.php?client_id=<?= $code ?>date=<?= $date ?>" target="_blank"
+								<a href="../../cpn/anc.php?client_id=<?= $code ?>date=<?= $date ?>" target="_blank"
 								class="btn btn-secondary position-relative m-2">
 								Fiche du cpn
 							</a>
