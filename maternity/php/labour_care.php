@@ -14,9 +14,9 @@ function getsupportivecare($column, $client_id, $date)
         throw new Exception("Invalid column name: " . $column);
     }
 
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
-    $stmt->execute([$client_id, $date]);
+    $stmt->execute([$client_id]);
 
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     return $row ? $row[$column] : '';
@@ -39,12 +39,11 @@ function getbaby(int|string $column, int|string $client_id, string $date): strin
         }
 
         // ✅ Prepare query (adjust table name to yours, e.g. labour_care, baby_monitoring…)
-        $sql = "SELECT $column FROM maternal_records WHERE client_id = :client_id AND DATE(created_at) = :date LIMIT 1";
+        $sql = "SELECT $column FROM maternal_records WHERE client_id = :client_id LIMIT 1";
 
         $stmt = $link->prepare($sql);
         $stmt->execute([
-            ':client_id' => $client_id,
-            ':date'      => $date
+            ':client_id' => $client_id
         ]);
 
         $value = $stmt->fetchColumn();
@@ -69,9 +68,9 @@ function getnewborn_option($column,$response,$client_id, $date)
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
     }  
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
-    $stmt->execute([$client_id, $date]);
+    $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && $row[$column] == $response) {
         echo '✅'; // Skin to skin is not null
@@ -96,9 +95,9 @@ function getinput($column,$client_id, $date)
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
     }  
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
-    $stmt->execute([$client_id, $date]);
+    $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && !empty($row[$column])) {
         echo '<font color="black" size=+1><u>'.htmlspecialchars($row[$column]).'</u></font>'; 
@@ -121,9 +120,9 @@ function getdates($column,$client_id, $date)
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
     }  
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
-    $stmt->execute([$client_id, $date]);
+    $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && !empty($row[$column])) {
         echo '<font color="black"><u>'.htmlspecialchars($row[$column]).'</u></font>'; 

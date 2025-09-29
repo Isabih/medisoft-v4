@@ -1008,7 +1008,6 @@
                     <table class="table table-bordered border border-dark antenatal-table">
                       <thead>
                         <tr>
-
                           <td class="text-center">Date & Time</td>
                           <td class="text-center">Pulse</td>
                           <td class="text-center">T°</td>
