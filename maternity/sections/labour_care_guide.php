@@ -594,8 +594,7 @@
               ?>
             </tbody>
           </table>
-          <p>In active first stage, plot ‘X’ to
-            record cervical dilatation. Alert
+          <p>In active first stage, plot ‘X’ to record cervical dilatation. Alert
             triggered when lag time for
             current cervical dilatation is
             exceeded with no progress. In
