@@ -249,6 +249,10 @@ include __DIR__ . '/php/fun-opd.php';
 								class="btn btn-secondary position-relative m-2">
 								Fiche MUSA
 							</a>
+								<a href="../../cpn/fiche.php?client_id=<?= $code ?>date=<?= $date ?>" target="_blank"
+								class="btn btn-secondary position-relative m-2">
+								Fiche du cpn
+							</a>
 							<a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank"
 								class="btn btn-secondary position-relative m-2">
 								Fiche du Patient
@@ -328,7 +332,7 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/1st_contact.php'; ?>
 							</div>
-			
+
 							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
 								aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
 								<?php
