@@ -534,7 +534,7 @@
                 <td rowspan="6" style="width: 56px;"><span class="rotate-text">LABOUR PROGRESS</span></td>
                 <td rowspan="6" style="width: 139px;"> <br> Cervix <br> [Plot X]</td>
                 <td style="width: 89px;">10</td>
-                <td style="width: 79px;"></td>
+                <td style="width: 79px; background-color:#ccc;"></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -612,7 +612,7 @@
                 <td rowspan="6" style="width: 56px;"><span class="rotate-text">LABOUR PROGRESS</span></td>
                 <td rowspan="6" style="width: 139px;"> Descent <br> [Plot O]</td>
                 <td style="width: 89px;">5</td>
-                <td></td>
+                <td style="background-color: #ccc;"></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -630,7 +630,7 @@
               { ?>
                 <tr>
                   <td><?= $name ?></td>
-                  <td><?= $initial ?></td>
+                  <td style="background-color: #ccc;"><?= $initial ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
