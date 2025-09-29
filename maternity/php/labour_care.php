@@ -55,9 +55,9 @@ function getbaby(int|string $column, int|string $client_id, string $date): strin
     }
 }
 
-function getnewborn_option($column,$response,$client_id, $date)
+function getnewborn_option($column, $response, $client_id, $date)
 { // condition for checking if skin to skin isn't null in maternal_records
-//if not null display emoji with check box empty else checked
+    //if not null display emoji with check box empty else checked
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
     $database = new Database();
@@ -68,23 +68,21 @@ function getnewborn_option($column,$response,$client_id, $date)
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }  
+    }
     $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id, $date]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && $row[$column] == $response) {
         echo '✅'; // Skin to skin is not null
-    }else {
+    } else {
         echo '☐'; // Skin to skin is null
-    } 
-
-
+    }
 }
 
-function getinput($column,$client_id, $date)
+function getinput($column, $client_id, $date)
 { // conditions for fetching input value from maternal_records
-//if null display empty else display the value
+    //if null display empty else display the value
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
     $database = new Database();
@@ -95,19 +93,19 @@ function getinput($column,$client_id, $date)
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }  
+    }
     $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id, $date]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && !empty($row[$column])) {
-        echo '<font color="black" size=+1><u>'.htmlspecialchars($row[$column]).'</u></font>'; 
-    }else {   
+        echo '<font color="black" size=+1><u>' . htmlspecialchars($row[$column]) . '</u></font>';
+    } else {
         echo '___'; // Skin to skin is null
-    }   
+    }
 }
-function getdates($column,$client_id, $date)
-{ 
+function getdates($column, $client_id, $date)
+{
     // conditions for fetching input value from maternal_records
     //if null display empty else display the value
 
@@ -120,14 +118,47 @@ function getdates($column,$client_id, $date)
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }  
+    }
     $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND record_date = ? LIMIT 1";
     $stmt = $link->prepare($query);
     $stmt->execute([$client_id, $date]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && !empty($row[$column])) {
-        echo '<font color="black"><u>'.htmlspecialchars($row[$column]).'</u></font>'; 
-    }else {   
+        echo '<font color="black"><u>' . htmlspecialchars($row[$column]) . '</u></font>';
+    } else {
         echo '___/___/_____'; // Skin to skin is null
-    }   
+    }
+}
+
+function getvital($vital_id, $client_id, $date, $service)
+{
+
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in vital_sign
+    $stmt = $link->query("SHOW COLUMNS FROM vital_sign");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    $sql = "SELECT `value`
+            FROM vital_sign
+            WHERE patient_id = ?
+              AND `date`      = ?
+              AND service     = ?
+              AND vital_id    = ?
+            ORDER BY vital_id DESC
+            LIMIT 1";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$client_id, $date, $service, $vital_id]);
+
+    $value = $stmt->fetchColumn(); // ← this is the value you want to display
+
+    echo ($value !== false && $value !== null && trim($value) !== '')
+         ? htmlspecialchars($value)
+         : '___';{
+    //     echo '<font color="black" size=+1><u>' . htmlspecialchars($val) . '</u></font>';
+    // } else {
+    //     echo '___';
+    }
 }
