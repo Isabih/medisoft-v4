@@ -5,7 +5,7 @@ error_reporting(1|0);
 ini_set('display_errors', '1');  
 echo $patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
 
-require __DIR__ . '/../link2.php'; // uses your Database class
+include __DIR__ . '/../link2.php'; // uses your Database class
 
 $db = (new Database())->connect();
 $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
