@@ -1,5 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+  <?php
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+
+  ?>
 
 <head>
   <meta charset="UTF-8">
@@ -1216,10 +1221,10 @@
                     stabilized? Yes ☐ No ☐
                   </div>
                   <div class="col-12 border-0" style="border:3px solid #000;">
-                    medications? Yes No ☐ If yes, can medications be continued at home? Yes ☐ No ☐
+                    medications? Yes ☐ No ☐ If yes, can medications be continued at home? Yes ☐ No ☐
                   </div>
                   <div class="col-12 border-0" style="border:3px solid #000;">T°
-                    <!-- <?php getvital('29', $client_id, $date, 5); ?> -->
+                    <!-- <?= getvital(29, $client_id, $date, 5); ?> -->
                     ; HR _____bpm; Respirations _____bpm; Weight:<?php getinput('weight', $client_id, $date) ?>kg
                   </div>
 
