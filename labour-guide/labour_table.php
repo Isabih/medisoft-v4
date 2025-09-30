@@ -1,6 +1,9 @@
 <?php
 // index.php
-session_start();
+// session_start();
+error_reporting(1|0);
+ini_set('display_errors', '1');  
+
 require __DIR__ . '/../link2.php'; // uses your Database class
 
 $db = (new Database())->connect();
