@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-  <?php
-    error_reporting(E_ALL);
-    ini_set('display_errors', 1);
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-  ?>
+?>
 
 <head>
   <meta charset="UTF-8">
@@ -132,7 +132,7 @@
           <span class="h5">Ruptured membranes [Date <?= date('Y-m-d') ?>]</span>
         </div>
         <div class="col-2 border-0">
-          <span class="h5">Time <?= date('H:i')?> Risk factors</span>
+          <span class="h5">Time <?= date('H:i') ?> Risk factors</span>
         </div>
 
         <div class="col-1">
@@ -396,7 +396,7 @@
                 <td style="width: 139px;">Pulse</td>
                 <td style="width: 89px;">
                   <60, ≥120 </td>
-                <td></td>
+                <td><?php echo getwomen('pulse', $client_id, $date); ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -409,12 +409,13 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function women($name, $initial = '')
+              <?php
+              function women($name, $column, $client_id, $date, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td></td>
+                  <td><?php echo getwomen($column, $client_id, $date); ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -427,15 +428,15 @@
                   <td></td>
                   <td></td>
                 </tr>
-              <?php
-              }
-              women('Respirations','respirations', $client_id, $date);
-              women('Oral fluid','oral_fluid', $client_id, $date);
-              women('Systolic BP','systolic_bp', $client_id, $date);
-              women('Diastolic BP','diastolic_bp', $client_id, $date);
-              women('Temperature ºC' ,'temperature', $client_id, $date);
-              women('Urine','urine_findings', $client_id, $date);
-              women('Urine volume','urine_volume', $client_id, $date);
+              <?php }
+
+              women('Respirations', 'respirations', $client_id, $date);
+              women('Oral fluid', 'oral_fluid', $client_id, $date);
+              women('Systolic BP', 'systolic_bp', $client_id, $date);
+              women('Diastolic BP', 'diastolic_bp', $client_id, $date);
+              women('Temperature ºC', 'temperature', $client_id, $date);
+              women('Urine', 'urine_findings', $client_id, $date);
+              women('Urine volume', 'urine_volume', $client_id, $date);
               ?>
             </tbody>
           </table>
@@ -693,7 +694,7 @@
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text">MEDICATION</span></td>
                 <td style="width: 139px;">Oxytocin (U/L, drops/min)</td>
                 <td style="width: 89px;"></td>
-                <td></td>
+                <td><?php echo getmedication('oxytocin', $client_id, $date); ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -706,12 +707,13 @@
                 <td></td>
                 <td></td>
               </tr>
-              <?php function medicament($name, $initial = '')
+              <?php
+              function medicament($name, $column, $client_id, $date, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td></td>
+                  <td><?php echo getmedication($column, $client_id, $date); ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -724,11 +726,10 @@
                   <td></td>
                   <td></td>
                 </tr>
-              <?php
-              }
-              medicament('Medicine', '');
-              medicament('IV fluids', '');
-
+              <?php }
+              // Example usage
+              medicament('Medicine', 'medicine', $client_id, $date);
+              medicament('IV Fluids', 'iv_fluids', $client_id, $date);
               ?>
             </tbody>
           </table>
@@ -743,13 +744,13 @@
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-              <?php
-              }
-              supportive_care_sec();
-              supportive_care_sec();
-              supportive_care_sec();
+                <!-- <?php
+                    }
+                    // supportive_care_sec();
+                    // supportive_care_sec();
+                    // supportive_care_sec();
 
-              ?>
+                      ?> -->
             </tbody>
           </table>
         </div>
@@ -1224,7 +1225,7 @@
                     medications? Yes ☐ No ☐ If yes, can medications be continued at home? Yes ☐ No ☐
                   </div>
                   <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
-                    <?= getvital(29, $client_id, $date, 5); ?></font>
+                      <?= getvital(29, $client_id, $date, 5); ?></font>
                     ; HR _____bpm; Respirations _____bpm; Weight:<?php getinput('weight', $client_id, $date) ?>kg
                   </div>
 
