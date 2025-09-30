@@ -1,5 +1,5 @@
 <?php
-
+/** ========== SUPPORTIVE CARE ========== */
 function getsupportivecare(int|string $column, int|string $client_id, string $date): string
 {
     require_once __DIR__ . '/../../link2.php';
@@ -38,7 +38,7 @@ function getsupportivecare(int|string $column, int|string $client_id, string $da
         return '';
     }
 }
-
+/** ========== BABY ========== */
 function getbaby(int|string $column, int|string $client_id, string $date): string
 {
     require_once __DIR__ . '/../../link2.php';
@@ -70,6 +70,7 @@ function getbaby(int|string $column, int|string $client_id, string $date): strin
         return ''; // You might log $e->getMessage() for debugging
     }
 }
+/** ========== WOMEN ========== */
 function getwomen(int|string $column, int|string $client_id, string $date): string
 {
     require_once __DIR__ . '/../../link2.php';
@@ -101,8 +102,8 @@ function getwomen(int|string $column, int|string $client_id, string $date): stri
         return ''; // You might log $e->getMessage() for debugging
     }
 }
-
-function _lce_fetch_column(string $column, $client_id, string $date): string
+/** ========== MEDICATION ========== */
+function getmedication(string $column, $client_id, string $date): string
 {
     require_once __DIR__ . '/../../link2.php';
     $db = (new Database())->connect();
@@ -135,29 +136,68 @@ function _lce_fetch_column(string $column, $client_id, string $date): string
         return '';
     }
 }
-
-/** ========== LABOUR PROGRESS ========== */
-/** Contractions per 10 min / Duration of contractions */
-function getlabourprogress($column, $client_id, string $date): string
-{
-    // expected columns: contractions_10min, contraction_duration
-    return _lce_fetch_column((string)$column, $client_id, $date);
-}
-
-/** ========== MEDICATION ========== */
-/** Oxytocin / Medicine / IV fluids */
-function getmedication($column, $client_id, string $date): string
-{
-    // expected columns: oxytocin, medicine, iv_fluids
-    return _lce_fetch_column((string)$column, $client_id, $date);
-}
-
 /** ========== SHARED DECISION-MAKING ========== */
-/** Assessment / Plan / Notes */
-function getshareddecision($column, $client_id, string $date): string
+function getshareddecision(string $column, $client_id, string $date): string
 {
-    // expected columns: assessment, plan, notes
-    return _lce_fetch_column((string)$column, $client_id, $date);
+    require_once __DIR__ . '/../../link2.php';
+    $db = (new Database())->connect();
+
+    try {
+        // Validate column name
+        $cols = $db->query("SHOW COLUMNS FROM labour_care_entries")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array($column, $cols, true)) {
+            throw new Exception("Invalid column: " . $column);
+        }
+
+        $sql = "SELECT $column
+                  FROM labour_care_entries
+                 WHERE patient_id = :client_id
+                   AND DATE(created_at) = :date
+                 LIMIT 1";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            ':client_id' => $client_id,
+            ':date'      => $date,
+        ]);
+
+        $value = $stmt->fetchColumn();
+        return ($value !== false && $value !== null && trim((string)$value) !== '')
+            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+            : '';
+    } catch (Exception $e) {
+        return '';
+    }
+}
+
+function getlabourprogress(string $column, $client_id, string $date): string
+{
+    require_once __DIR__ . '/../../link2.php';
+    $db = (new Database())->connect();
+
+    try {
+        $cols = $db->query("SHOW COLUMNS FROM labour_care_entries")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array($column, $cols, true)) {
+            throw new Exception("Invalid column: " . $column);
+        }
+
+        $sql = "SELECT $column
+                  FROM labour_care_entries
+                 WHERE patient_id = :client_id
+                   AND DATE(created_at) = :date
+                 LIMIT 1";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([
+            ':client_id' => $client_id,
+            ':date'      => $date,
+        ]);
+
+        $value = $stmt->fetchColumn();
+        return ($value !== false && $value !== null && trim((string)$value) !== '')
+            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+            : '';
+    } catch (Exception $e) {
+        return '';
+    }
 }
 
 function getnewborn_option($column, $response, $client_id, $date)
@@ -237,7 +277,7 @@ function getdates($column, $client_id, $date)
 
 function getvital($vital_id, $client_id, $date, $service)
 {
-    require_once __DIR__ . '/../../link2.php'; 
+    require_once __DIR__ . '/../../link2.php';
     $database = new Database();
     $pdo = $database->connect();
 
@@ -271,4 +311,3 @@ function getvital($vital_id, $client_id, $date, $service)
         ? htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
         : '___';
 }
-

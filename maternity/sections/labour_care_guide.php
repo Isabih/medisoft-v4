@@ -472,10 +472,10 @@ ini_set('display_errors', 1);
             <tbody>
             <tbody>
               <tr>
-                <td rowspan="4" style="width: 56px;"><span class="rotate-text">LABOUR PROGRESS </span></td>
-                <td style="width: 139px;">Contractions per 10 min</td>
-                <td style="width: 89px;">≤2, >5</td>
-                <td></td>
+                <td rowspan="4" style="width:56px;"><span class="rotate-text">LABOUR PROGRESS</span></td>
+                <td style="width:139px;">Contractions per 10 min</td>
+                <td style="width:89px;">≤2, >5</td>
+                <td><?php echo getlabourprogress('contractions_10min', $client_id, $date); ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -488,12 +488,14 @@ ini_set('display_errors', 1);
                 <td></td>
                 <td></td>
               </tr>
-              <?php function labour_one($name, $initial = '')
+
+              <?php
+              function labour_progress($name, $column, $client_id, $date, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td></td>
+                  <td><?php echo getlabourprogress($column, $client_id, $date); ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -506,17 +508,19 @@ ini_set('display_errors', 1);
                   <td></td>
                   <td></td>
                 </tr>
-              <?php
-              }
-              labour_one('Duration of contractions ', '<20, >60');
+              <?php }
+
+              // Usage:
+              labour_progress('Duration of contractions', 'contraction_duration', $client_id, $date, '<20, >60');
               ?>
+
             </tbody>
           </table>
         </div>
         <div class="col-3">
           <table class="table table-bordered border border-dark antenatal-table">
             <tbody>
-              <?php function labour_one_sec()
+              <?php function labour_progress_one()
               { ?>
                 <tr>
                   <td class="text-center"> : </td>
@@ -525,8 +529,8 @@ ini_set('display_errors', 1);
                 </tr>
               <?php
               }
-              labour_one_sec();
-              labour_one_sec();
+              // labour_progress();
+              // labour_progress();
               ?>
             </tbody>
           </table>
@@ -764,7 +768,7 @@ ini_set('display_errors', 1);
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text"> SHARED DECISION-MAKING</span></td>
                 <td style="width: 139px;">ASSESSMENT</td>
                 <td style="width: 89px;"></td>
-                <td></td>
+                <td><?php echo getshareddecision('assessment', $client_id, $date); ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -777,12 +781,13 @@ ini_set('display_errors', 1);
                 <td></td>
                 <td></td>
               </tr>
-              <?php function shared_decision($name, $initial = '')
+              <?php
+              function shared_decision($name, $column, $client_id, $date, $initial = '')
               { ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
-                  <td></td>
+                  <td><?php echo getshareddecision($column, $client_id, $date); ?></td>
                   <td></td>
                   <td></td>
                   <td></td>
@@ -795,10 +800,10 @@ ini_set('display_errors', 1);
                   <td></td>
                   <td></td>
                 </tr>
-              <?php
-              }
-              shared_decision('PLAN', '');
-              shared_decision('INITIALS', '');
+              <?php }
+              // Example usage
+              shared_decision('Plan', 'plan', $client_id, $date);
+              shared_decision('Notes', 'notes', $client_id, $date);
 
               ?>
             </tbody>
