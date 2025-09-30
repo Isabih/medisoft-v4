@@ -239,11 +239,11 @@ include 'php/fun-opd.php';
               </div>
               <button class="nav-link mb-1" id="v-supportive-care-tab" data-bs-toggle="pill"
                 data-bs-target="#v-supportive-care" type="button" role="tab" aria-controls="v-supportive-care" aria-selected="false">
-                Supportive Care
+                Labour Care
               </button>
               <button class="nav-link mb-1" id="v-baby-care-tab" data-bs-toggle="pill"
                 data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
-                Baby Care
+                Labour Summary
               </button>
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -294,10 +294,10 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include './baby_dashboard.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
-                <section class="questions"><?php include './supportive_care.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
-                <section class="questions"><?php include './baby.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/labour_summary.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>

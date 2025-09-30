@@ -284,6 +284,11 @@ include __DIR__ . '/php/fun-opd.php';
 							aria-controls="v-pregnant-woman" aria-selected="false">pregnant woman</button>
 
 
+							<button class="nav-link mb-1" id="v-pregnant-woman2-tab" data-bs-toggle="pill"
+							data-bs-target="#v-pregnant-woman2" type="button" role="tab"
+							aria-controls="v-pregnant-woman2" aria-selected="false">considaration of pregancy</button>
+
+
 						<div class="nav-link mb-1">
 							<?php include_once(__DIR__ . '/components/itbn.php'); ?>
 						</div>
@@ -343,6 +348,13 @@ include __DIR__ . '/php/fun-opd.php';
 							<?php
 							require_once __DIR__ . '/components/pregnant_woman.php'; ?>
 						</div>
+
+
+					<div class="tab-pane fade" id="v-pregnant-woman2" role="tabpanel"
+							aria-labelledby="v-pregnant-woman2-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/pregnant_woman2.php'; ?>
+						</div>	
 
 						<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
 							aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
