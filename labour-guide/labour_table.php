@@ -1,14 +1,14 @@
 <?php
 // index.php
 // session_start();
-// error_reporting(1|0);
-// ini_set('display_errors', '1');  
-// echo $patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
+error_reporting(1|0);
+ini_set('display_errors', '1');  
+echo $patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
 
 require __DIR__ . '/../link2.php'; // uses your Database class
 
-// $db = (new Database())->connect();
-// $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
+$db = (new Database())->connect();
+$rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
 ?>
 <!doctype html>
 <html lang="en">
@@ -181,7 +181,7 @@ require __DIR__ . '/../link2.php'; // uses your Database class
 		<div class="card">
 			<div class="card-header d-flex justify-content-between align-items-center">
 				<span>Recent Entries</span>
-				<a class="btn btn-sm btn-outline-secondary" href="index.php">Refresh</a>
+				<a class="btn btn-sm btn-outline-secondary" href="labour_table.php">Refresh</a>
 			</div>
 			<div class="table-responsive">
 				<table class="table table-sm table-striped table-hover align-middle mb-0">
