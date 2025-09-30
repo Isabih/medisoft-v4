@@ -704,56 +704,42 @@
             </tr>
           </thead>
           <tbody>
+            <?php
+            // This should be in your PHP file before the <td> loop
+            $healthItems = getHealthEducationItems($client_id);
+
+            // Convert to associative array for fast lookup
+            $healthMap = [];
+            foreach ($healthItems as $entry) {
+              $healthMap[$entry['item']] = $entry['value'];
+            }
+
+            // Define fixed list of items in display order (must match <th>)
+            $expectedItems = [
+              'Number of contacts',
+              'Family planning',
+              'Post partum family planning',
+              'Malaria prevention',
+              'HIV Prevention',
+              'Nutrition',
+              'Hygiene',
+              'Caffeine prevention',
+              'Avoid Alcohol and tobacco, medicine not prescribed by provider',
+              'Avoid domestic violence',
+              'Mental health',
+              'Danger signs',
+              'Pregnancy complications',
+              'ANC Calendar',
+              'Birth preparedness'
+            ];
+            ?>
             <tr>
-              <td>1</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
+              <?php
+              foreach ($expectedItems as $label) {
+                $value = isset($healthMap[$label]) ? $healthMap[$label] : 'No'; // or 'N/A' if you prefer
+                echo "<td>$value</td>";
+              }
+              ?>
             </tr>
 
           </tbody>
