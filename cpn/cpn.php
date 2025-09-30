@@ -279,6 +279,11 @@ include __DIR__ . '/php/fun-opd.php';
 							data-bs-target="#v-health-education" type="button" role="tab"
 							aria-controls="v-health-education" aria-selected="false">Health Education</button>
 
+<button class="nav-link mb-1" id="v-pregnant-woman-tab" data-bs-toggle="pill"
+							data-bs-target="#v-pregnant-woman" type="button" role="tab"
+							aria-controls="v-pregnant-woman" aria-selected="false">pregnant woman</button>
+
+
 						<div class="nav-link mb-1">
 							<?php include_once(__DIR__ . '/components/itbn.php'); ?>
 						</div>
@@ -333,6 +338,12 @@ include __DIR__ . '/php/fun-opd.php';
 							<?php
 							require_once __DIR__ . '/components/health_education.php'; ?>
 						</div>
+<div class="tab-pane fade" id="v-pregnant-woman" role="tabpanel"
+							aria-labelledby="v-pregnant-woman-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/pregnant_woman.php'; ?>
+						</div>
+
 						<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
 							aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
 							<?php
