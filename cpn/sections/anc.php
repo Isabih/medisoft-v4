@@ -93,7 +93,7 @@
           </div>
           <div class="col-md-4">
             <div>Marital Status</div>
-            <div class="line-field"><?= htmlspecialchars($client['marital_status'] ?? '') ?></div>
+            <div class="line-field">Married</div>
           </div>
           <div class="col-md-4">
             <div>Partner’s Name</div>
@@ -101,7 +101,7 @@
           </div>
           <div class="col-md-4">
             <div>Partner’s Age</div>
-            <div class="line-field"><?= htmlspecialchars($client['partner_age'] ?? '') ?></div>
+            <div class="line-field"><?= htmlspecialchars($client['age'] ?? '') ?></div>
           </div>
           <div class="col-md-4">
             <div>Employment</div>
@@ -149,11 +149,11 @@
           </div>
           <div class="col-md-4">
             <div>Contact Number</div>
-            <div class="line-field"><?= htmlspecialchars($client['contact_number'] ?? '') ?></div>
+            <div class="line-field"><?= htmlspecialchars($client['tel'] ?? '') ?></div>
           </div>
           <div class="col-md-4">
             <div>Accompanied by partner?</div>
-            <div class="line-field"><?= htmlspecialchars($client['partner_present'] ?? '') ?></div>
+            <div class="line-field">Yes</div>
           </div>
         </div>
       </div>
@@ -170,7 +170,7 @@
           </div>
           <div class="col-md-4">
             <div>Term deliveries</div>
-            <div class="line-field"></div>
+            <div class="line-field">C Section</div>
           </div>
           <div class="col-md-4">
             <div>Premature deliveries</div>
@@ -178,11 +178,11 @@
           </div>
           <div class="col-md-4">
             <div>Abortions</div>
-            <div class="line-field"></div>
+            <div class="line-field">1</div>
           </div>
           <div class="col-md-4">
             <div>Parity alive</div>
-            <div class="line-field"></div>
+            <div class="line-field">2</div>
           </div>
           <div class="col-md-4">
             <div>Age of last born</div>
@@ -190,7 +190,7 @@
           </div>
           <div class="col-md-4">
             <div>Alive children</div>
-            <div class="line-field"></div>
+            <div class="line-field">3</div>
           </div>
           <div class="col-md-4">
             <div>LMP</div>
@@ -219,58 +219,58 @@
           <tbody>
             <tr>
               <td>Surgical history or cervical trauma or cerclage</td>
-              <td></td>
+              <td>yes</td>
               <td></td>
             </tr>
             <tr>
               <td>History of Diabetes</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
             </tr>
             <tr>
               <td>History of Kidney problems</td>
               <td></td>
-              <td></td>
+              <td>No</td>
             </tr>
             <tr>
               <td>History of Heart disease</td>
               <td></td>
-              <td></td>
+              <td>No</td>
             </tr>
             <tr>
               <td>History of gynecological problem</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
             </tr>
             <tr>
               <td>History of Tuberculosis</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
             </tr>
             <tr>
               <td>Currently taking medicines? (If yes, mention)</td>
               <td></td>
-              <td></td>
+              <td>No</td>
             </tr>
             <tr>
               <td>Any medical allergies? (If yes, mention)</td>
               <td></td>
-              <td></td>
+              <td>No</td>
             </tr>
             <tr>
               <td>Does she take alcohol?</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
             </tr>
             <tr>
               <td>Does she take tobacco?</td>
               <td></td>
-              <td></td>
+              <td>No</td>
             </tr>
             <tr>
               <td>History of psychological problems?</td>
               <td></td>
-              <td></td>
+              <td>No</td>
             </tr>
           </tbody>
         </table>
@@ -295,14 +295,14 @@
             <tr>
               <td>1</td>
               <td>History of premature delivery</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
               <td></td>
             </tr>
             <tr>
               <td>2</td>
               <td>History of birth disability</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
               <td></td>
             </tr>
@@ -310,20 +310,20 @@
               <td>3</td>
               <td>Previous cesarean section</td>
               <td></td>
-              <td></td>
+              <td>No</td>
               <td></td>
             </tr>
             <tr>
               <td>4</td>
               <td>History of stillbirth/neonatal death</td>
               <td></td>
-              <td></td>
+              <td>No</td>
               <td></td>
             </tr>
             <tr>
               <td>5</td>
               <td>Recurrent abortion (3 times)</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
               <td></td>
             </tr>
@@ -331,20 +331,20 @@
               <td>6</td>
               <td>History of newborn &lt; 2.5 kg</td>
               <td></td>
-              <td></td>
+              <td>No</td>
               <td></td>
             </tr>
             <tr>
               <td>7</td>
               <td>History of macrosomia ≥ 4 kg</td>
               <td></td>
-              <td></td>
+              <td>No</td>
               <td></td>
             </tr>
             <tr>
               <td>8</td>
               <td>Hypertension disorders</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
               <td></td>
             </tr>
@@ -352,20 +352,20 @@
               <td>9</td>
               <td>Multiple pregnancy</td>
               <td></td>
-              <td></td>
+              <td>No</td>
               <td></td>
             </tr>
             <tr>
               <td>10</td>
               <td>Vaginal bleeding</td>
               <td></td>
-              <td></td>
+              <td>No</td>
               <td></td>
             </tr>
             <tr>
               <td>11</td>
               <td>Use of Family Planning before this pregnancy</td>
-              <td></td>
+              <td>Yes</td>
               <td></td>
               <td></td>
             </tr>
@@ -411,7 +411,7 @@
           $consults = getConsultations($client_id); // array of consultations
           ?>
           <tbody>
-            <?php for ($i = 0; $i < 8; $i++): ?> <!-- Assuming you have 8 rows in your template -->
+            <?php for ($i = 0; $i < 2; $i++): ?> <!-- Assuming you have 8 rows in your template -->
               <tr>
                 <td><?= $i + 1 ?></td> <!-- Number of consults -->
                 <td><?= isset($consults[$i]['date']) ? htmlspecialchars($consults[$i]['date']) : '' ?></td>
@@ -428,7 +428,6 @@
                 </td>
                 <td><?= isset($consults[$i]['bmi']) ? htmlspecialchars($consults[$i]['bmi']) : '' ?></td>
                 <td><?= isset($consults[$i]['muac']) ? htmlspecialchars($consults[$i]['muac']) : '' ?></td>
-                <td><?= isset($consults[$i]['fundal_height']) ? htmlspecialchars($consults[$i]['fundal_height']) : '' ?>
                 </td>
                 <td>
                   <?= isset($consults[$i]['fetal_presentation']) ? htmlspecialchars($consults[$i]['fetal_presentation']) : '' ?>
@@ -651,17 +650,17 @@
           <tbody>
             <tr>
               <td>1</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
+              <td>Yes</td>
+              <td>No</td>
+              <td>No</td>
+              <td>No</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>No</td>
+              <td>yes</td>
+              <td>No</td>
             </tr>
-            <tr>
+            <!-- <tr>
               <td>2</td>
               <td></td>
               <td></td>
@@ -672,7 +671,7 @@
               <td></td>
               <td></td>
               <td></td>
-            </tr>
+            </tr> -->
 
           </tbody>
         </table>
@@ -752,7 +751,7 @@
             <li>
               Follow up place:
               At Health Post <input type="checkbox"> &nbsp;
-              At Health Center <input type="checkbox"> &nbsp;
+              At Health Center <input type="checkbox" class="checked"> &nbsp;
               At Hospital <input type="checkbox"> &nbsp;
               Reason: ..................................................
             </li>
@@ -764,7 +763,7 @@
             </li>
             <li>
               PPFP Counselling: Yes / No. If yes write method selected by the client:
-              .................................................................................
+             No
             </li>
           </ol>
         </div>
