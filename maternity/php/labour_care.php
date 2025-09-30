@@ -142,15 +142,26 @@ function getvital($vital_id, $client_id, $date, $service)
               AND `date`     = ?
               AND service    = ?
               AND vital_id   = ?
-            ORDER BY vital_sign_id DESC   -- ✅ latest entry
+            ORDER BY vital_sign_id DESC
             LIMIT 1";
 
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$client_id, $date, $service, $vital_id]);
+    $ok = $stmt->execute([$client_id, $date, $service, $vital_id]);
+
+    if (!$ok) {
+        error_log("Query failed: " . implode(" | ", $stmt->errorInfo()));
+        return 'ERR';
+    }
 
     $value = $stmt->fetchColumn();
 
-    // Return clean value or placeholder
+    // Debug
+    if ($value === false) {
+        error_log("No vital found for client_id=$client_id, date=$date, service=$service, vital_id=$vital_id");
+    } else {
+        error_log("Vital found: $value (client_id=$client_id, vital_id=$vital_id)");
+    }
+
     return ($value !== false && $value !== null && trim($value) !== '')
         ? htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
         : '___';

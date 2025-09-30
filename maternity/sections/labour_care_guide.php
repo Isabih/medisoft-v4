@@ -1223,8 +1223,8 @@
                   <div class="col-12 border-0" style="border:3px solid #000;">
                     medications? Yes ☐ No ☐ If yes, can medications be continued at home? Yes ☐ No ☐
                   </div>
-                  <div class="col-12 border-0" style="border:3px solid #000;">T°
-                    <!-- <?= getvital(29, $client_id, $date, 5); ?> -->
+                  <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
+                    <?= getvital(29, $client_id, $date, 5); ?></font>
                     ; HR _____bpm; Respirations _____bpm; Weight:<?php getinput('weight', $client_id, $date) ?>kg
                   </div>
 
