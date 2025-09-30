@@ -132,33 +132,27 @@ function getdates($column, $client_id, $date)
 
 function getvital($vital_id, $client_id, $date, $service)
 {
-
-    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    require_once __DIR__ . '/../../link2.php'; 
     $database = new Database();
-    $link = $database->connect();
-    // verify the column exists in vital_sign
-    $stmt = $link->query("SHOW COLUMNS FROM vital_sign");
-    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    $pdo = $database->connect();
 
     $sql = "SELECT `value`
             FROM vital_sign
             WHERE patient_id = ?
-              AND `date`      = ?
-              AND service     = ?
-              AND vital_id    = ?
-            ORDER BY vital_id DESC
+              AND `date`     = ?
+              AND service    = ?
+              AND vital_id   = ?
+            ORDER BY vital_sign_id DESC   -- ✅ latest entry
             LIMIT 1";
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$client_id, $date, $service, $vital_id]);
 
-    $value = $stmt->fetchColumn(); // ← this is the value you want to display
+    $value = $stmt->fetchColumn();
 
-    echo ($value !== false && $value !== null && trim($value) !== '')
-         ? htmlspecialchars($value)
-         : '___';{
-    //     echo '<font color="black" size=+1><u>' . htmlspecialchars($val) . '</u></font>';
-    // } else {
-    //     echo '___';
-    }
+    // Return clean value or placeholder
+    return ($value !== false && $value !== null && trim($value) !== '')
+        ? htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
+        : '___';
 }
+
