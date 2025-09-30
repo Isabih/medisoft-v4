@@ -277,7 +277,7 @@ include __DIR__ . '/php/fun-opd.php';
 							aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
 						<button class="nav-link mb-1" id="v-health-education-tab" data-bs-toggle="pill"
 							data-bs-target="#v-health-education" type="button" role="tab"
-							aria-controls="v-health-education" aria-selected="false">Vaccination</button>
+							aria-controls="v-health-education" aria-selected="false">Health Education</button>
 
 						<div class="nav-link mb-1">
 							<?php include_once(__DIR__ . '/components/itbn.php'); ?>
@@ -331,7 +331,7 @@ include __DIR__ . '/php/fun-opd.php';
 						<div class="tab-pane fade" id="v-health-education" role="tabpanel"
 							aria-labelledby="v-health-education-tab" style="height: 320px;">
 							<?php
-							require_once __DIR__ . '/health_education.php'; ?>
+							require_once __DIR__ . '/components/health_education.php'; ?>
 						</div>
 						<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
 							aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
