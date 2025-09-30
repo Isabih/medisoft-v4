@@ -132,7 +132,7 @@
           <span class="h5">Ruptured membranes [Date <?= date('Y-m-d') ?>]</span>
         </div>
         <div class="col-2 border-0">
-          <span class="h5">Time ___:___ ] Risk factors</span>
+          <span class="h5">Time <?= date('H:i')?> Risk factors</span>
         </div>
 
         <div class="col-1">
