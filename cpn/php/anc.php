@@ -108,9 +108,9 @@ function getConsultations($client_id, $date = null)
 
     // Map vital_id → alias
     $vitalMap = [
-        2  => 'height',
-        3  => 'weight',
-        1  => 'bmi',
+        2 => 'height',
+        3 => 'weight',
+        1 => 'bmi',
         11 => 'systolic',
         12 => 'diastolic',
         29 => 'temperature',
@@ -141,20 +141,20 @@ function getConsultations($client_id, $date = null)
 
     $consultations = [];
     foreach ($rows as $row) {
-        $d     = $row['date'];
-        $vid   = (int) $row['vital_id'];
+        $d = $row['date'];
+        $vid = (int) $row['vital_id'];
         $value = $row['value'];
 
         if (!isset($consultations[$d])) {
             $consultations[$d] = [
-                'date'        => $d,
-                'height'      => null,
-                'weight'      => null,
-                'bmi'         => null,
-                'systolic'    => null,
-                'diastolic'   => null,
+                'date' => $d,
+                'height' => null,
+                'weight' => null,
+                'bmi' => null,
+                'systolic' => null,
+                'diastolic' => null,
                 'temperature' => null,
-                'muac'        => null,
+                'muac' => null,
             ];
         }
 
@@ -182,5 +182,32 @@ function getConsultations($client_id, $date = null)
 
     return $date ? ($consultations[0] ?? null) : $consultations;
 }
+/**
+ * Fetch health education items
+ */
+function getHealthEducationItems($client_id)
+{
+    require_once __DIR__ . '/../../link2.php';
+    $db = new Database();
+    $pdo = $db->connect();
+    $stmtContact = $pdo->prepare("SELECT contact FROM cpns_2 WHERE client_id = :client_id");
+    $stmtContact->execute([':client_id' => $client_id]);
+    $contactRow = $stmtContact->fetch(PDO::FETCH_ASSOC);
+    $contactValue = $contactRow ? $contactRow['contact'] : 'N/A';
+
+    $sql = "SELECT item, value FROM health_education WHERE client_id = :client_id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':client_id' => $client_id]);
+
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    // Convert 1/0 to Yes/No
+    foreach ($results as &$row) {
+        $row['value'] = $row['value'] == 1 ? 'Yes' : 'No';
+    }
+
+    return $results;
+}
+
 
 
