@@ -253,7 +253,7 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <span>Recent Entries</span>
-      <a class="btn btn-sm btn-outline-secondary" href="lnr_index.php">Refresh</a>
+      <a class="btn btn-sm btn-outline-secondary" href="labour_summary.php">Refresh</a>
     </div>
     <div class="table-responsive">
       <table class="table table-sm table-striped table-hover align-middle mb-0">

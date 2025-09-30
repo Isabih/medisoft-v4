@@ -297,7 +297,7 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
-                <section class="questions"><?php include '../labour-guide/labour_summary.php' ?></section>
+                <section class="questions"><?php //include '../labour-guide/labour_summary.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
