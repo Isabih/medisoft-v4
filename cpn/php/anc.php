@@ -182,5 +182,28 @@ function getConsultations($client_id, $date = null)
 
     return $date ? ($consultations[0] ?? null) : $consultations;
 }
+/**
+ * Fetch health education items
+ */
+function getHealthEducationItems($client_id)
+{
+    require_once __DIR__ . '/../../link2.php';
+    $db = new Database();
+    $pdo = $db->connect();
+
+    $sql = "SELECT item, value FROM health_education WHERE client_id = :client_id";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([':client_id' => $client_id]);
+
+    $results = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    // Convert 1/0 to Yes/No
+    foreach ($results as &$row) {
+        $row['value'] = $row['value'] == 1 ? 'Yes' : 'No';
+    }
+
+    return $results;
+}
+
 
 
