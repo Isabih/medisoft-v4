@@ -2,7 +2,6 @@
 // save_field.php
 header('Content-Type: application/json');
 require __DIR__ . '/../link2.php';
-$patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
 
 try {
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
