@@ -277,7 +277,7 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief', 'N', 'weight', $client_id, $date);
+              supportive_care('Pain relief', 'N', 'pain_releif', $client_id, $date);
               supportive_care('Oral fluid', 'N', 'gestity', $client_id, $date);
               supportive_care('Posture', 'SP', 'parity', $client_id, $date);
               ?>
