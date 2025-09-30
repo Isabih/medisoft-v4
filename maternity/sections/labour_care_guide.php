@@ -101,7 +101,7 @@
 <body>
   <div class="container-fluid p-5">
     <?php
-    $client_id = $_GET['client_id'] ?? ''; // Example client ID
+    $client_id = $_GET['patient_id'] ?? ''; // Example client ID
     $date = date('Y-m-d'); // Example date
     include '../php/labour_care.php'
     ?>
@@ -239,7 +239,7 @@
                 <td rowspan="4" style="width: 56px;"><span class="rotate-text">Supportive Care</span></td>
                 <td style="width: 139px;">Companion</td>
                 <td style="width: 89px;">N</td>
-                <td><?php echo getsupportivecare('companion_during_labor', $client_id, $date) ?></td>
+                <td><?php echo getsupportivecare('companions', $client_id, $date) ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -277,9 +277,9 @@
                 </tr>
               <?php
               }
-              supportive_care('Pain relief', 'N', 'pain_releif', $client_id, $date);
-              supportive_care('Oral fluid', 'N', 'gestity', $client_id, $date);
-              supportive_care('Posture', 'SP', 'parity', $client_id, $date);
+              supportive_care('Pain relief', 'N', 'pain_relief', $client_id, $date);
+              supportive_care('Oral fluid', 'N', 'oral_fluid', $client_id, $date);
+              supportive_care('Posture', 'SP', 'posture', $client_id, $date);
               ?>
             </tbody>
           </table>
@@ -315,7 +315,7 @@
                 <td style="width: 139px;">Baseline FHR</td>
                 <td style="width: 89px;">
                   <=110, ≥160 </td>
-                <td><?php echo getbaby('cs_count', $client_id, $date) ?></td>
+                <td><?php echo getbaby('baseline_fhr', $client_id, $date) ?></td>
                 <td></td>
                 <td></td>
                 <td></td>
@@ -353,11 +353,11 @@
               }
 
               // Example usage
-              baby('FHR deceleration', 'L', 'cs_count', $client_id, $date);
-              baby('Amniotic fluid', 'M+++, B', 'prolonged_labour', $client_id, $date);
-              baby('Fetal position', 'P, T', 'pregnancy_term', $client_id, $date);
-              baby('Caput', '+++', 'provider', $client_id, $date);
-              baby('Moulding', '+++', 'complications', $client_id, $date);
+              baby('FHR deceleration', 'L', 'fhr_accdec', $client_id, $date);
+              baby('Amniotic fluid', 'M+++, B', 'amniotic_fluid', $client_id, $date);
+              baby('Fetal position', 'P, T', 'fetal_position', $client_id, $date);
+              baby('Caput', '+++', 'caput', $client_id, $date);
+              baby('Moulding', '+++', 'moulding', $client_id, $date);
               ?>
             </tbody>
           </table>
@@ -429,13 +429,13 @@
                 </tr>
               <?php
               }
-              women('Respirations', '<12, ≥20');
-              women('Oral fluid', 'N');
-              women('Systolic BP', '<80, ≥140');
-              women('Diastolic BP', '≥90');
-              women('Temperature ºC', '<35.0,≥ 37.5');
-              women('Urine', 'P++, A++');
-              women('Urine volume', '<30 mL/hr');
+              women('Respirations','respirations', $client_id, $date);
+              women('Oral fluid','oral_fluid', $client_id, $date);
+              women('Systolic BP','systolic_bp', $client_id, $date);
+              women('Diastolic BP','diastolic_bp', $client_id, $date);
+              women('Temperature ºC' ,'temperature', $client_id, $date);
+              women('Urine','urine_findings', $client_id, $date);
+              women('Urine volume','urine_volume', $client_id, $date);
               ?>
             </tbody>
           </table>
