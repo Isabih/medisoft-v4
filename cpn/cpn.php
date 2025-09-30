@@ -343,7 +343,7 @@ include __DIR__ . '/php/fun-opd.php';
 							<?php
 							require_once __DIR__ . '/components/health_education.php'; ?>
 						</div>
-<div class="tab-pane fade" id="v-pregnant-woman" role="tabpanel"
+						<div class="tab-pane fade" id="v-pregnant-woman" role="tabpanel"
 							aria-labelledby="v-pregnant-woman-tab" style="height: 320px;">
 							<?php
 							require_once __DIR__ . '/components/pregnant_woman.php'; ?>

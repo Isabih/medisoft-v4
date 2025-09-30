@@ -191,7 +191,6 @@ error_reporting(E_ALL);
                         value: cb.checked ? 1 : 0
                     });
                 });
-
                 const payload = {
                     client_id: clientId,
                     items: items
@@ -217,16 +216,12 @@ error_reporting(E_ALL);
                 }
             }, 700); // debounce 700ms
         }
-
         // Attach change event listeners to checkboxes
         form.querySelectorAll("input[type=checkbox]").forEach(cb => {
             cb.addEventListener("change", saveChecklist);
         });
-
         // Load saved data initially
         loadSavedData();
     });
 </script>
-
-
 </html>
