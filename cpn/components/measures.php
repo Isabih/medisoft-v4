@@ -58,7 +58,7 @@ error_reporting(E_ALL);
                         </thead>
                         <tbody>
                             <?php
-                            for ($i = 1; $i <= 3; $i++) { // Adjust number of rows as needed
+                            for ($i = 1; $i <= 1; $i++) { // Adjust number of rows as needed
                                 $rowId = "r" . $i;
                                 echo "<tr>";
 
