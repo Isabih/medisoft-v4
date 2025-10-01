@@ -63,13 +63,9 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<!-- Top info -->
 					<div class="col-md-3">
 						<label class="form-label">Patient ID</label>
-						<input class="form-control autosave" data-field="patient_id" type="text">
+						<input class="form-control autosave" data-field="patient_id" type="text" value="<?= htmlspecialchars($patient_id) ?>" placeholder="E.g. hospital ID">
 					</div>
-					<div class="col-md-5">
-						<label class="form-label">Name <span class="text-danger">*</span></label>
-						<input class="form-control autosave" data-field="patient_name" type="text" placeholder="Required for record context">
-					</div>
-					<div class="col-md-2">
+					<div class="col-md-3">
 						<label class="form-label">Ruptured membranes (Date)</label>
 						<input class="form-control autosave" data-field="ruptured_membranes_date" type="date">
 					</div>
