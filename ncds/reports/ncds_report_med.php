@@ -159,42 +159,27 @@
               break;
           }
 
-          const row = document.createElement('tr');
-          row.innerHTML = `
-            <td>${index + 1}</td>
-            <td>${item.patient_id || ''}</td>
-            <td>${item.full_name || ''}</td>
-            <td>${item.date_erollement || ''}</td>
-            <td>${item.date_erollement || ''}</td>
-            <td>${item.glycemia || ''}</td>
-            <td>${item.glucose_test_method || ''}</td>
-            <td>${hba1cDisplay}</td>
-            <td>${item.height || ''}</td>
-            <td>${item.systole || ''}</td>
-            <td>${item.diastole || ''}</td>
-            <td>${item.weight || ''}</td>
-            <td>${item.bmi || ''}</td>
-            <td>Diabetes</td>
-            <td>${item.enrolled_by || ''}</td>
-            <td>Diabetes</td>
-          `;
-          tbody.appendChild(row);
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${item.patient_id || ''}</td>
+                <td>${item.full_name || ''}</td>
+                <td>${item.date_erollement || ''}</td>
+                <td>${item.followup_date || ''}</td>
+                <td>${item.glycemia || ''}</td>
+                <td>${item.glucose_test_method || ''}</td>
+                <td>${hba1cDisplay}</td>
+                <td>${item.height || ''}</td>
+                <td>${item.systole || ''}</td>
+                <td>${item.diastole || ''}</td>
+                <td>${item.weight || ''}</td>
+                <td>${item.bmi || ''}</td>
+                <td>${diagnosisMap[item.diagnosis] || ''}</td>
+                <td>${item.diagnosis_followup_name || ''}</td>
+                <td>Diabetes</td>
+            `;
+            tbody.appendChild(row);
         });
-      }
-
-      // Reinitialize DataTable with export buttons
-      if ($.fn.DataTable.isDataTable('#reportTable')) {
-        $('#reportTable').DataTable().destroy();
-      }
-
-      $('#reportTable').DataTable({
-        dom: 'Bfrtip',
-        buttons: [
-          { extend: 'excelHtml5', title: 'Diabetes_Followup_Report' },
-          { extend: 'csvHtml5', title: 'Diabetes_Followup_Report' },
-          { extend: 'print', title: 'Diabetes Follow-up Report' }
-        ]
-      });
     }
 
     function getToday() {
