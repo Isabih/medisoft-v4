@@ -39,6 +39,10 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
         <!-- LABOUR SUMMARY (from your form) -->
         <div class="col-12 form-section-title">Labour Summary</div>
         <div class="col-md-3">
+          <label class="form-label">Patient id</label>
+          <input class="form-control autosave" data-field="patient_id" type="text">
+        </div>
+        <div class="col-md-3">
           <label class="form-label">Date</label>
           <input class="form-control autosave" data-field="labour_date" type="date">
         </div>
@@ -50,16 +54,23 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">Mode of childbirth</label>
           <select class="form-select autosave" data-field="mode_childbirth">
             <option value="">— choose —</option>
-            <option>Spontaneous vaginal birth</option>
-            <option>Cesarean birth</option>
-            <option>Vacuum-assisted birth</option>
-            <option>Other</option>
+            <option value="Spontaneous_vaginal_birth">Spontaneous vaginal birth</option>
+            <option value="Cesarean_birth">Cesarean birth</option>
+            <option value="Vacuum_assisted_birth">Vacuum-assisted birth</option>
+            <option value="Other">Other</option>
           </select>
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Conducted by</label>
-          <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other">
+          <!-- <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other"> -->
+        <select class="form-select autosave" data-field="conducted_by">
+            <option value="">— choose —</option>
+            <option value="Obstetrician">Obstetrician</option>
+            <option value="Midwife">Midwife</option>
+            <option value="Nurse">Nurse</option>
+            <option value="Other">Other</option>
+          </select>
         </div>
 
         <div class="col-12">
@@ -78,8 +89,8 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">Placenta delivery mode</label>
           <select class="form-select autosave" data-field="placenta_mode">
             <option value="">— choose —</option>
-            <option>Spontaneous</option>
-            <option>Manual removal</option>
+            <option value="Spontaneous">Spontaneous</option>
+            <option value="Manual_removal">Manual removal</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -91,16 +102,16 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">Placenta completeness</label>
           <select class="form-select autosave" data-field="placenta_complete">
             <option value="">— choose —</option>
-            <option>Complete</option>
-            <option>Incomplete</option>
+            <option value="complete">Complete</option>
+            <option value="Incomplete">Incomplete</option>
           </select>
         </div>
         <div class="col-md-3">
           <label class="form-label">Fundus firmly contracted</label>
           <select class="form-select autosave" data-field="fundus_contracted">
             <option value="">— choose —</option>
-            <option>Yes</option>
-            <option>No</option>
+            <option value="Y">Yes</option>
+            <option value="N">No</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -111,12 +122,12 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">Perineum</label>
           <select class="form-select autosave" data-field="perineum">
             <option value="">— choose —</option>
-            <option>Intact</option>
-            <option>1st degree</option>
-            <option>2nd degree</option>
-            <option>3rd degree</option>
-            <option>4th degree</option>
-            <option>Episiotomy</option>
+            <option value="">Intact</option>
+            <option value="1st_degree">1st degree</option>
+            <option value="2nd_degree">2nd degree</option>
+            <option value="3rd_degree">3rd degree</option>
+            <option value="4th_degree">4th degree</option>
+            <option value="episiotomy">Episiotomy</option>
           </select>
         </div>
 
@@ -135,8 +146,8 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">PPH present?</label>
           <select class="form-select autosave" data-field="pph_present">
             <option value="">— choose —</option>
-            <option>No</option>
-            <option>Yes</option>
+            <option value="N">No</option>
+            <option value="Y">Yes</option>
           </select>
         </div>
         <div class="col-md-8">
@@ -170,10 +181,10 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">Outcome</label>
           <select class="form-select autosave" data-field="newborn_outcome">
             <option value="">— choose —</option>
-            <option>Born alive</option>
-            <option>Stillbirth</option>
-            <option>Dead &lt;24h</option>
-            <option>Dead &gt;24h</option>
+            <option value="bornalive">Born alive</option>
+            <option value="Stillbirth">Stillbirth</option>
+            <option value="dead<24h">Dead &lt;24h</option>
+            <option value="dead>24h">Dead &gt;24h</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -189,20 +200,24 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <input class="form-control autosave" data-field="apgar_5min" type="number" min="0" max="10">
         </div>
         <div class="col-md-3">
+          <label class="form-label">APGAR 10 min</label>
+          <input class="form-control autosave" data-field="apgar_10min" type="number" min="0" max="10">
+        </div>
+        <div class="col-md-3">
           <label class="form-label">Resuscitation</label>
           <select class="form-select autosave" data-field="resuscitation">
             <option value="">— choose —</option>
-            <option>None</option>
-            <option>Stimulation</option>
-            <option>Bag &amp; mask</option>
+            <option value="none">None</option>
+            <option value="Stimulation">Stimulation</option>
+            <option value="Bag&mask">Bag & mask</option>
           </select>
         </div>
         <div class="col-md-3">
           <label class="form-label">Gender</label>
           <select class="form-select autosave" data-field="gender">
             <option value="">— choose —</option>
-            <option>Male</option>
-            <option>Female</option>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -213,21 +228,26 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <label class="form-label">Skin-to-skin ≥1h</label>
           <select class="form-select autosave" data-field="skin_to_skin">
             <option value="">— choose —</option>
-            <option>Yes</option>
-            <option>No</option>
+            <option value="y">Yes</option>
+            <option value="n">No</option>
           </select>
         </div>
         <div class="col-md-3">
           <label class="form-label">Breastfeeding within 1h</label>
           <select class="form-select autosave" data-field="bf_within_1h">
             <option value="">— choose —</option>
-            <option>Yes</option>
-            <option>No</option>
+            <option value="yes">Y</option>
+            <option value="no">N</option>
           </select>
         </div>
         <div class="col-12">
           <label class="form-label">Congenital malformation(s)</label>
-          <input class="form-control autosave" data-field="congenital_malformations" type="text">
+          <!-- <input class="form-control autosave" data-field="congenital_malformations" type="text"> -->
+          <select class="form-select autosave" data-field="congenital_malformations">
+            <option value="">— choose —</option>
+            <option value="y">Y</option>
+            <option value="n">N</option>
+          </select>
         </div>
 
         <!-- DISCHARGE -->
@@ -272,6 +292,7 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
           <?php else: foreach ($rows as $r): ?>
             <tr>
               <td><?=htmlspecialchars($r['id'])?></td>
+              <td><?=htmlspecialchars($r['patient_id'])?></td> 
               <td><?=htmlspecialchars($r['patient_name'] ?: '-')?></td>
               <td><?=htmlspecialchars($r['blood_loss_ml'] ?: '-')?></td>
               <td><?=htmlspecialchars(($r['discharge_date'] ?: '-') . ' ' . ($r['discharge_time'] ?: ''))?></td>
@@ -293,12 +314,13 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
   const entryIdEl = document.getElementById('entry_id');
   const saveBadge  = document.getElementById('saveBadge');
   const toastsEl   = document.getElementById('toastContainer');
+  const pidInput   = document.querySelector('[data-field="patient_id"]'); // the Patient id input
 
   // Same-folder endpoint
   const ENDPOINT = new URL('lnr_save_field.php', window.location.href).toString();
 
   const LABELS = {
-    labour_date:'Labour date', labour_time:'Labour time', mode_childbirth:'Mode of childbirth',
+    patient_id:'patient_id',labour_date:'Labour date', labour_time:'Labour time', mode_childbirth:'Mode of childbirth',
     conducted_by:'Conducted by', uterotonics:'Uterotonics', dose:'Dose',
     placenta_time:'Placenta time', placenta_mode:'Placenta delivery', administration_time:'Admin time',
     placenta_complete:'Placenta completeness', fundus_contracted:'Fundus contracted',
@@ -333,11 +355,38 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
     setTimeout(()=> saveBadge.classList.remove('show'), 700);
   };
 
+  function getPatientId(){
+    return (pidInput?.value || '').trim();
+  }
+  function isValidPid(pid){
+    return /^\d+$/.test(pid) && Number(pid) > 0;
+  }
+
   async function saveField(field, value, prettyValue=null){
+    const pid = getPatientId();
+
+    // Block saving other fields until we have a valid patient_id
+    if (field !== 'patient_id' && !isValidPid(pid)) {
+      showToast('Please enter a valid Patient ID before saving other fields.', 'warning');
+      return;
+    }
+
     const form = new FormData();
-    form.append('id', entryIdEl.value);
+    form.append('id', entryIdEl.value);         // harmless for backend, kept if you need it later
+    form.append('patient_id', field === 'patient_id' ? value.trim() : pid); // REQUIRED by backend
     form.append('field', field);
     form.append('value', value);
+
+    // If this save is specifically for patient_name, also include patient_name for the optional override logic
+    if (field === 'patient_name') {
+      form.append('patient_name', value);
+    } else {
+      // If you want to also send a filled patient_name on other saves so backend can fill it on first insert:
+      const nameEl = document.querySelector('[data-field="patient_name"]');
+      if (nameEl && nameEl.value.trim() !== '') {
+        form.append('patient_name', nameEl.value.trim());
+      }
+    }
 
     let res, text, data;
     try {
@@ -385,5 +434,6 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
 
 })();
 </script>
+
 </body>
 </html>
