@@ -99,8 +99,7 @@
   </div>
 
   <script>
-    // Handle filter button
-    document.getElementById('filterBtn').addEventListener('click', function(e) {
+    document.getElementById('filterBtn').addEventListener('click', function (e) {
       e.preventDefault();
 
       const fromDate = document.getElementById('fromDate').value;
@@ -145,46 +144,46 @@
         data.forEach((item, index) => {
           let hba1cDisplay = '';
           switch (Number(item.hba1c)) {
-            case 1:
-              hba1cDisplay = 'Positive';
-              break;
-            case 2:
-              hba1cDisplay = item.hba1c_comment || '';
-              break;
-            case 3:
-              hba1cDisplay = 'Negative';
-              break;
-            case 4:
-              hba1cDisplay = 'Not Done';
-              break;
+            case 1: hba1cDisplay = 'Positive'; break;
+            case 2: hba1cDisplay = item.hba1c_comment || ''; break;
+            case 3: hba1cDisplay = 'Negative'; break;
+            case 4: hba1cDisplay = 'Not Done'; break;
+            default: hba1cDisplay = ''; break;
           }
 
           const row = document.createElement('tr');
           row.innerHTML = `
-            <td>${index + 1}</td>
-            <td>${item.patient_id || ''}</td>
-            <td>${item.full_name || ''}</td>
-            <td>${item.date_erollement || ''}</td>
-            <td>${item.date_erollement || ''}</td>
-            <td>${item.glycemia || ''}</td>
-            <td>${item.glucose_test_method || ''}</td>
-            <td>${hba1cDisplay}</td>
-            <td>${item.height || ''}</td>
-            <td>${item.systole || ''}</td>
-            <td>${item.diastole || ''}</td>
-            <td>${item.weight || ''}</td>
-            <td>${item.bmi || ''}</td>
-            <td>Diabetes</td>
-            <td>${item.enrolled_by || ''}</td>
-            <td>Diabetes</td>
-          `;
+          <td>${index + 1}</td>
+          <td>${item.patient_id || ''}</td>
+          <td>${item.full_name || ''}</td>
+          <td>${item.date_erollement || ''}</td>
+          <td>${item.date_followup || item.date_erollement || ''}</td>
+          <td>${item.glycemia || ''}</td>
+          <td>${item.glucose_test_method || ''}</td>
+          <td>${hba1cDisplay}</td>
+          <td>${item.height || ''}</td>
+          <td>${item.systole || ''}</td>
+          <td>${item.diastole || ''}</td>
+          <td>${item.weight || ''}</td>
+          <td>${item.bmi || ''}</td>
+          <td>Diabetes</td>
+          <td>${item.enrolled_by || ''}</td>
+          <td>Diabetes</td>
+        `;
+
+          // ✅ Optional debug: check td count
+          const tdCount = row.querySelectorAll('td').length;
+          if (tdCount !== 16) {
+            console.warn(`⚠️ Row ${index + 1} has ${tdCount} <td> elements. Expected 16.`);
+          }
+
           tbody.appendChild(row);
         });
       }
 
-      // Reinitialize DataTable with export buttons
+      // 🔁 Reinitialize DataTable safely
       if ($.fn.DataTable.isDataTable('#reportTable')) {
-        $('#reportTable').DataTable().destroy();
+        $('#reportTable').DataTable().clear().destroy();
       }
 
       $('#reportTable').DataTable({
@@ -199,8 +198,10 @@
 
     function getToday() {
       const today = new Date();
-      return today.toISOString().split('T')[0]; // format: YYYY-MM-DD
+      return today.toISOString().split('T')[0];
     }
   </script>
+
 </body>
+
 </html>
