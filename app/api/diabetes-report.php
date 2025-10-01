@@ -21,12 +21,7 @@ try {
         exit;
     }
 
-    $sql = "
-        SELECT
-    p.patient_id,
-    p.beneficiary AS full_name,
-    n.date_erollement,
-    n.value,
+    $sql = "SELECT p.patient_id, p.beneficiary AS full_name, n.date_erollement,u.fullname AS enrolled_by,
 
     -- Vital Signs
     MAX(CASE WHEN vs.id = 1 THEN n.value END) AS bmi,
@@ -36,25 +31,26 @@ try {
     MAX(CASE WHEN vs.id = 12 THEN n.value END) AS diastole,
     MAX(CASE WHEN vs.id = 19 THEN n.value END) AS diagnosis,
 
-    -- HbA1C result from lab_results (pos_neg_result)
-    lr.pos_neg_result AS hba1c,
-    lr.comment AS hba1c_comment
+    -- HbA1C result
+    MAX(CASE WHEN lr.exam_id IN (181,151) THEN lr.pos_neg_result END) AS hba1c,
+    MAX(CASE WHEN lr.exam_id IN (181,151) THEN lr.comment END) AS hba1c_comment,
 
-FROM patients p
-JOIN ncds n ON p.patient_id = n.client_id
-LEFT JOIN vitael_sign vs ON n.vitael_id = vs.id
+    -- Glycemia and method
+    MAX(CASE WHEN lr.exam_id = 60 THEN lr.comment END) AS glycemia,
+    MAX(CASE WHEN lr.exam_id IN (139,143) THEN lr.comment END) AS glucose_test_method
 
--- Join lab_results table to fetch hba1c result
-LEFT JOIN lab_results lr ON lr.client_id = p.patient_id
-    AND lr.exam_id = 316 -- or the exact exam_id for HbA1C
-    AND lr.date = n.date_erollement -- match on exam date with enrollment date (adjust if needed)
+    FROM patients p
+    JOIN ncds n ON p.patient_id = n.client_id
+    LEFT JOIN vitael_sign vs ON n.vitael_id = vs.id
+    LEFT JOIN lab_results lr ON lr.client_id = p.patient_id
+    AND lr.exam_id IN (60,181,151,316,139,143)
+    AND lr.date = n.date_erollement
+    LEFT JOIN users u ON n.user_id = u.id
 
-WHERE n.date_erollement BETWEEN :from AND :to
+    WHERE n.date_erollement BETWEEN :from AND :to
 
-GROUP BY n.client_id, lr.pos_neg_result
-ORDER BY n.date_erollement DESC;
-
-    ";
+    GROUP BY p.patient_id, p.beneficiary, n.date_erollement
+    ORDER BY n.date_erollement ASC";
 
     $stmt = $db->prepare($sql);
     $stmt->execute([
@@ -68,7 +64,6 @@ ORDER BY n.date_erollement DESC;
         'status' => 'success',
         'data' => $results
     ]);
-
 } catch (PDOException $e) {
     echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
 }
