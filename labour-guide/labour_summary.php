@@ -9,6 +9,11 @@ include __DIR__ . '/../link2.php'; // uses your Database class
 
 $db = (new Database())->connect();
 $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
+
+$entry = $db->prepare("SELECT * FROM labour_care_entries WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
+$entry->execute([':pid' => $patient_id]);
+$entry = $entry->fetch(PDO::FETCH_ASSOC);
+
 ?>
 <!doctype html>
 <html lang="en">
@@ -68,33 +73,32 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
           <div class="col-12 form-section-title">Labour Summary</div>
           <div class="col-md-3">
             <label class="form-label">Date</label>
-            <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
-            <input class="form-control autosave" data-field="labour_date" type="date">
+            <input class="form-control autosave" data-field="labour_date" type="date" value="<?= htmlspecialchars($entry['labour_date'] ?? '') ?>">
 						<input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
           </div>
           <div class="col-md-3">
             <label class="form-label">Time</label>
-            <input class="form-control autosave" data-field="labour_time" type="time">
+            <input class="form-control autosave" data-field="labour_time" type="time" value="<?= htmlspecialchars($entry['labour_time'] ?? '') ?>">
           </div>
           <div class="col-md-6">
             <label class="form-label">Mode of childbirth</label>
             <select class="form-select autosave" data-field="mode_childbirth">
               <option value="">— choose —</option>
-              <option>Spontaneous vaginal birth</option>
-              <option>Cesarean birth</option>
-              <option>Vacuum-assisted birth</option>
-              <option>Other</option>
+              <option <?= ($entry['mode_childbirth'] ?? '') === 'Spontaneous vaginal birth' ? 'selected' : '' ?>>Spontaneous vaginal birth</option>
+              <option <?= ($entry['mode_childbirth'] ?? '') === 'Cesarean birth' ? 'selected' : '' ?>>Cesarean birth</option>
+              <option <?= ($entry['mode_childbirth'] ?? '') === 'Vacuum-assisted birth' ? 'selected' : '' ?>>Vacuum-assisted birth</option>
+              <option <?= ($entry['mode_childbirth'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
             </select>
           </div>
 
           <div class="col-md-6">
             <label class="form-label">Conducted by</label>
-            <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other">
+            <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other" value="<?= htmlspecialchars($entry['conducted_by'] ?? '') ?>">
           </div>
 
           <div class="col-12">
             <label class="form-label">Uterotonics for AMTSL</label>
-            <input class="form-control autosave" data-field="uterotonics" type="text" placeholder="oxytocin / misoprostol / carbetocin">
+            <input class="form-control autosave" data-field="uterotonics" type="text" placeholder="oxytocin / misoprostol / carbetocin" value="<?= htmlspecialchars($entry['uterotonics'] ?? '') ?>">
           </div>
           <div class="col-md-3">
             <label class="form-label">Dose</label>

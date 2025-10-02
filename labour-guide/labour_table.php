@@ -9,6 +9,10 @@ include __DIR__ . '/../link2.php'; // uses your Database class
 
 $db = (new Database())->connect();
 $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
+
+$labor = $db->prepare("SELECT * FROM labour_care_entries WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
+$labor->execute([':pid' => $patient_id]);
+$labor = $labor->fetch(PDO::FETCH_ASSOC);
 ?>
 <!doctype html>
 <html lang="en">
@@ -69,12 +73,12 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					</div>
 					<div class="col-md-3">
 						<label class="form-label">Ruptured membranes (Date)</label>
-						<input class="form-control autosave" data-field="ruptured_membranes_date" type="date">
+						<input class="form-control autosave" data-field="ruptured_membranes_date" type="date" value="<?= htmlspecialchars($labor['ruptured_membranes_date'] ?? '') ?>">
 					</div>
 					<div class="col-md-2">
 						<label class="form-label">Time</label>
-						<input class="form-control autosave" data-field="time_of_entry" type="time">
-						<input class="form-control autosave" id="fosaid" type="text" value="512">
+						<input class="form-control autosave" data-field="time_of_entry" type="time" value="<?= htmlspecialchars($labor['time_of_entry'] ?? '') ?>">
+						<input class="form-control autosave" id="fosaid" type="hidden" value="512">
 					</div>
 
 					<div class="col-md-3">
@@ -92,7 +96,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					</div>
 					<div class="col-md-2">
 						<label class="form-label">Para</label>
-						<input class="form-control autosave" data-field="para" type="number" min="0">
+						<input class="form-control autosave" data-field="para" type="number" min="0" value="<?= htmlspecialchars($labor['para'] ?? '') ?>">
 					</div>
 					<div class="col-md-2">
 						<label class="form-label">Live children</label>
