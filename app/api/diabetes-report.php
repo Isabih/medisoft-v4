@@ -47,12 +47,11 @@ try {
 FROM patients p
 JOIN ncds n ON p.patient_id = n.client_id
 LEFT JOIN vitael_sign vs ON n.vitael_id = vs.id
-LEFT JOIN lab_results lr ON lr.client_id = n.client_id
+LEFT JOIN lab_results lr ON lr.client_id = p.patient_id
     AND lr.exam_id IN (60,181,151,316,139,143,183)
     AND lr.date = n.date_erollement
 LEFT JOIN users u ON n.user_id = u.id
 
--- ✅ Filter patients who have diagnosis (vs.id = 19 and value = 1)
 WHERE 
     n.date_erollement BETWEEN :from AND :to
     AND p.patient_id IN (
@@ -63,8 +62,8 @@ WHERE
 
 GROUP BY p.patient_id, p.beneficiary, n.date_erollement, u.fullname
 ORDER BY n.date_erollement ASC
-";
 
+";
 
     $stmt = $db->prepare($sql);
     $stmt->execute([
