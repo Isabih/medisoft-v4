@@ -1,9 +1,9 @@
 <?php
 // index.php
 // session_start();
-error_reporting(1|0);
-ini_set('display_errors', '1');  
-$patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
+error_reporting(1 | 0);
+ini_set('display_errors', '1');
+$patient_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 3;
 
 include __DIR__ . '/../link2.php'; // uses your Database class
 
@@ -64,7 +64,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<div class="col-md-3">
 						<label class="form-label">Patient ID</label>
 						<!-- <input class="form-control autosave" data-field="patient_id" type="text" value="<?= htmlspecialchars($patient_id) ?>" placeholder="E.g. hospital ID"> -->
-						 <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
+						<input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
 						<input class="form-control" type="text" value="<?= htmlspecialchars($patient_id) ?>" disabled>
 					</div>
 					<div class="col-md-3">
@@ -79,7 +79,8 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 
 					<div class="col-md-3">
 						<label class="form-label">Labour onset</label>
-						<input class="form-control autosave" data-field="labour_onset" type="text" placeholder="e.g., spontaneous">
+						<input class="form-control autosave" data-field="labour_onset" type="text"
+							placeholder="e.g., spontaneous">
 					</div>
 					<div class="col-md-3">
 						<label class="form-label">Active labour diagnosis (Date)</label>
@@ -109,19 +110,22 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<div class="col-12 form-section-title">Supportive Care</div>
 					<div class="col-md-2">
 						<div class="form-check mt-2">
-							<input class="form-check-input autochek" data-field="companions" type="checkbox" id="companions">
+							<input class="form-check-input autochek" data-field="companions" type="checkbox"
+								id="companions">
 							<label class="form-check-label" for="companions">Companions</label>
 						</div>
 					</div>
 					<div class="col-md-2">
 						<div class="form-check mt-2">
-							<input class="form-check-input autochek" data-field="pain_relief" type="checkbox" id="pain_relief">
+							<input class="form-check-input autochek" data-field="pain_relief" type="checkbox"
+								id="pain_relief">
 							<label class="form-check-label" for="pain_relief">Pain relief</label>
 						</div>
 					</div>
 					<div class="col-md-2">
 						<div class="form-check mt-2">
-							<input class="form-check-input autochek" data-field="oral_fluid" type="checkbox" id="oral_fluid">
+							<input class="form-check-input autochek" data-field="oral_fluid" type="checkbox"
+								id="oral_fluid">
 							<label class="form-check-label" for="oral_fluid">Oral fluid</label>
 						</div>
 					</div>
@@ -131,30 +135,58 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					</div>
 
 					<div class="col-12 form-section-title">Baby</div>
-					<div class="col-md-2"><label class="form-label">Baseline FHR</label><input class="form-control autosave" data-field="baseline_fhr" type="text" placeholder="<110, ≥160"></div>
-					<div class="col-md-2"><label class="form-label">FHR acc/dec</label><input class="form-control autosave" data-field="fhr_accdec" type="text" placeholder="L"></div>
-					<div class="col-md-2"><label class="form-label">Amniotic fluid</label><input class="form-control autosave" data-field="amniotic_fluid" type="text" placeholder="M+++, B"></div>
-					<div class="col-md-2"><label class="form-label">Fetal position</label><input class="form-control autosave" data-field="fetal_position" type="text" placeholder="P, T"></div>
-					<div class="col-md-2"><label class="form-label">Caput</label><input class="form-control autosave" data-field="caput" type="text" placeholder="+++"></div>
-					<div class="col-md-2"><label class="form-label">Moulding</label><input class="form-control autosave" data-field="moulding" type="text" placeholder="+++"></div>
+					<div class="col-md-2"><label class="form-label">Baseline FHR</label><input
+							class="form-control autosave" data-field="baseline_fhr" type="text"
+							placeholder="<110, ≥160"></div>
+					<div class="col-md-2"><label class="form-label">FHR acc/dec</label><input
+							class="form-control autosave" data-field="fhr_accdec" type="text" placeholder="L"></div>
+					<div class="col-md-2"><label class="form-label">Amniotic fluid</label><input
+							class="form-control autosave" data-field="amniotic_fluid" type="text" placeholder="M+++, B">
+					</div>
+					<div class="col-md-2"><label class="form-label">Fetal position</label><input
+							class="form-control autosave" data-field="fetal_position" type="text" placeholder="P, T">
+					</div>
+					<div class="col-md-2"><label class="form-label">Caput</label><input class="form-control autosave"
+							data-field="caput" type="text" placeholder="+++"></div>
+					<div class="col-md-2"><label class="form-label">Moulding</label><input class="form-control autosave"
+							data-field="moulding" type="text" placeholder="+++"></div>
 
 					<div class="col-12 form-section-title">Woman</div>
-					<div class="col-md-2"><label class="form-label">Pulse</label><input class="form-control autosave" data-field="pulse" type="text" placeholder="<60, ≥129"></div>
-					<div class="col-md-2"><label class="form-label">Respirations</label><input class="form-control autosave" data-field="respirations" type="text" placeholder="<12, ≥29"></div>
-					<div class="col-md-2"><label class="form-label">Systolic BP</label><input class="form-control autosave" data-field="systolic_bp" type="text" placeholder="<80, ≥129"></div>
-					<div class="col-md-2"><label class="form-label">Diastolic BP</label><input class="form-control autosave" data-field="diastolic_bp" type="text" placeholder="≥90"></div>
-					<div class="col-md-2"><label class="form-label">Temperature</label><input class="form-control autosave" data-field="temperature" type="text" placeholder="<35.0, ≥37.5"></div>
-					<div class="col-md-2"><label class="form-label">Urine (findings)</label><input class="form-control autosave" data-field="urine_findings" type="text" placeholder="P++, A++"></div>
-					<div class="col-md-2"><label class="form-label">Urine volume</label><input class="form-control autosave" data-field="urine_volume" type="text" placeholder="<30 mL/hr"></div>
+					<div class="col-md-2"><label class="form-label">Pulse</label><input class="form-control autosave"
+							data-field="pulse" type="text" placeholder="<60, ≥129"></div>
+					<div class="col-md-2"><label class="form-label">Respirations</label><input
+							class="form-control autosave" data-field="respirations" type="text" placeholder="<12, ≥29">
+					</div>
+					<div class="col-md-2"><label class="form-label">Systolic BP</label><input
+							class="form-control autosave" data-field="systolic_bp" type="text" placeholder="<80, ≥129">
+					</div>
+					<div class="col-md-2"><label class="form-label">Diastolic BP</label><input
+							class="form-control autosave" data-field="diastolic_bp" type="text" placeholder="≥90"></div>
+					<div class="col-md-2"><label class="form-label">Temperature</label><input
+							class="form-control autosave" data-field="temperature" type="text"
+							placeholder="<35.0, ≥37.5"></div>
+					<div class="col-md-2"><label class="form-label">Urine (findings)</label><input
+							class="form-control autosave" data-field="urine_findings" type="text"
+							placeholder="P++, A++"></div>
+					<div class="col-md-2"><label class="form-label">Urine volume</label><input
+							class="form-control autosave" data-field="urine_volume" type="text" placeholder="<30 mL/hr">
+					</div>
 
 					<div class="col-12 form-section-title">Contractions</div>
-					<div class="col-md-3"><label class="form-label">Contractions / 10 min</label><input class="form-control autosave" data-field="contractions_10min" type="text" placeholder="≤2, >5"></div>
-					<div class="col-md-3"><label class="form-label">Duration (s)</label><input class="form-control autosave" data-field="contraction_duration" type="text" placeholder="<29, >60"></div>
+					<div class="col-md-3"><label class="form-label">Contractions / 10 min</label><input
+							class="form-control autosave" data-field="contractions_10min" type="text"
+							placeholder="≤2, >5"></div>
+					<div class="col-md-3"><label class="form-label">Duration (s)</label><input
+							class="form-control autosave" data-field="contraction_duration" type="text"
+							placeholder="<29, >60"></div>
 
 					<div class="col-12 form-section-title">Medications</div>
-					<div class="col-md-3"><label class="form-label">Oxytocin (U/h, drops/min)</label><input class="form-control autosave" data-field="oxytocin" type="text"></div>
-					<div class="col-md-3"><label class="form-label">Medicine</label><input class="form-control autosave" data-field="medicine" type="text"></div>
-					<div class="col-md-3"><label class="form-label">IV fluids</label><input class="form-control autosave" data-field="iv_fluids" type="text"></div>
+					<div class="col-md-3"><label class="form-label">Oxytocin (U/h, drops/min)</label><input
+							class="form-control autosave" data-field="oxytocin" type="text"></div>
+					<div class="col-md-3"><label class="form-label">Medicine</label><input class="form-control autosave"
+							data-field="medicine" type="text"></div>
+					<div class="col-md-3"><label class="form-label">IV fluids</label><input
+							class="form-control autosave" data-field="iv_fluids" type="text"></div>
 
 					<div class="col-12 form-section-title">Assessment & Plan</div>
 					<div class="col-md-6">
@@ -201,7 +233,8 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 							<tr>
 								<td colspan="8" class="text-center text-muted">No data.</td>
 							</tr>
-							<?php else: foreach ($rows as $r): ?>
+						<?php else:
+							foreach ($rows as $r): ?>
 								<tr>
 									<td><?= htmlspecialchars($r['id']) ?></td>
 									<td>
@@ -215,7 +248,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 									<td><?= htmlspecialchars($r['contractions_10min'] ?: '-') ?></td>
 									<td><span class="small text-muted"><?= htmlspecialchars($r['created_at']) ?></span></td>
 								</tr>
-						<?php endforeach;
+							<?php endforeach;
 						endif; ?>
 					</tbody>
 				</table>
@@ -228,7 +261,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 	<script>
-		(function() {
+		(function () {
 			const entryIdEl = document.getElementById('entry_id');
 			const saveBadge = document.getElementById('saveBadge');
 			const toastsEl = document.getElementById('toastContainer');
@@ -281,10 +314,10 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				const wrap = document.createElement('div');
 				wrap.className = `toast ${color}`;
 				wrap.innerHTML = `
-      <div class="d-flex">
-        <div class="toast-body">${msg}</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-      </div>`;
+	  <div class="d-flex">
+		<div class="toast-body">${msg}</div>
+		<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+	  </div>`;
 				toastsEl.appendChild(wrap);
 				const t = new bootstrap.Toast(wrap, {
 					delay: 2200
@@ -298,7 +331,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				setTimeout(() => saveBadge.classList.remove('show'), 700);
 			};
 
-			async function saveField(fosaid,field, value, prettyValue = null) {
+			async function saveField(fosaid, field, value, prettyValue = null) {
 				const form = new FormData();
 				form.append('id', entryIdEl.value);
 				form.append('patient_id', document.getElementById('patient_id').value); // 🔑 add this
@@ -315,13 +348,13 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 
 					if (!res.ok) {
 						text = await res.text();
-						showToast(`Save failed (${res.status}): ${text.slice(0,120)}…`, 'danger');
+						showToast(`Save failed (${res.status}): ${text.slice(0, 120)}…`, 'danger');
 						return;
 					}
 					const ct = (res.headers.get('content-type') || '').toLowerCase();
 					if (!ct.includes('application/json')) {
 						text = await res.text();
-						showToast(`Non-JSON response: ${text.slice(0,120)}…`, 'danger');
+						showToast(`Non-JSON response: ${text.slice(0, 120)}…`, 'danger');
 						return;
 					}
 					data = await res.json();
@@ -348,9 +381,11 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				el.addEventListener('blur', e => {
 					const field = e.target.dataset.field;
 					if (!field) return;
-					saveField(field, e.target.value);
+					const fosaid = document.getElementById('fosaid')?.value || '';
+					saveField(fosaid, field, e.target.value);
 				});
 			});
+
 
 			// Checkboxes → change (send Yes/No)
 			document.querySelectorAll('.autochek').forEach(el => {
@@ -358,9 +393,11 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					const field = e.target.dataset.field;
 					if (!field) return;
 					const checked = e.target.checked ? '1' : '';
-					saveField(field, checked, e.target.checked ? 'Yes' : 'No');
+					const fosaid = document.getElementById('fosaid')?.value || '';
+					saveField(fosaid, field, checked, e.target.checked ? 'Yes' : 'No');
 				});
 			});
+
 		})();
 	</script>
 </body>

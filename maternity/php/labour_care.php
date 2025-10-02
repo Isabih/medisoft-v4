@@ -26,12 +26,12 @@ function getsupportivecare(int|string $column, int|string $client_id, string $da
         $stmt = $link->prepare($sql);
         $stmt->execute([
             ':client_id' => $client_id,
-            ':date'      => $date,        // e.g. '2025-09-30'
+            ':date' => $date,        // e.g. '2025-09-30'
         ]);
 
         $value = $stmt->fetchColumn();
         return $value !== false && $value !== null && trim($value) !== ''
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+            ? htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8')
             : '';
     } catch (Exception $e) {
         // You may want to error_log($e->getMessage());
@@ -60,7 +60,7 @@ function getbaby(int|string $column, int|string $client_id, string $date): strin
         $stmt = $link->prepare($sql);
         $stmt->execute([
             ':client_id' => $client_id,
-            ':date'      => $date
+            ':date' => $date
         ]);
 
         $value = $stmt->fetchColumn();
@@ -92,7 +92,7 @@ function getwomen(int|string $column, int|string $client_id, string $date): stri
         $stmt = $link->prepare($sql);
         $stmt->execute([
             ':client_id' => $client_id,
-            ':date'      => $date
+            ':date' => $date
         ]);
 
         $value = $stmt->fetchColumn();
@@ -124,12 +124,12 @@ function getmedication(string $column, $client_id, string $date): string
         $stmt = $db->prepare($sql);
         $stmt->execute([
             ':client_id' => $client_id,
-            ':date'      => $date,
+            ':date' => $date,
         ]);
 
         $value = $stmt->fetchColumn();
-        return ($value !== false && $value !== null && trim((string)$value) !== '')
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+        return ($value !== false && $value !== null && trim((string) $value) !== '')
+            ? htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8')
             : '';
     } catch (Exception $e) {
         // error_log($e->getMessage());
@@ -157,12 +157,12 @@ function getshareddecision(string $column, $client_id, string $date): string
         $stmt = $db->prepare($sql);
         $stmt->execute([
             ':client_id' => $client_id,
-            ':date'      => $date,
+            ':date' => $date,
         ]);
 
         $value = $stmt->fetchColumn();
-        return ($value !== false && $value !== null && trim((string)$value) !== '')
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+        return ($value !== false && $value !== null && trim((string) $value) !== '')
+            ? htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8')
             : '';
     } catch (Exception $e) {
         return '';
@@ -188,12 +188,12 @@ function getlabourprogress(string $column, $client_id, string $date): string
         $stmt = $db->prepare($sql);
         $stmt->execute([
             ':client_id' => $client_id,
-            ':date'      => $date,
+            ':date' => $date,
         ]);
 
         $value = $stmt->fetchColumn();
-        return ($value !== false && $value !== null && trim((string)$value) !== '')
-            ? htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8')
+        return ($value !== false && $value !== null && trim((string) $value) !== '')
+            ? htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8')
             : '';
     } catch (Exception $e) {
         return '';
