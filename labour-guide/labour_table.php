@@ -1,11 +1,16 @@
 <?php
 // index.php
 // session_start();
-error_reporting(1 | 0);
+error_reporting(E_ALL);
 ini_set('display_errors', '1');
-$patient_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 3;
 
-include __DIR__ . '/../link2.php'; // uses your Database class
+// Read as string; don't cast to int
+$patient_id = isset($_GET['client_id']) ? trim((string)$_GET['client_id']) : '';
+
+// Optional: normalize whitespace
+if ($patient_id === null) $patient_id = '';
+
+include __DIR__ . '/../link2.php';
 
 $db = (new Database())->connect();
 $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
@@ -25,23 +30,9 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 			border-left: 4px solid #0d6efd;
 			padding-left: .5rem;
 		}
-
-		.save-badge {
-			opacity: 0;
-			transition: opacity .25s;
-			font-size: .85rem
-		}
-
-		.save-badge.show {
-			opacity: 1
-		}
-
-		.toast-container {
-			position: fixed;
-			top: 12px;
-			right: 12px;
-			z-index: 1080;
-		}
+		.save-badge { opacity: 0; transition: opacity .25s; font-size: .85rem }
+		.save-badge.show { opacity: 1 }
+		.toast-container { position: fixed; top: 12px; right: 12px; z-index: 1080; }
 	</style>
 </head>
 
@@ -63,10 +54,20 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<!-- Top info -->
 					<div class="col-md-3">
 						<label class="form-label">Patient ID</label>
-						<!-- <input class="form-control autosave" data-field="patient_id" type="text" value="<?= htmlspecialchars($patient_id) ?>" placeholder="E.g. hospital ID"> -->
+
+						<!-- hidden value used by JS when saving other fields -->
 						<input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
-						<input class="form-control" type="text" value="<?= htmlspecialchars($patient_id) ?>" disabled>
+
+						<!-- NOW autosaves like other fields -->
+						<input
+							class="form-control autosave"
+							id="patient_id_display"
+							data-field="patient_id"
+							type="text"
+							value="<?= htmlspecialchars($patient_id) ?>"
+							placeholder="E.g. hospital ID">
 					</div>
+
 					<div class="col-md-3">
 						<label class="form-label">Ruptured membranes (Date)</label>
 						<input class="form-control autosave" data-field="ruptured_membranes_date" type="date">
@@ -74,6 +75,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<div class="col-md-2">
 						<label class="form-label">Time</label>
 						<input class="form-control autosave" data-field="time_of_entry" type="time">
+						<!-- you kept this as-is; no data-field here (fine) -->
 						<input class="form-control autosave" id="fosaid" type="text" value="512">
 					</div>
 
@@ -332,19 +334,31 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 			};
 
 			async function saveField(fosaid, field, value, prettyValue = null) {
+				const pidHiddenEl = document.getElementById('patient_id');
+				const currentPid = (pidHiddenEl?.value ?? '').trim();
+
+				// Build payload
 				const form = new FormData();
 				form.append('id', entryIdEl.value);
-				form.append('patient_id', document.getElementById('patient_id').value); // 🔑 add this
+
+				// When saving patient_id itself, send the newly typed value;
+				// otherwise send the hidden one (already established)
+				const pidToSend = (field === 'patient_id') ? (value ?? '').trim() : currentPid;
+
+				// If no patient id at all and we're not saving that field, block to avoid "missing patient ID"
+				if (!pidToSend && field !== 'patient_id') {
+					showToast('Save failed: Missing patient ID', 'danger');
+					return;
+				}
+
+				form.append('patient_id', pidToSend);
 				form.append('field', field);
 				form.append('fosaid', fosaid);
 				form.append('value', value);
 
 				let res, text, data;
 				try {
-					res = await fetch(ENDPOINT, {
-						method: 'POST',
-						body: form
-					});
+					res = await fetch(ENDPOINT, { method: 'POST', body: form });
 
 					if (!res.ok) {
 						text = await res.text();
@@ -364,7 +378,14 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				}
 
 				if (data && data.ok) {
+					// capture new inserted id
 					if (data.id && !entryIdEl.value) entryIdEl.value = data.id;
+
+					// if we just saved patient_id, mirror it into the hidden field so other fields can save
+					if (field === 'patient_id') {
+						pidHiddenEl.value = pidToSend;
+					}
+
 					const label = LABELS[field] || field;
 					const opText = data.op === 'insert' ? 'inserted' : 'updated';
 					const vText = (prettyValue ?? value);
@@ -386,8 +407,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				});
 			});
 
-
-			// Checkboxes → change (send Yes/No)
+			// Checkboxes → change (send 1 / '')
 			document.querySelectorAll('.autochek').forEach(el => {
 				el.addEventListener('change', e => {
 					const field = e.target.dataset.field;

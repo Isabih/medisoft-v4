@@ -136,10 +136,10 @@ ini_set('display_errors', 1);
         </div>
 
         <div class="col-1">
-          <span class="h5">Gravida______ </span>
+          <span class="h5">Gravida <?php getinput('gravida', $client_id, $date) ?> </span>
         </div>
         <div class="col-1">
-          <span class="h5">Para_______ </span>
+          <span class="h5">Para<?php getinput('para', $client_id, $date) ?> </span>
         </div>
         <div class="col-2">
           <span class="h5">N<sup>o</sup> of live children___ </span>
@@ -860,8 +860,8 @@ ini_set('display_errors', 1);
                 <div class="col-4 border-0" style="border:3px solid #000;">Placenta delivery:</div>
                 <div class="col-2 border-0" style="border:3px solid #000;"> Time:___:___</div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Spontaneous
-                  <?php getnewborn_option('placenta_delivery', 'Spontaneous', $client_id, $date); ?>
-                  Manual removal <?php getnewborn_option('placenta_delivery', 'Manual Removal', $client_id, $date); ?>
+
+                  Manual removal 
                 </div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Complete ☐ Incomplete ☐</div>
               </div>
@@ -913,11 +913,9 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Born alive
-                  <?php getnewborn_option('newborn_status', 1, $client_id, $date); ?> </div>
-                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth
-                  <?php getnewborn_option('newborn_status', 2, $client_id, $date); ?> </div>
-                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs
-                  <?php getnewborn_option('newborn_status', 3, $client_id, $date); ?></div>
+                   </div>
+                <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth</div>
+                <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs</div>
               </div>
               <div class="row ml-3">
                 <div class="col-5 border-0" style="border:3px solid #000;">Time the umbilical cord was cut:</div>
@@ -926,50 +924,50 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min
-                  <?php getinput('apgar1', $client_id, $date) ?></div>
+                  <?php getinput('apgar_1min', $client_id, $date) ?></div>
                 <div class="col-3 border-0" style="border:3px solid #000;"> 5 min
-                  <?php getinput('apgar5', $client_id, $date) ?></div>
+                  <?php getinput('apgar_1min', $client_id, $date) ?></div>
                 <div class="col-4 border-0" style="border:3px solid #000;">10 min
-                  <?php getinput('apgar10', $client_id, $date) ?> </div>
+                  <?php getinput('apgar_1min', $client_id, $date) ?> </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation: None
-                  <?php getnewborn_option('resuscitated', 'none', $client_id, $date); ?> </div>
+                  </div>
                 <div class="col-3 border-0" style="border:3px solid #000;"> Stimulation
-                  <?php getnewborn_option('resuscitated', 'stimulation', $client_id, $date); ?></div>
+                 </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">Bag&mask
-                  <?php getnewborn_option('resuscitated', 'bag&mask', $client_id, $date); ?></div>
+                 </div>
               </div>
               <div class="row ml-3 ">
                 <div class="col-4 border-0" style="border:3px solid #000;">Gender</div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Male
-                  <?php getnewborn_option('newborn_sex', 'M', $client_id, $date); ?> Female
-                  <?php getnewborn_option('newborn_sex', 'F', $client_id, $date); ?></div>
+                   Female
+                  </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">Weight:
-                  <?php getinput('birth_weight', $client_id, $date) ?></div>
+                  <?php getinput('weight_kg', $client_id, $date) ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-6 border-0" style="border:3px solid #000;">Skin to skin initiated immediately for at
                   least 1 hr</div>
                 <div class="col-2 border-0" style="border:3px solid #000;">Yes
-                  <?php getnewborn_option('skin_to_skin', 'Y', $client_id, $date); ?></div>
+                  </div>
                 <div class="col-2 border-0" style="border:3px solid #000;">No
-                  <?php getnewborn_option('skin_to_skin', 'N', $client_id, $date); ?></div>
+                  </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Breastfeeding initiated within the first
                   hour:</div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Yes
-                  <?php getnewborn_option('breastfed_within_hour', 'Y', $client_id, $date); ?></div>
+                </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">No
-                  <?php getnewborn_option('breastfed_within_hour', 'N', $client_id, $date); ?></div>
+                  </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Congenital malformation(s):</div>
                 <div class="col-3 border-0" style="border:3px solid #000;"> Yes
-                  <?php getnewborn_option('congenital_malformations', 'Y', $client_id, $date); ?> </div>
+                   </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">
-                  No<?php getnewborn_option('congenital_malformations', 'N', $client_id, $date); ?></div>
+                 </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">BCG : __/__ Polio: __/_</div>
@@ -1206,7 +1204,7 @@ ini_set('display_errors', 1);
               <div class="row ml-3">
                 <div class="col-4 border-0 h6" style="border:3px solid #000; ">Discharge:</div>
                 <div class="col-6 border-0" style="border:3px solid #000;">Date:
-                  <?php getdates('discharge_date_mother', $client_id, $date) ?> Time: ___/___/_____
+                  <?php getdates('discharge_date', $client_id, $date) ?> Time: <?php getdates('discharge_time', $client_id, $date) ?>
                 </div>
               </div>
               <div class="row ml-3">

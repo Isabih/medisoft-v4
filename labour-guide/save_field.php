@@ -13,17 +13,47 @@ try {
 
     // Whitelist of allowed fields
     $allowed = [
-        // Labour Care Tracking
-        'ruptured_membranes_date','time_of_entry','labour_onset','active_labour_date',
-        'gravida','para','live_children','abortions','stillbirths',
-        'companions','pain_relief','oral_fluid','posture',
-        'baseline_fhr','fhr_accdec','amniotic_fluid','fetal_position','caput','moulding',
-        'pulse','respirations','systolic_bp','diastolic_bp','temperature',
-        'urine_findings','urine_volume',
-        'contractions_10min','contraction_duration',
-        'oxytocin','medicine','iv_fluids','assessment','plan','notes',
+        // 🔹 allow patient_id to autosave like other fields
+        'patient_id',
 
-        // Labour & Newborn Records
+        // Labour Care Tracking
+        'ruptured_membranes_date',
+        'time_of_entry',
+        'labour_onset',
+        'active_labour_date',
+        'gravida',
+        'para',
+        'live_children',
+        'abortions',
+        'stillbirths',
+        'companions',
+        'pain_relief',
+        'oral_fluid',
+        'posture',
+        'baseline_fhr',
+        'fhr_accdec',
+        'amniotic_fluid',
+        'fetal_position',
+        'caput',
+        'moulding',
+        'pulse',
+        'respir
+        ations',
+        'systolic_bp',
+        'diastolic_bp',
+        'temperature',
+        'urine_findings',
+        'urine_volume',
+        'contractions_10min',
+        'contraction_duration',
+        'oxytocin',
+        'medicine',
+        'iv_fluids',
+        'assessment',
+        'plan',
+        'notes',
+
+        // Labour & Newborn Records (extra fields you already support)
         'labour_date','labour_time','mode_childbirth','conducted_by','uterotonics','dose',
         'placenta_time','placenta_mode','administration_time','placenta_complete',
         'fundus_contracted','blood_loss_ml','perineum','repaired_by','complications',
@@ -36,36 +66,71 @@ try {
 
     // Inputs
     $id         = isset($_POST['id']) ? trim($_POST['id']) : '';
-    // $fosaid     = isset($_POST['fosaid']) ? trim($_POST['fosaid']) : '';
     $patient_id = isset($_POST['patient_id']) ? trim($_POST['patient_id']) : '';
     $field      = isset($_POST['field']) ? trim($_POST['field']) : '';
-    $value      = isset($_POST['value']) ? trim($_POST['value']) : '';
+    $value      = array_key_exists('value', $_POST) ? trim((string)$_POST['value']) : '';
 
     // Validate field
-    if (!$field || !in_array($field, $allowed, true)) {
+    if ($field === '' || !in_array($field, $allowed, true)) {
         echo json_encode(['ok' => false, 'error' => 'Invalid field']);
         exit;
     }
 
-    if (!$patient_id) {
+    // For all operations we still need the current patient_id context
+    if ($patient_id === '') {
         echo json_encode(['ok' => false, 'error' => 'Missing patient ID']);
         exit;
     }
 
     // Fields that should be NULL if blank
     $nullIfEmpty = [
-        'ruptured_membranes_date','time_of_entry','active_labour_date',
-        'gravida','para','live_children','abortions','stillbirths',
-        'companions','pain_relief','oral_fluid',
-        'labour_date','labour_time','placenta_time','administration_time',
-        'pph_date','pph_time','cord_cut_time','discharge_date','discharge_time',
-        'apgar_1min','apgar_5min','weight_kg'
+        'ruptured_membranes_date',
+        'time_of_entry',
+        'active_labour_date',
+        'gravida',
+        'para',
+        'live_children',
+        'abortions',
+        'stillbirths',
+        'companions',
+        'pain_relief',
+        'oral_fluid',
+        'labour_date',
+        'labour_time',
+        'placenta_time',
+        'administration_time',
+        'pph_date',
+        'pph_time',
+        'cord_cut_time',
+        'discharge_date',
+        'discharge_time',
+        'apgar_1min',
+        'apgar_5min',
+        'weight_kg'
     ];
+
+    // Normalize checkboxes (store NULL when unchecked)
+    if (in_array($field, ['companions','pain_relief','oral_fluid'], true)) {
+        $value = ($value === '1') ? '1' : ''; // leave blank here; will become NULL below
+    }
 
     $paramValue = ($value === '' && in_array($field, $nullIfEmpty, true)) ? null : $value;
 
-    // 1. If explicit record ID is provided, update that row
+    // -----------------------------------------
+    // 1) If explicit record ID is provided, update that row by ID
+    // -----------------------------------------
     if ($id !== '' && ctype_digit($id) && (int)$id > 0) {
+        // Special case: updating patient_id itself by ID
+        if ($field === 'patient_id') {
+            $sql = "UPDATE labour_care_entries SET patient_id = :newpid WHERE id = :id";
+            $stmt = $db->prepare($sql);
+            $stmt->bindValue(':newpid', $paramValue);
+            $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+            $stmt->execute();
+            echo json_encode(['ok' => true, 'id' => (int)$id, 'op' => 'update']);
+            exit;
+        }
+
         $sql = "UPDATE labour_care_entries SET `$field` = :val WHERE id = :id";
         $stmt = $db->prepare($sql);
         $stmt->bindValue(':val', $paramValue);
@@ -76,31 +141,52 @@ try {
         exit;
     }
 
-    // 2. If no ID, check if patient already has a record
+    // -----------------------------------------
+    // 2) No ID: check if a row already exists for this patient_id
+    // -----------------------------------------
     $stmt = $db->prepare("SELECT id FROM labour_care_entries WHERE patient_id = :cid LIMIT 1");
     $stmt->execute([':cid' => $patient_id]);
     $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($existing) {
-        // Update existing
+        // Existing row found → UPDATE by patient_id
+        if ($field === 'patient_id') {
+            // Change the patient_id value itself (rename key)
+            $sql = "UPDATE labour_care_entries SET patient_id = :newpid WHERE patient_id = :cid";
+            $stmt = $db->prepare($sql);
+            $stmt->bindValue(':newpid', $paramValue);
+            $stmt->bindValue(':cid', $patient_id);
+            $stmt->execute();
+
+            echo json_encode(['ok' => true, 'id' => (int)$existing['id'], 'op' => 'update']);
+            exit;
+        }
+
         $sql = "UPDATE labour_care_entries SET `$field` = :val WHERE patient_id = :cid";
         $stmt = $db->prepare($sql);
         $stmt->bindValue(':val', $paramValue);
         $stmt->bindValue(':cid', $patient_id);
         $stmt->execute();
 
-        echo json_encode(['ok' => true, 'id' => $existing['id'], 'op' => 'update']);
+        echo json_encode(['ok' => true, 'id' => (int)$existing['id'], 'op' => 'update']);
         exit;
     }
 
-    // 3. No record → insert new
-    $sql = "INSERT INTO labour_care_entries (patient_id, `$field`)
-            VALUES (:cid,  :val)";
-    $stmt = $db->prepare($sql);
-    $stmt->bindValue(':cid', $patient_id);
-    // $stmt->bindValue(':fosaid', $fosaid);
-    $stmt->bindValue(':val', $paramValue);
-    $stmt->execute();
+    // -----------------------------------------
+    // 3) No row exists → INSERT new
+    // -----------------------------------------
+    if ($field === 'patient_id') {
+        // First save is patient_id itself → insert only patient_id
+        $stmt = $db->prepare("INSERT INTO labour_care_entries (patient_id) VALUES (:cid)");
+        $stmt->execute([':cid' => $patient_id]);
+    } else {
+        // First save is any other field → insert patient_id + the field
+        $sql = "INSERT INTO labour_care_entries (patient_id, `$field`) VALUES (:cid, :val)";
+        $stmt = $db->prepare($sql);
+        $stmt->bindValue(':cid', $patient_id);
+        $stmt->bindValue(':val', $paramValue);
+        $stmt->execute();
+    }
 
     $newId = (int)$db->lastInsertId();
     echo json_encode(['ok' => true, 'id' => $newId, 'op' => 'insert']);
