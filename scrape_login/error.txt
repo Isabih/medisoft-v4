@@ -1,1 +1,1 @@
-Error: No element found for selector: input[placeholder="Imiti, ibikoresho na serivise"]    at async run (C:\xampp\htdocs\hie\medisoft\scrape_login\rssb.js:700:9)
+TimeoutError: Waiting for selector `.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary` failed: Waiting failed: 30000ms exceededundefined

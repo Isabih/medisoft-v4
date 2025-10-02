@@ -12,6 +12,7 @@ $service = $_GET['service'] ?? null;
 
 include '../link.php';
 include __DIR__ . '/../link_base_url.php';
+include __DIR__ . '/../link2.php'; // uses your Database class
 
 include_once('../app/api/get_one_client_info.php');
 
@@ -33,6 +34,7 @@ if ($client['age_group'] == 'White') {
   exit;
 }
 
+$patient_id = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service_name = htmlspecialchars($client['service']);
 include 'php/fun-opd.php';
 ?>
@@ -46,9 +48,11 @@ include 'php/fun-opd.php';
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../labour-guide/labour.css">
   <link rel="stylesheet" href="css/accordion.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
+
   <script src="js/opd.js"></script>
   <title>Medisoft Maternity</title>
   <style>
@@ -151,9 +155,9 @@ include 'php/fun-opd.php';
               <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
               <!-- <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button> -->
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
-              <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a>
+              <!-- <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a> -->
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Patient</a>
-              <a href="reportbook.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
+              <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
               <button class="btn btn-warning position-relative m-2">Complete</button>
@@ -294,7 +298,7 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include './baby_dashboard.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
-                <section class="questions"><?php //include '../labour-guide/labour_table.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
                 <section class="questions"><?php //include '../labour-guide/labour_summary.php' ?></section>

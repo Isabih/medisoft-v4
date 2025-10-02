@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <?php
-error_reporting(E_ALL);
+error_reporting(1|0);
 ini_set('display_errors', 1);
 
 ?>
@@ -104,7 +104,7 @@ ini_set('display_errors', 1);
     $client_id = $_GET['patient_id'] ?? ''; // Example client ID
     $date = date('Y-m-d'); // Example date
     include '../php/labour_care.php'
-      ?>
+    ?>
     <div class="card border-0">
       <div class="row">
         <div class="col-2 border border-dark ">
@@ -152,7 +152,6 @@ ini_set('display_errors', 1);
         </div>
       </div>
     </div>
-
 
     <div class="card border-0">
       <div class="row">
@@ -258,7 +257,7 @@ ini_set('display_errors', 1);
               {
 
 
-                ?>
+              ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
@@ -275,7 +274,7 @@ ini_set('display_errors', 1);
                   <td></td>
                   <td></td>
                 </tr>
-                <?php
+              <?php
               }
               supportive_care('Pain relief', 'N', 'pain_relief', $client_id, $date);
               supportive_care('Oral fluid', 'N', 'oral_fluid', $client_id, $date);
@@ -294,7 +293,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-                <?php
+              <?php
               }
               supportive_care_sec();
               supportive_care_sec();
@@ -332,7 +331,7 @@ ini_set('display_errors', 1);
               function baby($name, $initial = '', $column, $client_id, $date)
               {
 
-                ?>
+              ?>
                 <tr>
                   <td><?= $name ?></td>
                   <td><?= $initial ?></td>
@@ -349,7 +348,7 @@ ini_set('display_errors', 1);
                   <td></td>
                   <td></td>
                 </tr>
-                <?php
+              <?php
               }
 
               // Example usage
@@ -373,7 +372,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
 
                 </tr>
-                <?php
+              <?php
               }
               baby_sec();
               baby_sec();
@@ -451,7 +450,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-                <?php
+              <?php
               }
               women_sec();
               women_sec();
@@ -527,7 +526,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-                <?php
+              <?php
               }
               // labour_progress();
               // labour_progress();
@@ -577,7 +576,7 @@ ini_set('display_errors', 1);
                   <td></td>
                   <td></td>
                 </tr>
-                <?php
+              <?php
               }
               labour_two('9', '≥ 2h');
               labour_two('8', '≥ 2.5h');
@@ -598,7 +597,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-                <?php
+              <?php
               }
               labour_two_sec();
 
@@ -654,7 +653,7 @@ ini_set('display_errors', 1);
                   <td></td>
                   <td></td>
                 </tr>
-                <?php
+              <?php
               }
               labour_third('5', '');
               labour_third('4', '');
@@ -676,7 +675,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-                <?php
+              <?php
               }
               labour_three_sec();
               labour_three_sec();
@@ -749,12 +748,12 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                 </tr>
                 <!-- <?php
-              }
-              // supportive_care_sec();
-              // supportive_care_sec();
-              // supportive_care_sec();
-              
-              ?> -->
+                    }
+                    // supportive_care_sec();
+                    // supportive_care_sec();
+                    // supportive_care_sec();
+
+                      ?> -->
             </tbody>
           </table>
         </div>
@@ -819,7 +818,7 @@ ini_set('display_errors', 1);
                   <td class="text-center"> : </td>
                   <td class="text-center"> : </td>
                 </tr>
-                <?php
+              <?php
               }
               supportive_care_sec();
               supportive_care_sec();
@@ -861,7 +860,7 @@ ini_set('display_errors', 1);
                 <div class="col-2 border-0" style="border:3px solid #000;"> Time:___:___</div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Spontaneous
 
-                  Manual removal 
+                  Manual removal
                 </div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Complete ☐ Incomplete ☐</div>
               </div>
@@ -913,7 +912,7 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Born alive
-                   </div>
+                </div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Stillbirth</div>
                 <div class="col-4 border-0" style="border:3px solid #000;"> Died before 24 hrs</div>
               </div>
@@ -932,17 +931,17 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation: None
-                  </div>
+                </div>
                 <div class="col-3 border-0" style="border:3px solid #000;"> Stimulation
-                 </div>
+                </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">Bag&mask
-                 </div>
+                </div>
               </div>
               <div class="row ml-3 ">
                 <div class="col-4 border-0" style="border:3px solid #000;">Gender</div>
                 <div class="col-3 border-0" style="border:3px solid #000;">Male
-                   Female
-                  </div>
+                  Female
+                </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">Weight:
                   <?php getinput('weight_kg', $client_id, $date) ?></div>
               </div>
@@ -950,9 +949,9 @@ ini_set('display_errors', 1);
                 <div class="col-6 border-0" style="border:3px solid #000;">Skin to skin initiated immediately for at
                   least 1 hr</div>
                 <div class="col-2 border-0" style="border:3px solid #000;">Yes
-                  </div>
+                </div>
                 <div class="col-2 border-0" style="border:3px solid #000;">No
-                  </div>
+                </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Breastfeeding initiated within the first
@@ -960,14 +959,14 @@ ini_set('display_errors', 1);
                 <div class="col-3 border-0" style="border:3px solid #000;">Yes
                 </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">No
-                  </div>
+                </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Congenital malformation(s):</div>
                 <div class="col-3 border-0" style="border:3px solid #000;"> Yes
-                   </div>
+                </div>
                 <div class="col-4 border-0" style="border:3px solid #000;">
-                 </div>
+                </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">BCG : __/__ Polio: __/_</div>
@@ -1067,7 +1066,7 @@ ini_set('display_errors', 1);
                             <td></td>
                             <td></td>
                           </tr>
-                          <?php
+                        <?php
                         }
                         post_partum_followup();
                         post_partum_followup();
@@ -1147,7 +1146,7 @@ ini_set('display_errors', 1);
                             <td></td>
                             <td></td>
                           </tr>
-                          <?php
+                        <?php
                         }
                         post_natal1();
                         post_natal1();
@@ -1337,6 +1336,7 @@ ini_set('display_errors', 1);
           </div>
         </div>
       </div>
+    </div>
+  </div>
 </body>
-
 </html>
