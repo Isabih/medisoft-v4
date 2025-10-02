@@ -14,7 +14,7 @@ try {
   // Whitelist allowed columns (labour care + newborn fields)
   $allowed = [
     // Labour Care Tracking
-    'ruptured_membranes_date','time_of_entry','labour_onset','active_labour_date',
+    'ruptured_membranes_date','time_of_entry','fosaid','labour_onset','active_labour_date',
     'gravida','para','live_children','abortions','stillbirths',
     'companions','pain_relief','oral_fluid','posture',
     'baseline_fhr','fhr_accdec','amniotic_fluid','fetal_position','caput','moulding',
@@ -35,6 +35,7 @@ try {
   ];
 
   $id         = isset($_POST['id']) ? trim($_POST['id']) : '';
+  $fosaid         = isset($_POST['fosaid']) ? trim($_POST['fosaid']) : '';
   $patient_id = isset($_POST['patient_id']) ? trim($_POST['patient_id']) : '';
   $field      = isset($_POST['field']) ? trim($_POST['field']) : '';
   $value      = isset($_POST['value']) ? trim($_POST['value']) : '';
@@ -50,7 +51,7 @@ try {
 
   // Convert empty strings to NULL for certain fields
   $nullIfEmpty = [
-    'ruptured_membranes_date','time_of_entry','active_labour_date',
+    'ruptured_membranes_date','time_of_entry','fosaid','active_labour_date',
     'gravida','para','live_children','abortions','stillbirths',
     'companions','pain_relief','oral_fluid',
     'labour_date','labour_time','placenta_time','administration_time',
