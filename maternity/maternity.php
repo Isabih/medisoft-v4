@@ -12,6 +12,7 @@ $service = $_GET['service'] ?? null;
 
 include '../link.php';
 include __DIR__ . '/../link_base_url.php';
+include __DIR__ . '/../link2.php'; // uses your Database class
 
 include_once('../app/api/get_one_client_info.php');
 
@@ -33,6 +34,7 @@ if ($client['age_group'] == 'White') {
   exit;
 }
 
+$patient_id = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service_name = htmlspecialchars($client['service']);
 include 'php/fun-opd.php';
 ?>
@@ -46,9 +48,11 @@ include 'php/fun-opd.php';
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../labour-guide/labour.css">
   <link rel="stylesheet" href="css/accordion.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
+
   <script src="js/opd.js"></script>
   <title>Medisoft Maternity</title>
   <style>
@@ -294,7 +298,7 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include './baby_dashboard.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
-                <section class="questions"><?php //include '../labour-guide/labour_table.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
                 <section class="questions"><?php //include '../labour-guide/labour_summary.php' ?></section>
