@@ -37,6 +37,13 @@ function getsupportivecare(int|string $column, int|string $client_id, string $da
         // You may want to error_log($e->getMessage());
         return '';
     }
+
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id]);
+
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    return $row ? $row[$column] : '';
 }
 /** ========== BABY ========== */
 function getbaby(int|string $column, int|string $client_id, string $date): string
@@ -55,12 +62,11 @@ function getbaby(int|string $column, int|string $client_id, string $date): strin
         }
 
         // ✅ Prepare query (adjust table name to yours, e.g. labour_care, baby_monitoring…)
-        $sql = "SELECT $column FROM labour_care_entries WHERE patient_id = :client_id AND DATE(created_at) = :date LIMIT 1";
+        $sql = "SELECT $column FROM maternal_records WHERE client_id = :client_id LIMIT 1";
 
         $stmt = $link->prepare($sql);
         $stmt->execute([
-            ':client_id' => $client_id,
-            ':date' => $date
+            ':client_id' => $client_id
         ]);
 
         $value = $stmt->fetchColumn();
@@ -213,10 +219,10 @@ function getnewborn_option($column, $response, $client_id, $date)
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND created_at = ? LIMIT 1";
+    }  
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
-    $stmt->execute([$client_id, $date]);
+    $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && $row[$column] == $response) {
         echo '✅'; // Skin to skin is not null
@@ -225,8 +231,33 @@ function getnewborn_option($column, $response, $client_id, $date)
     }
 }
 
-function getinput($column, $client_id, $date)
-{ // conditions for fetching input value from labour_care_entries
+function getinput($column,$client_id, $date)
+{ // conditions for fetching input value from maternal_records
+//if null display empty else display the value
+
+    require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
+    $database = new Database();
+    $link = $database->connect();
+    // verify the column exists in maternal_records
+    $stmt = $link->query("SHOW COLUMNS FROM maternal_records");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+    if (!in_array($column, $columns)) {
+        throw new Exception("Invalid column name: " . $column);
+    }  
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
+    $stmt = $link->prepare($query);
+    $stmt->execute([$client_id]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($row && !empty($row[$column])) {
+        echo '<font color="black" size=+1><u>'.htmlspecialchars($row[$column]).'</u></font>'; 
+    }else {   
+        echo '___'; // Skin to skin is null
+    }   
+}
+function getdates($column,$client_id, $date)
+{ 
+    // conditions for fetching input value from maternal_records
     //if null display empty else display the value
 
     require_once __DIR__ . '/../../link2.php'; // or wherever your Database class is
@@ -238,10 +269,10 @@ function getinput($column, $client_id, $date)
 
     if (!in_array($column, $columns)) {
         throw new Exception("Invalid column name: " . $column);
-    }
-    $query = "SELECT $column FROM maternal_records WHERE client_id = ? AND created_at = ? LIMIT 1";
+    }  
+    $query = "SELECT $column FROM maternal_records WHERE client_id = ? LIMIT 1";
     $stmt = $link->prepare($query);
-    $stmt->execute([$client_id, $date]);
+    $stmt->execute([$client_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row && !empty($row[$column])) {
         echo '<font color="black" size=+1><u>' . htmlspecialchars($row[$column]) . '</u></font>';
@@ -249,7 +280,7 @@ function getinput($column, $client_id, $date)
         echo '___'; // Skin to skin is null
     }
 }
-function getdates($column, $client_id, $date)
+function getdatess($column, $client_id, $date)
 {
     // conditions for fetching input value from labour_care_entries
     //if null display empty else display the value
