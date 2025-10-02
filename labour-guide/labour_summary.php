@@ -40,6 +40,7 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
         <div class="col-12 form-section-title">Labour Summary</div>
         <div class="col-md-3">
           <label class="form-label">Date</label>
+          <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
           <input class="form-control autosave" data-field="labour_date" type="date">
         </div>
         <div class="col-md-3">
@@ -295,7 +296,7 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
   const toastsEl   = document.getElementById('toastContainer');
 
   // Same-folder endpoint
-  const ENDPOINT = new URL('lnr_save_field.php', window.location.href).toString();
+  const ENDPOINT = new URL('save_field.php', window.location.href).toString();
 
   const LABELS = {
     labour_date:'Labour date', labour_time:'Labour time', mode_childbirth:'Mode of childbirth',
@@ -333,11 +334,13 @@ $rows = $db->query("SELECT id, patient_name, blood_loss_ml, discharge_date, disc
     setTimeout(()=> saveBadge.classList.remove('show'), 700);
   };
 
-  async function saveField(field, value, prettyValue=null){
+  async function saveField(field, value, prettyValue = null) {
     const form = new FormData();
     form.append('id', entryIdEl.value);
+    form.append('patient_id', document.getElementById('patient_id').value); // 🔑 add this
     form.append('field', field);
     form.append('value', value);
+
 
     let res, text, data;
     try {

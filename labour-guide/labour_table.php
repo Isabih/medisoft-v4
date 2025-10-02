@@ -3,7 +3,7 @@
 // session_start();
 error_reporting(1|0);
 ini_set('display_errors', '1');  
-echo $patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
+$patient_id = isset($_GET['client_id']) ? (int)$_GET['client_id'] : 3;
 
 include __DIR__ . '/../link2.php'; // uses your Database class
 
@@ -63,7 +63,9 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<!-- Top info -->
 					<div class="col-md-3">
 						<label class="form-label">Patient ID</label>
-						<input class="form-control autosave" data-field="patient_id" type="text" value="<?= htmlspecialchars($patient_id) ?>" placeholder="E.g. hospital ID">
+						<!-- <input class="form-control autosave" data-field="patient_id" type="text" value="<?= htmlspecialchars($patient_id) ?>" placeholder="E.g. hospital ID"> -->
+						 <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
+						<input class="form-control" type="text" value="<?= htmlspecialchars($patient_id) ?>" disabled>
 					</div>
 					<div class="col-md-3">
 						<label class="form-label">Ruptured membranes (Date)</label>
@@ -72,6 +74,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 					<div class="col-md-2">
 						<label class="form-label">Time</label>
 						<input class="form-control autosave" data-field="time_of_entry" type="time">
+						<input class="form-control autosave" id="fosaid" type="text" value="512">
 					</div>
 
 					<div class="col-md-3">
@@ -238,6 +241,7 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				patient_name: 'Name',
 				ruptured_membranes_date: 'Ruptured membranes (Date)',
 				time_of_entry: 'Time',
+				fosaid: 'FOSA ID',
 				labour_onset: 'Labour onset',
 				active_labour_date: 'Active labour (Date)',
 				gravida: 'Gravida',
@@ -294,10 +298,12 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 				setTimeout(() => saveBadge.classList.remove('show'), 700);
 			};
 
-			async function saveField(field, value, prettyValue = null) {
+			async function saveField(fosaid,field, value, prettyValue = null) {
 				const form = new FormData();
 				form.append('id', entryIdEl.value);
+				form.append('patient_id', document.getElementById('patient_id').value); // 🔑 add this
 				form.append('field', field);
+				form.append('fosaid', fosaid);
 				form.append('value', value);
 
 				let res, text, data;
