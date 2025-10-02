@@ -88,7 +88,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 					</div>
 					<div class="col-md-3">
 						<label class="form-label">Active labour diagnosis (Date)</label>
-						<input class="form-control autosave" data-field="active_labour_date" type="date">
+						<input class="form-control autosave" data-field="active_labour_date" type="date" value="<?= htmlspecialchars($labor['active_labour_date'] ?? '') ?>">
 					</div>
 					<div class="col-md-2">
 						<label class="form-label">Gravida</label>
@@ -115,14 +115,14 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 					<div class="col-md-2">
 						<div class="form-check mt-2">
 							<input class="form-check-input autochek" data-field="companions" type="checkbox"
-								id="companions">
+								id="companions" <?= (isset($labor['companions']) && $labor['companions']) ? 'checked' : '' ?>>
 							<label class="form-check-label" for="companions">Companions</label>
 						</div>
 					</div>
 					<div class="col-md-2">
 						<div class="form-check mt-2">
 							<input class="form-check-input autochek" data-field="pain_relief" type="checkbox"
-								id="pain_relief">
+								id="pain_relief" <?= (isset($labor['pain_relief']) && $labor['pain_relief']) ? 'checked' : '' ?>>
 							<label class="form-check-label" for="pain_relief">Pain relief</label>
 						</div>
 					</div>
