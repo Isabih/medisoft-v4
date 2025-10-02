@@ -47,7 +47,7 @@ try {
 FROM patients p
 JOIN ncds n ON p.patient_id = n.client_id
 LEFT JOIN vitael_sign vs ON n.vitael_id = vs.id
-LEFT JOIN lab_results lr ON lr.client_id = p.patient_id
+LEFT JOIN lab_results lr ON lr.client_id = n.client_id
     AND lr.exam_id IN (60,181,151,316,139,143,183)
     AND lr.date = n.date_erollement
 LEFT JOIN users u ON n.user_id = u.id
@@ -58,7 +58,7 @@ WHERE
     AND p.patient_id IN (
         SELECT n2.client_id
         FROM ncds n2
-        WHERE n2.vitael_id = 19 AND n2.value = 1
+        WHERE n2.vitael_id = 19 AND n2.value = 2
     )
 
 GROUP BY p.patient_id, p.beneficiary, n.date_erollement
