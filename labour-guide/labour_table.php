@@ -13,7 +13,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
 ?>
 
-<div class="container py-4">
+<div class="container-fluid py-4">
 	<!-- <h1 class="h4 mb-3">WHO Labour Care Guide – Rwanda (Auto-save on blur)</h1> -->
 
 	<!-- Hidden current entry id (set after first insert) -->

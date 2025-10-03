@@ -14,7 +14,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
 ?>
 
-  <div class="container py-4">
+  <div class="container-fluid py-4">
     <h1 class="h4 mb-3">Labour & Newborn Record – Auto-save (on blur)</h1>
 
     <!-- keeps the current row id once first field is saved -->
@@ -41,7 +41,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-6">
             <label class="form-label">Mode of childbirth</label>
-            <select class="form-select autosave" data-field="mode_childbirth">
+            <select class="form-control autosave" data-field="mode_childbirth">
               <option value="">— choose —</option>
               <option <?= ($entry['mode_childbirth'] ?? '') === 'Spontaneous vaginal birth' ? 'selected' : '' ?>>Spontaneous vaginal birth</option>
               <option <?= ($entry['mode_childbirth'] ?? '') === 'Cesarean birth' ? 'selected' : '' ?>>Cesarean birth</option>
@@ -69,7 +69,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Placenta delivery mode</label>
-            <select class="form-select autosave" data-field="placenta_mode">
+            <select class="form-control autosave" data-field="placenta_mode">
               <option value="">— choose —</option>
               <option>Spontaneous</option>
               <option>Manual removal</option>
@@ -82,7 +82,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
           <div class="col-md-3">
             <label class="form-label">Placenta completeness</label>
-            <select class="form-select autosave" data-field="placenta_complete">
+            <select class="form-control autosave" data-field="placenta_complete">
               <option value="">— choose —</option>
               <option>Complete</option>
               <option>Incomplete</option>
@@ -90,7 +90,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Fundus firmly contracted</label>
-            <select class="form-select autosave" data-field="fundus_contracted">
+            <select class="form-control autosave" data-field="fundus_contracted">
               <option value="">— choose —</option>
               <option>Yes</option>
               <option>No</option>
@@ -102,7 +102,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Perineum</label>
-            <select class="form-select autosave" data-field="perineum">
+            <select class="form-control autosave" data-field="perineum">
               <option value="">— choose —</option>
               <option>Intact</option>
               <option>1st degree</option>
@@ -126,7 +126,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <div class="col-12 form-section-title">PPH Diagnosis</div>
           <div class="col-md-4">
             <label class="form-label">PPH present?</label>
-            <select class="form-select autosave" data-field="pph_present">
+            <select class="form-control autosave" data-field="pph_present">
               <option value="">— choose —</option>
               <option>No</option>
               <option>Yes</option>
@@ -161,7 +161,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-6">
             <label class="form-label">Outcome</label>
-            <select class="form-select autosave" data-field="newborn_outcome">
+            <select class="form-control autosave" data-field="newborn_outcome">
               <option value="">— choose —</option>
               <option>Born alive</option>
               <option>Stillbirth</option>
@@ -183,7 +183,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Resuscitation</label>
-            <select class="form-select autosave" data-field="resuscitation">
+            <select class="form-control autosave" data-field="resuscitation">
               <option value="">— choose —</option>
               <option>None</option>
               <option>Stimulation</option>
@@ -192,7 +192,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Gender</label>
-            <select class="form-select autosave" data-field="gender">
+            <select class="form-control autosave" data-field="gender">
               <option value="">— choose —</option>
               <option>Male</option>
               <option>Female</option>
@@ -204,7 +204,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Skin-to-skin ≥1h</label>
-            <select class="form-select autosave" data-field="skin_to_skin">
+            <select class="form-control autosave" data-field="skin_to_skin">
               <option value="">— choose —</option>
               <option>Yes</option>
               <option>No</option>
@@ -212,7 +212,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-3">
             <label class="form-label">Breastfeeding within 1h</label>
-            <select class="form-select autosave" data-field="bf_within_1h">
+            <select class="form-control autosave" data-field="bf_within_1h">
               <option value="">— choose —</option>
               <option>Yes</option>
               <option>No</option>
@@ -246,7 +246,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <span>Recent Entries</span>
-        <a class="btn btn-sm btn-outline-secondary" href="labour_summary.php">Refresh</a>
+        <a class="btn btn-sm btn-outline-secondary" href="../labour-guide/labour_summary.php">Refresh</a>
       </div>
       <div class="table-responsive">
         <table class="table table-sm table-striped table-hover align-middle mb-0">
@@ -301,7 +301,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
       const toastsEl = document.getElementById('toastContainer');
 
       // Same-folder endpoint
-      const ENDPOINT = new URL('save_field.php', window.location.href).toString();
+		const ENDPOINT = new URL('../labour-guide/save_field.php', window.location.href).toString();
 
       const LABELS = {
         labour_date: 'Labour date',
