@@ -1,3 +1,4 @@
+
 <?php
 /** ========== SUPPORTIVE CARE ========== */
 function getsupportivecare(int|string $column, int|string $client_id, string $date): string
