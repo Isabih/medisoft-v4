@@ -1210,17 +1210,17 @@ ini_set('display_errors', 1);
               <div class="row ml-3">
                 <div class="col-12 border-0 h6" style="border:3px solid #000;">Woman</div>
                 <div class="col-12 border-0" style="border:3px solid #000;">HIV status: negative
-                  <?php getnewborn_option('hiv_testing_during_labor', 'P', $client_id, $date); ?>
-                  / positive <?php getnewborn_option('hiv_testing_during_labor', 'N', $client_id, $date); ?>
-                  On <?php getdates('arv_start_date', $client_id, $date) ?></div>
+                 
+                  / positive 
+                  On </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">Syphilis status: negative
-                  <?php getnewborn_option('rpr_result', 'N', $client_id, $date); ?>
-                  / positive <?php getnewborn_option('rpr_result', 'P', $client_id, $date); ?>
-                  on <?php getdates('arv_start_date', $client_id, $date) ?></div>
+                  
+                  / positive 
+                  on </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">Haemoglobin_____g/dL on___/___/_____</div>
                 <div class="col-12 border-0" style="border:3px solid #000;">Presence of danger signs? Yes
-                  <?php getnewborn_option('complications', 'positif', $client_id, $date); ?> No
-                  <?php getnewborn_option('complications', 'negatif', $client_id, $date); ?> If yes, list:______________
+                   No
+                  If yes, list:______________
                 </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">Under treatment for a complication? Yes ☐ No
                   ☐ If yes, has her condition stabilized? Yes ☐ No ☐ </div>
@@ -1260,8 +1260,8 @@ ini_set('display_errors', 1);
                     catch-up negative/ positive</div>
                   <div class="col-12 border-0 h6" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
                   <div class="col-12 border-0" style="border:3px solid #000;"> ☐ FP method received: Yes
-                    <?php getnewborn_option('family_planning', 'Y', $client_id, $date); ?>
-                    No <?php getnewborn_option('family_planning', 'N', $client_id, $date); ?>
+                    
+                    No
                     Method: ________________________</div>
                   <div class="col-12 border-0" style="border:3px solid #000;"> ☐ Iron/Folate __ tablets __x/day</div>
                   <div class="col-11 border-0" style="border:3px solid #000;">Advice on: ☐Local cooling for perineal
@@ -1293,7 +1293,7 @@ ini_set('display_errors', 1);
                   </div>
                   <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
                       <?= getvital(29, $client_id, $date, 5); ?></font>
-                    ; HR _____bpm; Respirations _____bpm; Weight:<?php getinput('weight', $client_id, $date) ?>kg
+                    ; HR _____bpm; Respirations _____bpm; Weight:<?php getinput('weight_kg', $client_id, $date) ?>kg
                   </div>
 
                   <div class="col-12 border-0" style="border:3px solid #000;">Skin colour:
