@@ -266,7 +266,7 @@ function getnewborn_option($column, $response, $client_id, $date)
     if ($row && $row[$column] == $response) {
         echo '✅'; // Skin to skin is not null
     } else {
-        echo '☐'; // Skin to skin is null
+        echo '❌'; // Skin to skin is null
     }
 }
 
@@ -342,7 +342,7 @@ function gettime($column, $client_id, $date)
     if ($row && !empty($row[$column])) {
         echo '<font color="black"><u>' . htmlspecialchars($row[$column]) . '</u></font>';
     } else {
-        echo '___/___/_____'; // Skin to skin is null
+        echo '___:___'; // Skin to skin is null
     }
 }
 function getvital($vital_id, $client_id, $date, $service)
