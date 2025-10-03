@@ -84,21 +84,33 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Mode of childbirth</label>
             <select class="form-select autosave" data-field="mode_childbirth">
               <option value="">— choose —</option>
-              <option <?= ($entry['mode_childbirth'] ?? '') === 'Spontaneous vaginal birth' ? 'selected' : '' ?>>Spontaneous vaginal birth</option>
-              <option <?= ($entry['mode_childbirth'] ?? '') === 'Cesarean birth' ? 'selected' : '' ?>>Cesarean birth</option>
-              <option <?= ($entry['mode_childbirth'] ?? '') === 'Vacuum-assisted birth' ? 'selected' : '' ?>>Vacuum-assisted birth</option>
-              <option <?= ($entry['mode_childbirth'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
+              <option value="1">Spontaneous vaginal birth</option>
+              <option value="2">Cesarean birth</option>
+              <option value="3">Vacuum-assisted birth</option>
             </select>
           </div>
 
           <div class="col-md-6">
             <label class="form-label">Conducted by</label>
-            <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other" value="<?= htmlspecialchars($entry['conducted_by'] ?? '') ?>">
+            <!-- <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other" value="<?= htmlspecialchars($entry['conducted_by'] ?? '') ?>"> -->
+          <select class="form-select autosave" data-field="conducted_by">
+              <option value="">— choose —</option>
+              <option value="1">Obstetrician</option>
+              <option value="2">Midwife</option>
+              <option value="3">Nurse</option>
+              <option value="4">Other</option>
+            </select>
           </div>
 
           <div class="col-12">
             <label class="form-label">Uterotonics for AMTSL</label>
-            <input class="form-control autosave" data-field="uterotonics" type="text" placeholder="oxytocin / misoprostol / carbetocin" value="<?= htmlspecialchars($entry['uterotonics'] ?? '') ?>">
+            <!-- <input class="form-control autosave" data-field="uterotonics" type="text" placeholder="oxytocin / misoprostol / carbetocin" value="<?= htmlspecialchars($entry['uterotonics'] ?? '') ?>"> -->
+          <select class="form-select autosave" data-field="uterotonics">
+              <option value="">— choose —</option>
+              <option value="1">oxytocin</option>
+              <option value="2">misoprostol</option>
+              <option value="3">carbetocin</option>
+            </select>
           </div>
           <div class="col-md-3">
             <label class="form-label">Dose</label>
@@ -112,8 +124,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Placenta delivery mode</label>
             <select class="form-select autosave" data-field="placenta_mode">
               <option value="">— choose —</option>
-              <option>Spontaneous</option>
-              <option>Manual removal</option>
+              <option value="1">Spontaneous</option>
+              <option value="2">Manual removal</option>
             </select>
           </div>
           <div class="col-md-3">
@@ -125,16 +137,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Placenta completeness</label>
             <select class="form-select autosave" data-field="placenta_complete">
               <option value="">— choose —</option>
-              <option>Complete</option>
-              <option>Incomplete</option>
+              <option value="C">Complete</option>
+              <option value="INC">Incomplete</option>
             </select>
           </div>
           <div class="col-md-3">
             <label class="form-label">Fundus firmly contracted</label>
             <select class="form-select autosave" data-field="fundus_contracted">
               <option value="">— choose —</option>
-              <option>Yes</option>
-              <option>No</option>
+              <option value="Y">Yes</option>
+              <option value="N">No</option>
             </select>
           </div>
           <div class="col-md-3">
@@ -145,12 +157,12 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Perineum</label>
             <select class="form-select autosave" data-field="perineum">
               <option value="">— choose —</option>
-              <option>Intact</option>
-              <option>1st degree</option>
-              <option>2nd degree</option>
-              <option>3rd degree</option>
-              <option>4th degree</option>
-              <option>Episiotomy</option>
+              <option value="In">Intact</option>
+              <option value="1st">1st degree</option>
+              <option value="2nd">2nd degree</option>
+              <option value="3rd">3rd degree</option>
+              <option value="4th">4th degree</option>
+              <option value="Ep">Episiotomy</option>
             </select>
           </div>
 
@@ -160,7 +172,14 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-6">
             <label class="form-label">Complications</label>
-            <input class="form-control autosave" data-field="complications" type="text" placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other">
+            <!-- <input class="form-control autosave" data-field="complications" type="text" placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other"> -->
+          <select class="form-select autosave" data-field="complications">
+              <option value="">— choose —</option>
+              <option value="1">Tight cord</option>
+              <option value="2">Nuchal cord</option>
+              <option value="3">Shoulder dystocia</option>
+              <option value="4">Other</option>
+            </select>
           </div>
 
           <!-- PPH -->
@@ -169,8 +188,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">PPH present?</label>
             <select class="form-select autosave" data-field="pph_present">
               <option value="">— choose —</option>
-              <option>No</option>
-              <option>Yes</option>
+              <option value="N">No</option>
+              <option value="Y">Yes</option>
             </select>
           </div>
           <div class="col-md-8">
@@ -179,7 +198,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="col-md-4">
             <label class="form-label">PPH blood loss (mL)</label>
-            <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0">
+            <!-- <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0"> -->
+             <select class="form-select autosave" data-field="pph_blood_loss_ml">
+              <option value="">— choose —</option>
+              <option value="300">300 mL blood loss + warning signs</option>
+              <option value="500">500 mL blood loss</option>
           </div>
           <div class="col-md-4">
             <label class="form-label">PPH Date</label>
@@ -204,10 +227,10 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Outcome</label>
             <select class="form-select autosave" data-field="newborn_outcome">
               <option value="">— choose —</option>
-              <option>Born alive</option>
-              <option>Stillbirth</option>
-              <option>Dead &lt;24h</option>
-              <option>Dead &gt;24h</option>
+              <option value="1">Born alive</option>
+              <option value="2">Stillbirth</option>
+              <option value="3">Dead &lt;24h</option>
+              <option value="4">Dead &gt;24h</option>
             </select>
           </div>
           <div class="col-md-3">
@@ -226,17 +249,17 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Resuscitation</label>
             <select class="form-select autosave" data-field="resuscitation">
               <option value="">— choose —</option>
-              <option>None</option>
-              <option>Stimulation</option>
-              <option>Bag &amp; mask</option>
+              <option value="none">None</option>
+              <option value="stimulation">Stimulation</option>
+              <option value="bag&mask">Bag &amp; mask</option>
             </select>
           </div>
           <div class="col-md-3">
             <label class="form-label">Gender</label>
             <select class="form-select autosave" data-field="gender">
               <option value="">— choose —</option>
-              <option>Male</option>
-              <option>Female</option>
+              <option  value="M">Male</option>
+              <option  value="F">Female</option>
             </select>
           </div>
           <div class="col-md-3">
@@ -247,21 +270,25 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">Skin-to-skin ≥1h</label>
             <select class="form-select autosave" data-field="skin_to_skin">
               <option value="">— choose —</option>
-              <option>Yes</option>
-              <option>No</option>
+              <option  value="Y">Yes</option>
+              <option  value="N">No</option>
             </select>
           </div>
           <div class="col-md-3">
             <label class="form-label">Breastfeeding within 1h</label>
             <select class="form-select autosave" data-field="bf_within_1h">
               <option value="">— choose —</option>
-              <option>Yes</option>
-              <option>No</option>
+              <option  value="Y">Yes</option>
+              <option  value="N">No</option>
             </select>
           </div>
           <div class="col-12">
             <label class="form-label">Congenital malformation(s)</label>
-            <input class="form-control autosave" data-field="congenital_malformations" type="text">
+            <!-- <input class="form-control autosave" data-field="congenital_malformations" type="text"> -->
+            <select class="form-select autosave" data-field="congenital_malformations">
+              <option value="">— choose —</option>
+              <option  value="Y">Yes</option>
+              <option  value="N">No</option>
           </div>
 
           <!-- DISCHARGE -->
