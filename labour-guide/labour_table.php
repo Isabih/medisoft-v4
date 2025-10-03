@@ -1,6 +1,6 @@
 <?php
-// index.php
-// session_start();
+// labour_table.php
+
 error_reporting(1 | 0);
 ini_set('display_errors', '1');
 
