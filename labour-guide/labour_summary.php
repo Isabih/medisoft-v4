@@ -1,11 +1,9 @@
 <?php
-// index.php
-// session_start();
+// labour_summary.php
+
 error_reporting(1 | 0);
 ini_set('display_errors', '1');
-$patient_id = isset($_GET['client_id']) ? (int) $_GET['client_id'] : 3;
 
-include __DIR__ . '/../link2.php'; // uses your Database class
 
 $db = (new Database())->connect();
 $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
@@ -15,46 +13,7 @@ $entry->execute([':pid' => $patient_id]);
 $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
 ?>
-<!doctype html>
-<html lang="en">
 
-<head>
-  <meta charset="utf-8">
-  <title>Labour & Newborn Record – Auto-save</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      font-size: 14px
-    }
-
-    .form-section-title {
-      font-weight: 600;
-      margin-top: 1rem;
-      border-left: 4px solid #0d6efd;
-      padding-left: .5rem
-    }
-
-    .save-badge {
-      opacity: 0;
-      transition: opacity .25s;
-      font-size: .85rem
-    }
-
-    .save-badge.show {
-      opacity: 1
-    }
-
-    .toast-container {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 1080
-    }
-  </style>
-</head>
-
-<body class="bg-light">
   <div class="container py-4">
     <h1 class="h4 mb-3">Labour & Newborn Record – Auto-save (on blur)</h1>
 
@@ -461,6 +420,3 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
     })();
   </script>
-</body>
-
-</html>
