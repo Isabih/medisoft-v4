@@ -13,7 +13,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 
 ?>
 
-<div class="container py-4">
+<div class="container-fluid py-4">
 	<!-- <h1 class="h4 mb-3">WHO Labour Care Guide – Rwanda (Auto-save on blur)</h1> -->
 
 	<!-- Hidden current entry id (set after first insert) -->
@@ -47,7 +47,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				<div class="col-md-3">
 					<label class="form-label">Labour onset</label>
 					<input class="form-control autosave" data-field="labour_onset" type="text"
-						placeholder="e.g., spontaneous"  value="<?= htmlspecialchars($labor['labour_onset'] ?? '') ?>">
+						placeholder="e.g., spontaneous" value="<?= htmlspecialchars($labor['labour_onset'] ?? '') ?>">
 				</div>
 				<div class="col-md-3">
 					<label class="form-label">Active labour diagnosis (Date)</label>
@@ -56,7 +56,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				<div class="col-md-2">
 					<label class="form-label">Gravida</label>
 					<input class="form-control autosave" data-field="gravida" type="number" min="0"
-					 value="<?= htmlspecialchars($labor['gravida'] ?? '') ?>">
+						value="<?= htmlspecialchars($labor['gravida'] ?? '') ?>">
 				</div>
 				<div class="col-md-2">
 					<label class="form-label">Para</label>
@@ -65,16 +65,17 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				<div class="col-md-2">
 					<label class="form-label">Live children</label>
 					<input class="form-control autosave" data-field="live_children" type="number" min="0"
-					 value="<?= htmlspecialchars($labor['live_children'] ?? '') ?>">
+						value="<?= htmlspecialchars($labor['live_children'] ?? '') ?>">
 				</div>
 				<div class="col-md-2">
 					<label class="form-label">Abortions</label>
 					<input class="form-control autosave" data-field="abortions" type="number" min="0"
-					value="<?= htmlspecialchars($labor['abortions'] ?? '') ?>"></div>
+						value="<?= htmlspecialchars($labor['abortions'] ?? '') ?>">
+				</div>
 				<div class="col-md-2">
 					<label class="form-label">Stillbirths</label>
 					<input class="form-control autosave" data-field="stillbirths" type="number" min="0"
-					value="<?= htmlspecialchars($labor['stillbirths'] ?? '') ?>">
+						value="<?= htmlspecialchars($labor['stillbirths'] ?? '') ?>">
 				</div>
 
 				<div class="col-12 form-section-title">Supportive Care</div>
@@ -116,7 +117,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 						value="<?= htmlspecialchars($labor['amniotic_fluid'] ?? '') ?>">
 				</div>
 				<div class="col-md-2"><label class="form-label">Fetal position</label><input
-						class="form-control autosave" data-field="fetal_position" type="text" placeholder="P, T"value="<?= htmlspecialchars($labor['fetal_position'] ?? '') ?>">
+						class="form-control autosave" data-field="fetal_position" type="text" placeholder="P, T" value="<?= htmlspecialchars($labor['fetal_position'] ?? '') ?>">
 				</div>
 				<div class="col-md-2"><label class="form-label">Caput</label><input class="form-control autosave"
 						data-field="caput" type="text" placeholder="+++"
@@ -146,7 +147,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 						placeholder="<35.0, ≥37.5" value="<?= htmlspecialchars($labor['temperature'] ?? '') ?>"></div>
 				<div class="col-md-2"><label class="form-label">Urine (findings)</label><input
 						class="form-control autosave" data-field="urine_findings" type="text"
-						placeholder="P++, A++"value="<?= htmlspecialchars($labor['urine_findings'] ?? '') ?>"></div>
+						placeholder="P++, A++" value="<?= htmlspecialchars($labor['urine_findings'] ?? '') ?>"></div>
 				<div class="col-md-2"><label class="form-label">Urine volume</label><input
 						class="form-control autosave" data-field="urine_volume" type="text" placeholder="<30 mL/hr"
 						value="<?= htmlspecialchars($labor['urine_volume'] ?? '') ?>">
@@ -155,36 +156,45 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				<div class="col-12 form-section-title">Contractions</div>
 				<div class="col-md-3"><label class="form-label">Contractions / 10 min</label><input
 						class="form-control autosave" data-field="contractions_10min" type="text"
-						placeholder="≤2, >5"value="<?= htmlspecialchars($labor['contractions_10min'] ?? '') ?>"></div>
+						placeholder="≤2, >5" value="<?= htmlspecialchars($labor['contractions_10min'] ?? '') ?>"></div>
 				<div class="col-md-3"><label class="form-label">Duration (s)</label><input
 						class="form-control autosave" data-field="contraction_duration" type="text"
-						placeholder="<29, >60"value="<?= htmlspecialchars($labor['contractions_duration'] ?? '') ?>"></div>
+						placeholder="<29, >60" value="<?= htmlspecialchars($labor['contractions_duration'] ?? '') ?>"></div>
 
 				<div class="col-12 form-section-title">Medications</div>
 				<div class="col-md-3"><label class="form-label">Oxytocin (U/h, drops/min)</label><input
 						class="form-control autosave" data-field="oxytocin" type="text"
 						value="<?= htmlspecialchars($labor['oxytocin'] ?? '') ?>"></div>
-				<div class="col-md-3"><label class="form-label">Medicine</label><input class="form-control autosave"
-						data-field="medicine" type="text"value="<?= htmlspecialchars($labor['medicine'] ?? '') ?>"></div>
-				<div class="col-md-3"><label class="form-label">IV fluids</label><input
-						class="form-control autosave" data-field="iv_fluids" type="text"value="<?= htmlspecialchars($labor['iv_fluids'] ?? '') ?>"></div>
+				<div class="col-md-3">
+					<label class="form-label">Medicine</label>
+					<input class="form-control autosave"
+						data-field="medicine" type="text" value="<?= htmlspecialchars($labor['medicine'] ?? '') ?>">
+				</div>
+				<div class="col-md-3"><label class="form-label">IV fluids</label>
+					<input class="form-control autosave" data-field="iv_fluids" type="text" value="<?= htmlspecialchars($labor['iv_fluids'] ?? '') ?>">
+				</div>
 
 				<div class="col-12 form-section-title">Assessment & Plan</div>
 				<div class="col-md-6">
 					<label class="form-label">Assessment</label>
-					<textarea class="form-control autosave" data-field="assessment" rows="3"><?= htmlspecialchars($labor['assessment'] ?? '') ?></textarea>
-				
+					<textarea class="form-control autosave" data-field="assessment" rows="3">
+						<?= htmlspecialchars($labor['assessment'] ?? '') ?>
+					</textarea>
 				</div>
 				<div class="col-md-6">
-    <label class="form-label">Plan</label>
-    <textarea class="form-control autosave" data-field="plan" rows="3"><?= htmlspecialchars($labor['plan'] ?? '') ?></textarea>
-</div>
+					<label class="form-label">Plan</label>
+					<textarea class="form-control autosave" data-field="plan" rows="3">
+						<?= htmlspecialchars($labor['plan'] ?? '') ?>
+					</textarea>
+				</div>
 
 
 				<div class="col-12">
 					<label class="form-label">Notes</label>
-					
-					<textarea class="form-control autosave" data-field="otes" rows="3"><?= htmlspecialchars($labor['otes'] ?? '') ?></textarea>
+
+					<textarea class="form-control autosave" data-field="notes" rows="3">
+						<?= htmlspecialchars($labor['notes'] ?? '') ?>
+					</textarea>
 				</div>
 
 				<!-- no submit button -->
