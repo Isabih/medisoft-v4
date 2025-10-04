@@ -78,7 +78,7 @@ try {
         'lmp_date','ga_weeks','newborn_outcome','cord_cut_time',
         'apgar_1min','apgar_5min','resuscitation','gender','weight_kg',
         'skin_to_skin','bf_within_1h','congenital_malformations',
-        'discharge_date','discharge_time','hiv_status_admission','syphilis_status_admission',
+        'discharge_date','discharge_time','hiv_status_admission','syphilis_status',
         'syphilis_status_date','haemoglobin','haemoglobin_date','danger_signs',
         'danger_signs_list','under_treatment','condition_stabilized','temperature',
         'pulse','pallor','breasts','uterine_height','uterine_tone','uterine_tenderness',
