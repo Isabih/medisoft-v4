@@ -783,7 +783,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <!-- </div>
          <div class="col-md-6"> -->
         <div class="ms-2 mt-2">
-          <input type="checkbox" name="baby_hearing_impairment" data-field="baby_hearing_impairment" id="">
+          <input type="checkbox" name="" data-field="" id="">
           Screened for hearing impairment
           <label>
             <input type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="negative">
@@ -977,7 +977,51 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         genital_tears: 'Genital tears',
         ppd_screening: 'PPD screening',
         bonding_with_baby: 'Bonding with baby',
-        substance_use: 'Substance use'
+        substance_use: 'Substance use',
+        substance_use_confident: 'Substance use confident',
+        social_network: 'Social network',
+        hiv_catchup: 'HIV catch-up',
+        rpr_catchup: 'RPR catch-up',
+        fp_method_received: 'Family planning method received',
+        fp_method: 'Family planning method',
+        iron_folate: 'Iron/Folate',
+        advice_local_cooling: 'Advice local cooling',
+        advice_oral_analgesia: 'Advice oral analgesia',
+        advice_pharmacological_relief: 'Advice pharmacological relief',
+        advice_non_pharmacological_engorgement: 'Advice non-pharmacological engorgement',
+        advice_non_pharmacological_mastitis: 'Advice non-pharmacological mastitis',
+        advice_prevention_constipation: 'Advice prevention constipation',
+        advice_other_1: 'Other advice 1',
+        advice_other_2: 'Other advice 2',
+        advice_other_3: 'Other advice 3',
+        baby_danger_signs: 'Baby danger signs',
+        baby_danger_signs_list: 'Baby danger signs list',
+        baby_under_treatment: 'Baby under treatment',
+        baby_condition_stabilized: 'Baby condition stabilized',
+        baby_medications: 'Baby medications',
+        baby_medications_home: 'Baby medications home',
+        baby_temperature: 'Baby temperature',
+        baby_heart_rate: 'Baby heart rate',
+        baby_respirations: 'Baby respirations',
+        baby_weight: 'Baby weight',
+        baby_skin_colour: 'Baby skin colour',
+        baby_movement_tone: 'Baby movement and tone',
+        baby_cord_appearance: 'Baby cord appearance',
+        baby_abnormalities: 'Baby abnormalities',
+        baby_abnormalities_desc: 'Baby abnormalities description',
+        baby_passing_urine: 'Baby passing urine',
+        baby_passing_stool: 'Baby passing stool',
+        baby_eye_abnormalities: 'Baby eye abnormalities',
+        baby_hearing_impairment: 'Baby hearing impairment',
+        baby_hyperbilirubinaemia: 'Baby hyperbilirubinaemia',
+        baby_care_confident: 'Baby care confident',
+        baby_prevention_1: 'Baby prevention 1', 
+        baby_prevention_2: 'Baby prevention 2',
+        baby_prevention_3: 'Baby prevention 3',
+        baby_prevention_4: 'Baby prevention 4',
+        baby_next_appointment_date: 'Baby next appointment date',
+        baby_healthcare_provider: 'Baby healthcare provider',
+        baby_discharge_form_sign: 'Baby discharge form sign'        
       };
 
       function showToast(msg, variant = 'success') {
