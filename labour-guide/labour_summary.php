@@ -69,11 +69,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Dose</label>
-          <input class="form-control autosave" data-field="dose" type="text" placeholder="e.g., 10 IU">
+          <input class="form-control autosave" data-field="dose" type="text" placeholder="e.g., 10 IU"
+          value="<?= htmlspecialchars($entry['dose'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Placenta delivery time</label>
-          <input class="form-control autosave" data-field="placenta_time" type="time">
+          <input class="form-control autosave" data-field="placenta_time" type="time"
+          value="<?= htmlspecialchars($entry['placenta_time'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Placenta delivery mode</label>
@@ -85,7 +87,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Time of administration</label>
-          <input class="form-control autosave" data-field="administration_time" type="time">
+          <input class="form-control autosave" data-field="administration_time" type="time"
+          value="<?= htmlspecialchars($entry['administration_time'] ?? '') ?>">
         </div>
 
         <div class="col-md-3">
@@ -106,7 +109,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Blood loss (mL)</label>
-          <input class="form-control autosave" data-field="blood_loss_ml" type="number" min="0">
+          <input class="form-control autosave" data-field="blood_loss_ml" type="number" min="0"
+          value="<?= htmlspecialchars($entry['blood_loss_ml'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Perineum</label>
@@ -123,12 +127,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
         <div class="col-md-6">
           <label class="form-label">Repaired by</label>
-          <input class="form-control autosave" data-field="repaired_by" type="text">
+          <input class="form-control autosave" data-field="repaired_by" type="text"
+          value="<?= htmlspecialchars($entry['repaired_by'] ?? '') ?>">
         </div>
         <div class="col-md-6">
           <label class="form-label">Complications</label>
           <input class="form-control autosave" data-field="complications" type="text"
-            placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other">
+            placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other"value="<?= htmlspecialchars($entry['complications'] ?? '') ?>">
         </div>
 
         <!-- PPH -->
@@ -143,30 +148,36 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-8">
           <label class="form-label">PPH management</label>
-          <input class="form-control autosave" data-field="pph_management" type="text">
+          <input class="form-control autosave" data-field="pph_management" type="text"
+          value="<?= htmlspecialchars($entry['pph_management'] ?? '') ?>">
         </div>
         <div class="col-md-4">
           <label class="form-label">PPH blood loss (mL)</label>
-          <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0">
+          <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0"
+          value="<?= htmlspecialchars($entry['pph_blood_loss_ml'] ?? '') ?>">
         </div>
         <div class="col-md-4">
           <label class="form-label">PPH Date</label>
-          <input class="form-control autosave" data-field="pph_date" type="date">
+          <input class="form-control autosave" data-field="pph_date" type="date"
+          value="<?= htmlspecialchars($entry['pph_date'] ?? '') ?>">
         </div>
         <div class="col-md-4">
           <label class="form-label">PPH Time</label>
-          <input class="form-control autosave" data-field="pph_time" type="time">
+          <input class="form-control autosave" data-field="pph_time" type="time"
+          value="<?= htmlspecialchars($entry['pph_time'] ?? '') ?>">
         </div>
 
         <!-- NEWBORN (right column in your form) -->
         <div class="col-12 form-section-title">Newborn</div>
         <div class="col-md-4">
           <label class="form-label">LMP (date)</label>
-          <input class="form-control autosave" data-field="lmp_date" type="date">
+          <input class="form-control autosave" data-field="lmp_date" type="date"
+          value="<?= htmlspecialchars($entry['lmp_date'] ?? '') ?>">
         </div>
         <div class="col-md-2">
           <label class="form-label">GA (weeks)</label>
-          <input class="form-control autosave" data-field="ga_weeks" type="number" min="0">
+          <input class="form-control autosave" data-field="ga_weeks" type="number" min="0"
+          >value="<?= htmlspecialchars($entry['ga_weeks'] ?? '') ?>"
         </div>
         <div class="col-md-6">
           <label class="form-label">Outcome</label>
@@ -180,15 +191,18 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Cord cut at (time)</label>
-          <input class="form-control autosave" data-field="cord_cut_time" type="time">
+          <input class="form-control autosave" data-field="cord_cut_time" type="time"
+          value="<?= htmlspecialchars($entry['cord_cut_time'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">APGAR 1 min</label>
-          <input class="form-control autosave" data-field="apgar_1min" type="number" min="0" max="10">
+          <input class="form-control autosave" data-field="apgar_1min" type="number" min="0" max="10"
+          value="<?= htmlspecialchars($entry['apgar_1min'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">APGAR 5 min</label>
-          <input class="form-control autosave" data-field="apgar_5min" type="number" min="0" max="10">
+          <input class="form-control autosave" data-field="apgar_5min" type="number" min="0" max="10"
+          value="<?= htmlspecialchars($entry['apgar_5min'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Resuscitation</label>
@@ -209,7 +223,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Weight (kg)</label>
-          <input class="form-control autosave" data-field="weight_kg" type="number" min="0" step="0.01">
+          <input class="form-control autosave" data-field="weight_kg" type="number" min="0" step="0.01"
+          value="<?= htmlspecialchars($entry['weight_kg'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Skin-to-skin ≥1h</label>
@@ -229,23 +244,26 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-12">
           <label class="form-label">Congenital malformation(s)</label>
-          <input class="form-control autosave" data-field="congenital_malformations" type="text">
+          <input class="form-control autosave" data-field="congenital_malformations" type="text"
+          value="<?= htmlspecialchars($entry['congenital_malformations'] ?? '') ?>">
         </div>
 
         <!-- DISCHARGE -->
         <div class="col-12 form-section-title">Discharge</div>
         <div class="col-md-3">
           <label class="form-label">Date</label>
-          <input class="form-control autosave" data-field="discharge_date" type="date">
+          <input class="form-control autosave" data-field="discharge_date" type="date"
+          value="<?= htmlspecialchars($entry['discharge_date'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Time</label>
-          <input class="form-control autosave" data-field="discharge_time" type="time">
+          <input class="form-control autosave" data-field="discharge_time" type="time"
+          value="<?= htmlspecialchars($entry['discharge_time'] ?? '') ?>">
         </div>
         <div class="col-md-6">
           <label class="form-label">Patient Name</label>
           <input class="form-control autosave" data-field="patient_name" type="text"
-            placeholder="Used for list context">
+            placeholder="Used for list context" value="<?= htmlspecialchars($entry['patient_name'] ?? '') ?>">
         </div>
         <div class="col-12 form-section-title">Woman</div>
 
@@ -254,11 +272,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">HIV Status</label>
             <div>
               <label>
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="positive">
+                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="positive"
+                value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>">
                 Positive
               </label>
               <label class="ms-2">
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="negative">
+                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="negative"
+                value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>">
                 Negative
               </label>
             </div>
@@ -266,7 +286,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
           <div class="col-md-3">
             <label class="form-label">Date of HIV Test</label>
-            <input class="form-control autosave" data-field="hiv_status_date" type="date">
+            <input class="form-control autosave" data-field="hiv_status_date" type="date"
+            value="<?= htmlspecialchars($entry['hiv_status_date'] ?? '') ?>">
           </div>
 
           <div class="col-md-3">
@@ -274,18 +295,21 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <div>
               <label>
                 <input type="radio" name="syphilis_status_admission" data-field="syphilis_status_admission"
-                  value="positive"> Positive
+                  value="positive"
+                  value="<?= htmlspecialchars($entry['syphilis_status_admission'] ?? '') ?>"> Positive
               </label>
               <label class="ms-2">
                 <input type="radio" name="syphilis_status_admission" data-field="syphilis_status_admission"
-                  value="negative"> Negative
+                  value="negative"
+                  value="<?= htmlspecialchars($entry['syphilis_status_admission'] ?? '') ?>"> Negative
               </label>
             </div>
           </div>
 
           <div class="col-md-3">
             <label class="form-label">Date of Syphilis Test</label>
-            <input class="form-control autosave" data-field="syphilis_status_date" type="date">
+            <input class="form-control autosave" data-field="syphilis_status_date" type="date"
+            value="<?= htmlspecialchars($entry['syphilis_status_date'] ?? '') ?>">
           </div>
         </div>
 
@@ -293,40 +317,46 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <label class="form-label">Haemoglobin (g/dL)</label>
           <input class="form-control autosave" data-field="haemoglobin" name="hemoglobin" type="text"
-            placeholder="e.g., 11.5">
+            placeholder="e.g., 11.5" value="<?= htmlspecialchars($entry['haemoglobin'] ?? '') ?>">
         </div>
 
         <div class="col-md-3">
           <label class="form-label">Date of Haemoglobin Test</label>
-          <input class="form-control autosave" data-field="haemoglobin_date" type="date">
+          <input class="form-control autosave" data-field="haemoglobin_date" type="date"
+          value="<?= htmlspecialchars($entry['haemoglobin_date'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Presence of Danger Signs?</label>
           <div>
             <label>
-              <input type="radio" name="danger_signs" data-field="danger_signs" value="yes">
+              <input type="radio" name="danger_signs" data-field="danger_signs" value="yes"
+              value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="danger_signs" data-field="danger_signs" value="no">
+              <input type="radio" name="danger_signs" data-field="danger_signs" value="no"
+              value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>">
               No
             </label>
           </div>
         </div>
         <div class="col-md-9">
           <label class="form-label">If yes, list:</label>
-          <input class="form-control autosave" data-field="danger_signs_list" type="text">
+          <input class="form-control autosave" data-field="danger_signs_list" type="text"
+          value="<?= htmlspecialchars($entry['danger_signs_list'] ?? '') ?>">
         </div>
 
         <div class="col-md-3">
           <label class="form-label">Under treatment for a complication?</label>
           <div>
             <label>
-              <input type="radio" name="under_treatment" data-field="under_treatment" value="yes">
+              <input type="radio" name="under_treatment" data-field="under_treatment" value="yes"
+              value="<?= htmlspecialchars($entry['under_treatment'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="under_treatment" data-field="under_treatment" value="no">
+              <input type="radio" name="under_treatment" data-field="under_treatment" value="no"
+              value="<?= htmlspecialchars($entry['under_treatment'] ?? '') ?>">
               No
             </label>
           </div>
@@ -335,34 +365,40 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">If yes, has her condition stabilized?</label>
           <div>
             <label>
-              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="yes">
+              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="yes"
+              value="<?= htmlspecialchars($entry['condition_stabilized'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="no">
+              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="no"
+              value="<?= htmlspecialchars($entry['condition_stabilized'] ?? '') ?>">
               No
             </label>
           </div>
         </div>
         <div class="col-md-3">
           <label class="form-label">Temperature (°C)</label>
-          <input class="form-control autosave" data-field="temperature" type="text" placeholder="e.g., 37.5">
+          <input class="form-control autosave" data-field="temperature" type="text" placeholder="e.g., 37.5"
+          value="<?= htmlspecialchars($entry['temperature'] ?? '') ?>">
           <div class="form-text">Enter the temperature in degrees Celsius.</div>
         </div>
         <div class="col-md-3">
           <label class="form-label">Pulse (bpm)</label>
-          <input class="form-control autosave" data-field="pulse" type="text" placeholder="e.g., 80">
+          <input class="form-control autosave" data-field="pulse" type="text" placeholder="e.g., 80"
+          value="<?= htmlspecialchars($entry['pulse'] ?? '') ?>">
           <div class="form-text">Enter the pulse rate in beats per minute.</div>
         </div>
         <div class="col-md-3">
           <label class="form-label">Conjunctival / palmar pallor</label>
           <div>
             <label>
-              <input type="radio" name="pallor" data-field="pallor" value="yes">
+              <input type="radio" name="pallor" data-field="pallor" value="yes"
+              value="<?= htmlspecialchars($entry['pallor'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="pallor" data-field="pallor" value="no">
+              <input type="radio" name="pallor" data-field="pallor" value="no"
+              value="<?= htmlspecialchars($entry['pallor'] ?? '') ?>">
               No
             </label>
           </div>
@@ -371,58 +407,69 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Breasts</label>
           <div>
             <label>
-              <input type="radio" name="breasts" data-field="breasts" value="yes">
+              <input type="radio" name="breasts" data-field="breasts" value="yes"
+              value="<?= htmlspecialchars($entry['breasts'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="breasts" data-field="breasts" value="no">
+              <input type="radio" name="breasts" data-field="breasts" value="no"value="<?= htmlspecialchars($entry['breasts'] ?? '') ?>">
               No
             </label>
           </div>
         </div>
         <div class="col-md-3">
           <label class="form-label">Uterine height</label>
-          <input class="form-control autosave" data-field="uterine_height" type="text" placeholder="e.g., 20 cm">
+          <input class="form-control autosave" data-field="uterine_height" type="text" placeholder="e.g., 20 cm"
+          value="<?= htmlspecialchars($entry['uterine_height'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Uterine tone</label>
-          <input class="form-control autosave" data-field="uterine_tone" type="text" placeholder="e.g., Firm">
+          <input class="form-control autosave" data-field="uterine_tone" type="text" placeholder="e.g., Firm"
+          value="<?= htmlspecialchars($entry['uterine_tone'] ?? '') ?>">
         </div>
         <div class="col-md-3">
           <label class="form-label">Uterine tenderness</label>
           <div>
             <label>
-              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="yes">
+              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="yes"
+              value="<?= htmlspecialchars($entry['uterine_tenderness'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="no">
+              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="no"
+              value="<?= htmlspecialchars($entry['uterine_tenderness'] ?? '') ?>">
               No
             </label>
           </div>
         </div>
 
         <div class="col-md-3">
-          <input class="form-control autosave" data-field="caesarean_incision" type="text" placeholder="e.g., Clean">
+          <input class="form-control autosave" data-field="caesarean_incision" type="text" placeholder="e.g., Clean"
+          value="<?= htmlspecialchars($entry['caesarean_incision'] ?? '') ?>">
           <div class="form-text">Describe the condition of the caesarean incision or any genital tears.</div>
 
         </div>
         <div class="col-md-3">
           <label class="form-label">Lochia</label>
-          <input class="form-control autosave" data-field="lochia_colour" type="text" placeholder="Colour">
-          <input class="form-control autosave mt-1" data-field="lochia_odour" type="text" placeholder="Odour">
-          <input class="form-control autosave mt-1" data-field="lochia_amount" type="text" placeholder="Amount">
+          <input class="form-control autosave" data-field="lochia_colour" type="text" placeholder="Colour"
+          value="<?= htmlspecialchars($entry['lochia_colour'] ?? '') ?>">
+          <input class="form-control autosave mt-1" data-field="lochia_odour" type="text" placeholder="Odour"
+          value="<?= htmlspecialchars($entry['lochia_odour'] ?? '') ?>">
+          <input class="form-control autosave mt-1" data-field="lochia_amount" type="text" placeholder="Amount"
+          value="<?= htmlspecialchars($entry['lochia_amount'] ?? '') ?>">
           <div class="form-text">Enter the colour, odour, and amount of lochia.</div>
         </div>
         <div class="col-md-3">
           <label class="form-label">Voiding without difficulty?</label>
           <div>
             <label>
-              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="yes">
+              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="yes"
+              value="<?= htmlspecialchars($entry['voiding_difficulty'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="no">
+              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="no"
+              value="<?= htmlspecialchars($entry['voiding_difficulty'] ?? '') ?>">
               No
             </label>
           </div>
@@ -431,11 +478,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Urinary incontinence?</label>
           <div>
             <label>
-              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="yes">
+              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="yes"
+              value="<?= htmlspecialchars($entry['urinary_incontinence'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="no">
+              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="no"
+              value="<?= htmlspecialchars($entry['urinary_incontinence'] ?? '') ?>">
               No
             </label>
           </div>
@@ -444,11 +493,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Bowel function normal?</label>
           <div>
             <label>
-              <input type="radio" name="bowel_function" data-field="bowel_function" value="yes">
+              <input type="radio" name="bowel_function" data-field="bowel_function" value="yes"
+              value="<?= htmlspecialchars($entry['bowel_function'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="bowel_function" data-field="bowel_function" value="no">
+              <input type="radio" name="bowel_function" data-field="bowel_function" value="no"
+              value="<?= htmlspecialchars($entry['bowel_function'] ?? '') ?>">
               No
             </label>
           </div>
@@ -457,21 +508,25 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Fecal incontinence?</label>
           <div>
             <label>
-              <input type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="yes">
+              <input type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="yes"
+              value="<?= htmlspecialchars($entry['fecal_incontinence'] ?? '') ?>">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="no">
+              <input type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="no"
+              value="<?= htmlspecialchars($entry['fecal_incontinence'] ?? '') ?>">
               No
             </label>
           </div>
         </div>
         <div class="col-md-6">
-          <input class="form-control autosave" data-field="perineum_condition" type="text" placeholder="e.g., Healed">
+          <input class="form-control autosave" data-field="perineum_condition" type="text" placeholder="e.g., Healed"
+          value="<?= htmlspecialchars($entry['perineum_condition'] ?? '') ?>">
           <div class="form-text">Describe the condition of the perineum.</div>
         </div>
         <div class="col-md-6">
-          <input class="form-control autosave" data-field="genital_tears" type="text" placeholder="e.g., None">
+          <input class="form-control autosave" data-field="genital_tears" type="text" placeholder="e.g., None"
+          value="<?= htmlspecialchars($entry['genital_tears'] ?? '') ?>">
           <div class="form-text">Describe any genital tears.</div>
         </div>
         <div class="col-12 form-section-title">Screening Tests</div>
@@ -481,30 +536,38 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Screened for postpartum depression and anxiety?</label>
           <div>
             <label>
-              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="negative">
+              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="negative"
+              value="<?= htmlspecialchars($entry['ppd_screening'] ?? '') ?>">
               Screened negative for postpartum depression and anxiety
             </label>
             <label class="ms-2">
-              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="positive">
+              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="positive"
+              value="<?= htmlspecialchars($entry['ppd_screening'] ?? '') ?>">
               Screened positive for postpartum depression and anxiety
             </label>
+         
+
             <div class="mt-2">
               <label>
-                <input type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="yes">
+                <input type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="yes"
+                value="<?= htmlspecialchars($entry['bonding_with_baby'] ?? '') ?>">
                 Yes
               </label>
               <label class="ms-2">
-                <input type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="no">
+                <input type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="no"
+                value="<?= htmlspecialchars($entry['bonding_with_baby'] ?? '') ?>">
                 No
               </label>
             </div>
             <div class="mt-2">
               <label>
-                <input type="radio" name="substance_use" data-field="substance_use" value="negative">
+                <input type="radio" name="substance_use" data-field="substance_use" value="negative"
+                value="<?= htmlspecialchars($entry['substance_use'] ?? '') ?>">
                 Screened negative for substance use
               </label>
               <label class="ms-2">
-                <input type="radio" name="substance_use" data-field="substance_use" value="positive">
+                <input type="radio" name="substance_use" data-field="substance_use" value="positive"
+                 value="<?= htmlspecialchars($entry['substance_use'] ?? '') ?>">
                 Screened positive for substance use
               </label>
             </div>
