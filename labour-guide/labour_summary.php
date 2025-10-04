@@ -254,11 +254,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">HIV Status</label>
             <div>
               <label>
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="positive">
+                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="P">
                 Positive
               </label>
               <label class="ms-2">
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="negative">
+                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="N">
                 Negative
               </label>
             </div>
@@ -270,15 +270,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
 
           <div class="col-md-3">
-            <label class="form-label">Syphilis Status</label>
+            <label class="form-label autosave">Syphilis Status</label>
             <div>
               <label>
-                <input type="radio" name="syphilis_status_admission" data-field="syphilis_status_admission"
-                  value="positive"> Positive
+						<input class="form-check-input autochek" data-field="syphilis_status" type="checkbox"
+              id="syphilis_status">
+						<label class="form-check-label" for="syphilis_status">Positive</label>
+                <!-- <input class="autochek" type="checkbox" id="syphilis_status" data-field="syphilis_status" value="p"> Positive -->
               </label>
               <label class="ms-2">
-                <input type="radio" name="syphilis_status_admission" data-field="syphilis_status_admission"
-                  value="negative"> Negative
+                <input class="autochek" type="checkbox" id="syphilis_status" data-field="syphilis_status" value="n"> Negative
               </label>
             </div>
           </div>
@@ -950,7 +951,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         discharge_date: 'Discharge date',
         discharge_time: 'Discharge time',
         hiv_status_admission: 'HIV Status',
-        syphilis_status_admission: 'Syphilis Status admission',
+        syphilis_status: 'Syphilis Status admission',
         syphilis_status_date: 'Syphilis status date',
         haemoglobin: 'Haemoglobin (g/dL)',
         haemoglobin_date: 'Haemoglobin test date',
@@ -1015,13 +1016,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         baby_hearing_impairment: 'Baby hearing impairment',
         baby_hyperbilirubinaemia: 'Baby hyperbilirubinaemia',
         baby_care_confident: 'Baby care confident',
-        baby_prevention_1: 'Baby prevention 1', 
+        baby_prevention_1: 'Baby prevention 1',
         baby_prevention_2: 'Baby prevention 2',
         baby_prevention_3: 'Baby prevention 3',
         baby_prevention_4: 'Baby prevention 4',
         baby_next_appointment_date: 'Baby next appointment date',
         baby_healthcare_provider: 'Baby healthcare provider',
-        baby_discharge_form_sign: 'Baby discharge form sign'        
+        baby_discharge_form_sign: 'Baby discharge form sign'
       };
 
       function showToast(msg, variant = 'success') {
