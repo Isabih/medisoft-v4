@@ -12,6 +12,7 @@ try {
     $db = (new Database())->connect();
 
     // Whitelist of allowed fields
+
     $allowed = [
         // Labour Care Tracking
         'ruptured_membranes_date','time_of_entry','labour_onset','active_labour_date',
@@ -31,7 +32,14 @@ try {
         'lmp_date','ga_weeks','newborn_outcome','cord_cut_time',
         'apgar_1min','apgar_5min','resuscitation','gender','weight_kg',
         'skin_to_skin','bf_within_1h','congenital_malformations',
-        'discharge_date','discharge_time'
+        'discharge_date','discharge_time','hiv_status_admission','syphilis_status_admission',
+        'syphilis_status_date','haemoglobin','haemoglobin_date','danger_signs',
+        'danger_signs_list','under_treatment','condition_stabilized','temperature',
+        'pulse','pallor','breasts','uterine_height','uterine_tone','uterine_tenderness',
+        'caesarean_incision','lochia_colour','lochia_odour','lochia_amount',
+        'voiding_difficulty','urinary_incontinence','bowel_function','fecal_incontinence',
+        'perineum_condition','genital_tears','ppd_screening','bonding_with_baby',
+        'substance_use'
     ];
 
     // Inputs
