@@ -172,16 +172,19 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				<div class="col-12 form-section-title">Assessment & Plan</div>
 				<div class="col-md-6">
 					<label class="form-label">Assessment</label>
-					<textarea class="form-control autosave" data-field="assessment" rows="3"value="<?= htmlspecialchars($labor['assessment'] ?? '') ?>"></textarea>
+					<textarea class="form-control autosave" data-field="assessment" rows="3"><?= htmlspecialchars($labor['assessment'] ?? '') ?></textarea>
+				
 				</div>
 				<div class="col-md-6">
-					<label class="form-label">Plan</label>
-					<textarea class="form-control autosave" data-field="plan" rows="3"></textarea>
-				</div>
+    <label class="form-label">Plan</label>
+    <textarea class="form-control autosave" data-field="plan" rows="3"><?= htmlspecialchars($labor['plan'] ?? '') ?></textarea>
+</div>
+
 
 				<div class="col-12">
 					<label class="form-label">Notes</label>
-					<textarea class="form-control autosave" data-field="notes" rows="2"></textarea>
+					
+					<textarea class="form-control autosave" data-field="otes" rows="3"><?= htmlspecialchars($labor['otes'] ?? '') ?></textarea>
 				</div>
 
 				<!-- no submit button -->
