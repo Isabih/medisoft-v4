@@ -340,7 +340,7 @@ function getinput($column, $client_id, $date)
     }
 
     if ($row && $val !== '') {
-        echo '<font color="black" size="+1"><u>' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</u></font>';
+        echo '<font color="blue" size="+1"><u>' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</u></font>';
     } else {
         echo '___';
     }

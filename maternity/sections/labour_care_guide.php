@@ -933,10 +933,8 @@ ini_set('display_errors', 1);
                 <div class="col-4 border-0" style="border:3px solid #000;">
                   Shoulder dystocia <?php getnewborn_option('complications', '3', $client_id, $date); ?>
                   Other <?php getnewborn_option('complications', '4', $client_id, $date); ?></div>
-                <!-- <div class="col-4 border-0" style="border:3px solid #000;"> -->
-                <!-- _____________________________________________________________________</div> -->
-                <!-- <div class="col-4 border-0" style="border:3px solid #000;"> -->
-                <!-- _____________________________________________________________________</div> -->
+                <br>
+               
 
               </div>
               <div class="row ml-3">
@@ -972,7 +970,8 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-6 border-0" style="border:3px solid #000;">
-                  Time the umbilical cord was cut: <?php gettime('cord_cut_time', $client_id, $date) ?></div>
+                  Time the umbilical cord was cut:
+                   <?php gettime('cord_cut_time', $client_id, $date) ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min
