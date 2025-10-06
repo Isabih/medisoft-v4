@@ -1,7 +1,7 @@
 <?php
-// index.php
-// session_start();
-error_reporting(E_ALL);
+// labour_table.php
+
+error_reporting(1 | 0);
 ini_set('display_errors', '1');
 
 // Read as string; don't cast to int
@@ -35,6 +35,10 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 		.toast-container { position: fixed; top: 12px; right: 12px; z-index: 1080; }
 	</style>
 </head>
+=======
+<div class="container-fluid py-4">
+	<!-- <h1 class="h4 mb-3">WHO Labour Care Guide – Rwanda (Auto-save on blur)</h1> -->
+>>>>>>> 478e8b209a81f80fdd10085b2090edc1cd371f03
 
 <body class="bg-light">
 	<div class="container py-4">
