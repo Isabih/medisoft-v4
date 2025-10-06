@@ -922,7 +922,8 @@ ini_set('display_errors', 1);
                 </div>
               </div>
               <div class="row ml-3">
-                <div class="col-4 border-0" style="border:3px solid #000;">Repaired by:<?php getinput('repaired_by', $client_id, $date) ?></div>
+                <div class="col-4 border-0" style="border:3px solid #000;">Repaired by:
+                  <?php getinput('repaired_by', $client_id, $date) ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Complications:</div>
@@ -963,11 +964,11 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">
-                  Born alive <?php getnewborn_option('newborn_outcome', 'Spontaneous', $client_id, $date); ?></div>
+                  Born alive <?php getnewborn_option('newborn_outcome', '1', $client_id, $date); ?></div>
                 <div class="col-3 border-0" style="border:3px solid #000;">
-                  Stillbirth <?php getnewborn_option('newborn_outcome', 'Spontaneous', $client_id, $date); ?></div>
+                  Stillbirth <?php getnewborn_option('newborn_outcome', '2', $client_id, $date); ?></div>
                 <div class="col-4 border-0" style="border:3px solid #000;">
-                  Died before 24 hrs <?php getnewborn_option('newborn_outcome', 'Spontaneous', $client_id, $date); ?></div>
+                  Died before 24 hrs <?php getnewborn_option('newborn_outcome', '3', $client_id, $date); ?></div>
               </div>
               <div class="row ml-3">
                 <div class="col-6 border-0" style="border:3px solid #000;">
@@ -975,11 +976,14 @@ ini_set('display_errors', 1);
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">APGAR: 1 min
-                  <?php getinput('apgar_1min', $client_id, $date) ?></div>
+                  <?php getnewborn_option('apgar_1min', '1', $client_id, $date); ?>
+                <?php getnewborn_option('apgar_1min', '0', $client_id, $date); ?></div>
                 <div class="col-3 border-0" style="border:3px solid #000;"> 5 min
-                  <?php getinput('apgar_1min', $client_id, $date) ?></div>
+                    <?php getnewborn_option('apgar_5min', '1', $client_id, $date); ?>
+                <?php getnewborn_option('apgar_5min', '0', $client_id, $date); ?></div>
                 <div class="col-4 border-0" style="border:3px solid #000;">10 min
-                  <?php getinput('apgar_1min', $client_id, $date) ?> </div>
+                <?php getnewborn_option('apgar_10min', '1', $client_id, $date); ?>
+                <?php getnewborn_option('apgar_10min', '0', $client_id, $date); ?> </div>
               </div>
               <div class="row ml-3">
                 <div class="col-4 border-0" style="border:3px solid #000;">Resuscitation:
@@ -1268,7 +1272,7 @@ ini_set('display_errors', 1);
               <div class="row ml-3">
                 <div class="col-12 border-0 h6" style="border:3px solid #000;">Woman</div>
                 <div class="col-12 border-0" style="border:3px solid #000;">HIV status: negative
-
+                <?php getnewborn_option('skin_to_skin', 'Y', $client_id, $date); ?>
                   / positive
                   On </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">Syphilis status: negative
