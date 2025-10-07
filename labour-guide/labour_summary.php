@@ -271,13 +271,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">HIV Status</label>
             <div>
               <label>
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="positive"
-                  value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>">
+                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="P" <?= (isset($entry['hiv_status_admission']) && $entry['hiv_status_admission'] === 'P') ? 'checked' : '' ?>>
                 Positive
               </label>
               <label class="ms-2">
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="negative"
-                  value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>">
+                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="N" <?= (isset($entry['hiv_status_admission']) && $entry['hiv_status_admission'] === 'N') ? 'checked' : '' ?>>
                 Negative
               </label>
             </div>
@@ -877,7 +875,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             Yes
           </label>
           <label class="ms-2">
-            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N" <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'y') ? 'checked' : '' ?>>
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N" <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'N') ? 'checked' : '' ?>>
             No
           </label>
           <!-- </div> -->
