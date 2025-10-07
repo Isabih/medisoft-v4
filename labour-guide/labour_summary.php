@@ -873,11 +873,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <!-- <div class="ms-2 mt-2"> -->
           Mother/Parents able and confident to care for the baby?
           <label>
-            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="Y">
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="y" <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'y') ? 'checked' : '' ?>>
             Yes
           </label>
           <label class="ms-2">
-            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N">
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N" <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'y') ? 'checked' : '' ?>>
             No
           </label>
           <!-- </div> -->
