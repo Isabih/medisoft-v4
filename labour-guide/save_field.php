@@ -12,6 +12,7 @@ try {
     $db = (new Database())->connect();
 
     // Whitelist of allowed fields
+
     $allowed = [
         // Labour Care Tracking
         'ruptured_membranes_date','time_of_entry','labour_onset','active_labour_date',
@@ -31,7 +32,27 @@ try {
         'lmp_date','ga_weeks','newborn_outcome','cord_cut_time',
         'apgar_1min','apgar_5min','resuscitation','gender','weight_kg',
         'skin_to_skin','bf_within_1h','congenital_malformations',
-        'discharge_date','discharge_time'
+        'discharge_date','discharge_time','hiv_status_admission','syphilis_status',
+        'syphilis_status_date','haemoglobin','haemoglobin_date','danger_signs',
+        'danger_signs_list','under_treatment','condition_stabilized','temperature',
+        'pulse','pallor','breasts','uterine_height','uterine_tone','uterine_tenderness',
+        'caesarean_incision','lochia_colour','lochia_odour','lochia_amount',
+        'voiding_difficulty','urinary_incontinence','bowel_function','fecal_incontinence',
+        'perineum_condition','genital_tears','ppd_screening','bonding_with_baby',
+        'substance_use','substance_use_confident','social_network','hiv_catchup',
+        'rpr_catchup','fp_method_received','fp_method','iron_folate',
+        'advice_local_cooling','advice_oral_analgesia','advice_pharmacological_relief',
+        'advice_non_pharmacological_engorgement','advice_non_pharmacological_mastitis',
+        'advice_prevention_constipation','advice_other_1','advice_other_2','advice_other_3',
+        'baby_danger_signs','baby_danger_signs_list','baby_under_treatment',
+        'baby_condition_stabilized','baby_medications','baby_medications_home',
+        'baby_temperature','baby_heart_rate','baby_respirations','baby_weight',
+        'baby_skin_colour','baby_movement_tone','baby_cord_appearance','baby_abnormalities',
+        'baby_abnormalities_desc','baby_passing_urine','baby_passing_stool',
+        'baby_eye_abnormalities','baby_hearing_impairment','baby_hyperbilirubinaemia',
+        'baby_care_confident','baby_prevention_1','baby_prevention_2','baby_prevention_3',
+        'baby_prevention_4','baby_next_appointment_date','baby_healthcare_provider',
+        'baby_discharge_form_sign'
     ];
 
     // Inputs
