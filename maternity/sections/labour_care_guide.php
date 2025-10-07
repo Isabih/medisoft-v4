@@ -192,13 +192,13 @@ ini_set('display_errors', 1);
           <span class="h5">Para<?php getinput('para', $client_id, $date) ?> </span>
         </div>
         <div class="col-2">
-          <span class="h5">N<sup>o</sup> of live children___ </span>
+          <span class="h5">N<sup>o</sup> of live children <?php getinput('live_children', $client_id, $date) ?> </span>
         </div>
         <div class="col-1">
-          <span class="h5">Abortions__ </span>
+          <span class="h5">Abortions <?php getinput('abortions', $client_id, $date) ?></span>
         </div>
         <div class="col-2">
-          <span class="h5">Stilbirths__</span>
+          <span class="h5">Stilbirths <?php getinput('stillbirths', $client_id, $date) ?></span>
         </div>
       </div>
     </div>
@@ -1348,130 +1348,163 @@ ini_set('display_errors', 1);
                 <div class="col-12 border-0" style="border:3px solid #000;">Bowel function normal?
                   Yes <?php getnewborn_option('bowel_function', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('bowel_function', 'N', $client_id, $date); ?>
-                 &nbsp;.Fecal incontinence?
-                Yes <?php getnewborn_option('fecal_incontinence', 'Y', $client_id, $date); ?>
-                No <?php getnewborn_option('fecal_incontinence', 'N', $client_id, $date); ?>
-              </div>
-            
-              <div class="col-12 border-0" style="border:3px solid #000;">
-                Perineum: <?php getinput('perineum_condition', $client_id, $date) ?>; </div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Lochia: 
-                Colour <?php getinput('lochia_colour', $client_id, $date) ?>;
-                 Odour <?php getinput('lochia_odour', $client_id, $date) ?>; 
-                 Amount <?php getinput('lochia_amount', $client_id, $date) ?></div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Caesarean incision/genital
-                tears: <?php getinput('genital_tears', $client_id, $date) ?></div>
-              <div class="col-12 border-0 h6" style="border:3px solid #000;">Screening:</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened 
-                negative <?php getnewborn_option('ppd_screening', 'N', $client_id, $date); ?> /
-                 positive <?php getnewborn_option('ppd_screening', 'P', $client_id, $date); ?> for
-                postpartum depression and anxiety</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Woman bonding well with her baby? 
-                Yes <?php getnewborn_option('bonding_with_baby', 'Y', $client_id, $date); ?>
-                No <?php getnewborn_option('bonding_with_baby', 'N', $client_id, $date); ?></div>
+                  &nbsp;.Fecal incontinence?
+                  Yes <?php getnewborn_option('fecal_incontinence', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('fecal_incontinence', 'N', $client_id, $date); ?>
+                </div>
 
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened 
-                negative <?php getnewborn_option('substance_use', 'N', $client_id, $date); ?>/
-                 positive <?php getnewborn_option('substance_use', 'P', $client_id, $date); ?> for
-                substance use</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Woman able and confident to care for
-                herself? 
-                Yes <?php getnewborn_option('substance_use_confident', 'Y', $client_id, $date); ?> 
-                No <?php getnewborn_option('substance_use_confident', 'N', $client_id, $date); ?></div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Woman has a social network able to
-                assist her in the home? 
-                Yes <?php getnewborn_option('social_network', 'Y', $client_id, $date); ?>
-                 No <?php getnewborn_option('social_network', 'N', $client_id, $date); ?></div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ HIV catch-up 
-                negative <?php getnewborn_option('hiv_catchup', 'N', $client_id, $date); ?>/
-                 positive <?php getnewborn_option('hiv_catchup', 'P', $client_id, $date); ?></div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ RPR catch-up
-                 negative <?php getnewborn_option('rpr_catchup', 'N', $client_id, $date); ?>/
+                <div class="col-12 border-0" style="border:3px solid #000;">
+                  Perineum: <?php getinput('perineum_condition', $client_id, $date) ?>; </div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Lochia:
+                  Colour <?php getinput('lochia_colour', $client_id, $date) ?>;
+                  Odour <?php getinput('lochia_odour', $client_id, $date) ?>;
+                  Amount <?php getinput('lochia_amount', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Caesarean incision/genital
+                  tears: <?php getinput('genital_tears', $client_id, $date) ?></div>
+                <div class="col-12 border-0 h6" style="border:3px solid #000;">Screening:</div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened
+                  negative <?php getnewborn_option('ppd_screening', 'N', $client_id, $date); ?> /
+                  positive <?php getnewborn_option('ppd_screening', 'P', $client_id, $date); ?> for
+                  postpartum depression and anxiety</div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Woman bonding well with her baby?
+                  Yes <?php getnewborn_option('bonding_with_baby', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('bonding_with_baby', 'N', $client_id, $date); ?></div>
+
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened
+                  negative <?php getnewborn_option('substance_use', 'N', $client_id, $date); ?>/
+                  positive <?php getnewborn_option('substance_use', 'P', $client_id, $date); ?> for
+                  substance use</div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Woman able and confident to care for
+                  herself?
+                  Yes <?php getnewborn_option('substance_use_confident', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('substance_use_confident', 'N', $client_id, $date); ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Woman has a social network able to
+                  assist her in the home?
+                  Yes <?php getnewborn_option('social_network', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('social_network', 'N', $client_id, $date); ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ HIV catch-up
+                  negative <?php getnewborn_option('hiv_catchup', 'N', $client_id, $date); ?>/
+                  positive <?php getnewborn_option('hiv_catchup', 'P', $client_id, $date); ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ RPR catch-up
+                  negative <?php getnewborn_option('rpr_catchup', 'N', $client_id, $date); ?>/
                   positive <?php getnewborn_option('rpr_catchup', 'P', $client_id, $date); ?></div>
-              <div class="col-12 border-0 h6" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
-              <div class="col-12 border-0" style="border:3px solid #000;"> ☐ FP method received:
-                 Yes <?php getnewborn_option('fp_method_received', 'Y', $client_id, $date); ?>
-                No <?php getnewborn_option('fp_method_received', 'N', $client_id, $date); ?>
-                Method: <?php getinput('fp_method', $client_id, $date) ?></div>
-                
-              <div class="col-12 border-0" style="border:3px solid #000;"> ☐ Iron/Folate __ tablets __x/day</div>
-              <div class="col-11 border-0" style="border:3px solid #000;">Advice on: ☐Local cooling for perineal
-                pain relief ☐Oral analgesia for </div>
-              <div class="col-11 border-0" style="border:3px solid #000;">perineal pain relief ☐Pharmacological
-                relief of pain due to uterine </div>
-              <div class="col-11 border-0" style="border:3px solid #000;">cramping/involution ☐Non-pharmacological
-                interventions to treat </div>
-              <div class="col-11 border-0" style="border:3px solid #000;">postpartum breast engorgement
-                ☐Non-pharmacological interventions to </div>
-              <div class="col-11 border-0" style="border:3px solid #000;">prevent postpartum mastitis ☐Prevention of
-                postpartum constipation </div>
-              <div class="col-11 border-0" style="border:3px solid #000;"> ☐
-                ___________________________________________________________</div>
-              <div class="col-11 border-0" style="border:3px solid #000;"> ☐
-                ___________________________________________________________</div>
-              <div class="col-11 border-0" style="border:3px solid #000;"> ☐
-                ___________________________________________________________</div>
-              <div class="col-12 border-0 h6" style="border:3px solid #000;">Baby</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Presence of danger signs? Yes ☐ No ☐ If
-                yes, list: ______________________________________________
-              </div>
-              <div class="col-12 border-0" style="border:3px solid #000;">
-                Under treatment for a complication? Yes ☐ No ☐ If yes, has the condition
-                stabilized? Yes ☐ No ☐
-              </div>
-              <div class="col-12 border-0" style="border:3px solid #000;">
+                <div class="col-12 border-0 h6" style="border:3px solid #000;">Prevention/Treatment/Referral:</div>
+                <div class="col-12 border-0" style="border:3px solid #000;"> ☐ FP method received:
+                  Yes <?php getnewborn_option('fp_method_received', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('fp_method_received', 'N', $client_id, $date); ?>
+                  Method: <?php getinput('fp_method', $client_id, $date) ?></div>
 
-                medications? Yes ☐ No ☐ If yes, can medications be continued at home? Yes ☐ No ☐
-              </div>
-              <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
-                  <?= getvital(5, $client_id, $date, 5); ?></font>;
-                HR <font color=black size=+1>
-                  <?= getvital(29, $client_id, $date, 5); ?></font>bpm;
-                Respirations <?php getinput('baby_respirations', $client_id, $date) ?>bpm;
-                Weight:<?php getinput('baby_weight', $client_id, $date) ?>kg
-              </div>
+                <div class="col-12 border-0" style="border:3px solid #000;"> ☐ Iron/Folate <?php getinput('iron_folate', $client_id, $date) ?>
+                  tablets <?php getinput('iron_folate', $client_id, $date) ?>x/day</div>
+                <div class="col-11 border-0" style="border:3px solid #000;">Advice on:
+                  <?php getnewborn_option('advice_local_cooling', 'Y', $client_id, $date); ?>Local cooling for perineal
+                  <?php getnewborn_option('advice_oral_analgesia', 'Y', $client_id, $date); ?>pain relief
+                  <?php getnewborn_option('advice_oral_analgesia', 'Y', $client_id, $date); ?>Oral analgesia for </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">perineal pain relief
+                  <?php getnewborn_option('advice_pharmacological_relief', 'Y', $client_id, $date); ?>Pharmacological
+                  relief of pain due to uterine </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">cramping/involution
+                  <?php getnewborn_option('advice_non_pharmacological_engorgement', 'Y', $client_id, $date); ?>Non-pharmacological
+                  interventions to treat </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">postpartum breast engorgement
+                  <?php getnewborn_option('advice_non_pharmacological_mastitis', 'Y', $client_id, $date); ?>Non-pharmacological interventions to </div>
+                <div class="col-11 border-0" style="border:3px solid #000;">prevent postpartum mastitis
+                  <?php getnewborn_option('advice_prevention_constipation', 'Y', $client_id, $date); ?>Prevention of postpartum constipation </div>
+                <div class="col-11 border-0" style="border:3px solid #000;"> ☐
+                  <?php getinput('advice_other_1', $client_id, $date) ?></div>
+                <div class="col-11 border-0" style="border:3px solid #000;"> ☐
+                  <?php getinput('advice_other_2', $client_id, $date) ?></div>
+                <div class="col-11 border-0" style="border:3px solid #000;"> ☐
+                  <?php getinput('advice_other_3', $client_id, $date) ?></div>
+                <div class="col-12 border-0 h6" style="border:3px solid #000;">Baby</div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Presence of danger signs?
+                  Yes <?php getnewborn_option('baby_danger_signs', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_danger_signs', 'N', $client_id, $date); ?>
+                  If yes, list: <?php getinput('baby_danger_signs_list', $client_id, $date) ?>
+                </div>
+                <div class="col-12 border-0" style="border:3px solid #000;">
+                  Under treatment for a complication?
+                  Yes <?php getnewborn_option('baby_under_treatment', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_under_treatment', 'N', $client_id, $date); ?>
+                  If yes, has the condition
+                  stabilized? Yes <?php getnewborn_option('baby_condition_stabilized', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_condition_stabilized', 'N', $client_id, $date); ?>
+                </div>
+                <div class="col-12 border-0" style="border:3px solid #000;">
 
-              <div class="col-12 border-0" style="border:3px solid #000;">Skin colour:
-                _________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Movement and tone:
-                _________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Cord appearance:
-                _________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Any abnormalities? Yes ☐ No ☐ If yes,
-                describe:_________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Passing urine? Yes ☐ No ☐ / Passing stool?
-                Yes ☐ No ☐</div>
-              <div class="col-12 border-0 h6" style="border:3px solid #000;">Screening:</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened negative / positive for
-                abnormalities of the eye</div>
-              <div class="col-12 border-0" style="border:3px solid #000;"> ☐ Screened negative / positive for
-                hearing impairment,</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened negative / positive for
-                hyperbilirubinaemia by transcutaneous bilirubinometer (TcB)
-              </div>
-              <div class="col-13 border-0" style="border:3px solid #000;">☐ Mother/Parents able and confident to
-                care for the baby? Yes ☐ No ☐</div>
-              <div class="col-12 border-0 h6" style="border:3px solid #000;">Prevention/Treatment/Referral:
-              </div>
-              <div class="col-12 border-0" style="border:3px solid #000;">
-                ☐___________________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐
-                ___________________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐
-                __________________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">☐
-                __________________________________________________</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Next postnatal care visit appointment
-                date:_____/_____ /</div>
-              <div class="col-12 border-0" style="border:3px solid #000;">Name of healthcare provider </div>
-              <div class="col-12 border-0" style="border:3px solid #000;">signing the discharge form: __________
+                  medications? Yes <?php getnewborn_option('baby_medications', 'N', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_medications', 'N', $client_id, $date); ?>
+                  If yes, can medications be continued at home?
+                  Yes <?php getnewborn_option('baby_medications_home', 'N', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_medications_home', 'N', $client_id, $date); ?>
+                </div>
+                <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
+                    <?= getvital(5, $client_id, $date, 5); ?></font>;
+                  HR <font color=black size=+1>
+                    <?= getvital(29, $client_id, $date, 5); ?></font>bpm;
+                  Respirations <?php getinput('baby_respirations', $client_id, $date) ?>bpm;
+                  Weight:<?php getinput('baby_weight', $client_id, $date) ?>kg
+                </div>
+
+                <div class="col-12 border-0" style="border:3px solid #000;">Skin colour:
+                  <?php getinput('baby_skin_colour', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Movement and tone:
+                  <?php getinput('baby_movement_tone', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Cord appearance:
+                  <?php getinput('baby_cord_appearance', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Any abnormalities?
+                  Yes <?php getnewborn_option('baby_abnormalities', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_abnormalities', 'N', $client_id, $date); ?>
+                  If yes, describe:<?php getinput('baby_abnormalities_desc', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Passing urine?
+                  Yes <?php getnewborn_option('baby_passing_urine', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_passing_urine', 'N', $client_id, $date); ?>
+                  / Passing stool?
+                  Yes <?php getnewborn_option('baby_passing_stool', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_passing_stool', 'N', $client_id, $date); ?></div>
+                <div class="col-12 border-0 h6" style="border:3px solid #000;">Screening:</div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened
+                  negative <?php getnewborn_option('baby_eye_abnormalities', 'N', $client_id, $date); ?>
+                  / positive <?php getnewborn_option('baby_eye_abnormalities', 'P', $client_id, $date); ?>
+                  for abnormalities of the eye</div>
+                <div class="col-12 border-0" style="border:3px solid #000;"> ☐ Screened
+                  negative <?php getnewborn_option('baby_hearing_impairment', 'N', $client_id, $date); ?>
+                  / positive <?php getnewborn_option('baby_hearing_impairment', 'P', $client_id, $date); ?>
+                  for hearing impairment,</div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐ Screened
+                  negative <?php getnewborn_option('baby_hyperbilirubinaemia', 'N', $client_id, $date); ?>
+                  / positive <?php getnewborn_option('baby_hyperbilirubinaemia', 'P', $client_id, $date); ?>
+                  for hyperbilirubinaemia by transcutaneous bilirubinometer (TcB)
+                </div>
+                <div class="col-13 border-0" style="border:3px solid #000;">☐ Mother/Parents able and confident to
+                  care for the baby?
+                  Yes <?php getnewborn_option('baby_care_confident', 'Y', $client_id, $date); ?>
+                  No <?php getnewborn_option('baby_care_confident', 'N', $client_id, $date); ?></div>
+                <div class="col-12 border-0 h6" style="border:3px solid #000;">Prevention/Treatment/Referral:
+                </div>
+                <div class="col-12 border-0" style="border:3px solid #000;">
+                  ☐<?php getinput('baby_prevention_1', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐
+                  <?php getinput('baby_prevention_2', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐
+                  <?php getinput('baby_prevention_3', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">☐
+                  <?php getinput('baby_prevention_4', $client_id, $date) ?></div>
+
+                <div class="col-12 border-0" style="border:3px solid #000;">Next postnatal care visit appointment
+                  date:<?php getdates('baby_next_appointment_date', $client_id, $date) ?></div>
+                <div class="col-12 border-0" style="border:3px solid #000;">Name of healthcare provider
+                  <?php getinput('baby_healthcare_provider', $client_id, $date) ?>
+                </div>
+                <div class="col-12 border-0" style="border:3px solid #000;">signing the discharge form:
+                  <?php getinput('baby_discharge_form_sign', $client_id, $date) ?>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
   </div>
   </div>
 </body>
