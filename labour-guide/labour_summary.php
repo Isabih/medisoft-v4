@@ -81,8 +81,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Placenta delivery mode</label>
           <select class="form-control autosave" data-field="placenta_mode">
             <option value="">— choose —</option>
-            <option>Spontaneous</option>
-            <option>Manual removal</option>
+            <option <?= ($entry['placenta_mode'] ?? '') === 'Spontaneous' ? 'Selected' : '' ?>>Spontaneous</option>
+            <option <?= ($entry['placenta_mode'] ?? '') === 'Manual removal' ? 'Selected' : '' ?>>Manual removal</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -95,16 +95,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Placenta completeness</label>
           <select class="form-control autosave" data-field="placenta_complete">
             <option value="">— choose —</option>
-            <option>Complete</option>
-            <option>Incomplete</option>
+            <option <?= ($entry['placenta_complete'] ?? '') === 'Complete' ? 'Selected' : '' ?>>Complete</option>
+            <option <?= ($entry['placents_complete'] ?? '') === 'Incomplete' ? 'Selected' : '' ?>>Incomplete</option>
           </select>
         </div>
         <div class="col-md-3">
           <label class="form-label">Fundus firmly contracted</label>
           <select class="form-control autosave" data-field="fundus_contracted">
             <option value="">— choose —</option>
-            <option>Yes</option>
-            <option>No</option>
+            <option <?= ($entry['fundus_contracted'] ?? '') === 'Yes' ? 'Selected' : '' ?>>Yes</option>
+            <option <?= ($entry['fundus_contracted'] ?? '') === 'No' ? 'Selected' : '' ?>>No</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -116,12 +116,12 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Perineum</label>
           <select class="form-control autosave" data-field="perineum">
             <option value="">— choose —</option>
-            <option>Intact</option>
-            <option>1st degree</option>
-            <option>2nd degree</option>
-            <option>3rd degree</option>
-            <option>4th degree</option>
-            <option>Episiotomy</option>
+            <option <?= ($entry['perineum'] ?? '') === 'intact' ? 'Selected' : '' ?>>Intact</option>
+            <option <?= ($entry['perineum'] ?? '') === '1st degree' ? 'Selected' : '' ?>>1st degree</option>
+            <option <?= ($entry['perineum'] ?? '') === '2nd degree' ? 'Selected' : '' ?>>2nd degree</option>
+            <option <?= ($entry['perineum'] ?? '') === '3rd degree' ? 'Selected' : '' ?>>3rd degree</option>
+            <option <?= ($entry['perineum'] ?? '') === '4th degree' ? 'Selected' : '' ?>>4th degree</option>
+            <option <?= ($entry['perineum'] ?? '') === 'Episiotomy' ? 'Selected' : '' ?>>Episiotomy</option>
           </select>
         </div>
 
@@ -133,7 +133,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-6">
           <label class="form-label">Complications</label>
           <input class="form-control autosave" data-field="complications" type="text"
-            placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other" value="<?= htmlspecialchars($entry['complications'] ?? '') ?>">
+            placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other"
+            value="<?= htmlspecialchars($entry['complications'] ?? '') ?>">
         </div>
 
         <!-- PPH -->
@@ -142,8 +143,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">PPH present?</label>
           <select class="form-control autosave" data-field="pph_present">
             <option value="">— choose —</option>
-            <option>No</option>
-            <option>Yes</option>
+            <option <?= ($entry['pph_present'] ?? '') === 'No' ? 'Selected' : '' ?>>No</option>
+            <option <?= ($entry['pph_present'] ?? '') === 'Yes' ? 'Selected' : '' ?>>Yes</option>
           </select>
         </div>
         <div class="col-md-8">
@@ -176,17 +177,24 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-2">
           <label class="form-label">GA (weeks)</label>
-          <input class="form-control autosave" data-field="ga_weeks" type="number" min="0">value="<?= htmlspecialchars($entry['ga_weeks'] ?? '') ?>"
+          <input class="form-control autosave" data-field="ga_weeks" type="number"
+       min="0" value="<?= htmlspecialchars($entry['ga_weeks'] ?? '') ?>">
+
         </div>
         <div class="col-md-6">
           <label class="form-label">Outcome</label>
-          <select class="form-control autosave" data-field="newborn_outcome">
+          <select class="form-control autosave" data-field="newborn_outcome" name="newborn_outcome">
             <option value="">— choose —</option>
-            <option>Born alive</option>
-            <option>Stillbirth</option>
-            <option>Dead &lt;24h</option>
-            <option>Dead &gt;24h</option>
+            <option value="Born alive" <?= ($entry['newborn_outcome'] ?? '') === 'Born alive' ? 'selected' : '' ?>>Born
+              alive</option>
+            <option value="Stillbirth" <?= ($entry['newborn_outcome'] ?? '') === 'Stillbirth' ? 'selected' : '' ?>>
+              Stillbirth</option>
+            <option value="Dead <24h" <?= ($entry['newborn_outcome'] ?? '') === 'Dead <24h' ? 'selected' : '' ?>>Dead
+              &lt;24h</option>
+            <option value="Dead >24h" <?= ($entry['newborn_outcome'] ?? '') === 'Dead >24h' ? 'selected' : '' ?>>Dead
+              &gt;24h</option>
           </select>
+
         </div>
         <div class="col-md-3">
           <label class="form-label">Cord cut at (time)</label>
@@ -207,17 +215,17 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Resuscitation</label>
           <select class="form-control autosave" data-field="resuscitation">
             <option value="">— choose —</option>
-            <option>None</option>
-            <option>Stimulation</option>
-            <option>Bag &amp; mask</option>
+            <option <?= ($entry['resuscitation'] ?? '') === 'None' ? 'Selected' : ''?>>None</option>
+            <option <?= ($entry['resuscitation'] ?? '') === 'Stimulation' ? 'Selected' : ''?>>Stimulation</option>
+            <option <?= ($entry['Bag &amp; mask'] ?? '') === 'Bag &amp; mask' ? 'Selected' : ''?>>Bag &amp; mask</option>
           </select>
         </div>
         <div class="col-md-3">
           <label class="form-label">Gender</label>
           <select class="form-control autosave" data-field="gender">
             <option value="">— choose —</option>
-            <option>Male</option>
-            <option>Female</option>
+            <option <?= ($entry['gender'] ?? '') === 'Male' ? 'Selected' : ''?>>Male</option>
+            <option <?= ($entry['gender'] ?? '') === 'Female'? 'Selected' : ''?>>Female</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -229,16 +237,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Skin-to-skin ≥1h</label>
           <select class="form-control autosave" data-field="skin_to_skin">
             <option value="">— choose —</option>
-            <option>Yes</option>
-            <option>No</option>
+            <option <?= ($entry['skin_to_skin'] ?? '') === 'Yes' ? 'Selected' : ''?>>Yes</option>
+            <option <?= ($entry['skin_to_skin'] ?? '' ) === 'No' ? 'Selected' : ''?>>No</option>
           </select>
         </div>
         <div class="col-md-3">
           <label class="form-label">Breastfeeding within 1h</label>
           <select class="form-control autosave" data-field="bf_within_1h">
             <option value="">— choose —</option>
-            <option>Yes</option>
-            <option>No</option>
+            <option <?= ($entry['bf_within_1h'] ?? '') === 'Yes' ? 'Selected' : ''?>>Yes</option>
+            <option <?= ($entry['bf_within_1h'] ?? '' ) === 'No' ? 'Selected' : ''?>>No</option>
           </select>
         </div>
         <div class="col-12">
@@ -261,8 +269,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-6">
           <label class="form-label">Patient Name</label>
-          <input class="form-control autosave" data-field="patient_name" type="text"
-            placeholder="Used for list context" value="<?= htmlspecialchars($entry['patient_name'] ?? '') ?>">
+          <input class="form-control autosave" data-field="patient_name" type="text" placeholder="Used for list context"
+            value="<?= htmlspecialchars($entry['patient_name'] ?? '') ?>">
         </div>
         <div class="col-12 form-section-title">Woman</div>
 
@@ -271,11 +279,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">HIV Status</label>
             <div>
               <label>
-                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="P" <?= (isset($entry['hiv_status_admission']) && $entry['hiv_status_admission'] === 'P') ? 'checked' : '' ?>>
+                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission"
+                  value="P" <?= (isset($entry['hiv_status_admission']) && $entry['hiv_status_admission'] === 'P') ? 'checked' : '' ?>>
                 Positive
               </label>
               <label class="ms-2">
-                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="N" <?= (isset($entry['hiv_status_admission']) && $entry['hiv_status_admission'] === 'N') ? 'checked' : '' ?>>
+                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission"
+                  value="N" <?= (isset($entry['hiv_status_admission']) && $entry['hiv_status_admission'] === 'N') ? 'checked' : '' ?>>
                 Negative
               </label>
             </div>
@@ -291,15 +301,18 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label autosave">Syphilis Status</label>
             <div>
               <label>
-                <input type="radio" name="syphilis_status_admission" data-field="syphilis_status_admission"
-                  value="positive"
-                  value="<?= htmlspecialchars($entry['syphilis_status_admission'] ?? '') ?>"> Positive
+                <input class="autosave" type="radio" name="syphilis_status" data-field="syphilis_status" value="N"
+                  <?= (isset($entry['syphilis_status']) && $entry['syphilis_status'] === 'N') ? 'checked' : '' ?>>
+                Negative
               </label>
-              <label class="ms-2">
-                <input type="radio" name="syphilis_status_admission" data-field="syphilis_status_admission"
-                  value="negative"
-                  value="<?= htmlspecialchars($entry['syphilis_status_admission'] ?? '') ?>"> Negative
+
+              <label>
+                <input class="autosave" type="radio" name="syphilis_status" data-field="syphilis_status" value="P"
+                  <?= (isset($entry['syphilis_status']) && $entry['syphilis_status'] === 'P') ? 'checked' : '' ?>>
+                Positive
               </label>
+
+
             </div>
           </div>
 
@@ -326,15 +339,17 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Presence of Danger Signs?</label>
           <div>
             <label>
-              <input type="radio" name="danger_signs" data-field="danger_signs" value="y"
-                value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>">
+              <input class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="y"
+                <?= (isset($entry['danger_signs']) && $entry['danger_signs'] === 'Y') ? 'checked' : '' ?>>
               Yes
             </label>
+
             <label class="ms-2">
-              <input type="radio" name="danger_signs" data-field="danger_signs" value="n"
-                value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>">
+              <input class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="n"
+                <?= (isset($entry['danger_signs']) && $entry['danger_signs'] === 'N') ? 'checked' : '' ?>>
               No
             </label>
+
           </div>
         </div>
         <div class="col-md-9">
@@ -347,13 +362,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Under treatment for a complication?</label>
           <div>
             <label>
-              <input type="radio" name="under_treatment" data-field="under_treatment" value="y"
-                value="<?= htmlspecialchars($entry['under_treatment'] ?? '') ?>">
+              <input class="autosave" type="radio" name="under_treatment" data-field="under_treatment" value="y"
+                <?= (isset($entry['under_treatment']) && $entry['under_treatment'] === 'Y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="under_treatment" data-field="under_treatment" value="n"
-                value="<?= htmlspecialchars($entry['under_treatment'] ?? '') ?>">
+              <input class="autosave" type="radio" name="under_treatment" data-field="under_treatment" value="n"
+                <?= (isset($entry['under_treatment']) && $entry['under_treatment'] === 'N') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -362,13 +377,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">If yes, has her condition stabilized?</label>
           <div>
             <label>
-              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="y"
-                value="<?= htmlspecialchars($entry['condition_stabilized'] ?? '') ?>">
+              <input class="autosave" type="radio" name="condition_stabilized" data-field="condition_stabilized"
+                value="y" <?= (isset($entry['condition_stabilized']) && $entry['condition_stabilized'] === 'Y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="n"
-                value="<?= htmlspecialchars($entry['condition_stabilized'] ?? '') ?>">
+              <input class="autosave" type="radio" name="condition_stabilized" data-field="condition_stabilized"
+                value="n" <?= (isset($entry['condition_stabilized']) && $entry['condition_stabilized'] === 'N') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -389,13 +404,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Conjunctival / palmar pallor</label>
           <div>
             <label>
-              <input type="radio" name="pallor" data-field="pallor" value="y"
-                value="<?= htmlspecialchars($entry['pallor'] ?? '') ?>">
+              <input class="autosave" type="radio" name="pallor" data-field="pallor" value="y"
+                <?= (isset($entry['pallor']) && $entry['pallor'] === 'Y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="pallor" data-field="pallor" value="n"
-                value="<?= htmlspecialchars($entry['pallor'] ?? '') ?>">
+              <input class="autosave" type="radio" name="pallor" data-field="pallor" value="n"
+                <?= (isset($entry['pallor']) && $entry['pallor'] === 'N') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -404,12 +419,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Breasts</label>
           <div>
             <label>
-              <input type="radio" name="breasts" data-field="breasts" value="y"
-                value="<?= htmlspecialchars($entry['breasts'] ?? '') ?>">
+              <input class="autosave" type="radio" name="breasts" data-field="breasts" value="y"
+                <?= (isset($entry['breasts']) && $entry['breasts'] === 'Y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="breasts" data-field="breasts" value="n" value="<?= htmlspecialchars($entry['breasts'] ?? '') ?>">
+              <input class="autosave" type="radio" name="breasts" data-field="breasts" value="n"
+                <?= (isset($entry['breasts']) && $entry['breasts'] === 'N') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -428,13 +444,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Uterine tenderness</label>
           <div>
             <label>
-              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="y"
-                value="<?= htmlspecialchars($entry['uterine_tenderness'] ?? '') ?>">
+              <input class="autosave" type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="y"
+                <?= isset($entry['uterine_tenderness']) && $entry['uterine_tenderness'] === 'Y' ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="n"
-                value="<?= htmlspecialchars($entry['uterine_tenderness'] ?? '') ?>">
+              <input class="autosave" type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="n"
+                <?= isset($entry['uterine_tenderness']) && $entry['uterine_tenderness'] === 'N' ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -460,13 +476,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Voiding without difficulty?</label>
           <div>
             <label>
-              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="y"
-                value="<?= htmlspecialchars($entry['voiding_difficulty'] ?? '') ?>">
+              <input class="autosave" type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="y"
+                <?= (isset($entry['voiding_difficulty']) && $entry['voiding_difficulty'] === 'y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="n"
-                value="<?= htmlspecialchars($entry['voiding_difficulty'] ?? '') ?>">
+              <input class="autosave" type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="n"
+                <?= (isset($entry['voiding_difficulty']) && $entry['voiding_difficulty'] === 'n') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -475,13 +491,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Urinary incontinence?</label>
           <div>
             <label>
-              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="y"
-                value="<?= htmlspecialchars($entry['urinary_incontinence'] ?? '') ?>">
+              <input class="autosave" type="radio" name="urinary_incontinence" data-field="urinary_incontinence"
+                value="y" <?= (isset($entry['urinary_incontinence']) && $entry['urinary_incontinence'] === 'y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
               <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="n"
-                value="<?= htmlspecialchars($entry['urinary_incontinence'] ?? '') ?>">
+                <?= (isset($entry['urinary_incontinence']) && $entry['urinary_incontinence'] === 'n') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -490,11 +506,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Bowel function normal?</label>
           <div>
             <label>
-              <input class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="y" <?= (isset($entry['bowel_function']) && $entry['bowel_function'] === 'y') ? 'checked' : '' ?>>
+              <input class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="y"
+                <?= (isset($entry['bowel_function']) && $entry['bowel_function'] === 'y') ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="n" <?= (isset($entry['bowel_function']) && $entry['bowel_function'] === 'y') ? 'checked' : '' ?>>
+              <input class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="n"
+                <?= (isset($entry['bowel_function']) && $entry['bowel_function'] === 'n') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -503,12 +521,14 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Fecal incontinence?</label>
           <div>
             <label>
-              <input class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="y" <?= (isset($entry['fecal_incontinence']) && $entry['fecal_incontinence'] === 'y') ? 'checked' : '' ?>>
+              <input class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="y"
+                <?= (isset($entry['fecal_incontinence']) && $entry['fecal_incontinence'] === 'y') ? 'checked' : '' ?>>
               Yes
             </label>
 
             <label class="mx-2">
-              <input class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="n" <?= (isset($entry['fecal_incontinence']) && $entry['fecal_incontinence'] === 'n') ? 'checked' : '' ?>>
+              <input class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="n"
+                <?= (isset($entry['fecal_incontinence']) && $entry['fecal_incontinence'] === 'n') ? 'checked' : '' ?>>
               No
             </label>
 
@@ -531,13 +551,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Screened for postpartum depression and anxiety?</label>
           <div>
             <label>
-              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="negative"
-                value="<?= htmlspecialchars($entry['ppd_screening'] ?? '') ?>">
+              <input class="autosave" type="checkbox" name="ppd_screening" data-field="ppd_screening" value="negative"
+                <?= isset($entry['ppd_screening']) && $entry['ppd_screening'] === 'negative' ? 'checked' : '' ?>>
               Screened negative for postpartum depression and anxiety
             </label>
             <label class="ms-2">
-              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="positive"
-                value="<?= htmlspecialchars($entry['ppd_screening'] ?? '') ?>">
+              <input class="autosave" type="checkbox" name="ppd_screening" data-field="ppd_screening" value="positive"
+                <?= isset($entry['ppd_screening']) && $entry['ppd_screening'] === 'positive' ? 'checked' : '' ?>>
               Screened positive for postpartum depression and anxiety
             </label>
 
@@ -545,12 +565,12 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <div class="mt-2">
               <label>
                 <input class="autosave" type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="y"
-                  value="<?= htmlspecialchars($entry['bonding_with_baby'] ?? '') ?>">
+                  <?= isset($entry['bonding_with_baby']) && $entry['bonding_with_baby'] === 'y' ? 'checked' : '' ?>>
                 Yes
               </label>
               <label class="ms-2">
                 <input class="autosave" type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="n"
-                  value="<?= htmlspecialchars($entry['bonding_with_baby'] ?? '') ?>">
+                  <?= isset($entry['bonding_with_baby']) && $entry['bonding_with_baby'] === 'n' ? 'checked' : '' ?>>
                 No
               </label>
             </div>
@@ -559,11 +579,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <div class="mt-2">
             <label>
-              <input class="autosave" type="radio" name="substance_use" data-field="substance_use" value="negative">
+              <input class="autosave" type="radio" name="substance_use" data-field="substance_use" value="negative"
+                <?= isset($entry['substance_use']) && $entry['substance_use'] === 'negative' ? 'checked' : '' ?>>
               Screened negative for substance use
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="substance_use" data-field="substance_use" value="positive">
+              <input class="autosave" type="radio" name="substance_use" data-field="substance_use" value="positive"
+                <?= isset($entry['substance_use']) && $entry['substance_use'] === 'positive' ? 'checked' : '' ?>>
               Screened positive for substance use
             </label>
           </div>
@@ -571,24 +593,29 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <div class="ms-2">
             Woman able and confident to care for herself?
             <label>
-              <input class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident" value="y">
+              <input class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident"
+                value="y" <?= isset($entry['substance_use_confident']) && $entry['substance_use_confident'] === 'y' ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident" value="n">
+              <input class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident"
+                value="n" <?= isset($entry['substance_use_confident']) && $entry['substance_use_confident'] === 'n' ? 'checked' : '' ?>>
               No
           </div>
           <!--  Woman has a social network able to assist her in the home? Yes ☐ No ☐ -->
           <div class="ms-2">
             <!-- checkbox -->
-            <input type="checkbox" name="social_network" data-field="social_network" id="">
+            <input class="autosave" type="checkbox" name="social_network" data-field="social_network" id="" value="yes"
+              <?= isset($entry['social_network']) && $entry['social_network'] === 'yes' ? 'checked' : '' ?>>
             Woman has a social network able to assist her in the home?
             <label>
-              <input class="autosave" type="radio" name="social_network" data-field="social_network" value="y">
+              <input class="autosave" type="radio" name="social_network" data-field="social_network" value="y"
+                <?= isset($entry['social_network']) && $entry['social_network'] === 'y' ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="social_network" data-field="social_network" value="n">
+              <input class="autosave" type="radio" name="social_network" data-field="social_network" value="n"
+                <?= isset($entry['social_network']) && $entry['social_network'] === 'n' ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -596,24 +623,29 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <!-- HIV catch-up negative / positive ☐ RPR catch-up negative/ positive -->
         <div class="col-md-3">
           <div class="ms-2">
-            <input type="checkbox" name="hiv_catchup" data-field="hiv_catchup" id="">
+            <input class="autosave" type="checkbox" name="hiv_catchup" data-field="hiv_catchup" id="" value="on"
+              <?= isset($entry['hiv_catchup']) && $entry['hiv_catchup'] === 'on' ? 'checked' : '' ?>>
             HIV catch-up
             <label>
-              <input class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="negative">
+              <input class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="negative"
+                <?= isset($entry['hiv_catchup']) && $entry['hiv_catchup'] === 'negative' ? 'checked' : '' ?>>
               Negative
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="positive">
+              <input class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="positive"
+                <?= isset($entry['hiv_catchup']) && $entry['hiv_catchup'] === 'positive' ? 'checked' : '' ?>>
               Positive
             </label><br>
             /
             RPR catch-up
             <label>
-              <input class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="negative">
+              <input class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="negative"
+                <?= isset($entry['rpr_catchup']) && $entry['rpr_catchup'] === 'negative' ? 'checked' : '' ?>>
               Negative
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="positive">
+              <input class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="positive"
+                <?= isset($entry['rpr_catchup']) && $entry['rpr_catchup'] === 'positive' ? 'checked' : '' ?>>
               Positive
             </label>
           </div>
@@ -625,32 +657,35 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Family Planning Method Received?</label>
           <div>
             <label>
-              <input class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="y">
+              <input class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="y"
+                <?= isset($entry['fp_method_received']) && $entry['fp_method_received'] === 'y' ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="n">
+              <input class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="n"
+                <?= isset($entry['fp_method_received']) && $entry['fp_method_received'] === 'n' ? 'checked' : '' ?>>
               No
             </label>
             <input class="form-control autosave mt-1" name="fp_method" data-field="fp_method" type="text"
-              placeholder="e.g., 30 tablets, 1x/day">
+              placeholder="e.g., 30 tablets, 1x/day" value="<?= htmlspecialchars($entry['fp_method'] ?? '') ?>">
             <small class="form-text text-muted">Method</small>
           </div>
           <!-- ☐ Iron/Folate __ tablets __x/day -->
           <div class="mt-2">
             <label>
-              <input type="checkbox" name="iron_folate" data-field="iron_folate" value="y">
+              <input class="autosave" type="checkbox" name="iron_folate" data-field="iron_folate" value="y"
+                <?= isset($entry['iron_folate']) && $entry['iron_folate'] === 'y' ? 'checked' : '' ?>>
               Iron/Folate
             </label>
             <div class="mt-2">
               <label>
-                <input type="radio" name="substance_use" data-field="substance_use" value="negative"
-                  value="<?= htmlspecialchars($entry['substance_use'] ?? '') ?>">
+                <input class="autosave" type="radio" name="substance_use" data-field="substance_use" value="negative"
+                  <?= isset($entry['substance_use']) && $entry['substance_use'] === 'negative' ? 'checked' : '' ?>>
                 Screened negative for substance use
               </label>
               <label class="ms-2">
-                <input type="radio" name="substance_use" data-field="substance_use" value="positive"
-                  value="<?= htmlspecialchars($entry['substance_use'] ?? '') ?>">
+                <input class="autosave" type="radio" name="substance_use" data-field="substance_use" value="positive"
+                  <?= isset($entry['substance_use']) && $entry['substance_use'] === 'positive' ? 'checked' : '' ?>>
                 Screened positive for substance use
               </label>
             </div>
@@ -659,28 +694,31 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-4">
           <div class="mt-2">
             <label>
-              <input type="checkbox" name="advice_oral_analgesia" data-field="advice_oral_analgesia" value="y">
+              <input class="autosave" type="checkbox" name="advice_oral_analgesia" data-field="advice_oral_analgesia"
+                value="y" <?= isset($entry['advice_oral_analgesia']) && $entry['advice_oral_analgesia'] === 'y' ? 'checked' : '' ?>>
               Oral analgesia for perineal pain relief
             </label>
           </div>
           <div>
             <label>
-              <input type="checkbox" name="advice_pharmacological_relief" data-field="advice_pharmacological_relief"
-                value="y">
+              <input class="autosave" type="checkbox" name="advice_pharmacological_relief"
+                data-field="advice_pharmacological_relief" value="y" <?= isset($entry['advice_pharmacological_relief']) && $entry['advice_pharmacological_relief'] === 'y' ? 'checked' : '' ?>>
               Pharmacological relief of pain due to uterine cramping/involution
             </label>
           </div>
           <div>
             <label>
-              <input type="checkbox" name="advice_non_pharmacological_engorgement"
-                data-field="advice_non_pharmacological_engorgement" value="y">
+              <input class="autosave" type="checkbox" name="advice_non_pharmacological_engorgement"
+                data-field="advice_non_pharmacological_engorgement" value="y"
+                <?= isset($entry['advice_non_pharmacological_engorgement']) && $entry['advice_non_pharmacological_engorgement'] === 'y' ? 'checked' : '' ?>>
               Non-pharmacological interventions to treat postpartum breast engorgement
             </label>
           </div>
           <div>
             <label>
-              <input type="checkbox" name="advice_non_pharmacological_mastitis"
-                data-field="advice_non_pharmacological_mastitis" value="y">
+              <input class="autosave" type="checkbox" name="advice_non_pharmacological_mastitis"
+                data-field="advice_non_pharmacological_mastitis" value="y"
+                <?= isset($entry['advice_non_pharmacological_mastitis']) && $entry['advice_non_pharmacological_mastitis'] === 'y' ? 'checked' : '' ?>>
               Non-pharmacological interventions to prevent postpartum mastitis
             </label>
           </div>
@@ -688,17 +726,17 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-4">
           <div>
             <label>
-              <input type="checkbox" name="advice_prevention_constipation" data-field="advice_prevention_constipation"
-                value="y">
+              <input class="autosave" type="checkbox" name="advice_prevention_constipation"
+                data-field="advice_prevention_constipation" value="y" <?= isset($entry['advice_prevention_constipation']) && $entry['advice_prevention_constipation'] === 'y' ? 'checked' : '' ?>>
               Prevention of postpartum constipation
             </label>
           </div>
           <input class="form-control autosave mt-1" name="advice_other_1" data-field="advice_other_1" type="text"
-            placeholder="">
+            placeholder="" value="<?= htmlspecialchars($entry['advice_other_1'] ?? '') ?>">
           <input class="form-control autosave mt-1" name="advice_other_2" data-field="advice_other_2" type="text"
-            placeholder="">
+            placeholder="" value="<?= htmlspecialchars($entry['advice_other_2'] ?? '') ?>">
           <input class="form-control autosave mt-1" name="advice_other_3" data-field="advice_other_3" type="text"
-            placeholder="">
+            placeholder="" value="<?= htmlspecialchars($entry['advice_other_3'] ?? '') ?>">
         </div>
         <div class="col-md-12 form-section-title">Baby: </div>
 
@@ -706,7 +744,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Presence of danger signs?</label>
           <div>
             <label>
-              <input class="autosave" type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="y">
+              <input class="autosave" type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="y"
+                <?= isset($entry['baby_danger_signs']) && $entry['baby_danger_signs'] === 'y' ? 'checked' : '' ?>>
               Yes
             </label>
             <label class="ms-2">
@@ -720,22 +759,24 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
             <div class="mt-2">
               <label>
-                <input class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="y">
+                <input class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment"
+                  value="y" <?= isset($entry['baby_under_treatment']) && $entry['baby_under_treatment'] === 'y' ? 'checked' : '' ?>>
                 Under treatment for a complication?
               </label>
               <label class="ms-2">
-                <input class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="n">
+                <input class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment"
+                  value="n" <?= isset($entry['baby_under_treatment']) && $entry['baby_under_treatment'] === 'n' ? 'checked' : '' ?>>
                 No
               </label>
               <div class="mt-2">
                 <label>
-                  <input class="autosave" type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
-                    value="y">
+                  <input class="autosave" type="radio" name="baby_condition_stabilized"
+                    data-field="baby_condition_stabilized" value="y" <?= isset($entry['baby_condition_stabilized']) && $entry['baby_condition_stabilized'] === 'y' ? 'checked' : '' ?>>
                   If yes, has the condition stabilized?
                 </label>
                 <label class="ms-2">
-                  <input class="autosave" type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
-                    value="n">
+                  <input class="autosave" type="radio" name="baby_condition_stabilized"
+                    data-field="baby_condition_stabilized" value="n" <?= isset($entry['baby_condition_stabilized']) && $entry['baby_condition_stabilized'] === 'n' ? 'checked' : '' ?>>
                   No
                 </label>
               </div>
@@ -743,20 +784,24 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
               <!-- <div class="col-md-3"> -->
               <div class="mt-2">
                 <label>
-                  <input class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="y">
+                  <input class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="y"
+                    <?= isset($entry['baby_medications']) && $entry['baby_medications'] === 'y' ? 'checked' : '' ?>>
                   Medications?
                 </label>
                 <label class="ms-2">
-                  <input class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="n">
+                  <input class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="n"
+                    <?= isset($entry['baby_medications']) && $entry['baby_medications'] === 'n' ? 'checked' : '' ?>>
                   No
                 </label>
                 <div class="mt-2">
                   <label>
-                    <input class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home" value="y">
+                    <input class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home"
+                      value="y" <?= isset($entry['baby_medications_home']) && $entry['baby_medications_home'] === 'y' ? 'checked' : '' ?>>
                     If yes, can medications be continued at home?
                   </label>
                   <label class="ms-2">
-                    <input class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home" value="n">
+                    <input class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home"
+                      value="n" <?= isset($entry['baby_medications_home']) && $entry['baby_medications_home'] === 'n' ? 'checked' : '' ?>>
                     No
                   </label>
                 </div>
@@ -770,29 +815,31 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <div class="mt-2">
             <input class="form-control autosave" name="baby_temperature" data-field="baby_temperature" type="text"
-              placeholder="T° (°C)">
+              placeholder="T° (°C)" value="<?= htmlspecialchars($entry['baby_temperature'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_heart_rate" data-field="baby_heart_rate" type="text"
-              placeholder="HR (bpm)">
+              placeholder="HR (bpm)" value="<?= htmlspecialchars($entry['baby_heart_rate'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_respirations" data-field="baby_respirations"
-              type="text" placeholder="Respirations (bpm)">
+              type="text" placeholder="Respirations (bpm)" value="<?= htmlspecialchars($entry['baby_respirations'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_weight" data-field="baby_weight" type="text"
-              placeholder="Weight (kg)">
+              placeholder="Weight (kg)" value="<?= htmlspecialchars($entry['baby_weight'] ?? '') ?>">
           </div>
 
           <div class="mt-2">
             <input type="text" class="form-control autosave" name="baby_skin_colour" data-field="baby_skin_colour"
-              placeholder="Skin colour">
+              placeholder="Skin colour" value="<?= htmlspecialchars($entry['baby_skin_colour'] ?? '') ?>">
             <input type="text" class="form-control autosave mt-1" name="baby_movement_tone"
-              data-field="baby_movement_tone" placeholder="Movement and tone">
+              data-field="baby_movement_tone" placeholder="Movement and tone" value="<?= htmlspecialchars($entry['baby_movement_tone'] ?? '') ?>">
             <input type="text" class="form-control autosave mt-1" name="baby_cord_appearance"
-              data-field="baby_cord_appearance" placeholder="Cord appearance">
+              data-field="baby_cord_appearance" placeholder="Cord appearance" value="<?= htmlspecialchars($entry['baby_cord_appearance'] ?? '') ?>">
             <div class="mt-2">
               <label>
-                <input class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="y">
+                <input class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="y"
+                  <?= (isset($entry['baby_abnormalities']) && $entry['baby_abnormalities'] === 'y') ? 'checked' : '' ?>>
                 Any abnormalities?
               </label>
               <label class="ms-2">
-                <input class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="n">
+                <input class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="n"
+                  <?= (isset($entry['baby_abnormalities']) && $entry['baby_abnormalities'] === 'n') ? 'checked' : '' ?>>
                 No
               </label>
             </div>
@@ -801,23 +848,27 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <div class="mt-2">
             <input class="form-control autosave" name="baby_abnormalities_desc" data-field="baby_abnormalities_desc"
-              type="text" placeholder="If yes, describe:">
+              type="text" placeholder="If yes, describe:" value="<?= htmlspecialchars($entry['baby_abnormalities_desc'] ?? '') ?>">
           </div>
           <div class="mt-2">
             <label>
-              <input class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="y">
+              <input class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="y"
+                <?= (isset($entry['baby_passing_urine']) && $entry['baby_passing_urine'] === 'y') ? 'checked' : '' ?>>
               Passing urine?
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="n">
+              <input class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="n"
+                <?= (isset($entry['baby_passing_urine']) && $entry['baby_passing_urine'] === 'n') ? 'checked' : '' ?>>
               No
             </label>
             <label class="ms-4">
-              <input class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="y">
+              <input class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="y"
+                <?= (isset($entry['baby_passing_stool']) && $entry['baby_passing_stool'] === 'y') ? 'checked' : '' ?>>
               Passing stool?
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="n">
+              <input class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="n"
+                <?= (isset($entry['baby_passing_stool']) && $entry['baby_passing_stool'] === 'n') ? 'checked' : '' ?>>
               No
             </label>
           </div>
@@ -826,14 +877,17 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-12 form-section-title"> Baby screening:</div>
         <div class="col-md-6">
           <div class="ms-2">
-            <input type="checkbox" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" id="">
+            <input class="autosave" type="checkbox" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities"
+              id="">
             Screened for abnormalities of the eye
             <label>
-              <input class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="negative">
+              <input class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities"
+                value="negative" <?= (isset($entry['baby_eye_abnormalities']) && $entry['baby_eye_abnormalities'] === 'negative') ? 'checked' : '' ?>>
               Negative
             </label>
             <label class="ms-2">
-              <input class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="positive">
+              <input class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities"
+                value="positive" <?= (isset($entry['baby_eye_abnormalities']) && $entry['baby_eye_abnormalities'] === 'positive') ? 'checked' : '' ?>>
               Positive
             </label>
           </div>
@@ -844,25 +898,30 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input type="checkbox" name="" data-field="" id="">
           Screened for hearing impairment
           <label>
-            <input class="autosave" type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="negative">
+            <input class="autosave" type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment"
+              value="negative" <?= (isset($entry['baby_hearing_impairment']) && $entry['baby_hearing_impairment'] === 'negative') ? 'checked' : '' ?>>
             Negative
           </label>
           <label class="ms-2">
-            <input type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="positive">
+            <input class="autosave" type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment"
+              value="positive" <?= (isset($entry['baby_hearing_impairment']) && $entry['baby_hearing_impairment'] === 'positive') ? 'checked' : '' ?>>
             Positive
           </label>
 
         </div>
         <!-- <div class="col-md-6"> -->
         <div class="ms-2 mt-2">
-          <input type="checkbox" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" id="">
+          <input class="autosave" type="checkbox" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia"
+            id="">
           Screened for hyperbilirubinaemia by transcutaneous bilirubinometer (TcB)
           <label>
-            <input type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="negative">
+            <input class="autosave" type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia"
+              value="negative" <?= (isset($entry['baby_hyperbilirubinaemia']) && $entry['baby_hyperbilirubinaemia'] === 'negative') ? 'checked' : '' ?>>
             Negative
           </label>
           <label class="ms-2">
-            <input type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="positive">
+            <input class="autosave" type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia"
+              value="positive" <?= (isset($entry['baby_hyperbilirubinaemia']) && $entry['baby_hyperbilirubinaemia'] === 'positive') ? 'checked' : '' ?>>
             Positive
           </label>
           <!-- </div> -->
@@ -871,11 +930,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <!-- <div class="ms-2 mt-2"> -->
           Mother/Parents able and confident to care for the baby?
           <label>
-            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="y" <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'y') ? 'checked' : '' ?>>
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="y"
+              <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'y') ? 'checked' : '' ?>>
             Yes
           </label>
           <label class="ms-2">
-            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N" <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'N') ? 'checked' : '' ?>>
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N"
+              <?= (isset($entry['baby_care_confident']) && $entry['baby_care_confident'] === 'N') ? 'checked' : '' ?>>
             No
           </label>
           <!-- </div> -->
@@ -884,25 +945,25 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <div class="ms-2">
             <input class="form-control autosave" name="baby_prevention_1" data-field="baby_prevention_1" type="text"
-              placeholder="">
+              placeholder="" value="<?= htmlspecialchars($entry['baby_prevention_1'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_prevention_2" data-field="baby_prevention_2"
-              type="text" placeholder="">
+              type="text" placeholder="" value="<?= htmlspecialchars($entry['baby_prevention_2'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_prevention_3" data-field="baby_prevention_3"
-              type="text" placeholder="">
+              type="text" placeholder="" value="<?= htmlspecialchars($entry['baby_prevention_3'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_prevention_4" data-field="baby_prevention_4"
-              type="text" placeholder="">
+              type="text" placeholder="" value="<?= htmlspecialchars($entry['baby_prevention_4'] ?? '') ?>">
           </div>
         </div>
         <div class="col-md-3">
           <div class="mt-2">
             <label class="form-label">Next postnatal care visit appointment date:</label>
             <input class="form-control autosave" name="baby_next_appointment_date"
-              data-field="baby_next_appointment_date" type="date">
+              data-field="baby_next_appointment_date" type="date" value="<?= htmlspecialchars($entry['baby_next_appointment_date'] ?? '') ?>">
             <label class="form-label mt-2">Name of healthcare provider signing the discharge form:</label>
             <input class="form-control autosave" name="baby_healthcare_provider" data-field="baby_healthcare_provider"
-              type="text" placeholder="">
+              type="text" placeholder="" value="<?= htmlspecialchars($entry['baby_healthcare_provider'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_discharge_form_sign"
-              data-field="baby_discharge_form_sign" type="text" placeholder="">
+              data-field="baby_discharge_form_sign" type="text" placeholder="" value="<?= htmlspecialchars($entry['baby_discharge_form_sign'] ?? '') ?>">
           </div>
         </div>
 
@@ -936,7 +997,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
               <tr>
                 <td colspan="8" class="text-center text-muted">No data.</td>
               </tr>
-              <?php else:
+            <?php else:
               foreach ($rows as $r): ?>
                 <tr>
                   <td><?= htmlspecialchars($r['id']) ?></td>
@@ -951,7 +1012,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
                   <td><?= htmlspecialchars($r['contractions_10min'] ?: '-') ?></td>
                   <td><span class="small text-muted"><?= htmlspecialchars($r['created_at']) ?></span></td>
                 </tr>
-            <?php endforeach;
+              <?php endforeach;
             endif; ?>
           </tbody>
         </table>
@@ -964,7 +1025,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    (function() {
+    (function () {
       const entryIdEl = document.getElementById('entry_id');
       const saveBadge = document.getElementById('saveBadge');
       const toastsEl = document.getElementById('toastContainer');
