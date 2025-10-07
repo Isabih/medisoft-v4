@@ -254,11 +254,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label">HIV Status</label>
             <div>
               <label>
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="P">
+                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="P">
                 Positive
               </label>
               <label class="ms-2">
-                <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="N">
+                <input  class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="N">
                 Negative
               </label>
             </div>
@@ -273,9 +273,9 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <label class="form-label autosave">Syphilis Status</label>
             <div>
               <label>
-						<input class="form-check-input autochek" data-field="syphilis_status" type="checkbox"
-              id="syphilis_status">
-						<label class="form-check-label" for="syphilis_status">Positive</label>
+                <input class="form-check-input autochek" data-field="syphilis_status" type="checkbox"
+                  id="syphilis_status">
+                <label class="form-check-label" for="syphilis_status">Positive</label>
                 <!-- <input class="autochek" type="checkbox" id="syphilis_status" data-field="syphilis_status" value="p"> Positive -->
               </label>
               <label class="ms-2">
@@ -305,11 +305,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Presence of Danger Signs?</label>
           <div>
             <label>
-              <input type="radio" name="danger_signs" data-field="danger_signs" value="yes">
+              <input  class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="danger_signs" data-field="danger_signs" value="no">
+              <input  class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="no">
               No
             </label>
           </div>
@@ -323,11 +323,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Under treatment for a complication?</label>
           <div>
             <label>
-              <input type="radio" name="under_treatment" data-field="under_treatment" value="yes">
+              <input  class="autosave" type="radio" name="under_treatment" data-field="under_treatment" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="under_treatment" data-field="under_treatment" value="no">
+              <input  class="autosave" type="radio" name="under_treatment" data-field="under_treatment" value="no">
               No
             </label>
           </div>
@@ -336,11 +336,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">If yes, has her condition stabilized?</label>
           <div>
             <label>
-              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="yes">
+              <input  class="autosave" type="radio" name="condition_stabilized" data-field="condition_stabilized" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="condition_stabilized" data-field="condition_stabilized" value="no">
+              <input  class="autosave" type="radio" name="condition_stabilized" data-field="condition_stabilized" value="no">
               No
             </label>
           </div>
@@ -359,11 +359,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Conjunctival / palmar pallor</label>
           <div>
             <label>
-              <input type="radio" name="pallor" data-field="pallor" value="yes">
+              <input  class="autosave" type="radio" name="pallor" data-field="pallor" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="pallor" data-field="pallor" value="no">
+              <input  class="autosave" type="radio" name="pallor" data-field="pallor" value="no">
               No
             </label>
           </div>
@@ -372,11 +372,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Breasts</label>
           <div>
             <label>
-              <input type="radio" name="breasts" data-field="breasts" value="yes">
+              <input  class="autosave" type="radio" name="breasts" data-field="breasts" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="breasts" data-field="breasts" value="no">
+              <input  class="autosave" type="radio" name="breasts" data-field="breasts" value="no">
               No
             </label>
           </div>
@@ -393,11 +393,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Uterine tenderness</label>
           <div>
             <label>
-              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="yes">
+              <input  class="autosave" type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="no">
+              <input  class="autosave" type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="no">
               No
             </label>
           </div>
@@ -419,11 +419,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Voiding without difficulty?</label>
           <div>
             <label>
-              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="yes">
+              <input  class="autosave" type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="no">
+              <input  class="autosave" type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="no">
               No
             </label>
           </div>
@@ -432,11 +432,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Urinary incontinence?</label>
           <div>
             <label>
-              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="yes">
+              <input  class="autosave" type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="no">
+              <input  class="autosave" type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="no">
               No
             </label>
           </div>
@@ -445,11 +445,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Bowel function normal?</label>
           <div>
             <label>
-              <input type="radio" name="bowel_function" data-field="bowel_function" value="yes">
+              <input  class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="bowel_function" data-field="bowel_function" value="no">
+              <input  class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="no">
               No
             </label>
           </div>
@@ -458,11 +458,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Fecal incontinence?</label>
           <div>
             <label>
-              <input type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="yes">
+              <input  class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="no">
+              <input  class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="no">
               No
             </label>
           </div>
@@ -491,11 +491,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             </label>
             <div class="mt-2">
               <label>
-                <input type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="yes">
+                <input  class="autosave" type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="yes">
                 Yes
               </label>
               <label class="ms-2">
-                <input type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="no">
+                <input  class="autosave" type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="no">
                 No
               </label>
             </div>
@@ -504,11 +504,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <div class="mt-2">
             <label>
-              <input type="radio" name="substance_use" data-field="substance_use" value="negative">
+              <input  class="autosave" type="radio" name="substance_use" data-field="substance_use" value="negative">
               Screened negative for substance use
             </label>
             <label class="ms-2">
-              <input type="radio" name="substance_use" data-field="substance_use" value="positive">
+              <input  class="autosave" type="radio" name="substance_use" data-field="substance_use" value="positive">
               Screened positive for substance use
             </label>
           </div>
@@ -516,11 +516,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <div class="ms-2">
             Woman able and confident to care for herself?
             <label>
-              <input type="radio" name="substance_use_confident" data-field="substance_use_confident" value="yes">
+              <input  class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="substance_use_confident" data-field="substance_use_confident" value="no">
+              <input  class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident" value="no">
               No
           </div>
           <!--  Woman has a social network able to assist her in the home? Yes ☐ No ☐ -->
@@ -529,11 +529,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <input type="checkbox" name="social_network" data-field="social_network" id="">
             Woman has a social network able to assist her in the home?
             <label>
-              <input type="radio" name="social_network" data-field="social_network" value="yes">
+              <input  class="autosave" type="radio" name="social_network" data-field="social_network" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="social_network" data-field="social_network" value="no">
+              <input  class="autosave" type="radio" name="social_network" data-field="social_network" value="no">
               No
             </label>
           </div>
@@ -544,21 +544,21 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <input type="checkbox" name="hiv_catchup" data-field="hiv_catchup" id="">
             HIV catch-up
             <label>
-              <input type="radio" name="hiv_catchup" data-field="hiv_catchup" value="negative">
+              <input  class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="negative">
               Negative
             </label>
             <label class="ms-2">
-              <input type="radio" name="hiv_catchup" data-field="hiv_catchup" value="positive">
+              <input  class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="positive">
               Positive
             </label><br>
             /
             RPR catch-up
             <label>
-              <input type="radio" name="rpr_catchup" data-field="rpr_catchup" value="negative">
+              <input  class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="negative">
               Negative
             </label>
             <label class="ms-2">
-              <input type="radio" name="rpr_catchup" data-field="rpr_catchup" value="positive">
+              <input  class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="positive">
               Positive
             </label>
           </div>
@@ -570,11 +570,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Family Planning Method Received?</label>
           <div>
             <label>
-              <input type="radio" name="fp_method_received" data-field="fp_method_received" value="yes">
+              <input  class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="fp_method_received" data-field="fp_method_received" value="no">
+              <input  class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="no">
               No
             </label>
             <input class="form-control autosave mt-1" name="fp_method" data-field="fp_method" type="text"
@@ -649,11 +649,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">Presence of danger signs?</label>
           <div>
             <label>
-              <input type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="yes">
+              <input  class="autosave" type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="yes">
               Yes
             </label>
             <label class="ms-2">
-              <input type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="no">
+              <input  class="autosave" type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="no">
               No
             </label>
             <div class="mt-2">
@@ -663,21 +663,21 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
             <div class="mt-2">
               <label>
-                <input type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="yes">
+                <input  class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="yes">
                 Under treatment for a complication?
               </label>
               <label class="ms-2">
-                <input type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="no">
+                <input  class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="no">
                 No
               </label>
               <div class="mt-2">
                 <label>
-                  <input type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
+                  <input  class="autosave" type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
                     value="yes">
                   If yes, has the condition stabilized?
                 </label>
                 <label class="ms-2">
-                  <input type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
+                  <input  class="autosave" type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
                     value="no">
                   No
                 </label>
@@ -686,20 +686,20 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
               <!-- <div class="col-md-3"> -->
               <div class="mt-2">
                 <label>
-                  <input type="radio" name="baby_medications" data-field="baby_medications" value="yes">
+                  <input  class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="yes">
                   Medications?
                 </label>
                 <label class="ms-2">
-                  <input type="radio" name="baby_medications" data-field="baby_medications" value="no">
+                  <input  class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="no">
                   No
                 </label>
                 <div class="mt-2">
                   <label>
-                    <input type="radio" name="baby_medications_home" data-field="baby_medications_home" value="yes">
+                    <input  class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home" value="yes">
                     If yes, can medications be continued at home?
                   </label>
                   <label class="ms-2">
-                    <input type="radio" name="baby_medications_home" data-field="baby_medications_home" value="no">
+                    <input  class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home" value="no">
                     No
                   </label>
                 </div>
@@ -731,11 +731,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
               data-field="baby_cord_appearance" placeholder="Cord appearance">
             <div class="mt-2">
               <label>
-                <input type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="yes">
+                <input  class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="yes">
                 Any abnormalities?
               </label>
               <label class="ms-2">
-                <input type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="no">
+                <input  class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="no">
                 No
               </label>
             </div>
@@ -748,19 +748,19 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
           <div class="mt-2">
             <label>
-              <input type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="yes">
+              <input  class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="yes">
               Passing urine?
             </label>
             <label class="ms-2">
-              <input type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="no">
+              <input  class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="no">
               No
             </label>
             <label class="ms-4">
-              <input type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="yes">
+              <input  class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="yes">
               Passing stool?
             </label>
             <label class="ms-2">
-              <input type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="no">
+              <input  class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="no">
               No
             </label>
           </div>
@@ -772,11 +772,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <input type="checkbox" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" id="">
             Screened for abnormalities of the eye
             <label>
-              <input type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="negative">
+              <input  class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="negative">
               Negative
             </label>
             <label class="ms-2">
-              <input type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="positive">
+              <input  class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="positive">
               Positive
             </label>
           </div>
@@ -787,7 +787,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input type="checkbox" name="" data-field="" id="">
           Screened for hearing impairment
           <label>
-            <input type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="negative">
+            <input  class="autosave" type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="negative">
             Negative
           </label>
           <label class="ms-2">
@@ -814,11 +814,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <!-- <div class="ms-2 mt-2"> -->
           Mother/Parents able and confident to care for the baby?
           <label>
-            <input type="radio" name="baby_care_confident" data-field="baby_care_confident" value="yes">
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="Y">
             Yes
           </label>
           <label class="ms-2">
-            <input type="radio" name="baby_care_confident" data-field="baby_care_confident" value="no">
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N">
             No
           </label>
           <!-- </div> -->
@@ -879,7 +879,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
               <tr>
                 <td colspan="8" class="text-center text-muted">No data.</td>
               </tr>
-            <?php else:
+              <?php else:
               foreach ($rows as $r): ?>
                 <tr>
                   <td><?= htmlspecialchars($r['id']) ?></td>
@@ -894,7 +894,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
                   <td><?= htmlspecialchars($r['contractions_10min'] ?: '-') ?></td>
                   <td><span class="small text-muted"><?= htmlspecialchars($r['created_at']) ?></span></td>
                 </tr>
-              <?php endforeach;
+            <?php endforeach;
             endif; ?>
           </tbody>
         </table>
@@ -907,7 +907,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    (function () {
+    (function() {
       const entryIdEl = document.getElementById('entry_id');
       const saveBadge = document.getElementById('saveBadge');
       const toastsEl = document.getElementById('toastContainer');
@@ -1098,8 +1098,11 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           if (!field) return;
           saveField(field, e.target.value);
         };
-        el.addEventListener('blur', handler);
-        el.tagName === 'SELECT' && el.addEventListener('change', handler);
+        if (['SELECT', 'INPUT'].includes(el.tagName)) {
+          el.addEventListener('change', handler);
+        } else {
+          el.addEventListener('blur', handler);
+        }
       });
 
     })();
