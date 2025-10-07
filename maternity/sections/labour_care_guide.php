@@ -1351,6 +1351,7 @@ ini_set('display_errors', 1);
                     stabilized? Yes ☐ No ☐
                   </div>
                   <div class="col-12 border-0" style="border:3px solid #000;">
+                    
                     medications? Yes ☐ No ☐ If yes, can medications be continued at home? Yes ☐ No ☐
                   </div>
                   <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>

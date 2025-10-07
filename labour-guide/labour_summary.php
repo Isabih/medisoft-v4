@@ -18,297 +18,845 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 <!doctype html>
 <html lang="en">
 
-<head>
-  <meta charset="utf-8">
-  <title>Labour & Newborn Record – Auto-save</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body {
-      font-size: 14px
-    }
+<div class="container-fluid py-4">
+  <h1 class="h4 mb-3">Labour & Newborn Record – Auto-save (on blur)</h1>
 
-    .form-section-title {
-      font-weight: 600;
-      margin-top: 1rem;
-      border-left: 4px solid #0d6efd;
-      padding-left: .5rem
-    }
+  <!-- keeps the current row id once first field is saved -->
+  <input type="hidden" id="entry_id" value="">
 
-    .save-badge {
-      opacity: 0;
-      transition: opacity .25s;
-      font-size: .85rem
-    }
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span>Data Entry (auto-saves when a field loses focus)</span>
+      <span id="saveBadge" class="badge text-bg-success save-badge">Saved</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
 
-    .save-badge.show {
-      opacity: 1
-    }
+        <!-- LABOUR SUMMARY (from your form) -->
+        <div class="col-12 form-section-title">Labour Summary</div>
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input class="form-control autosave" data-field="labour_date" type="date"
+            value="<?= htmlspecialchars($entry['labour_date'] ?? '') ?>">
+          <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Time</label>
+          <input class="form-control autosave" data-field="labour_time" type="time"
+            value="<?= htmlspecialchars($entry['labour_time'] ?? '') ?>">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Mode of childbirth</label>
+          <select class="form-control autosave" data-field="mode_childbirth">
+            <option value="">— choose —</option>
+            <option <?= ($entry['mode_childbirth'] ?? '') === 'Spontaneous vaginal birth' ? 'selected' : '' ?>>Spontaneous
+              vaginal birth</option>
+            <option <?= ($entry['mode_childbirth'] ?? '') === 'Cesarean birth' ? 'selected' : '' ?>>Cesarean birth</option>
+            <option <?= ($entry['mode_childbirth'] ?? '') === 'Vacuum-assisted birth' ? 'selected' : '' ?>>Vacuum-assisted
+              birth</option>
+            <option <?= ($entry['mode_childbirth'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
+          </select>
+        </div>
 
-    .toast-container {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 1080
-    }
-  </style>
-</head>
+        <div class="col-md-6">
+          <label class="form-label">Conducted by</label>
+          <input class="form-control autosave" data-field="conducted_by" type="text"
+            placeholder="Obstetrician / Midwife / Nurse / Other"
+            value="<?= htmlspecialchars($entry['conducted_by'] ?? '') ?>">
+        </div>
 
-<body class="bg-light">
-  <div class="container py-4">
-    <h1 class="h4 mb-3">Labour & Newborn Record – Auto-save (on blur)</h1>
+        <div class="col-12">
+          <label class="form-label">Uterotonics for AMTSL</label>
+          <input class="form-control autosave" data-field="uterotonics" type="text"
+            placeholder="oxytocin / misoprostol / carbetocin"
+            value="<?= htmlspecialchars($entry['uterotonics'] ?? '') ?>">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Dose</label>
+          <input class="form-control autosave" data-field="dose" type="text" placeholder="e.g., 10 IU">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Placenta delivery time</label>
+          <input class="form-control autosave" data-field="placenta_time" type="time">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Placenta delivery mode</label>
+          <select class="form-control autosave" data-field="placenta_mode">
+            <option value="">— choose —</option>
+            <option>Spontaneous</option>
+            <option>Manual removal</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Time of administration</label>
+          <input class="form-control autosave" data-field="administration_time" type="time">
+        </div>
 
-    <!-- keeps the current row id once first field is saved -->
-    <input type="hidden" id="entry_id" value="">
+        <div class="col-md-3">
+          <label class="form-label">Placenta completeness</label>
+          <select class="form-control autosave" data-field="placenta_complete">
+            <option value="">— choose —</option>
+            <option>Complete</option>
+            <option>Incomplete</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Fundus firmly contracted</label>
+          <select class="form-control autosave" data-field="fundus_contracted">
+            <option value="">— choose —</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Blood loss (mL)</label>
+          <input class="form-control autosave" data-field="blood_loss_ml" type="number" min="0">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Perineum</label>
+          <select class="form-control autosave" data-field="perineum">
+            <option value="">— choose —</option>
+            <option>Intact</option>
+            <option>1st degree</option>
+            <option>2nd degree</option>
+            <option>3rd degree</option>
+            <option>4th degree</option>
+            <option>Episiotomy</option>
+          </select>
+        </div>
 
-    <div class="card mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span>Data Entry (auto-saves when a field loses focus)</span>
-        <span id="saveBadge" class="badge text-bg-success save-badge">Saved</span>
-      </div>
-      <div class="card-body">
-        <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Repaired by</label>
+          <input class="form-control autosave" data-field="repaired_by" type="text">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Complications</label>
+          <input class="form-control autosave" data-field="complications" type="text"
+            placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other">
+        </div>
 
-          <!-- LABOUR SUMMARY (from your form) -->
-          <div class="col-12 form-section-title">Labour Summary</div>
-          <div class="col-md-3">
-            <label class="form-label">Date</label>
-            <input class="form-control autosave" data-field="labour_date" type="date" value="<?= htmlspecialchars($entry['labour_date'] ?? '') ?>">
-						<input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Time</label>
-            <input class="form-control autosave" data-field="labour_time" type="time" value="<?= htmlspecialchars($entry['labour_time'] ?? '') ?>">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Mode of childbirth</label>
-            <select class="form-select autosave" data-field="mode_childbirth">
-              <option value="">— choose —</option>
-              <option value="1">Spontaneous vaginal birth</option>
-              <option value="2">Cesarean birth</option>
-              <option value="3">Vacuum-assisted birth</option>
-            </select>
-          </div>
+        <!-- PPH -->
+        <div class="col-12 form-section-title">PPH Diagnosis</div>
+        <div class="col-md-4">
+          <label class="form-label">PPH present?</label>
+          <select class="form-control autosave" data-field="pph_present">
+            <option value="">— choose —</option>
+            <option>No</option>
+            <option>Yes</option>
+          </select>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">PPH management</label>
+          <input class="form-control autosave" data-field="pph_management" type="text">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">PPH blood loss (mL)</label>
+          <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">PPH Date</label>
+          <input class="form-control autosave" data-field="pph_date" type="date">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">PPH Time</label>
+          <input class="form-control autosave" data-field="pph_time" type="time">
+        </div>
 
-          <div class="col-md-6">
-            <label class="form-label">Conducted by</label>
-            <!-- <input class="form-control autosave" data-field="conducted_by" type="text" placeholder="Obstetrician / Midwife / Nurse / Other" value="<?= htmlspecialchars($entry['conducted_by'] ?? '') ?>"> -->
-          <select class="form-select autosave" data-field="conducted_by">
-              <option value="">— choose —</option>
-              <option value="1">Obstetrician</option>
-              <option value="2">Midwife</option>
-              <option value="3">Nurse</option>
-              <option value="4">Other</option>
-            </select>
-          </div>
+        <!-- NEWBORN (right column in your form) -->
+        <div class="col-12 form-section-title">Newborn</div>
+        <div class="col-md-4">
+          <label class="form-label">LMP (date)</label>
+          <input class="form-control autosave" data-field="lmp_date" type="date">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">GA (weeks)</label>
+          <input class="form-control autosave" data-field="ga_weeks" type="number" min="0">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Outcome</label>
+          <select class="form-control autosave" data-field="newborn_outcome">
+            <option value="">— choose —</option>
+            <option>Born alive</option>
+            <option>Stillbirth</option>
+            <option>Dead &lt;24h</option>
+            <option>Dead &gt;24h</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Cord cut at (time)</label>
+          <input class="form-control autosave" data-field="cord_cut_time" type="time">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">APGAR 1 min</label>
+          <input class="form-control autosave" data-field="apgar_1min" type="number" min="0" max="10">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">APGAR 5 min</label>
+          <input class="form-control autosave" data-field="apgar_5min" type="number" min="0" max="10">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Resuscitation</label>
+          <select class="form-control autosave" data-field="resuscitation">
+            <option value="">— choose —</option>
+            <option>None</option>
+            <option>Stimulation</option>
+            <option>Bag &amp; mask</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Gender</label>
+          <select class="form-control autosave" data-field="gender">
+            <option value="">— choose —</option>
+            <option>Male</option>
+            <option>Female</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Weight (kg)</label>
+          <input class="form-control autosave" data-field="weight_kg" type="number" min="0" step="0.01">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Skin-to-skin ≥1h</label>
+          <select class="form-control autosave" data-field="skin_to_skin">
+            <option value="">— choose —</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Breastfeeding within 1h</label>
+          <select class="form-control autosave" data-field="bf_within_1h">
+            <option value="">— choose —</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Congenital malformation(s)</label>
+          <input class="form-control autosave" data-field="congenital_malformations" type="text">
+        </div>
 
-          <div class="col-12">
-            <label class="form-label">Uterotonics for AMTSL</label>
-            <!-- <input class="form-control autosave" data-field="uterotonics" type="text" placeholder="oxytocin / misoprostol / carbetocin" value="<?= htmlspecialchars($entry['uterotonics'] ?? '') ?>"> -->
-          <select class="form-select autosave" data-field="uterotonics">
-              <option value="">— choose —</option>
-              <option value="1">oxytocin</option>
-              <option value="2">misoprostol</option>
-              <option value="3">carbetocin</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Dose</label>
-            <input class="form-control autosave" data-field="dose" type="text" placeholder="e.g., 10 IU">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Placenta delivery time</label>
-            <input class="form-control autosave" data-field="placenta_time" type="time">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Placenta delivery mode</label>
-            <select class="form-select autosave" data-field="placenta_mode">
-              <option value="">— choose —</option>
-              <option value="1">Spontaneous</option>
-              <option value="2">Manual removal</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Time of administration</label>
-            <input class="form-control autosave" data-field="administration_time" type="time">
-          </div>
+        <!-- DISCHARGE -->
+        <div class="col-12 form-section-title">Discharge</div>
+        <div class="col-md-3">
+          <label class="form-label">Date</label>
+          <input class="form-control autosave" data-field="discharge_date" type="date">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Time</label>
+          <input class="form-control autosave" data-field="discharge_time" type="time">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Patient Name</label>
+          <input class="form-control autosave" data-field="patient_name" type="text"
+            placeholder="Used for list context">
+        </div>
+        <div class="col-12 form-section-title">Woman</div>
 
+        <div class="row">
           <div class="col-md-3">
-            <label class="form-label">Placenta completeness</label>
-            <select class="form-select autosave" data-field="placenta_complete">
-              <option value="">— choose —</option>
-              <option value="C">Complete</option>
-              <option value="INC">Incomplete</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Fundus firmly contracted</label>
-            <select class="form-select autosave" data-field="fundus_contracted">
-              <option value="">— choose —</option>
-              <option value="Y">Yes</option>
-              <option value="N">No</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Blood loss (mL)</label>
-            <input class="form-control autosave" data-field="blood_loss_ml" type="number" min="0">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Perineum</label>
-            <select class="form-select autosave" data-field="perineum">
-              <option value="">— choose —</option>
-              <option value="In">Intact</option>
-              <option value="1st">1st degree</option>
-              <option value="2nd">2nd degree</option>
-              <option value="3rd">3rd degree</option>
-              <option value="4th">4th degree</option>
-              <option value="Ep">Episiotomy</option>
-            </select>
-          </div>
-
-          <div class="col-md-6">
-            <label class="form-label">Repaired by</label>
-            <input class="form-control autosave" data-field="repaired_by" type="text">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Complications</label>
-            <!-- <input class="form-control autosave" data-field="complications" type="text" placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other"> -->
-          <select class="form-select autosave" data-field="complications">
-              <option value="">— choose —</option>
-              <option value="1">Tight cord</option>
-              <option value="2">Nuchal cord</option>
-              <option value="3">Shoulder dystocia</option>
-              <option value="4">Other</option>
-            </select>
-          </div>
-
-          <!-- PPH -->
-          <div class="col-12 form-section-title">PPH Diagnosis</div>
-          <div class="col-md-4">
-            <label class="form-label">PPH present?</label>
-            <select class="form-select autosave" data-field="pph_present">
-              <option value="">— choose —</option>
-              <option value="N">No</option>
-              <option value="Y">Yes</option>
-            </select>
-          </div>
-          <div class="col-md-8">
-            <label class="form-label">PPH management</label>
-            <input class="form-control autosave" data-field="pph_management" type="text">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">PPH blood loss (mL)</label>
-            <!-- <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0"> -->
-             <select class="form-select autosave" data-field="pph_blood_loss_ml">
-              <option value="">— choose —</option>
-              <option value="300">300 mL blood loss + warning signs</option>
-              <option value="500">500 mL blood loss</option>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">PPH Date</label>
-            <input class="form-control autosave" data-field="pph_date" type="date">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label">PPH Time</label>
-            <input class="form-control autosave" data-field="pph_time" type="time">
-          </div>
-
-          <!-- NEWBORN (right column in your form) -->
-          <div class="col-12 form-section-title">Newborn</div>
-          <div class="col-md-4">
-            <label class="form-label">LMP (date)</label>
-            <input class="form-control autosave" data-field="lmp_date" type="date">
-          </div>
-          <div class="col-md-2">
-            <label class="form-label">GA (weeks)</label>
-            <input class="form-control autosave" data-field="ga_weeks" type="number" min="0">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Outcome</label>
-            <select class="form-select autosave" data-field="newborn_outcome">
-              <option value="">— choose —</option>
-              <option value="1">Born alive</option>
-              <option value="2">Stillbirth</option>
-              <option value="3">Dead &lt;24h</option>
-              <option value="4">Dead &gt;24h</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Cord cut at (time)</label>
-            <input class="form-control autosave" data-field="cord_cut_time" type="time">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">APGAR 1 min</label>
-            <input class="form-control autosave" data-field="apgar_1min" type="number" min="0" max="10">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">APGAR 5 min</label>
-            <input class="form-control autosave" data-field="apgar_5min" type="number" min="0" max="10">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Resuscitation</label>
-            <select class="form-select autosave" data-field="resuscitation">
-              <option value="">— choose —</option>
-              <option value="none">None</option>
-              <option value="stimulation">Stimulation</option>
-              <option value="bag&mask">Bag &amp; mask</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Gender</label>
-            <select class="form-select autosave" data-field="gender">
-              <option value="">— choose —</option>
-              <option  value="M">Male</option>
-              <option  value="F">Female</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Weight (kg)</label>
-            <input class="form-control autosave" data-field="weight_kg" type="number" min="0" step="0.01">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Skin-to-skin ≥1h</label>
-            <select class="form-select autosave" data-field="skin_to_skin">
-              <option value="">— choose —</option>
-              <option  value="Y">Yes</option>
-              <option  value="N">No</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">Breastfeeding within 1h</label>
-            <select class="form-select autosave" data-field="bf_within_1h">
-              <option value="">— choose —</option>
-              <option  value="Y">Yes</option>
-              <option  value="N">No</option>
-            </select>
-          </div>
-          <div class="col-12">
-            <label class="form-label">Congenital malformation(s)</label>
-            <!-- <input class="form-control autosave" data-field="congenital_malformations" type="text"> -->
-            <select class="form-select autosave" data-field="congenital_malformations">
-              <option value="">— choose —</option>
-              <option  value="Y">Yes</option>
-              <option  value="N">No</option>
+            <label class="form-label">HIV Status</label>
+            <div>
+              <label>
+                <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="P">
+                Positive
+              </label>
+              <label class="ms-2">
+                <input  class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="N">
+                Negative
+              </label>
+            </div>
           </div>
 
-          <!-- DISCHARGE -->
-          <div class="col-12 form-section-title">Discharge</div>
           <div class="col-md-3">
-            <label class="form-label">Date</label>
-            <input class="form-control autosave" data-field="discharge_date" type="date">
+            <label class="form-label">Date of HIV Test</label>
+            <input class="form-control autosave" data-field="hiv_status_date" type="date">
           </div>
+
           <div class="col-md-3">
-            <label class="form-label">Time</label>
-            <input class="form-control autosave" data-field="discharge_time" type="time">
+            <label class="form-label autosave">Syphilis Status</label>
+            <div>
+              <label>
+                <input class="form-check-input autochek" data-field="syphilis_status" type="checkbox"
+                  id="syphilis_status">
+                <label class="form-check-label" for="syphilis_status">Positive</label>
+                <!-- <input class="autochek" type="checkbox" id="syphilis_status" data-field="syphilis_status" value="p"> Positive -->
+              </label>
+              <label class="ms-2">
+                <input class="autochek" type="checkbox" id="syphilis_status" data-field="syphilis_status" value="n"> Negative
+              </label>
+            </div>
           </div>
-          <div class="col-md-6">
-            <label class="form-label">Patient Name</label>
-            <input class="form-control autosave" data-field="patient_name" type="text" placeholder="Used for list context">
+
+          <div class="col-md-3">
+            <label class="form-label">Date of Syphilis Test</label>
+            <input class="form-control autosave" data-field="syphilis_status_date" type="date">
           </div>
+        </div>
+
+
+        <div class="col-md-3">
+          <label class="form-label">Haemoglobin (g/dL)</label>
+          <input class="form-control autosave" data-field="haemoglobin" name="hemoglobin" type="text"
+            placeholder="e.g., 11.5">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Date of Haemoglobin Test</label>
+          <input class="form-control autosave" data-field="haemoglobin_date" type="date">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Presence of Danger Signs?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-9">
+          <label class="form-label">If yes, list:</label>
+          <input class="form-control autosave" data-field="danger_signs_list" type="text">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Under treatment for a complication?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="under_treatment" data-field="under_treatment" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="under_treatment" data-field="under_treatment" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">If yes, has her condition stabilized?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="condition_stabilized" data-field="condition_stabilized" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="condition_stabilized" data-field="condition_stabilized" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Temperature (°C)</label>
+          <input class="form-control autosave" data-field="temperature" type="text" placeholder="e.g., 37.5">
+          <div class="form-text">Enter the temperature in degrees Celsius.</div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Pulse (bpm)</label>
+          <input class="form-control autosave" data-field="pulse" type="text" placeholder="e.g., 80">
+          <div class="form-text">Enter the pulse rate in beats per minute.</div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Conjunctival / palmar pallor</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="pallor" data-field="pallor" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="pallor" data-field="pallor" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Breasts</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="breasts" data-field="breasts" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="breasts" data-field="breasts" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Uterine height</label>
+          <input class="form-control autosave" data-field="uterine_height" type="text" placeholder="e.g., 20 cm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Uterine tone</label>
+          <input class="form-control autosave" data-field="uterine_tone" type="text" placeholder="e.g., Firm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Uterine tenderness</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="uterine_tenderness" data-field="uterine_tenderness" value="no">
+              No
+            </label>
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <input class="form-control autosave" data-field="caesarean_incision" type="text" placeholder="e.g., Clean">
+          <div class="form-text">Describe the condition of the caesarean incision or any genital tears.</div>
 
         </div>
+        <div class="col-md-3">
+          <label class="form-label">Lochia</label>
+          <input class="form-control autosave" data-field="lochia_colour" type="text" placeholder="Colour">
+          <input class="form-control autosave mt-1" data-field="lochia_odour" type="text" placeholder="Odour">
+          <input class="form-control autosave mt-1" data-field="lochia_amount" type="text" placeholder="Amount">
+          <div class="form-text">Enter the colour, odour, and amount of lochia.</div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Voiding without difficulty?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="voiding_difficulty" data-field="voiding_difficulty" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Urinary incontinence?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="urinary_incontinence" data-field="urinary_incontinence" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Bowel function normal?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="bowel_function" data-field="bowel_function" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Fecal incontinence?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="fecal_incontinence" data-field="fecal_incontinence" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <input class="form-control autosave" data-field="perineum_condition" type="text" placeholder="e.g., Healed">
+          <div class="form-text">Describe the condition of the perineum.</div>
+        </div>
+        <div class="col-md-6">
+          <input class="form-control autosave" data-field="genital_tears" type="text" placeholder="e.g., None">
+          <div class="form-text">Describe any genital tears.</div>
+        </div>
+        <div class="col-12 form-section-title">Screening Tests</div>
+
+
+        <div class="col-md-3">
+          <label class="form-label">Screened for postpartum depression and anxiety?</label>
+          <div>
+            <label>
+              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="negative">
+              Screened negative for postpartum depression and anxiety
+            </label>
+            <label class="ms-2">
+              <input type="checkbox" name="ppd_screening" data-field="ppd_screening" value="positive">
+              Screened positive for postpartum depression and anxiety
+            </label>
+            <div class="mt-2">
+              <label>
+                <input  class="autosave" type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="yes">
+                Yes
+              </label>
+              <label class="ms-2">
+                <input  class="autosave" type="radio" name="bonding_with_baby" data-field="bonding_with_baby" value="no">
+                No
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mt-2">
+            <label>
+              <input  class="autosave" type="radio" name="substance_use" data-field="substance_use" value="negative">
+              Screened negative for substance use
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="substance_use" data-field="substance_use" value="positive">
+              Screened positive for substance use
+            </label>
+          </div>
+          <!-- Woman able and confident to care for herself? Yes ☐ No ☐ -->
+          <div class="ms-2">
+            Woman able and confident to care for herself?
+            <label>
+              <input  class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="substance_use_confident" data-field="substance_use_confident" value="no">
+              No
+          </div>
+          <!--  Woman has a social network able to assist her in the home? Yes ☐ No ☐ -->
+          <div class="ms-2">
+            <!-- checkbox -->
+            <input type="checkbox" name="social_network" data-field="social_network" id="">
+            Woman has a social network able to assist her in the home?
+            <label>
+              <input  class="autosave" type="radio" name="social_network" data-field="social_network" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="social_network" data-field="social_network" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <!-- HIV catch-up negative / positive ☐ RPR catch-up negative/ positive -->
+        <div class="col-md-3">
+          <div class="ms-2">
+            <input type="checkbox" name="hiv_catchup" data-field="hiv_catchup" id="">
+            HIV catch-up
+            <label>
+              <input  class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="negative">
+              Negative
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="hiv_catchup" data-field="hiv_catchup" value="positive">
+              Positive
+            </label><br>
+            /
+            RPR catch-up
+            <label>
+              <input  class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="negative">
+              Negative
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="rpr_catchup" data-field="rpr_catchup" value="positive">
+              Positive
+            </label>
+          </div>
+        </div>
+
+        <div class="col-12 form-section-title">Prevention/Treatment/Referral:</div>
+        <!-- ☐ FP method received: Yes ☐ No ☐ Method: ________________________ -->
+        <div class="col-md-4">
+          <label class="form-label">Family Planning Method Received?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="fp_method_received" data-field="fp_method_received" value="no">
+              No
+            </label>
+            <input class="form-control autosave mt-1" name="fp_method" data-field="fp_method" type="text"
+              placeholder="e.g., 30 tablets, 1x/day">
+            <small class="form-text text-muted">Method</small>
+          </div>
+          <!-- ☐ Iron/Folate __ tablets __x/day -->
+          <div class="mt-2">
+            <label>
+              <input type="checkbox" name="iron_folate" data-field="iron_folate" value="yes">
+              Iron/Folate
+            </label>
+            <div class="mt-2">
+              Advice on:
+              <div>
+                <label>
+                  <input type="checkbox" name="advice_local_cooling" data-field="advice_local_cooling" value="yes">
+                  Local cooling for perineal pain relief
+                </label>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="mt-2">
+            <label>
+              <input type="checkbox" name="advice_oral_analgesia" data-field="advice_oral_analgesia" value="yes">
+              Oral analgesia for perineal pain relief
+            </label>
+          </div>
+          <div>
+            <label>
+              <input type="checkbox" name="advice_pharmacological_relief" data-field="advice_pharmacological_relief"
+                value="yes">
+              Pharmacological relief of pain due to uterine cramping/involution
+            </label>
+          </div>
+          <div>
+            <label>
+              <input type="checkbox" name="advice_non_pharmacological_engorgement"
+                data-field="advice_non_pharmacological_engorgement" value="yes">
+              Non-pharmacological interventions to treat postpartum breast engorgement
+            </label>
+          </div>
+          <div>
+            <label>
+              <input type="checkbox" name="advice_non_pharmacological_mastitis"
+                data-field="advice_non_pharmacological_mastitis" value="yes">
+              Non-pharmacological interventions to prevent postpartum mastitis
+            </label>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div>
+            <label>
+              <input type="checkbox" name="advice_prevention_constipation" data-field="advice_prevention_constipation"
+                value="yes">
+              Prevention of postpartum constipation
+            </label>
+          </div>
+          <input class="form-control autosave mt-1" name="advice_other_1" data-field="advice_other_1" type="text"
+            placeholder="">
+          <input class="form-control autosave mt-1" name="advice_other_2" data-field="advice_other_2" type="text"
+            placeholder="">
+          <input class="form-control autosave mt-1" name="advice_other_3" data-field="advice_other_3" type="text"
+            placeholder="">
+        </div>
+        <div class="col-md-12 form-section-title">Baby: </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Presence of danger signs?</label>
+          <div>
+            <label>
+              <input  class="autosave" type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="yes">
+              Yes
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="baby_danger_signs" data-field="baby_danger_signs" value="no">
+              No
+            </label>
+            <div class="mt-2">
+              <input class="form-control autosave" name="baby_danger_signs_list" data-field="baby_danger_signs_list"
+                type="text" placeholder="If yes, list:">
+            </div>
+
+            <div class="mt-2">
+              <label>
+                <input  class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="yes">
+                Under treatment for a complication?
+              </label>
+              <label class="ms-2">
+                <input  class="autosave" type="radio" name="baby_under_treatment" data-field="baby_under_treatment" value="no">
+                No
+              </label>
+              <div class="mt-2">
+                <label>
+                  <input  class="autosave" type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
+                    value="yes">
+                  If yes, has the condition stabilized?
+                </label>
+                <label class="ms-2">
+                  <input  class="autosave" type="radio" name="baby_condition_stabilized" data-field="baby_condition_stabilized"
+                    value="no">
+                  No
+                </label>
+              </div>
+
+              <!-- <div class="col-md-3"> -->
+              <div class="mt-2">
+                <label>
+                  <input  class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="yes">
+                  Medications?
+                </label>
+                <label class="ms-2">
+                  <input  class="autosave" type="radio" name="baby_medications" data-field="baby_medications" value="no">
+                  No
+                </label>
+                <div class="mt-2">
+                  <label>
+                    <input  class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home" value="yes">
+                    If yes, can medications be continued at home?
+                  </label>
+                  <label class="ms-2">
+                    <input  class="autosave" type="radio" name="baby_medications_home" data-field="baby_medications_home" value="no">
+                    No
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- </div> -->
+        <div class="col-md-3">
+          <div class="mt-2">
+            <input class="form-control autosave" name="baby_temperature" data-field="baby_temperature" type="text"
+              placeholder="T° (°C)">
+            <input class="form-control autosave mt-1" name="baby_heart_rate" data-field="baby_heart_rate" type="text"
+              placeholder="HR (bpm)">
+            <input class="form-control autosave mt-1" name="baby_respirations" data-field="baby_respirations"
+              type="text" placeholder="Respirations (bpm)">
+            <input class="form-control autosave mt-1" name="baby_weight" data-field="baby_weight" type="text"
+              placeholder="Weight (kg)">
+          </div>
+
+          <div class="mt-2">
+            <input type="text" class="form-control autosave" name="baby_skin_colour" data-field="baby_skin_colour"
+              placeholder="Skin colour">
+            <input type="text" class="form-control autosave mt-1" name="baby_movement_tone"
+              data-field="baby_movement_tone" placeholder="Movement and tone">
+            <input type="text" class="form-control autosave mt-1" name="baby_cord_appearance"
+              data-field="baby_cord_appearance" placeholder="Cord appearance">
+            <div class="mt-2">
+              <label>
+                <input  class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="yes">
+                Any abnormalities?
+              </label>
+              <label class="ms-2">
+                <input  class="autosave" type="radio" name="baby_abnormalities" data-field="baby_abnormalities" value="no">
+                No
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mt-2">
+            <input class="form-control autosave" name="baby_abnormalities_desc" data-field="baby_abnormalities_desc"
+              type="text" placeholder="If yes, describe:">
+          </div>
+          <div class="mt-2">
+            <label>
+              <input  class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="yes">
+              Passing urine?
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="baby_passing_urine" data-field="baby_passing_urine" value="no">
+              No
+            </label>
+            <label class="ms-4">
+              <input  class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="yes">
+              Passing stool?
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="baby_passing_stool" data-field="baby_passing_stool" value="no">
+              No
+            </label>
+          </div>
+        </div>
+        <!-- baby screening -->
+        <div class="col-md-12 form-section-title"> Baby screening:</div>
+        <div class="col-md-6">
+          <div class="ms-2">
+            <input type="checkbox" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" id="">
+            Screened for abnormalities of the eye
+            <label>
+              <input  class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="negative">
+              Negative
+            </label>
+            <label class="ms-2">
+              <input  class="autosave" type="radio" name="baby_eye_abnormalities" data-field="baby_eye_abnormalities" value="positive">
+              Positive
+            </label>
+          </div>
+        </div>
+        <!-- </div>
+         <div class="col-md-6"> -->
+        <div class="ms-2 mt-2">
+          <input type="checkbox" name="" data-field="" id="">
+          Screened for hearing impairment
+          <label>
+            <input  class="autosave" type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="negative">
+            Negative
+          </label>
+          <label class="ms-2">
+            <input type="radio" name="baby_hearing_impairment" data-field="baby_hearing_impairment" value="positive">
+            Positive
+          </label>
+
+        </div>
+        <!-- <div class="col-md-6"> -->
+        <div class="ms-2 mt-2">
+          <input type="checkbox" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" id="">
+          Screened for hyperbilirubinaemia by transcutaneous bilirubinometer (TcB)
+          <label>
+            <input type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="negative">
+            Negative
+          </label>
+          <label class="ms-2">
+            <input type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="positive">
+            Positive
+          </label>
+          <!-- </div> -->
+        </div>
+        <div class="col-md-6">
+          <!-- <div class="ms-2 mt-2"> -->
+          Mother/Parents able and confident to care for the baby?
+          <label>
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="Y">
+            Yes
+          </label>
+          <label class="ms-2">
+            <input class="autosave" type="radio" name="baby_care_confident" data-field="baby_care_confident" value="N">
+            No
+          </label>
+          <!-- </div> -->
+        </div>
+        <div class="col-md-12 form-section-title">Prevention/Treatment/Referral:</div>
+        <div class="col-md-3">
+          <div class="ms-2">
+            <input class="form-control autosave" name="baby_prevention_1" data-field="baby_prevention_1" type="text"
+              placeholder="">
+            <input class="form-control autosave mt-1" name="baby_prevention_2" data-field="baby_prevention_2"
+              type="text" placeholder="">
+            <input class="form-control autosave mt-1" name="baby_prevention_3" data-field="baby_prevention_3"
+              type="text" placeholder="">
+            <input class="form-control autosave mt-1" name="baby_prevention_4" data-field="baby_prevention_4"
+              type="text" placeholder="">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mt-2">
+            <label class="form-label">Next postnatal care visit appointment date:</label>
+            <input class="form-control autosave" name="baby_next_appointment_date"
+              data-field="baby_next_appointment_date" type="date">
+            <label class="form-label mt-2">Name of healthcare provider signing the discharge form:</label>
+            <input class="form-control autosave" name="baby_healthcare_provider" data-field="baby_healthcare_provider"
+              type="text" placeholder="">
+            <input class="form-control autosave mt-1" name="baby_discharge_form_sign"
+              data-field="baby_discharge_form_sign" type="text" placeholder="">
+          </div>
+        </div>
+
       </div>
     </div>
+
+
 
     <!-- RECENT ENTRIES -->
     <div class="card">
@@ -369,7 +917,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
       const toastsEl = document.getElementById('toastContainer');
 
       // Same-folder endpoint
-      const ENDPOINT = new URL('save_field.php', window.location.href).toString();
+      const ENDPOINT = new URL('../labour-guide/save_field.php', window.location.href).toString();
 
       const LABELS = {
         labour_date: 'Labour date',
@@ -406,7 +954,79 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         congenital_malformations: 'Congenital malformation(s)',
         discharge_date: 'Discharge date',
         discharge_time: 'Discharge time',
-        patient_name: 'Patient name'
+        hiv_status_admission: 'HIV Status',
+        syphilis_status: 'Syphilis Status admission',
+        syphilis_status_date: 'Syphilis status date',
+        haemoglobin: 'Haemoglobin (g/dL)',
+        haemoglobin_date: 'Haemoglobin test date',
+        danger_signs: 'Danger signs',
+        danger_signs_list: 'List of danger signs',
+        under_treatment: 'Under treatment',
+        condition_stabilized: 'Condition stabilized',
+        temperature: 'Temperature (°C)',
+        pulse: 'Pulse (bpm)',
+        pallor: 'Pallor',
+        breasts: 'Breasts',
+        uterine_height: 'Uterine height',
+        uterine_tone: 'Uterine tone',
+        uterine_tenderness: 'Uterine tenderness',
+        caesarean_incision: 'Caesarean incision',
+        lochia_colour: 'Lochia colour',
+        lochia_odour: 'Lochia odour',
+        lochia_amount: 'Lochia amount',
+        voiding_difficulty: 'Voiding difficulty',
+        urinary_incontinence: 'Urinary incontinence',
+        bowel_function: 'Bowel function',
+        fecal_incontinence: 'Fecal incontinence',
+        perineum_condition: 'Perineum condition',
+        genital_tears: 'Genital tears',
+        ppd_screening: 'PPD screening',
+        bonding_with_baby: 'Bonding with baby',
+        substance_use: 'Substance use',
+        substance_use_confident: 'Substance use confident',
+        social_network: 'Social network',
+        hiv_catchup: 'HIV catch-up',
+        rpr_catchup: 'RPR catch-up',
+        fp_method_received: 'Family planning method received',
+        fp_method: 'Family planning method',
+        iron_folate: 'Iron/Folate',
+        advice_local_cooling: 'Advice local cooling',
+        advice_oral_analgesia: 'Advice oral analgesia',
+        advice_pharmacological_relief: 'Advice pharmacological relief',
+        advice_non_pharmacological_engorgement: 'Advice non-pharmacological engorgement',
+        advice_non_pharmacological_mastitis: 'Advice non-pharmacological mastitis',
+        advice_prevention_constipation: 'Advice prevention constipation',
+        advice_other_1: 'Other advice 1',
+        advice_other_2: 'Other advice 2',
+        advice_other_3: 'Other advice 3',
+        baby_danger_signs: 'Baby danger signs',
+        baby_danger_signs_list: 'Baby danger signs list',
+        baby_under_treatment: 'Baby under treatment',
+        baby_condition_stabilized: 'Baby condition stabilized',
+        baby_medications: 'Baby medications',
+        baby_medications_home: 'Baby medications home',
+        baby_temperature: 'Baby temperature',
+        baby_heart_rate: 'Baby heart rate',
+        baby_respirations: 'Baby respirations',
+        baby_weight: 'Baby weight',
+        baby_skin_colour: 'Baby skin colour',
+        baby_movement_tone: 'Baby movement and tone',
+        baby_cord_appearance: 'Baby cord appearance',
+        baby_abnormalities: 'Baby abnormalities',
+        baby_abnormalities_desc: 'Baby abnormalities description',
+        baby_passing_urine: 'Baby passing urine',
+        baby_passing_stool: 'Baby passing stool',
+        baby_eye_abnormalities: 'Baby eye abnormalities',
+        baby_hearing_impairment: 'Baby hearing impairment',
+        baby_hyperbilirubinaemia: 'Baby hyperbilirubinaemia',
+        baby_care_confident: 'Baby care confident',
+        baby_prevention_1: 'Baby prevention 1',
+        baby_prevention_2: 'Baby prevention 2',
+        baby_prevention_3: 'Baby prevention 3',
+        baby_prevention_4: 'Baby prevention 4',
+        baby_next_appointment_date: 'Baby next appointment date',
+        baby_healthcare_provider: 'Baby healthcare provider',
+        baby_discharge_form_sign: 'Baby discharge form sign'
       };
 
       function showToast(msg, variant = 'success') {
@@ -447,13 +1067,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           });
           if (!res.ok) {
             text = await res.text();
-            showToast(`Save failed (${res.status}): ${text.slice(0,120)}…`, 'danger');
+            showToast(`Save failed (${res.status}): ${text.slice(0, 120)}…`, 'danger');
             return;
           }
           const ct = (res.headers.get('content-type') || '').toLowerCase();
           if (!ct.includes('application/json')) {
             text = await res.text();
-            showToast(`Non-JSON response: ${text.slice(0,120)}…`, 'danger');
+            showToast(`Non-JSON response: ${text.slice(0, 120)}…`, 'danger');
             return;
           }
           data = await res.json();
@@ -482,12 +1102,12 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           if (!field) return;
           saveField(field, e.target.value);
         };
-        el.addEventListener('blur', handler);
-        el.tagName === 'SELECT' && el.addEventListener('change', handler);
+        if (['SELECT', 'INPUT'].includes(el.tagName)) {
+          el.addEventListener('change', handler);
+        } else {
+          el.addEventListener('blur', handler);
+        }
       });
 
     })();
   </script>
-</body>
-
-</html>
