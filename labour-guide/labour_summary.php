@@ -42,8 +42,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             value="<?= htmlspecialchars($entry['labour_time'] ?? '') ?>">
         </div>
         <div class="col-md-6">
-          <label class="form-label">Mode of childbirth</label>
-          <select class="form-control autosave" data-field="mode_childbirth">
+          <label class="form-label" class="autosave" >Mode of childbirth</label>
+          <select class="form-control autosave" data-field="mode_childbirth" class="autosave" >
             <option value="">— choose —</option>
             <option <?= ($entry['mode_childbirth'] ?? '') === 'Spontaneous vaginal birth' ? 'selected' : '' ?>>Spontaneous
               vaginal birth</option>
@@ -206,7 +206,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Resuscitation</label>
-          <select class="form-control autosave" data-field="resuscitation">
+          <select class="form-control autosave" data-field="resuscitation" >
             <option value="">— choose —</option>
             <option>None</option>
             <option>Stimulation</option>
@@ -269,23 +269,23 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
         <div class="row">
           <div class="col-md-3">
-            <label class="form-label">HIV Status</label>
+            <label class="form-label autosave">HIV Status</label>
             <div>
               <label>
                 <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="positive"
-                value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>">
+                value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>" class="autosave" >
                 Positive
               </label>
               <label class="ms-2">
                 <input type="radio" name="hiv_status_admission" data-field="hiv_status_admission" value="negative"
-                value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>">
+                value="<?= htmlspecialchars($entry['hiv_status_admission'] ?? '') ?>" class="autosave" >
                 Negative
               </label>
             </div>
           </div>
 
           <div class="col-md-3">
-            <label class="form-label">Date of HIV Test</label>
+            <label class="form-label autosave">Date of HIV Test</label>
             <input class="form-control autosave" data-field="hiv_status_date" type="date"
             value="<?= htmlspecialchars($entry['hiv_status_date'] ?? '') ?>">
           </div>
@@ -326,16 +326,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           value="<?= htmlspecialchars($entry['haemoglobin_date'] ?? '') ?>">
         </div>
         <div class="col-md-3">
-          <label class="form-label">Presence of Danger Signs?</label>
+          <label class="form-label" class="autosave" >Presence of Danger Signs?</label>
           <div>
             <label>
               <input type="radio" name="danger_signs" data-field="danger_signs" value="yes"
-              value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>">
+              value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>" class="autosave" >
               Yes
             </label>
             <label class="ms-2">
               <input type="radio" name="danger_signs" data-field="danger_signs" value="no"
-              value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>">
+              value="<?= htmlspecialchars($entry['danger_signs'] ?? '') ?>"class="autosave" >
               No
             </label>
           </div>
@@ -860,14 +860,14 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <!-- <div class="col-md-6"> -->
         <div class="ms-2 mt-2">
-          <input type="checkbox" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" id="">
+          <input type="checkbox" class="autosave" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" id="">
           Screened for hyperbilirubinaemia by transcutaneous bilirubinometer (TcB)
           <label>
-            <input type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="negative">
+            <input type="radio"  class="autosave" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="negative">
             Negative
           </label>
           <label class="ms-2">
-            <input type="radio" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="positive">
+            <input type="radio" class="autosave" name="baby_hyperbilirubinaemia" data-field="baby_hyperbilirubinaemia" value="positive">
             Positive
           </label>
           <!-- </div> -->
@@ -889,7 +889,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-3">
           <div class="ms-2">
             <input class="form-control autosave" name="baby_prevention_1" data-field="baby_prevention_1" type="text"
-              placeholder="">
+              placeholder="" value="<?= htmlspecialchars($entry['baby_prevention_1'] ?? '') ?>">
             <input class="form-control autosave mt-1" name="baby_prevention_2" data-field="baby_prevention_2"
               type="text" placeholder="">
             <input class="form-control autosave mt-1" name="baby_prevention_3" data-field="baby_prevention_3"
