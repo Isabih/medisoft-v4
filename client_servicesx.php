@@ -408,14 +408,14 @@ $date = $_GET['date'];
           echo '<td width="75">' . $datex . '</td>';
           echo '<td width="75">' . $service1 . '</td>';
 
-          // Temperature check
           echo '<td width="75">';
+
           $med = "SELECT value 
-          FROM vital_sign vs
-          JOIN vital v ON v.vital_id = vs.vital_id
-          WHERE vs.patient_id = $client 
-          AND vs.vital_id = 29 
-          AND vs.date BETWEEN '$p1' AND '$p2'";
+          FROM evaluations_old 
+          WHERE evaluations_old.client_id = $client 
+          AND indicator_id = 37 
+          AND evaluations_old.date BETWEEN '$p1' AND '$p2' 
+          AND evaluations_old.date = '$datex'";
 
           $retvalp = mysqli_query($link, $med);
 
@@ -428,7 +428,26 @@ $date = $_GET['date'];
               echo ' * ' . $defrowpr['value'] . '<br>';
             }
           } else {
-            echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+            $med_fallback = "SELECT value 
+            FROM vital_sign vs
+            JOIN vital v ON v.vital_id = vs.vital_id
+            WHERE vs.patient_id = $client 
+            AND vs.vital_id = 29 
+            AND vs.date BETWEEN '$p1' AND '$p2' ";
+
+            $retval_fallback = mysqli_query($link, $med_fallback);
+
+            if (!$retval_fallback) {
+              die('Could not get data from vital_sign: ' . mysqli_error($link));
+            }
+
+            if (mysqli_num_rows($retval_fallback) > 0) {
+              while ($defrowpr_fallback = mysqli_fetch_array($retval_fallback, MYSQLI_ASSOC)) {
+                echo ' * ' . $defrowpr_fallback['value'] . '<br>';
+              }
+            } else {
+              echo '<span style="background-color:#f80;">NO TEMPERATURE</span>';
+            }
           }
 
           echo '</td>';
