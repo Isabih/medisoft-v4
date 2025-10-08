@@ -113,83 +113,209 @@ function getlabourprogress($column, $client_id, string $date): string
     return getsupportivecare($column, $client_id, $date);
 }
 
-/** ========== NEWBORN OPTION (☐ / ✅) ========== */
-function getnewborn_option($column, $response, $client_id, $date)
+function getnewborn_option(string $column, string $response, $client_id, ?string $date = null): void
 {
-    $db = dbConnect();
-    try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
-            echo '☐';
-            return;
-        }
-        $sql = "SELECT $column FROM labour_care_entries
-                WHERE patient_id = ?
-                  AND DATE(created_at) = ?
-                LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([$client_id, $date]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        echo ($row && isset($row[$column]) && $row[$column] == $response) ? '✅' : '☐';
-    } catch (Exception $e) {
+    require_once __DIR__ . '/../../link2.php';
+    $database = new Database();
+    $link = $database->connect();
+
+    // Whitelist column
+    $cols = $link->query("SHOW COLUMNS FROM labour_care_entries")
+                 ->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array($column, $cols, true)) {
         echo '☐';
+        return;
     }
+
+    // Build query: by day (DATE(created_at)) if a date is provided; otherwise latest row
+    if (!empty($date)) {
+        $sql  = "SELECT $column
+                 FROM labour_care_entries
+                 WHERE patient_id = ?
+                   AND DATE(created_at) = ?
+                 ORDER BY created_at DESC
+                 LIMIT 1";
+        $args = [$client_id, $date];          // $date must be 'YYYY-MM-DD'
+    } else {
+        $sql  = "SELECT $column
+                 FROM labour_care_entries
+                 WHERE patient_id = ?
+                 ORDER BY created_at DESC
+                 LIMIT 1";
+        $args = [$client_id];
+    }
+
+    $stmt = $link->prepare($sql);
+    $stmt->execute($args);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    // Normalize values: accept Y/N, yes/no, 1/0, on/off, true/false
+    $normalize = function ($v): string {
+        $v = strtolower(trim((string)$v));
+        $truthy = ['y','yes','1','on','true','t','checked'];
+        $falsy  = ['n','no','0','off','false','f',''];
+        if (in_array($v, $truthy, true)) return 'Y';
+        if (in_array($v, $falsy,  true)) return 'N';
+        return strtoupper($v); // fallback if already 'Y' or 'N'
+    };
+
+    $dbVal   = $row ? $normalize($row[$column] ?? '') : '';
+    $expect  = $normalize($response);
+
+    echo ($dbVal === $expect) ? '✅' : '☐';
 }
 
 /** ========== INPUT FIELD (underlined) ========== */
 function getinput($column, $client_id, $date)
-{
-    $db = dbConnect();
-    try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
-            echo '___';
-            return;
-        }
-        $sql = "SELECT $column FROM labour_care_entries
-                WHERE patient_id = ? AND DATE(created_at) = ? LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([$client_id, $date]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row && !empty($row[$column])) {
-            echo '<font color="black" size=+1><u>' . htmlspecialchars($row[$column]) . '</u></font>';
-        } else {
-            echo '___';
-        }
-    } catch (Exception $e) {
+{   // Fetch a value from labour_care_entries; if empty show "___"
+    require_once __DIR__ . '/../../link2.php';
+    $database = new Database();
+    $link = $database->connect();
+
+    // Whitelist column
+    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array($column, $columns, true)) {
+        // If invalid column, render empty placeholder (or throw if you prefer)
+        echo '___';
+        return;
+    }
+
+    // If $date is provided (YYYY-MM-DD), match by day; else take latest row
+    if (!empty($date)) {
+        $query = "SELECT {$column}
+                  FROM labour_care_entries
+                  WHERE patient_id = ?
+                    AND DATE(created_at) = ?
+                  ORDER BY created_at DESC
+                  LIMIT 1";
+        $args = [$client_id, $date];
+    } else {
+        $query = "SELECT {$column}
+                  FROM labour_care_entries
+                  WHERE patient_id = ?
+                  ORDER BY created_at DESC
+                  LIMIT 1";
+        $args = [$client_id];
+    }
+
+    $stmt = $link->prepare($query);
+    $stmt->execute($args);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $val = $row[$column] ?? '';
+    if (isset($val)) {
+        $val = trim((string)$val);
+    }
+
+    if ($row && $val !== '') {
+        echo '<font color="blue" size="+1"><u>' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</u></font>';
+    } else {
         echo '___';
     }
 }
 
-/** ========== DATE FIELD (___/___/_____) ========== */
 function getdates($column, $client_id, $date)
 {
-    $db = dbConnect();
-    try {
-        if (!columnExists($db, 'labour_care_entries', $column)) {
-            echo '___/___/_____';
-            return;
-        }
-        $sql = "SELECT $column FROM labour_care_entries
-                WHERE patient_id = ? AND DATE(created_at) = ? LIMIT 1";
-        $stmt = $db->prepare($sql);
-        $stmt->execute([$client_id, $date]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row && !empty($row[$column])) {
-            echo '<font color="black"><u>' . htmlspecialchars($row[$column]) . '</u></font>';
-        } else {
-            echo '___/___/_____';
-        }
-    } catch (Exception $e) {
+    // Fetch a date-like value from labour_care_entries; show formatted or ___/___/_____
+    require_once __DIR__ . '/../../link2.php';
+    $database = new Database();
+    $link = $database->connect();
+
+    // Whitelist column
+    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array($column, $columns, true)) {
+        echo '___/___/_____';
+        return;
+    }
+
+    // Query: by day if $date given (YYYY-MM-DD), else latest row
+    if (!empty($date)) {
+        $query = "SELECT {$column}
+                  FROM labour_care_entries
+                  WHERE patient_id = ?
+                    AND DATE(created_at) = ?
+                  ORDER BY created_at DESC
+                  LIMIT 1";
+        $args = [$client_id, $date];
+    } else {
+        $query = "SELECT {$column}
+                  FROM labour_care_entries
+                  WHERE patient_id = ?
+                  ORDER BY created_at DESC
+                  LIMIT 1";
+        $args = [$client_id];
+    }
+
+    $stmt = $link->prepare($query);
+    $stmt->execute($args);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $val = $row[$column] ?? '';
+    $val = is_string($val) ? trim($val) : (string)$val;
+
+    if ($row && $val !== '') {
+        // Try to format to DD/MM/YYYY if it parses as a date/datetime
+        $ts = strtotime($val);
+        $out = $ts ? date('d/m/Y', $ts) : $val;
+        echo '<font color="black"><u>' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8') . '</u></font>';
+    } else {
         echo '___/___/_____';
     }
 }
 
-/** ========== TIME FIELD (___/___/_____) ========== */
+
 function gettime($column, $client_id, $date)
 {
-    return getdates($column, $client_id, $date);
+    // Fetch a time-like value; show formatted HH:MM or ___:___
+    require_once __DIR__ . '/../../link2.php';
+    $database = new Database();
+    $link = $database->connect();
+
+    // Whitelist column
+    $stmt = $link->query("SHOW COLUMNS FROM labour_care_entries");
+    $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array($column, $columns, true)) {
+        echo '___:___';
+        return;
+    }
+
+    // Query by day if $date given (YYYY-MM-DD); else latest row
+    if (!empty($date)) {
+        $query = "SELECT {$column}
+                  FROM labour_care_entries
+                  WHERE patient_id = ?
+                    AND DATE(created_at) = ?
+                  ORDER BY created_at DESC
+                  LIMIT 1";
+        $args = [$client_id, $date];
+    } else {
+        $query = "SELECT {$column}
+                  FROM labour_care_entries
+                  WHERE patient_id = ?
+                  ORDER BY created_at DESC
+                  LIMIT 1";
+        $args = [$client_id];
+    }
+
+    $stmt = $link->prepare($query);
+    $stmt->execute($args);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $val = $row[$column] ?? '';
+    $val = is_string($val) ? trim($val) : (string)$val;
+
+    if ($row && $val !== '') {
+        // Try to format to HH:MM (24h). If parse fails, show raw safely.
+        $ts  = strtotime($val);
+        $out = $ts ? date('H:i', $ts) : $val;
+        echo '<font color="black"><u>' . htmlspecialchars($out, ENT_QUOTES, 'UTF-8') . '</u></font>';
+    } else {
+        echo '___:___';
+    }
 }
 
-/** ========== VITAL SIGNS ========== */
 function getvital($vital_id, $client_id, $date, $service)
 {
     $db = dbConnect();
