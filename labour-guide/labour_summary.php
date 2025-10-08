@@ -36,11 +36,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             value="<?= htmlspecialchars($entry['labour_date'] ?? '') ?>">
           <input type="hidden" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Time</label>
           <input class="form-control autosave" data-field="labour_time" type="time"
             value="<?= htmlspecialchars($entry['labour_time'] ?? '') ?>">
         </div>
+
         <div class="col-md-6">
           <label class="form-label">Mode of childbirth</label>
           <select class="form-control autosave" data-field="mode_childbirth">
@@ -67,16 +69,19 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             placeholder="oxytocin / misoprostol / carbetocin"
             value="<?= htmlspecialchars($entry['uterotonics'] ?? '') ?>">
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Dose</label>
           <input class="form-control autosave" data-field="dose" type="text" placeholder="e.g., 10 IU"
             value="<?= htmlspecialchars($entry['dose'] ?? '') ?>">
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Placenta delivery time</label>
           <input class="form-control autosave" data-field="placenta_time" type="time"
             value="<?= htmlspecialchars($entry['placenta_time'] ?? '') ?>">
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Placenta delivery mode</label>
           <select class="form-control autosave" data-field="placenta_mode">
@@ -85,6 +90,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <option <?= ($entry['placenta_mode'] ?? '') === 'Manual removal' ? 'Selected' : '' ?>>Manual removal</option>
           </select>
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Time of administration</label>
           <input class="form-control autosave" data-field="administration_time" type="time"
@@ -99,6 +105,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <option <?= ($entry['placents_complete'] ?? '') === 'Incomplete' ? 'Selected' : '' ?>>Incomplete</option>
           </select>
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Fundus firmly contracted</label>
           <select class="form-control autosave" data-field="fundus_contracted">
@@ -107,11 +114,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             <option <?= ($entry['fundus_contracted'] ?? '') === 'No' ? 'Selected' : '' ?>>No</option>
           </select>
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Blood loss (mL)</label>
           <input class="form-control autosave" data-field="blood_loss_ml" type="number" min="0"
             value="<?= htmlspecialchars($entry['blood_loss_ml'] ?? '') ?>">
         </div>
+
         <div class="col-md-3">
           <label class="form-label">Perineum</label>
           <select class="form-control autosave" data-field="perineum">
@@ -130,6 +139,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input class="form-control autosave" data-field="repaired_by" type="text"
             value="<?= htmlspecialchars($entry['repaired_by'] ?? '') ?>">
         </div>
+
         <div class="col-md-6">
           <label class="form-label">Complications</label>
           <input class="form-control autosave" data-field="complications" type="text"
@@ -1024,204 +1034,3 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    (function () {
-      const entryIdEl = document.getElementById('entry_id');
-      const saveBadge = document.getElementById('saveBadge');
-      const toastsEl = document.getElementById('toastContainer');
-
-      // Same-folder endpoint
-      const ENDPOINT = new URL('../labour-guide/save_field.php', window.location.href).toString();
-
-      const LABELS = {
-        labour_date: 'Labour date',
-        labour_time: 'Labour time',
-        mode_childbirth: 'Mode of childbirth',
-        conducted_by: 'Conducted by',
-        uterotonics: 'Uterotonics',
-        dose: 'Dose',
-        placenta_time: 'Placenta time',
-        placenta_mode: 'Placenta delivery',
-        administration_time: 'Admin time',
-        placenta_complete: 'Placenta completeness',
-        fundus_contracted: 'Fundus contracted',
-        blood_loss_ml: 'Blood loss (mL)',
-        perineum: 'Perineum',
-        repaired_by: 'Repaired by',
-        complications: 'Complications',
-        pph_present: 'PPH present',
-        pph_management: 'PPH management',
-        pph_blood_loss_ml: 'PPH blood loss (mL)',
-        pph_date: 'PPH date',
-        pph_time: 'PPH time',
-        lmp_date: 'LMP',
-        ga_weeks: 'GA (weeks)',
-        newborn_outcome: 'Newborn outcome',
-        cord_cut_time: 'Cord cut time',
-        apgar_1min: 'APGAR 1 min',
-        apgar_5min: 'APGAR 5 min',
-        resuscitation: 'Resuscitation',
-        gender: 'Gender',
-        weight_kg: 'Weight (kg)',
-        skin_to_skin: 'Skin-to-skin ≥1h',
-        bf_within_1h: 'Breastfeeding within 1h',
-        congenital_malformations: 'Congenital malformation(s)',
-        discharge_date: 'Discharge date',
-        discharge_time: 'Discharge time',
-        hiv_status_admission: 'HIV Status',
-        syphilis_status: 'Syphilis Status admission',
-        syphilis_status_date: 'Syphilis status date',
-        haemoglobin: 'Haemoglobin (g/dL)',
-        haemoglobin_date: 'Haemoglobin test date',
-        danger_signs: 'Danger signs',
-        danger_signs_list: 'List of danger signs',
-        under_treatment: 'Under treatment',
-        condition_stabilized: 'Condition stabilized',
-        temperature: 'Temperature (°C)',
-        pulse: 'Pulse (bpm)',
-        pallor: 'Pallor',
-        breasts: 'Breasts',
-        uterine_height: 'Uterine height',
-        uterine_tone: 'Uterine tone',
-        uterine_tenderness: 'Uterine tenderness',
-        caesarean_incision: 'Caesarean incision',
-        lochia_colour: 'Lochia colour',
-        lochia_odour: 'Lochia odour',
-        lochia_amount: 'Lochia amount',
-        voiding_difficulty: 'Voiding difficulty',
-        urinary_incontinence: 'Urinary incontinence',
-        bowel_function: 'Bowel function',
-        fecal_incontinence: 'Fecal incontinence',
-        perineum_condition: 'Perineum condition',
-        genital_tears: 'Genital tears',
-        ppd_screening: 'PPD screening',
-        bonding_with_baby: 'Bonding with baby',
-        substance_use: 'Substance use',
-        substance_use_confident: 'Substance use confident',
-        social_network: 'Social network',
-        hiv_catchup: 'HIV catch-up',
-        rpr_catchup: 'RPR catch-up',
-        fp_method_received: 'Family planning method received',
-        fp_method: 'Family planning method',
-        iron_folate: 'Iron/Folate',
-        advice_local_cooling: 'Advice local cooling',
-        advice_oral_analgesia: 'Advice oral analgesia',
-        advice_pharmacological_relief: 'Advice pharmacological relief',
-        advice_non_pharmacological_engorgement: 'Advice non-pharmacological engorgement',
-        advice_non_pharmacological_mastitis: 'Advice non-pharmacological mastitis',
-        advice_prevention_constipation: 'Advice prevention constipation',
-        advice_other_1: 'Other advice 1',
-        advice_other_2: 'Other advice 2',
-        advice_other_3: 'Other advice 3',
-        baby_danger_signs: 'Baby danger signs',
-        baby_danger_signs_list: 'Baby danger signs list',
-        baby_under_treatment: 'Baby under treatment',
-        baby_condition_stabilized: 'Baby condition stabilized',
-        baby_medications: 'Baby medications',
-        baby_medications_home: 'Baby medications home',
-        baby_temperature: 'Baby temperature',
-        baby_heart_rate: 'Baby heart rate',
-        baby_respirations: 'Baby respirations',
-        baby_weight: 'Baby weight',
-        baby_skin_colour: 'Baby skin colour',
-        baby_movement_tone: 'Baby movement and tone',
-        baby_cord_appearance: 'Baby cord appearance',
-        baby_abnormalities: 'Baby abnormalities',
-        baby_abnormalities_desc: 'Baby abnormalities description',
-        baby_passing_urine: 'Baby passing urine',
-        baby_passing_stool: 'Baby passing stool',
-        baby_eye_abnormalities: 'Baby eye abnormalities',
-        baby_hearing_impairment: 'Baby hearing impairment',
-        baby_hyperbilirubinaemia: 'Baby hyperbilirubinaemia',
-        baby_care_confident: 'Baby care confident',
-        baby_prevention_1: 'Baby prevention 1',
-        baby_prevention_2: 'Baby prevention 2',
-        baby_prevention_3: 'Baby prevention 3',
-        baby_prevention_4: 'Baby prevention 4',
-        baby_next_appointment_date: 'Baby next appointment date',
-        baby_healthcare_provider: 'Baby healthcare provider',
-        baby_discharge_form_sign: 'Baby discharge form sign'
-      };
-
-      function showToast(msg, variant = 'success') {
-        const color = variant === 'success' ? 'text-bg-success' : (variant === 'warning' ? 'text-bg-warning' : 'text-bg-danger');
-        const wrap = document.createElement('div');
-        wrap.className = `toast ${color}`;
-        wrap.innerHTML = `
-      <div class="d-flex">
-        <div class="toast-body">${msg}</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-      </div>`;
-        toastsEl.appendChild(wrap);
-        const t = new bootstrap.Toast(wrap, {
-          delay: 2200
-        });
-        t.show();
-        wrap.addEventListener('hidden.bs.toast', () => wrap.remove());
-      }
-
-      const showSavedBadge = () => {
-        saveBadge.classList.add('show');
-        setTimeout(() => saveBadge.classList.remove('show'), 700);
-      };
-
-      async function saveField(field, value, prettyValue = null) {
-        const form = new FormData();
-        form.append('id', entryIdEl.value);
-        form.append('patient_id', document.getElementById('patient_id').value); // 🔑 add this
-        form.append('field', field);
-        form.append('value', value);
-
-
-        let res, text, data;
-        try {
-          res = await fetch(ENDPOINT, {
-            method: 'POST',
-            body: form
-          });
-          if (!res.ok) {
-            text = await res.text();
-            showToast(`Save failed (${res.status}): ${text.slice(0, 120)}…`, 'danger');
-            return;
-          }
-          const ct = (res.headers.get('content-type') || '').toLowerCase();
-          if (!ct.includes('application/json')) {
-            text = await res.text();
-            showToast(`Non-JSON response: ${text.slice(0, 120)}…`, 'danger');
-            return;
-          }
-          data = await res.json();
-        } catch (err) {
-          showToast(`Network/parse error: ${err.message}`, 'danger');
-          return;
-        }
-
-        if (data && data.ok) {
-          if (data.id && !entryIdEl.value) entryIdEl.value = data.id;
-          const label = LABELS[field] || field;
-          const opText = data.op === 'insert' ? 'inserted' : 'updated';
-          const vText = (prettyValue ?? value);
-          const suffix = (vText !== '' && vText != null) ? ` → <strong>${vText}</strong>` : '';
-          showToast(`${label} ${opText} for record #${data.id}${suffix ? ' ' + suffix : ''}`, 'success');
-          showSavedBadge();
-        } else {
-          showToast(`Save failed: ${data && data.error ? data.error : 'Unknown error'}`, 'danger');
-        }
-      }
-
-      // text/date/number/time/select → blur/change
-      document.querySelectorAll('.autosave').forEach(el => {
-        const handler = e => {
-          const field = e.target.dataset.field;
-          if (!field) return;
-          saveField(field, e.target.value);
-        };
-        if (['SELECT', 'INPUT'].includes(el.tagName)) {
-          el.addEventListener('change', handler);
-        } else {
-          el.addEventListener('blur', handler);
-        }
-      });
-
-    })();
-  </script>
