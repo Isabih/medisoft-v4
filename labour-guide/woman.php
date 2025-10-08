@@ -16,9 +16,9 @@ $radio_groups = [
     'fecal_incontinence' => ['label'=>'Fecal incontinence?','options'=>['y'=>'Yes','n'=>'No']]
 ];
 ?>
-<div class="col-12 form-section-title text-primary fw-bold">&#x1F539; Woman</div>
+<div class="col-12 form-section-title text-primary fw-bold"> Woman</div>
 
-<div class="row g-3">
+<div  class="row m-3 p-3 border border-dark rounded shadow-sm">
 
     <!-- Radio Groups -->
     <?php foreach ($radio_groups as $field => $group): ?>

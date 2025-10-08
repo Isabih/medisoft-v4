@@ -721,6 +721,12 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input class="form-control autosave mt-1" name="advice_other_3" data-field="advice_other_3" type="text"
             placeholder="" value="<?= htmlspecialchars($entry['advice_other_3'] ?? '') ?>">
         </div>
+        <!-- stop-->
+
+
+
+
+
         <div class="col-md-12 form-section-title">Baby: </div>
 
         <div class="col-md-3">
@@ -856,6 +862,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             </label>
           </div>
         </div>
+
         <!-- baby screening -->
         <div class="col-md-12 form-section-title"> Baby screening:</div>
         <div class="col-md-6">
@@ -955,6 +962,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
 
 
+
+
+
+
+
+
+
+
+
+    
     <!-- RECENT ENTRIES -->
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
