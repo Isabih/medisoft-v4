@@ -147,36 +147,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             value="<?= htmlspecialchars($entry['complications'] ?? '') ?>">
         </div>
 
-        <!-- PPH -->
-        <div class="col-12 form-section-title">PPH Diagnosis</div>
-        <div class="col-md-4">
-          <label class="form-label">PPH present?</label>
-          <select class="form-control autosave" data-field="pph_present">
-            <option value="">— choose —</option>
-            <option <?= ($entry['pph_present'] ?? '') === 'No' ? 'Selected' : '' ?>>No</option>
-            <option <?= ($entry['pph_present'] ?? '') === 'Yes' ? 'Selected' : '' ?>>Yes</option>
-          </select>
-        </div>
-        <div class="col-md-8">
-          <label class="form-label">PPH management</label>
-          <input class="form-control autosave" data-field="pph_management" type="text"
-            value="<?= htmlspecialchars($entry['pph_management'] ?? '') ?>">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label">PPH blood loss (mL)</label>
-          <input class="form-control autosave" data-field="pph_blood_loss_ml" type="number" min="0"
-            value="<?= htmlspecialchars($entry['pph_blood_loss_ml'] ?? '') ?>">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label">PPH Date</label>
-          <input class="form-control autosave" data-field="pph_date" type="date"
-            value="<?= htmlspecialchars($entry['pph_date'] ?? '') ?>">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label">PPH Time</label>
-          <input class="form-control autosave" data-field="pph_time" type="time"
-            value="<?= htmlspecialchars($entry['pph_time'] ?? '') ?>">
-        </div>
+
 
         <!-- NEWBORN (right column in your form) -->
         <div class="col-12 form-section-title">Newborn</div>
