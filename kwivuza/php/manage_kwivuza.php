@@ -428,14 +428,14 @@ function showConsultRow($con, $id, $date)
 {
   $d = 30;
   echo '<tr><td><b>Consultation </b></td><td>';
-  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='consultation' AND date='$date' AND deleted = 0");
+  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='consultation' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     if ($prod) {
       $res_prod = mysqli_query($con, "SELECT act FROM acts WHERE act_id = '$prod' AND insured = 1");
       while ($prod_row = mysqli_fetch_array($res_prod)) {
         $d++;
-        clonee($d, $prod_row['act']);
+        clone_with_qtty($d, $prod_row['act'], $row_med['quantity']);
       }
     }
   }
@@ -738,7 +738,7 @@ function showButtons($id, $date)
         while ($row_med = mysqli_fetch_array($res)) {
           $consu1 = $row_med['act'];
           $qttycu = $row_med['quantity'];
-          array_push($consu, $consu1);
+          array_push($consu, [$consu1,$qttycu]);
         }
 
         $amb_a2 = [];
@@ -949,11 +949,15 @@ function showButtons2($id, $date, $column)
         }
 
         $consu = [];
-        $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0");
-        while ($row_med = mysqli_fetch_array($res)) {
+        $res = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1  AND orders.deleted=0";
+        $retval_co1 = mysqli_query($link, $res);
+        if (!$retval_co1) {
+          die('Could not get data: ' . mysqli_error($link));
+        }
+        while ($row_medj = mysqli_fetch_array($retval_co1, MYSQLI_ASSOC)) {
           $consu1 = $row_med['act'];
           $qttycu = $row_med['quantity'];
-          array_push($consu, $consu1);
+          array_push($consu, $row_medj);
           // $prod=$row_med['user'];      
           // $res_prod = mysqli_query($link, "SELECT fullname FROM users WHERE id = '$prod'");
           // while($prod_row = mysqli_fetch_array($res_prod)) {
