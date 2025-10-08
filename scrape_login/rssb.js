@@ -664,7 +664,8 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
                 }
               });
               console.log('ok now:'+i);      
-            await page.type('input[placeholder="Umubare"]', hosp[0].quantity);        
+            // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);        
+            await page.type('input[placeholder="Umubare"]', 1);        
             await page.focus('.text-segoe-regular.outline-none.flex-1');
             for (let j = 0; j < 10; j++) {
               await page.keyboard.press('Backspace');
