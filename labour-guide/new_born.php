@@ -3,6 +3,7 @@ $entry = $entry ?? [];
 ?>
 
 <!-- NEWBORN -->
+ <div class="row m-3 p-3 border border-dark rounded shadow-sm">
 <div class="row g-3">
   <div class="col-12">
     <h5 class="text-primary"><i class="bi bi-circle-fill"></i> Newborn</h5>
@@ -120,4 +121,5 @@ $entry = $entry ?? [];
     <input class="form-control autosave" type="text" placeholder="Used for list context" data-field="patient_name"
       value="<?= htmlspecialchars($entry['patient_name'] ?? '') ?>">
   </div>
+</div>
 </div>

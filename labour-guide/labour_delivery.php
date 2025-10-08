@@ -2,7 +2,8 @@
 // labour_summary.php
 // Assumes $entry and $patient_id are defined
 ?>
-<div class="col-12 form-section-title text-primary" style="font-weight:bold;">&#x1F539; Labour Summary</div>
+<div class="row m-3 p-3 border border-dark rounded shadow-sm">
+<div class="col-12 form-section-title text-primary" style="font-weight:bold;"> Labour Summary</div>
 
 <div class="row g-3">
 
@@ -111,5 +112,5 @@
     <label class="form-label">Complications</label>
     <input class="form-control autosave" data-field="complications" type="text" placeholder="Tight cord / Nuchal cord / Shoulder dystocia / Other" value="<?= htmlspecialchars($entry['complications'] ?? '') ?>">
   </div>
-
+</div>
 </div>
