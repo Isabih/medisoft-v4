@@ -93,7 +93,7 @@
      }
  
      $lab = [];
-     $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
+     $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -101,7 +101,7 @@
        $ab = $row['act'];
        $qttyl = $row['quantity'];
        // $lab.=' '.$ab;
-       array_push($lab, $ab);
+       array_push($lab, $row);
      }
      // print_r($lab);
  

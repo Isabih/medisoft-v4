@@ -447,14 +447,14 @@ function showLabRow($con, $id, $date)
   $d = 35;
 
   echo '<tr><td><b>Laboratory </b></td><td>';
-  $res = mysqli_query($con, "SELECT item FROM orders WHERE client_id = $id AND type='laboratoire' AND date='$date' AND deleted = 0");
+  $res = mysqli_query($con, "SELECT item,quantity FROM orders WHERE client_id = $id AND type='laboratoire' AND date='$date' AND deleted = 0");
   while ($row_med = mysqli_fetch_array($res)) {
     $prod = $row_med['item'];
     if ($prod) {
       $res_prod = mysqli_query($con, "SELECT act FROM acts WHERE act_id = '$prod' AND insured = 1");
       while ($prod_row = mysqli_fetch_array($res_prod)) {
         $d++;
-        clonee($d, $prod_row['act']);
+        clone_with_qtty($d, $prod_row['act'], $row_med['quantity']);
       }
     }
   }
@@ -673,7 +673,7 @@ function showButtons($id, $date)
         }
 
         $lab = [];
-        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
+        $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -683,7 +683,7 @@ function showButtons($id, $date)
           $ab = $row['act'];
           $qttyl = $row['quantity'];
           // $lab.=' '.$ab;
-          array_push($lab, $ab);
+          array_push($lab, $row);
         }
         // print_r($lab);
 
@@ -888,7 +888,7 @@ function showButtons2($id, $date, $column)
         }
 
         $lab = [];
-        $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
+        $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND orders.deleted=0";
         $retval = mysqli_query($link, $products);
         if (!$retval) {
           die('Could not get data: ' . mysqli_error($link));
@@ -898,7 +898,7 @@ function showButtons2($id, $date, $column)
           $ab = $row['act'];
           $qttyl = $row['quantity'];
           // $lab.=' '.$ab;
-          array_push($lab, $ab);
+          array_push($lab, $row);
         }
         // print_r($lab);
 
