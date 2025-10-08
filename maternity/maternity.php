@@ -250,6 +250,10 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
                 Labour Summary
               </button>
+              <button class="nav-link mb-1" id="v-baby-care-tab" data-bs-toggle="pill"
+                data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
+                PPH Diagnostic
+              </button>
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
 
@@ -301,8 +305,11 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-baby-cares" role="tabpanel" aria-labelledby="v-baby-cares-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/labour_summary.php' ?></section>
+              </div>
+              <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
+                <section class="questions"><?php include '../labour-guide/pph_diagnostic.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
@@ -352,7 +359,6 @@ include 'php/fun-opd.php';
       pph_blood_loss_ml: 'PPH blood loss (mL)',
       pph_date: 'PPH date',
       pph_time: 'PPH time',
-
       uterine_massage: 'Uterine massage',
       iv_access: 'IV access',
       oxytocin_10iu_500ml: '10 IU oxytocin/500 mL',
@@ -538,6 +544,17 @@ include 'php/fun-opd.php';
         el.addEventListener('blur', handler);
       }
     });
+
+    // Checkboxes → change (send 1/blank)
+    document.querySelectorAll('.autochek').forEach(el => {
+      el.addEventListener('change', e => {
+        const field = e.target.dataset.field;
+        if (!field) return;
+        const value = e.target.checked ? '1' : '';
+        saveField(field, value, e.target.checked ? 'Yes' : 'No');
+      });
+    });
+
 
   })();
 </script>
