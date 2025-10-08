@@ -250,8 +250,8 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
                 Labour Summary
               </button>
-              <button class="nav-link mb-1" id="v-baby-care-tab" data-bs-toggle="pill"
-                data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
+              <button class="nav-link mb-1" id="v-pph-tab" data-bs-toggle="pill"
+                data-bs-target="#v-pph" type="button" role="tab" aria-controls="v-pph" aria-selected="false">
                 PPH Diagnostic
               </button>
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
@@ -305,10 +305,10 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-baby-cares" role="tabpanel" aria-labelledby="v-baby-cares-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/labour_summary.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-pph" role="tabpanel" aria-labelledby="v-pph-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/pph_diagnostic.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
