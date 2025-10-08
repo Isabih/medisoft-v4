@@ -148,7 +148,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
 
 
-
+<!--stop-->
         <!-- NEWBORN (right column in your form) -->
         <div class="col-12 form-section-title">Newborn</div>
         <div class="col-md-4">
@@ -253,7 +253,9 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input class="form-control autosave" data-field="patient_name" type="text" placeholder="Used for list context"
             value="<?= htmlspecialchars($entry['patient_name'] ?? '') ?>">
         </div>
-        <div class="col-12 form-section-title">Woman</div>
+
+
+        <div class="col-12 form-section-title">Woman</div><!--stop-->
 
         <div class="row">
           <div class="col-md-3">
@@ -525,7 +527,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             value="<?= htmlspecialchars($entry['genital_tears'] ?? '') ?>">
           <div class="form-text">Describe any genital tears.</div>
         </div>
-        <div class="col-12 form-section-title">Screening Tests</div>
+        <div class="col-12 form-section-title">Screening Tests</div><!--stop-->
 
 
         <div class="col-md-3">
