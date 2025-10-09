@@ -44,8 +44,8 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">Mode of childbirth</label>
-          <select class="form-control autosave" data-field="mode_childbirth">
+          <label class="form-label" class="autosave" >Mode of childbirth</label>
+          <select class="form-control autosave" data-field="mode_childbirth" class="autosave" >
             <option value="">— choose —</option>
             <option <?= ($entry['mode_childbirth'] ?? '') === 'Spontaneous vaginal birth' ? 'selected' : '' ?>>Spontaneous
               vaginal birth</option>
@@ -148,7 +148,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
 
 
-
+<!--stop-->
         <!-- NEWBORN (right column in your form) -->
         <div class="col-12 form-section-title">Newborn</div>
         <div class="col-md-4">
@@ -194,7 +194,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="col-md-3">
           <label class="form-label">Resuscitation</label>
-          <select class="form-control autosave" data-field="resuscitation">
+          <select class="form-control autosave" data-field="resuscitation" >
             <option value="">— choose —</option>
             <option <?= ($entry['resuscitation'] ?? '') === 'None' ? 'Selected' : ''?>>None</option>
             <option <?= ($entry['resuscitation'] ?? '') === 'Stimulation' ? 'Selected' : ''?>>Stimulation</option>
@@ -253,11 +253,13 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input class="form-control autosave" data-field="patient_name" type="text" placeholder="Used for list context"
             value="<?= htmlspecialchars($entry['patient_name'] ?? '') ?>">
         </div>
-        <div class="col-12 form-section-title">Woman</div>
+
+
+        <div class="col-12 form-section-title">Woman</div><!--stop-->
 
         <div class="row">
           <div class="col-md-3">
-            <label class="form-label">HIV Status</label>
+            <label class="form-label autosave">HIV Status</label>
             <div>
               <label>
                 <input class="autosave" type="radio" name="hiv_status_admission" data-field="hiv_status_admission"
@@ -273,7 +275,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           </div>
 
           <div class="col-md-3">
-            <label class="form-label">Date of HIV Test</label>
+            <label class="form-label autosave">Date of HIV Test</label>
             <input class="form-control autosave" data-field="hiv_status_date" type="date"
               value="<?= htmlspecialchars($entry['hiv_status_date'] ?? '') ?>">
           </div>
@@ -317,7 +319,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             value="<?= htmlspecialchars($entry['haemoglobin_date'] ?? '') ?>">
         </div>
         <div class="col-md-3">
-          <label class="form-label">Presence of Danger Signs?</label>
+          <label class="form-label" class="autosave" >Presence of Danger Signs?</label>
           <div>
             <label>
               <input class="autosave" type="radio" name="danger_signs" data-field="danger_signs" value="y"
@@ -525,7 +527,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             value="<?= htmlspecialchars($entry['genital_tears'] ?? '') ?>">
           <div class="form-text">Describe any genital tears.</div>
         </div>
-        <div class="col-12 form-section-title">Screening Tests</div>
+        <div class="col-12 form-section-title">Screening Tests</div><!--stop-->
 
 
         <div class="col-md-3">
@@ -719,6 +721,12 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <input class="form-control autosave mt-1" name="advice_other_3" data-field="advice_other_3" type="text"
             placeholder="" value="<?= htmlspecialchars($entry['advice_other_3'] ?? '') ?>">
         </div>
+        <!-- stop-->
+
+
+
+
+
         <div class="col-md-12 form-section-title">Baby: </div>
 
         <div class="col-md-3">
@@ -854,6 +862,7 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
             </label>
           </div>
         </div>
+
         <!-- baby screening -->
         <div class="col-md-12 form-section-title"> Baby screening:</div>
         <div class="col-md-6">
@@ -953,6 +962,16 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
 
 
 
+
+
+
+
+
+
+
+
+
+    
     <!-- RECENT ENTRIES -->
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
