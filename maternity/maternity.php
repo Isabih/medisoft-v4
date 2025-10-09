@@ -175,7 +175,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">
                 Consultation (drugs,acts,diag,..)
               </button>
-              <!-- Mother Dashboard -->
+              <!-- Mother Dashboard 
               <button class="nav-link mb-1" id="v-register-tab" data-bs-toggle="pill"
                 data-bs-target="#v-register" type="button" role="tab" aria-controls="v-register" aria-selected="false">
                 Registration
@@ -185,6 +185,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-pregnancy" type="button" role="tab" aria-controls="v-pregnancy" aria-selected="false">
                 Term Of Pregnancy
               </button>
+              -->
               <button class="nav-link mb-1" id="v-pph-tab" data-bs-toggle="pill" data-bs-target="#v-pph" type="button" role="tab" aria-controls="v-pph" aria-selected="false">
                 PPH Diagnostic
               </button>
