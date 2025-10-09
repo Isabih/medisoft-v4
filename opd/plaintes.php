@@ -127,6 +127,24 @@ $initial = getInitialPlaintes($link, $code, $date_sql, $ind_id);
 
 // fallback: last available plaintes (ignoring date)
 if (empty($initial)) {
+  // fetch available plaintes from evaluations_old and plaintes table
+  
+  $sql = "SELECT DISTINCT p.plainte
+            FROM evaluations_old eo
+            JOIN plaintes p ON eo.value = p.id
+            WHERE eo.client_id = ? AND eo.indicator_id = ?
+            ORDER BY p.plainte ASC LIMIT 10";
+
+  $stmt = mysqli_prepare($link, $sql);
+  mysqli_stmt_bind_param($stmt, "si", $code, $ind_id);
+  mysqli_stmt_execute($stmt);
+  $res = mysqli_stmt_get_result($stmt);
+
+  while ($row = mysqli_fetch_assoc($res)) {
+    $initial[] = $row['plainte'];
+  }
+}
+if (empty($initial)) {
   $sql = "SELECT DISTINCT p.plainte
             FROM vital_sign vs
             LEFT JOIN plaintes p ON vs.value = p.id
