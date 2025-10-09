@@ -175,7 +175,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">
                 Consultation (drugs,acts,diag,..)
               </button>
-<!-- Mother Dashboard
+              <!-- Mother Dashboard -->
               <button class="nav-link mb-1" id="v-register-tab" data-bs-toggle="pill"
                 data-bs-target="#v-register" type="button" role="tab" aria-controls="v-register" aria-selected="false">
                 Registration
@@ -184,14 +184,12 @@ include 'php/fun-opd.php';
               <button class="nav-link mb-1" id="v-pregnancy-tab" data-bs-toggle="pill"
                 data-bs-target="#v-pregnancy" type="button" role="tab" aria-controls="v-pregnancy" aria-selected="false">
                 Term Of Pregnancy
-              </button>-->
- <button class="nav-link mb-1" id="v-pph-tab" data-bs-toggle="pill"
-                data-bs-target="#v-pph" type="button" role="tab" aria-controls="v-pph" aria-selected="false">
+              </button>
+              <button class="nav-link mb-1" id="v-pph-tab" data-bs-toggle="pill" data-bs-target="#v-pph" type="button" role="tab" aria-controls="v-pph" aria-selected="false">
                 PPH Diagnostic
               </button>
               
-              <button class="nav-link mb-1" id="v-labor-tab" data-bs-toggle="pill"
-                data-bs-target="#v-labor" type="button" role="tab" aria-controls="v-labor" aria-selected="false">
+              <button class="nav-link mb-1" id="v-labor-tab" data-bs-toggle="pill" data-bs-target="#v-labor" type="button" role="tab" aria-controls="v-labor" aria-selected="false">
                 Labor & Delivery
               </button>
 
@@ -269,15 +267,15 @@ include 'php/fun-opd.php';
               </div>
 
               <div class="tab-pane fade" id="v-register" role="tabpanel" aria-labelledby="v-register-tab" style="height: auto;">
-                <section class="questions"><?php include './mother_register.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
 
               <div class="tab-pane fade" id="v-pregnancy" role="tabpanel" aria-labelledby="v-pregnancy-tab" style="height: auto;">
                 <section class="questions"><?php include './term_pregnancy.php' ?></section>
               </div>
 
-              <div class="tab-pane fade" id="v-labor" role="tabpanel" aria-labelledby="v-labor-tab" style="height: auto;">
-                <section class="questions"><?php include __DIR__ . '/../labour-guide/labour_delivery.php'; ?></section>
+              <div class="tab-pane fade" id="v-pph" role="tabpanel" aria-labelledby="v-pph-tab" style="height: auto;">
+                <section class="questions"><?php include '../labour-guide/pph_diagnostic.php' ?></section>
               </div>
 
               <div class="tab-pane fade" id="v-woman" role="tabpanel" aria-labelledby="v-woman-tab" style="height: auto;">
@@ -309,9 +307,7 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/labour_summary.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-pph" role="tabpanel" aria-labelledby="v-pph-tab" style="height: auto;">
-                <section class="questions"><?php include '../labour-guide/pph_diagnostic.php' ?></section>
-              </div>
+
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
