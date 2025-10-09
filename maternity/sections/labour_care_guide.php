@@ -1092,11 +1092,11 @@ ini_set('display_errors', 1);
                           <tr>
                             <td>
                               <b>Interventions for all cases:</b><br>
-                              Uterine massage ☐<br>
-                              IV access ☐<br>
-                              10 IU oxytocin/500 mL ☐<br>
-                              20 IU oxytocin/1L ☐<br>
-                              TXA 1g IV (1st dose IF < 3h since childbirth) ☐ </td>
+                              Uterine massage <?php getnewborn_option('uterine_massage', '0', $client_id, $date); ?><br>
+                              IV access <?php getnewborn_option('iv_access', '0', $client_id, $date); ?><br>
+                              10 IU oxytocin/500 mL <?php getnewborn_option('oxytocin_10iu_500ml', '0', $client_id, $date); ?><br>
+                              20 IU oxytocin/1L <?php getnewborn_option('oxytocin_20iu_1l', '0', $client_id, $date); ?><br>
+                              TXA 1g IV (1st dose IF < 3h since childbirth) <?php getnewborn_option('txa_1g_iv', '0', $client_id, $date); ?><br></td>
                             <td>
                               1. Massage ☐<br>
                               2. Uterotonics ☐<br>
@@ -1432,16 +1432,15 @@ ini_set('display_errors', 1);
                 </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">
 
-                  medications? Yes <?php getnewborn_option('baby_medications', 'N', $client_id, $date); ?>
+                  medications? Yes <?php getnewborn_option('baby_medications', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_medications', 'N', $client_id, $date); ?>
                   If yes, can medications be continued at home?
-                  Yes <?php getnewborn_option('baby_medications_home', 'N', $client_id, $date); ?>
+                  Yes <?php getnewborn_option('baby_medications_home', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_medications_home', 'N', $client_id, $date); ?>
                 </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">T°<font color=black size=+1>
                     <?= getvital(5, $client_id, $date, 5); ?></font>;
-                  HR <font color=black size=+1>
-                    <?= getvital(29, $client_id, $date, 5); ?></font>bpm;
+                  HR <?php getinput('baby_respirations', $client_id, $date) ?>bpm;
                   Respirations <?php getinput('baby_respirations', $client_id, $date) ?>bpm;
                   Weight:<?php getinput('baby_weight', $client_id, $date) ?>kg
                 </div>
