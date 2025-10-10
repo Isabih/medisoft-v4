@@ -1,29 +1,3 @@
-<?php
-// baby.php
-
-// ====== DATABASE CONNECTION ======
-$host = 'localhost';
-$dbname = 'remeranew'; // <-- replace with your DB name
-$username = 'root';             // XAMPP default
-$password = 'raymond1';                 // XAMPP default
-
-try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    die("Database connection failed: " . $e->getMessage());
-}
-
-// ====== GET PATIENT ENTRY ======
-$patient_id = $_GET['patient_id'] ?? null;
-$entry = [];
-
-if ($patient_id) {
-    $stmt = $pdo->prepare("SELECT * FROM labour_care_entries WHERE patient_id = ? ORDER BY id DESC LIMIT 1");
-    $stmt->execute([$patient_id]);
-    $entry = $stmt->fetch(PDO::FETCH_ASSOC);
-}
-?>
 
 <div >Baby:</div>
 <div class="row m-3 p-3 border border-dark rounded shadow-sm">
