@@ -60,6 +60,25 @@ class Patient
 
       // Insert into upids
       if (!empty($data['upid'])) {
+        // ✅ Normalize date format for 'age'
+        if (!empty($data['age'])) {
+          // If format looks like DD-MM-YYYY, convert it to YYYY-MM-DD
+          if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $data['age'])) {
+            $dateObj = DateTime::createFromFormat('d-m-Y', $data['age']);
+            if ($dateObj) {
+              $data['age'] = $dateObj->format('Y-m-d');
+            }
+          }
+          // If format is already YYYY-MM-DD, leave as is
+          elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['age'])) {
+            // OK — correct format
+          } else {
+            // Invalid format → optional: reject or set to NULL
+            $data['age'] = null;
+          }
+        }
+
+
         $sqlUpid = "INSERT INTO upid_patients (upid, document_type, document_number, patient_id, client_id, status) VALUES (:upid, :doctype, :nida, :patient_id, :patient_id, :status)";
         $stmtUpid = $this->db->prepare($sqlUpid);
 
