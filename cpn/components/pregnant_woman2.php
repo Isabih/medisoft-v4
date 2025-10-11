@@ -18,36 +18,50 @@ error_reporting(E_ALL);
 
         .card {
             border-radius: 1rem;
-            height: 500px;
+            height: 300px; /* fixed height */
+        }
+
+        .card-body {
+            overflow-y: auto; /* scroll if needed */
+            padding: 0.6rem;
         }
 
         .form-group {
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.2rem; /* reduced space between questions */
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        .form-check-inline {
-            margin-right: 0.5rem;
+        .radio-group {
+            display: flex;
+            align-items: center;
+            gap: 8px; /* small gap between Yes/No */
+        }
+
+        label {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 0.75rem;
         }
 
         input[type="radio"] {
-            width: 16px;
-            height: 16px;
-            margin-right: 3px;
+            width: 13px;
+            height: 13px;
         }
 
         input[type="text"] {
-            width: 150px;
-            font-size: 0.75rem;
-            padding: 2px 4px;
+            width: 110px;
+            font-size: 0.7rem;
+            padding: 2px 3px;
         }
 
         #feedback {
             margin-top: 5px;
             font-weight: bold;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
         }
     </style>
 </head>
@@ -59,7 +73,7 @@ error_reporting(E_ALL);
             <div class="card-header bg-primary text-white py-1">
                 <h6 class="mb-0">B. Clinical Consideration of Pregnant Woman</h6>
             </div>
-            <div class="card-body p-2">
+            <div class="card-body">
                 <form id="clinicalChecklist">
                     <?php
                     $considerations = [
@@ -80,11 +94,9 @@ error_reporting(E_ALL);
                         $cid = "c" . ($index + 1);
                         echo '<div class="form-group">';
                         echo '<span>' . ($index + 1) . '. ' . $item . '</span>';
-                        echo '<div class="d-flex align-items-center">';
-                        echo '<input class="form-check-input" type="radio" name="' . $cid . '" value="Yes" id="' . $cid . '_yes">';
-                        echo '<label for="' . $cid . '_yes" style="margin-right:6px;">Yes</label>';
-                        echo '<input class="form-check-input" type="radio" name="' . $cid . '" value="No" id="' . $cid . '_no">';
-                        echo '<label for="' . $cid . '_no" style="margin-right:6px;">No</label>';
+                        echo '<div class="radio-group">';
+                        echo '<label><input type="radio" name="' . $cid . '" value="Yes"> Yes</label>';
+                        echo '<label><input type="radio" name="' . $cid . '" value="No"> No</label>';
                         echo '<input type="text" name="' . $cid . '_comments" placeholder="Comments">';
                         echo '</div>';
                         echo '</div>';
@@ -106,7 +118,6 @@ error_reporting(E_ALL);
 
         form.querySelectorAll("input[type=radio]").forEach(input => {
             input.addEventListener("change", () => {
-                // Optional: show selected data in feedback
                 feedback.textContent = "✅ Checklist updated";
             });
         });
