@@ -31,6 +31,10 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
         <!-- LABOUR SUMMARY (from your form) -->
         <div class="col-12 form-section-title">Labour Summary</div>
         <div class="col-md-3">
+          <label class="form-label">Patient id</label>
+          <input class="form-control autosave" data-field="patient_id" type="text">
+        </div>
+        <div class="col-md-3">
           <label class="form-label">Date</label>
           <input class="form-control autosave" data-field="labour_date" type="date"
             value="<?= htmlspecialchars($entry['labour_date'] ?? '') ?>">
@@ -191,6 +195,10 @@ $entry = $entry->fetch(PDO::FETCH_ASSOC);
           <label class="form-label">APGAR 5 min</label>
           <input class="form-control autosave" data-field="apgar_5min" type="number" min="0" max="10"
             value="<?= htmlspecialchars($entry['apgar_5min'] ?? '') ?>">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">APGAR 10 min</label>
+          <input class="form-control autosave" data-field="apgar_10min" type="number" min="0" max="10">
         </div>
         <div class="col-md-3">
           <label class="form-label">Resuscitation</label>
