@@ -126,7 +126,6 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
         echo '☐';
         return;
     }
-
     // Build query: by day (DATE(created_at)) if a date is provided; otherwise latest row
     if (!empty($date)) {
         $sql  = "SELECT $column
@@ -153,7 +152,7 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
     $normalize = function ($v): string {
         $v = strtolower(trim((string)$v));
         $truthy = ['y','yes','1','on','true','t','checked'];
-        $falsy  = ['n','no','0','off','false','f',''];
+        $falsy  = ['n','no','0','off','false','f','unchecked'];
         if (in_array($v, $truthy, true)) return 'Y';
         if (in_array($v, $falsy,  true)) return 'N';
         return strtoupper($v); // fallback if already 'Y' or 'N'
