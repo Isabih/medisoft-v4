@@ -1,7 +1,4 @@
-<?php
-// labour_summary.php
-// Assumes $entry and $patient_id are defined
-?>
+
 <div class="row m-3 p-3 border border-dark rounded shadow-sm">
 <div class="col-12 form-section-title text-primary" style="font-weight:bold;"> Labour Summary</div>
 
