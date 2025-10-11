@@ -77,9 +77,9 @@
               <th>Full Name</th>
               <th>Date Enrollment</th>
               <th>Date Follow-up</th>
-              <th>Glycemia</th>
+              <th colspan="2">Glycemia</th>
               <th colspan="2">Glucose Test Method</th>
-              <th>HbA1C</th>
+              <th colspan="2">HbA1C</th>
               <th>Height</th>
               <th>Systole</th>
               <th>Diastole</th>
@@ -160,8 +160,16 @@
               hba1cDisplay = '';
               break;
           }
+          const glycemiaValue = item.glycemia || '';
+          const hb1acValue = hba1cDisplay || '';
           const glucoseValue = item.glucose_test_method || '';
+          const glycemiaMatch = glycemiaValue.match(/^([\d.]+)\s*(.*)$/) || [];
+          const hb1acMatch = hb1acValue.match(/^([\d.]+)\s*(.*)$/) || [];
           const glucoseMatch = glucoseValue.match(/^([\d.]+)\s*(.*)$/) || [];
+          const glycemiaNumber = glycemiaMatch[1] || '';
+          const glycemiaUnit = glycemiaMatch[2] || '';
+          const hb1acNumber = hb1acMatch[1] || '';
+          const hb1acUnit = hb1acMatch[2] || '';
           const glucoseNumber = glucoseMatch[1] || '';
           const glucoseUnit = glucoseMatch[2] || '';
 
@@ -172,10 +180,12 @@
             <td>${item.full_name || ''}</td>
             <td>${item.date_erollement || ''}</td>
             <td>${item.date_followup || item.date_erollement || ''}</td>
-            <td>${item.glycemia || ''}</td>
+            <td>${glycemiaNumber}</td>
+            <td>${glycemiaUnit}</td>
             <td>${glucoseNumber}</td>
             <td>${glucoseUnit}</td>
-            <td>${hba1cDisplay}</td>
+            <td>${hb1acNumber}</td>
+            <td>${hb1acUnit}</td>
             <td>${item.height || ''}</td>
             <td>${item.systole || ''}</td>
             <td>${item.diastole || ''}</td>
