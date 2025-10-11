@@ -107,7 +107,7 @@ ini_set('display_errors', 1);
     require_once __DIR__ . '/../php/labour_care.php';        // make sure helper functions are loaded
     require_once __DIR__ . '/../../link2.php';        // your Database class
 
-    $client_id = $_GET['patient_id'] ?? '';
+    $client_id = $_GET['client_id'] ?? '';
     $date = $_GET['created_ate'] ?? '';
     /**
      * If a specific date is provided via ?date=YYYY-MM-DD we use it.
@@ -135,7 +135,7 @@ ini_set('display_errors', 1);
     <div class="card border-0">
       <div class="row">
         <div class="col-2 border border-dark ">
-          <span class="h4">ID: <?php echo $_GET['patient_id'] ?? 'N/A'; ?> </span>
+          <span class="h4">ID: <?php echo $_GET['client_id'] ?? 'N/A'; ?> </span>
         </div>
         <div class="col-8">
           <h4 class="text-center mb-3"> <b>WHO LABOUR CARE GUIDE - RWANDA ADAPTATION</b> </h4>
