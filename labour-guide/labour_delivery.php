@@ -1,4 +1,7 @@
-
+<?php
+// include __DIR__ . '/../../link2.php';
+include '../../../link2.php';
+?>
 <div class="row m-3 p-3 border border-dark rounded shadow-sm">
 <div class="col-12 form-section-title text-primary" style="font-weight:bold;"> Labour Summary</div>
 

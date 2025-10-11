@@ -256,6 +256,11 @@ include __DIR__ . '/php/fun-opd.php';
 							data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
 							aria-selected="true">Consultation (drugs,acts,diag,..)</button>
 
+<button class="nav-link mb-1" id="v-GroupNameEDiv-tab" data-bs-toggle="pill"
+							data-bs-target="#v-GroupNameEDiv" type="button" role="tab"
+							aria-controls="v-GroupNameEDiv" aria-selected="false">RELIGION</button>
+
+
 						<button class="nav-link mb-1" id="v-GroupName1Div-tab" data-bs-toggle="pill"
 							data-bs-target="#v-GroupName1Div" type="button" role="tab"
 							aria-controls="v-GroupName1Div" aria-selected="false">Obstetric History</button>
@@ -316,6 +321,15 @@ include __DIR__ . '/php/fun-opd.php';
 							require_once __DIR__ . '/../app/views/manage_consult.php';
 							?>
 						</div>
+
+
+<div class="tab-pane fade" id="v-GroupNameEDiv" role="tabpanel"
+							aria-labelledby="v-GroupNameEDiv-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/religion.php';     ?>
+						</div>
+
+
 						<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 							aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
 							<?php
