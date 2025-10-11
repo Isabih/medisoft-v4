@@ -77,9 +77,12 @@
               <th>Full Name</th>
               <th>Date Enrollment</th>
               <th>Date Follow-up</th>
-              <th colspan="2">Glycemia</th>
-              <th colspan="2">Glucose Test Method</th>
-              <th colspan="2">HbA1C</th>
+              <th colspan="">Glycemia</th>
+              <th>Unit</th>
+              <th colspan="">Glucose Test Method</th>
+              <th>Unit</th>
+              <th colspan="">HbA1C</th>
+              <th>Unit</th>
               <th>Height</th>
               <th>Systole</th>
               <th>Diastole</th>
