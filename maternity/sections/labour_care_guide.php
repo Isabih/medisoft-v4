@@ -108,7 +108,7 @@ ini_set('display_errors', 1);
     require_once __DIR__ . '/../../link2.php';        // your Database class
 
     $client_id = $_GET['patient_id'] ?? '';
-
+    $date = $_GET['created_ate'] ?? '';
     /**
      * If a specific date is provided via ?date=YYYY-MM-DD we use it.
      * Otherwise we auto-select the most recent DATE(created_at) for this patient.
@@ -168,7 +168,7 @@ ini_set('display_errors', 1);
             }
           }
           ?>
-          <span class="h5">Name: <?= htmlspecialchars($name) ?></span>
+          <span class="h5">Name: <?php getinput('patient_name', $client_id, $date) ?> </span>
         </div>
         <div class="col-3 border-0 ">
           <span class="h5">Labour onset:<?php getinput('labour_onset', $client_id, $date) ?> </span>
@@ -1069,7 +1069,7 @@ ini_set('display_errors', 1);
               <div class="p-3" style="width: 100%; border:1px solid #000;">
                 <div class="row ml-3">
                   <div class="col-4 border-0 h6" style="border:3px solid #000;">PPH diagnosis:
-                    <?php getinput('pph_present', $client_id, $date) ?> </div>
+                    <?php getinput('pph_management', $client_id, $date) ?> </div>
                   <div class="col-3 border-0" style="border:3px solid #000;">Date:
                     <?php getdates('pph_date', $client_id, $date) ?></div>
                   <div class="col-4 border-0" style="border:3px solid #000;">Time:
@@ -1092,27 +1092,28 @@ ini_set('display_errors', 1);
                           <tr>
                             <td>
                               <b>Interventions for all cases:</b><br>
-                              Uterine massage <?php getnewborn_option('uterine_massage', '0', $client_id, $date); ?><br>
-                              IV access <?php getnewborn_option('iv_access', '0', $client_id, $date); ?><br>
-                              10 IU oxytocin/500 mL <?php getnewborn_option('oxytocin_10iu_500ml', '0', $client_id, $date); ?><br>
-                              20 IU oxytocin/1L <?php getnewborn_option('oxytocin_20iu_1l', '0', $client_id, $date); ?><br>
-                              TXA 1g IV (1st dose IF < 3h since childbirth) <?php getnewborn_option('txa_1g_iv', '0', $client_id, $date); ?><br></td>
+                              Uterine massage <?php getnewborn_option('uterine_massage', '1', $client_id, $date); ?><br>
+                              IV access <?php getnewborn_option('iv_access', '1', $client_id, $date); ?><br>
+                              10 IU oxytocin/500 mL <?php getnewborn_option('oxytocin_10iu_500ml', '1', $client_id, $date); ?><br>
+                              20 IU oxytocin/1L <?php getnewborn_option('oxytocin_20iu_1l', '1', $client_id, $date); ?><br>
+                              TXA 1g IV (1st dose IF < 3h since childbirth) <?php getnewborn_option('txa_1g_iv', '1', $client_id, $date); ?><br></td>
                             <td>
                               1. Massage ☐<br>
-                              2. Uterotonics ☐<br>
-                              3. IV fluids ☐<br>
-                              4. Bimanual compression ☐<br>
-                              5. Aortic compression ☐<br>
-                              6. UBT ☐<br>
-                              7. Others ☐<br>
-                              8. Surgery ☐
+                              2. Uterotonics <?php getnewborn_option('uterotonics_atony', '1', $client_id, $date); ?><br>
+                              3. IV fluids <?php getnewborn_option('iv_fluids_atony', '1', $client_id, $date); ?><br>
+                              4. Bimanual compression <?php getnewborn_option('bimanual_compression', '1', $client_id, $date); ?><br>
+                              5. Aortic compression <?php getnewborn_option('aortic_compression', '1', $client_id, $date); ?><br>
+                              6. UBT <?php getnewborn_option('ubt', '1', $client_id, $date); ?><br>
+                              7. Others <?php getnewborn_option('others', '1', $client_id, $date); ?><br>
+                              8. Surgery <?php getnewborn_option('surgery', '1', $client_id, $date); ?>
                             </td>
                             <td>
-                              1. Manual removal ☐<br>
-                              2. Surgical removal ☐
+                              1. Manual removal <?php getnewborn_option('manual_removal', '1', $client_id, $date); ?><br>
+                              2. Surgical removal <?php getnewborn_option('surgical_removal', '1', $client_id, $date); ?>
                             </td>
-                            <td style="text-align:start;">1. Repair ☐</td>
-                            <td>Blood transfusion ☐</td>
+                            <td style="text-align:start;">
+                              1. Repair <?php getnewborn_option('repair', '1', $client_id, $date); ?></td>
+                            <td>Blood transfusion <?php getnewborn_option('blood_transfusion', '1', $client_id, $date); ?></td>
                           </tr>
                         </tbody>
                       </table>
@@ -1293,7 +1294,7 @@ ini_set('display_errors', 1);
                   <?php getdates('discharge_date', $client_id, $date) ?> Time: <?php getdates('discharge_time', $client_id, $date) ?>
                 </div>
               </div>
-              <div class="row ml-3">
+              < class="row ml-3">
                 <div class="col-12 border-0 h6" style="border:3px solid #000;">Woman</div>
                 <div class="col-12 border-0" style="border:3px solid #000;">HIV status: negative
                   <?php getnewborn_option('hiv_status_admission', 'N', $client_id, $date); ?>
@@ -1316,7 +1317,9 @@ ini_set('display_errors', 1);
                 <div class="col-12 border-0" style="border:3px solid #000;">Under treatment for a complication?
                   Yes <?php getnewborn_option('under_treatment', 'Y', $client_id, $date); ?>
                   ,No <?php getnewborn_option('under_treatment', 'N', $client_id, $date); ?>
-                  .If yes, <br>Has her condition stabilized?
+                  </div>
+                  <div class="col-12 border-0" style="border:3px solid #000;">
+                   If Yes ,Has her condition stabilized?
                   Yes <?php getnewborn_option('condition_stabilized', 'Y', $client_id, $date); ?>
                   ,No <?php getnewborn_option('condition_stabilized', 'N', $client_id, $date); ?>
                 </div>
@@ -1398,7 +1401,7 @@ ini_set('display_errors', 1);
                   tablets <?php getinput('iron_folate', $client_id, $date) ?>x/day</div>
                 <div class="col-11 border-0" style="border:3px solid #000;">Advice on:
                   <?php getnewborn_option('advice_local_cooling', 'Y', $client_id, $date); ?>Local cooling for perineal
-                  <?php getnewborn_option('advice_oral_analgesia', 'Y', $client_id, $date); ?>pain relief
+                  <?php getnewborn_option('pain_relief', '1', $client_id, $date); ?>pain relief
                   <?php getnewborn_option('advice_oral_analgesia', 'Y', $client_id, $date); ?>Oral analgesia for </div>
                 <div class="col-11 border-0" style="border:3px solid #000;">perineal pain relief
                   <?php getnewborn_option('advice_pharmacological_relief', 'Y', $client_id, $date); ?>Pharmacological
@@ -1426,14 +1429,18 @@ ini_set('display_errors', 1);
                   Under treatment for a complication?
                   Yes <?php getnewborn_option('baby_under_treatment', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_under_treatment', 'N', $client_id, $date); ?>
-                  If yes, has the condition
-                  stabilized? Yes <?php getnewborn_option('baby_condition_stabilized', 'Y', $client_id, $date); ?>
+                  </div>
+                  <div class="col-12 border-0" style="border:3px solid #000;">
+                  If yes, has the condition stabilized?
+                   Yes <?php getnewborn_option('baby_condition_stabilized', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_condition_stabilized', 'N', $client_id, $date); ?>
                 </div>
                 <div class="col-12 border-0" style="border:3px solid #000;">
 
                   medications? Yes <?php getnewborn_option('baby_medications', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_medications', 'N', $client_id, $date); ?>
+                  </div>
+                  <div class="col-12 border-0" style="border:3px solid #000;">
                   If yes, can medications be continued at home?
                   Yes <?php getnewborn_option('baby_medications_home', 'Y', $client_id, $date); ?>
                   No <?php getnewborn_option('baby_medications_home', 'N', $client_id, $date); ?>
