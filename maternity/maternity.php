@@ -12,6 +12,7 @@ $service = $_GET['service'] ?? null;
 
 include '../link.php';
 include __DIR__ . '/../link_base_url.php';
+include __DIR__ . '/../link2.php'; // uses your Database class
 
 include_once('../app/api/get_one_client_info.php');
 
@@ -33,6 +34,7 @@ if ($client['age_group'] == 'White') {
   exit;
 }
 
+$patient_id = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service_name = htmlspecialchars($client['service']);
 include 'php/fun-opd.php';
 ?>
@@ -46,9 +48,11 @@ include 'php/fun-opd.php';
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../labour-guide/labour.css">
   <link rel="stylesheet" href="css/accordion.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
+
   <script src="js/opd.js"></script>
   <title>Medisoft Maternity</title>
   <style>
@@ -111,7 +115,8 @@ include 'php/fun-opd.php';
               include 'input_vitals.php';
               ?>
 
-              <?php //include_once(__DIR__ . '/../app/views/mate_form.php'); ?>
+              <?php //include_once(__DIR__ . '/../app/views/mate_form.php'); 
+              ?>
             </div>
           </div>
 
@@ -151,9 +156,9 @@ include 'php/fun-opd.php';
               <button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
               <!-- <button class="btn btn-outline-dark position-relative m-2" onclick="openPopupNCDs()">Follow Up</button> -->
               <a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche MUSA</a>
-              <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a>
+              <!-- <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Mate</a> -->
               <a href="../fiche_display2.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Patient</a>
-              <a href="reportbook.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
+              <a href="sections/labour_care_guide.php?client_id=<?= $code ?>" target="_blank" class="btn btn-secondary position-relative m-2">Fiche du Maternite</a>
               <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
               <button class="btn btn-info position-relative m-2">Edit</button>
               <button class="btn btn-warning position-relative m-2">Complete</button>
@@ -170,25 +175,27 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home" aria-selected="true">
                 Consultation (drugs,acts,diag,..)
               </button>
-
+              <!-- Mother Dashboard -->
               <button class="nav-link mb-1" id="v-register-tab" data-bs-toggle="pill"
                 data-bs-target="#v-register" type="button" role="tab" aria-controls="v-register" aria-selected="false">
                 Registration
               </button>
-
+ 
               <button class="nav-link mb-1" id="v-pregnancy-tab" data-bs-toggle="pill"
                 data-bs-target="#v-pregnancy" type="button" role="tab" aria-controls="v-pregnancy" aria-selected="false">
                 Term Of Pregnancy
               </button>
-
-              <button class="nav-link mb-1" id="v-labor-tab" data-bs-toggle="pill"
-                data-bs-target="#v-labor" type="button" role="tab" aria-controls="v-labor" aria-selected="false">
+              <button class="nav-link mb-1" id="v-pph-tab" data-bs-toggle="pill" data-bs-target="#v-pph" type="button" role="tab" aria-controls="v-pph" aria-selected="false">
+                PPH Diagnostic
+              </button>
+              
+              <button class="nav-link mb-1" id="v-labor-tab" data-bs-toggle="pill" data-bs-target="#v-labor" type="button" role="tab" aria-controls="v-labor" aria-selected="false">
                 Labor & Delivery
               </button>
 
-              <button class="nav-link mb-1" id="v-mode-tab" data-bs-toggle="pill"
-                data-bs-target="#v-mode" type="button" role="tab" aria-controls="v-mode" aria-selected="false">
-                Mode Of Delivery
+              <button class="nav-link mb-1" id="v-woman-tab" data-bs-toggle="pill"
+                data-bs-target="#v-woman" type="button" role="tab" aria-controls="v-woman" aria-selected="false">
+                woman (Syphilis & HIV)
               </button>
 
               <button class="nav-link mb-1" id="v-born-tab" data-bs-toggle="pill"
@@ -196,47 +203,17 @@ include 'php/fun-opd.php';
                 New Born
               </button>
 
-              <button class="nav-link mb-1" id="v-feeding-tab" data-bs-toggle="pill"
-                data-bs-target="#v-feeding" type="button" role="tab" aria-controls="v-feeding" aria-selected="false">
-                Breast Feeding
+              <button class="nav-link mb-1" id="v-screening-tab" data-bs-toggle="pill"
+                data-bs-target="#v-screening" type="button" role="tab" aria-controls="v-screening" aria-selected="false">
+                screening Test
               </button>
 
-              <button class="nav-link mb-1" id="v-syphilis-tab" data-bs-toggle="pill"
-                data-bs-target="#v-syphilis" type="button" role="tab" aria-controls="v-syphilis" aria-selected="false">
-                Syphilis & HIV
+              <button class="nav-link mb-1" id="v-baby-tab" data-bs-toggle="pill"
+                data-bs-target="#v-baby" type="button" role="tab" aria-controls="v-baby" aria-selected="false">
+                baby
               </button>
 
               <br />
-
-              <!-- Family Planning (auto-save + auto-fill) -->
-              <div class="form-group">
-                <label class="radio-group-label">
-                  Méthode de Planification familiale reçue / Family planning method received (Y/N)
-                </label>
-                <div class="radio-container">
-                  <label class="radio-option">
-                    <input type="radio" name="family_planning" value="Y" required> Yes
-                  </label>
-                  <label class="radio-option">
-                    <input type="radio" name="family_planning" value="N" required> No
-                  </label>
-                </div>
-              </div>
-
-              <!-- Infant Feeding Choice (auto-save + auto-fill) -->
-              <div class="form-group">
-                <label class="radio-group-label">
-                  Alimentation du bébé choisie (AM/AA) / Infant feeding choice
-                </label>
-                <div class="radio-container">
-                  <label class="radio-option">
-                    <input type="radio" name="infant_feeding" value="AM" required> Breastfeeding
-                  </label>
-                  <label class="radio-option">
-                    <input type="radio" name="infant_feeding" value="AA" required> Formula Feeding
-                  </label>
-                </div>
-              </div>
               <button class="nav-link mb-1" id="v-supportive-care-tab" data-bs-toggle="pill"
                 data-bs-target="#v-supportive-care" type="button" role="tab" aria-controls="v-supportive-care" aria-selected="false">
                 Labour Care
@@ -245,6 +222,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-baby-care" type="button" role="tab" aria-controls="v-baby-care" aria-selected="false">
                 Labour Summary
               </button>
+             
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
 
@@ -259,31 +237,34 @@ include 'php/fun-opd.php';
               </div>
 
               <div class="tab-pane fade" id="v-register" role="tabpanel" aria-labelledby="v-register-tab" style="height: auto;">
-                <section class="questions"><?php include './mother_register.php' ?></section>
+                <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
               </div>
 
               <div class="tab-pane fade" id="v-pregnancy" role="tabpanel" aria-labelledby="v-pregnancy-tab" style="height: auto;">
                 <section class="questions"><?php include './term_pregnancy.php' ?></section>
               </div>
 
-              <div class="tab-pane fade" id="v-labor" role="tabpanel" aria-labelledby="v-labor-tab" style="height: auto;">
-                <section class="questions"><?php include './labor_delivery.php' ?></section>
+              <div class="tab-pane fade" id="v-pph" role="tabpanel" aria-labelledby="v-pph-tab" style="height: auto;">
+                <section class="questions"><?php include '../labour-guide/pph_diagnostic.php' ?></section>
               </div>
 
-              <div class="tab-pane fade" id="v-mode" role="tabpanel" aria-labelledby="v-mode-tab" style="height: auto;">
-                <section class="questions"><?php include './mode_delivery.php' ?></section>
+              <div class="tab-pane fade" id="v-labor" role="tabpanel" aria-labelledby="v-labor-tab" style="height: auto;">
+                <section class="questions"><?php include __DIR__ . '/../labour-guide/woman.php' ?></section>
+              </div>
+              <div class="tab-pane fade" id="v-woman" role="tabpanel" aria-labelledby="v-woman-tab" style="height: auto;">
+                <section class="questions"><?php include __DIR__ . '/../labour-guide/woman.php' ?></section>
               </div>
 
               <div class="tab-pane fade" id="v-born" role="tabpanel" aria-labelledby="v-born-tab" style="height: auto;">
-                <section class="questions"><?php include './new_born.php' ?></section>
+                <section class="questions"> <?php include __DIR__ . '/../labour-guide/new_born.php'; ?></section>
               </div>
 
-              <div class="tab-pane fade" id="v-feeding" role="tabpanel" aria-labelledby="v-feeding-tab" style="height: auto;">
-                <section class="questions"><?php include './breast_feeding.php' ?></section>
+              <div class="tab-pane fade" id="v-screening" role="tabpanel" aria-labelledby="v-screening-tab" style="height: auto;">
+                <section class="questions"><?php include __DIR__ . '/../labour-guide/screening.php' ?></section>
               </div>
 
-              <div class="tab-pane fade" id="v-syphilis" role="tabpanel" aria-labelledby="v-syphilis-tab" style="height: auto;">
-                <section class="questions"><?php include './syphilis.php' ?></section>
+              <div class="tab-pane fade" id="v-baby" role="tabpanel" aria-labelledby="v-baby-tab" style="height: auto;">
+                <section class="questions"><?php include __DIR__ . '/../labour-guide/baby.php' ?></section>
               </div>
 
               <div class="tab-pane fade" id="v-mother" role="tabpanel" aria-labelledby="v-mother-tab" style="height: auto;">
@@ -296,7 +277,7 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
                 <section class="questions"><?php //include '../labour-guide/labour_table.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
                 <section class="questions"><?php //include '../labour-guide/labour_summary.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
@@ -318,185 +299,231 @@ include 'php/fun-opd.php';
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-  /** ---------- Persist active tab ---------- */
-  document.addEventListener('DOMContentLoaded', function() {
-    const tabButtons = document.querySelectorAll('#v-pills-tab button');
-
-    function setActiveTab(tabId) {
-      const tabButton = document.getElementById(tabId + '-tab');
-      const tabPane = document.getElementById(tabId);
-      if (!tabButton || !tabPane) return;
-
-      tabButtons.forEach(btn => {
-        btn.classList.remove('active');
-        btn.setAttribute('aria-selected', 'false');
-      });
-      document.querySelectorAll('.tab-pane').forEach(pane => {
-        pane.classList.remove('show', 'active');
-      });
-
-      tabButton.classList.add('active');
-      tabButton.setAttribute('aria-selected', 'true');
-      tabPane.classList.add('show', 'active');
-    }
-
-    const storedActiveTabId = localStorage.getItem('activeTabId');
-    setActiveTab(storedActiveTabId || 'v-pills-home');
-
-    tabButtons.forEach(button => {
-      button.addEventListener('click', function() {
-        const targetTabId = this.getAttribute('data-bs-target').substring(1);
-        localStorage.setItem('activeTabId', targetTabId);
-      });
-    });
-  });
-
-  /** ---------- Family planning + Infant feeding: load & autosave ---------- */
   (function() {
-    const API_BASE = base_url + "app/api/maternity/";
-    const API_GET = API_BASE + "get_maternal_record.php";
-    const API_SAVE = API_BASE + "save_maternity_record.php"; // ensure this filename matches your server
+    const entryIdEl = document.getElementById('entry_id');
+    const saveBadge = document.getElementById('saveBadge');
+    const toastsEl = document.getElementById('toastContainer');
 
-    const fb = document.getElementById('fpFeedFeedback');
+    // Same-folder endpoint
+    const ENDPOINT = new URL('../labour-guide/save_field.php', window.location.href).toString();
 
-    const debounce = (fn, wait = 400) => {
-      let t;
-      return (...a) => {
-        clearTimeout(t);
-        t = setTimeout(() => fn(...a), wait);
-      }
+    const LABELS = {
+      labour_date: 'Labour date',
+      labour_time: 'Labour time',
+      mode_childbirth: 'Mode of childbirth',
+      conducted_by: 'Conducted by',
+      uterotonics: 'Uterotonics',
+      dose: 'Dose',
+      placenta_time: 'Placenta time',
+      placenta_mode: 'Placenta delivery',
+      administration_time: 'Admin time',
+      placenta_complete: 'Placenta completeness',
+      fundus_contracted: 'Fundus contracted',
+      blood_loss_ml: 'Blood loss (mL)',
+      perineum: 'Perineum',
+      repaired_by: 'Repaired by',
+      complications: 'Complications',
+      pph_present: 'PPH present',
+      pph_management: 'PPH management',
+      pph_blood_loss_ml: 'PPH blood loss (mL)',
+      pph_date: 'PPH date',
+      pph_time: 'PPH time',
+      uterine_massage: 'Uterine massage',
+      iv_access: 'IV access',
+      oxytocin_10iu_500ml: '10 IU oxytocin/500 mL',
+      oxytocin_20iu_1l: '20 IU oxytocin/1L',
+      txa_1g_iv: 'TXA 1g IV (1st dose IF < 3h since childbirth)',
+      massage: 'Massage',
+      uterotonics_atony: 'Uterotonics',
+      iv_fluids_atony: 'IV fluids',
+      bimanual_compression: 'Bimanual compression',
+      aortic_compression: 'Aortic compression',
+      ubt: 'UBT',
+      others: 'Others',
+      surgery: 'Surgery',
+      manual_removal: 'Manual removal',
+      surgical_removal: 'Surgical removal',
+      repair: 'Repair',
+      blood_transfusion: 'Blood transfusion',
+      lmp_date: 'LMP',
+      ga_weeks: 'GA (weeks)',
+      newborn_outcome: 'Newborn outcome',
+      cord_cut_time: 'Cord cut time',
+      apgar_1min: 'APGAR 1 min',
+      apgar_5min: 'APGAR 5 min',
+      resuscitation: 'Resuscitation',
+      gender: 'Gender',
+      weight_kg: 'Weight (kg)',
+      skin_to_skin: 'Skin-to-skin ≥1h',
+      bf_within_1h: 'Breastscreening within 1h',
+      congenital_malformations: 'Congenital malformation(s)',
+      discharge_date: 'Discharge date',
+      discharge_time: 'Discharge time',
+      hiv_status_admission: 'HIV Status',
+      syphilis_status: 'Syphilis Status admission',
+      syphilis_status_date: 'Syphilis status date',
+      haemoglobin: 'Haemoglobin (g/dL)',
+      haemoglobin_date: 'Haemoglobin test date',
+      danger_signs: 'Danger signs',
+      danger_signs_list: 'List of danger signs',
+      under_treatment: 'Under treatment',
+      condition_stabilized: 'Condition stabilized',
+      temperature: 'Temperature (°C)',
+      pulse: 'Pulse (bpm)',
+      pallor: 'Pallor',
+      breasts: 'Breasts',
+      uterine_height: 'Uterine height',
+      uterine_tone: 'Uterine tone',
+      uterine_tenderness: 'Uterine tenderness',
+      caesarean_incision: 'Caesarean incision',
+      lochia_colour: 'Lochia colour',
+      lochia_odour: 'Lochia odour',
+      lochia_amount: 'Lochia amount',
+      voiding_difficulty: 'Voiding difficulty',
+      urinary_incontinence: 'Urinary incontinence',
+      bowel_function: 'Bowel function',
+      fecal_incontinence: 'Fecal incontinence',
+      perineum_condition: 'Perineum condition',
+      genital_tears: 'Genital tears',
+      ppd_screening: 'PPD screening',
+      bonding_with_baby: 'Bonding with baby',
+      substance_use: 'Substance use',
+      substance_use_confident: 'Substance use confident',
+      social_network: 'Social network',
+      hiv_catchup: 'HIV catch-up',
+      rpr_catchup: 'RPR catch-up',
+      fp_method_received: 'Family planning method received',
+      fp_method: 'Family planning method',
+      iron_folate: 'Iron/Folate',
+      advice_local_cooling: 'Advice local cooling',
+      advice_oral_analgesia: 'Advice oral analgesia',
+      advice_pharmacological_relief: 'Advice pharmacological relief',
+      advice_non_pharmacological_engorgement: 'Advice non-pharmacological engorgement',
+      advice_non_pharmacological_mastitis: 'Advice non-pharmacological mastitis',
+      advice_prevention_constipation: 'Advice prevention constipation',
+      advice_other_1: 'Other advice 1',
+      advice_other_2: 'Other advice 2',
+      advice_other_3: 'Other advice 3',
+      baby_danger_signs: 'Baby danger signs',
+      baby_danger_signs_list: 'Baby danger signs list',
+      baby_under_treatment: 'Baby under treatment',
+      baby_condition_stabilized: 'Baby condition stabilized',
+      baby_medications: 'Baby medications',
+      baby_medications_home: 'Baby medications home',
+      baby_temperature: 'Baby temperature',
+      baby_heart_rate: 'Baby heart rate',
+      baby_respirations: 'Baby respirations',
+      baby_weight: 'Baby weight',
+      baby_skin_colour: 'Baby skin colour',
+      baby_movement_tone: 'Baby movement and tone',
+      baby_cord_appearance: 'Baby cord appearance',
+      baby_abnormalities: 'Baby abnormalities',
+      baby_abnormalities_desc: 'Baby abnormalities description',
+      baby_passing_urine: 'Baby passing urine',
+      baby_passing_stool: 'Baby passing stool',
+      baby_eye_abnormalities: 'Baby eye abnormalities',
+      baby_hearing_impairment: 'Baby hearing impairment',
+      baby_hyperbilirubinaemia: 'Baby hyperbilirubinaemia',
+      baby_care_confident: 'Baby care confident',
+      baby_prevention_1: 'Baby prevention 1',
+      baby_prevention_2: 'Baby prevention 2',
+      baby_prevention_3: 'Baby prevention 3',
+      baby_prevention_4: 'Baby prevention 4',
+      baby_next_appointment_date: 'Baby next appointment date',
+      baby_healthcare_provider: 'Baby healthcare provider',
+      baby_discharge_form_sign: 'Baby discharge form sign'
     };
-    const show = (m, t = "info") => {
-      if (!fb) return;
-      const cls = t === "success" ? "text-success" : (t === "danger" ? "text-danger" : "text-muted");
-      fb.innerHTML = `<span class="${cls}">${m}</span>`;
-      clearTimeout(show._t);
-      show._t = setTimeout(() => fb.innerHTML = "", 3000);
+
+    function showToast(msg, variant = 'success') {
+      const color = variant === 'success' ? 'text-bg-success' : (variant === 'warning' ? 'text-bg-warning' : 'text-bg-danger');
+      const wrap = document.createElement('div');
+      wrap.className = `toast ${color}`;
+      wrap.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body">${msg}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>`;
+      toastsEl.appendChild(wrap);
+      const t = new bootstrap.Toast(wrap, {
+        delay: 2200
+      });
+      t.show();
+      wrap.addEventListener('hidden.bs.toast', () => wrap.remove());
+    }
+
+    const showSavedBadge = () => {
+      saveBadge.classList.add('show');
+      setTimeout(() => saveBadge.classList.remove('show'), 700);
     };
 
-    function ctx() {
-      return {
-        client_id: document.getElementById("client_id")?.value || "",
-        service: document.getElementById("service")?.value || "",
-        record_date: document.getElementById("record_date")?.value || ""
-      };
-    }
+    async function saveField(field, value, prettyValue = null) {
+      const form = new FormData();
+      form.append('id', entryIdEl.value);
+      form.append('patient_id', document.getElementById('patient_id').value); // 🔑 add this
+      form.append('field', field);
+      form.append('value', value);
 
-    const LS_KEY = (cid, svc, date) => `maternity:sidebar:${cid}:${svc}:${date}`;
 
-    function saveLocal(data) {
-      const {
-        client_id,
-        service,
-        record_date
-      } = ctx();
-      if (!client_id) return;
-      localStorage.setItem(LS_KEY(client_id, service, record_date), JSON.stringify(data));
-    }
-
-    function loadLocal() {
-      const {
-        client_id,
-        service,
-        record_date
-      } = ctx();
-      if (!client_id) return null;
+      let res, text, data;
       try {
-        const raw = localStorage.getItem(LS_KEY(client_id, service, record_date));
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function getPayload() {
-      const {
-        client_id,
-        service,
-        record_date
-      } = ctx();
-      const fp = document.querySelector('input[name="family_planning"]:checked');
-      const ifc = document.querySelector('input[name="infant_feeding"]:checked');
-      return {
-        client_id,
-        service,
-        record_date,
-        family_planning: fp ? fp.value : null, // Y or N
-        infant_feeding: ifc ? ifc.value : null // AM or AA
-      };
-    }
-
-    function fill(data = {}) {
-      if (data.family_planning) {
-        document.querySelector(`input[name="family_planning"][value="${data.family_planning}"]`)?.click();
-      }
-      if (data.infant_feeding) {
-        document.querySelector(`input[name="infant_feeding"][value="${data.infant_feeding}"]`)?.click();
-      }
-    }
-
-    async function loadFromServer() {
-      const {
-        client_id,
-        service,
-        record_date
-      } = ctx();
-      if (!client_id) return null;
-      const url = `${API_GET}?client_id=${encodeURIComponent(client_id)}&service=${encodeURIComponent(service)}&record_date=${encodeURIComponent(record_date)}`;
-      try {
-        const res = await fetch(url, {
-          method: "GET"
+        res = await fetch(ENDPOINT, {
+          method: 'POST',
+          body: form
         });
-        const json = await res.json().catch(() => null);
-        if (res.ok && json?.success && json.data) return json.data;
-      } catch (e) {
-        /* ignore */ }
-      return null;
-    }
-
-    async function saveNow() {
-      const payload = getPayload();
-      if (!payload.client_id) return show("❌ Missing client id", "danger");
-      try {
-        const res = await fetch(API_SAVE, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        let data = null;
-        try {
-          data = JSON.parse(text);
-        } catch {}
-        if (res.ok && data?.success) {
-          saveLocal(payload);
-          show("✅ Saved", "success");
-        } else {
-          show("❌ " + (data?.message || text || "Save failed"), "danger");
+        if (!res.ok) {
+          text = await res.text();
+          showToast(`Save failed (${res.status}): ${text.slice(0, 120)}…`, 'danger');
+          return;
         }
-      } catch (e) {
-        console.error(e);
-        show("❌ Network error", "danger");
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!ct.includes('application/json')) {
+          text = await res.text();
+          showToast(`Non-JSON response: ${text.slice(0, 120)}…`, 'danger');
+          return;
+        }
+        data = await res.json();
+      } catch (err) {
+        showToast(`Network/parse error: ${err.message}`, 'danger');
+        return;
+      }
+
+      if (data && data.ok) {
+        if (data.id && !entryIdEl.value) entryIdEl.value = data.id;
+        const label = LABELS[field] || field;
+        const opText = data.op === 'insert' ? 'inserted' : 'updated';
+        const vText = (prettyValue ?? value);
+        const suffix = (vText !== '' && vText != null) ? ` → <strong>${vText}</strong>` : '';
+        showToast(`${label} ${opText} for record #${data.id}${suffix ? ' ' + suffix : ''}`, 'success');
+        showSavedBadge();
+      } else {
+        showToast(`Save failed: ${data && data.error ? data.error : 'Unknown error'}`, 'danger');
       }
     }
-    const saveDebounced = debounce(saveNow, 300);
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      // 1) Prefill from server, else local
-      const server = await loadFromServer();
-      if (server && (server.family_planning || server.infant_feeding)) {
-        fill(server);
+    // text/date/number/time/select → blur/change
+    document.querySelectorAll('.autosave').forEach(el => {
+      const handler = e => {
+        const field = e.target.dataset.field;
+        if (!field) return;
+        saveField(field, e.target.value);
+      };
+      if (['SELECT', 'INPUT'].includes(el.tagName)) {
+        el.addEventListener('change', handler);
       } else {
-        const local = loadLocal();
-        if (local) fill(local);
+        el.addEventListener('blur', handler);
       }
+    });
 
-      // 2) Auto-save on change
-      document.querySelectorAll('input[name="family_planning"], input[name="infant_feeding"]').forEach(el => {
-        el.addEventListener('change', saveDebounced);
+    // Checkboxes → change (send 1/blank)
+    document.querySelectorAll('.autochek').forEach(el => {
+      el.addEventListener('change', e => {
+        const field = e.target.dataset.field;
+        if (!field) return;
+        const value = e.target.checked ? '1' : '';
+        saveField(field, value, e.target.checked ? 'Yes' : 'No');
       });
     });
+
+
   })();
 </script>

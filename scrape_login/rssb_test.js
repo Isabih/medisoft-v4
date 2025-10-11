@@ -358,8 +358,8 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
               await page.waitForTimeout(1000);    
             } 
 
-      await page.waitForSelector('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');      
-      await page.click('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');  
+      await page.waitForSelector('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');      
+      await page.click('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');  
     // await page.waitForSelector('select[name="healthPractitionerId"]');    
     // await page.type('select[name="healthPractitionerId"]', nurse);    
     // await page.waitForTimeout(1000);    
@@ -752,8 +752,8 @@ async function run(cid,id,age,name,nurse,date,telephone,diag,consu,conso,lab,med
     await div1.$eval('button:nth-child(2)', p => p.click());
     await page.waitForTimeout(1000);         
      
-    await page.waitForSelector('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');
-    await page.click('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');
+    await page.waitForSelector('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');
+    await page.click('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');
     await page.waitForTimeout(1000);   
      
     let voucher=0;
