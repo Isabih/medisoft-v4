@@ -78,7 +78,7 @@
               <th>Date Enrollment</th>
               <th>Date Follow-up</th>
               <th>Glycemia</th>
-              <th rowspan="2">Glucose Test Method</th>
+              <th colspan="2">Glucose Test Method</th>
               <th>HbA1C</th>
               <th>Height</th>
               <th>Systole</th>
