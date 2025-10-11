@@ -3,7 +3,7 @@
 
 
 $pdo = (new Database())->connect();
-$patient_id = $_GET['patient_id'] ?? null;
+$patient_id = $_GET['client_id'] ?? null;
 
 $entry = [];
 if ($patient_id) {

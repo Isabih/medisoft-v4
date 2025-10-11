@@ -215,36 +215,6 @@ include 'php/fun-opd.php';
               </button>
 
               <br />
-
-              <!-- Family Planning (auto-save + auto-fill) -->
-              <div class="form-group">
-                <label class="radio-group-label">
-                  Méthode de Planification familiale reçue / Family planning method received (Y/N)
-                </label>
-                <div class="radio-container">
-                  <label class="radio-option">
-                    <input type="radio" name="family_planning" value="Y" required> Yes
-                  </label>
-                  <label class="radio-option">
-                    <input type="radio" name="family_planning" value="N" required> No
-                  </label>
-                </div>
-              </div>
-
-              <!-- Infant Feeding Choice (auto-save + auto-fill) -->
-              <div class="form-group">
-                <label class="radio-group-label">
-                  Alimentation du bébé choisie (AM/AA) / Infant screening choice
-                </label>
-                <div class="radio-container">
-                  <label class="radio-option">
-                    <input type="radio" name="infant_screening" value="AM" required> Breastscreening
-                  </label>
-                  <label class="radio-option">
-                    <input type="radio" name="infant_screening" value="AA" required> Formula Feeding
-                  </label>
-                </div>
-              </div>
               <button class="nav-link mb-1" id="v-supportive-care-tab" data-bs-toggle="pill"
                 data-bs-target="#v-supportive-care" type="button" role="tab" aria-controls="v-supportive-care" aria-selected="false">
                 Labour Care
@@ -279,6 +249,9 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include '../labour-guide/pph_diagnostic.php' ?></section>
               </div>
 
+              <div class="tab-pane fade" id="v-labor" role="tabpanel" aria-labelledby="v-labor-tab" style="height: auto;">
+                <section class="questions"><?php include __DIR__ . '/../labour-guide/woman.php' ?></section>
+              </div>
               <div class="tab-pane fade" id="v-woman" role="tabpanel" aria-labelledby="v-woman-tab" style="height: auto;">
                 <section class="questions"><?php include __DIR__ . '/../labour-guide/woman.php' ?></section>
               </div>
@@ -303,12 +276,11 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include './baby_dashboard.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-supportive-care" role="tabpanel" aria-labelledby="v-supportive-care-tab" style="height: auto;">
-                <section class="questions"><?php include '../labour-guide/labour_table.php' ?></section>
+                <section class="questions"><?php //include '../labour-guide/labour_table.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-baby-care" role="tabpanel" aria-labelledby="v-baby-care-tab" style="height: auto;">
-                <section class="questions"><?php include '../labour-guide/labour_summary.php' ?></section>
+                <section class="questions"><?php //include '../labour-guide/labour_summary.php' ?></section>
               </div>
-
               <div class="border border-danger mt-5 shadow rounded">
                 <?php require_once __DIR__ . '/../app/views/manage_invoice.php'; ?>
               </div>
