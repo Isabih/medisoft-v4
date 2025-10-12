@@ -294,9 +294,31 @@ include __DIR__ . '/php/fun-opd.php';
 							aria-controls="v-pregnant-woman2" aria-selected="false">considaration of pregancy</button>
 
 
+							<button class="nav-link mb-1" id="v-1st-trimester-tab" data-bs-toggle="pill"
+							data-bs-target="#v-1st-trimester" type="button" role="tab"
+							aria-controls="v-1st-trimester" aria-selected="false">1st trimester</button>
+
+
+<button class="nav-link mb-1" id="v-2nd-trimester-tab" data-bs-toggle="pill"
+							data-bs-target="#v-2nd-trimester" type="button" role="tab"
+							aria-controls="v-2nd-trimester" aria-selected="false">2nd trimester</button>
+
+
+
 							<button class="nav-link mb-1" id="v-measures-tab" data-bs-toggle="pill"
 							data-bs-target="#v-measures" type="button" role="tab"
 							aria-controls="v-measures" aria-selected="false">Preventive Measures</button>
+
+
+<button class="nav-link mb-1" id="v-lab-tab" data-bs-toggle="pill"
+							data-bs-target="#v-lab" type="button" role="tab"
+							aria-controls="v-lab" aria-selected="false">laboratory test</button>
+
+
+<button class="nav-link mb-1" id="v-support-tab" data-bs-toggle="pill"
+							data-bs-target="#v-support" type="button" role="tab"
+							aria-controls="v-support" aria-selected="false">support</button>
+
 
 
 						<div class="nav-link mb-1">
@@ -373,6 +395,22 @@ include __DIR__ . '/php/fun-opd.php';
 							aria-labelledby="v-pregnant-woman2-tab" style="height: 320px;">
 							<?php
 							require_once __DIR__ . '/components/pregnant_woman2.php'; ?>
+						</div>
+						
+						
+<div class="tab-pane fade" id="v-1st-trimester" role="tabpanel"
+							aria-labelledby="v-1st-trimester-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/1st_trimester.php'; ?>
+						</div>	
+
+
+
+						
+<div class="tab-pane fade" id="v-2nd-trimester" role="tabpanel"
+							aria-labelledby="v-2nd-trimester-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/2nd_trimester.php'; ?>
 						</div>	
 
 						
@@ -381,6 +419,19 @@ include __DIR__ . '/php/fun-opd.php';
 							<?php
 							require_once __DIR__ . '/components/measures.php'; ?>
 						</div>	
+
+						<div class="tab-pane fade" id="v-lab" role="tabpanel"
+							aria-labelledby="v-lab-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/laboratory_test.php'; ?>
+						</div>	
+
+<div class="tab-pane fade" id="v-support" role="tabpanel"
+							aria-labelledby="v-support-tab" style="height: 320px;">
+							<?php
+							require_once __DIR__ . '/components/support.php'; ?>
+						</div>	
+
 
 
 						<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
