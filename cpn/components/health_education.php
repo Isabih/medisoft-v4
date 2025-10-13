@@ -28,14 +28,15 @@ error_reporting(E_ALL);
             margin-top: 15px;
             font-weight: bold;
         }
+       
     </style>
 </head>
 
 <body>
 
-    <div class="container my-5">
+    <div class="container my-1">
         <div class="card shadow">
-            <div class="card-header bg-primary text-white">
+            <div class="card-header">
                 <h4 class="mb-0">Health & Supportive Care Checklist</h4>
             </div>
             <div class="card-body">
