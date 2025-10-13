@@ -27,9 +27,6 @@ select.form-control, input.form-control { font-size: 0.7rem; padding: 2px 4px; }
     <?php
     echo "<div class='card-header'>Baseline Laboratory Test</div>";
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        echo "<div class='alert alert-success p-2 mb-2'>✅ Baseline Laboratory Test Saved Successfully!</div>";
-    }
 
     echo "<div class='scrollable-section'>";
     echo "<form method='POST'>";
@@ -130,7 +127,7 @@ select.form-control, input.form-control { font-size: 0.7rem; padding: 2px 4px; }
     foreach($blood_groups as $bg){ echo "<option>$bg</option>"; }
     echo "</select></div>";
 
-    echo "<button type='submit' class='btn btn-primary btn-sm mt-2'>Save Test Results</button>";
+   
     echo "</form></div>";
     ?>
 </div>

@@ -16,10 +16,7 @@ error_reporting(E_ALL);
             padding: 20px;
         }
 
-        .card {
-            border-radius: 0.75rem;
-        }
-
+       
         .table th,
         .table td {
             vertical-align: middle;
@@ -36,12 +33,12 @@ error_reporting(E_ALL);
 
     <div class="container">
         <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
+            <div class="card-header">
                 <h5 class="mb-0">Preventive Measures</h5>
             </div>
             <div class="card-body">
                 <form id="preventiveChecklist">
-                    <table class="table table-bordered table-hover">
+                    <table class="table table-bordered ">
                         <thead class="thead-light">
                             <tr>
                                 <th>Number of Contacts</th>
@@ -87,10 +84,7 @@ error_reporting(E_ALL);
                             ?>
                         </tbody>
                     </table>
-                    <div class="text-right">
-                        <button type="submit" class="btn btn-success">Save Checklist</button>
-                        <button type="reset" class="btn btn-secondary">Clear</button>
-                    </div>
+                   
                 </form>
             </div>
         </div>
@@ -98,32 +92,6 @@ error_reporting(E_ALL);
 
 </body>
 
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const form = document.getElementById("preventiveChecklist");
 
-        form.addEventListener("submit", e => {
-            e.preventDefault();
-            const data = {};
-
-            // Collect radio button values
-            form.querySelectorAll("input[type=radio]").forEach(radio => {
-                if (radio.checked) {
-                    data[radio.name] = radio.value;
-                }
-            });
-
-            // Collect text input values
-            form.querySelectorAll("input[type=text]").forEach(input => {
-                if(input.value.trim() !== '') {
-                    data[input.name] = input.value;
-                }
-            });
-
-            console.log("Preventive Measures data:", data);
-            alert("✅ Checklist data logged to console.");
-        });
-    });
-</script>
 
 </html>

@@ -3,11 +3,6 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// Handle form submission
-$submitted = $_SERVER['REQUEST_METHOD'] === 'POST';
-if ($submitted) {
-    echo "<div class='alert alert-success p-2 mb-2'>✅ Second & Third Trimester Report Saved!</div>";
-}
 
 // Dropdown options
 $preg_locations = ['Intrauterine', 'Ectopic', 'Not visualized'];
@@ -105,8 +100,8 @@ $fetal_presentations = ['Cephalic','Breech','Transverse','Oblique'];
               </div>";
     echo "</div>";
 
-    // Submit button
-    echo "<button type='submit' class='btn btn-primary btn-sm mt-2'>Save Report</button>";
+  
+   
     ?>
 
     </form>
