@@ -190,7 +190,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-pregnancy" type="button" role="tab" aria-controls="v-pregnancy" aria-selected="false">
                 Term Of Pregnancy
               </button>
-              -->
+              
               <button class="nav-link mb-1" id="v-pph-tab" data-bs-toggle="pill" data-bs-target="#v-pph" type="button" role="tab" aria-controls="v-pph" aria-selected="false">
                 PPH Diagnostic
               </button>
