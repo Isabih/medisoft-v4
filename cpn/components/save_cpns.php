@@ -1,0 +1,91 @@
+<?php
+header('Content-Type: application/json');
+require __DIR__ . '/../../link2.php';
+
+try {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        echo json_encode(['ok' => false, 'error' => 'Invalid request method']);
+        exit;
+    }
+
+    $db = (new Database())->connect();
+
+    $allowed = [
+        'client_id',
+        'surgical_history',
+        'gyne_history',
+        'current_meds',
+        'current_meds_list',
+        'diabetes_history',
+        'current_diabetes_med',
+        'specified_diabetes_med',
+        'current_hypertension',
+        'current_hypertension_med',
+        'specified_hypertension_med',
+        'history_lung_disease',
+        'medical_allergies',
+        'history_kidney_problems',
+        'alcohol_consumption',
+        'diagnosed_mental_illness',
+        'heart_disease_history',
+        'clarified_heart_disease',
+        'tabacco_use'
+    ];
+
+    $client_id = isset($_POST['client_id']) ? trim($_POST['client_id']) : '';
+    $field = isset($_POST['field']) ? trim($_POST['field']) : '';
+    $value = array_key_exists('value', $_POST) ? trim((string)$_POST['value']) : '';
+
+    if ($client_id === '') {
+        echo json_encode(['ok' => false, 'error' => 'Missing client ID']);
+        exit;
+    }
+
+    if ($field === '' || !in_array($field, $allowed, true)) {
+        echo json_encode(['ok' => false, 'error' => 'Invalid field']);
+        exit;
+    }
+
+    // Normalize radio buttons (Yes/No → Y/N)
+    if (in_array($value, ['Yes', 'No'], true)) {
+        $value = ($value === 'Yes') ? 'Y' : 'N';
+    }
+
+    // Check if record exists for this client
+    $stmt = $db->prepare("SELECT id FROM cpns WHERE client_id = :cid LIMIT 1");
+    $stmt->execute([':cid' => $client_id]);
+    $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($existing) {
+        // UPDATE existing record
+        $sql = "UPDATE cpns SET `$field` = :val WHERE client_id = :cid";
+        $stmt = $db->prepare($sql);
+        $stmt->bindValue(':val', $value);
+        $stmt->bindValue(':cid', $client_id);
+        $stmt->execute();
+
+        echo json_encode(['ok' => true, 'id' => (int)$existing['id'], 'op' => 'update']);
+        exit;
+    } else {
+        // INSERT client_id only first
+        $stmt = $db->prepare("INSERT INTO cpns (client_id) VALUES (:cid)");
+        $stmt->execute([':cid' => $client_id]);
+
+        $newId = (int)$db->lastInsertId();
+
+        // Now update the field if it's not client_id itself
+        if ($field !== 'client_id') {
+            $sql = "UPDATE cpns SET `$field` = :val WHERE client_id = :cid";
+            $stmt = $db->prepare($sql);
+            $stmt->bindValue(':val', $value);
+            $stmt->bindValue(':cid', $client_id);
+            $stmt->execute();
+        }
+
+        echo json_encode(['ok' => true, 'id' => $newId, 'op' => 'insert']);
+        exit;
+    }
+} catch (Throwable $e) {
+    echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+    exit;
+}
