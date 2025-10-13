@@ -72,6 +72,13 @@ include __DIR__ . '/php/fun-opd.php';
 			background-attachment: fixed;
 			font-family: 'Arial', sans-serif;
 		}
+
+		.input_vitals {
+			width: 55px;
+			padding: 2px;
+			border-radius: 5px;
+			border: 1px solid #92f;
+		}
 	</style>
 	<script>
 		const base_url = "<?= BASE_URL ?>";
@@ -95,126 +102,96 @@ include __DIR__ . '/php/fun-opd.php';
 						?>
 					</div>
 					<div class="col-md-12 rounded" style="background-color: #6be3e9;">
-						<label class="my-1 h6 bg-light border border-light p-2 rounded">
-							Zone:
-							<input type="radio" name="zone_selection" id="pcm39"
-								onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-							HZ:
-							<input type="radio" name="zone_selection" id="pcm40"
-								onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-							HD:
-							<input type="radio" name="zone_selection" id="pcm41"
-								onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-							<script>
-								// Function to update zone selection via API.
-								function updateZoneSelection(selectedValue, date, client, service) {
-									$.ajax({
-										url: base_url + "../APIs/opd/updateZoneSelection.php",
-										type: "GET",
-										data: "value=" + selectedValue +
-											"&date=" + date +
-											"&client=" + client +
-											"&service=" + service +
-											"&type=radio",
-										success: function(response) {
-											console.log("Zone selection updated: " + response.message);
-										},
-										error: function(jXHR, textStatus, errorThrown) {
-											alert("Error updating zone selection: " + errorThrown);
-										}
-									});
-								}
-
-								// On page load, retrieve the existing zone selection and pre-check the radio button.
-								$(document).ready(function() {
-									$.ajax({
-										url: base_url + "../APIs/opd/updateZoneSelection.php",
-										type: "GET",
-										data: "action=get" +
-											"&date=" + "<?= $date_opd ?>" +
-											"&client=" + "<?= $code ?>" +
-											"&service=" + "<?= $service ?>",
-										success: function(response) {
-											if (response.status === 'success' && response
-												.selected !== null) {
-												$("input[name='zone_selection'][id='pcm" + response
-													.selected + "']").prop("checked", true);
+						<div class="row my-1 h6 bg-light border border-light p-2 rounded">
+							<?php include 'zone.php'; ?>
+							<div class="col-md-1 py-2 pl-4">
+								NC:
+								<input type="radio" name="nac_selection" id="pcm2"
+									onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+								AC:
+								<input type="radio" name="nac_selection" id="pcm3"
+									onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+								<script>
+									// Function to update NAC selection via API.
+									function updateNACSelection(selectedValue, date, client, service) {
+										$.ajax({
+											url: base_url + "APIs/opd/updateNACSelection.php",
+											type: "GET",
+											data: "value=" + selectedValue +
+												"&date=" + date +
+												"&client=" + client +
+												"&service=" + service +
+												"&type=radio",
+											success: function (response) {
+												console.log("NAC selection updated: " + response.message);
+											},
+											error: function (jXHR, textStatus, errorThrown) {
+												alert("Error updating NAC selection: " + errorThrown);
 											}
-										},
-										error: function(jXHR, textStatus, errorThrown) {
-											console.log("Error retrieving zone selection: " +
-												errorThrown);
-										}
-									});
-								});
-							</script>
-							,&nbsp;&nbsp;
-							Poids:
-							<?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-							NC:
-							<input type="radio" name="nac_selection" id="pcm2"
-								onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-							AC:
-							<input type="radio" name="nac_selection" id="pcm3"
-								onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-							<script>
-								// Function to update NAC selection via API.
-								function updateNACSelection(selectedValue, date, client, service) {
-									$.ajax({
-										url: base_url + "../APIs/opd/updateNACSelection.php",
-										type: "GET",
-										data: "value=" + selectedValue +
-											"&date=" + date +
-											"&client=" + client +
-											"&service=" + service +
-											"&type=radio",
-										success: function(response) {
-											console.log("NAC selection updated: " + response.message);
-										},
-										error: function(jXHR, textStatus, errorThrown) {
-											alert("Error updating NAC selection: " + errorThrown);
-										}
-									});
-								}
+										});
+									}
 
-								// On page load, retrieve the existing NAC selection and pre-check the radio button.
-								$(document).ready(function() {
-									$.ajax({
-										url: base_url + "../APIs/opd/updateNACSelection.php",
-										type: "GET",
-										data: "action=get" +
-											"&date=" + "<?= $date_opd ?>" +
-											"&client=" + "<?= $code ?>" +
-											"&service=" + "<?= $service ?>",
-										success: function(response) {
-											if (response.status === 'success' && response
-												.selected !== null) {
-												$("input[name='nac_selection'][id='pcm" + response
-													.selected + "']").prop("checked", true);
+									// On page load, retrieve the existing NAC selection and pre-check the radio button.
+									$(document).ready(function () {
+										$.ajax({
+											url: base_url + "APIs/opd/updateNACSelection.php",
+											type: "GET",
+											data: "action=get" +
+												"&date=" + "<?= $date_opd ?>" +
+												"&client=" + "<?= $code ?>" +
+												"&service=" + "<?= $service ?>",
+											success: function (response) {
+												if (response.status === 'success' && response
+													.selected !== null) {
+													$("input[name='nac_selection'][id='pcm" + response
+														.selected + "']").prop("checked", true);
+												}
+											},
+											error: function (jXHR, textStatus, errorThrown) {
+												console.log("Error retrieving NAC selection: " +
+													errorThrown);
 											}
-										},
-										error: function(jXHR, textStatus, errorThrown) {
-											console.log("Error retrieving NAC selection: " +
-												errorThrown);
-										}
+										});
 									});
-								});
-							</script>
-							,&nbsp;&nbsp;
-							Taille:
-							<?= input_box($link, 8, $code, $date, 45, $service); ?>,
-							Temperature:
-							<?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-							Tension:
-							<?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-							?>&nbsp;,
-							Oxygen:
-							<?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-							Transferée par CHW:
-							Oui
-							<?= check_box($link, 1, '', $code, $date, $service); ?>
-							</form>
-						</label>
+								</script>
+							</div>
+							<?php include 'input_vitals.php'; ?>
+							<div class="col-md-2 py-2 pl-4">
+								Transferée par CHW:
+								Oui
+								<input type="checkbox" id="chwCheckbox" onchange="updateChwTransfer(this.checked)" />
+								<script>
+									function updateChwTransfer(checked) {
+										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+											value: checked ? 1 : 0,
+											client: clientId,
+											service: serviceId,
+											date: date
+										}, function (response) {
+											console.log("CHW transfer updated:", response);
+										});
+									}
+
+									function fetchChwTransfer() {
+										$.get(base_url + `APIs/pcm/updateChwTransfer.php`, {
+											action: 'get',
+											client: clientId,
+											service: serviceId,
+											date: date
+										}, function (response) {
+											if (response.status === 'success') {
+												document.getElementById('chwCheckbox').checked = response.chwTransfer;
+											}
+										});
+									}
+
+									$(document).ready(function () {
+										fetchChwTransfer();
+									});
+								</script>
+
+							</div>
+						</div>
 					</div>
 					<div class="m-2" style="width:85% !important;">
 						<?php include __DIR__ . '/./plaintes.php' ?>
@@ -244,12 +221,13 @@ include __DIR__ . '/php/fun-opd.php';
 							?>
 						</div>
 						<div class="col-md-9 d-flex justify-content-end flex-wrap">
-							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History (RHIE)</button>
+							<button class="btn btn-primary position-relative m-2" onclick="openPopup()">Patient History
+								(RHIE)</button>
 							<a href="../form_copy_nurse.php?client_id=<?= $code ?>&date=<?= $date ?>" target="_blank"
 								class="btn btn-secondary position-relative m-2">
 								Fiche MUSA
 							</a>
-								<a href="../../cpn/fiche.php?client_id=<?= $code ?>date=<?= $date ?>" target="_blank"
+							<a href="../../cpn/fiche.php?client_id=<?= $code ?>date=<?= $date ?>" target="_blank"
 								class="btn btn-secondary position-relative m-2">
 								Fiche du cpn
 							</a>
@@ -267,8 +245,8 @@ include __DIR__ . '/php/fun-opd.php';
 				</div>
 				<div class="col-md-12 mt-1 mx-1 ">
 					<div class="d-flex align-items-start">
-						<div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab"
-							role="tablist" aria-orientation="vertical" style="width: 20%;">
+						<div class="nav flex-column nav-pills me-3 bg-white p-3 rounded" id="v-pills-tab" role="tablist"
+							aria-orientation="vertical" style="width: 20%;">
 							<div class="nav-link mb-1 p-2 text-center"><?php was_here(); ?></div>
 
 							<button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
@@ -309,8 +287,7 @@ include __DIR__ . '/php/fun-opd.php';
 								Observation</button>
 						</div>
 
-						<div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent"
-							style="width: 80%;">
+						<div class="tab-content ml-3 bg-white p-2 rounded" id="v-pills-tabContent" style="width: 80%;">
 							<div class="tab-pane fade show mr-5 active" id="v-pills-home" role="tabpanel"
 								aria-labelledby="v-pills-home-tab">
 								<?php
@@ -320,12 +297,12 @@ include __DIR__ . '/php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName1Div" role="tabpanel"
 								aria-labelledby="v-GroupName1Div-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/obstretic_history.php';     ?>
+								require_once __DIR__ . '/components/obstretic_history.php'; ?>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName2Div" role="tabpanel"
 								aria-labelledby="v-GroupName2Div-tab" style="height: 320px;"> <br>
 								<?php
-								require_once __DIR__ . '/components/accompaniment.php';   ?>
+								require_once __DIR__ . '/components/accompaniment.php'; ?>
 							</div>
 							<div class="tab-pane fade" id="v-GroupName3Div" role="tabpanel"
 								aria-labelledby="v-GroupName3Div-tab" style="height: 500px;"> <br>
@@ -336,7 +313,7 @@ include __DIR__ . '/php/fun-opd.php';
 							<div class="tab-pane fade" id="v-GroupName5Div" role="tabpanel"
 								aria-labelledby="v-GroupName5Div-tab" style="height: 320px;">
 								<?php
-								require_once __DIR__ . '/components/ppfp_counselling.php';  ?>
+								require_once __DIR__ . '/components/ppfp_counselling.php'; ?>
 							</div>
 
 							<div class="tab-pane fade" id="v-GroupName6Div" role="tabpanel"
@@ -372,7 +349,7 @@ include __DIR__ . '/php/fun-opd.php';
 <script src="../app/views/js/manage_orders.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-	document.addEventListener('DOMContentLoaded', function() {
+	document.addEventListener('DOMContentLoaded', function () {
 		const tabButtons = document.querySelectorAll('#v-pills-tab button');
 		const tabContent = document.getElementById('v-pills-tabContent');
 		const urlParams = new URLSearchParams(window.location.search);
@@ -425,7 +402,7 @@ include __DIR__ . '/php/fun-opd.php';
 
 		// Add event listener for tab clicks
 		tabButtons.forEach(button => {
-			button.addEventListener('click', function() {
+			button.addEventListener('click', function () {
 				const targetTabId = this.getAttribute('data-bs-target').substring(1); // remove #
 				localStorage.setItem('activeTabId', targetTabId);
 			});
