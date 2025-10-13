@@ -1,7 +1,16 @@
 <?php
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+
+$client_id = $_GET['client_id'] ?? '';
+$db = (new Database())->connect();
+$entry = [];
+
+if ($client_id) {
+    $stmt = $db->prepare("SELECT * FROM cpns WHERE client_id = :cid LIMIT 1");
+    $stmt->execute([':cid' => $client_id]);
+    $entry = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -80,17 +89,16 @@ error_reporting(E_ALL);
     </style>
 </head>
 
-<body>
+
+<body> 
 
     <div class="card">
         <?php
         echo "<div class='card-header'>Baseline Laboratory Test</div>";
-
-
         echo "<div class='scrollable-section'>";
-        echo "<form method='POST'>";
+        echo "<form method='POST' id='baselineLabForm'>";
+        echo "<input type='hidden' name='client_id' value='" . htmlspecialchars($client_id) . "'>";
 
-        // 1. Rapid Tests
         $rapid_tests = ['RPR', 'HIV', 'Cytomegalovirus', 'Rubella', 'Hepatitis B', 'Hepatitis C', 'Toxoplasmosis'];
         $rapid_options = ['' => '-- Select --', 'Positive' => 'Positive', 'Negative' => 'Negative', 'Invalid' => 'Invalid', 'Not Done' => 'Not Done'];
 
@@ -98,112 +106,197 @@ error_reporting(E_ALL);
         echo "<div class='form-inline-group'>";
         foreach ($rapid_tests as $test) {
             $name = strtolower(str_replace(' ', '_', $test));
-            echo "<div class='form-group'><label style='font-size:0.7rem;'>$test</label>";
-            echo "<select name='$name' class='form-control form-control-sm' required>";
+            $saved_value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label style='font-size:0.7rem;'>$test</label>";
+            echo "<select name='$name' class='form-control form-control-sm'>";
             foreach ($rapid_options as $val => $text) {
-                echo "<option value='$val'>$text</option>";
+                $selected = ($saved_value === $val) ? ' selected' : '';
+                echo "<option value='" . htmlspecialchars($val) . "'$selected>$text</option>";
             }
             echo "</select></div>";
         }
         echo "</div>";
 
-        // 2. Urine protein
         echo "<div class='section-title'>2. Rapid Test for Urine Protein</div>";
-        $urine_options = ['' => '-- Select --', 'Negative' => 'Negative', 'Trace' => 'Trace', 'Positive + (30 mg/dL)' => 'Positive + (30 mg/dL)', 'Positive + (100 mg/dL)' => 'Positive + (100 mg/dL)', 'Positive + (300 mg/dL)' => 'Positive + (300 mg/dL)', 'Positive + (≥ 2000 mg/dL)' => 'Positive + (≥ 2000 mg/dL)'];
-        echo "<div class='form-group'><label>Result</label><select name='urine_protein' class='form-control form-control-sm' required>";
+        $urine_options = [
+            '' => '-- Select --',
+            'Negative' => 'Negative',
+            'Trace' => 'Trace',
+            'Positive + (30 mg/dL)' => 'Positive + (30 mg/dL)',
+            'Positive + (100 mg/dL)' => 'Positive + (100 mg/dL)',
+            'Positive + (300 mg/dL)' => 'Positive + (300 mg/dL)',
+            'Positive + (≥ 2000 mg/dL)' => 'Positive + (≥ 2000 mg/dL)'
+        ];
+        $saved_value = $entry['urine_protein'] ?? '';
+        echo "<div class='form-group'>";
+        echo "<label>Result</label>";
+        echo "<select name='urine_protein' class='form-control form-control-sm'>";
         foreach ($urine_options as $val => $text) {
-            echo "<option value='$val'>$text</option>";
+            $selected = ($saved_value === $val) ? ' selected' : '';
+            echo "<option value='" . htmlspecialchars($val) . "'$selected>$text</option>";
         }
         echo "</select></div>";
 
-        // 3. Random Blood Glucose
+        $value = $entry['random_glucose'] ?? '';
         echo "<div class='section-title'>3. Random Blood Glucose (mg/dL)</div>";
-        echo "<div class='form-group'><input type='number' step='0.1' name='random_glucose' class='form-control form-control-sm' placeholder='e.g., 95 mg/dL'></div>";
+        echo "<div class='form-group'>";
+        echo "<input type='number' step='0.1' name='random_glucose' class='form-control form-control-sm' placeholder='e.g., 95 mg/dL' value='" . htmlspecialchars($value) . "'>";
+        echo "</div>";
 
-        // 4. Liver Function
         $liver = ['ASAT', 'ALAT'];
         echo "<div class='section-title'>4. Liver Function Test</div>";
         echo "<div class='form-inline-group'>";
         foreach ($liver as $l) {
             $name = strtolower($l);
-            echo "<div class='form-group'><label>$l</label><input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='U/L'></div>";
+            $value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label>$l</label>";
+            echo "<input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='U/L' value='" . htmlspecialchars($value) . "'>";
+            echo "</div>";
         }
         echo "</div>";
 
-        // 5. Renal Function
         $renal = ['Urea', 'Creatinine'];
         echo "<div class='section-title'>5. Renal Function Tests</div>";
         echo "<div class='form-inline-group'>";
         foreach ($renal as $r) {
             $name = strtolower($r);
-            echo "<div class='form-group'><label>$r</label><input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='mg/dL'></div>";
+            $value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label>$r</label>";
+            echo "<input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='mg/dL' value='" . htmlspecialchars($value) . "'>";
+            echo "</div>";
         }
         echo "</div>";
 
-        // 6. Minerals
         $minerals = ['Iron', 'Zinc', 'Magnesium', 'Copper', 'Iodine'];
         echo "<div class='section-title'>6. Minerals</div>";
         echo "<div class='form-inline-group'>";
         foreach ($minerals as $m) {
             $name = strtolower($m);
-            echo "<div class='form-group'><label>$m</label><input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value'></div>";
+            $value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label>$m</label>";
+            echo "<input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value' value='" . htmlspecialchars($value) . "'>";
+            echo "</div>";
         }
         echo "</div>";
 
-        // 7. Vitamins
         $vitamins = ['Vitamin A', 'Vitamin D3', 'Vitamin E', 'Vitamin B1', 'Vitamin B3', 'Vitamin B6', 'Vitamin B9', 'Vitamin B12', 'Vitamin C'];
         echo "<div class='section-title'>7. Vitamins</div>";
         echo "<div class='form-inline-group'>";
         foreach ($vitamins as $v) {
             $name = strtolower(str_replace(' ', '_', $v));
-            echo "<div class='form-group'><label>$v</label><input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value'></div>";
+            $value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label>$v</label>";
+            echo "<input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value' value='" . htmlspecialchars($value) . "'>";
+            echo "</div>";
         }
         echo "</div>";
 
-        // 8. Full Blood Count
-        $fbc = [
-            'Red Blood Cell Count',
-            'White Blood Cell Count',
-            'Hemoglobin',
-            'Hematocrit',
-            'Platelet Count',
-            'Neutrophils',
-            'Lymphocytes'
-        ];
-
+        $fbc = ['Red Blood Cell Count', 'White Blood Cell Count', 'Hemoglobin', 'Hematocrit', 'Platelet Count', 'Neutrophils', 'Lymphocytes'];
         echo "<div class='section-title'>8. Full Blood Count</div>";
         echo "<div class='form-inline-group'>";
         foreach ($fbc as $f) {
             $name = strtolower(str_replace(' ', '_', $f));
-            echo "<div class='form-group'><label>$f</label><input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value'></div>";
+            $value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label>$f</label>";
+            echo "<input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value' value='" . htmlspecialchars($value) . "'>";
+            echo "</div>";
         }
         echo "</div>";
 
-        // 9. Thyroid
         $thyroid = ['Thyroid Stimulating Hormone (TSH)', 'Thyroxine (T4)', 'Triiodothyronine (T3)'];
         echo "<div class='section-title'>9. Thyroid Function Test</div>";
         echo "<div class='form-inline-group'>";
         foreach ($thyroid as $t) {
-            $name = strtolower(str_replace([' ', '(', ')'], '_', $t));
-            echo "<div class='form-group'><label>$t</label><input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value'></div>";
+            $name = strtolower(preg_replace('/[ ()]+/', '_', $t));
+            $name = rtrim($name, '_');
+            $value = $entry[$name] ?? '';
+            echo "<div class='form-group'>";
+            echo "<label>$t</label>";
+            echo "<input type='number' step='0.1' name='$name' class='form-control form-control-sm' placeholder='Enter value' value='" . htmlspecialchars($value) . "'>";
+            echo "</div>";
         }
         echo "</div>";
 
-        // 10. Blood group
         $blood_groups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+        $saved_value = $entry['blood_group'] ?? '';
         echo "<div class='section-title'>10. Blood Group</div>";
-        echo "<div class='form-group'><select name='blood_group' class='form-control form-control-sm' required>";
+        echo "<div class='form-group'>";
+        echo "<label>Blood Group</label>";
+        echo "<select name='blood_group' class='form-control form-control-sm'>";
         echo "<option value=''>-- Select Blood Group --</option>";
         foreach ($blood_groups as $bg) {
-            echo "<option>$bg</option>";
+            $selected = ($saved_value === $bg) ? ' selected' : '';
+            echo "<option value='$bg'$selected>$bg</option>";
         }
         echo "</select></div>";
 
-
-        echo "</form></div>";
+        echo "</form>";
+        echo "</div>"; 
         ?>
     </div>
-
 </body>
 
+
 </html>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("baselineLabForm");
+        const clientIdInput = form.querySelector("[name='client_id']");
+        if (!clientIdInput) {
+            console.error("client_id input not found");
+            return;
+        }
+        const clientId = clientIdInput.value;
+
+        // Optional: show save status next to each field
+        const showStatus = (field, status) => {
+            const existing = document.querySelector(`.save-status[data-field='${field}']`);
+            if (existing) {
+                existing.textContent = status;
+            }
+        };
+
+        form.querySelectorAll("input, select").forEach(input => {
+            input.addEventListener("change", () => {
+                const field = input.name;
+                if (!field || !clientId) return;
+
+                const value = input.type === 'radio'
+                    ? form.querySelector(`input[name='${field}']:checked`)?.value || ''
+                    : input.value;
+
+                showStatus(field, "⏳"); // optional loading indicator
+
+                const formData = new FormData();
+                formData.append("client_id", clientId);
+                formData.append("field", field);
+                formData.append("value", value);
+
+                fetch("../cpn/components/save_cpns.php", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(res => res.json())
+                    .then(response => {
+                        if (response.ok) {
+                            showStatus(field, "✔️");
+                            console.log(`Saved ${field}: ${value}`);
+                        } else {
+                            showStatus(field, "❌");
+                            console.error(`Failed to save ${field}: ${response.error}`);
+                        }
+                    })
+                    .catch(error => {
+                        showStatus(field, "❌");
+                        console.error("Fetch error:", error);
+                    });
+            });
+        });
+    });
+</script>
