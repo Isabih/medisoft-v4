@@ -2,10 +2,20 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
+
+// Fetch saved data
+$client_id = $_GET['client_id'] ?? '';
+$db = (new Database())->connect();
+$entry = [];
+
+if ($client_id) {
+    $stmt = $db->prepare("SELECT * FROM cpns WHERE client_id = :cid LIMIT 1");
+    $stmt->execute([':cid' => $client_id]);
+    $entry = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <title>Preventive Measures Checklist</title>
@@ -16,7 +26,6 @@ error_reporting(E_ALL);
             padding: 20px;
         }
 
-       
         .table th,
         .table td {
             vertical-align: middle;
@@ -28,70 +37,91 @@ error_reporting(E_ALL);
         }
     </style>
 </head>
-
 <body>
+<div class="container">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Preventive Measures</h5>
+        </div>
+        <div class="card-body">
+            <form id="preventiveChecklist">
+                <input type="hidden" name="client_id" value="<?= htmlspecialchars($client_id) ?>">
 
-    <div class="container">
-        <div class="card shadow-sm">
-            <div class="card-header">
-                <h5 class="mb-0">Preventive Measures</h5>
-            </div>
-            <div class="card-body">
-                <form id="preventiveChecklist">
-                    <table class="table table-bordered ">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>Number of Contacts</th>
-                                <th>Iron</th>
-                                <th>Mebendazole</th>
-                                <th>Tetanus & Diphtheria</th>
-                                <th>Calcium</th>
-                                <th> Mosquito Net</th>
-                                <th> Urinary Infection</th>
-                                <th>RDV</th>
-                                <th>Name of Health Provider</th>
-                                <th>Signature</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                <table class="table table-bordered">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Number of Contacts</th>
+                            <th>Iron</th>
+                            <th>Mebendazole</th>
+                            <th>Tetanus & Diphtheria</th>
+                            <th>Calcium</th>
+                            <th>Mosquito Net</th>
+                            <th>Urinary Infection</th>
+                            <th>RDV</th>
+                            <th>Name of Health Provider</th>
+                            <th>Signature</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <input type="radio" name="r1_contacts" value="1" <?= ($entry['r1_contacts'] ?? '') == '1' ? 'checked' : '' ?>> 1
+                                <input type="radio" name="r1_contacts" value="2" <?= ($entry['r1_contacts'] ?? '') == '2' ? 'checked' : '' ?>> 2
+                            </td>
                             <?php
-                            for ($i = 1; $i <= 1; $i++) { // Adjust number of rows as needed
-                                $rowId = "r" . $i;
-                                echo "<tr>";
-
-                                // Number of Contacts as radio buttons (1 or 2)
+                            $radios = ['r1_iron','r1_mebendazole','r1_td','r1_calcium','r1_mosquito','r1_urinary'];
+                            foreach ($radios as $field) {
+                                $value = $entry[$field] ?? '';
                                 echo "<td>";
-                                echo "<input type='radio' name='{$rowId}_contacts' value='1'> 1 ";
-                                echo "<input type='radio' name='{$rowId}_contacts' value='2'> 2";
+                                echo "<input type='radio' name='$field' value='Yes' " . ($value === 'Y' ? 'checked' : '') . "> Yes ";
+                                echo "<input type='radio' name='$field' value='No' " . ($value === 'N' ? 'checked' : '') . "> No";
                                 echo "</td>";
-
-                                // Preventive measures columns
-                                $columns = ['iron', 'mebendazole', 'td', 'calcium', 'mosquito', 'urinary'];
-                                foreach ($columns as $col) {
-                                    echo "<td>";
-                                    echo "<input type='radio' name='{$rowId}_{$col}' value='Yes'> Yes ";
-                                    echo "<input type='radio' name='{$rowId}_{$col}' value='No'> No";
-                                    echo "</td>";
-                                }
-
-                                // RDV, Provider, Signature
-                                echo "<td><input type='text' name='{$rowId}_rdv'></td>";
-                                echo "<td><input type='text' name='{$rowId}_provider'></td>";
-                                echo "<td><input type='text' name='{$rowId}_signature'></td>";
-
-                                echo "</tr>";
                             }
                             ?>
-                        </tbody>
-                    </table>
-                   
-                </form>
-            </div>
+                            <td><input type="text" name="r1_rdv" value="<?= htmlspecialchars($entry['r1_rdv'] ?? '') ?>"></td>
+                            <td><input type="text" name="r1_provider" value="<?= htmlspecialchars($entry['r1_provider'] ?? '') ?>"></td>
+                            <td><input type="text" name="r1_signature" value="<?= htmlspecialchars($entry['r1_signature'] ?? '') ?>"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </form>
         </div>
     </div>
+</div>
 
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("preventiveChecklist");
+        const client_id = form.querySelector("[name='client_id']").value;
+
+        form.querySelectorAll("input").forEach(input => {
+            input.addEventListener("change", () => {
+                const field = input.name;
+                const value = input.type === 'radio' ? form.querySelector(`input[name='${field}']:checked`)?.value : input.value;
+
+                if (!field || !client_id) return;
+
+                const data = new FormData();
+                data.append('field', field);
+                data.append('value', value);
+                data.append('client_id', client_id);
+
+                fetch('../cpn/components/save_cpns.php', {
+                    method: 'POST',
+                    body: data
+                })
+                .then(res => res.json())
+                .then(response => {
+                    if (!response.ok) {
+                        console.error('Save failed:', response.error);
+                    } else {
+                        console.log(`Saved ${field}: ${value}`);
+                    }
+                })
+                .catch(err => console.error('Fetch error:', err));
+            });
+        });
+    });
+</script>
 </body>
-
-
-
 </html>
