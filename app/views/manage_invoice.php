@@ -1,5 +1,5 @@
 
-<table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px;">
+<table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px; margin: top 12px;" >
 	<thead>
 		<tr bgcolor="#D2E9FF">
 			<th scope="col">Consultation</th>

@@ -63,22 +63,7 @@ error_reporting(E_ALL);
     <div class="card-header">Referral and Next Steps</div>
 
     <?php
-    // Success message
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        echo "<div class='alert alert-success p-2 mb-2'>✅ Referral and Next Steps Saved Successfully!</div>";
-
-        // Show submitted data (for debug/demo)
-        echo "<div class='p-2 mb-2' style='background:#fff;border-radius:5px;'>";
-        echo "<strong>Submitted Data:</strong><br>";
-        foreach ($_POST as $key => $value) {
-            if (is_array($value)) {
-                echo htmlspecialchars($key) . ": " . implode(', ', array_map('htmlspecialchars', $value)) . "<br>";
-            } else {
-                echo htmlspecialchars($key) . ": " . htmlspecialchars($value) . "<br>";
-            }
-        }
-        echo "</div>";
-    }
+   
 
     // Start form
     echo "<div class='scrollable-section'>";
@@ -131,8 +116,7 @@ error_reporting(E_ALL);
     }
     echo "</div></div>";
 
-    // Submit button
-    echo "<button type='submit' class='btn btn-primary btn-sm mt-2'>Save Referral Data</button>";
+  
 
     echo "</form>";
     echo "</div>";

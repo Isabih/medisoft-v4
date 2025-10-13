@@ -31,7 +31,7 @@ body { font-size: 0.8rem; background: #f8f9fa; }
 .questions { max-height: 250px; overflow-y: auto; margin-bottom: 10px; }
 .question-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 5px; }
 .radio-group { display: flex; gap: 10px; }
-input[type="text"] { width: 120px; font-size: 0.8rem; }
+input[type="text"] {  font-size: 0.8rem; }
 .table-container { max-height: 550px; overflow-y: auto; }
 table { font-size: 0.8rem; }
 </style>
@@ -39,7 +39,7 @@ table { font-size: 0.8rem; }
 <body>
 <div class="container">
 
-<div class="card p-3">
+<div class="card p-3 ">
     <div class="card-header font-weight-bold">Pregnancy History</div>
 
     <div class="questions">
