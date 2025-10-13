@@ -106,13 +106,13 @@
      // print_r($lab);
  
      $act = [];
-     $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
+     $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND cache=0 AND orders.insured=1 AND deleted = 0";
      $retval = mysqli_query($link, $products);
      if (!$retval) { die('Could not get data: ' . mysqli_error($link)); }
      while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
        $act1 = $row['act'];
        $qttya = $row['quantity'];
-       array_push($act, $act1);
+       array_push($act, $row);
      }
    
  
