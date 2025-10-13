@@ -5,7 +5,7 @@ error_reporting(1 | 0);
 ini_set('display_errors', '1');
 
 $db = (new Database())->connect();
-$rows = $db->query("SELECT id, patient_id, patient_name, baseline_fhr, created_at FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
+$rows = $db->query("SELECT id, patient_id, baseline_fhr, created_at FROM labour_care_entries ORDER BY id DESC LIMIT 25")->fetchAll();
 
 $labor = $db->prepare("SELECT * FROM labour_care_entries WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
 $labor->execute([':pid' => $patient_id]);
