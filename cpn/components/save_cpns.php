@@ -86,15 +86,15 @@ try {
         'vitamin_b12',
         'vitamin_c',
         'red_blood_cell_count',
-        'white_blood_<br>_cell_count', 
+        'white_blood_cell_count',
         'hemoglobin',
         'hematocrit',
         'platelet_count',
         'neutrophils',
         'lymphocytes',
-        'thyroid_stimulating_hormone__tsh_',
-        'thyroxine__t4_',
-        'triiodothyronine__t3_',
+        'thyroid_stimulating_hormone_tsh',
+        'thyroxine_t4',
+        'triiodothyronine_t3',
         'blood_group'
     ];
 
