@@ -47,12 +47,60 @@ try {
         'afi',
         'presentation',
         'gestational_age_2',
-        'edd_2'
+        'edd_2',
+        'r1_contacts',
+        'r1_iron',
+        'r1_mebendazole',
+        'r1_td',
+        'r1_calcium',
+        'r1_mosquito',
+        'r1_urinary',
+        'r1_rdv',
+        'r1_provider',
+        'r1_signature',
+        'rpr',
+        'hiv',
+        'cytomegalovirus',
+        'rubella',
+        'hepatitis_b',
+        'hepatitis_c',
+        'toxoplasmosis',
+        'urine_protein',
+        'random_glucose',
+        'asat',
+        'alat',
+        'urea',
+        'creatinine',
+        'iron',
+        'zinc',
+        'magnesium',
+        'copper',
+        'iodine',
+        'vitamin_a',
+        'vitamin_d3',
+        'vitamin_e',
+        'vitamin_b1',
+        'vitamin_b3',
+        'vitamin_b6',
+        'vitamin_b9',
+        'vitamin_b12',
+        'vitamin_c',
+        'red_blood_cell_count',
+        'white_blood_<br>_cell_count', 
+        'hemoglobin',
+        'hematocrit',
+        'platelet_count',
+        'neutrophils',
+        'lymphocytes',
+        'thyroid_stimulating_hormone__tsh_',
+        'thyroxine__t4_',
+        'triiodothyronine__t3_',
+        'blood_group'
     ];
 
     $client_id = isset($_POST['client_id']) ? trim($_POST['client_id']) : '';
     $field = isset($_POST['field']) ? trim($_POST['field']) : '';
-    $value = array_key_exists('value', $_POST) ? trim((string)$_POST['value']) : '';
+    $value = array_key_exists('value', $_POST) ? trim((string) $_POST['value']) : '';
 
     if ($client_id === '') {
         echo json_encode(['ok' => false, 'error' => 'Missing client IDs']);
@@ -82,14 +130,14 @@ try {
         $stmt->bindValue(':cid', $client_id);
         $stmt->execute();
 
-        echo json_encode(['ok' => true, 'id' => (int)$existing['id'], 'op' => 'update']);
+        echo json_encode(['ok' => true, 'id' => (int) $existing['id'], 'op' => 'update']);
         exit;
     } else {
         // INSERT client_id only first
         $stmt = $db->prepare("INSERT INTO cpns (client_id) VALUES (:cid)");
         $stmt->execute([':cid' => $client_id]);
 
-        $newId = (int)$db->lastInsertId();
+        $newId = (int) $db->lastInsertId();
 
         // Now update the field if it's not client_id itself
         if ($field !== 'client_id') {
