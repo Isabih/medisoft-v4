@@ -23,20 +23,14 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
         padding: 20px;
     }
     .card {
-        border-radius: 1rem;
+       
         background-color: #ffffff;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-        padding: 15px 20px;
-     
-        margin: auto;
-        height: 450px;
         display: flex;
         flex-direction: column;
+        height: 300px;
     }
     .card-header {
         background-color: #e0e0e0;
-        border-radius: 0.5rem;
-        padding: 8px 15px;
         font-weight: 600;
         color: #333;
         text-align: center;
