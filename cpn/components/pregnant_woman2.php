@@ -27,7 +27,7 @@ $questions = [
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <style>
 body { font-size: 0.8rem; background: #f8f9fa; }
-.card { border-radius: 1rem; margin-bottom: 20px; }
+.card { border-radius: 1rem; margin-bottom: 20px;  }
 .questions { max-height: 250px; overflow-y: auto; margin-bottom: 10px; }
 .question-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; gap: 5px; }
 .radio-group { display: flex; gap: 10px; }
