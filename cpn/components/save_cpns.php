@@ -29,7 +29,25 @@ try {
         'diagnosed_mental_illness',
         'heart_disease_history',
         'clarified_heart_disease',
-        'tabacco_use'
+        'tabacco_use',
+        'preg_location',
+        'fetal_heart',
+        'fhr_value',
+        'fetuses',
+        'placenta_location',
+        'crl',
+        'gestational_age',
+        'edd',
+        'preg_location_2',
+        'fetal_heart_2',
+        'fhr_value_2',
+        'fetuses_2',
+        'fetal_weight',
+        'placenta_location_2',
+        'afi',
+        'presentation',
+        'gestational_age_2',
+        'edd_2'
     ];
 
     $client_id = isset($_POST['client_id']) ? trim($_POST['client_id']) : '';
@@ -37,7 +55,7 @@ try {
     $value = array_key_exists('value', $_POST) ? trim((string)$_POST['value']) : '';
 
     if ($client_id === '') {
-        echo json_encode(['ok' => false, 'error' => 'Missing client ID']);
+        echo json_encode(['ok' => false, 'error' => 'Missing client IDs']);
         exit;
     }
 
