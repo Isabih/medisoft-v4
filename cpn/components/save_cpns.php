@@ -102,7 +102,18 @@ try {
         'patient_arrival_time',
         'qualified_personnel',
         'qualified_provider',
-        'danger_signs'
+        'danger_signs',
+        'history_premature_delivery',
+        'history_macrosomic_baby',
+        'history_fetal_malformations',
+        'history_pregnancy_hypertension',
+        'previous_c_section',
+        'multiple_pregnancy_history',
+        'history_stillbirth_or_neonatal_death',
+        'history_bleeding',
+        'recurrent_pregnancy_loss',
+        'used_family_planning',
+        'low_birthweight_delivery'
     ];
 
     $client_id = isset($_POST['client_id']) ? trim($_POST['client_id']) : '';
