@@ -103,7 +103,7 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
 				</div>
 				<div class="col-md-3">
 					<label class="form-label">Posture</label>
-					<input class="form-control autosave" data-field="posture" type="text" placeholder="SP, etc."
+					<input class="form-control autosave" data-field="posture" type="text" placeholder="SP, etc"
 						value="<?= htmlspecialchars($labor['posture'] ?? '') ?>">
 				</div>
 
