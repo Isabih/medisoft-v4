@@ -95,7 +95,14 @@ try {
         'thyroid_stimulating_hormone_tsh',
         'thyroxine_t4',
         'triiodothyronine_t3',
-        'blood_group'
+        'blood_group',
+        'was_referred',
+        'referral_decision_time',
+        'ambulance_arrival_time',
+        'patient_arrival_time',
+        'qualified_personnel',
+        'qualified_provider',
+        'danger_signs'
     ];
 
     $client_id = isset($_POST['client_id']) ? trim($_POST['client_id']) : '';
