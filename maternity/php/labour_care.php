@@ -151,8 +151,8 @@ function getnewborn_option(string $column, string $response, $client_id, ?string
     // Normalize values: accept Y/N, yes/no, 1/0, on/off, true/false
     $normalize = function ($v): string {
         $v = strtolower(trim((string)$v));
-        $truthy = ['y','yes','1','on','true','t','checked'];
-        $falsy  = ['n','no','0','off','false','f','unchecked'];
+        $truthy = ['p','positive','y','yes','1','on','true','t','checked'];
+        $falsy  = ['n','negative','no','0','off','false','f','unchecked'];
         if (in_array($v, $truthy, true)) return 'Y';
         if (in_array($v, $falsy,  true)) return 'N';
         return strtoupper($v); // fallback if already 'Y' or 'N'
