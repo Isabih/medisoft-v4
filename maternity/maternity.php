@@ -218,7 +218,7 @@ include 'php/fun-opd.php';
                 data-bs-target="#v-baby" type="button" role="tab" aria-controls="v-baby" aria-selected="false">
                 baby
               </button>
-
+<!-- Mother Dashboard 
                <button class="nav-link mb-1" id="v-post-patrum-tab" data-bs-toggle="pill"
                 data-bs-target="#v-post-patrum" type="button" role="tab" aria-controls="v-post-patrum" aria-selected="false">
                 POST-PARTUM
@@ -226,7 +226,7 @@ include 'php/fun-opd.php';
                <button class="nav-link mb-1" id="v-post-natal-tab" data-bs-toggle="pill"
                 data-bs-target="#v-post-natal" type="button" role="tab" aria-controls="v-post-natal" aria-selected="false">
                 POST-NATAL
-              </button>
+              </button>-->
 
               <br />
               <button class="nav-link mb-1" id="v-supportive-care-tab" data-bs-toggle="pill"
