@@ -15,7 +15,7 @@ if ($code):
   $data = json_decode($response, true);
   // echo $response;
   // Check if the response contains an error
-  if (isset($data['error']) && $data['error'] === "Client not found") :
+  if (isset($data['error']) && $data['error'] === "Client not found"):
     echo '<font size=+2 color=salmon>Client not found! Please check the patient come from reception.</font>';
     // exit; // Stop further execution
     $district = 'none';
@@ -53,7 +53,7 @@ if ($code):
     $use_id = htmlspecialchars($data['user_id']);
     $categorie = 0;
     $name = htmlspecialchars($data['beneficiary']);
-?>
+    ?>
 
     <div class="p-2 bd-highlight" style=""><b><?= strtoupper(htmlspecialchars($data['beneficiary'])); ?></b></div>
     <div class="p-2 bd-highlight d-none d-md-block">- <?= htmlspecialchars($data['nida']); ?></div>
@@ -63,21 +63,29 @@ if ($code):
         <?php
         if ($years < 1 && $mons < 1) {
           echo $days . ' days';
-        } else if ($years < 1) {
+        } elseif ($years < 1) {
           echo $mons . ' mons';
+        } elseif ($years < 5) {
+          $totalMonths = ($years * 12) + $mons;
+          echo $totalMonths . ' mons';
         } else {
           echo $years . ' yrs';
         }
 
-        echo ' </font>(' . '' . $day . ' ' . $mon . ' ' . $year . ')'
+        echo ' </font>(' . $day . ' ' . $mon . ' ' . $year . ')';
         ?>&nbsp;
     </div>
+
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Gender:</strong> <?= $gender ?>&nbsp;</div>
-    <div class="p-2 bd-highlight"><strong>CODE:</strong><b style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong> (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
+    <div class="p-2 bd-highlight"><strong>CODE:</strong><b
+        style="color: salmon;"><?= htmlspecialchars($data['client_id']); ?></b></div>
+    <div class="p-2 bd-highlight d-none d-md-block"><strong>Insurance:</strong>
+      (<?= htmlspecialchars($data['insurance']) . ' : ' . htmlspecialchars($data['insurance_code']) ?>)&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>Tel:</strong> <?= htmlspecialchars($data['tel']); ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;</div>
-    <div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong> <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
+    <div class="p-2 bd-highlight d-none d-md-block">
+      <strong>Prisoner:</strong><?= htmlspecialchars($data['prisoner']) ?>&nbsp;</div>
+    <div class="p-2 bd-highlight d-none d-md-block"><strong>Disability:</strong>
+      <?= htmlspecialchars($data['disability']) ?>&nbsp;</div>
     <div class="p-2 bd-highlight d-none d-md-block"><strong>UPID:</strong>
       <?php
       if (!$upid) {
@@ -87,7 +95,7 @@ if ($code):
       }
       ?>&nbsp;
     </div>
-<?php
+    <?php
   endif;
 else:
   $district = 'none';

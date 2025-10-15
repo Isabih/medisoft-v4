@@ -12,8 +12,7 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
         <button class="nav-link border border-info mr-1" id="nav-diag-tab" data-bs-toggle="tab"
             data-bs-target="#nav-diag" type="button" role="tab" aria-controls="nav-diag"
             aria-selected="false"><?= substr('DIAGNOSTICS', 0, 8); ?></button>
-        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"
-            type="button" role="tab" aria-controls="nav-med"
+        <button class="nav-link border border-info mr-1" id="nav-med-tab" data-bs-toggle="tab" data-bs-target="#nav-med"  type="button" role="tab" aria-controls="nav-med"
             aria-selected="false"><?= substr('MEDICAMENTS', 0, 8); ?></button>
         <button class="nav-link border border-info mr-1" id="nav-consum-tab" data-bs-toggle="tab"
             data-bs-target="#nav-consum" type="button" role="tab" aria-controls="nav-consum"
@@ -90,44 +89,48 @@ include_once(__DIR__ . '/../../app/api/get_address.php');  // populates $ds (dis
     <div class="tab-pane fade mx-2 m-3" id="nav-diag" role="tabpanel" aria-labelledby="nav-diag-tab">
         <form id="orderDiagForm">
             <?php
-            if ($service == 1 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            if ($service == 1 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 2 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 2 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 3 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 3 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 4 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 4 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 5 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 5 && getClientPlaint($link, $code, 'cpns_2', 'vitael_id', [8, 9, 20, 2, 3, 11, 12, 5, 18], $date,'client_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 6 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 6 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 7 && getClientPlaint($link, $code, 'evaluations', 'pcmid', [215, 211, 212], $date)):
+            elseif ($service == 7 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 2,1, 8], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 8 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 8 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 9 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 9 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date)):
+            elseif ($service == 10 && getClientPlaint($link, $code, 'ncds', 'vitael_id', [18], $date,'client_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 11 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 11 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 13 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 13 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 14 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 14 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
-            elseif ($service == 15 && getClientPlaint($link, $code, 'evaluations_old', 'indicator_id', [9, 7, 8, 37], $date)):
+            elseif ($service == 15 && getClientPlaint($link, $code, 'vital_sign', 'vital_id', [9, 7, 8, 37], $date,'patient_id')):
                 displayDiagnosticForm($code, $date);
             ?>
 
             <?php
             else:
-                echo '<div class="alert alert-danger">You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
+                echo '<div class="alert alert-danger">'.$date.' You cannot add diagnostics to this patient. Please check the patient\'s complaints.</div>';
             endif;
             ?>
         </form>
     </div>
-    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab">
+    <!-- in the belloa div let it be scrollable -->
+
+    <div class="tab-pane fade mx-2 m-3" id="nav-med" role="tabpanel" aria-labelledby="nav-med-tab"
+     style="max-height: 200px; overflow-y: auto;">
+
         <form id="orderDrugForm">
             <div class="d-flex">
                 <input type="text" name="item_poso" id="searchDrugs" class="col-5 form-control border border-success"

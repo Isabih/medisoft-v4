@@ -76,15 +76,26 @@ $service = $service1 ? $service1 : $service2;
 		<div class="card-body" style="background-color: #EFEFEF;">
 			<?php
 			require_once __DIR__ . '/sections/navbar.php';
+
+			$dette = patient_dette($date, $code);
+			if ($dette > 0) {
+				$dette_color = '#ff0000';
+			} else {
+				$dette_color = '#6be3e9';
+			}
 			?>
 			<div class="row">
-				<div class="col-md-12 rounded" style="background-color: #6be3e9;">
+				<div class="col-md-12 rounded" style="background-color:<?= $dette_color?> ;">
 					<div class="row h6 bg-light m-2 border border-light p-2 rounded">
 						<?php
 						require_once __DIR__ . '/sections/patient.php';
 						$period = date('F-Y', strtotime($date));
 						include_once(__DIR__ . '/../app/logics/check_if_paid.php');
-
+						if ($dette > 0) {
+							echo '<span class="text-danger h2">This patient has debt not paid: <strong>' . $dette . ' Frw</strong></span>';
+						} else {
+							echo '';
+						}
 						?>
 					</div>
 				</div>
@@ -125,8 +136,12 @@ $service = $service1 ? $service1 : $service2;
 								<?php
 								if ($cat == 1) {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;" disabled>TICKET MODERATEUR ( TM-MUSA )</button>';
+
+
 								} else {
 									echo '<button id="musaBtnTm" type="submit" name="tm-musa" class="btn btn-primary text-dark m-2" style="background: salmon;">TICKET MODERATEUR ( TM-MUSA )</button>';
+									echo'<div id="resultDiv" class="mt-2"></div>';
+									// echo'<button id="deleteTmBtn" type="button" name= "del-tm-musa" class="btn btn-danger m-2">Delete TM</button>';
 								}
 								?>
 
@@ -134,6 +149,16 @@ $service = $service1 ? $service1 : $service2;
 									target="_blank" class="btn btn-info m-2">
 									Print Fiche MUSA
 								</a>
+							<?php elseif($insu == "RSSB"): ?>
+								<a href="../fiche/fishe-rssb.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
+									target="_blank" class="btn btn-info m-2">
+									Print Fiche RSSB (RAMA)
+								</a>
+							<?php elseif($insu == "MMI"): ?>
+								<a href="../fiche/fishe-mmi.php?client_id=<?= $code ?>&date=<?= $date ?>&service=<?= $_GET['service'] ?>"
+									target="_blank" class="btn btn-info m-2">
+									Print Fiche MMI
+								</a>							
 							<?php endif; ?>
 
 							<!-- complete -->
@@ -156,7 +181,7 @@ $service = $service1 ? $service1 : $service2;
 							</div>
 						</div>
 						<div class=" row bg-white p-1 m-1 rounded border border-success"
-							style="width: 20%; overflow-x:hidden; overflow-y: auto; max-height: 310px;">
+							style="width: 20%; overflow-x:hidden; overflow-y: auto; max-height: 310px; margin: auto;text-align: center;">
 							<?php
 							require_once __DIR__ . '/sections/receipt_on_right.php';
 							?>

@@ -3,17 +3,17 @@ require_once __DIR__ . '/../../link2.php';
 
 class EncounterModel
 {
-    private $conn;
+	private $conn;
 
-    public function __construct()
-    {
-        $db = new Database();
-        $this->conn = $db->connect();
-    }
+	public function __construct()
+	{
+		$db = new Database();
+		$this->conn = $db->connect();
+	}
 
-    public function getEncounterData($date, $client_id)
-    {
-        $sql = "SELECT 
+	public function getEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
                 em.encount_id AS main_encount_id,
                 em.upid,
                 em.client_id,
@@ -42,14 +42,14 @@ class EncounterModel
             AND em.type = 'encountermedicine' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 
-    public function getDiagEncounterData($date, $client_id)
-    {
-        $sql = "SELECT 
+	public function getDiagEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
             em.encount_id AS main_encount_id,
             em.upid,
             em.client_id,
@@ -67,19 +67,18 @@ class EncounterModel
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'diagnostic'
             INNER JOIN diag_client dc ON dc.id = ep.source_id AND dc.client_id = em.client_id AND dc.date = em.date
             LEFT JOIN diags d ON dc.diag_id = d.id 
-            WHERE ep.rhie_status = 2 
+            WHERE ep.rhie_status = 2 AND dc.deleted = 0
             AND em.type = 'consultation' AND em.date = '$date' AND em.client_id = $client_id
         ";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 
-
-    public function getPlaintEncounterData($date, $client_id)
-    {
-        $sql = "SELECT 
+	public function getPlaintEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
             em.encount_id AS main_encount_id,
             em.upid,
             em.client_id,
@@ -107,14 +106,14 @@ class EncounterModel
 
         ";
 
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 
-    public function getVitalEncounterData($date, $client_id)
-    {
-        $sql = "SELECT
+	public function getVitalEncounterData($date, $client_id)
+	{
+		$sql = "SELECT
             em.encount_id AS main_encount_id,
             em.upid,
             em.client_id,
@@ -146,14 +145,14 @@ class EncounterModel
         WHERE ep.rhie_status = 2 AND em.type = 'encountervital' AND em.date = '$date' AND em.client_id = $client_id;
 
         ";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 
-    public function getLaboEncounterData($date, $client_id)
-    {
-        $sql = "SELECT
+	public function getLaboEncounterData($date, $client_id)
+	{
+		$sql = "SELECT
             em.encount_id AS main_encount_id,
             em.upid,
             em.client_id,
@@ -174,12 +173,143 @@ class EncounterModel
             INNER JOIN encounter_patients ep ON ep.client_id = em.client_id AND ep.date = em.date AND ep.type = 'lab'
             INNER JOIN lab_results lr ON lr.test_id = ep.source_id AND lr.client_id = em.client_id AND lr.date = em.date
             LEFT JOIN acts a ON lr.exam_id = a.act_id
-            WHERE ep.rhie_status = 2
+            WHERE ep.rhie_status = 2 AND lr.deleted = 0
             AND em.type = 'encounterlabo' AND em.date = '$date' AND em.client_id = $client_id
 
         ";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function getNCDsVitalEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+					em.encount_id AS main_encount_id, 
+					em.upid, 
+					em.client_id, 
+					DATE(em.date) AS main_date, 
+					ep.encount_id AS med_encount_id, 
+					ep.source_id, 
+					'NCDs Vital Sign Encounter' AS main_display, 
+					'NCDs Vital Sign' AS display, 
+					'NCDs Vital Sign' AS div_display, 
+					vs.vitael AS full_description, 
+					CASE 
+							WHEN nc.vitael_id IN (1,2,3,5,11,12,21) THEN nc.value 
+							ELSE 
+									CASE 
+											WHEN nc.value = 1 THEN 'MILD' 
+											WHEN nc.value = 2 THEN 'MODERATE' 
+											WHEN nc.value = 3 THEN 'SEVERE' 
+											WHEN nc.value = 4 THEN 'CRITICAL' 
+											WHEN nc.value = 5 THEN 'EXTREME' 
+											ELSE vs.vitael 
+									END 
+					END AS result,
+					(nc.date) AS order_time,
+					'Vital-000' AS code 
+			FROM encounter_main em 
+			INNER JOIN encounter_patients ep 
+					ON ep.client_id = em.client_id 
+					AND DATE(ep.date) = DATE(em.date) 
+					AND ep.type = 'vital_ncds' 
+			INNER JOIN ncds nc 
+					ON nc.id = ep.source_id 
+					AND nc.client_id = em.client_id 
+					AND DATE(nc.date) = DATE(em.date) 
+			LEFT JOIN vitael_sign vs 
+					ON nc.vitael_id = vs.id 
+			WHERE ep.rhie_status = 2 
+				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function getNCDsPlaintEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+					em.encount_id AS main_encount_id, 
+					em.upid, 
+					em.client_id, 
+					DATE(em.date) AS main_date, 
+					ep.encount_id AS med_encount_id, 
+					ep.source_id, 
+					'NCDs Consultation Encounter' AS main_display, 
+					'NCDs Chief Complaint' AS display, 
+					'NCDs Chief Complaint' AS div_display, 
+					'NCDs Plainte' AS full_description, 
+					pl.plainte AS result,
+					(nc.date) AS order_time,
+					'Vital-000' AS code 
+			FROM encounter_main em 
+			INNER JOIN encounter_patients ep 
+					ON ep.client_id = em.client_id 
+					AND DATE(ep.date) = DATE(em.date) 
+					AND ep.type = 'plainte_ncds' 
+			INNER JOIN ncds nc 
+					ON nc.id = ep.source_id 
+					AND nc.client_id = em.client_id 
+					AND DATE(nc.date) = DATE(em.date) 
+          AND nc.vitael_id = 18
+			LEFT JOIN plaintes pl 
+					ON nc.value = pl.id 
+			WHERE ep.rhie_status = 2 
+				AND em.type = 'encounterNCDsvital' AND em.date = '$date' AND em.client_id = $client_id";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
+
+	public function getNCDsDiagEncounterData($date, $client_id)
+	{
+		$sql = "SELECT 
+				em.encount_id AS main_encount_id, 
+				em.upid, 
+				em.client_id, 
+				DATE(em.date) AS main_date, 
+				ep.encount_id AS med_encount_id, 
+				ep.source_id, 
+				'NCDs Consultation Encounter' AS main_display, 
+				'NCDs Diagnostic' AS display, 
+				'NCDs Diagnostic' AS div_display, 
+				vs.vitael AS full_description, 
+				CASE 
+						WHEN nc.vitael_id = 19 THEN  
+								CASE 
+										WHEN nc.value = 1 THEN 'ASTHMA' 
+										WHEN nc.value = 2 THEN 'DIABETES' 
+										WHEN nc.value = 3 THEN 'HEART FAILURE' 
+										WHEN nc.value = 4 THEN 'HYPERTENSION' 
+										ELSE vs.vitael 
+								END 
+						ELSE vs.vitael
+				END AS result,
+				DATE(nc.date) AS order_time, 
+				'Vital-000' AS code 
+		FROM encounter_main em 
+		INNER JOIN encounter_patients ep 
+				ON ep.client_id = em.client_id 
+				AND DATE(ep.date) = DATE(em.date) 
+				AND ep.type = 'diagnostic_ncds' 
+		INNER JOIN ncds nc 
+				ON nc.id = ep.source_id 
+				AND nc.client_id = em.client_id 
+				AND DATE(nc.date) = DATE(em.date) 
+				AND nc.vitael_id = 19
+		LEFT JOIN vitael_sign vs 
+				ON nc.vitael_id = vs.id 
+		WHERE ep.rhie_status = 2 
+			AND em.type = 'encounterNCDsvital' 
+			AND DATE(em.date) = '$date' 
+			AND em.client_id = $client_id
+		";
+
+		$stmt = $this->conn->prepare($sql);
+		$stmt->execute();
+		return $stmt->fetchAll(PDO::FETCH_ASSOC);
+	}
 }

@@ -36,9 +36,9 @@
   }
 
   if (isset($_POST['cat']) && ($_POST['ta'])) {
-    $item_old = $_POST['act_old'];
-    $item = $_POST['act'];
-    $category = $_POST['cat'];
+    $item_old = htmlspecialchars($_POST['act_old']);
+    $item = htmlspecialchars($_POST['act']);
+    $category = $_POST['cat']??'';
     $assure = $_POST['insured'];
     $type = $_POST['cat'];
     $ta = $_POST['ta'];
@@ -47,7 +47,7 @@
     $td = $_POST['td'];
     $te = $_POST['te'];
     $date = date('Y-m-d');
-    $z = mysqli_query($link, "INSERT INTO acts (act_old,act,category, type, ta, tb, tc, td, te, insured, date) VALUES ('$item','$item','$category', '$type', $ta, $tb, $tc, $td, $te, '$assure', '$date')");
+    $z = mysqli_query($link, "INSERT INTO acts (act_old,act,type, ta, tb, tc, td, te, insured, date) VALUES ('$item','$item', '$type', $ta, $tb, $tc, $td, $te, '$assure', '$date')");
     if (!$z) {
       die('Could not insert data :' . mysqli_error($link));
     }

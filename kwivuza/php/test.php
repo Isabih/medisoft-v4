@@ -37,15 +37,15 @@
 
     $link = mysqli_connect(DB_HOST, DB_USER, DB_PASS) or die("Couldn't make connection." . mysqli_connect_error());
     $db = mysqli_select_db($link, DB_NAME) or die("Couldn't select database" . mysqli_error($link));
-    $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
+    $file = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
     file_put_contents($file, '');
     $date = date('Y-m-d');
     $i = 0;
 
-    $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance='MUSA' AND orders.date = '$date' AND orders.cache=1 AND voucher_rssb = 0  LIMIT 10");
+    $resultc = mysqli_query($link, "SELECT DISTINCT orders.client_id as id FROM orders,clients WHERE clients.client_id=orders.client_id AND insurance IN (1,2,3) AND orders.date = '$date' AND orders.cache=1 AND voucher_rssb = 0 AND deleted = 0 LIMIT 10");
     while ($row1 = mysqli_fetch_array($resultc)) {
       $idd = $row1['id'];
-      $products = "SELECT client_id FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$idd AND diag_client.date='$date'";
+      $products = "SELECT client_id FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$idd AND diag_client.date='$date' AND deleted = 0";
       $retval = mysqli_query($link, $products);
       if (!$retval) {
         die('Could not get data: ' . mysqli_error($link));
@@ -57,7 +57,7 @@
 
         // Web Scraping 
         $his_name = [];
-        $sel = "SELECT * FROM clients WHERE client_id = $id";
+        $sel = "SELECT * FROM patients WHERE patient_id = $id";
         $qry = mysqli_query($link, $sel);
         $my_row = mysqli_fetch_array($qry);
 
@@ -80,7 +80,7 @@
           //line 522
           $diag = [];
           $nurse = [];
-          $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date'";
+          $products = "SELECT * FROM diag_client,diags WHERE diag_client.diag_id=diags.id AND diag_client.client_id=$id AND diag_client.date='$date' AND deleted = 0";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -94,7 +94,7 @@
           //545
 
           $ref = [];
-          $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> ''";
+          $products = "SELECT * FROM diag_client WHERE diag_client.client_id=$id AND diag_client.date='$date' AND ref <> '' AND ref <> 'none'";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -105,7 +105,7 @@
           }
 
           $lab = [];
-          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1";
+          $products = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='laboratoire' AND orders.date='$date' AND orders.insured=1 AND deleted = 0";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -115,12 +115,12 @@
             $ab = $row['act'];
             $qttyl = $row['quantity'];
             // $lab.=' '.$ab;
-            array_push($lab, $ab);
+            array_push($lab, $row);
           }
           // print_r($lab);
 
           $act = [];
-          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1";
+          $products = "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='soins' AND orders.date='$date' AND orders.insured=1 AND deleted = 0";
           $retval = mysqli_query($link, $products);
           if (!$retval) {
             die('Could not get data: ' . mysqli_error($link));
@@ -142,7 +142,7 @@
           while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
             $hosp1 = $row['act'];
             $qttya = $row['quantity'];
-            $res_prod = mysqli_query($link, "SELECT entry_date,exit_date FROM hospital WHERE client_id=$id AND date='$date' ");
+            $res_prod = mysqli_query($link, "SELECT entry_date,exit_date FROM hospitals WHERE client_id=$id AND date='$date' AND deleted = 0");
             while ($prod_row = mysqli_fetch_array($res_prod)) {
               $entry = $prod_row['entry_date'];
               $exit = $prod_row['exit_date'];
@@ -153,7 +153,7 @@
 
           //924
           $conso_c2 = [];
-          $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1";
+          $products_c2 = "SELECT consommables.name_consommable,orders.quantity FROM orders,consommables WHERE orders.client_id=$id AND orders.item=consommables.id AND orders.date='$date' AND orders.type='consommable' AND orders.insured=1 AND deleted = 0";
           $retval_c2 = mysqli_query($link, $products_c2);
           if (!$retval_c2) {
             die('Could not get data: ' . mysqli_error($link));
@@ -163,15 +163,15 @@
           }
 
           $consu = [];
-          $res = mysqli_query($link, "SELECT * FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1");
-          while ($row_med = mysqli_fetch_array($res)) {
+          $res = mysqli_query($link, "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='consultation' AND orders.date='$date' AND orders.insured=1 AND deleted = 0");
+          while ($row_med = mysqli_fetch_array($res, MYSQLI_ASSOC)) {
             $consu1 = $row_med['act'];
             $qttycu = $row_med['quantity'];
-            array_push($consu, $consu1);
+            array_push($consu, $row_med);
           }
 
           $amb_a2 = [];
-          $products_a2 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.insured=1";
+          $products_a2 = "SELECT acts.act,orders.quantity FROM orders,acts WHERE orders.item=acts.act_id AND client_id=$id AND orders.type='ambulance' AND orders.date='$date' AND orders.insured=1 AND deleted = 0";
           $retval_a2 = mysqli_query($link, $products_a2);
           if (!$retval_a2) {
             die('Could not get data: ' . mysqli_error($link));
@@ -181,7 +181,7 @@
           }
 
           $med_m2 = [];
-          $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1";
+          $products_m2 = "SELECT products.description,orders.quantity FROM orders,products WHERE orders.item=products.prod_id AND client_id=$id AND orders.type='med' AND orders.date='$date' AND orders.insured=1 AND deleted = 0";
           $retval_m2 = mysqli_query($link, $products_m2);
           if (!$retval_m2) {
             die('Could not get data: ' . mysqli_error($link));
@@ -216,15 +216,15 @@
 
         array_push($entries, $client);
         $jsonData = "client" . $i . "=" . json_encode($entries) . "\n";
-        $existingData = file_get_contents('C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1');
+        $existingData = file_get_contents('C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1');
         $updatedData = $existingData . "\n" . $jsonData;
-        $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
+        $file = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
         file_put_contents($file, $updatedData);
       }
     }
 
-    $srcfile = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
-    $destfile = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test';
+    $srcfile = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
+    $destfile = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test';
     if (copy($srcfile, $destfile)) {
       /**echo "File has been copied!";*/
     } else {
@@ -232,7 +232,7 @@
     }
   } else {
     echo "Unable to reach $urlToCheck.";
-    $file = 'C:xampp/htdocs/medisoft/scrape_login/.env_rssb_test1';
+    $file = 'C:xampp/htdocs/hie/medisoft/scrape_login/.env_rssb_test1';
     file_put_contents($file, '');
   }
   ?>

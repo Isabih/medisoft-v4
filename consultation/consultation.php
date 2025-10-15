@@ -56,6 +56,7 @@ $service_name = htmlspecialchars($client['service']);
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css">
   <link rel="stylesheet" href="css/accordion.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../app/views/js/manage_consult.js"></script>
   <script src="js/opd.js"></script>
   <title>Medisoft OPD</title>
@@ -67,6 +68,13 @@ $service_name = htmlspecialchars($client['service']);
       background-size: cover;
       background-attachment: fixed;
       font-family: 'Arial', sans-serif;
+    }
+
+    .input_vitals {
+      width: 55px;
+      padding: 2px;
+      border-radius: 5px;
+      border: 1px solid #92f;
     }
   </style>
   <script>
@@ -96,126 +104,66 @@ $service_name = htmlspecialchars($client['service']);
               ?>
             </div>
             <div class="col-md-12 rounded" style="background-color: #6be3e9;">
-              <label class="my-1 h6 bg-light border border-light p-2 rounded">
-                Zone:
-                <input type="radio" name="zone_selection" id="pcm39"
-                  onclick="updateZoneSelection(39, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                HZ:
-                <input type="radio" name="zone_selection" id="pcm40"
-                  onclick="updateZoneSelection(40, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                HD:
-                <input type="radio" name="zone_selection" id="pcm41"
-                  onclick="updateZoneSelection(41, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                <script>
-                  // Function to update zone selection via API.
-                  function updateZoneSelection(selectedValue, date, client, service) {
-                    $.ajax({
-                      url: base_url + "APIs/opd/updateZoneSelection.php",
-                      type: "GET",
-                      data: "value=" + selectedValue +
-                        "&date=" + date +
-                        "&client=" + client +
-                        "&service=" + service +
-                        "&type=radio",
-                      success: function(response) {
-                        console.log("Zone selection updated: " + response.message);
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        alert("Error updating zone selection: " + errorThrown);
-                      }
-                    });
-                  }
-
-                  // On page load, retrieve the existing zone selection and pre-check the radio button.
-                  $(document).ready(function() {
-                    $.ajax({
-                      url: base_url + "APIs/opd/updateZoneSelection.php",
-                      type: "GET",
-                      data: "action=get" +
-                        "&date=" + "<?= $date_opd ?>" +
-                        "&client=" + "<?= $code ?>" +
-                        "&service=" + "<?= $service ?>",
-                      success: function(response) {
-                        if (response.status === 'success' && response
-                          .selected !== null) {
-                          $("input[name='zone_selection'][id='pcm" + response
-                            .selected + "']").prop("checked", true);
+              <div class="row h5 bg-light m-2 border border-light p-2 rounded">
+                <?php include 'zone.php'; ?>
+                <div class="col-md-1 py-2 pl-4">
+                  NC:
+                  <input type="radio" name="nac_selection" id="pcm2"
+                    onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  AC:
+                  <input type="radio" name="nac_selection" id="pcm3"
+                    onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
+                  <script>
+                    // Function to update NAC selection via API.
+                    function updateNACSelection(selectedValue, date, client, service) {
+                      $.ajax({
+                        url: base_url + "APIs/opd/updateNACSelection.php",
+                        type: "GET",
+                        data: "value=" + selectedValue +
+                          "&date=" + date +
+                          "&client=" + client +
+                          "&service=" + service +
+                          "&type=radio",
+                        success: function(response) {
+                          console.log("NAC selection updated: " + response.message);
+                        },
+                        error: function(jXHR, textStatus, errorThrown) {
+                          alert("Error updating NAC selection: " + errorThrown);
                         }
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        console.log("Error retrieving zone selection: " +
-                          errorThrown);
-                      }
-                    });
-                  });
-                </script>
-                ,&nbsp;&nbsp;
-                Poids:
-                <?= input_box($link, 7, $code, $date, 45, $service); ?>, &nbsp;&nbsp;
-                NC:
-                <input type="radio" name="nac_selection" id="pcm2"
-                  onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                AC:
-                <input type="radio" name="nac_selection" id="pcm3"
-                  onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
-                <script>
-                  // Function to update NAC selection via API.
-                  function updateNACSelection(selectedValue, date, client, service) {
-                    $.ajax({
-                      url: base_url + "APIs/opd/updateNACSelection.php",
-                      type: "GET",
-                      data: "value=" + selectedValue +
-                        "&date=" + date +
-                        "&client=" + client +
-                        "&service=" + service +
-                        "&type=radio",
-                      success: function(response) {
-                        console.log("NAC selection updated: " + response.message);
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        alert("Error updating NAC selection: " + errorThrown);
-                      }
-                    });
-                  }
+                      });
+                    }
 
-                  // On page load, retrieve the existing NAC selection and pre-check the radio button.
-                  $(document).ready(function() {
-                    $.ajax({
-                      url: base_url + "APIs/opd/updateNACSelection.php",
-                      type: "GET",
-                      data: "action=get" +
-                        "&date=" + "<?= $date_opd ?>" +
-                        "&client=" + "<?= $code ?>" +
-                        "&service=" + "<?= $service ?>",
-                      success: function(response) {
-                        if (response.status === 'success' && response
-                          .selected !== null) {
-                          $("input[name='nac_selection'][id='pcm" + response
-                            .selected + "']").prop("checked", true);
+                    // On page load, retrieve the existing NAC selection and pre-check the radio button.
+                    $(document).ready(function() {
+                      $.ajax({
+                        url: base_url + "APIs/opd/updateNACSelection.php",
+                        type: "GET",
+                        data: "action=get" +
+                          "&date=" + "<?= $date_opd ?>" +
+                          "&client=" + "<?= $code ?>" +
+                          "&service=" + "<?= $service ?>",
+                        success: function(response) {
+                          if (response.status === 'success' && response
+                            .selected !== null) {
+                            $("input[name='nac_selection'][id='pcm" + response
+                              .selected + "']").prop("checked", true);
+                          }
+                        },
+                        error: function(jXHR, textStatus, errorThrown) {
+                          console.log("Error retrieving NAC selection: " +
+                            errorThrown);
                         }
-                      },
-                      error: function(jXHR, textStatus, errorThrown) {
-                        console.log("Error retrieving NAC selection: " +
-                          errorThrown);
-                      }
+                      });
                     });
-                  });
-                </script>
-                ,&nbsp;&nbsp;
-                Taille:
-                <?= input_box($link, 8, $code, $date, 45, $service); ?>,
-                Temperature:
-                <?= input_box($link, 37, $code, $date, 45, $service); ?> &deg;C,
-                Tension:
-                <?= input_box_depistage($link, 45, $code, $date, 45, $service); //input_box(403, $code, $date, 45, $service); 
-                ?>&nbsp;,
-                Oxygen:
-                <?= input_box($link, 38, $code, $date, 45, $service); ?>&nbsp;,
-                Transferée par CHW:
-                Oui
-                <?= check_box($link, 1, '', $code, $date, $service); ?>
-                </form>
-              </label>
+                  </script>
+                </div>
+                <?php include 'input_vitals.php'; ?>
+                <div class="col-md-2 py-2 pl-4">
+                  Transferée par CHW:
+                  Oui
+                  <?= check_box($link, 1, '', $code, $date, $service); ?>
+                </div>
+              </div>
             </div>
             <div class="row m-2 d-flex justify-content-between align-items-center rounded">
               <?php include __DIR__ . '/plaintes.php' ?>
@@ -257,7 +205,14 @@ $service_name = htmlspecialchars($client['service']);
                 </a>
                 <button class="btn btn-info position-relative m-2" data-bs-toggle="modal" data-bs-target="#drsNoteModal">Dr's Note</button>
                 <button class="btn btn-info position-relative m-2">Edit</button>
-                <button class="btn btn-warning position-relative m-2">Complete</button>
+                <form action="../app/views/complete_token.php" method="post">
+                  <input type="hidden" name="client_id" value="<?= $code ?>">
+                  <input type="hidden" name="date" value="<?= $date ?>">
+                  <input type="hidden" name="service" value="<?= $service ?>">
+                  <button type="submit" name="completed" class="btn btn-warning position-relative m-2">
+                    Complete
+                  </button>
+                </form>
               </div>
 
             </div>

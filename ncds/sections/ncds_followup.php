@@ -1,3 +1,4 @@
+
 <!-- <div id="historyPopup" class="modal" style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 80%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);"> -->
 <div id="ncds_followup" class="modal"
 	style="display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.7);">
@@ -64,8 +65,7 @@
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Date d'admission</b>&nbsp;:&nbsp;<?= $date; ?>
 								</div>
-								<?php require_once __DIR__ . '/vitals.php';
-								?>
+								<?php require_once __DIR__ . '/vitals.php';?>
 								<div class="p-1 bd-highlight">
 									&nbsp;<b>Mode d'admission</b>&nbsp;:&nbsp; <?= $vitals['Mode'] ?? 'N/A'; ?></td>
 
@@ -98,16 +98,16 @@
 											&nbsp;<b>Poids</b>&nbsp;:&nbsp;<?= $vitals['Poids'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $vitals['BMI'] ?? 'N/A'; ?>
+											&nbsp;<b>BMI</b>&nbsp;:&nbsp;<?= $pressureVitals['BMI'] ?? 'N/A'; ?>
 										</div>
 										<div class="p-1 bd-highlight">
-											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $vitals['Height'] ?? 'N/A'; ?>
+											&nbsp;<b>Height</b>&nbsp;:&nbsp;<?= $pressureVitals['Height'] ?? 'N/A'; ?>
 										</div>
 
 										<div class="p-1 bd-highlight">
 											<b>TA (Pressure/Rate)</b> :
 											<span style="border-bottom: 1px solid #000;">
-												<?= $vitals['Systolic'] . '/' . $vitals['Diastolic'] ?? 'N/A'; ?>
+												<?= $pressureVitals['Systolic'] . '/' . $pressureVitals['Diastolic'] ?? 'N/A'; ?>
 											</span> <br>
 											<?= $vitals['Rate'] ?? 'N/A'; ?> bpm
 										</div>
@@ -115,23 +115,30 @@
 									<div class="ml-4" style="width: 50%;">
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Creatinine</b>&nbsp;:&nbsp;
-											<?= $flatLabResults[243] ?? 'Not Done'; ?>
+								          <?php
+											$flatLabResults = $dataDecoded['flat_lab_results'] ?? [];
+											?>
 
+
+											<?= $flatLabResults['creatinine'] ?? 'Not Done'; ?><br>
 										</div>
+
 										<div class="p-1 bd-highlight">
 											&nbsp;<b>Proteinuries</b>&nbsp;:&nbsp;
-											<?= $flatLabResults[23] ?? 'Not Done'; ?>
+											<?= $flatLabResults['proteinuries'] ?? 'Not Done'; ?>
 										</div>
+
 										<div class="p-1 bd-highlight d-flex flex-row">
 											&nbsp;<b>HIV status</b>&nbsp;:
 											<div>
 												&nbsp;<span style="border-bottom: 1px solid #000;">
-													<?= $flatLabResults[24] ?? 'Not Done'; ?>
+													<?= $flatLabResults['hiv'] ?? 'Not Done'; ?>
 												</span><br>
 												<?= $date; ?>
 											</div>
 										</div>
 									</div>
+
 
 								</div>
 							</fieldset>
@@ -169,14 +176,15 @@
 							$diagnoses = getClientsWithDiagnosis($link, $client_id);
 							?>
 
-							<?php //if (in_array('Asthma', $diagnoses)) : ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Asthma'):?>
 								<button class="nav-link border border-info mr-1 custom-hover" id="nav-asthma-tab"
 									data-bs-toggle="tab" data-bs-target="#nav-asthma" type="button" role="tab"
 									aria-controls="nav-asthma" aria-selected="false"
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
-									<?= substr('ASTHMA', 0, 8); ?>
+									<?= $diag ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Diabetes'):?>
 
 							<?php //if (in_array('Diabetes', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1 custom-hover" id="nav-diabete-tab"
@@ -185,7 +193,8 @@
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('DIABETE', 0, 7); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Heart Failure'):?>
 							
 							<?php //if (in_array('Heart Failure', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-heart-failure-tab"
@@ -194,7 +203,8 @@
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HEART FAILURE', 0, 13); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
+							<?php foreach ($diagnoses as $diag) : if ($diag === 'Hypertension'):?>
 
 							<?php //if (in_array('Hypertension', $diagnoses)) : ?>
 								<button class="nav-link border border-info mr-1" id="nav-hypertansion-tab"
@@ -203,7 +213,7 @@
 									style="border-radius:5px;width:auto; background-color:oldlace; color: #000;">
 									<?= substr('HYPERTANSION', 0, 12); ?>
 								</button>&nbsp;
-							<?php //endif; ?>
+							<?php endif; endforeach; ?>
 
 							&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 							<button class="btn btn-secondary m-1"

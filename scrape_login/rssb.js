@@ -332,7 +332,7 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
         }          
       }
 
-            if(ref.length > 0){
+            if(ref.length > 0 && ref[0]!= "none"){
               await page.waitForSelector('#referral-1');
               await page.click('#referral-1');
               await page.waitForTimeout(1000);    
@@ -348,8 +348,8 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
               await page.waitForTimeout(1000);    
             }
 
-      await page.waitForSelector('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');      
-      await page.click('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');  
+      await page.waitForSelector('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');      
+      await page.click('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');  
     // await page.waitForSelector('select[name="healthPractitionerId"]');    
     // await page.type('select[name="healthPractitionerId"]', nurse);    
     // await page.waitForTimeout(1000);    
@@ -616,7 +616,7 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
 
     if(consu.length > 0){    
         for (let i = 0; i < consu.length; i++) {
-        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', consu[i]);    
+        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', consu[i].act);    
         await page.waitForTimeout(2000);      
               await page.waitForSelector('.results-container.pt-6');
               await page.evaluate(() => {
@@ -626,6 +626,9 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
                   lis.click();
                 }
               });
+        await page.focus('input[placeholder="Umubare"]');
+        await page.keyboard.press('Backspace');
+        await page.type('input[placeholder="Umubare"]', ""+consu[i].quantity+"");  
         await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
         await page.waitForTimeout(1000);    
       };      
@@ -633,7 +636,7 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
 
     if(lab.length > 0){    
         for (let i = 0; i < lab.length; i++) {
-        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', lab[i]);    
+        await page.type('input[placeholder="Imiti, ibikoresho na serivise"]', lab[i].act);    
         await page.waitForTimeout(2000);      
               await page.waitForSelector('.results-container.pt-6');
               await page.evaluate(() => {
@@ -643,6 +646,8 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
                   lis.click();
                 }
               });
+        await page.type('input[placeholder="Umubare"]', lab[0].quantity);              
+        await page.focus('.text-segoe-regular.outline-none.flex-1');
         await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
         await page.waitForTimeout(1000);    
       };      
@@ -661,7 +666,8 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
                 }
               });
               console.log('ok now:'+i);      
-          // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);        
+            // await page.type('input[placeholder="Umubare"]', hosp[0].quantity);        
+            await page.type('input[placeholder="Umubare"]', '1');        
             await page.focus('.text-segoe-regular.outline-none.flex-1');
             for (let j = 0; j < 10; j++) {
               await page.keyboard.press('Backspace');
@@ -669,7 +675,7 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
             await page.type('.text-segoe-regular.outline-none.flex-1', hosp[1][i]);  
          
           await page.waitForTimeout(1000);
-          await page.click('.sc-gKAaxO.cSlqpn.button-text.mt-3.btn.btn--primary.btn--sm');          
+          await page.click('.sc-gKAaxO.fkxAUH.button-text.mt-3.btn.btn--primary.btn--sm');          
         }
       // await page.click('.w-full.flex.product-details-footer.items-center.justify-end.mt-2 button');
       // await page.waitForTimeout(1000);        
@@ -740,8 +746,8 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
     await div1.$eval('button:nth-child(2)', p => p.click());
     await page.waitForTimeout(1000);        
      
-    await page.waitForSelector('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');
-    await page.click('.sc-gKAaxO.cSlqpn.ml-3.btn.btn--primary');
+    await page.waitForSelector('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');
+    await page.click('.sc-gKAaxO.fkxAUH.ml-3.btn.btn--primary');
     await page.waitForTimeout(1000);    
    
     let voucher=0;
@@ -765,7 +771,7 @@ async function run(cid,id,age,name,nurse,date,diag,consu,conso,lab,med,ref,hosp,
       console.log('Voucher saved !');
     });
             ///      
-            const url = `http://localhost/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
+            const url = `http://localhost/hie/medisoft/scrape_login/sendingtest.php?client_id=${cid}&id=${id}&age=${age}&name=${encodeURIComponent(name)}&date=${date}&nurse=${encodeURIComponent(JSON.stringify(nurse))}&med=${encodeURIComponent(JSON.stringify(med))}&diag=${encodeURIComponent(JSON.stringify(diag))}&consu=${encodeURIComponent(JSON.stringify(consu))}&lab=${encodeURIComponent(JSON.stringify(lab))}&act=${encodeURIComponent(JSON.stringify(act))}&conso=${encodeURIComponent(JSON.stringify(conso))}&ref=${encodeURIComponent(JSON.stringify(ref))}&hosp=${encodeURIComponent(JSON.stringify(hosp))}&amb=${encodeURIComponent(JSON.stringify(amb))}&voucher=${voucher}`;      
 
             try {
               const response = await fetch(url);
