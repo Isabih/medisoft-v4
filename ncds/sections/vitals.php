@@ -1,3 +1,4 @@
+
 <?php
 
 //alert 
@@ -126,6 +127,18 @@ if (!is_array($dataDecoded)) {
 	die("Decoded data is not an array.");
 }
 $monthlyVitalsByMois = $dataDecoded['monthly_severity_17'] ?? array_fill(0, 37, '');
+$pressureVitals = [];
+
+$expectedKeys = ['BMI', 'Height', 'Systolic', 'Diastolic'];
+
+if (isset($dataDecoded['pressure_bmi_height']) && is_array($dataDecoded['pressure_bmi_height'])) {
+	foreach ($dataDecoded['pressure_bmi_height'] as $key => $value) {
+		if (in_array($key, $expectedKeys)) {
+			$pressureVitals[$key] = $value ?? null;
+		}
+	}
+}
+
 
 // Process vitals
 $vitals = [];
@@ -140,6 +153,7 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 
 		$vitaelId = $row['vitael_id'];
 		$vitaelKey = $row['vitael'];
+		
 
 		// if ($vitaelId == 10) {
 		// 	// Map conditions for vitael_id == 10
@@ -169,54 +183,15 @@ if (isset($dataDecoded['vitals']) && is_array($dataDecoded['vitals'])) {
 	}
 }
 // Process pressure
-$monthlyPressure = [];
-
-if (!empty($pressureJson)) {
-	$pressureData = json_decode($pressureJson, true);
-
-	if (is_array($pressureData) && isset($pressureData['vitals']) && is_array($pressureData['vitals'])) {
-		foreach ($pressureData['vitals'] as $row) {
-			// Basic validation
-			if (empty($row['date']) || empty($row['vitael']) || !isset($row['value'])) {
-				error_log("Skipping incomplete pressure data row: " . json_encode($row));
-				continue;
-			}
-
-			$timestamp = strtotime($row['date']);
-			if (!$timestamp) {
-				error_log("Invalid date format in pressure data: " . $row['date']);
-				continue;
-			}
-
-			$month = (int)date('n', $timestamp);
-			$label = $row['vitael'];
-			$value = $row['value'];
-			$vitaelId = $row['vitael_id'] ?? null;
-
-			if (!isset($monthlyPressure[$month])) {
-				$monthlyPressure[$month] = [];
-			}
-
-			// Special logic for vitael_id = 19
-			if ($vitaelId == 19) {
-				if ($value == 3) {
-					$monthlyPressure[$month]['Special Tight 3'] = $value;
-				} elseif ($value == 4) {
-					$monthlyPressure[$month]['Special Tight 4'] = $value;
-				} else {
-					$monthlyPressure[$month]['Special Other'] = $value;
-				}
-			} else {
-				// Standard vital
-				$monthlyPressure[$month][$label] = $value;
-			}
-		}
-	} else {
-		error_log("Pressure data missing 'vitals' array or not structured properly.");
-	}
-} else {
-	error_log("Pressure JSON could not be fetched or is empty.");
+// Get monthly pressure directly from API result
+$monthlyPressure = $dataDecoded['monthly_pressure'] ?? array_fill(0, 37, []);
+if (!is_array($monthlyPressure)) {
+    $monthlyPressure = array_fill(0, 37, []);
 }
+
+
+
+
 
 
 // Process lab results
@@ -227,9 +202,9 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 		$examId = (int)$lab['vitael_id'];
 
 		// Skip if not within window
-		if (isset($lab['within_window']) && !$lab['within_window']) {
-			continue;
-		}
+		// if (isset($lab['within_window']) && !$lab['within_window']) {
+		// 	continue;
+		// }
 
 		// Skip if mois not set
 		if (!isset($lab['mois'])) {
@@ -261,33 +236,44 @@ if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results']))
 	}
 }
 // trial
-$flatLabResults = []; // For simple display only
+$flatLabResults = [];
+$monthlyLabResults = array_fill(0, 37, []);  // Ensure all months are initialized
 
 if (isset($dataDecoded['lab_results']) && is_array($dataDecoded['lab_results'])) {
-	foreach ($dataDecoded['lab_results'] as $lab) {
-		$examId = (int)$lab['vitael_id'];
+    error_log("Lab results count: " . count($dataDecoded['lab_results']));
 
-		// Skip if not within window
-		if (isset($lab['within_window']) && !$lab['within_window']) {
-			continue;
-		}
+    foreach ($dataDecoded['lab_results'] as $index => $monthLabs) {
+        if (!is_array($monthLabs)) continue;
 
-		// Pick the first valid result
-		if (!isset($flatLabResults[$examId]) && isset($lab['pos_neg_result'])) {
-			if ((int)$lab['pos_neg_result'] === 2 && isset($lab['comment'])) {
-				$flatLabResults[$examId] = $lab['comment'];
-			} else {
-				$status = match ((int)$lab['pos_neg_result']) {
-					1 => 'Positive',
-					3 => 'Negative',
-					4 => 'Not Done',
-					default => 'Unknown'
-				};
-				$flatLabResults[$examId] = $status;
-			}
-		}
-	}
+        foreach ($monthLabs as $key => $result) {
+            $mois = $index;
+
+            if ($mois < 0 || $mois > 36) {
+                error_log("⚠️ Invalid mois index $mois");
+                continue;
+            }
+
+            // Because the data already comes in decoded format from the API, keys may be stringified
+            $examKey = (string)$key;
+            $value = $result;
+
+            // ✅ Store into monthlyLabResults
+            if (!isset($monthlyLabResults[$mois])) {
+                $monthlyLabResults[$mois] = [];
+            }
+            $monthlyLabResults[$mois][$examKey] = $value;
+
+            // ✅ Also update flatLabResults only once per key (for most recent/month priority)
+            if (!isset($flatLabResults[$examKey])) {
+                $flatLabResults[$examKey] = $value;
+            }
+        }
+    }
+} else {
+    error_log("Lab results missing or not array.");
 }
 
-// Debug print to verify structure - remove in production
-// echo '<pre>' . print_r($labResults, true) . '</pre>';
+
+
+
+

@@ -65,7 +65,7 @@ $period = $_GET['p'];
     }
     while ($rowmed = mysqli_fetch_array($retvalmed, MYSQLI_ASSOC)) {
       $dat = $rowmed['date'];
-      $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 ";
+      $facture1 = "SELECT DISTINCT client_id, date FROM orders WHERE period='$period' AND date='$dat' AND insured=1 and deleted=0";
       $retvalfac1 = mysqli_query($link, $facture1);
       if (! $retvalfac1) {
         die('Could not get data: ' . mysqli_error($link));
@@ -111,7 +111,7 @@ $period = $_GET['p'];
           $gt = 0;
           $ass = 0;
           $assurance = 0;
-          $facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND period='$period' AND date='$dat' AND insured=1";
+          $facture = "SELECT DISTINCT * FROM orders WHERE client_id=$code AND period='$period' AND date='$dat' AND insured=1 AND deleted=0";
           $retvalfac = mysqli_query($link, $facture);
           if (! $retvalfac) {
             die('Could not get data: ' . mysqli_error($link));

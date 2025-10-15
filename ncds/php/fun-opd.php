@@ -1,6 +1,37 @@
 <?php
-function was_here(){
-    echo'Was here 2 days ago';
+function was_here()
+{
+    global $link; // use the existing mysqli connection
+    $code = $_GET['client_id'] ?? null;
+
+    if ($code) {
+        // Get last visit date
+        $sql = "SELECT MAX(date) AS last_visit 
+                FROM clientts 
+                WHERE client_id = '$code'";
+        $result = mysqli_query($link, $sql);
+
+        if ($result && mysqli_num_rows($result) > 0) {
+            $row = mysqli_fetch_assoc($result);
+
+            if (!empty($row['last_visit'])) {
+                $last_visit = $row['last_visit'];
+
+                // Calculate days since last visit
+                $sql_days = "SELECT DATEDIFF(CURDATE(), '$last_visit') AS days_since";
+                $res_days = mysqli_query($link, $sql_days);
+                $days = ($res_days && $row_days = mysqli_fetch_assoc($res_days)) ? $row_days['days_since'] : 0;
+
+                echo "Was here $days days ago";
+            } else {
+                echo "Was past days ";
+            }
+        } else {
+            echo "";
+        }
+    } else {
+        echo " ";
+    }
 }
 function check_box($link, $checked, $disabled, $code, $date, $service)
 {

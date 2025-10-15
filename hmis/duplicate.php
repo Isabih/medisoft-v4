@@ -8,7 +8,7 @@ if (isset($_POST['ticked'])) {
     // echo strlen($diag);
     // echo $ticked;                
     $n = 0;
-    $w = mysqli_query($link, "SELECT id FROM diagnostic WHERE diagnostic LIKE '$diag'");
+    $w = mysqli_query($link, "SELECT id FROM diags WHERE english LIKE '$diag'");
     if (!$w) {
         die('error1' . mysqli_error($link));
     }
@@ -21,7 +21,7 @@ if (isset($_POST['ticked'])) {
             die('error' . mysqli_error($link));
         }
 
-        $f = mysqli_query($link, "UPDATE diagnostic SET duplicate=1 WHERE id = $ticked");
+        $f = mysqli_query($link, "UPDATE diags SET duplicate=1 WHERE id = $ticked");
         if (!$f) {
             die('error' . mysqli_error($link));
         }
@@ -45,7 +45,7 @@ if (isset($_POST['ticked'])) {
         }
 
 
-        $d = mysqli_query($link, "DELETE FROM diagnostic WHERE id != $ticked AND id = $p");
+        $d = mysqli_query($link, "DELETE FROM diags WHERE id != $ticked AND id = $p");
         if (!$d) {
             die('error2' . mysqli_error($link));
         }
@@ -79,7 +79,7 @@ if (isset($_POST['ticked'])) {
         <?php
         // $w=mysqli_query($link,"SELECT count(id) FROM diagnostic WHERE diagnostic LIKE '$diag'");
         // $w=mysqli_query($link,"SELECT COUNT(id) AS t FROM diagnostic");
-        $w = mysqli_query($link, "SELECT COUNT(DISTINCT diag_id) AS t FROM diag_client,diagnostic WHERE diagnostic.id=diag_id AND duplicate = 0 AND date LIKE '%$period%'");
+        $w = mysqli_query($link, "SELECT COUNT(DISTINCT diag_id) AS t FROM diag_client,diags WHERE diags.id=diag_id AND online = 0 AND date LIKE '%$period%'");
         if (!$w) {
             die('error1' . mysqli_error($link));
         }
@@ -88,7 +88,7 @@ if (isset($_POST['ticked'])) {
             echo '<b>Total Number Of Diagnostics: ' . $pi . '</b><br>';
         }
 
-        $wa = mysqli_query($link, "SELECT count(id) AS t FROM diagnostic WHERE duplicate =1");
+        $wa = mysqli_query($link, "SELECT count(id) AS t FROM diags WHERE online =1");
         if (!$wa) {
             die('error1' . mysqli_error($link));
         }
@@ -109,26 +109,26 @@ if (isset($_POST['ticked'])) {
                 <?php
                 $i = 0;
                 $b = 0;
-                $q = mysqli_query($link, "SELECT DISTINCT diag_id,diagnostic FROM diag_client,diagnostic WHERE diagnostic.id=diag_id AND duplicate = 0 AND date LIKE '%$period%' ORDER BY diagnostic LIMIT 1");
+                $q = mysqli_query($link, "SELECT DISTINCT diag_id,english FROM diag_client,diags WHERE diags.id=diag_client.id AND online = 0 AND date LIKE '%$period%' ORDER BY english LIMIT 1");
                 if (!$q) {
                     die('error' . mysqli_error($link));
                 }
                 while ($r = mysqli_fetch_assoc($q)) {
                     $i++;
-                    $d = $r['diagnostic'];
-                    $t = $r['diag_id'];
+                    $d = $r['english'];
+                    $t = $r['id'];
                     echo '<td style="text-align:center;width:50px;">' . $i . '</td>';
                     echo '<td style="text-align:center;width:300px;">' . $d . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="duplicatex.php?diagnostic=' . $d . '&diag_id=' . $t . '" onclick="return hs.htmlExpand(this,{objectType:\'iframe\',width:440,height:110})"><img src="../img/edit2.png"/></a></td>';
                     echo '<td style="width:300px;">';
 
                     echo '<form action="duplicate.php" method="POST">';
-                    $w = mysqli_query($link, "SELECT id,diagnostic FROM `diagnostic` WHERE diagnostic LIKE '$d'");
+                    $w = mysqli_query($link, "SELECT id,english FROM `diags` WHERE english LIKE '$d'");
                     if (!$w) {
                         die('error' . mysqli_error($link));
                     }
                     while ($u = mysqli_fetch_assoc($w)) {
                         $p = $u['id'];
-                        $a = $u['diagnostic'];
+                        $a = $u['english'];
                         // similar_text(strtoupper(trim($d)),strtoupper(trim($a)),$percent);
                         // // echo $percent;
                         // if($percent>95.5){

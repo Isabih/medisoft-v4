@@ -96,7 +96,11 @@
             <?php
             $i = 0;
             $tot = 0;
-            $med = "SELECT * FROM dettes2, patients WHERE patients.patient_id = dettes2.client_id AND reste > 0 ORDER BY dettes2.date DESC";
+            $med = "SELECT dettes2.*, patients.*, dettes2.client_id AS client_id
+                FROM dettes2 
+                JOIN patients ON patients.patient_id = dettes2.client_id 
+                WHERE reste > 0
+                ORDER BY dettes2.date DESC";
             $retvalmed = mysqli_query($link, $med);
             if (! $retvalmed) {
                 die('Could not get data: ' . mysqli_error($link));

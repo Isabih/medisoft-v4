@@ -8,12 +8,13 @@
 
 <body>
    <?php
-   $products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date' AND voucher_no != 0");
+   $products1 = mysqli_query($link, "SELECT DISTINCT voucher_no,voucher_rssb, client_id,date FROM orders WHERE date='$date'  ");
    if (! $products1) {
       die('Could not get data: ' . mysqli_error($link));
    }
    while ($row1 = mysqli_fetch_array($products1, MYSQLI_ASSOC)) {
-      include(__DIR__ . '/fishe-musa_pdf.php');
+      include(__DIR__ . '/fishe-musa.php');
+      // include(__DIR__ . '/fishe-musa_pdf.php');
       echo '<b><hr></b>';
    }
    ?>
@@ -21,7 +22,9 @@
       <?php
       echo '<b style="color:#FFF;">DATE: </b><h6 style="color:#FFF;">' . $date . '</h6>';
       echo '<br>';
-      $products = mysqli_query($link, "SELECT COUNT(DISTINCT voucher_no) AS vns FROM orders WHERE  date ='$date' AND voucher_no != 0 ");
+      $products = mysqli_query($link, "SELECT COUNT(DISTINCT voucher_rssb) AS vns FROM orders WHERE  date ='$date'  
+       "
+   );
       if (! $products) {
          die('Could not get data: ' . mysqli_error($link));
       }

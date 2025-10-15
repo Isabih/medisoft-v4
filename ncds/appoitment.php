@@ -3,6 +3,8 @@
 // session_start();
 // include '../link.php';  // make sure '../link.php' sets up $link (mysqli) correctly
 error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 
 // 1) Fetch all upcoming (status=1, not deleted) appointments for JS filtering
 $res = mysqli_query($link, "SELECT 
@@ -25,7 +27,6 @@ while ($row = mysqli_fetch_assoc($res)) {
         transition: transform .3s, box-shadow .3s;
         cursor: pointer;
     }
-
     .card-hover:hover {
         transform: translateY(-6px);
         box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .15);
@@ -39,22 +40,18 @@ while ($row = mysqli_fetch_assoc($res)) {
         background: linear-gradient(135deg, #6c757d, #5a6268);
         color: #fff;
     }
-
     .gradient-1 {
         background: linear-gradient(135deg, #4e73df, #224abe);
         color: #fff;
     }
-
     .gradient-2 {
         background: linear-gradient(135deg, #EA5E22, #EA5E22);
         color: #fff;
     }
-
     .gradient-3 {
         background: linear-gradient(135deg, #7D8586, #7D8586);
         color: #fff;
     }
-
     .gradient-4 {
         background: linear-gradient(135deg, #E80707, #E80707);
         color: #fff;

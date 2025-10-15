@@ -39,4 +39,22 @@ class EncounterController
     $data = $this->model->getLaboEncounterData($date, $client_id);
     return $data;
   }
+
+  public function fetchNCDsVitalEncounterData($date, $client_id)
+  {
+    $data = $this->model->getNCDsVitalEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchNCDsPlaintEncounterData($date, $client_id)
+  {
+    $data = $this->model->getNCDsPlaintEncounterData($date, $client_id);
+    return $data;
+  }
+
+  public function fetchNCDsDiagEncounterData($date, $client_id)
+  {
+    $data = $this->model->getNCDsDiagEncounterData($date, $client_id);
+    return $data;
+  }
 }

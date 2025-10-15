@@ -1,4 +1,6 @@
 <?php
+
+
 ini_set('memory_limit', '5000M');
 ini_set('max_execution_time', 0);
 ?>
@@ -7318,28 +7320,32 @@ class TCPDF {
 		if (($parsed === false) AND extension_loaded('imagick')) {
 			try {
 				// ImageMagick library
-				$img = new Imagick();
-				$img->readImage($file);
-				// clone image object
-				$imga = TCPDF_STATIC::objclone($img);
-				// extract alpha channel
-				if (method_exists($img, 'setImageAlphaChannel') AND defined('Imagick::ALPHACHANNEL_EXTRACT')) {
-					$img->setImageAlphaChannel(Imagick::ALPHACHANNEL_EXTRACT);
+				if (class_exists('Imagick')) {
+					$img = new Imagick();
+					$img->readImage($file);
+					// clone image object
+					$imga = TCPDF_STATIC::objclone($img);
+					// extract alpha channel
+					if (method_exists($img, 'setImageAlphaChannel') AND defined('Imagick::ALPHACHANNEL_EXTRACT')) {
+						$img->setImageAlphaChannel(Imagick::ALPHACHANNEL_EXTRACT);
+					} else {
+						$img->separateImageChannel(8); // 8 = (imagick::CHANNEL_ALPHA | imagick::CHANNEL_OPACITY | imagick::CHANNEL_MATTE);
+						$img->negateImage(true);
+					}
+					$img->setImageFormat('png');
+					$img->writeImage($tempfile_alpha);
+					// remove alpha channel
+					if (method_exists($imga, 'setImageMatte')) {
+						$imga->setImageMatte(false);
+					} else {
+						$imga->separateImageChannel(39); // 39 = (imagick::CHANNEL_ALL & ~(imagick::CHANNEL_ALPHA | imagick::CHANNEL_OPACITY | imagick::CHANNEL_MATTE));
+					}
+					$imga->setImageFormat('png');
+					$imga->writeImage($tempfile_plain);
+					$parsed = true;
 				} else {
-					$img->separateImageChannel(8); // 8 = (imagick::CHANNEL_ALPHA | imagick::CHANNEL_OPACITY | imagick::CHANNEL_MATTE);
-					$img->negateImage(true);
+					$parse_error = 'Imagick extension is not installed or enabled.';
 				}
-				$img->setImageFormat('png');
-				$img->writeImage($tempfile_alpha);
-				// remove alpha channel
-				if (method_exists($imga, 'setImageMatte')) {
-					$imga->setImageMatte(false);
-				} else {
-					$imga->separateImageChannel(39); // 39 = (imagick::CHANNEL_ALL & ~(imagick::CHANNEL_ALPHA | imagick::CHANNEL_OPACITY | imagick::CHANNEL_MATTE));
-				}
-				$imga->setImageFormat('png');
-				$imga->writeImage($tempfile_plain);
-				$parsed = true;
 			} catch (Exception $e) {
 				// Imagemagick fails, try with GD
 				$parse_error = 'Imagick library error: '.$e->getMessage();

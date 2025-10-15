@@ -1,3 +1,4 @@
+
 <table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px;">
 	<thead>
 		<tr bgcolor="#D2E9FF">
@@ -13,14 +14,15 @@
 		<tr style="font-size: 15px;">
 			<td id="ordersConsultTable">
 				<div id="consultation-data"></div>
+				<strong>TOTAL:.. .</strong>
 			</td>
 			<td id="ordersExamTable">
 				<div id="exam-data"></div>
-				<strong>TOTAL:.. cons.</strong>
+				<strong>TOTAL:...</strong>
 			</td>
 			<td class="bg-light" id="ordersDrugTable">
 				<div id="medicines-data"></div>
-				<strong>TOTAL: total</strong>
+				<strong>TOTAL: ...</strong>
 				<hr>
 			</td>
 			<td id="ordersConsumTable">

@@ -172,8 +172,7 @@
                       FROM diag_client dc
                       LEFT JOIN patients p ON p.patient_id = dc.client_id
                       WHERE dc.client_id = $code 
-                        AND dc.date = '$date'
-                        AND p.insurance_code = '$insu'");
+                        AND dc.date = '$date'");
                       if (!$rtvalmed) {
                         die('Could not get data: ' . mysqli_error($link));
                       }

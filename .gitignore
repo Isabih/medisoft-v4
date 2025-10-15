@@ -12,7 +12,7 @@ cashier-2
 
 # # # Compiled Python bytecode
 # # *.py[cod]
-
+notes
 # # # Log files
 # # *.log
 notes
@@ -63,6 +63,7 @@ traches
 link.php
 link1.php
 link2.php
+
 # rhie
 # insurances2
 # scrape_login/

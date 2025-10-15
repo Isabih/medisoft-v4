@@ -27,14 +27,22 @@ UPDATE clients c JOIN cells_client v ON c.cellule = v.cell_id SET c.sector = v.c
 
 
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.cellule = v.cell_id WHERE c.cellule = '';
+UPDATE patients c JOIN clients v ON c.client_id = v.client_id SET c.village = v.village WHERE c.cellule = 0 OR c.cellule = '' OR c.cellule IS NULL;
 
 
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id;
 SELECT village FROM `clients` WHERE village REGEXP '[^0-9]';
-
+SELECT client_id,cellule,village FROM `clients` WHERE cellule REGEXP '[^0-9]';
+--  Update village_id in clients table based on village name
 UPDATE clients c JOIN villages v ON c.village = v.village SET c.village = v.village_id WHERE c.village REGEXP '[^0-9]';
+--  Update village_id in patients table based on village name
+UPDATE clients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = 0;
 
-UPDATE clients c  SET c.village = 117302 WHERE c.village REGEXP '[^0-9]';
+UPDATE patients c JOIN villages v ON c.village = v.village_id SET c.cellule = v.cell_id WHERE c.cellule REGEXP '[^0-9]' OR c.cellule = '' OR c.cellule IS NOT NULL OR c.cellule = 0;
+
+UPDATE patients c JOIN cells_client v ON c.cellule = v.cell_id SET c.sector = v.sector_id WHERE c.sector REGEXP '[^0-9]' OR c.sector = '' OR c.sector IS NOT NULL OR c.sector = 0;
+
+UPDATE clients c  SET c.village = 1575011 WHERE c.village = 0;
 UPDATE `clients` SET `village` = '1110201' WHERE `clients`.`village` = '';
 
 ALTER TABLE clients MODIFY COLUMN sector VARCHAR(50);
@@ -64,11 +72,12 @@ SET cellule = CASE
     WHEN LENGTH(CAST(village AS CHAR)) = 7 THEN LEFT(CAST(village AS CHAR), 5)
 END;
 
-UPDATE clients SET district = LEFT(CAST(village AS CHAR), 2);
+UPDATE clients SET district = LEFT(CAST(sector AS CHAR), 2);
+UPDATE patients SET district = LEFT(CAST(sector AS CHAR), 2);
 
 -- update District name with it's code 
 UPDATE clients SET section = 440;
-UPDATE patients SET section = 552;
+UPDATE patients SET section = 440;
 UPDATE patients SET status = 0;
 UPDATE clients SET transfered = 0;
 

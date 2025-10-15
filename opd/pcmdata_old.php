@@ -156,6 +156,7 @@ if (isset($_REQUEST['value'])) {
   $date = date('Y-m-d', strtotime($date));
   $period = date('F-m', strtotime($date));
   $user_id = $_SESSION['user_id'];
+  // echo $type .'pkpkpkpkp'.$comment;
 
   if ($type == 'text' || $type == 'textarea' || $type == 'date' || $type == 'select-one') {
     if ($comment == 'true') {
@@ -180,7 +181,7 @@ if (isset($_REQUEST['value'])) {
             die('Could Not Get Data:14 ' . mysqli_error($link));
           }
           while ($rowq = mysqli_fetch_array($qery, MYSQLI_ASSOC)) {
-            $pages = $rowq['pages'];
+            $pages = 2;//$rowq['pages'];
             if ($pages <= 10) {
               $query = mysqli_query($link, "INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$max,$name,Null,'$value','$date',$service,$user_id)");
               if (!$query) {
@@ -190,11 +191,11 @@ if (isset($_REQUEST['value'])) {
                 echo 'Yeah Man line 39 !';
                 echo $name;
                 $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
-                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+                $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
                 if ($upid == 0) {
                   // echo '<script>alert("This Patient has no UPID")</script>';
-                } else if ($name == 7 || $name == 8 || $name == 37 || $name == 45) {
+                } else if ($name == 7 || $name == 8 || $name == 37 || $name == 45 || $name == 38 || $name == 46 || $name == 47 || $name == 48) {
                   $type_encounter = "observationvital";
                   $id = $client;
                   $item_id = $name;
@@ -215,7 +216,7 @@ if (isset($_REQUEST['value'])) {
               if ($query) {
                 echo 'Yeah Man line 56 !';
                 $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
-                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+                $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
                 if ($upid == 0) {
                   // echo '<script>alert("This Patient has no UPID")</script>';
@@ -323,14 +324,103 @@ if (isset($_REQUEST['value'])) {
         }
       }
     } else {
+      // echo 'No comment'.$client.'--'.$name.'--'. $date.'--'.$user_id;
       $qry = mysqli_query($link, "SELECT * FROM evaluations_old WHERE client_id=$client AND indicator_id=$name AND date='$date'AND user_id=$user_id");
       if (!$qry) {
         die('Could Not Get Data:2 ' . mysqli_error($link));
       }
-      if ($qry_ret = mysqli_num_rows($qry) > 0) {
-        $que = mysqli_query($link, "UPDATE evaluations_old SET value=$value  WHERE client_id=$client AND indicator_id=$name AND date='$date' AND user_id=$user_id");
-        if (!$que) {
-          die('Could Not UPDATE Data: 2' . mysqli_error($link));
+      // if ($qry_ret = mysqli_num_rows($qry) > 0) {
+        if (mysqli_num_rows($qry) > 0) {
+
+        // echo 'Here'.$value;
+        // Validations
+        if ($name == 7) { // Weight
+          if ($value < 20 || $value > 300) {
+            echo 'Error: Weight must be between 20 and 300 kg.';
+            exit;
+          }
+        } else if ($name == 8) { // Height
+          if ($value < 30 || $value > 250) {
+            echo 'Error: Height must be between 30 and 250 cm.';
+            exit;
+          }
+        } else if ($name == 37) {
+          if ($value < 35 || $value > 42) {
+            echo 'Error: Temperature must be between 35 and 42 °C.';
+            exit;
+          }
+        } else if ($name == 38) {
+          if ($value < 50 || $value > 100) {
+            echo 'Error: Oxygen must be between 50 and 100%.';
+            exit;
+          }
+        } else if ($name == 48) {
+          if ($value < 1 || $value > 10) {
+            echo 'Error: Pain scale must be between 1 and 10.';
+            exit;
+          }
+        } else if ($name == 47) {
+          if ($value < 5 || $value > 50) {
+            echo 'Error: MUAC should be between 5 and 50 cm.';
+            exit;
+          }
+        } else if ($name == 46) {
+          echo 'Error: BMI should not be entered manually.';
+          exit;
+        } else if ($name == 45) {
+          if (!preg_match('/^\d{2,3}\/\d{2,3}$/', $value)) {
+            echo 'Error: Tension must be in format like 120/80.';
+            exit;
+          }
+        }
+
+        // ✅ Update the current value
+         $que_upd = mysqli_query($link, "UPDATE evaluations_old 
+          SET value = '$value'  
+          WHERE client_id = $client AND indicator_id = $name AND date = '$date' AND user_id = $user_id");
+
+        // ✅ If weight or height was updated, try to calculate BMI
+        if ($name == 7 || $name == 8) {
+          // Get the other value
+          $weight = null;
+          $height = null;
+
+          if ($name == 7) {
+            $weight = floatval($value); // current update
+            $qry_height = mysqli_query($link, "SELECT value FROM evaluations_old WHERE client_id = $client AND indicator_id = 8 AND date = '$date' AND user_id = $user_id ORDER BY id DESC LIMIT 1");
+            if ($qry_height && mysqli_num_rows($qry_height) > 0) {
+              $height = floatval(mysqli_fetch_assoc($qry_height)['value']);
+            }
+          } else if ($name == 8) {
+            $height = floatval($value); // current update
+            $qry_weight = mysqli_query($link, "SELECT value FROM evaluations_old WHERE client_id = $client AND indicator_id = 7 AND date = '$date' AND user_id = $user_id ORDER BY id DESC LIMIT 1");
+            if ($qry_weight && mysqli_num_rows($qry_weight) > 0) {
+              $weight = floatval(mysqli_fetch_assoc($qry_weight)['value']);
+            }
+          }
+
+          // ✅ If both values are available, calculate BMI
+          if ($weight && $height) {
+            $height_m = $height / 100; // convert cm to m
+            $bmi = $weight / ($height_m * $height_m);
+            $bmi = round($bmi, 2);
+
+            // Check if BMI already exists for that date/client
+            $qry_bmi = mysqli_query($link, "SELECT id FROM evaluations_old WHERE client_id = $client AND indicator_id = 46 AND date = '$date' AND user_id = $user_id LIMIT 1");
+
+            if (mysqli_num_rows($qry_bmi) > 0) {
+              // Update existing BMI
+              mysqli_query($link, "UPDATE evaluations_old SET value = '$bmi' WHERE client_id = $client AND indicator_id = 46 AND date = '$date' AND user_id = $user_id");
+            } else {
+              // Insert new BMI
+              mysqli_query($link, "INSERT INTO evaluations_old (client_id, page, indicator_id, value, comment, date, service, user_id)
+                VALUES ($client, $mabx, 46, '$bmi', '', '$date', $service, $user_id)");
+            }
+          }
+        }
+
+        if (!$que_upd) {
+          die('Could Not UPDATE Data: 336' . mysqli_error($link));
         }
       } else {
         $qrey = mysqli_query($link, "SELECT MAX(page) AS maxpage FROM evaluations_old");
@@ -348,19 +438,106 @@ if (isset($_REQUEST['value'])) {
           }
           while ($rowq = mysqli_fetch_array($qeryb, MYSQLI_ASSOC)) {
             $pagesb = $rowq['pages'];
+            // Validations
+            if ($name == 7) { // Weight
+              if ($value < 20 || $value > 300) {
+                echo 'Error: Weight must be between 20 and 300 kg.';
+                exit;
+              }
+            } else if ($name == 8) { // Height
+              if ($value < 30 || $value > 250) {
+                echo 'Error: Height must be between 30 and 250 cm.';
+                exit;
+              }
+            } else if ($name == 37) {
+              if ($value < 35 || $value > 42) {
+                echo 'Error: Temperature must be between 35 and 42 °C.';
+                exit;
+              }
+            } else if ($name == 38) {
+              if ($value < 50 || $value > 100) {
+                echo 'Error: Oxygen must be between 50 and 100%.';
+                exit;
+              }
+            } else if ($name == 48) {
+              if ($value < 1 || $value > 10) {
+                echo 'Error: Pain scale must be between 1 and 10.';
+                exit;
+              }
+            } else if ($name == 47) {
+              if ($value < 5 || $value > 50) {
+                echo 'Error: MUAC should be between 5 and 50 cm.';
+                exit;
+              }
+            } else if ($name == 46) {
+              // This should never be manually input — handled automatically
+              echo 'Error: BMI should not be entered manually.';
+              exit;
+            } else if ($name == 45) {
+              // Tension Validation: Expect format like "120/80"
+              if (!preg_match('/^\d{2,3}\/\d{2,3}$/', $value)) {
+                echo 'Error: Tension must be in format like 120/80.';
+                exit;
+              }
+            }
+
+            // Insert normal value
+            $query = mysqli_query($link, "INSERT INTO evaluations_old (client_id, page, indicator_id, value, comment, date, service, user_id)
+              VALUES ($client, $mabx, $name, '$value', '', '$date', $service, $user_id)");
+
+            if (!$query) {
+              die('Could Not Insert Data: ' . mysqli_error($link));
+            }
+
+            echo "Inserted successfully: $value for indicator $name.";
+
+            // --- Auto Calculate and Insert BMI ---
+            if ($name == 7 || $name == 8) {
+              // One of weight or height just got entered. Check if both exist.
+              $qry_weight = mysqli_query($link, "SELECT value FROM evaluations_old WHERE client_id=$client AND indicator_id=7 AND date='$date' AND user_id=$user_id ORDER BY id DESC LIMIT 1");
+              $qry_height = mysqli_query($link, "SELECT value FROM evaluations_old WHERE client_id=$client AND indicator_id=8 AND date='$date' AND user_id=$user_id ORDER BY id DESC LIMIT 1");
+
+              if ($qry_weight && mysqli_num_rows($qry_weight) > 0 && $qry_height && mysqli_num_rows($qry_height) > 0) {
+                $weight = floatval(mysqli_fetch_assoc($qry_weight)['value']);
+                $height = floatval(mysqli_fetch_assoc($qry_height)['value']);
+
+                if ($height > 0) {
+                  $height_m = $height / 100;
+                  $bmi = round($weight / ($height_m * $height_m), 2);
+
+                  // Check if BMI already exists for this date
+                  $check_bmi = mysqli_query($link, "SELECT id FROM evaluations_old WHERE client_id=$client AND indicator_id=46 AND date='$date' AND user_id=$user_id");
+                  if (mysqli_num_rows($check_bmi) == 0) {
+                    // Insert BMI
+                    $bmi_insert = mysqli_query($link, "INSERT INTO evaluations_old (client_id, page, indicator_id, value, comment, date, service, user_id)
+                            VALUES ($client, $mabx, 46, $bmi, 'auto-calculated', '$date', $service, $user_id)");
+
+                    if (!$bmi_insert) {
+                      echo "Error inserting BMI: " . mysqli_error($link);
+                    } else {
+                      echo "BMI calculated and inserted: $bmi";
+                    }
+                  }
+                }
+              }
+            }
+
+
             if ($pagesb <= 10) {
               $query = mysqli_query($link, "INSERT INTO evaluations_old (client_id,page,indicator_id,value,comment,date,service,user_id)VALUES($client,$mabx,$name,$value,'','$date',$service,$user_id)");
+
               if (!$query) {
                 die('Could Not Insert Data:2 ' . mysqli_error($link));
               }
               if ($query) {
-                echo 'Yeah Man line 168!';
+                echo 'hano' . $value . '--' . $name;
+                echo 'Yeah Man line qwerty 168!';
                 $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
-                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+                $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
                 if ($upid == 0) {
                   // echo '<script>alert("This Patient has no UPID")</script>';
-                } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38 || $name == 45) {
+                } else if ($name == 7 || $name == 8 || $name == 37 || $name == 38 || $name == 45 || $name == 46 || $name == 47 || $name == 48) {
                   $type_encounter = "observationvital";
                   $id = $client;
                   $item_id = $name;
@@ -376,7 +553,7 @@ if (isset($_REQUEST['value'])) {
               if ($query) {
                 echo 'Yeah Man line 180!';
                 $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
-                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+                $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
                 if ($upid == 0) {
                   // echo '<script>alert("This Patient has no UPID")</script>';
@@ -515,7 +692,7 @@ if (isset($_REQUEST['value'])) {
               if ($query) {
                 echo 'Yeah Man 295!' . $name;
                 $upids = mysqli_query($link, "SELECT upid FROM upids WHERE client_id='$client'");
-                $upid =  mysqli_fetch_array($upids, MYSQLI_ASSOC);
+                $upid = mysqli_fetch_array($upids, MYSQLI_ASSOC);
 
                 if ($upid == 0) {
                   // echo '<script>alert("This Patient has no UPID")</script>';

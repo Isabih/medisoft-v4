@@ -422,19 +422,20 @@ $date = $_GET['date'];
             }
             echo '<td width="75">';
             if ($color == 'opd') {
-              $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND evaluations_old.date='$datex'";
+              $med = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' ORDER BY plaintes.plainte DESC'";
             }
             if ($color == 'opd_only') {
-              $med = "SELECT comment FROM evaluations_old WHERE evaluations_old.client_id = $client AND indicator_id=9 AND evaluations_old.date BETWEEN '$p1' AND '$p2' AND service=1 AND evaluations_old.date='$datex'";
+              $med = "SELECT DISTINCT plaintes.plainte FROM evaluations_old, plaintes WHERE evaluations_old.indicator_id=9 AND evaluations_old.value=plaintes.id AND evaluations_old.date='$datex' AND evaluations_old.client_id='$client' ORDER BY plaintes.plainte DESC";
             }
             if ($color == 'white') {
-              $med = "SELECT comment FROM evaluations WHERE evaluations.client_id = $client AND pcmid=215 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
+              // $med = "SELECT comment FROM evaluations WHERE evaluations.client_id = $client AND pcmid=215 AND evaluations.date BETWEEN '$p1' AND '$p2' AND evaluations.date='$datex'";
+              $med = "SELECT DISTINCT plaintes.plainte FROM evaluations, plaintes WHERE evaluations.pcmid=215 AND evaluations.value=plaintes.id AND evaluations.date='$datex' AND evaluations.client_id='$client' ORDER BY plaintes.plainte DESC";
             }
             if ($color == 'red') {
-              $med = "SELECT comment FROM evaluations_red WHERE evaluations_red.client_id = $client AND pcmid=222 AND evaluations_red.date BETWEEN '$p1' AND '$p2' AND evaluations_red.date='$datex'";
+              $med = "SELECT DISTINCT plaintes.plainte FROM evaluations, plaintes WHERE evaluations.pcmid=222 AND evaluations.value=plaintes.id AND evaluations.date='$datex' AND evaluations.client_id='$client' ORDER BY plaintes.plainte DESC";
             }
             if ($color == 'yellow') {
-              $med = "SELECT comment FROM evaluations_yellow WHERE evaluations_yellow.client_id = $client AND pcmid=309 AND evaluations_yellow.date BETWEEN '$p1' AND '$p2' AND evaluations_yellow.date='$datex'";
+              $med = "SELECT DISTINCT plaintes.plainte FROM evaluations, plaintes WHERE evaluations.pcmid=309 AND evaluations.value=plaintes.id AND evaluations.date='$datex' AND evaluations.client_id='$client' ORDER BY plaintes.plainte DESC";
             }
             $retvalp = mysqli_query($link, $med);
             if (!$retvalp) {
@@ -442,12 +443,9 @@ $date = $_GET['date'];
             }
             if (mysqli_num_rows($retvalp) > 0) {
               while ($defrowpr = mysqli_fetch_array($retvalp, MYSQLI_ASSOC)) {
-                echo ' - ' . $defrowpr['comment'] . '<br>';
+                echo ' - ' . $defrowpr['plainte'] . '<br>';
               }
-              // 7517
-              // 7603
-              // 2509
-              // 2421
+              
             } else {
               echo '<span style="background-color:#f80;">NO PLAINTES</span>';
             }

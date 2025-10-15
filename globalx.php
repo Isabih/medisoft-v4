@@ -1,4 +1,5 @@
-<!DOCTYPE html PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
+<!DOCTYPE html
+  PUBLIC "-//W3C//Dth XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/Dth/xhtml1-transitional.dth">
 <html xmlns="http://www.w3.org/1999/xhtml">
 
 <head>
@@ -34,7 +35,7 @@
       INNER JOIN receipts r ON o.order_id = r.order_id 
       WHERE o.date BETWEEN '$date1' AND '$date2' AND r.active NOT IN(0,2)";
     $retval = mysqli_query($con, $products);
-    if (! $retval) {
+    if (!$retval) {
       die('Could not get data: ' . mysqli_error($con));
     }
     while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -54,7 +55,7 @@
     $gtotal = 0;
     $products = "SELECT SUM(reste) AS total_dette FROM dettes2 WHERE  date BETWEEN '$date1' AND '$date2'";
     $retval = mysqli_query($con, $products);
-    if (! $retval) {
+    if (!$retval) {
       die('Could not get data: ' . mysqli_error($con));
     }
     while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -76,7 +77,7 @@
       INNER JOIN receipts r ON o.order_id = r.order_id 
       WHERE o.date BETWEEN '$p11' AND '$p22' AND r.active NOT IN(0,2)";
     $retval = mysqli_query($con, $products);
-    if (! $retval) {
+    if (!$retval) {
       die('Could not get data: ' . mysqli_error($con));
     }
     while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -175,12 +176,13 @@
 </head>
 
 <body>
-  <h3> Filter by date</h3>
+  <h3> Filter by dates</h3>
   <table bgcolor="#CCC">
     <form action="globalx.php" method="post">
       <tr>
         <td>Period:&nbsp;&nbsp;&nbsp; From&nbsp;</td>
-        <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To&nbsp;<input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
+        <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p1">&nbsp;&nbsp;To&nbsp;<input
+            type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p2"></td>
         <td><button class="button"><span>OK</span></button></td>
       </tr>
     </form>
@@ -189,25 +191,25 @@
 
   <?php if (!empty($p1)) {
     period($p1, $p2);
-  }  ?>
+  } ?>
   <table border="1" style="font-size:20px;" cellspacing="0" cellpadding="0">
     <tr style="border: thin 1px #F63;">
       <td>Total in caisse</td>
       <td bgcolor="#6CCFFF"><?php if (!empty($p1)) {
-                              caisse($p1, $p2);
-                            } ?></td>
+        caisse($p1, $p2);
+      } ?></td>
     </tr>
     <tr style="border: thin 1px #F63;">
       <td>Debts</td>
       <td bgcolor="#6CCFFF"><?php if (!empty($p1)) {
-                              dette($p1, $p2);
-                            } ?></td>
+        dette($p1, $p2);
+      } ?></td>
     </tr>
     <tr style="border: thin 1px #F63;">
       <td><strong>TOTAL</strong></td>
       <td bgcolor="#6CCFFF"><?php if (!empty($p1)) {
-                              echo $_SESSION['tcashier'] + $_SESSION['tdette'] . ' FRW';
-                            } ?></td>
+        echo $_SESSION['tcashier'] + $_SESSION['tdette'] . ' FRW';
+      } ?></td>
     </tr>
   </table>
   <hr>
@@ -222,9 +224,9 @@
             <tr>
               <?php
               include(__DIR__ . '/link1.php');
-              $products = "SELECT DISTINCT item  FROM receipt  ORDER BY item ASC  ";
+              $products = "SELECT DISTINCT item  FROM receipts,orders WHERE receipts.order_id = orders.order_id ORDER BY item ASC  ";
               $retval = mysqli_query($con, $products);
-              if (! $retval) {
+              if (!$retval) {
                 die('Could not get data: ' . mysqli_error($con));
               }
               while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
@@ -232,7 +234,8 @@
               }
               ?>
               <td>PERIOD: From</td>
-              <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p11"> To <input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p22"></td>
+              <td><input type="date" size="10" value="<?php echo date('Y-m-d') ?>" name="p11"> To <input type="date"
+                  size="10" value="<?php echo date('Y-m-d') ?>" name="p22"></td>
               <td><button class="button"><span>OK</span></button>&nbsp;&nbsp;</td>
             </tr>
           </form>
@@ -241,21 +244,22 @@
       <?php if (isset($_POST['p11']) && ($_POST['p22'])) {
         $p11 = $_POST['p11'];
         $p22 = $_POST['p22']; ?>
-        <a style="color:white; text-decoration:none;" href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>" target="_blank"><button class="button1"><span>Details</span></button></a>
-      <?php  } ?>
+        <a style="color:white; text-decoration:none;" href="analysis.php?p1=<?php echo $p11 ?>&p2=<?php echo $p22 ?>"
+          target="_blank"><button class="button1"><span>Details</span></button></a>
+      <?php } ?>
     </div>
 
     <div class="col-lg-6" style="border: 1px solid #09F;">
       <br>
       <h4 class="text-center">DATA COLLECTION TOOLs</h4>
       <?php
-      echo '<form action="cashier/cashier.php" method="POST" target="_blank">
+      echo '<form action="new-cashier.php" method="POST" target="_blank">
               <center><table width="0" bgcolor="#CCC" border="0" style="font-size:15px;">
                 <tr>
                   <td>MONTH:&nbsp;&nbsp;&nbsp;</td>';
       echo "<td><select name='period' >";
       $retval = mysqli_query($link, "SELECT DISTINCT period FROM orders ORDER BY period DESC");
-      if (! $retval) {
+      if (!$retval) {
         die('Could not get data: ' . mysqli_error($link));
       }
       while ($row = mysqli_fetch_array($retval, MYSQLI_ASSOC)) {
