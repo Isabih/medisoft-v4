@@ -219,6 +219,11 @@ include 'php/fun-opd.php';
                 baby
               </button>
 
+               <button class="nav-link mb-1" id="v-post-patrum-tab" data-bs-toggle="pill"
+                data-bs-target="#v-post-patrum" type="button" role="tab" aria-controls="v-post-patrum" aria-selected="false">
+                POST-PARTUM
+              </button>
+
               <br />
               <button class="nav-link mb-1" id="v-supportive-care-tab" data-bs-toggle="pill"
                 data-bs-target="#v-supportive-care" type="button" role="tab" aria-controls="v-supportive-care" aria-selected="false">
@@ -271,6 +276,10 @@ include 'php/fun-opd.php';
 
               <div class="tab-pane fade" id="v-baby" role="tabpanel" aria-labelledby="v-baby-tab" style="height: auto;">
                 <section class="questions"><?php include __DIR__ . '/../labour-guide/baby.php' ?></section>
+              </div>
+
+<div class="tab-pane fade" id="v-post-patrum" role="tabpanel" aria-labelledby="v-post-patrum-tab" style="height: auto;">
+                <section class="questions"><?php include __DIR__ . '/../labour-guide/post-patrum.php' ?></section>
               </div>
 
               <div class="tab-pane fade" id="v-mother" role="tabpanel" aria-labelledby="v-mother-tab" style="height: auto;">
