@@ -42,9 +42,8 @@ error_reporting(E_ALL);
         background-color: #007bff;
         color: white;
         border: none;
-        font-size: 1rem;
+        font-size: 0.8rem;
         padding: 8px 16px;
-        border-radius: 0.5rem;
         cursor: pointer;
         transition: background-color 0.3s ease;
     }
