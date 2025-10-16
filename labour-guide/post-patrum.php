@@ -214,54 +214,68 @@ error_reporting(E_ALL);
                 };
             }
 
-            function saveNewbornData() {
-                const tableBody = document.querySelector("#newbornTable tbody");
+            function saveAllObservations() {
+                const tableBody = document.getElementById("obsTableBody");
                 const rows = tableBody.querySelectorAll("tr");
                 const data = new FormData();
 
                 data.append("client_id", client_id);
 
-                const fields = ["datetime", "hr", "temp", "respiration", "umbilicus", "breastfeeding", "observation", "provider"];
+                const fields = ["datetime", "pulse", "temp", "bp", "bleeding", "uterine", "observation", "provider"];
 
                 rows.forEach(row => {
                     fields.forEach(field => {
-                        const input = row.querySelector(`input[name='${field}[]']`);
-                        if (input) data.append(`${field}[]`, input.value);
+                        const input = row.querySelector(`input[data-field='${field}']`);
+                        data.append(`${field}[]`, input ? input.value : "");
                     });
                 });
 
-                // Collect counselled checkboxes
-                const counselled = Array.from(document.querySelectorAll("input[name='counselled[]']:checked"))
+                // 1. Collect all selected counselling checkbox values
+                const counselledChecked = Array.from(document.querySelectorAll("input[name='counselled[]']:checked"))
                     .map(cb => cb.value);
 
-                // Collect custom counselling text inputs (not checkboxes!)
-                const customInputs = Array.from(document.querySelectorAll("input[name^='custom_']"));
-                const custom_counselled = customInputs.map(i => i.value.trim()).filter(v => v !== "");
+                // 2. Define which counselling points count as first PNC
+                const firstPncChecklist = [
+                    'Lochia and involution',
+                    'Return to fertility, birth spacing and PPFP',
+                    'Resumption of sexual activity, safer sex'
+                ];
 
-                // Visit time + first PNC
-                const visit_time = document.querySelector("input[name='visit_time_baby']")?.value || "";
-                const first_pnc_checkbox = document.querySelector("input[name='first_pnc_baby']");
-                // const first_pnc_baby = first_pnc_checkbox && first_pnc_checkbox.checked ? ["checked"] : [];
-                const first_pnc_baby = Array.from(document.querySelectorAll("input[name='first_pnc_baby[]']:checked"))
-                    .map(cb => cb.value);
-                data.append("first_pnc_baby", JSON.stringify(first_pnc_baby));
+                // 3. Determine which of the selected items fall under first PNC
+                const firstPncItems = counselledChecked.filter(item => firstPncChecklist.includes(item));
 
+                // 4. Collect custom counselling input text values
+                const customInputs = document.querySelectorAll("input[name^='custom_counselled_']");
+                const customCounselled = Array.from(customInputs)
+                    .map(input => input.value.trim())
+                    .filter(value => value !== "");
 
-                // Append JSON-encoded
-                data.append("counselled", JSON.stringify(counselled));
-                data.append("custom_counselled", JSON.stringify(custom_counselled));
-                data.append("visit_time_baby", visit_time);
-                data.append("first_pnc_baby", JSON.stringify(first_pnc_baby));
+                // 5. Visit time
+                const visitTime = document.querySelector("input[name='visit_time']");
+                const visitTimeValue = visitTime ? visitTime.value : "";
 
-                // Send to backend
-                fetch("../labour-guide/save_newborn.php", {
+                // Append JSON-formatted values
+                data.append("counselled", JSON.stringify(counselledChecked));
+                data.append("first_pnc", JSON.stringify(firstPncItems));
+                data.append("custom_counselled", JSON.stringify(customCounselled));
+                data.append("visit_time", visitTimeValue);
+
+                // DEBUG: Console log all data before sending
+                console.log("Saving observation with data:");
+                for (let [key, value] of data.entries()) {
+                    console.log(`${key}:`, value);
+                }
+
+                // Submit to server
+                fetch("../labour-guide/save_postnatal.php", {
                     method: "POST",
                     body: data
                 })
                     .then(res => res.json())
                     .then(response => {
                         if (response.ok) {
-                            console.log("✅ Newborn data saved successfully");
+                            console.log("✅ Saved successfully");
+                            // Optional: alert("Observation saved");
                         } else {
                             console.error("❌ Save failed:", response.error);
                             alert("Save failed: " + response.error);
@@ -273,21 +287,20 @@ error_reporting(E_ALL);
                     });
             }
 
-            const debouncedSave = debounce(saveNewbornData, 1000);
+            const debouncedSave = debounce(saveAllObservations, 1000);
 
-            // Attach to newborn input fields
-            document.querySelectorAll("#newbornTable input").forEach(input => {
+            // Auto-save all table inputs
+            document.querySelectorAll("#obsTableBody input").forEach(input => {
                 input.addEventListener("input", debouncedSave);
             });
 
-            // Attach to counselling and checkbox inputs
-            document.querySelectorAll("input[name='counselled[]'], input[name^='custom_'], input[name='visit_time_baby'], input[name='first_pnc_baby']")
+            // Auto-save on counselling checkbox or visit time change
+            document.querySelectorAll("input[name='counselled[]'], input[name^='custom_counselled_'], input[name='visit_time']")
                 .forEach(input => {
                     input.addEventListener("change", debouncedSave);
                 });
         });
     </script>
-
 
 </body>
 
