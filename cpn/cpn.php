@@ -391,22 +391,17 @@ include __DIR__ . '/php/fun-opd.php';
 								require_once __DIR__ . '/components/pregnant_woman.php'; ?>
 							</div>
 
-
 							<div class="tab-pane fade" id="v-pregnant-woman2" role="tabpanel"
 								aria-labelledby="v-pregnant-woman2-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/pregnant_woman2.php'; ?>
 							</div>
 
-
 							<div class="tab-pane fade" id="v-1st-trimester" role="tabpanel"
 								aria-labelledby="v-1st-trimester-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/1st_trimester.php'; ?>
 							</div>
-
-
-
 
 							<div class="tab-pane fade" id="v-2nd-trimester" role="tabpanel"
 								aria-labelledby="v-2nd-trimester-tab" style="height: 320px;">
@@ -432,9 +427,6 @@ include __DIR__ . '/php/fun-opd.php';
 								<?php
 								require_once __DIR__ . '/components/support.php'; ?>
 							</div>
-
-
-
 							<div class="tab-pane fade" id="v-GroupName7Div" role="tabpanel"
 								aria-labelledby="v-GroupName7Div-tab" style="height: 320px;">
 								<?php

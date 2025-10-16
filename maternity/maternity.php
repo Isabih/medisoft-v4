@@ -282,7 +282,7 @@ include 'php/fun-opd.php';
                 <section class="questions"><?php include __DIR__ . '/../labour-guide/baby.php' ?></section>
               </div>
 
-<div class="tab-pane fade" id="v-post-patrum" role="tabpanel" aria-labelledby="v-post-patrum-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-post-patrum" role="tabpanel" aria-labelledby="v-post-patrum-tab" style="height: auto;">
                 <section class="questions"><?php include __DIR__ . '/../labour-guide/post-patrum.php' ?></section>
               </div>
 
