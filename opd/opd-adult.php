@@ -29,64 +29,9 @@ include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 $client = getClientInfo($code);
 
-// Guard: prevent infinite self-redirects
-$currentFile = basename($_SERVER['PHP_SELF']);
 
-function redirectIfNotSame($target, $currentFile)
-{
-  $targetFile = basename(parse_url($target, PHP_URL_PATH));
-  if ($currentFile !== $targetFile) {
-    header("Location: $target");
-    exit;
-  }
-}
 
-if ($client['age_group'] == 'White') {
-  $date = $client['date'] ?? date('Y-m-d');
-  redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
-} elseif ($client['age_group'] == 'Yellow') {
-  $date = $client['date'] ?? date('Y-m-d');
-  redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
-} elseif ($client['age_group'] == 'Red') {
-  $date = $client['date'] ?? date('Y-m-d');
-  redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
-} else {
-  $date = $client['date'] ?? date('Y-m-d');
-
-  if (!empty($code)) {
-    switch ($service) {
-      case 1:
-      case 3:
-      case 9:
-      case 11:
-      case 13:
-      case 15:
-        redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
-        break;
-      case 10:
-        redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
-        break;
-      default:
-        redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
-    }
-  } else {
-    switch ($service) {
-      case 1:
-      case 3:
-      case 9:
-      case 11:
-      case 13:
-      case 15:
-        redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
-        break;
-      case 10:
-        redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
-        break;
-      default:
-        redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
-    }
-  }
-}
+include __DIR__ . '../services/orientation.php';
 
 $service_name = htmlspecialchars($client['service']);
 include __DIR__ . '/php/fun-opd.php';
@@ -147,8 +92,8 @@ include __DIR__ . '/php/fun-opd.php';
           </div>
           <div class="col-md-12 rounded" style="background-color: #6be3e9;">
             <div class="row my-1 h6 bg-light border border-light p-2 rounded">
-              <?php include 'zone.php'; ?>
-c                NC:
+              <?php include 'zone.php'; ?>       
+                NC:
                 <input type="radio" name="nac_selection" id="pcm2" onclick="updateNACSelection(2, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
                 AC:
                 <input type="radio" name="nac_selection" id="pcm3" onclick="updateNACSelection(3, '<?= $date ?>', '<?= $code ?>', '<?= $service ?>')" />
@@ -195,12 +140,12 @@ c                NC:
                     });
                   });
                 </script>
-              </div>
-              <?php include 'input_vitals.php'; ?>
-              <div class="col-md-2 py-2 pl-4">
-                Transferée par CHW:
-                Oui
-                <?= check_box($link, 1, '', $code, $date, $service); ?>
+                <?php include 'input_vitals.php'; ?>
+                <div class="col-md-2 py-2 pl-4">
+                  Transferée par CHW:
+                  Oui
+                  <?= check_box($link, 1, '', $code, $date, $service); ?>
+                </div>
               </div>
             </div>
           </div>

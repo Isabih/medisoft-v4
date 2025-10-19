@@ -16,22 +16,7 @@ include __DIR__ . '/../link_base_url.php';
 include_once('../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-if ($client['age_group'] == 'White') {
-  $service = $client['service_id'];
-  $date    = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi.php?service=$service&client_id=$code&date=$date");
-  exit;
-} elseif ($client['age_group'] == 'Yellow') {
-  $service = $client['service_id'];
-  $date    = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-  exit;
-} elseif ($client['age_group'] == 'Red') {
-  $service = $client['service_id'];
-  $date    = $client['date'] ?? date('Y-m-d');
-  header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-  exit;
-}
+include __DIR__ . '../services/orientation.php';
 
 $service_name = htmlspecialchars($client['service']);
 include 'php/fun-opd.php';
