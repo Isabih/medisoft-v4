@@ -5,6 +5,20 @@
 // ini_set('display_startup_errors', 1);
 error_reporting(1 | 0);
 session_start();
+if (!$_SESSION['valid_user']) {
+	header("Location: ../login.php");
+	exit;
+}
+////////////////////////
+$idletime = 900;
+if (isset($_SESSION['timeout'])) {
+	$session_life = time() - $_SESSION['timeout'];
+	if ($session_life > $idletime) {
+		header("Location: ../logout.php");
+	}
+}
+$_SESSION['timeout'] = time();
+////////////////////////
 $date    = isset($_GET['date']) ? trim($_GET['date']) : date('Y-m-d');
 $code    = isset($_GET['client_id']) ? trim($_GET['client_id']) : '';
 $service = $_GET['service'] ?? null;

@@ -28,28 +28,77 @@ include __DIR__ . '/../link_base_url.php';
 include_once(__DIR__ . '/../app/api/get_one_client_info.php');
 
 $client = getClientInfo($code);
-if ($client['age_group'] == 'Adult') {
-	$service = $client['service_id'];
-	header("Location: ../opd/opd-adult.php?service=$service&client_id=$code&date=$date");
-	exit;
-} elseif ($client['age_group'] == 'Yellow') {
-	$service = $client['service_id'];
-	$date = $client['date'];
-	header("Location: ../pcmi/pcmi-yellow.php?service=$service&client_id=$code&date=$date");
-	exit;
-} elseif ($client['age_group'] == 'Red') {
-	$service = $client['service_id'];
-	$date = $client['date'];
-	header("Location: ../pcmi/pcmi-red.php?service=$service&client_id=$code&date=$date");
-	exit;
-}
-
-
 $service_name = htmlspecialchars($client['service']);
 $service = $client['service_id'];
 include __DIR__ . '/php/fun-pcmi.php';
 $fullname = getNurseByDiagnostic($client_id);
 $use_id = getNurseByDiagnosticID($client_id);
+
+// include __DIR__ . '../services/orientation.php';
+// echo 'grgrgrgr';
+
+// Guard: prevent infinite self-redirects
+$currentFile = basename($_SERVER['PHP_SELF']);
+
+function redirectIfNotSame($target, $currentFile)
+{
+  $targetFile = basename(parse_url($target, PHP_URL_PATH));
+  if ($currentFile !== $targetFile) {
+    header("Location: $target");
+    exit;
+  }
+}
+echo $groupe = $client['age_group'];
+echo $service;
+
+if ($service == 7) {
+  if ($client['age_group'] === 'White') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
+  } elseif ($client['age_group'] === 'Yellow') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
+  } elseif ($client['age_group'] === 'Red') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
+  }
+} else {
+  $date = $client['date'] ?? date('Y-m-d');
+
+  if (!empty($code)) {
+    switch ($service) {
+      case 1:
+      case 3:
+      case 9:
+      case 11:
+      case 13:
+      case 15:
+        redirectIfNotSame("../opd/opd-adult.php?service=$service&client_id=$code&date=$date", $currentFile);
+        break;
+      case 10:
+        redirectIfNotSame("../ncds/ncds.php?service=10&client_id=$code&date=$date", $currentFile);
+        break;
+      default:
+        redirectIfNotSame("../consultation/consultation.php?service=$service&client_id=$code&date=$date", $currentFile);
+    }
+  } else {
+    switch ($service) {
+      case 1:
+      case 3:
+      case 9:
+      case 11:
+      case 13:
+      case 15:
+        redirectIfNotSame("../opd/opd-adult.php?service=$service", $currentFile);
+        break;
+      case 10:
+        redirectIfNotSame("../ncds/ncds.php?service=10", $currentFile);
+        break;
+      default:
+        redirectIfNotSame("../consultation/consultation.php?service=$service", $currentFile);
+    }
+  }
+}
 ?>
 
 <head>
@@ -66,7 +115,7 @@ $use_id = getNurseByDiagnosticID($client_id);
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 	<script src="../app/views/js/manage_consult.js"></script>
 	<script src="js/pcmi.js"></script>
-	<title>Medisoft PCMI<?= $client['age_group'] ?></title>
+	<title>Medisoft PCMI [<?= $client['age_group'] ?>]</title>
 	<style>
 		body {
 			margin: 0;
