@@ -318,7 +318,7 @@ if (!empty($client['insurance_id'])) {
       <div class="info-group">
         <div class="compact-row">
           <span class="label">N° d'Affiliation:</span>
-          <span class="value"><?= $client['num_affiliation'] ?? '' ?></span>
+          <span class="value"><?= $client['insurance_code'] ?? '' ?></span>
         </div>
         <div class="compact-row">
           <span class="label">N° Matricule:</span>
