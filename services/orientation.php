@@ -10,16 +10,20 @@ function redirectIfNotSame($target, $currentFile)
     exit;
   }
 }
+echo $groupe = $client['age_group'];
+echo $service;
 
-if ($client['age_group'] == 'White') {
-  $date = $client['date'] ?? date('Y-m-d');
-  redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date", $currentFile);
-} elseif ($client['age_group'] == 'Yellow') {
-  $date = $client['date'] ?? date('Y-m-d');
-  redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
-} elseif ($client['age_group'] == 'Red') {
-  $date = $client['date'] ?? date('Y-m-d');
-  redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
+if ($service == 7) {
+  if ($client['age_group'] === 'White') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi.php?service=7&client_id=$code&date=$date&groupe=$groupe", $currentFile);
+  } elseif ($client['age_group'] === 'Yellow') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi-yellow.php?service=7&client_id=$code&date=$date", $currentFile);
+  } elseif ($client['age_group'] === 'Red') {
+    $date = $client['date'] ?? date('Y-m-d');
+    redirectIfNotSame("../pcmi/pcmi-red.php?service=7&client_id=$code&date=$date", $currentFile);
+  }
 } else {
   $date = $client['date'] ?? date('Y-m-d');
 
@@ -57,5 +61,3 @@ if ($client['age_group'] == 'White') {
     }
   }
 }
-
-
