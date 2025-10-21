@@ -8,6 +8,24 @@ $rows = $db->query("SELECT * FROM labour_care_entries ORDER BY id DESC LIMIT 25"
 $labor = $db->prepare("SELECT * FROM labour_care_entries WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
 $labor->execute([':pid' => $patient_id]);
 $labor = $labor->fetch(PDO::FETCH_ASSOC);
+
+// data from patient table
+$patient = $db->prepare("
+    SELECT p.age, p.beneficiary, 
+           d.district AS district, 
+           s.sector AS sector,
+           c.cell AS cell, 
+           v.village AS village 
+    FROM patients p
+    JOIN districts_client d ON p.district = d.district_id
+    JOIN sectors_client s ON p.sector = s.sector_id
+    JOIN cells_client c ON p.cellule = c.cell_id
+    JOIN villages v ON p.village = v.village_id
+    WHERE p.patient_id = :pid
+");
+$patient->execute([':pid' => $patient_id]);
+$patient = $patient->fetch(PDO::FETCH_ASSOC);
+
 ?>
 
 <div class="container-fluid py-4">
@@ -22,19 +40,20 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         <div class="col-md-6">
           <label class="form-label">Mother ID</label>
           <input type="text" class="form-control" name="mother_id" placeholder="Enter Mother ID">
-					<input type="text
+          <input type="text
           " id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
         </div>
         <div class="col-md-6">
           <label class="form-label">Admission Date</label>
-          <input type="text" class="form-control" name="admission_date" placeholder="Enter Admission Date">
+          <input type="date" class="form-control" name="admission_date" placeholder="Enter Admission Date">
           <p>Africa/Kigali</p>
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Mother Names</label>
-          <input type="text" class="form-control" name="mother_name" placeholder="Enter Mother Names">
+          <input type="text" class="form-control" name="mother_name"
+            value="<?= htmlspecialchars($patient['beneficiary'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6 d-flex align-items-center">
           <div class="form-check mt-3">
@@ -43,7 +62,6 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
           </div>
         </div>
       </div>
-
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">ANC Number</label>
@@ -57,7 +75,8 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Date of Birth</label>
-          <input type="date" class="form-control" name="dob">
+          <input type="date" class="form-control" name="dob" id="dob"
+            value="<?= htmlspecialchars($patient['age'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Healthcare Practitioner ID</label>
@@ -68,15 +87,13 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Age</label>
-          <input type="number" class="form-control" name="age" placeholder="Enter Age">
+          <input type="number" class="form-control" name="age" id="age" placeholder="Enter Age" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Practitioner Names</label>
           <input type="text" class="form-control" name="practitioner_name" placeholder="Enter Practitioner Names">
         </div>
       </div>
-
-
       <div class="row">
         <div class="col-md-6">
           <label class="form-label">Head of Family ID</label>
@@ -98,21 +115,21 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">District</label>
-          <input type="text" class="form-control" name="district" placeholder="Enter district">
+          <input type="text" class="form-control" name="district" value="<?= htmlspecialchars($patient['district'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Cell</label>
-          <input type="text" class="form-control" name="cell" placeholder="Enter cell">
+          <input type="text" class="form-control" name="cell" value="<?= htmlspecialchars($patient['cell'] ?? '') ?>" readonly>
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Sector</label>
-          <input type="text" class="form-control" name="sector" placeholder="Enter sector">
+          <input type="text" class="form-control" name="sector" value="<?= htmlspecialchars($patient['sector'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">village</label>
-          <input type="text" class="form-control" name="village" placeholder="Enter village">
+          <input type="text" class="form-control" name="village" value="<?= htmlspecialchars($patient['village'] ?? '') ?>" readonly>
         </div>
       </div>
     </div>
@@ -216,4 +233,25 @@ $labor = $labor->fetch(PDO::FETCH_ASSOC);
         </div>
 
       </div>
+      <script>
+        document.getElementById('dob').addEventListener('change', function () {
+          const dob = new Date(this.value);
+          const today = new Date();
+          let age = today.getFullYear() - dob.getFullYear();
+          const m = today.getMonth() - dob.getMonth();
+
+          if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+          }
+
+          document.getElementById('age').value = age;
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+          const dobInput = document.getElementById('dob');
+          if (dobInput.value) {
+            dobInput.dispatchEvent(new Event('change'));
+          }
+        });
+      </script>
       <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
