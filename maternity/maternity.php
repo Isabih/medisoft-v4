@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <?php
@@ -180,12 +179,12 @@ include 'php/fun-opd.php';
               <button class="nav-link mb-1" id="v-mothers-details-tab" data-bs-toggle="pill"
                 data-bs-target="#v-mothers-details" type="button" role="tab" aria-controls="v-mothers-details" aria-selected="false">
                 Mother's Details
-              </button>            
-               <button class="nav-link mb-1" id="v-hospital-tab" data-bs-toggle="pill"
+              </button>
+              <button class="nav-link mb-1" id="v-hospital-tab" data-bs-toggle="pill"
                 data-bs-target="#v-hospital" type="button" role="tab" aria-controls="v-hospital" aria-selected="false">
                 Hospitalization
               </button>
-    
+
 
               <button class="nav-link mb-1" id="v-delivery-tab" data-bs-toggle="pill"
                 data-bs-target="#v-delivery" type="button" role="tab" aria-controls="v-delivery" aria-selected="false">
@@ -197,11 +196,11 @@ include 'php/fun-opd.php';
                 Newborn Details
               </button>
 
-               <button class="nav-link mb-1" id="v-postnatal-tab" data-bs-toggle="pill"
+              <button class="nav-link mb-1" id="v-postnatal-tab" data-bs-toggle="pill"
                 data-bs-target="#v-postnatal" type="button" role="tab" aria-controls="v-postnatal" aria-selected="false">
                 Postnatal Consultation
               </button>
-    
+
 
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -214,7 +213,7 @@ include 'php/fun-opd.php';
                   require_once __DIR__ . '/../app/views/manage_invoice.php';
                   ?>
                 </div>
-              </div>                   
+              </div>
 
               <div class="tab-pane fade" id="v-mothers-details" role="tabpanel" aria-labelledby="v-mothers-details-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/mothers-details.php' ?></section>
@@ -228,7 +227,7 @@ include 'php/fun-opd.php';
               <div class="tab-pane fade" id="v-newborn" role="tabpanel" aria-labelledby="v-newborn-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/newborn.php' ?></section>
               </div>
-                <div class="tab-pane fade" id="v-postnatal" role="tabpanel" aria-labelledby="v-postnatal-tab" style="height: auto;">
+              <div class="tab-pane fade" id="v-postnatal" role="tabpanel" aria-labelledby="v-postnatal-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/postnatal.php' ?></section>
               </div>
               <div class="border border-danger mt-5 shadow rounded">
@@ -243,135 +242,137 @@ include 'php/fun-opd.php';
   </div> <!-- /container-fluid -->
 
 </body>
-
-<script src="js/navbar.js"></script>
-<script src="js/consultation.js"></script>
-<script src="../app/views/js/manage_orders.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="js/maternity_autosave.js"></script>
 <script>
   (function() {
-  const entryIdEl = document.getElementById('entry_id');
-  const saveBadge = document.getElementById('saveBadge');
-  const toastsEl = document.getElementById('toastContainer');
+    const entryIdEl = document.getElementById('entry_id');
+    const saveBadge = document.getElementById('saveBadge');
+    const toastsEl = document.getElementById('toastContainer');
 
-  // 🔗 Endpoint (same folder as index.php)
-  const ENDPOINT = new URL('../labour-guide/save_field_maternity.php', window.location.href).toString();
+    // 🔗 Endpoint (same folder as index.php)
+    const ENDPOINT = new URL('../labour-guide/save_field_maternity.php', window.location.href).toString();
 
-  const LABELS = {
-    patient_id: 'Patient ID',
-    mother_id: 'Mother ID',
-    mother_name: 'Mother name',
-    admission_date: 'Admission date',
-    postnatal: 'Postnatal',
-    anc_number: 'ANC number',
-    facility: 'Facility',
-    dob: 'Date of birth',
-    hcp_id: 'HCP ID',
-    age: 'Age',
-    practitioner_name: 'Practitioner name',
-    hof_id: 'HOF ID',
-    hof_name: 'HOF name',
-    district: 'District',
-    sector: 'Sector',
-    cell: 'Cell',
-    village: 'Village',
-    area: 'Area',
-    asm: 'ASM',
-    lpm: 'LPM',
-    gestity: 'Gestity',
-    edd: 'EDD',
-    parity: 'Parity',
-    foetus: 'Foetus',
-    gestational_age_weeks: 'Gestational age (weeks)',
-    hiv_status_admission: 'HIV status (admission)',
-    hiv_status_partner: 'HIV status (partner)',
-    number_c_section: 'Number of C-section',
-    pregnancy_terms: 'Pregnancy terms',
-    lastborn_dob: 'Lastborn DOB',
-    vaginal_discharge: 'Vaginal discharge',
-    number_premature: 'Number of premature',
-    number_still_births: 'Number of still births',
-    number_abortions: 'Number of abortions'
-  };
+    const LABELS = {
+      patient_id: 'Patient ID',
+      mother_id: 'Mother ID',
+      mother_name: 'Mother name',
+      admission_date: 'Admission date',
+      postnatal: 'Postnatal',
+      anc_number: 'ANC number',
+      facility: 'Facility',
+      dob: 'Date of birth',
+      hcp_id: 'HCP ID',
+      age: 'Age',
+      practitioner_name: 'Practitioner name',
+      hof_id: 'HOF ID',
+      hof_name: 'HOF name',
+      district: 'District',
+      sector: 'Sector',
+      cell: 'Cell',
+      village: 'Village',
+      area: 'Area',
+      asm: 'ASM',
+      lpm: 'LPM',
+      gestity: 'Gestity',
+      edd: 'EDD',
+      parity: 'Parity',
+      foetus: 'Foetus',
+      gestational_age_weeks: 'Gestational age (weeks)',
+      hiv_status_admission: 'HIV status (admission)',
+      hiv_status_partner: 'HIV status (partner)',
+      number_c_section: 'Number of C-section',
+      pregnancy_terms: 'Pregnancy terms',
+      lastborn_dob: 'Lastborn DOB',
+      vaginal_discharge: 'Vaginal discharge',
+      number_premature: 'Number of premature',
+      number_still_births: 'Number of still births',
+      number_abortions: 'Number of abortions'
+    };
 
-  // 🔔 Toast notification
-  function showToast(msg, variant = 'success') {
-    const color = variant === 'success' ? 'text-bg-success' : (variant === 'warning' ? 'text-bg-warning' : 'text-bg-danger');
-    const wrap = document.createElement('div');
-    wrap.className = `toast ${color}`;
-    wrap.innerHTML = `
+    // 🔔 Toast notification
+    function showToast(msg, variant = 'success') {
+      const color = variant === 'success' ? 'text-bg-success' : (variant === 'warning' ? 'text-bg-warning' : 'text-bg-danger');
+      const wrap = document.createElement('div');
+      wrap.className = `toast ${color}`;
+      wrap.innerHTML = `
       <div class="d-flex">
         <div class="toast-body">${msg}</div>
         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
       </div>`;
-    toastsEl.appendChild(wrap);
-    const t = new bootstrap.Toast(wrap, { delay: 2200 });
-    t.show();
-    wrap.addEventListener('hidden.bs.toast', () => wrap.remove());
-  }
-
-  const showSavedBadge = () => {
-    saveBadge.classList.add('show');
-    setTimeout(() => saveBadge.classList.remove('show'), 700);
-  };
-
-  // 💾 Save single field
-  async function saveField(field, value, prettyValue = null) {
-    const form = new FormData();
-    form.append('id', entryIdEl.value);
-    form.append('field', field);
-    form.append('value', value);
-
-    try {
-      const res = await fetch(ENDPOINT, { method: 'POST', body: form });
-      if (!res.ok) {
-        const text = await res.text();
-        showToast(`Save failed (${res.status}): ${text.slice(0, 120)}…`, 'danger');
-        return;
-      }
-
-      const data = await res.json().catch(() => null);
-      if (!data) {
-        showToast(`Invalid JSON response`, 'danger');
-        return;
-      }
-
-      if (data.ok) {
-        if (data.id && !entryIdEl.value) entryIdEl.value = data.id;
-        const label = LABELS[field] || field;
-        const opText = data.op === 'insert' ? 'inserted' : 'updated';
-        const vText = prettyValue ?? value;
-        const suffix = (vText !== '' && vText != null) ? ` → <strong>${vText}</strong>` : '';
-        showToast(`${label} ${opText} for record #${data.id}${suffix ? ' ' + suffix : ''}`, 'success');
-        showSavedBadge();
-      } else {
-        showToast(`Save failed: ${data.error || 'Unknown error'}`, 'danger');
-      }
-    } catch (err) {
-      showToast(`Network error: ${err.message}`, 'danger');
+      toastsEl.appendChild(wrap);
+      const t = new bootstrap.Toast(wrap, {
+        delay: 2200
+      });
+      t.show();
+      wrap.addEventListener('hidden.bs.toast', () => wrap.remove());
     }
-  }
 
-  // 🖊️ Text/date/number/time → blur event
-  document.querySelectorAll('.autosave').forEach(el => {
-    el.addEventListener('blur', e => {
-      const field = e.target.dataset.field;
-      if (!field) return;
-      saveField(field, e.target.value);
+    const showSavedBadge = () => {
+      saveBadge.classList.add('show');
+      setTimeout(() => saveBadge.classList.remove('show'), 700);
+    };
+
+    // 💾 Save single field
+    async function saveField(field, value, prettyValue = null) {
+      const form = new FormData();
+      form.append('id', entryIdEl.value);
+      form.append('field', field);
+      form.append('value', value);
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          body: form
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          showToast(`Save failed (${res.status}): ${text.slice(0, 120)}…`, 'danger');
+          return;
+        }
+
+        const data = await res.json().catch(() => null);
+        if (!data) {
+          showToast(`Invalid JSON response`, 'danger');
+          return;
+        }
+
+        if (data.ok) {
+          if (data.id && !entryIdEl.value) entryIdEl.value = data.id;
+          const label = LABELS[field] || field;
+          const opText = data.op === 'insert' ? 'inserted' : 'updated';
+          const vText = prettyValue ?? value;
+          const suffix = (vText !== '' && vText != null) ? ` → <strong>${vText}</strong>` : '';
+          showToast(`${label} ${opText} for record #${data.id}${suffix ? ' ' + suffix : ''}`, 'success');
+          showSavedBadge();
+        } else {
+          showToast(`Save failed: ${data.error || 'Unknown error'}`, 'danger');
+        }
+      } catch (err) {
+        showToast(`Network error: ${err.message}`, 'danger');
+      }
+    }
+
+    // 🖊️ Text/date/number/time → blur event
+    document.querySelectorAll('.autosave').forEach(el => {
+      el.addEventListener('blur', e => {
+        const field = e.target.dataset.field;
+        if (!field) return;
+        saveField(field, e.target.value);
+      });
     });
-  });
 
-  // ✅ Checkboxes → change event
-  document.querySelectorAll('.autocheck').forEach(el => {
-    el.addEventListener('change', e => {
-      const field = e.target.dataset.field;
-      if (!field) return;
-      const checked = e.target.checked ? '1' : '';
-      saveField(field, checked, e.target.checked ? 'Yes' : 'No');
+    // ✅ Checkboxes → change event
+    document.querySelectorAll('.autocheck').forEach(el => {
+      el.addEventListener('change', e => {
+        const field = e.target.dataset.field;
+        if (!field) return;
+        const checked = e.target.checked ? '1' : '';
+        saveField(field, checked, e.target.checked ? 'Yes' : 'No');
+      });
     });
-  });
 
-})();
-
+  })();
 </script>
+<script src="js/navbar.js"></script>
+<script src="js/consultation.js"></script>
+<script src="../app/views/js/manage_orders.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
