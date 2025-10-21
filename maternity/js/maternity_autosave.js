@@ -4,7 +4,11 @@
   const toastsEl = document.getElementById('toastContainer');
 
   // 🔗 Endpoint (same folder as index.php)
+<<<<<<< HEAD
   const ENDPOINT = new URL('../maternity/save_field.php', window.location.href).toString();
+=======
+  const ENDPOINT = new URL('../labour-guide/save_field_maternity.php', window.location.href).toString();
+>>>>>>> 20bee98ec71b615a2e02afe54a1f2c06385defa8
 
   const LABELS = {
     patient_id: 'Patient ID',
