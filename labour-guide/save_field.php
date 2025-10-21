@@ -15,7 +15,7 @@ try {
 
     $allowed = [
         // 🔹 allow patient_id to autosave like other fields
-        'patient_id',
+        'patient_id','mother_id',
 
         // Labour Care Tracking
         'ruptured_membranes_date', 'time_of_entry','labour_onset','active_labour_date','gravida','para',
