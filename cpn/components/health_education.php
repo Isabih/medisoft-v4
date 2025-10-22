@@ -35,7 +35,7 @@ error_reporting(E_ALL);
 <body>
 
     <div class="container my-1">
-        <div class="card shadow">
+        <div>
             <div class="card-header">
                 <h4 class="mb-0">Health & Supportive Care Checklist</h4>
             </div>

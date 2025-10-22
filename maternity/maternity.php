@@ -194,8 +194,8 @@ include 'php/fun-opd.php';
               </button>
 
 
-              <button class="nav-link mb-1" id="v-delivery-tab" data-bs-toggle="pill" data-bs-target="#v-delivery"
-                type="button" role="tab" aria-controls="v-delivery" aria-selected="false">
+  <button class="nav-link mb-1" id="v-delivery-tab" data-bs-toggle="pill"
+                data-bs-target="#v-delivery" type="button" role="tab" aria-controls="v-delivery" aria-selected="false">
                 Delivery
               </button>
 
@@ -204,11 +204,18 @@ include 'php/fun-opd.php';
                 Newborn Details
               </button>
 
-              <button class="nav-link mb-1" id="v-postnatal-tab" data-bs-toggle="pill" data-bs-target="#v-postnatal"
-                type="button" role="tab" aria-controls="v-postnatal" aria-selected="false">
+
+              
+    <button class="nav-link mb-1" id="v-postnatals-tab" data-bs-toggle="pill"
+                data-bs-target="#v-postnatals" type="button" role="tab" aria-controls="v-postnatals" aria-selected="false">
                 Postnatal Consultation
               </button>
 
+
+    <button class="nav-link mb-1" id="v-discharge-tab" data-bs-toggle="pill"
+                data-bs-target="#v-discharge" type="button" role="tab" aria-controls="v-discharge" aria-selected="false">
+                Discharge
+              </button>
 
               <div id="fpFeedFeedback" class="mini-feedback mt-2"></div>
             </div>
@@ -224,16 +231,25 @@ include 'php/fun-opd.php';
                 </div>
               </div>
 
-              <div class="tab-pane fade" id="v-mothers-details" role="tabpanel" aria-labelledby="v-mothers-details-tab"
-                style="height: auto;">
+              <div class="tab-pane fade" id="v-discharge" role="tabpanel" aria-labelledby="v-discharge-tab" style="height: auto;">
+                <section class="questions"><?php include '../labour-guide/discharge.php' ?></section>
+              </div>
+
+               <div class="tab-pane fade" id="v-postnatals" role="tabpanel" aria-labelledby="v-postnatals-tab" style="height: auto;">
+                <section class="questions"><?php include '../labour-guide/postnatals.php' ?></section>
+              </div>
+      
+              <div class="tab-pane fade" id="v-mother" role="tabpanel" aria-labelledby="v-mother-tab" style="height: auto;">
+                <section class="questions"><?php include './mother_dashboard.php' ?></section>
+              </div>
+
+              <div class="tab-pane fade" id="v-mothers-details" role="tabpanel" aria-labelledby="v-mothers-details-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/mothers-details.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-hospital" role="tabpanel" aria-labelledby="v-hospital-tab"
-                style="height: auto;">
+ <div class="tab-pane fade" id="v-hospital" role="tabpanel" aria-labelledby="v-hospital-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/hospitalization.php' ?></section>
               </div>
-              <div class="tab-pane fade" id="v-delivery" role="tabpanel" aria-labelledby="v-delivery-tab"
-                style="height: auto;">
+<div class="tab-pane fade" id="v-delivery" role="tabpanel" aria-labelledby="v-delivery-tab" style="height: auto;">
                 <section class="questions"><?php include '../labour-guide/delivery.php' ?></section>
               </div>
               <div class="tab-pane fade" id="v-newborn" role="tabpanel" aria-labelledby="v-newborn-tab"
