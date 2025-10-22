@@ -9,24 +9,86 @@ try {
     exit;
   }
 
+
   $db = (new Database())->connect();
+  $patient_id = isset($data['patient_id']) ? trim($data['patient_id']) : '';
 
   // 🔹 Allowed fields based on the maternity form
   $allowed = [
-    'patient_id','mother_id','mother_name','admission_date','postnatal','anc_number',
-    'facility','dob','hcp_id','age','practitioner_name','hof_id','hof_name',
-    'district','sector','cell','village','area','asm',
-    'lpm','gestity','edd','parity','foetus','gestational_age_weeks',
-    'hiv_status_admission','hiv_status_partner','number_c_section','pregnancy_terms',
-    'lastborn_dob','vaginal_discharge','number_premature','number_still_births',
-    'number_abortions'
+    'patient_id',
+    'mother_id',
+    'mother_name',
+    'admission_date',
+    'postnatal',
+    'anc_number',
+    'facility',
+    'dob',
+    'hcp_id',
+    'age',
+    'practitioner_name',
+    'hof_id',
+    'hof_name',
+    'district',
+    'sector',
+    'cell',
+    'village',
+    'area',
+    'asm',
+    'lmp',
+    'gestity',
+    'edd',
+    'parity',
+    'foetus',
+    'gestational_age_weeks',
+    'hiv_status_admission',
+    'hiv_status_partner',
+    'number_c_section',
+    'pregnancy_terms',
+    'lastborn_dob',
+    'vaginal_discharge',
+    'number_premature',
+    'number_still_births',
+    'number_abortions',
+    'gynecological_history',
+    'family_history',
+    'social_history',
+    'surgical_history',
+    'alcohol_tobacco',
+    'medical_history',
+    'sti_screening',
+    'hepatitis_status',
+    'hbv_result',
+    'any_allergy',
+    'which_allergy',
+    'family_planning',
+    'which_method',
+    'temperature',
+    'inspection',
+    'spo2',
+    'other_observations',
+    'respiratory_rate',
+    'general_state',
+    'gyne_exam_json',
+    'maternity_surveillance_json',
+    'maternity_comment',
+    'labor_and_delivery_json',
+    'delivery_outcome_json',
+    'pph_json',
+    'hypertensive_disorders_json',
+     'newborn_details',
+    'delivery_provider_team',
+    'syphilis_hiv_info',
+    'mother_postpartum_care',
+    'postnatal_care',
   ];
 
-  // 🔹 Inputs
-  $id         = isset($_POST['id']) ? trim($_POST['id']) : '';
-  $patient_id = isset($_POST['patient_id']) ? trim($_POST['patient_id']) : '';
-  $field      = isset($_POST['field']) ? trim($_POST['field']) : '';
-  $value      = array_key_exists('value', $_POST) ? trim((string)$_POST['value']) : '';
+  // Parse raw JSON input
+  $data = json_decode(file_get_contents('php://input'), true);
+
+  $id = isset($data['id']) ? trim($data['id']) : '';
+  $patient_id = isset($data['patient_id']) ? trim($data['patient_id']) : '';
+  $field = isset($data['field']) ? trim($data['field']) : '';
+  $value = array_key_exists('value', $data) ? trim((string) $data['value']) : '';
 
   // 🔹 Validate field
   if ($field === '' || !in_array($field, $allowed, true)) {
@@ -53,25 +115,25 @@ try {
   // -----------------------------------------
   // 1️⃣ If explicit record ID is provided → update by ID
   // -----------------------------------------
-  if ($id !== '' && ctype_digit($id) && (int)$id > 0) {
+  if ($id !== '' && ctype_digit($id) && (int) $id > 0) {
 
     if ($field === 'patient_id') {
       $sql = "UPDATE maternity SET patient_id = :newpid WHERE id = :id";
       $stmt = $db->prepare($sql);
       $stmt->bindValue(':newpid', $paramValue);
-      $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+      $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
       $stmt->execute();
-      echo json_encode(['ok' => true, 'id' => (int)$id, 'op' => 'update']);
+      echo json_encode(['ok' => true, 'id' => (int) $id, 'op' => 'update']);
       exit;
     }
 
     $sql = "UPDATE maternity SET `$field` = :val WHERE id = :id";
     $stmt = $db->prepare($sql);
     $stmt->bindValue(':val', $paramValue);
-    $stmt->bindValue(':id', (int)$id, PDO::PARAM_INT);
+    $stmt->bindValue(':id', (int) $id, PDO::PARAM_INT);
     $stmt->execute();
 
-    echo json_encode(['ok' => true, 'id' => (int)$id, 'op' => 'update']);
+    echo json_encode(['ok' => true, 'id' => (int) $id, 'op' => 'update']);
     exit;
   }
 
@@ -90,7 +152,7 @@ try {
       $stmt->bindValue(':newpid', $paramValue);
       $stmt->bindValue(':pid', $patient_id);
       $stmt->execute();
-      echo json_encode(['ok' => true, 'id' => (int)$existing['id'], 'op' => 'update']);
+      echo json_encode(['ok' => true, 'id' => (int) $existing['id'], 'op' => 'update']);
       exit;
     }
 
@@ -100,7 +162,7 @@ try {
     $stmt->bindValue(':pid', $patient_id);
     $stmt->execute();
 
-    echo json_encode(['ok' => true, 'id' => (int)$existing['id'], 'op' => 'update']);
+    echo json_encode(['ok' => true, 'id' => (int) $existing['id'], 'op' => 'update']);
     exit;
   }
 
@@ -118,7 +180,7 @@ try {
     $stmt->execute();
   }
 
-  $newId = (int)$db->lastInsertId();
+  $newId = (int) $db->lastInsertId();
   echo json_encode(['ok' => true, 'id' => $newId, 'op' => 'insert']);
   exit;
 } catch (Throwable $e) {
