@@ -21,13 +21,14 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
         font-size: 0.8rem;
         color: #333;
         padding: 20px;
+        height: 500px;
     }
     .card {
        
         background-color: #ffffff;
         display: flex;
         flex-direction: column;
-        height: 300px;
+        height: 500px;
     }
     .card-header {
         background-color: #e0e0e0;
@@ -48,34 +49,30 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
         color: #333;
     }
     select, input {
-        font-size: 0.8rem;
+        font-size: 1.8rem;
     }
-    .btn {
-        font-size: 0.8rem;
-        padding: 5px 12px;
-        border-radius: 4px;
-    }
-    .btn-blue {
-        background-color: #007bff;
-        color: #fff;
-        border: none;
-    }
-    .btn-blue:hover {
-        background-color: #0056b3;
-    }
+    
 </style>
 </head>
 
 <body>
 
-<div class="card">
-    <div class="card-header">Ultrasound Report — First Trimester</div>
-    <div class="scroll-section">
-        <form method="POST">
-            <?php
+<div class="container-fluid py-4">
+	<!-- Hidden current entry id (set after first insert) -->
+	<input type="hidden" id="entry_id" value="">
+
+	<div>
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>ULTRASOUND REPORT</span>
+		</div>
+		<div class="card-body">
+			<div class="row g-3">
+				 <div class="col-md-6">
+             <?php
+              
             // 1. Pregnancy Location
             echo "<div class='form-group'>";
-            echo "<label>1. Pregnancy Location</label>";
+            echo "<label>.Pregnancy Location</label>";
             echo "<select name='preg_location' class='form-control' required>";
             echo "<option value=''>-- Select --</option>";
             foreach ($preg_locations as $loc) echo "<option>$loc</option>";
@@ -83,7 +80,7 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
 
             // 2. Fetal Heart Activity
             echo "<div class='form-group'>";
-            echo "<label>2. Fetal Heart Activity</label>";
+            echo "<label>.Fetal Heart Activity</label>";
             echo "<select name='fetal_heart' id='fetal_heart' class='form-control' onchange='toggleFHRField()' required>";
             echo "<option value=''>-- Select --</option>";
             foreach ($fetal_heart_options as $opt) echo "<option>$opt</option>";
@@ -91,7 +88,7 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
 
             // 3. If Yes, specify FHR
             echo "<div class='form-group' id='fhrField' style='display:none;'>";
-            echo "<label>3. If Yes, Specify FHR</label>";
+            echo "<label>.If Yes, Specify FHR</label>";
             echo "<input type='text' name='fhr_value' class='form-control' placeholder='e.g., 140 bpm'>";
             echo "</div>";
 
@@ -101,39 +98,47 @@ $placenta_locations = ['Fundal', 'Anterior', 'Posterior', 'Low-lying', 'Placenta
             echo "<input type='number' name='fetuses' min='1' class='form-control' placeholder='Enter number'>";
             echo "</div>";
 
-            // 5. Placental Location
-            echo "<div class='form-group'>";
-            echo "<label>5. Placental Location</label>";
-            echo "<select name='placenta_location' class='form-control' required>";
-            echo "<option value=''>-- Select --</option>";
-            foreach ($placenta_locations as $plac) echo "<option>$plac</option>";
-            echo "</select></div>";
 
+
+             ?>
+            </div>
+
+             <div class="col-md-6">
+            <?php
+           
             // 6. Crown Rump Length
             echo "<div class='form-group'>";
-            echo "<label>6. Crown Rump Length (mm)</label>";
+            echo "<label>.Crown Rump Length (mm)</label>";
             echo "<input type='number' step='0.1' name='crl' class='form-control' placeholder='Enter CRL'>";
             echo "</div>";
 
             // 7. Estimated Gestational Age
             echo "<div class='form-group'>";
-            echo "<label>7. Estimated Gestational Age</label>";
+            echo "<label>.Estimated Gestational Age</label>";
             echo "<input type='text' name='gestational_age' class='form-control' placeholder='e.g., 12w + 3d'>";
             echo "</div>";
 
-            // 8. EDD
-            echo "<div class='form-group'>";
-            echo "<label>8. Ultrasound Due Date (EDD)</label>";
-            echo "<input type='date' name='edd' class='form-control'>";
-            echo "</div>";
 
-            echo "<div class='text-center mt-2'>";
-            
-            echo "</div>";
+                          // 5. Placental Location
+     echo "<div class='form-group' style='margin-bottom: 40px;'>";
+echo "<label>Placental Location</label>";
+echo "<select name='placenta_location' class='form-control' required>";
+echo "<option value=''>-- Select --</option>";
+foreach ($placenta_locations as $plac) echo "<option>$plac</option>";
+echo "</select>";
+echo "</div>";
+
+  
+          
             ?>
-        </form>
-    </div>
-</div>
+
+            </div></div>
+
+            	 <div class="col-md-6">
+             <?php
+             
+             ?></div></div>
+             </div></div>
 
 <script>
 function toggleFHRField() {

@@ -6,6 +6,9 @@
   <title>Obstetric Form</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
   <style>
+     body {
+    font-size: 16px; 
+  }
     fieldset {
       border-radius: 5px;
     }
@@ -20,12 +23,22 @@
     .feedback {
       margin-top: 10px;
     }
+    select{
+      font-size: 16px;
+    }
   </style>
 </head>
 
 <body>
 
-  <div class="container mt-4">
+
+
+
+				
+  
+
+
+  <div class="">
     <form id="obstetricForm">
       <section class="form-section">
         <div class="row">
@@ -73,7 +86,25 @@
             <input type="number" class="form-control mb-2" id="age_gestation" name="age_gestation" readonly>
           </div>
         </div>
+         <div class="row">
+          <div class="col-md-3">
+ <label for="ddr">patient's religion</label>
+          
+    <select select class="form-control mb-2" id="religion" name="religion" required>
+        <option value="Catholic">Catholic</option>
+        <option value="Protestant">Protestant</option>
+        <option value="Adventist">Adventist</option>
+        <option value="Muslim">Muslim</option>
+        <option value="Traditional">Traditional</option>
+        <option value="Jehovahs Witness">Jehovah’s Witness</option>
+        <option value="Other">Other</option>
+        <option value="No Religion">No religion</option>
+    </select>
+    </div>
+        </div>
       </section>
+
+      
 
       <div id="feedback" class="feedback"></div>
     </form>
