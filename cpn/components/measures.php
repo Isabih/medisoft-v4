@@ -32,7 +32,7 @@ error_reporting(E_ALL);
 <body>
 
     <div class="container">
-        <div class="card shadow-sm">
+        <div>
             <div class="card-header">
                 <h5 class="mb-0">Preventive Measures</h5>
             </div>

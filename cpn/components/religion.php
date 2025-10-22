@@ -8,27 +8,17 @@
         body {
             background-color: #f8f9fa;
             font-family: Arial, sans-serif;
-            font-size: 0.85rem;
+            font-size: 1.85rem;
             padding: 20px;
         }
 
-        .question-card {
-            max-width: 500px;
-            background-color: #f5f5f5; /* neutral background */
-            border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .question-card label {
-            font-weight: 500;
-            color: #333;
-        }
+     
+       
 
         select {
             width: 100%;
             padding: 6px 8px;
-            font-size: 0.85rem;
+            font-size: 1.85rem;
             border: 1px solid #ccc;
             border-radius: 4px;
             background-color: #fff;
@@ -38,7 +28,15 @@
 </head>
 <body>
 
-<div class="question-card">
+
+<div >
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<span>Patient's Records</span>
+		</div>
+		<div class="card-body">
+			<div class="row g-3">
+                <div class="col-md-6">
+				
     <h6 for="religion">patient's religion</h6>
     <select id="religion" name="religion">
         <option value="Catholic">Catholic</option>
@@ -51,6 +49,56 @@
         <option value="No Religion">No religion</option>
     </select>
 </div>
+
+<div class="col-md-6">
+              <label class="form-label">patient's Marital status</label>
+              <select id="marital_status" name="marital_status">
+        <option value="Catholic">single</option>
+        <option value="Married">Married</option>
+        <option value="cohabiting">cohabiting</option>
+        <option value="Divorced">Divorced</option>
+        <option value="widow">separated 9 Widowed</option>
+       
+    </select>
+            </div>
+          </div>		 
+		</div>
+	</div>
+
+<div class="card-body">
+			<div class="row g-3">
+				 <div class="col-md-6">
+                           <label class="form-label">  patient's Blood group</label>
+              <select id="blood_group" name="blood_group">
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+        <option value="AB+">AB+</option>
+         <option value="AB-">AB-</option>
+         <option value="Unknown">Unknown</option>
+       
+    </select>
+            </div>
+			
+            <div class="col-md-6">
+              <label class="form-label">Is the patient accompanied by her partner?</label>
+              <select id="accompanied_by_partner" name="accompanied_by_partner">
+        <option value="yes">yes</option>
+        <option value="no">No</option>       
+    </select>
+            </div>
+    </div>	
+		</div>
+<div class="card-body">
+			<div class="row g-3">
+				 <div class="col-md-6">
+             <label class="form-label">Enter the partner’s name:</label>
+            <input type="text" class="form-control">
+            </div>
+    </div></div>
+
 
 </body>
 </html>
