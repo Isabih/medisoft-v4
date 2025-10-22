@@ -256,7 +256,11 @@ include __DIR__ . '/php/fun-opd.php';
 							<button class="nav-link mb-1 active" id="v-pills-home-tab" data-bs-toggle="pill"
 								data-bs-target="#v-pills-home" type="button" role="tab" aria-controls="v-pills-home"
 								aria-selected="true">Consultation (drugs,acts,diag,..)</button>
+								<button class="nav-link mb-1" id="v-GroupNameEDiv-tab" data-bs-toggle="pill"
+								data-bs-target="#v-GroupNameEDiv" type="button" role="tab"
+								aria-controls="v-GroupNameEDiv" aria-selected="false">RELIGION</button>
 
+<!-- Hidden current entry id (set after first insert) 
 							<button class="nav-link mb-1" id="v-GroupNameEDiv-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupNameEDiv" type="button" role="tab"
 								aria-controls="v-GroupNameEDiv" aria-selected="false">RELIGION</button>
@@ -273,7 +277,7 @@ include __DIR__ . '/php/fun-opd.php';
 							<button class="nav-link mb-1" id="v-GroupName3Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName3Div" type="button" role="tab"
 								aria-controls="v-GroupName3Div" aria-selected="false">Contact</button>
-
+ 
 							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
 								data-bs-target="#v-GroupName5Div" type="button" role="tab"
 								aria-controls="v-GroupName5Div" aria-selected="false">PPFP Counselling</button>
@@ -320,7 +324,8 @@ include __DIR__ . '/php/fun-opd.php';
 							<button class="nav-link mb-1" id="v-support-tab" data-bs-toggle="pill"
 								data-bs-target="#v-support" type="button" role="tab" aria-controls="v-support"
 								aria-selected="false">support</button>
-
+-->
+	
 
 
 							<div class="nav-link mb-1">
@@ -344,6 +349,9 @@ include __DIR__ . '/php/fun-opd.php';
 								require_once __DIR__ . '/../app/views/manage_consult.php';
 								?>
 							</div>
+
+
+
 
 
 							<div class="tab-pane fade" id="v-GroupNameEDiv" role="tabpanel"
@@ -436,7 +444,7 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-labelledby="v-GroupName8Div-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/observation.php'; ?>
-							</div>
+							</div><!-- Hidden current entry id (set after first insert) -->
 
 							<div class="tab-pane fade" id="v-pills-settings" role="tabpanel"
 								aria-labelledby="v-pills-settings-tab" style="height: 220px;">...</div>
