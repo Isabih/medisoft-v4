@@ -282,6 +282,10 @@ include __DIR__ . '/php/fun-opd.php';
 <button class="nav-link mb-1" id="v-ultrasound2-tab" data-bs-toggle="pill"
 								data-bs-target="#v-ultrasound2" type="button" role="tab"
 								aria-controls="v-ultrasound2" aria-selected="false">Ultra sound (2)</button>
+
+								<button class="nav-link mb-1" id="v-ultrasound3-tab" data-bs-toggle="pill"
+								data-bs-target="#v-ultrasound3" type="button" role="tab"
+								aria-controls="v-ultrasound3" aria-selected="false">Ultra sound (3)</button>
 								
 
 
@@ -412,6 +416,11 @@ include __DIR__ . '/php/fun-opd.php';
 								aria-labelledby="v-ultrasound2-tab" style="height: 320px;">
 								<?php
 								require_once __DIR__ . '/components/ultrasound2.php'; ?>
+							</div>
+							<div class="tab-pane fade" id="v-ultrasound3" role="tabpanel"
+								aria-labelledby="v-ultrasound3-tab" style="height: 320px;">
+								<?php
+								require_once __DIR__ . '/components/ultrasound3.php'; ?>
 							</div>
 
 
