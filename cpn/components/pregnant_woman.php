@@ -2,28 +2,8 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-
-$questions = [
-    ["text" => "Do you have a history of surgical procedures, cervical trauma, or cerclage?", "type" => "radio", "name" => "surgical_history"],
-    ["text" => "Do you have a history of gynecological problems?", "type" => "radio", "name" => "gyne_history"],
-    ["text" => "Are you currently taking any medicines?", "type" => "radio", "name" => "current_meds"],
-    ["text" => "If yes, please provide the list of medication currently taking", "type" => "text", "name" => "current_meds_list"],
-    ["text" => "Do you have a history of diabetes?", "type" => "radio", "name" => "diabetes_history"],
-    ["text" => "If yes (to question 5), Are you currently on medication for diabetes?", "type" => "radio", "name" => "current_diabetes_med"],
-    ["text" => "If yes (to question 6), please specify diabetes medication", "type" => "text", "name" => "specified_diabetes_med"],
-    ["text" => "Do you have history or currently have hypertension?", "type" => "radio", "name" => "current_hypertension"],
-    ["text" => "If yes, are you currently on medication for hypertension?", "type" => "radio", "name" => "current_hypertension_med"],
-    ["text" => "If yes, Specify medication of hypertension", "type" => "text", "name" => "specified_hypertension_med"],
-    ["text" => "Do you have a history of lung disease?", "type" => "radio", "name" => "history_lung_disease"],
-    ["text" => "Do you have any known medical allergies?", "type" => "radio", "name" => "medical_allergies"],
-    ["text" => "Do you have a history of kidney problems?", "type" => "radio", "name" => "history_kidney_problems"],
-    ["text" => "Do you consume alcohol?", "type" => "radio", "name" => "alcohol_consumption"],
-    ["text" => "Have you ever been diagnosed with a mental illness?", "type" => "radio", "name" => "diagnosed_mental_illness"],
-    ["text" => "Do you have a history of heart disease?", "type" => "radio", "name" => "heart_disease_history"],
-    ["text" => "If yes, please clarify the heart diseases", "type" => "text", "name" => "clarified_heart_disease"],
-    ["text" => "Do you use tobacco?", "type" => "radio", "name" => "tabacco_use"],
-];
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -31,21 +11,16 @@ $questions = [
     <meta charset="UTF-8">
     <title>Medical History Checklist</title>
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
             background-color: #f8f9fa;
             font-family: Arial, sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             padding: 20px;
         }
 
-        .card {
-            border-radius: 1rem;
-            height: 400px;
-            background-color: #f5f5f5;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
+       
         .card-header {
             background-color: #e0e0e0;
             font-weight: 600;
@@ -53,166 +28,145 @@ $questions = [
         }
 
         .card-body {
-            overflow-y: auto;
-            padding: 0.6rem;
+            padding: 1rem 1.5rem;
         }
 
-        .question-row {
+        .form-row {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            margin-bottom: 3px;
+            gap: 15px;
+            margin-bottom: 8px;
         }
 
-        .radio-group {
+        .form-group {
+            flex: 1;
             display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        input[type="radio"] {
-            width: 13px;
-            height: 13px;
-        }
-
-        input[type="text"] {
-            font-size: 0.75rem;
-            padding: 2px 3px;
-            width: 150px;
+            flex-direction: column;
         }
 
         label {
-            margin: 0;
+            font-weight: 500;
+            margin-bottom: 3px;
+            font-size: 0.75rem;
+        }
+
+        select,
+        input[type="text"] {
+            font-size: 0.75rem;
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            height: 28px;
+        }
+
+        select {
+            width: 100%;
+        }
+
+        input[type="text"] {
+            width: 100%;
         }
     </style>
 </head>
 
 <body>
     <?php
+    // Database connection
     $db = (new Database())->connect();
     $entryStmt = $db->prepare("SELECT * FROM cpns WHERE client_id = :cid ORDER BY id DESC LIMIT 1");
     $entryStmt->execute([':cid' => $client_id]);
     $entry = $entryStmt->fetch(PDO::FETCH_ASSOC);
 
     $questions = [
-        ['name' => 'surgical_history', 'text' => 'Surgical History', 'type' => 'radio'],
-        ['name' => 'gyne_history', 'text' => 'Gynecological History', 'type' => 'radio'],
-        ['name' => 'current_meds', 'text' => 'Current Medications', 'type' => 'radio'],
-        ['name' => 'current_meds_list', 'text' => 'Current Medications List', 'type' => 'text'],
-        ['name' => 'diabetes_history', 'text' => 'Diabetes History', 'type' => 'radio'],
-        ['name' => 'current_diabetes_med', 'text' => 'Current Diabetes Medication', 'type' => 'radio'],
-        ['name' => 'specified_diabetes_med', 'text' => 'Specified Diabetes Medication', 'type' => 'text'],
-        ['name' => 'current_hypertension', 'text' => 'Current Hypertension', 'type' => 'radio'],
-        ['name' => 'current_hypertension_med', 'text' => 'Current Hypertension Medication', 'type' => 'radio'],
-        ['name' => 'specified_hypertension_med', 'text' => 'Specified Hypertension Medication', 'type' => 'text'],
-        ['name' => 'history_lung_disease', 'text' => 'History of Lung Disease', 'type' => 'radio'],
-        ['name' => 'medical_allergies', 'text' => 'Medical Allergies', 'type' => 'radio'],
-        ['name' => 'history_kidney_problems', 'text' => 'History of Kidney Problems', 'type' => 'radio'],
-        ['name' => 'alcohol_consumption', 'text' => 'Alcohol Consumption', 'type' => 'radio'],
-        ['name' => 'diagnosed_mental_illness', 'text' => 'Diagnosed Mental Illness', 'type' => 'radio'],
-        ['name' => 'heart_disease_history', 'text' => 'Heart Disease History', 'type' => 'radio'],
-        ['name' => 'clarified_heart_disease', 'text' => 'Clarified Heart Disease', 'type' => 'text'],
-        ['name' => 'tabacco_use', 'text' => 'Tobacco Use', 'type' => 'radio'],
+        ['name' => 'surgical_history', 'text' => 'History of surgical procedures, cervical trauma, or cerclage?', 'type' => 'select'],
+        ['name' => 'gyne_history', 'text' => 'History of gynecological problems?', 'type' => 'select'],
+        ['name' => 'current_meds', 'text' => 'Currently taking any medicines?', 'type' => 'select'],
+        ['name' => 'current_meds_list', 'text' => 'If yes, list current medications', 'type' => 'text'],
+        ['name' => 'diabetes_history', 'text' => 'History of diabetes?', 'type' => 'select'],
+        ['name' => 'current_diabetes_med', 'text' => 'Currently on diabetes medication?', 'type' => 'select'],
+        ['name' => 'specified_diabetes_med', 'text' => 'Specify diabetes medication', 'type' => 'text'],
+        ['name' => 'current_hypertension', 'text' => 'History or current hypertension?', 'type' => 'select'],
+        ['name' => 'current_hypertension_med', 'text' => 'Currently on hypertension medication?', 'type' => 'select'],
+        ['name' => 'specified_hypertension_med', 'text' => 'Specify hypertension medication', 'type' => 'text'],
+        ['name' => 'history_lung_disease', 'text' => 'History of lung disease?', 'type' => 'select'],
+        ['name' => 'medical_allergies', 'text' => 'Known medical allergies?', 'type' => 'select'],
+        ['name' => 'history_kidney_problems', 'text' => 'History of kidney problems?', 'type' => 'select'],
+        ['name' => 'alcohol_consumption', 'text' => 'Consume alcohol?', 'type' => 'select'],
+        ['name' => 'diagnosed_mental_illness', 'text' => 'Diagnosed with mental illness?', 'type' => 'select'],
+        ['name' => 'heart_disease_history', 'text' => 'History of heart disease?', 'type' => 'select'],
+        ['name' => 'clarified_heart_disease', 'text' => 'If yes, clarify heart disease', 'type' => 'text'],
+        ['name' => 'tabacco_use', 'text' => 'Use tobacco?', 'type' => 'select'],
     ];
-
     ?>
 
     <div class="container">
-        <div class="card shadow-sm">
+        <div >
             <div class="card-header py-2">Medical History Checklist</div>
             <div class="card-body">
                 <form id="cpns-form" method="post">
-                    <input type="hidden" name="client_id" id="client_id" value="<?= htmlspecialchars($client_id) ?>">
+                    <input type="hidden" name="client_id" value="<?= htmlspecialchars($client_id) ?>">
 
-                    <?php foreach ($questions as $index => $q):
-                        $qid = $q['name'];
-                        $val = $entry[$qid] ?? '';
-                        ?>
-                        <div class="question-row">
-                            <label for="<?= $qid ?>"><?= ($index + 1) . '. ' . htmlspecialchars($q['text']) ?></label>
-
-                            <?php if ($q['type'] === 'radio'):
-                                // Radio has Yes/No options mapped to 'Y'/'N' in DB
-                                $yesChecked = ($val === 'Y') ? 'checked' : '';
-                                $noChecked = ($val === 'N') ? 'checked' : '';
+                    <?php
+                    // Display 3 questions per row
+                    for ($i = 0; $i < count($questions); $i += 3): ?>
+                        <div class="form-row">
+                            <?php for ($j = 0; $j < 3; $j++):
+                                if (!isset($questions[$i + $j])) break;
+                                $q = $questions[$i + $j];
+                                $qid = $q['name'];
+                                $val = $entry[$qid] ?? '';
                                 ?>
-                                <div class="radio-group">
-                                    <label>
-                                        <input type="radio" name="<?= $qid ?>" value="Y" <?= $yesChecked ?>> Yes
-                                    </label>
-                                    <label>
-                                        <input type="radio" name="<?= $qid ?>" value="N" <?= $noChecked ?>> No
-                                    </label>
+                                <div class="form-group">
+                                    <label for="<?= $qid ?>"><?= htmlspecialchars(($i + $j + 1) . '. ' . $q['text']) ?></label>
+                                    <?php if ($q['type'] === 'select'): ?>
+                                        <select name="<?= $qid ?>" id="<?= $qid ?>">
+                                            <option value="">-- Select --</option>
+                                            <option value="Y" <?= $val === 'Y' ? 'selected' : '' ?>>Yes</option>
+                                            <option value="N" <?= $val === 'N' ? 'selected' : '' ?>>No</option>
+                                            <option value="U" <?= $val === 'U' ? 'selected' : '' ?>>Unknown</option>
+                                        </select>
+                                    <?php else: ?>
+                                        <input type="text" name="<?= $qid ?>" id="<?= $qid ?>" value="<?= htmlspecialchars($val) ?>" placeholder="Enter details">
+                                    <?php endif; ?>
                                 </div>
-                            <?php else: ?>
-                                <input type="text" name="<?= $qid ?>" id="<?= $qid ?>" value="<?= htmlspecialchars($val) ?>"
-                                    placeholder="Enter details">
-                            <?php endif; ?>
+                            <?php endfor; ?>
                         </div>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </form>
             </div>
         </div>
     </div>
 
-</body>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('cpns-form');
+            const clientIdInput = form.querySelector('input[name="client_id"]');
+            if (!clientIdInput || !clientIdInput.value) return;
+            const clientId = clientIdInput.value;
+            const timers = {};
 
-</html>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const form = document.getElementById('cpns-form');
-        const clientIdInput = form.querySelector('input[name="client_id"]');
+            function autosaveField(name, value) {
+                const data = new FormData();
+                data.append('client_id', clientId);
+                data.append('field', name);
+                data.append('value', value);
 
-        if (!clientIdInput || !clientIdInput.value) {
-            console.error('client_id is missing!');
-            return;
-        }
+                fetch('../cpn/components/save_cpns.php', { method: 'POST', body: data })
+                    .then(res => res.json())
+                    .then(result => console.log('Saved:', name, result))
+                    .catch(err => console.error('Save failed:', err));
+            }
 
-        const clientId = clientIdInput.value;
+            form.querySelectorAll('input, select').forEach(input => {
+                const name = input.name;
+                if (!name || name === 'client_id') return;
 
-        // debounce timers for each input by name
-        const timers = {};
-
-        // Send autosave request for one field
-        function autosaveField(fieldName, value) {
-            const data = new FormData();
-            data.append('client_id', clientId);
-            data.append('field', fieldName);
-            data.append('value', value);
-
-            fetch('../cpn/components/save_cpns.php', {
-                method: 'POST',
-                body: data
-            })
-                .then(res => res.json())
-                .then(result => {
-                    console.log('Autosaved:', fieldName, result);
-                })
-                .catch(err => {
-                    console.error('Save failed:', err);
-                });
-        }
-
-        // Listen for changes per input/select in the form
-        form.querySelectorAll('input, select, textarea').forEach(input => {
-            const name = input.name;
-            if (!name || name === 'client_id') return; // skip client_id input itself
-
-            if (input.type === 'radio') {
-                input.addEventListener('change', () => {
-                    const checked = form.querySelector(`input[name="${name}"]:checked`);
-                    if (checked) {
-                        autosaveField(name, checked.value);
-                    }
-                });
-            } else {
                 input.addEventListener('input', () => {
                     clearTimeout(timers[name]);
-                    timers[name] = setTimeout(() => {
-                        autosaveField(name, input.value);
-                    }, 1000);
+                    timers[name] = setTimeout(() => autosaveField(name, input.value), 700);
                 });
-            }
+            });
         });
-    });
-</script>
+    </script>
+</body>
+</html>

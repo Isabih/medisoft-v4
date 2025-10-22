@@ -287,42 +287,35 @@ include __DIR__ . '/php/fun-opd.php';
 								data-bs-target="#v-ultrasound3" type="button" role="tab"
 								aria-controls="v-ultrasound3" aria-selected="false">Ultra sound (3)</button>
 								
-
-
-<!-- Hidden current entry id (set after first insert) 
-							
- 
-							<button class="nav-link mb-1" id="v-GroupName5Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName5Div" type="button" role="tab"
-								aria-controls="v-GroupName5Div" aria-selected="false">PPFP Counselling</button>
-
-							<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
-								data-bs-target="#v-GroupName6Div" type="button" role="tab"
-								aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
-							<button class="nav-link mb-1" id="v-health-education-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1" id="v-health-education-tab" data-bs-toggle="pill"
 								data-bs-target="#v-health-education" type="button" role="tab"
 								aria-controls="v-health-education" aria-selected="false">Health Education</button>
 
-							<button class="nav-link mb-1" id="v-pregnant-woman-tab" data-bs-toggle="pill"
+	<button class="nav-link mb-1" id="v-GroupName6Div-tab" data-bs-toggle="pill"
+								data-bs-target="#v-GroupName6Div" type="button" role="tab"
+								aria-controls="v-GroupName6Div" aria-selected="false">Vaccination</button>
+
+								<button class="nav-link mb-1" id="v-pregnant-woman-tab" data-bs-toggle="pill"
 								data-bs-target="#v-pregnant-woman" type="button" role="tab"
 								aria-controls="v-pregnant-woman" aria-selected="false">pregnant woman</button>
 
 
-							<button class="nav-link mb-1" id="v-pregnant-woman2-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1" id="v-pregnant-woman2-tab" data-bs-toggle="pill"
 								data-bs-target="#v-pregnant-woman2" type="button" role="tab"
 								aria-controls="v-pregnant-woman2" aria-selected="false">considaration of
 								pregancy</button>
 
-
-							<button class="nav-link mb-1" id="v-measures-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1" id="v-measures-tab" data-bs-toggle="pill"
 								data-bs-target="#v-measures" type="button" role="tab" aria-controls="v-measures"
 								aria-selected="false">Preventive Measures</button>
 
-
-							<button class="nav-link mb-1" id="v-lab-tab" data-bs-toggle="pill" data-bs-target="#v-lab"
+									<button class="nav-link mb-1" id="v-lab-tab" data-bs-toggle="pill" data-bs-target="#v-lab"
 								type="button" role="tab" aria-controls="v-lab" aria-selected="false">laboratory
 								test</button>
 
+<!-- Hidden current entry id (set after first insert) 
+						
+						
 
 							<button class="nav-link mb-1" id="v-support-tab" data-bs-toggle="pill"
 								data-bs-target="#v-support" type="button" role="tab" aria-controls="v-support"

@@ -1,4 +1,4 @@
-<?php
+ <?php
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
@@ -13,7 +13,7 @@ error_reporting(E_ALL);
 body { background-color: #f8f9fa; font-family: Arial, sans-serif; font-size: 0.75rem; padding: 20px; }
 .card { border-radius: 1rem; background-color: #f5f5f5; padding: 15px 20px; margin: auto; height: 600px; display: flex; flex-direction: column; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
 .card-header { background-color: #e0e0e0; border-radius: 0.5rem; padding: 6px 12px; font-weight: 600; color: #333; margin-bottom: 10px; font-size: 0.85rem; }
-.scrollable-section { overflow-y: auto; flex-grow: 1; padding-right: 10px; }
+
 .section-title { font-weight: 600; color: #0056b3; margin-top: 15px; margin-bottom: 5px; border-bottom: 1px solid #ccc; padding-bottom: 2px; font-size: 0.8rem; }
 .form-inline-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
 .form-inline-group .form-group { flex: 1; min-width: 100px; }
