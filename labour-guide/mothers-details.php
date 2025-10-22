@@ -1,4 +1,5 @@
 <?php
+// mothers-details.php
 error_reporting(1 | 0);
 ini_set('display_errors', '1');
 
@@ -39,20 +40,19 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Mother ID</label>
-          <input type="text" class="form-control" name="mother_id" placeholder="Enter Mother ID">
-          <input type="text
-          " id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
+          <input type="text" class="form-control autosave" data-field="mother_id" placeholder="Enter Mother ID">
+          <input type="text" id="patient_id" value="<?= htmlspecialchars($patient_id) ?>">
         </div>
         <div class="col-md-6">
           <label class="form-label">Admission Date</label>
-          <input type="date" class="form-control" name="admission_date" placeholder="Enter Admission Date">
+          <input type="date" class="form-control autosave" data-field="admission_date" placeholder="Enter Admission Date">
           <p>Africa/Kigali</p>
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Mother Names</label>
-          <input type="text" class="form-control" name="mother_name"
+          <input type="text" class="form-control autosave" data-field="mother_name"
             value="<?= htmlspecialchars($patient['beneficiary'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6 d-flex align-items-center">
@@ -65,43 +65,43 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">ANC Number</label>
-          <input type="text" class="form-control" name="anc_number" placeholder="Enter ANC Number">
+          <input type="text" class="form-control autosave" data-field="anc_number" placeholder="Enter ANC Number">
         </div>
         <div class="col-md-6">
           <label class="form-label">Facility</label>
-          <input type="text" class="form-control" name="facility" placeholder="Enter Facility Name">
+          <input type="text" class="form-control autosave" data-field="facility" placeholder="Enter Facility Name">
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Date of Birth</label>
-          <input type="date" class="form-control" name="dob" id="dob"
+          <input type="date" class="form-control autosave" data-field="dob" id="dob"
             value="<?= htmlspecialchars($patient['age'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Healthcare Practitioner ID</label>
-          <input type="text" class="form-control" name="hcp_id" placeholder="Enter Practitioner ID">
+          <input type="text" class="form-control autosave" data-field="hcp_id" placeholder="Enter Practitioner ID">
         </div>
       </div>
 
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Age</label>
-          <input type="number" class="form-control" name="age" id="age" placeholder="Enter Age" readonly>
+          <input type="number" class="form-control autosave" data-field="age" id="age" placeholder="Enter Age" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Practitioner Names</label>
-          <input type="text" class="form-control" name="practitioner_name" placeholder="Enter Practitioner Names">
+          <input type="text" class="form-control autosave" data-field="practitioner_name" placeholder="Enter Practitioner Names">
         </div>
       </div>
       <div class="row">
         <div class="col-md-6">
           <label class="form-label">Head of Family ID</label>
-          <input type="text" class="form-control" name="hof_id" placeholder="Enter Head of Family ID">
+          <input type="text" class="form-control autosave" data-field="hof_id" placeholder="Enter Head of Family ID">
         </div>
         <div class="col-md-6">
           <label class="form-label">Head of Family Names</label>
-          <input type="text" class="form-control" name="hof_name" placeholder="Enter Head of Family Names">
+          <input type="text" class="form-control autosave" data-field="hof_name" placeholder="Enter Head of Family Names">
         </div>
       </div>
     </div>
@@ -115,21 +115,21 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">District</label>
-          <input type="text" class="form-control" name="district" value="<?= htmlspecialchars($patient['district'] ?? '') ?>" readonly>
+          <input type="text" class="form-control autosave" data-field="district" value="<?= htmlspecialchars($patient['district'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">Cell</label>
-          <input type="text" class="form-control" name="cell" value="<?= htmlspecialchars($patient['cell'] ?? '') ?>" readonly>
+          <input type="text" class="form-control autosave" data-field="cell" value="<?= htmlspecialchars($patient['cell'] ?? '') ?>" readonly>
         </div>
       </div>
       <div class="row mb-3">
         <div class="col-md-6">
           <label class="form-label">Sector</label>
-          <input type="text" class="form-control" name="sector" value="<?= htmlspecialchars($patient['sector'] ?? '') ?>" readonly>
+          <input type="text" class="form-control autosave" data-field="sector" value="<?= htmlspecialchars($patient['sector'] ?? '') ?>" readonly>
         </div>
         <div class="col-md-6">
           <label class="form-label">village</label>
-          <input type="text" class="form-control" name="village" value="<?= htmlspecialchars($patient['village'] ?? '') ?>" readonly>
+          <input type="text" class="form-control autosave" data-field="village" value="<?= htmlspecialchars($patient['village'] ?? '') ?>" readonly>
         </div>
       </div>
     </div>
@@ -143,11 +143,11 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Catchment Area</label>
-          <input type="text" class="form-control" name="area" placeholder="Area">
+          <input type="text" class="form-control autosave" data-field="area" placeholder="Area">
         </div>
         <div class="col-md-6">
           <label class="form-label">Admitted Accompanied By ASM</label>
-          <input type="text" class="form-control" name="asm" placeholder="asm">
+          <input type="text" class="form-control autosave" data-field="asm" placeholder="asm">
         </div>
       </div>
 
@@ -163,73 +163,73 @@ $patient = $patient->fetch(PDO::FETCH_ASSOC);
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">LPM</label>
-          <input type="date" class="form-control" name="area">
+          <input type="date" class="form-control autosave" data-field="area">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Gestity</label>
-          <input type="numbers" class="form-control" name="gestity" placeholder="gestity">
+          <input type="numbers" class="form-control autosave" data-field="gestity" placeholder="gestity">
         </div>
       </div>
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">EDD</label>
-          <input type="date" class="form-control" name="area">
+          <input type="date" class="form-control autosave" data-field="area">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Parity</label>
-          <input type="numbers" class="form-control" name="parity" placeholder="parity">
+          <input type="numbers" class="form-control autosave" data-field="parity" placeholder="parity">
         </div>
         <div class="col-md-6">
           <label class="form-label">Foetus Presentation</label>
-          <input type="text" class="form-control" name="foetus" placeholder="foetus">
+          <input type="text" class="form-control autosave" data-field="foetus" placeholder="foetus">
         </div>
         <div class="col-md-6">
           <label class="form-label">Giostinnal Age In weeks</label>
-          <input type="text" class="form-control" name="age" placeholder="age">
+          <input type="text" class="form-control autosave" data-field="age" placeholder="age">
         </div>
         <div class="col-md-6">
           <label class="form-label">HIV status at Admission</label>
-          <input type="text" class="form-control" name="HIV" placeholder="HIV">
+          <input type="text" class="form-control autosave" data-field="HIV" placeholder="HIV">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">HIV status of partener</label>
-          <input type="text" class="form-control" name="partener" placeholder="partener">
+          <input type="text" class="form-control autosave" data-field="partener" placeholder="partener">
         </div>
         <div class="col-md-6">
           <label class="form-label">Number of c/section</label>
-          <input type="text" class="form-control" name="section" placeholder="section">
+          <input type="text" class="form-control autosave" data-field="section" placeholder="section">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Terms of pregancy</label>
-          <input type="text" class="form-control" name="pregnancy" placeholder="pregnancy">
+          <input type="text" class="form-control autosave" data-field="pregnancy" placeholder="pregnancy">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Date of birth for lastborn</label>
-          <input type="date" class="form-control" name="date" placeholder="date">
+          <input type="date" class="form-control autosave" data-field="date" placeholder="date">
         </div>
         <div class="col-md-6">
           <label class="form-label">Any viginal Discharge</label>
-          <input type="text" class="form-control" name="discharge" placeholder="discharge">
+          <input type="text" class="form-control autosave" data-field="discharge" placeholder="discharge">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Number of premature</label>
-          <input type="text" class="form-control" name="premature" placeholder="premature">
+          <input type="text" class="form-control autosave" data-field="premature" placeholder="premature">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Number of still births</label>
-          <input type="text" class="form-control" name="births" placeholder="births">
+          <input type="text" class="form-control autosave" data-field="births" placeholder="births">
         </div>
 
         <div class="col-md-6">
           <label class="form-label">Number of Abortions</label>
-          <input type="text" class="form-control" name="Abortions" placeholder="Abortions">
+          <input type="text" class="form-control autosave" data-field="Abortions" placeholder="Abortions">
         </div>
 
       </div>

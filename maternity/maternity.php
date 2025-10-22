@@ -243,7 +243,125 @@ include 'php/fun-opd.php';
 
 </body>
 
-<script src="js/maternity_autosave.js"></script>
+<script>
+(function () {
+  console.log("✅ Autosave script loaded (on-blur version)");
+
+  const entryIdEl = document.getElementById('entry_id');
+  const saveBadge = document.getElementById('saveBadge');
+  const toastsEl = document.getElementById('toastContainer');
+
+  const ENDPOINT = new URL('../labour-guide/save_field.php', window.location.href).toString();
+
+  if (!entryIdEl) {
+    console.error("❌ entry_id element not found in DOM.");
+    return;
+  }
+
+  const entryId = entryIdEl.value;
+  console.log("🆔 Entry ID:", entryId);
+
+  const touchedFields = new Set(); // track interacted fields
+
+  // Helper to show toast
+  function showToast(message, type = 'success') {
+    console.log("🔔 Toast:", message, "Type:", type);
+    const div = document.createElement('div');
+    div.className = `toast align-items-center text-bg-${type} border-0 show m-1`;
+    div.role = 'alert';
+    div.innerHTML = `
+      <div class="d-flex">
+        <div class="toast-body">${message}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>`;
+    toastsEl.appendChild(div);
+    setTimeout(() => div.remove(), 3000);
+  }
+
+  // Save field value to backend
+  async function saveField(field, value) {
+    console.log(`💾 Saving field "${field}" with value:`, value);
+
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entry_id: entryId,
+          field: field,
+          value: value
+        })
+      });
+
+      const data = await response.json();
+      console.log("📬 Response:", data);
+
+      if (data.status === 'success') {
+        saveBadge.textContent = 'Saved';
+        saveBadge.className = 'badge bg-success';
+        showToast(`Saved: ${field}`, 'success');
+      } else {
+        saveBadge.textContent = 'Error';
+        saveBadge.className = 'badge bg-danger';
+        showToast(`Error saving ${field}`, 'danger');
+      }
+    } catch (error) {
+      console.error("🚨 Save failed:", error);
+      saveBadge.textContent = 'Error';
+      saveBadge.className = 'badge bg-danger';
+      showToast('Network error while saving', 'danger');
+    }
+  }
+
+  // Attach blur listeners to autosave inputs
+  const autosaveInputs = document.querySelectorAll('.autosave');
+  console.log(`🧩 Found ${autosaveInputs.length} autosave elements`);
+
+  autosaveInputs.forEach(input => {
+    const field = input.dataset.field;
+    if (!field) {
+      console.warn("⚠️ Skipping element without data-field:", input);
+      return;
+    }
+
+    console.log("📌 Tracking field:", field, "| Type:", input.type);
+
+    // On blur → save the value if changed or non-empty
+    input.addEventListener('blur', e => {
+      touchedFields.add(field); // mark as interacted
+      let value = '';
+
+      if (input.type === 'checkbox') {
+        value = input.checked ? '1' : '0';
+      } else if (input.type === 'radio') {
+        if (!input.checked) return; // only handle selected one
+        value = input.value;
+      } else {
+        value = input.value.trim();
+      }
+
+      console.log(`🖋 Blur event → Field: "${field}" | Value: "${value}"`);
+      if (value !== '') {
+        saveField(field, value);
+      } else {
+        console.warn(`⚠️ Field "${field}" left empty on blur`);
+      }
+    });
+  });
+
+  // Periodically log untouched fields for debugging
+  setInterval(() => {
+    const allFields = Array.from(autosaveInputs).map(i => i.dataset.field);
+    const untouched = allFields.filter(f => !touchedFields.has(f));
+    if (untouched.length > 0) {
+      console.log("🧐 Fields not yet interacted:", untouched);
+    }
+  }, 10000); // every 10 seconds
+
+})();
+</script>
+
+
 <script src="js/navbar.js"></script>
 <script src="js/consultation.js"></script>
 <script src="../app/views/js/manage_orders.js"></script>

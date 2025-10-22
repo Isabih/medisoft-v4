@@ -67,6 +67,8 @@
   // 💾 Save single field
   async function saveField(field, value, prettyValue = null) {
     const form = new FormData();
+    const pid = document.getElementById('patient_id')?.value || '';
+    form.append('patient_id', pid);
     form.append('id', entryIdEl.value);
     form.append('field', field);
     form.append('value', value);
