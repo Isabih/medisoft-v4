@@ -312,16 +312,11 @@ include __DIR__ . '/php/fun-opd.php';
 									<button class="nav-link mb-1" id="v-lab-tab" data-bs-toggle="pill" data-bs-target="#v-lab"
 								type="button" role="tab" aria-controls="v-lab" aria-selected="false">laboratory
 								test</button>
-
-<!-- Hidden current entry id (set after first insert) 
-						
-						
-
-							<button class="nav-link mb-1" id="v-support-tab" data-bs-toggle="pill"
+								<button class="nav-link mb-1" id="v-support-tab" data-bs-toggle="pill"
 								data-bs-target="#v-support" type="button" role="tab" aria-controls="v-support"
 								aria-selected="false">support</button>
--->
-	
+
+
 
 
 							<div class="nav-link mb-1">
