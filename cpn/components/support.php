@@ -17,35 +17,14 @@ error_reporting(E_ALL);
         font-size: 0.85rem;
         padding: 20px;
     }
-    .card {
-        border-radius: 1rem;
-        background-color: #f5f5f5;
-        padding: 15px 20px;
-        margin: auto;
-        height: 500px;
-        display: flex;
-        flex-direction: column;
-    }
-    .card-header {
-        background-color: #e0e0e0;
-        border-radius: 0.5rem;
-        padding: 8px 15px;
-        font-weight: 600;
-        color: #333;
-        margin-bottom: 10px;
-    }
-    .scrollable-section {
-        overflow-y: auto;
-        flex-grow: 1;
-        padding-right: 10px;
-    }
+ 
+    
+  
     label {
         font-weight: 500;
         color: #333;
     }
-    .form-group {
-        margin-bottom: 10px;
-    }
+   
     .checkbox-group label {
         display: block;
         margin-left: 10px;
@@ -66,7 +45,7 @@ error_reporting(E_ALL);
    
 
     // Start form
-    echo "<div class='scrollable-section'>";
+    echo "<div ";
     echo "<form method='POST'>";
 
     // Helper arrays
