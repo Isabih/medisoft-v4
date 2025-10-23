@@ -14,25 +14,45 @@ error_reporting(E_ALL);
     body {
         background-color: #f8f9fa;
         font-family: Arial, sans-serif;
-        font-size: 0.85rem;
+        font-size: 1rem; /* medium font size */
         padding: 20px;
     }
- 
-    
-  
+    .card {
+        border-radius: 1rem;
+        background-color: #ffffff;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin: auto;
+    }
+    .card-header {
+        background-color: #e0e0e0;
+        border-radius: 0.5rem;
+        padding: 10px 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.05rem;
+    }
     label {
         font-weight: 500;
         color: #333;
     }
-   
     .checkbox-group label {
         display: block;
         margin-left: 10px;
         font-weight: normal;
     }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    select.form-control,
+    input.form-control {
+        font-size: 1rem;
+        padding: 6px 8px;
+    }
     .btn-primary {
-        font-size: 0.85rem;
-        padding: 5px 12px;
+        font-size: 1rem;
+        padding: 6px 12px;
     }
 </style>
 </head>
@@ -42,10 +62,8 @@ error_reporting(E_ALL);
     <div class="card-header">Referral and Next Steps</div>
 
     <?php
-   
-
     // Start form
-    echo "<div ";
+    echo "<div class='card-body'>";
     echo "<form method='POST'>";
 
     // Helper arrays
@@ -59,9 +77,11 @@ error_reporting(E_ALL);
         '6. Upon arrival, was there a qualified health provider ready to support?' => ['type' => 'select', 'name' => 'qualified_provider', 'options' => $yes_no]
     ];
 
-    // Render questions dynamically
+    // Render questions 2 per row
+    echo "<div class='row'>";
+    $count = 0;
     foreach ($questions as $label => $field) {
-        echo "<div class='form-group'>";
+        echo "<div class='col-md-6'><div class='form-group'>";
         echo "<label>{$label}</label>";
 
         if ($field['type'] === 'select') {
@@ -74,8 +94,15 @@ error_reporting(E_ALL);
             echo "<input type='datetime-local' name='{$field['name']}' class='form-control'>";
         }
 
-        echo "</div>";
+        echo "</div></div>";
+
+        $count++;
+        // Close and reopen row every 2 columns
+        if ($count % 2 === 0) {
+            echo "</div><div class='row'>";
+        }
     }
+    echo "</div>"; // close last row
 
     // Danger signs (checkboxes)
     $danger_signs = [
@@ -87,15 +114,13 @@ error_reporting(E_ALL);
         "Swelling of the hands and face"
     ];
 
-    echo "<div class='form-group'>";
+    echo "<div class='form-group mt-3'>";
     echo "<label>7. If danger signs are present, please select all that apply:</label>";
     echo "<div class='checkbox-group'>";
     foreach ($danger_signs as $sign) {
         echo "<label><input type='checkbox' name='danger_signs[]' value='" . htmlspecialchars($sign) . "'> $sign</label>";
     }
     echo "</div></div>";
-
-  
 
     echo "</form>";
     echo "</div>";

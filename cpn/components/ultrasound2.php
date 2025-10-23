@@ -18,6 +18,44 @@ $fetal_presentations = ['Cephalic','Breech','Transverse','Oblique'];
 <title>Ultrasound Report - Second </title>
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 </head>
+<style>
+    body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        font-size: 1rem;
+        color: #333;
+        padding: 20px;
+        height: 500px;
+    }
+    .card {
+       
+        background-color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        height: 500px;
+    }
+    .card-header {
+        background-color: #e0e0e0;
+        font-weight: 600;
+        color: #333;
+        text-align: center;
+    }
+    .scroll-section {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-right: 5px;
+    }
+    .form-group {
+        margin-bottom: 10px;
+    }
+    label {
+        font-weight: 500;
+        color: #333;
+    }
+    select, input {
+        font-size: 1.8rem;
+    }
+</style>
 <body class="bg-light p-4">
 
 <div class="container-fluid py-4">

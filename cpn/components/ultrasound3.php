@@ -5,6 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
+<style>
+    body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        font-size: 1rem;
+        color: #333;
+        padding: 20px;
+        height: 500px;
+    }
+    .card {
+       
+        background-color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        height: 500px;
+    }
+    .card-header {
+        background-color: #e0e0e0;
+        font-weight: 600;
+        color: #333;
+        text-align: center;
+    }
+    .scroll-section {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-right: 5px;
+    }
+    .form-group {
+        margin-bottom: 10px;
+    }
+    label {
+        font-weight: 500;
+        color: #333;
+    }
+    select, input {
+        font-size: 1.8rem;
+    }
+</style>
 <body>
     <div class="container-fluid py-4">
 	<!-- Hidden current entry id (set after first insert) -->

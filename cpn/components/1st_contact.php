@@ -36,6 +36,14 @@ $client_id = $_GET['client_id'] ?? '';
     .feedback {
       margin-top: 10px;
     }
+     body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        font-size: 1rem;
+        color: #333;
+        padding: 20px;
+        height: 500px;
+    }
   </style>
 </head>
 

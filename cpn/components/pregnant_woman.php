@@ -16,26 +16,40 @@ error_reporting(E_ALL);
         body {
             background-color: #f8f9fa;
             font-family: Arial, sans-serif;
-            font-size: 0.8rem;
+            font-size: 1rem;
             padding: 20px;
         }
 
-       
+        .card {
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            background: #ffffff;
+            overflow: hidden;
+            height: 85vh; /* Full page height */
+            display: flex;
+            flex-direction: column;
+        }
+
         .card-header {
             background-color: #e0e0e0;
             font-weight: 600;
             color: #333;
+            font-size: 1.2rem;
+            padding: 12px 18px;
+            flex-shrink: 0;
         }
 
-        .card-body {
+        .scrollable-body {
             padding: 1rem 1.5rem;
+            overflow-y: auto; /* Enable vertical scrolling */
+            flex-grow: 1;
         }
 
         .form-row {
             display: flex;
             justify-content: space-between;
             gap: 15px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .form-group {
@@ -46,37 +60,46 @@ error_reporting(E_ALL);
 
         label {
             font-weight: 500;
-            margin-bottom: 3px;
-            font-size: 0.75rem;
+            margin-bottom: 4px;
+            font-size: 1rem;
         }
 
         select,
         input[type="text"] {
-            font-size: 0.75rem;
-            padding: 2px 5px;
-            border-radius: 4px;
+            font-size: 1rem;
+            padding: 6px 8px;
+            border-radius: 6px;
             border: 1px solid #ccc;
-            height: 28px;
-        }
-
-        select {
+            height: 36px;
             width: 100%;
         }
 
-        input[type="text"] {
-            width: 100%;
+        select:focus,
+        input[type="text"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
+        }
+
+        /* Scrollbar styling */
+        .scrollable-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollable-body::-webkit-scrollbar-thumb {
+            background-color: #bdbdbd;
+            border-radius: 8px;
+        }
+
+        .scrollable-body::-webkit-scrollbar-thumb:hover {
+            background-color: #8a8a8a;
         }
     </style>
 </head>
 
 <body>
     <?php
-    // Database connection
-    $db = (new Database())->connect();
-    $entryStmt = $db->prepare("SELECT * FROM cpns WHERE client_id = :cid ORDER BY id DESC LIMIT 1");
-    $entryStmt->execute([':cid' => $client_id]);
-    $entry = $entryStmt->fetch(PDO::FETCH_ASSOC);
-
+    // Sample questions
     $questions = [
         ['name' => 'surgical_history', 'text' => 'History of surgical procedures, cervical trauma, or cerclage?', 'type' => 'select'],
         ['name' => 'gyne_history', 'text' => 'History of gynecological problems?', 'type' => 'select'],
@@ -100,12 +123,11 @@ error_reporting(E_ALL);
     ?>
 
     <div class="container">
-        <div >
-            <div class="card-header py-2">Medical History Checklist</div>
-            <div class="card-body">
-                <form id="cpns-form" method="post">
-                    <input type="hidden" name="client_id" value="<?= htmlspecialchars($client_id) ?>">
+        <div class="card">
+            <div class="card-header">Medical History Checklist</div>
 
+            <div class="scrollable-body">
+                <form id="cpns-form" method="post">
                     <?php
                     // Display 3 questions per row
                     for ($i = 0; $i < count($questions); $i += 3): ?>
@@ -114,19 +136,18 @@ error_reporting(E_ALL);
                                 if (!isset($questions[$i + $j])) break;
                                 $q = $questions[$i + $j];
                                 $qid = $q['name'];
-                                $val = $entry[$qid] ?? '';
                                 ?>
                                 <div class="form-group">
                                     <label for="<?= $qid ?>"><?= htmlspecialchars(($i + $j + 1) . '. ' . $q['text']) ?></label>
                                     <?php if ($q['type'] === 'select'): ?>
                                         <select name="<?= $qid ?>" id="<?= $qid ?>">
                                             <option value="">-- Select --</option>
-                                            <option value="Y" <?= $val === 'Y' ? 'selected' : '' ?>>Yes</option>
-                                            <option value="N" <?= $val === 'N' ? 'selected' : '' ?>>No</option>
-                                            <option value="U" <?= $val === 'U' ? 'selected' : '' ?>>Unknown</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                            <option value="U">Unknown</option>
                                         </select>
                                     <?php else: ?>
-                                        <input type="text" name="<?= $qid ?>" id="<?= $qid ?>" value="<?= htmlspecialchars($val) ?>" placeholder="Enter details">
+                                        <input type="text" name="<?= $qid ?>" id="<?= $qid ?>" placeholder="Enter details">
                                     <?php endif; ?>
                                 </div>
                             <?php endfor; ?>
@@ -136,37 +157,5 @@ error_reporting(E_ALL);
             </div>
         </div>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('cpns-form');
-            const clientIdInput = form.querySelector('input[name="client_id"]');
-            if (!clientIdInput || !clientIdInput.value) return;
-            const clientId = clientIdInput.value;
-            const timers = {};
-
-            function autosaveField(name, value) {
-                const data = new FormData();
-                data.append('client_id', clientId);
-                data.append('field', name);
-                data.append('value', value);
-
-                fetch('../cpn/components/save_cpns.php', { method: 'POST', body: data })
-                    .then(res => res.json())
-                    .then(result => console.log('Saved:', name, result))
-                    .catch(err => console.error('Save failed:', err));
-            }
-
-            form.querySelectorAll('input, select').forEach(input => {
-                const name = input.name;
-                if (!name || name === 'client_id') return;
-
-                input.addEventListener('input', () => {
-                    clearTimeout(timers[name]);
-                    timers[name] = setTimeout(() => autosaveField(name, input.value), 700);
-                });
-            });
-        });
-    </script>
 </body>
 </html>
