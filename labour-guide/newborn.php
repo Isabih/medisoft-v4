@@ -1,4 +1,14 @@
 <?php
+// mothers-details.php
+error_reporting(1 | 0);
+ini_set('display_errors', '1');
+
+$db = (new Database())->connect();
+$rows = $db->query("SELECT * FROM maternity ORDER BY id DESC LIMIT 55")->fetchAll();
+
+$labor = $db->prepare("SELECT * FROM maternity WHERE patient_id = :pid ORDER BY id DESC LIMIT 1");
+$labor->execute([':pid' => $patient_id]);
+$labor = $labor->fetch(PDO::FETCH_ASSOC);
 
 ?>
 
@@ -62,20 +72,91 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><input type="number" class="form-control" data-field="newborn_no"></td>
-            <td><input type="text" class="form-control" data-field="newborn_names"></td>
-            <td><input type="text" class="form-control" data-field="newborn_sex"></td>
-            <td><input type="text" class="form-control" data-field="newborn_state"></td>
-            <td><input type="text" class="form-control" data-field="newborn_height_cm"></td>
-            <td><input type="text" class="form-control" data-field="newborn_weight_kg"></td>
-          </tr>
+          <?php
+          $stmt = $pdo->prepare("SELECT newborn_no, newborn_names, newborn_sex, newborn_state, newborn_height_cm, newborn_weight_kg 
+                           FROM maternity 
+                           WHERE patient_id = :patient_id
+                           ORDER BY newborn_no ASC");
+          $stmt->execute(['patient_id' => $patient_id]);
+
+          // Fetch all newborns as an associative array
+          $newborns = $stmt->fetchAll(PDO::FETCH_ASSOC);
+          ?>
+          <?php if (!empty($newborns) && is_array($newborns)): ?>
+            <?php foreach ($newborns as $newborn): ?>
+              <tr>
+                <td>
+                  <input type="number" class="form-control autosave" data-field="newborn_no" step="1" min="0"
+                    value="<?= htmlspecialchars($newborn['newborn_no'] ?? '') ?>" />
+                </td>
+                <td>
+                  <input type="text" class="form-control autosave" data-field="newborn_names"
+                    value="<?= htmlspecialchars($newborn['newborn_names'] ?? '') ?>" />
+                </td>
+                <td>
+                  <select class="form-control autosave" data-field="newborn_sex">
+                    <option value="">-- Select Sex --</option>
+                    <option value="male" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'male') ? 'selected' : '' ?>>Male</option>
+                    <option value="female" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'female') ? 'selected' : '' ?>>Female</option>
+                    <option value="other" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'other') ? 'selected' : '' ?>>Other</option>
+                    <option value="unknown" <?= (isset($newborn['newborn_sex']) && $newborn['newborn_sex'] === 'unknown') ? 'selected' : '' ?>>Unknown</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-control autosave" data-field="newborn_state">
+                    <option value="">-- Select State --</option>
+                    <option value="alive" <?= (isset($newborn['newborn_state']) && $newborn['newborn_state'] === 'alive') ? 'selected' : '' ?>>Alive</option>
+                    <option value="deceased" <?= (isset($newborn['newborn_state']) && $newborn['newborn_state'] === 'deceased') ? 'selected' : '' ?>>Deceased</option>
+                    <option value="unknown" <?= (isset($newborn['newborn_state']) && $newborn['newborn_state'] === 'unknown') ? 'selected' : '' ?>>Unknown</option>
+                  </select>
+                </td>
+                <td>
+                  <input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_height_cm"
+                    value="<?= htmlspecialchars($newborn['newborn_height_cm'] ?? '') ?>" />
+                </td>
+                <td>
+                  <input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_weight_kg"
+                    value="<?= htmlspecialchars($newborn['newborn_weight_kg'] ?? '') ?>" />
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <tr>
+              <td>
+                <input type="number" class="form-control autosave" data-field="newborn_no" step="1" min="0"
+                  value="<?= htmlspecialchars($labor['newborn_no'] ?? '') ?>" />
+              </td>
+              <td><input type="text" class="form-control autosave" data-field="newborn_names" /></td>
+              <td>
+                <select class="form-control autosave" data-field="newborn_sex">
+                  <option value="">-- Select Sex --</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </td>
+              <td>
+                <select class="form-control autosave" data-field="newborn_state">
+                  <option value="">-- Select State --</option>
+                  <option value="alive">Alive</option>
+                  <option value="deceased">Deceased</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </td>
+              <td><input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_height_cm" />
+              </td>
+              <td><input type="number" step="0.1" min="0" class="form-control autosave" data-field="newborn_weight_kg" />
+              </td>
+            </tr>
+          <?php endif; ?>
         </tbody>
+
+
       </table>
       <button class="add-row-btn" onclick="addRow('Table')">Add Row</button>
     </div>
   </div>
-
   <div class="card mb-4">
     <div class="card-header d-flex align-items-center justify-content-between">
       <span>Delivery Provider Team Details</span>
@@ -90,17 +171,44 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><input type="number" class="form-control" data-field="provider_no"></td>
-            <td><input type="text" class="form-control" data-field="provider_name"></td>
-            <td><input type="text" class="form-control" data-field="provider_title"></td>
-          </tr>
+          <?php if (!empty($labor['providers']) && is_array($labor['providers'])): ?>
+            <?php foreach ($labor['providers'] as $provider): ?>
+              <tr>
+                <td>
+                  <input type="number" class="form-control autosave" data-field="provider_no"
+                    value="<?= htmlspecialchars($labor['provider_no'] ?? '') ?>" step="1" min="0" />
+                </td>
+                <td>
+                  <input type="text" class="form-control autosave" data-field="provider_name"
+                    value="<?= htmlspecialchars($labor['provider_name'] ?? '') ?>" />
+                </td>
+                <td>
+                  <input type="text" class="form-control autosave" data-field="provider_title"
+                    value="<?= htmlspecialchars($labor['provider_title'] ?? '') ?>" />
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <tr>
+              <td>
+                <input type="number" class="form-control autosave" data-field="provider_no"
+                  value="<?= htmlspecialchars($labor['provider_no'] ?? '') ?>" step="1" min="0" />
+              </td>
+              <td>
+                <input type="text" class="form-control autosave" data-field="provider_name"
+                  value="<?= htmlspecialchars($labor['provider_name'] ?? '') ?>" />
+              </td>
+              <td>
+                <input type="text" class="form-control autosave" data-field="provider_title"
+                  value="<?= htmlspecialchars($labor['provider_title'] ?? '') ?>" />
+              </td>
+            </tr>
+          <?php endif; ?>
         </tbody>
       </table>
       <button class="add-row-btn" onclick="addRow('Table2')">Add Row</button>
     </div>
   </div>
-
   <div class="card mb-4">
     <div class="card-header d-flex align-items-center justify-content-between">
       <span>Syphilis and HIV Information</span>
@@ -109,82 +217,97 @@
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">RPR Result</label>
-          <input type="text" class="form-control" name="RPR" data-field="rpr_result">
+          <select class="form-control autosave" data-field="rpr_result" name="rpr_result">
+            <option value="">-- Select --</option>
+            <option value="negative" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="positive" <?= (isset($labor['rpr_result']) && $labor['rpr_result'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+          </select>
         </div>
-
         <div class="col-md-6">
           <label class="form-label">HIV Testing During Labor</label>
-          <input type="text" class="form-control" name="HIV" data-field="hiv_testing">
+          <select class="form-control autosave" data-field="hiv_testing" name="hiv_testing">
+            <option value="">-- Select --</option>
+            <option value="negative" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'negative') ? 'selected' : '' ?>>Negative</option>
+            <option value="positive" <?= (isset($labor['hiv_testing']) && $labor['hiv_testing'] === 'positive') ? 'selected' : '' ?>>Positive</option>
+          </select>
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Mother's TRACNET</label>
-          <input type="text" class="form-control" name="tracent" data-field="mothers_tracnet">
+          <input type="text" class="form-control autosave" data-field="mothers_tracnet" name="mothers_tracnet"
+            value="<?= htmlspecialchars($labor['mothers_tracnet'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Information Related to Previous Pregnancy</label>
-          <input type="text" class="form-control" name="previous_pregnancy" data-field="previous_pregnancy_info">
+          <input type="text" class="form-control autosave" data-field="previous_pregnancy_info"
+            name="previous_pregnancy_info" value="<?= htmlspecialchars($labor['previous_pregnancy_info'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Previous Pregnancy-related Pathologies</label>
-          <input type="text" class="form-control" name="previous_related" data-field="previous_pregnancy_pathologies">
+          <input type="text" class="form-control autosave" data-field="previous_pregnancy_pathologies"
+            name="previous_pregnancy_pathologies"
+            value="<?= htmlspecialchars($labor['previous_pregnancy_pathologies'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">History of Newborn Death</label>
-          <input type="text" class="form-control" name="newborn_death" data-field="history_newborn_death">
+          <input type="text" class="form-control autosave" data-field="history_newborn_death"
+            name="history_newborn_death" value="<?= htmlspecialchars($labor['history_newborn_death'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">VDRL and Syphilis Tests During Pregnancy</label>
-          <input type="text" class="form-control" name="syphilis" data-field="vdrl_syphilis_tests">
+          <input type="text" class="form-control autosave" data-field="vdrl_syphilis_tests" name="vdrl_syphilis_tests"
+            value="<?= htmlspecialchars($labor['vdrl_syphilis_tests'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Antenatal Consultations (last pregnancy)</label>
-          <input type="text" class="form-control" name="consultations" data-field="antenatal_consultations">
+          <input type="text" class="form-control autosave" data-field="antenatal_consultations"
+            name="antenatal_consultations" value="<?= htmlspecialchars($labor['antenatal_consultations'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Mother)</label>
-          <input type="text" class="form-control" name="postpartum" data-field="late_postpartum_mother">
+          <input type="text" class="form-control autosave" data-field="late_postpartum_mother"
+            name="late_postpartum_mother" value="<?= htmlspecialchars($labor['late_postpartum_mother'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Tetanus Vaccination Up-to-date</label>
-          <input type="text" class="form-control" name="vaccination" data-field="tetanus_vaccination">
+          <select class="form-control autosave" data-field="tetanus_vaccination" name="tetanus_vaccination">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['tetanus_vaccination']) && $labor['tetanus_vaccination'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Late Postpartum Complications (Newborn)</label>
-          <input type="text" class="form-control" name="postpartum_complications" data-field="late_postpartum_newborn">
+          <input type="text" class="form-control autosave" data-field="late_postpartum_newborn"
+            name="late_postpartum_newborn" value="<?= htmlspecialchars($labor['late_postpartum_newborn'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Family Planning Method Received</label>
-          <input type="text" class="form-control" name="family_planning" data-field="family_planning_method">
+          <select id="family_planning_method" class="form-control autosave" data-field="family_planning_method"
+            name="family_planning_method">
+            <option value="">-- Select --</option>
+            <option value="yes" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'selected' : '' ?>>Yes</option>
+            <option value="no" <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'no') ? 'selected' : '' ?>>No</option>
+          </select>
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Type of Health Insurance</label>
-          <input type="text" class="form-control" name="health_insurance" data-field="health_insurance_type">
+          <input type="text" class="form-control autosave" data-field="health_insurance_type"
+            name="health_insurance_type" value="<?= htmlspecialchars($labor['health_insurance_type'] ?? '') ?>">
         </div>
-
-        <div class="col-md-6">
+        <div class="col-md-6" id="insurance_specify_container"
+          style="display: <?= (isset($labor['family_planning_method']) && $labor['family_planning_method'] === 'yes') ? 'block' : 'none' ?>;">
           <label class="form-label">Specify</label>
-          <input type="text" class="form-control" name="Specify" data-field="insurance_specify">
+          <input type="text" class="form-control autosave" data-field="insurance_specify" name="insurance_specify"
+            value="<?= htmlspecialchars($labor['insurance_specify'] ?? '') ?>">
         </div>
-
         <div class="col-md-6">
           <label class="form-label">Infant Feeding Choice</label>
-          <input type="text" class="form-control" name="feeding" data-field="infant_feeding_choice">
+          <input type="text" class="form-control autosave" data-field="infant_feeding_choice"
+            name="infant_feeding_choice" value="<?= htmlspecialchars($labor['infant_feeding_choice'] ?? '') ?>">
         </div>
       </div>
     </div>
   </div>
-
   <div class="card-body">
     <div class="card mb-4">
       <div class="card-header d-flex align-items-center justify-content-between">
@@ -203,20 +326,68 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><input type="number" class="form-control" data-field="postpartum_no"></td>
-              <td><input type="date" class="form-control" data-field="postpartum_done_on"></td>
-              <td><input type="text" class="form-control" data-field="postpartum_heart_rate"></td>
-              <td><input type="number" class="form-control" data-field="postpartum_temperature"></td>
-              <td><input type="text" class="form-control" data-field="postpartum_breast"></td>
-              <td><input type="text" class="form-control" data-field="postpartum_resp_rate"></td>
-            </tr>
+            <?php if (!empty($postpartumRecords)): ?>
+              <?php foreach ($postpartumRecords as $index => $record): ?>
+                <tr>
+                  <td>
+                    <input type="number" class="form-control autosave" data-field="postpartum_no"
+                      value="<?= htmlspecialchars($record['postpartum_no'] ?? '') ?>" step="1" min="0" />
+                  </td>
+                  <td>
+                    <input type="date" class="form-control autosave" data-field="postpartum_done_on"
+                      value="<?= htmlspecialchars($record['postpartum_done_on'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_heart_rate"
+                      value="<?= htmlspecialchars($record['postpartum_heart_rate'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="number" class="form-control autosave" data-field="postpartum_temperature"
+                      value="<?= htmlspecialchars($record['postpartum_temperature'] ?? '') ?>" step="any" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_breast"
+                      value="<?= htmlspecialchars($record['postpartum_breast'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_resp_rate"
+                      value="<?= htmlspecialchars($record['postpartum_resp_rate'] ?? '') ?>" />
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            <?php else: ?>
+              <tr>
+                  <td>
+                    <input type="number" class="form-control autosave" data-field="postpartum_no"
+                      value="<?= htmlspecialchars($labor['postpartum_no'] ?? '') ?>" step="1" min="0" />
+                  </td>
+                  <td>
+                    <input type="date" class="form-control autosave" data-field="postpartum_done_on"
+                      value="<?= htmlspecialchars($labor['postpartum_done_on'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_heart_rate"
+                      value="<?= htmlspecialchars($labor['postpartum_heart_rate'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="number" class="form-control autosave" data-field="postpartum_temperature"
+                      value="<?= htmlspecialchars($labor['postpartum_temperature'] ?? '') ?>" step="any" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_breast"
+                      value="<?= htmlspecialchars($labor['postpartum_breast'] ?? '') ?>" />
+                  </td>
+                  <td>
+                    <input type="text" class="form-control autosave" data-field="postpartum_resp_rate"
+                      value="<?= htmlspecialchars($labor['postpartum_resp_rate'] ?? '') ?>" />
+                  </td>
+                </tr>
+            <?php endif; ?>
           </tbody>
         </table>
         <button class="add-row-btn" onclick="addRow('Table3')">Add Row</button>
       </div>
     </div>
-
     <div class="card-body">
       <div class="card mb-4">
         <div class="card-header d-flex align-items-center justify-content-between">
@@ -235,14 +406,63 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><input type="number" class="form-control" data-field="postnatal_no"></td>
-                <td><input type="date" class="form-control" data-field="postnatal_done_on"></td>
-                <td><input type="text" class="form-control" data-field="postnatal_fc"></td>
-                <td><input type="number" class="form-control" data-field="postnatal_temperature"></td>
-                <td><input type="text" class="form-control" data-field="postnatal_resp_rate"></td>
-                <td><input type="text" class="form-control" data-field="postnatal_conjunctive"></td>
-              </tr>
+              <?php if (!empty($postnatalRecords)): ?>
+                <?php foreach ($postnatalRecords as $index => $record): ?>
+                  <tr>
+                    <td>
+                      <input type="number" class="form-control autosave" data-field="postnatal_no"
+                        value="<?= htmlspecialchars($record['postnatal_no'] ?? '') ?>" step="1" min="0" />
+                    </td>
+                    <td>
+                      <input type="date" class="form-control autosave" data-field="postnatal_done_on"
+                        value="<?= htmlspecialchars($record['postnatal_done_on'] ?? '') ?>" />
+                    </td>
+                    <td>
+                      <input type="text" class="form-control autosave" data-field="postnatal_fc"
+                        value="<?= htmlspecialchars($record['postnatal_fc'] ?? '') ?>" />
+                    </td>
+                    <td>
+                      <input type="number" class="form-control autosave" data-field="postnatal_temperature"
+                        value="<?= htmlspecialchars($record['postnatal_temperature'] ?? '') ?>" step="any" />
+                    </td>
+                    <td>
+                      <input type="text" class="form-control autosave" data-field="postnatal_resp_rate"
+                        value="<?= htmlspecialchars($record['postnatal_resp_rate'] ?? '') ?>" />
+                    </td>
+                    <td>
+                      <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
+                        value="<?= htmlspecialchars($record['postnatal_conjunctive'] ?? '') ?>" />
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              <?php else: ?>
+                <tr>
+                    <td>
+                      <input type="number" class="form-control autosave" data-field="postnatal_no"
+                        value="<?= htmlspecialchars($labor['postnatal_no'] ?? '') ?>" step="1" min="0" />
+                    </td>
+                    <td>
+                      <input type="date" class="form-control autosave" data-field="postnatal_done_on"
+                        value="<?= htmlspecialchars($labor['postnatal_done_on'] ?? '') ?>" />
+                    </td>
+                    <td>
+                      <input type="text" class="form-control autosave" data-field="postnatal_fc"
+                        value="<?= htmlspecialchars($labor['postnatal_fc'] ?? '') ?>" />
+                    </td>
+                    <td>
+                      <input type="number" class="form-control autosave" data-field="postnatal_temperature"
+                        value="<?= htmlspecialchars($labor['postnatal_temperature'] ?? '') ?>" step="any" />
+                    </td>
+                    <td>
+                      <input type="text" class="form-control autosave" data-field="postnatal_resp_rate"
+                        value="<?= htmlspecialchars($labor['postnatal_resp_rate'] ?? '') ?>" />
+                    </td>
+                    <td>
+                      <input type="text" class="form-control autosave" data-field="postnatal_conjunctive"
+                        value="<?= htmlspecialchars($labor['postnatal_conjunctive'] ?? '') ?>" />
+                    </td>
+                  </tr>
+              <?php endif; ?>
             </tbody>
           </table>
           <button class="add-row-btn" onclick="addRow('Table4')">Add Row</button>
@@ -250,86 +470,122 @@
       </div>
     </div>
   </div>
-
   <script>
     function addRow(tableId) {
       const table = document.getElementById(tableId).getElementsByTagName('tbody')[0];
       const newRow = table.rows[0].cloneNode(true);
-      newRow.querySelectorAll('input').forEach(input => input.value = '');
+
+      // Clear inputs/selects in the cloned row
+      newRow.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.tagName.toLowerCase() === 'select') {
+          el.selectedIndex = 0;
+        } else {
+          el.value = '';
+        }
+      });
+
       table.appendChild(newRow);
+
+      // Attach event listeners to new inputs/selects
+      newRow.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
+        input.addEventListener('input', () => saveFormData());
+      });
     }
 
-    // Auto-save data on input change
-    document.querySelectorAll('input[data-field]').forEach(input => {
-      input.addEventListener('input', () => {
-        saveFormData();
-      });
+    // Attach event listeners on existing inputs/selects on page load
+    document.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
+      input.addEventListener('input', () => saveFormData());
     });
 
     function saveFormData() {
       const data = {};
 
-      // Collect all inputs with data-field attribute
-      document.querySelectorAll('input[data-field]').forEach(input => {
-        // Get all rows for tables with multiple rows
-        let tableRow = input.closest('tr');
-        let table = input.closest('table');
+      // Collect all inputs/selects with data-field attribute
+      document.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
+        const tableRow = input.closest('tr');
+        const table = input.closest('table');
 
-        // Compose key: tableId_rowIndex_fieldName
-        if (table && tableRow) {
+        if (table && tableRow && table.id) {
           const rowIndex = Array.from(table.tBodies[0].rows).indexOf(tableRow);
-          // For multi-row tables, save as arrays of objects per table
+
           if (!data[table.id]) data[table.id] = [];
           if (!data[table.id][rowIndex]) data[table.id][rowIndex] = {};
           data[table.id][rowIndex][input.getAttribute('data-field')] = input.value;
         } else {
-          // For standalone inputs (like Syphilis and HIV info)
+          // Standalone fields
           data[input.getAttribute('data-field')] = input.value;
         }
       });
 
-      // Save to localStorage (for demo)
       localStorage.setItem('maternity_form_data', JSON.stringify(data));
       console.log('Data saved:', data);
     }
 
-    // Load saved data if exists
     window.onload = () => {
       const savedData = localStorage.getItem('maternity_form_data');
       if (savedData) {
         const data = JSON.parse(savedData);
 
         Object.keys(data).forEach(key => {
-          if (key.startsWith('Table') || key.startsWith('Table2') || key.startsWith('Table3') || key.startsWith('Table4')) {
-            // Multi-row tables
+          if (document.getElementById(key)) {
+            // It's a table with multiple rows
             const table = document.getElementById(key);
-            if (table && Array.isArray(data[key])) {
-              const tbody = table.tBodies[0];
-              // Clear existing rows except the first
-              while (tbody.rows.length > 1) tbody.deleteRow(1);
+            const tbody = table.tBodies[0];
 
-              data[key].forEach((rowData, idx) => {
-                let row;
-                if (idx === 0) {
-                  row = tbody.rows[0];
-                } else {
-                  row = tbody.rows[0].cloneNode(true);
-                  tbody.appendChild(row);
-                }
-                Object.keys(rowData).forEach(field => {
-                  const input = row.querySelector(`input[data-field="${field}"]`);
-                  if (input) input.value = rowData[field];
+            // Clear all rows except the first
+            while (tbody.rows.length > 1) tbody.deleteRow(1);
+
+            data[key].forEach((rowData, idx) => {
+              let row;
+              if (idx === 0) {
+                row = tbody.rows[0];
+              } else {
+                row = tbody.rows[0].cloneNode(true);
+                tbody.appendChild(row);
+                // Attach event listeners for new row inputs/selects
+                row.querySelectorAll('input[data-field], select[data-field], textarea[data-field]').forEach(input => {
+                  input.addEventListener('input', () => saveFormData());
                 });
+              }
+
+              Object.entries(rowData).forEach(([field, value]) => {
+                const input = row.querySelector(`[data-field="${field}"]`);
+                if (input) {
+                  if (input.tagName.toLowerCase() === 'select') {
+                    input.value = value;
+                  } else {
+                    input.value = value;
+                  }
+                }
               });
-            }
+            });
           } else {
-            // Standalone fields
-            const input = document.querySelector(`input[data-field="${key}"]`);
+            // Standalone fields outside tables
+            const input = document.querySelector(`[data-field="${key}"]`);
             if (input) input.value = data[key];
           }
         });
       }
-    }
+    };
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const familyPlanningSelect = document.getElementById('family_planning_method');
+      const specifyContainer = document.getElementById('insurance_specify_container');
+
+      function toggleSpecify() {
+        if (familyPlanningSelect.value === 'yes') {
+          specifyContainer.style.display = 'block';
+        } else {
+          specifyContainer.style.display = 'none';
+        }
+      }
+
+      familyPlanningSelect.addEventListener('change', toggleSpecify);
+
+      // Initial toggle on page load
+      toggleSpecify();
+    });
   </script>
 </body>
 

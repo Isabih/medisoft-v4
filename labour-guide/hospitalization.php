@@ -60,13 +60,13 @@
 
 	// 3. Complaints (plaintes) for today
 	$plainSql = "
-  SELECT DISTINCT p.plainte 
-  FROM cpns_2 nc 
-  LEFT JOIN plaintes p ON nc.value = p.id 
-  WHERE nc.vitael_id = 9 
-    AND nc.client_id = ? 
-    AND nc.date = ?
-";
+		SELECT DISTINCT p.plainte 
+		FROM cpns_2 nc 
+		LEFT JOIN plaintes p ON nc.value = p.id 
+		WHERE nc.vitael_id = 9 
+			AND nc.client_id = ? 
+			AND nc.date = ?
+		";
 	$plainStmt = $pdo->prepare($plainSql);
 	$plainStmt->execute([$patient_id, $date_sql]);
 	$plaintes = $plainStmt->fetch(PDO::FETCH_ASSOC);
@@ -196,14 +196,16 @@
 					</div>
 					<div class="col-md-6">
 						<label class="form-label">Any Allergy?</label>
-						<select class="form-control autosave" data-field="any_allergy">
+						<select class="form-control autosave show-conditional" id="any_allergy" data-field="any_allergy"
+							data-target="which_allergy_container">
 							<option value="">-- Select --</option>
 							<option value="yes" <?= ($labor['any_allergy'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
 							</option>
 							<option value="no" <?= ($labor['any_allergy'] ?? '') === 'no' ? 'selected' : '' ?>>No</option>
 						</select>
 					</div>
-					<div class="col-md-6">
+
+					<div class="col-md-6" id="which_allergy_container" style="display:none;">
 						<label class="form-label">If Yes, Which?</label>
 						<input type="text" class="form-control autosave" data-field="which_allergy"
 							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>">
@@ -213,9 +215,30 @@
 
 			<div class="card-body">
 				<div class="row g-3">
+					<!-- ANY ALLERGY -->
+					<div class="col-md-6">
+						<label class="form-label">Any Allergy?</label>
+						<select class="form-control autosave show-conditional" id="any_allergy" data-field="any_allergy"
+							data-target="which_allergy_container">
+							<option value="">-- Select --</option>
+							<option value="yes" <?= ($labor['any_allergy'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
+							</option>
+							<option value="no" <?= ($labor['any_allergy'] ?? '') === 'no' ? 'selected' : '' ?>>No</option>
+						</select>
+					</div>
+
+					<div class="col-md-6" id="which_allergy_container" style="display: none;">
+						<label class="form-label">If Yes, Which?</label>
+						<input type="text" class="form-control autosave" data-field="which_allergy"
+							value="<?= htmlspecialchars($labor['which_allergy'] ?? '') ?>">
+					</div>
+
+
+					<!-- ANY FAMILY PLANNING -->
 					<div class="col-md-6">
 						<label class="form-label">Any Family Planning Methods?</label>
-						<select class="form-control autosave" data-field="family_planning">
+						<select class="form-control autosave show-conditional" id="family_planning"
+							data-field="family_planning" data-target="which_method_container">
 							<option value="">-- Select --</option>
 							<option value="yes" <?= ($labor['family_planning'] ?? '') === 'yes' ? 'selected' : '' ?>>Yes
 							</option>
@@ -223,11 +246,13 @@
 							</option>
 						</select>
 					</div>
-					<div class="col-md-6">
+
+					<div class="col-md-6" id="which_method_container" style="display: none;">
 						<label class="form-label">If Yes, Which Method?</label>
 						<input type="text" class="form-control autosave" data-field="which_method"
 							value="<?= htmlspecialchars($labor['which_method'] ?? '') ?>">
 					</div>
+
 				</div>
 			</div>
 
@@ -501,4 +526,37 @@
 		}
 		tbody.appendChild(newRow);
 	}
+</script>
+<script>
+	function setupConditionalFields() {
+		// Find all selects with the .show-conditional class
+		document.querySelectorAll('.show-conditional').forEach(select => {
+			const targetId = select.dataset.target;
+			const target = document.getElementById(targetId);
+			if (!target) return;
+
+			const input = target.querySelector('input, select, textarea');
+
+			function toggleVisibility() {
+				if (select.value === 'yes') {
+					target.style.display = 'block';
+				} else {
+					target.style.display = 'none';
+					if (input) {
+						input.value = ''; // Clear input when hidden
+						input.dispatchEvent(new Event('input')); // Trigger autosave update
+					}
+				}
+			}
+
+			// Bind change event
+			select.addEventListener('change', toggleVisibility);
+
+			// Run once on load to reflect pre-filled data
+			toggleVisibility();
+		});
+	}
+
+	// Initialize after DOM is ready
+	document.addEventListener('DOMContentLoaded', setupConditionalFields);
 </script>
